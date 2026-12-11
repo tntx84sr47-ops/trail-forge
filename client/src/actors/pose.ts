@@ -1,3 +1,4 @@
+import { applyCinematicAccent, cinematicOwnsSpeech, cinematicArmBase, CinematicArmResidue } from '../g6/cinematic-performance.ts'; // ==== L2 review ====
 import { questWho } from './npc-speaker'; // ==== LEAD ==== the speaker nods
 import { NpcPerformanceVisual } from '../render/gfx/npc-performance-visual.ts'; // ==== LEAD ==== ChatGPT idle/talk performance
 import { HumanGaitPerformance } from '../render/gfx/human-gait-performance.ts'; // ==== LEAD ==== ChatGPT walk/run trunk counter-rotation and slope lean
@@ -73,6 +74,7 @@ export class Poser {
   private opts: { stride?: number; idle?: 'relaxed' | 'crossed'; stiffKneeL?: boolean; persona?: NpcArtRecipe['posture']; speakKey?: string };
   private gaitPerf?: HumanGaitPerformance; // ==== LEAD ====
   private gaitPrev = { y: 0, yaw: 0, speed: 0, have: false }; // ==== LEAD ====
+  private cinematicArm?: CinematicArmResidue;
   private perf?: NpcPerformanceVisual; // ==== LEAD ==== ChatGPT idle/talk performance layer (breath, lean, sway)
 
   constructor(j: RigJoints, root: THREE.Object3D, opts: { stride?: number; idle?: 'relaxed' | 'crossed'; stiffKneeL?: boolean; persona?: NpcArtRecipe['posture']; speakKey?: string } = {}) {
@@ -166,10 +168,22 @@ export class Poser {
       this.tgt.kLx *= 0.3;
       this.tgt.fLx *= 0.2;
     }
-    if (this.perf) { personaStats.frames++; if (this.opts.speakKey && questWho() === this.opts.speakKey) personaStats.speaking++; this.perf.apply(this.tgt, dt, a, !!this.opts.speakKey && questWho() === this.opts.speakKey, !!(this.meal || this.fellT >= 0 || this.flash)); } // ==== LEAD ==== additive, idle/talk only
+    let armBase: number[] | undefined;
+    if (this.perf) { // ==== LEAD ==== additive, idle/talk only; L2 authored accents use the same target pose
+      personaStats.frames++;
+      const speaking = !cinematicOwnsSpeech() && !!this.opts.speakKey && questWho() === this.opts.speakKey;
+      if (speaking) personaStats.speaking++;
+      this.perf.apply(this.tgt, dt, a, speaking, !!(this.meal || this.fellT >= 0 || this.flash));
+      const blocked = !!(contact || this.carry || this.meal || this.fellT >= 0 || this.flash || this.workT >= 0 || this.craftStyle || this.motion.freeFeet || this.speed > .15);
+      armBase = cinematicArmBase(this.tgt, this.opts.speakKey, a, blocked, this.root);
+      if (applyCinematicAccent(this.tgt, this.opts.speakKey, a, blocked, this.root, this.root.rotation.y)) personaStats.speaking++;
+    }
     const k = 1 - Math.exp(-dt / 0.06);
     for (const key of KEYS) this.cur[key] += (this.tgt[key] - this.cur[key]) * k;
     if (contact) { this.cur.sRx = this.tgt.sRx; this.cur.eRx = this.tgt.eRx; this.cur.sLx = this.tgt.sLx; this.cur.eLx = this.tgt.eLx; }
+    if (armBase || this.cinematicArm) {
+      (this.cinematicArm ??= new CinematicArmResidue()).step(this.cur, this.tgt, armBase, k, !!contact);
+    }
     this.apply();
     if (!this.carry && !this.motion.freeFeet) this.grounding.apply(this.phase, this.speed, a, dt, this.opts.stiffKneeL);
   }

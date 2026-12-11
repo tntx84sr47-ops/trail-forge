@@ -1,3 +1,4 @@
+import { cinematicOwnsSpeech, setCinematicCast, type CinematicActor } from './g6/cinematic-performance.ts'; // ==== L2 review ====
 import { DynRes } from './render/dyn-res.ts'; // ==== LEAD ====
 import { setCensus } from './debug/tri-census.ts'; // ==== LEAD ====
 import { setCaptureRenderer } from './render/capture.ts'; // ==== LEAD ====
@@ -1165,6 +1166,7 @@ let fpsWall = performance.now();
 let lastFps = 0;
 let last = performance.now();
 let toolPulse = '';
+let adamGestureToolBusy = false; // ==== L2 review: tracked actual prop assignment, conservative after remount ====
 let gearPulse = '';
 let offhandPulse = '';
 let lastAudioMuted = game.state.audio.muted;
@@ -1455,6 +1457,7 @@ function frame(now: number) {
     toolPulse = tool || '';
     character.holdTool(tool);
     adam.holdTool(game.state.companion.helping ? tool : null);
+    adamGestureToolBusy = !!(game.state.companion.helping && tool);
   }
   // G178/G189: off-hand lantern at night (adult hero); lantern_week extends dusk
   const liveopsBias = seasonalBias(Date.now(), game.state.mapId);
@@ -1503,6 +1506,20 @@ function frame(now: number) {
       jacq.wearGear?.(eq, grades);
       adam.wearGear?.(eq, grades);
     }
+  }
+  // ==== L2 review: local full-rig cast only, actual simulation positions, no root or gameplay changes ====
+  if (cinematicOwnsSpeech()) {
+    const cast: CinematicActor[] = [];
+    if (character.poser && !p.mounted && game.state.cameraMode !== 'first')
+      cast.push({ key: p.id, root: character.root, x: p.position.x, z: p.position.z,
+        handsFree: !tool && !toolPulse && !offhandPulse && !game.state.companion.carried });
+    const ac = game.state.companion;
+    if (adam.poser && !ac.carried)
+      cast.push({ key: 'adam', root: adam.root, x: ac.x, z: ac.z, handsFree: !adamGestureToolBusy && !ac.helping });
+    const jc = game.state.companions.jacqueline;
+    if (jacq.poser && p.id !== 'jacqueline' && jc.controller === 'ai' && jc.claimedBy !== 'server' && jc.present !== false)
+      cast.push({ key: 'jacqueline', root: jacq.root, x: jc.x, z: jc.z, handsFree: true }); // current local AI rig receives no holdTool assignment
+    setCinematicCast(cast);
   }
   character.update(dt, camRig.camera);
   setArtLite(isSoftware || game.state.quality === 'low' || !!game.state.batterySaver); // ==== LEAD ==== LITE tier: mid-detail ChatGPT art

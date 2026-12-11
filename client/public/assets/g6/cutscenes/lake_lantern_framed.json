@@ -1,0 +1,109 @@
+{
+  "id": "lake_lantern_framed",
+  "duration": 27,
+  "camera": [
+    {
+      "t": 0,
+      "position": [
+        1.3,
+        2.8,
+        5
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "t": 5,
+      "position": [
+        1.8,
+        2.25,
+        4.25
+      ],
+      "target": [
+        0.15,
+        1.25,
+        0
+      ]
+    },
+    {
+      "t": 11,
+      "position": [
+        1.1,
+        2.05,
+        3.65
+      ],
+      "target": [
+        0.12,
+        1.55,
+        0
+      ]
+    },
+    {
+      "t": 18,
+      "position": [
+        -1.25,
+        2.25,
+        4.1
+      ],
+      "target": [
+        0,
+        1.2,
+        0
+      ]
+    },
+    {
+      "t": 27,
+      "position": [
+        -1.6,
+        2.9,
+        5.4
+      ],
+      "target": [
+        0,
+        0.95,
+        0
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "at": 1.2,
+      "end": 8,
+      "speaker": "Жаклин",
+      "ru": "Пап, смотри! Свет проходит сквозь воду, до самого берега. Теперь его и Марта увидит!",
+      "en": "Dad, look! The light goes through the water, all the way to shore. Marta will see it now!"
+    },
+    {
+      "at": 8.4,
+      "end": 15.6,
+      "speaker": "Марта",
+      "ru": "Я с берега видела — над озером будто луна взошла. Спасибо вам, Хранители.",
+      "en": "I saw it from the shore — as if a moon rose over the lake. Thank you, Keepers.",
+      "portrait": "painted/set9/portraits/elder_lakeside.webp"
+    },
+    {
+      "at": 16,
+      "end": 20,
+      "speaker": "Папа",
+      "ru": "Хранители? Мы просто… соседи.",
+      "en": "Keepers? We're just… neighbours."
+    },
+    {
+      "at": 20.4,
+      "end": 26,
+      "speaker": "Марта",
+      "ru": "Вот такие соседи и были Хранителями.",
+      "en": "Neighbours like you were the Keepers.",
+      "portrait": "painted/set9/portraits/elder_lakeside.webp"
+    }
+  ],
+  "cues": [
+    {
+      "at": 1.1,
+      "id": "lantern"
+    }
+  ]
+}

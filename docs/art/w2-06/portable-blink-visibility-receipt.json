@@ -1,0 +1,654 @@
+{
+  "face": "1a9d522e457fdaf9ef8c055c6a9a6e040ee94c9f",
+  "eyes": "b2cc2fce9cfeb09647ff5e068f561b09e0ffa9ab",
+  "rows": [
+    {
+      "N": 128,
+      "angle": -15,
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "silhouette": 7029,
+      "visible": 1409,
+      "clear": 0,
+      "visibleFraction": 0.20045525679328496
+    },
+    {
+      "N": 128,
+      "angle": -15,
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "silhouette": 7029,
+      "visible": 943,
+      "clear": 0,
+      "visibleFraction": 0.13415848627116234
+    },
+    {
+      "N": 128,
+      "angle": -15,
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "silhouette": 7029,
+      "visible": 455,
+      "clear": 0,
+      "visibleFraction": 0.06473182529520558
+    },
+    {
+      "N": 128,
+      "angle": -15,
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "silhouette": 7029,
+      "visible": 20,
+      "clear": 0,
+      "visibleFraction": 0.0028453549580310144
+    },
+    {
+      "N": 128,
+      "angle": -15,
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "silhouette": 7029,
+      "visible": 0,
+      "clear": 0,
+      "visibleFraction": 0
+    },
+    {
+      "N": 128,
+      "angle": -15,
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "silhouette": 7153,
+      "visible": 1220,
+      "clear": 0,
+      "visibleFraction": 0.17055780791276387
+    },
+    {
+      "N": 128,
+      "angle": -15,
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "silhouette": 7153,
+      "visible": 825,
+      "clear": 0,
+      "visibleFraction": 0.11533622256395917
+    },
+    {
+      "N": 128,
+      "angle": -15,
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "silhouette": 7153,
+      "visible": 393,
+      "clear": 0,
+      "visibleFraction": 0.05494198238501328
+    },
+    {
+      "N": 128,
+      "angle": -15,
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "silhouette": 7153,
+      "visible": 6,
+      "clear": 0,
+      "visibleFraction": 0.0008388088913742485
+    },
+    {
+      "N": 128,
+      "angle": -15,
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "silhouette": 7153,
+      "visible": 0,
+      "clear": 0,
+      "visibleFraction": 0
+    },
+    {
+      "N": 128,
+      "angle": 0,
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "silhouette": 7018,
+      "visible": 1371,
+      "clear": 0,
+      "visibleFraction": 0.19535480193787405
+    },
+    {
+      "N": 128,
+      "angle": 0,
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "silhouette": 7018,
+      "visible": 922,
+      "clear": 0,
+      "visibleFraction": 0.13137646053006555
+    },
+    {
+      "N": 128,
+      "angle": 0,
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "silhouette": 7018,
+      "visible": 440,
+      "clear": 0,
+      "visibleFraction": 0.06269592476489028
+    },
+    {
+      "N": 128,
+      "angle": 0,
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "silhouette": 7018,
+      "visible": 14,
+      "clear": 0,
+      "visibleFraction": 0.001994870333428327
+    },
+    {
+      "N": 128,
+      "angle": 0,
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "silhouette": 7018,
+      "visible": 0,
+      "clear": 0,
+      "visibleFraction": 0
+    },
+    {
+      "N": 128,
+      "angle": 0,
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "silhouette": 7018,
+      "visible": 1371,
+      "clear": 0,
+      "visibleFraction": 0.19535480193787405
+    },
+    {
+      "N": 128,
+      "angle": 0,
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "silhouette": 7018,
+      "visible": 922,
+      "clear": 0,
+      "visibleFraction": 0.13137646053006555
+    },
+    {
+      "N": 128,
+      "angle": 0,
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "silhouette": 7018,
+      "visible": 441,
+      "clear": 0,
+      "visibleFraction": 0.06283841550299231
+    },
+    {
+      "N": 128,
+      "angle": 0,
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "silhouette": 7018,
+      "visible": 14,
+      "clear": 0,
+      "visibleFraction": 0.001994870333428327
+    },
+    {
+      "N": 128,
+      "angle": 0,
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "silhouette": 7018,
+      "visible": 0,
+      "clear": 0,
+      "visibleFraction": 0
+    },
+    {
+      "N": 128,
+      "angle": 15,
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "silhouette": 7153,
+      "visible": 1220,
+      "clear": 0,
+      "visibleFraction": 0.17055780791276387
+    },
+    {
+      "N": 128,
+      "angle": 15,
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "silhouette": 7153,
+      "visible": 825,
+      "clear": 0,
+      "visibleFraction": 0.11533622256395917
+    },
+    {
+      "N": 128,
+      "angle": 15,
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "silhouette": 7153,
+      "visible": 393,
+      "clear": 0,
+      "visibleFraction": 0.05494198238501328
+    },
+    {
+      "N": 128,
+      "angle": 15,
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "silhouette": 7153,
+      "visible": 6,
+      "clear": 0,
+      "visibleFraction": 0.0008388088913742485
+    },
+    {
+      "N": 128,
+      "angle": 15,
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "silhouette": 7153,
+      "visible": 0,
+      "clear": 0,
+      "visibleFraction": 0
+    },
+    {
+      "N": 128,
+      "angle": 15,
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "silhouette": 7029,
+      "visible": 1409,
+      "clear": 0,
+      "visibleFraction": 0.20045525679328496
+    },
+    {
+      "N": 128,
+      "angle": 15,
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "silhouette": 7029,
+      "visible": 943,
+      "clear": 0,
+      "visibleFraction": 0.13415848627116234
+    },
+    {
+      "N": 128,
+      "angle": 15,
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "silhouette": 7029,
+      "visible": 456,
+      "clear": 0,
+      "visibleFraction": 0.06487409304310712
+    },
+    {
+      "N": 128,
+      "angle": 15,
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "silhouette": 7029,
+      "visible": 20,
+      "clear": 0,
+      "visibleFraction": 0.0028453549580310144
+    },
+    {
+      "N": 128,
+      "angle": 15,
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "silhouette": 7029,
+      "visible": 0,
+      "clear": 0,
+      "visibleFraction": 0
+    },
+    {
+      "N": 256,
+      "angle": -15,
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "silhouette": 28127,
+      "visible": 5638,
+      "clear": 0,
+      "visibleFraction": 0.2004479681444875
+    },
+    {
+      "N": 256,
+      "angle": -15,
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "silhouette": 28127,
+      "visible": 3760,
+      "clear": 0,
+      "visibleFraction": 0.13367938279944538
+    },
+    {
+      "N": 256,
+      "angle": -15,
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "silhouette": 28127,
+      "visible": 1757,
+      "clear": 0,
+      "visibleFraction": 0.06246666903686849
+    },
+    {
+      "N": 256,
+      "angle": -15,
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "silhouette": 28127,
+      "visible": 50,
+      "clear": 0,
+      "visibleFraction": 0.0017776513670139011
+    },
+    {
+      "N": 256,
+      "angle": -15,
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "silhouette": 28127,
+      "visible": 0,
+      "clear": 0,
+      "visibleFraction": 0
+    },
+    {
+      "N": 256,
+      "angle": -15,
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "silhouette": 28608,
+      "visible": 4882,
+      "clear": 0,
+      "visibleFraction": 0.17065156599552572
+    },
+    {
+      "N": 256,
+      "angle": -15,
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "silhouette": 28608,
+      "visible": 3284,
+      "clear": 0,
+      "visibleFraction": 0.11479306487695749
+    },
+    {
+      "N": 256,
+      "angle": -15,
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "silhouette": 28608,
+      "visible": 1524,
+      "clear": 0,
+      "visibleFraction": 0.05327181208053691
+    },
+    {
+      "N": 256,
+      "angle": -15,
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "silhouette": 28608,
+      "visible": 12,
+      "clear": 0,
+      "visibleFraction": 0.00041946308724832214
+    },
+    {
+      "N": 256,
+      "angle": -15,
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "silhouette": 28608,
+      "visible": 0,
+      "clear": 0,
+      "visibleFraction": 0
+    },
+    {
+      "N": 256,
+      "angle": 0,
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "silhouette": 28081,
+      "visible": 5491,
+      "clear": 0,
+      "visibleFraction": 0.19554146932089314
+    },
+    {
+      "N": 256,
+      "angle": 0,
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "silhouette": 28081,
+      "visible": 3672,
+      "clear": 0,
+      "visibleFraction": 0.1307645739111855
+    },
+    {
+      "N": 256,
+      "angle": 0,
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "silhouette": 28081,
+      "visible": 1704,
+      "clear": 0,
+      "visibleFraction": 0.06068159965813183
+    },
+    {
+      "N": 256,
+      "angle": 0,
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "silhouette": 28081,
+      "visible": 31,
+      "clear": 0,
+      "visibleFraction": 0.0011039492895552152
+    },
+    {
+      "N": 256,
+      "angle": 0,
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "silhouette": 28081,
+      "visible": 0,
+      "clear": 0,
+      "visibleFraction": 0
+    },
+    {
+      "N": 256,
+      "angle": 0,
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "silhouette": 28081,
+      "visible": 5491,
+      "clear": 0,
+      "visibleFraction": 0.19554146932089314
+    },
+    {
+      "N": 256,
+      "angle": 0,
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "silhouette": 28081,
+      "visible": 3671,
+      "clear": 0,
+      "visibleFraction": 0.1307289626437805
+    },
+    {
+      "N": 256,
+      "angle": 0,
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "silhouette": 28081,
+      "visible": 1707,
+      "clear": 0,
+      "visibleFraction": 0.060788433460346854
+    },
+    {
+      "N": 256,
+      "angle": 0,
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "silhouette": 28081,
+      "visible": 31,
+      "clear": 0,
+      "visibleFraction": 0.0011039492895552152
+    },
+    {
+      "N": 256,
+      "angle": 0,
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "silhouette": 28081,
+      "visible": 0,
+      "clear": 0,
+      "visibleFraction": 0
+    },
+    {
+      "N": 256,
+      "angle": 15,
+      "eye": "EyeNegativeX",
+      "closure": 0,
+      "silhouette": 28608,
+      "visible": 4882,
+      "clear": 0,
+      "visibleFraction": 0.17065156599552572
+    },
+    {
+      "N": 256,
+      "angle": 15,
+      "eye": "EyeNegativeX",
+      "closure": 0.25,
+      "silhouette": 28608,
+      "visible": 3283,
+      "clear": 0,
+      "visibleFraction": 0.1147581096196868
+    },
+    {
+      "N": 256,
+      "angle": 15,
+      "eye": "EyeNegativeX",
+      "closure": 0.5,
+      "silhouette": 28608,
+      "visible": 1521,
+      "clear": 0,
+      "visibleFraction": 0.05316694630872483
+    },
+    {
+      "N": 256,
+      "angle": 15,
+      "eye": "EyeNegativeX",
+      "closure": 0.75,
+      "silhouette": 28608,
+      "visible": 12,
+      "clear": 0,
+      "visibleFraction": 0.00041946308724832214
+    },
+    {
+      "N": 256,
+      "angle": 15,
+      "eye": "EyeNegativeX",
+      "closure": 1,
+      "silhouette": 28608,
+      "visible": 0,
+      "clear": 0,
+      "visibleFraction": 0
+    },
+    {
+      "N": 256,
+      "angle": 15,
+      "eye": "EyePositiveX",
+      "closure": 0,
+      "silhouette": 28127,
+      "visible": 5638,
+      "clear": 0,
+      "visibleFraction": 0.2004479681444875
+    },
+    {
+      "N": 256,
+      "angle": 15,
+      "eye": "EyePositiveX",
+      "closure": 0.25,
+      "silhouette": 28127,
+      "visible": 3760,
+      "clear": 0,
+      "visibleFraction": 0.13367938279944538
+    },
+    {
+      "N": 256,
+      "angle": 15,
+      "eye": "EyePositiveX",
+      "closure": 0.5,
+      "silhouette": 28127,
+      "visible": 1760,
+      "clear": 0,
+      "visibleFraction": 0.06257332811888933
+    },
+    {
+      "N": 256,
+      "angle": 15,
+      "eye": "EyePositiveX",
+      "closure": 0.75,
+      "silhouette": 28127,
+      "visible": 50,
+      "clear": 0,
+      "visibleFraction": 0.0017776513670139011
+    },
+    {
+      "N": 256,
+      "angle": 15,
+      "eye": "EyePositiveX",
+      "closure": 1,
+      "silhouette": 28127,
+      "visible": 0,
+      "clear": 0,
+      "visibleFraction": 0
+    }
+  ],
+  "summary": {
+    "observations": 60,
+    "maxResolutionDifference": 0.0023007649242177963,
+    "fullClosure": [
+      {
+        "eye": "EyeNegativeX",
+        "angle": -15,
+        "neutral": 0.2004479681444875,
+        "full": 0,
+        "remainingVsNeutral": 0
+      },
+      {
+        "eye": "EyePositiveX",
+        "angle": -15,
+        "neutral": 0.17065156599552572,
+        "full": 0,
+        "remainingVsNeutral": 0
+      },
+      {
+        "eye": "EyeNegativeX",
+        "angle": 0,
+        "neutral": 0.19554146932089314,
+        "full": 0,
+        "remainingVsNeutral": 0
+      },
+      {
+        "eye": "EyePositiveX",
+        "angle": 0,
+        "neutral": 0.19554146932089314,
+        "full": 0,
+        "remainingVsNeutral": 0
+      },
+      {
+        "eye": "EyeNegativeX",
+        "angle": 15,
+        "neutral": 0.17065156599552572,
+        "full": 0,
+        "remainingVsNeutral": 0
+      },
+      {
+        "eye": "EyePositiveX",
+        "angle": 15,
+        "neutral": 0.2004479681444875,
+        "full": 0,
+        "remainingVsNeutral": 0
+      }
+    ]
+  }
+}

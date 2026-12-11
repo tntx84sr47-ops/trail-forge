@@ -60,7 +60,8 @@ export const CUTSCENE_FOR_SCENE: Readonly<Record<string, string>> = {
   epi_festival: 'lantern_festival',
 };
 
-export const CUTSCENE_IDS = ['prologue', 'crossroads_lantern', 'lake_lantern', 'soot_gives_cargo', 'moon_deer_heal', 'lantern_festival'] as const;
+// L2 review assets are explicit previews only; the story mapping above is unchanged.
+export const CUTSCENE_IDS = ['prologue', 'crossroads_lantern', 'lake_lantern', 'soot_gives_cargo', 'moon_deer_heal', 'lantern_festival', 'pro_arrive', 'pro_mist', 'lake_lantern_framed', 'crossroads_lantern_framed', 'ch1_marta_meet', 'ch1_night', 'ch2_lantern_bottom'] as const;
 
 export function cutsceneForScene(sceneId: string | undefined, seen: ReadonlySet<string>): string | null {
   const id = sceneId ? CUTSCENE_FOR_SCENE[sceneId] : undefined;

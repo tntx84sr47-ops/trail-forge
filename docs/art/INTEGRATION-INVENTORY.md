@@ -64,3 +64,9 @@ Newest `origin/art/*` and `origin/review/*` branches carry the hero lane (ART-11
 | Item | Status | Note |
 |---|---|---|
 | authored head (`?herohead=authored`), tailored outfit (`?herooutfit=tailored`), action-aware face + finger curl (`?heromotion=1`), skin/linen split (`?herosurface=1`), regional hair (`?herohair=regional`), neck bridge (`?heroneck=bridge`) | WIRED, OPT-IN | merged clean onto main, default path unchanged (`__tfHeroArt.authoredHeads=0` without flags; lead-hero-art/-face/-head green); only for male short hair, no beard, NON-LITE (so never on the phone's LITE tier); review URL: `?gpu=1&herohead=authored&herooutfit=tailored&heromotion=1&herosurface=1&herohair=regional&heroneck=bridge`. Shots: docs/shots/lead-agent01-{baseline,combined}-full-front-956x440.png. The four `agent01-*` GitHub workflows were NOT taken (branch-only CI of ChatGPT's) |
+
+## W2-06 cinematic (review/w2-06-cinematic-20261210) — LEAD pass 2026-12-11
+| Item | Status | Note |
+|---|---|---|
+| 7 authored camera assets (`pro_arrive`, `pro_mist`, `lake_lantern_framed`, `crossroads_lantern_framed`, `ch1_marta_meet`, `ch1_night`, `ch2_lantern_bottom`) + `cutscene-anchor.ts` + preview hook (`CUTSCENE_IDS`, wire.ts) | WIRED, PREVIEW ONLY | `window.__tfWire.playCutscene(id)` / `?cutscene=id`; off-site previews do nothing; NOT mapped to quest scenes (story mapping unchanged — L2/owner decide) and not marked seen. Frames viewed: docs/shots/lead-cinematic-pro_{arrive,mist}-956x440.png (a tree stands in front of the camera at this seed — ChatGPT says vegetation clipping was not checked) |
+| `cinematic-performance.ts` + Poser/cutscene/main hooks (speaker nod, listener nod, partner gaze, arm residue) | WIRED | active only while an authored preview plays (`?cinematicpose=0` off); the Poser early-outs otherwise; lead-persona/t5/lead-cutscene-scenes green |

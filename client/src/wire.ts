@@ -9,6 +9,8 @@ import { setWeather, weatherModel, type WeatherKind } from './g6/weather-model';
 import type { WeatherView } from './g6/weather-view';
 import { createSeasonUniforms, installSeasonCover, type SeasonMaterial } from './g6/season-material';
 import type { LiteFactory } from './wire-village';
+import { resolveSceneAnchor } from './g6/cutscene-anchor';
+import type { Vec } from './g6/cutscene';
 
 /** Everything from G5/G6/U1 that is wired into the live game. Each stage lives in its own try/catch so one
  * failing module can never take the main loop down. main.ts only calls wireWorld() once and update() per frame. */
@@ -19,12 +21,15 @@ export interface WireCtx {
       quality: string;
       batterySaver?: boolean;
       mapId: string;
+      seed?: number;
+      worldV?: 1 | 2;
+      story?: { lanternLit?: boolean; sites?: { lantern?: { x: number; z: number }; marta?: { x: number; z: number }; bridge?: { x: number; z: number }; shore?: { x: number; z: number } } };
       timeOfDay: number;
       activeId: string;
       player: { position: { x: number; z: number } };
       camp: { x: number; z: number };
       audio: { muted: boolean };
-      quests?: { scenes?: string[] };
+      quests?: { scenes?: string[]; flags?: Record<string, unknown> };
       villages: import('@shared/villages/types.ts').VillageState[];
     };
     heightAt(x: number, z: number): number;
@@ -230,10 +235,50 @@ export function wireWorld(ctx: WireCtx): WorldWire {
     csPlaying = true;
     try {
       const m = await import('./g6/cutscene');
-      const st = ctx.game.state;
+      const sceneGame = ctx.game;
+      const st = sceneGame.state;
       const ax = st.player.position.x;
       const az = st.player.position.z;
       const ay = ctx.game.heightAt(ax, az);
+      const authored = ['pro_arrive', 'pro_mist', 'lake_lantern_framed', 'crossroads_lantern_framed', 'ch1_marta_meet', 'ch1_night', 'ch2_lantern_bottom'].includes(id);
+      let toWorld = (v: Vec): Vec => [ax + v[0], ay + v[1], az + v[2]];
+      let subject: (()=>{x:number;z:number}|undefined)|undefined;
+      if (authored) {
+        const worldV = st.worldV ?? 1;
+        const seed = st.seed, mapId = st.mapId;
+        let lakeSite: { x: number; z: number } | undefined;
+        let lakeForward: { x: number; z: number } | undefined;
+        if (id === 'lake_lantern_framed') {
+          if (mapId !== 'moontrail') return;
+          const { questSites, questSitesV2 } = await import('@shared/quest-sites.ts');
+          if (worldV === 2) {
+            if (typeof seed !== 'number' || !Number.isFinite(seed)) return;
+            const { world2Spaces } = await import('@shared/world/spaces.ts');
+            const shrine = world2Spaces(seed, 'moontrail').dungeons.find(d => d.id === 'flooded_shrine');
+            if (!shrine) return;
+            lakeForward = { x: shrine.fx, z: shrine.fz };
+            lakeSite = questSitesV2(seed, 'moontrail').find(s => s.signal === 'lantern:lake');
+          } else lakeSite = questSites(1).find(s => s.signal === 'lantern:lake');
+        }
+        if (ctx.game !== sceneGame || sceneGame.state !== st || st.seed !== seed || st.mapId !== mapId || (st.worldV ?? 1) !== worldV) return;
+        const frame = resolveSceneAnchor(id, { player: st.player.position, camp: st.camp, mapId,
+          worldV, lakeSite, lakeForward, storySites: st.story?.sites, heightAt: (x, z) => sceneGame.heightAt(x, z) });
+        if (!frame) return; // explicit preview is off-site; no overlay or seen flag
+        toWorld = frame.toWorld;
+        if (id === 'crossroads_lantern_framed' || id === 'lake_lantern_framed') {
+          // The camera anchor and the story prop share the same canonical site.
+          // Never direct attention to an unlit/disabled lantern or a stale world.
+          subject = () => {
+            if (ctx.game !== sceneGame || sceneGame.state !== st || st.seed !== seed || st.mapId !== mapId || (st.worldV ?? 1) !== worldV) return;
+            const [x,,z] = frame.origin;
+            if (id === 'crossroads_lantern_framed') {
+              const site=st.story?.sites?.lantern;
+              if (!st.story?.lanternLit || site?.x !== x || site.z !== z) return;
+            } else if (!st.quests?.flags?.['unlock:lake_lantern'] || new URLSearchParams(location.search).get('lanterns') === '0') return;
+            return {x,z};
+          };
+        }
+      }
       m.bindCutscenes({
         root: document.body,
         asset: (p) => `${import.meta.env.BASE_URL ?? './'}assets/${p}`,
@@ -243,7 +288,8 @@ export function wireWorld(ctx: WireCtx): WorldWire {
         restore: () => {
           csCam = null;
         },
-        toWorld: (v) => [ax + v[0], ay + v[1], az + v[2]],
+        toWorld,
+        subject,
         camera: (p, t) => {
           const floor = ctx.game.heightAt(p[0], p[2]) + 0.8;
           csCam = { p: [p[0], Math.max(p[1], floor), p[2]], t: [t[0], t[1], t[2]] };
@@ -258,11 +304,13 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       Object.assign(csBlock.style, { position: 'fixed', inset: '0', zIndex: '899', touchAction: 'none' });
       document.body.append(csBlock);
       for (const ev of ['keydown', 'keyup']) window.addEventListener(ev, stopKeys, true);
-      cutSeen.add(id);
-      try {
-        localStorage.setItem(SEEN_KEY, JSON.stringify([...cutSeen]));
-      } catch {
-        /* private mode */
+      if (!authored) {
+        cutSeen.add(id);
+        try {
+          localStorage.setItem(SEEN_KEY, JSON.stringify([...cutSeen]));
+        } catch {
+          /* private mode */
+        }
       }
       await m.playCutscene(id);
     } catch (e) {

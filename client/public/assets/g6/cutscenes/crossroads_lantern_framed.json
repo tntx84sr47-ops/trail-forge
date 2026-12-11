@@ -1,0 +1,114 @@
+{
+  "id": "crossroads_lantern_framed",
+  "duration": 26,
+  "camera": [
+    {
+      "t": 0,
+      "position": [
+        2.5,
+        3.4,
+        6
+      ],
+      "target": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "t": 5,
+      "position": [
+        2.1,
+        2.8,
+        4.8
+      ],
+      "target": [
+        0,
+        1.3,
+        0
+      ]
+    },
+    {
+      "t": 10,
+      "position": [
+        1.5,
+        2.45,
+        4.1
+      ],
+      "target": [
+        0,
+        1.5,
+        0
+      ]
+    },
+    {
+      "t": 17,
+      "position": [
+        -1.2,
+        2.6,
+        4.6
+      ],
+      "target": [
+        0,
+        1.25,
+        0
+      ]
+    },
+    {
+      "t": 26,
+      "position": [
+        -2.4,
+        3.6,
+        6.1
+      ],
+      "target": [
+        0,
+        0.95,
+        0
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "at": 1,
+      "end": 6,
+      "speaker": "Жаклин",
+      "ru": "Пап! Горит! Как будто кто-то наконец вернулся домой.",
+      "en": "Dad! It's lit! As if someone finally came home."
+    },
+    {
+      "at": 6.3,
+      "end": 8.5,
+      "speaker": "Адам",
+      "ru": "Свет!",
+      "en": "Light!"
+    },
+    {
+      "at": 8.8,
+      "end": 15.1,
+      "speaker": "Папа",
+      "ru": "Туман уходит. Значит, такие фонари защищают всю дорогу.",
+      "en": "The mist is going away. So lanterns like this protect the whole road."
+    },
+    {
+      "at": 15.4,
+      "end": 19.2,
+      "speaker": "Жаклин",
+      "ru": "Тут написано: «Ива». Кто это?",
+      "en": "It says \"Iva\" here. Who is that?"
+    },
+    {
+      "at": 19.5,
+      "end": 25,
+      "speaker": "Папа",
+      "ru": "Узнаем. Похоже, она оставила нам целую дорогу из страниц.",
+      "en": "We'll find out. Looks like she left us a whole trail of pages."
+    }
+  ],
+  "cues": [
+    {
+      "at": 1,
+      "id": "lantern"
+    }
+  ]
+}

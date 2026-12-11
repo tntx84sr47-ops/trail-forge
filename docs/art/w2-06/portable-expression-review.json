@@ -1,0 +1,209 @@
+{
+  "face": "1a9d522e457fdaf9ef8c055c6a9a6e040ee94c9f",
+  "eyes": "b2cc2fce9cfeb09647ff5e068f561b09e0ffa9ab",
+  "tracks": "21119c79949d22e8f85ae409b5a19efbe31e9759",
+  "width": 1056,
+  "height": 352,
+  "states": [
+    {
+      "label": "Neutral",
+      "t": 0,
+      "w": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "label": "Speech peak",
+      "t": 3.866666555404663,
+      "w": [
+        0,
+        0,
+        0.5099867582321167
+      ]
+    },
+    {
+      "label": "Blink peak",
+      "t": 8,
+      "w": [
+        0.9999492764472961,
+        0.9999492764472961,
+        0
+      ]
+    },
+    {
+      "label": "Speech + blink",
+      "t": 16.850000381469727,
+      "w": [
+        0.9789570569992065,
+        0.9789570569992065,
+        0.23798729479312897
+      ]
+    },
+    {
+      "label": "Full eyelid target (diagnostic)",
+      "t": null,
+      "w": [
+        1,
+        1,
+        0
+      ]
+    },
+    {
+      "label": "Full mouth target (diagnostic)",
+      "t": null,
+      "w": [
+        0,
+        0,
+        1
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "label": "Neutral",
+      "angle": 0,
+      "t": 0,
+      "weights": [
+        0,
+        0,
+        0
+      ],
+      "changedPixels": 0,
+      "eyePixels": 94
+    },
+    {
+      "label": "Speech peak",
+      "angle": 0,
+      "t": 3.866666555404663,
+      "weights": [
+        0,
+        0,
+        0.5099867582321167
+      ],
+      "changedPixels": 3531,
+      "eyePixels": 94
+    },
+    {
+      "label": "Blink peak",
+      "angle": 0,
+      "t": 8,
+      "weights": [
+        0.9999492764472961,
+        0.9999492764472961,
+        0
+      ],
+      "changedPixels": 399,
+      "eyePixels": 0
+    },
+    {
+      "label": "Speech + blink",
+      "angle": 0,
+      "t": 16.850000381469727,
+      "weights": [
+        0.9789570569992065,
+        0.9789570569992065,
+        0.23798729479312897
+      ],
+      "changedPixels": 3294,
+      "eyePixels": 0
+    },
+    {
+      "label": "Full eyelid target (diagnostic)",
+      "angle": 0,
+      "t": null,
+      "weights": [
+        1,
+        1,
+        0
+      ],
+      "changedPixels": 399,
+      "eyePixels": 0
+    },
+    {
+      "label": "Full mouth target (diagnostic)",
+      "angle": 0,
+      "t": null,
+      "weights": [
+        0,
+        0,
+        1
+      ],
+      "changedPixels": 3936,
+      "eyePixels": 94
+    },
+    {
+      "label": "Neutral",
+      "angle": 35,
+      "t": 0,
+      "weights": [
+        0,
+        0,
+        0
+      ],
+      "changedPixels": 0,
+      "eyePixels": 78
+    },
+    {
+      "label": "Speech peak",
+      "angle": 35,
+      "t": 3.866666555404663,
+      "weights": [
+        0,
+        0,
+        0.5099867582321167
+      ],
+      "changedPixels": 3899,
+      "eyePixels": 78
+    },
+    {
+      "label": "Blink peak",
+      "angle": 35,
+      "t": 8,
+      "weights": [
+        0.9999492764472961,
+        0.9999492764472961,
+        0
+      ],
+      "changedPixels": 336,
+      "eyePixels": 0
+    },
+    {
+      "label": "Speech + blink",
+      "angle": 35,
+      "t": 16.850000381469727,
+      "weights": [
+        0.9789570569992065,
+        0.9789570569992065,
+        0.23798729479312897
+      ],
+      "changedPixels": 3509,
+      "eyePixels": 0
+    },
+    {
+      "label": "Full eyelid target (diagnostic)",
+      "angle": 35,
+      "t": null,
+      "weights": [
+        1,
+        1,
+        0
+      ],
+      "changedPixels": 336,
+      "eyePixels": 0
+    },
+    {
+      "label": "Full mouth target (diagnostic)",
+      "angle": 35,
+      "t": null,
+      "weights": [
+        0,
+        0,
+        1
+      ],
+      "changedPixels": 4449,
+      "eyePixels": 78
+    }
+  ]
+}

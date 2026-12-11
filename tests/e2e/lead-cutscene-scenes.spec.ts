@@ -31,7 +31,8 @@ for (const [scene, cutscene] of [['ch3_lantern_lit', 'lake_lantern'], ['epi_soot
       st.quests.scenes = [id];
     }, scene);
     await expect.poll(() => active(page), { timeout: 60_000, intervals: [500] }).toBe(true);
-    expect(await seen(page)).toContain(cutscene);
+    // `active` turns true before the cutscene module is imported (dev server: slow first transform), the seen flag is written right after
+    await expect.poll(() => seen(page), { timeout: 30_000 }).toContain(cutscene);
     await page.screenshot({ path: `docs/shots/lead-cutscene-${cutscene}-956x440.png` });
     await skip(page, cdp);
     await expect.poll(() => active(page), { timeout: 20_000 }).toBe(false);

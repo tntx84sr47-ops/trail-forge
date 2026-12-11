@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+const read=p=>readFileSync(p,'utf8');const once=(s,a,b)=>{assert.equal(s.split(a).length,2,a);return s.replace(a,b);};
+let s=read('w206-gesture-gear.js');s=once(s,'import {applyCinematicAccent,cinematicOwnsSpeech} from "./w206-gesture.ts";','import {applyCinematicAccent,cinematicOwnsSpeech,cinematicArmBase,CinematicArmResidue} from "./w206-residue.ts";');
+s=once(s,',this.perf&&(ot.frames++,!cinematicOwnsSpeech()', ';let armBase;this.perf&&(ot.frames++,!cinematicOwnsSpeech()');
+const gate='!!(l||this.carry||this.meal||this.fellT>=0||this.flash||this.workT>=0||this.craftStyle||this.motion.freeFeet||this.speed>.15)';
+s=once(s,`applyCinematicAccent(this.tgt,this.opts.speakKey,n,${gate},this.root,this.root.rotation.y)`,`(armBase=cinematicArmBase(this.tgt,this.opts.speakKey,n,${gate},this.root),applyCinematicAccent(this.tgt,this.opts.speakKey,n,${gate},this.root,this.root.rotation.y))`);
+s=once(s,'this.cur.eLx=this.tgt.eLx),this.apply(),!this.carry','this.cur.eLx=this.tgt.eLx),(armBase||this.cinematicArm)&&((this.cinematicArm??=new CinematicArmResidue()).step(this.cur,this.tgt,armBase,u,!!l)),this.apply(),!this.carry');
+writeFileSync('w206-residue-gear.js',s);
+for(const k of ['hero','fauna'])writeFileSync(`w206-residue-${k}.js`,once(read(`w206-gesture-${k}.js`),'"./w206-gesture-gear.js"','"./w206-residue-gear.js"'));
