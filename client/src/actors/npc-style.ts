@@ -199,11 +199,13 @@ export function takeGreetStarted(g: GreetState): boolean {
  * the yard (working or in the short pause between cycles), not while walking there.
  */
 export function villagerYardProp(n: Pick<NpcState, 'anim' | 'taskKind'> & { taskTargetId?: string | null }): 'tree' | 'stone' | 'fiber' | null {
-  if (n.taskKind !== 'yard' || n.anim === 'walk') return null;
+  if (n.taskKind !== 'yard' || (n.anim !== 'idle' && n.anim !== 'work')) return null;
   const t = String(n.taskTargetId ?? '');
-  if (!t.startsWith('yard:')) return null;
-  const k = t.slice(5);
-  return k === 'stone' ? 'stone' : k === 'fiber' ? 'fiber' : 'tree';
+  // Only the three real yard resources have a local worksite. Shore fishing is separate.
+  if (t === 'yard:tree') return 'tree';
+  if (t === 'yard:stone') return 'stone';
+  if (t === 'yard:fiber') return 'fiber';
+  return null;
 }
 
 /** Which tool mesh a villager holds now: the work's tool when working, else their own (npcTool at creation). */
