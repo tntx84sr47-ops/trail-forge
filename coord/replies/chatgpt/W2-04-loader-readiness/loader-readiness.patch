@@ -1,0 +1,13 @@
+diff --git a/client/src/assets/loader.ts b/client/src/assets/loader.ts
+index 3dbf2b1..e329e77 100644
+--- a/client/src/assets/loader.ts
++++ b/client/src/assets/loader.ts
+@@ -363,7 +363,7 @@ export function trackModelLoads(): void {
+     end(u);
+   };
+   m.itemError = (u: string) => {
+-    if (isModel(u)) modelsInFlight = Math.max(0, modelsInFlight - 1);
++    // LoadingManager pairs itemStart with itemEnd even when itemError fires.
+     err(u);
+   };
+ }
