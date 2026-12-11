@@ -1,0 +1,53 @@
+diff --git a/client/src/world/build-lod.ts b/client/src/world/build-lod.ts
+--- a/client/src/world/build-lod.ts
++++ b/client/src/world/build-lod.ts
+@@ -82,1 +82,7 @@
+-/** Mid LOD: walls + roof slab, no facade / windows / props. */
++// Restrict to native roofed types with known silhouettes; leave player builds and fields unchanged.
++const STAGED_VILLAGE = new Set(['house', 'warehouse', 'market', 'hall', 'workshop', 'forge', 'tower']);
++function stagedVillage(b: PlacedBuild): boolean {
++  return !!b.native && STAGED_VILLAGE.has(b.villageBuildingType ?? '');
++}
++
++/** Mid LOD: walls + roof slab, no facade / windows / props. */
+@@ -96,2 +102,26 @@
+-  const geos = [paint(new THREE.BoxGeometry(w, h * 0.72, d).translate(0, h * 0.36, 0), tint(b))];
+-  if ((b.villageBuildingType ?? 'house') !== 'field') geos.push(paint(new THREE.BoxGeometry(w * 1.12, h * 0.22, d * 1.12).translate(0, h * 0.82, 0), 0x6a4a32));
++  const stage = stagedVillage(b) ? b.stage ?? 'done' : 'done';
++  const geos: THREE.BufferGeometry[] = [];
++  const box = (x: number, y: number, z: number, sx: number, sy: number, sz: number, color: number) =>
++    geos.push(paint(new THREE.BoxGeometry(sx, sy, sz).translate(x, y, z), color));
++  if (stage !== 'done') {
++    const base = stage === 'plan' ? .04 : .18;
++    box(0, base / 2, 0, w, base, d, stage === 'plan' ? 0x9c7953 : 0x9a9088);
++    if (stage === 'frame') {
++      const t = Math.min(.14, w / 5, d / 5), wh = h * .72;
++      for (const x of [-w / 2 + t / 2, w / 2 - t / 2])
++        for (const z of [-d / 2 + t / 2, d / 2 - t / 2])
++          box(x, wh / 2 + base, z, t, wh, t, 0x8b6746);
++      for (const x of [-w / 2 + t / 2, w / 2 - t / 2])
++        box(x, wh + base, 0, t, t, d, 0x8b6746);
++      for (const z of [-d / 2 + t / 2, d / 2 - t / 2])
++        box(0, wh + base, z, w, t, t, 0x8b6746);
++    }
++    if (stage === 'walls' || stage === 'roof')
++      box(0, h * .36, 0, w, h * .72, d, tint(b));
++    if (stage === 'roof')
++      box(0, h * .82, 0, w * 1.12, h * .22, d * 1.12, 0x6a4a32);
++  } else {
++    box(0, h * .36, 0, w, h * .72, d, tint(b));
++    if ((b.villageBuildingType ?? 'house') !== 'field')
++      box(0, h * .82, 0, w * 1.12, h * .22, d * 1.12, 0x6a4a32);
++  }
+@@ -107,2 +137,9 @@
+-export function createFarImpostor(b: PlacedBuild): THREE.Object3D {
+-  const size = dims(b);
++export function createFarImpostor(b: PlacedBuild): THREE.Object3D {
++  if (stagedVillage(b) && (b.stage ?? 'done') !== 'done') {
++    // One merged mesh, no completed-building atlas until construction is finished.
++    const g = createMidBuilding(b);
++    g.name = 'build-lod-far-construction';
++    g.userData.lod = 2;
++    return g;
++  }
++  const size = dims(b);
