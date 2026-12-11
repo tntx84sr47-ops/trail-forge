@@ -1,0 +1,17 @@
+import { readFileSync,writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { dirname,join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+const input=process.argv[2];if(!input)throw Error('pass compiled chunk path');
+const raw=readFileSync(input,'utf8');const sha=s=>createHash('sha256').update(s).digest('hex');if(sha(raw)!=='169374fe430875b383160dc64c48856420129b33781e7b6908ddded136459de3')throw Error('wrong artifact');
+const pairs=[['t.villageId===e.id&&t.profession===`builder`&&t.knockedOutT<=0).length,o={x:i.x','t.villageId===e.id&&t.profession===`builder`&&t.knockedOutT<=0&&t.hiredT<=0&&!Re(t)&&!t.cargo).length,o={x:i.x'],['Math.floor(r*.35*Math.max(1,a)/5)','Math.floor(r*.35*a/5)']];let candidate=raw;for(const [a,b] of pairs){if(candidate.split(a).length!==2)throw Error('preimage');candidate=candidate.replace(a,b);}let reverse=candidate;for(const [a,b] of pairs.slice().reverse())reverse=reverse.replace(b,a);if(reverse!==raw)throw Error('reverse');
+const file=join(dirname(input),'hist-construction-candidate.mjs');writeFileSync(file,candidate);
+const legacy=(await import(pathToFileURL(input))).t,fixed=(await import(pathToFileURL(file))).t;
+function run(createGame,seed,worldV,scenario){const g=createGame({seed,mapId:'moontrail',worldV}),s=g.state,v=s.villages[0],n=s.npcs.find(n=>n.villageId===v.id&&n.profession!=='child'&&n.profession!=='elder');const b=v.buildings.find(b=>b.type==='house');if(!b)throw Error('missing house');
+ s.villages=[v];s.npcs=scenario==='empty'?[]:[n];s.caravans=[];s.raids=[];v.population=s.npcs.map(n=>n.id);s.player.position={x:100000,y:0,z:100000};v.aggregateT=0;v.councilT=v.buildRestT=9999;v.threat=0;for(const x of v.buildings)x.hp=x.maxHp; b.stage='roof';b.progress=0;
+ v.project={type:b.type,buildingId:b.id,need:{wood:8,fiber:6},delivered:{wood:0,stone:0,fiber:0,food:0,hide:0,tools:0,goods:0,coins:0}};
+ v.stock={wood:40,stone:40,food:0,fiber:scenario==='short'?2:30,hide:40,tools:40,goods:40,coins:100};
+ n.profession=scenario==='child'?'child':'builder';n.role=scenario==='child'?'child':'migrant';n.age=0;n.hiredT=scenario==='hired'?9999:0;n.knockedOutT=scenario==='ko'?9999:0;n.cargo=scenario==='cargo'?{resource:'wood',amount:1}:null;n.shopKeep=scenario==='keeper'?'review-stall':undefined;n.taskKind='idle';
+ const start={wood:v.stock.wood,fiber:v.stock.fiber};const report=g.catchUp(2);return {stage:b.stage,progress:b.progress,built:report.built,wood:start.wood-v.stock.wood,fiber:start.fiber-v.stock.fiber,heldWood:v.project?.delivered.wood??0,heldFiber:v.project?.delivered.fiber??0,project:!!v.project,pop:s.npcs.length};}
+let rows=[],fail=0;for(const seed of [7,42,77,123])for(const worldV of [1,2])for(const scenario of ['empty','child','hired','ko','cargo','keeper','worker','short']){const a=run(legacy,seed,worldV,scenario),b=run(fixed,seed,worldV,scenario);rows.push({seed,worldV,scenario,a,b});const blocked=!['worker','short'].includes(scenario);if(blocked){if(a.stage!=='done'||a.built!==1||b.stage!=='roof'||b.built||b.wood||b.fiber||!b.project)fail++;}else if(JSON.stringify(a)!==JSON.stringify(b)||(scenario==='worker'&&(b.stage!=='done'||b.wood!==8||b.fiber!==6||b.built!==1))||(scenario==='short'&&(b.stage!=='roof'||b.built||b.heldWood!==8||b.fiber!==0)))fail++;}
+console.log(JSON.stringify({originalSha:sha(raw),candidateSha:sha(candidate),cases:rows.length,fail,rows},null,2));if(fail)process.exitCode=1;
