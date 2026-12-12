@@ -113,16 +113,25 @@ function aimFactor(root: Object3D, camera: Vector3, direction: Vector3, otherwis
   return along > 0 && along < 25 && lateral < 1.1 ? 0.1 : otherwise;
 }
 
-/** Family-only hook; use the existing normalized aim direction, never a second camera/pose clock. */
-export function updateFamilyCameraFade(hero: Object3D, adam: Object3D, jacqueline: Object3D, camera: Vector3, aimDirection: Vector3 | null) {
+/** Family-only hook; use the existing normalized aim direction, never a second camera/pose clock.
+ * When Adam is shoulder-carried he sits in the camera corridor — keep him opaque for contact reads. */
+export function updateFamilyCameraFade(
+  hero: Object3D,
+  adam: Object3D,
+  jacqueline: Object3D,
+  camera: Vector3,
+  aimDirection: Vector3 | null,
+  opts?: { adamCarried?: boolean },
+) {
   if (aimDirection) {
     setActorCameraFade(hero, aimFactor(hero, camera, aimDirection, 0.45));
-    setActorCameraFade(adam, aimFactor(adam, camera, aimDirection, 1));
+    setActorCameraFade(adam, opts?.adamCarried ? 1 : aimFactor(adam, camera, aimDirection, 1));
     setActorCameraFade(jacqueline, aimFactor(jacqueline, camera, aimDirection, 1));
   } else {
     clearActorCameraFade(hero);
     const heroWorld = hero.getWorldPosition(hero.position.clone());
-    fadeCompanionForCamera(adam, camera, heroWorld);
+    if (opts?.adamCarried) clearActorCameraFade(adam);
+    else fadeCompanionForCamera(adam, camera, heroWorld);
     fadeCompanionForCamera(jacqueline, camera, heroWorld);
   }
 }

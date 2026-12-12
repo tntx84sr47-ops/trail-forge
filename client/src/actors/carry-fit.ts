@@ -15,8 +15,10 @@ export interface CarryFit {
 }
 
 export const CHILD_TO_CARRIER = 0.5; // a toddler is about half of an adult
-export const SHOULDER_FRAC = 0.8; // shoulder height as a fraction of body height
+export const SHOULDER_FRAC = 0.74; // a bit below the neck so arms wrap the torso (was 0.8 — perched on the head)
 const LEGS_HANG = 0.4; // bent knees: feet hang this fraction of the child's height below his hips
+
+
 
 /**
  * carrierH: standing height of the carrier (m). childPerScale: the child's height when his root scale is 1.

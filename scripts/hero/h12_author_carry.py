@@ -17,7 +17,9 @@ import bpy
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from h12_author_lib import frame_span, polish_window  # noqa: E402
-SRC = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.glb"
+# Prefer pristine clip (no stacked polish). Fallback to the live reference.
+PRISTINE = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.pristine.glb"
+SRC = PRISTINE if PRISTINE.is_file() else ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.glb"
 BLEND = ROOT / "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-carry.blend"
 OUT_GLB = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.glb"
 PUBLIC = ROOT / "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-carry-h12.glb"
@@ -61,37 +63,43 @@ def polish_carry(arm) -> dict:
     meta = polish_window(
         action,
         center=mid,
-        half_width=0.22,
+        half_width=0.35,
         deltas=(
-            ("spine_01", (-6.0, 0.0, 0.0)),
-            ("spine_02", (-4.0, 0.0, 0.0)),
-            ("upperarm_l", (-55.0, 25.0, 0.0)),
-            ("upperarm_r", (-55.0, -25.0, 0.0)),
-            ("lowerarm_l", (-70.0, 0.0, 0.0)),
-            ("lowerarm_r", (-70.0, 0.0, 0.0)),
-            ("hand_l", (-10.0, 0.0, 0.0)),
-            ("hand_r", (-10.0, 0.0, 0.0)),
-            ("index_01_r", (48.0, 0.0, 0.0)),
-            ("index_02_r", (38.0, 0.0, 0.0)),
-            ("middle_01_r", (50.0, 0.0, 0.0)),
-            ("middle_02_r", (40.0, 0.0, 0.0)),
-            ("ring_01_r", (48.0, 0.0, 0.0)),
-            ("ring_02_r", (36.0, 0.0, 0.0)),
-            ("thumb_01_r", (20.0, 28.0, 0.0)),
-            ("thumb_02_r", (25.0, 0.0, 0.0)),
-            ("index_01_l", (48.0, 0.0, 0.0)),
-            ("index_02_l", (38.0, 0.0, 0.0)),
-            ("middle_01_l", (50.0, 0.0, 0.0)),
-            ("middle_02_l", (40.0, 0.0, 0.0)),
-            ("ring_01_l", (48.0, 0.0, 0.0)),
-            ("ring_02_l", (36.0, 0.0, 0.0)),
-            ("thumb_01_l", (20.0, -28.0, 0.0)),
-            ("thumb_02_l", (25.0, 0.0, 0.0)),
+            ("spine_01", (-8.0, 0.0, 0.0)),
+            ("spine_02", (-6.0, 0.0, 0.0)),
+            # Arms raise + wrap inward around a shoulder-carried child
+            ("upperarm_l", (-72.0, 38.0, 8.0)),
+            ("upperarm_r", (-72.0, -38.0, -8.0)),
+            ("lowerarm_l", (-88.0, 12.0, 0.0)),
+            ("lowerarm_r", (-88.0, -12.0, 0.0)),
+            ("hand_l", (-18.0, 10.0, -12.0)),
+            ("hand_r", (-18.0, -10.0, 12.0)),
+            # Stronger two-hand wrap curl
+            ("index_01_r", (68.0, 0.0, 0.0)),
+            ("index_02_r", (55.0, 0.0, 0.0)),
+            ("index_03_r", (40.0, 0.0, 0.0)),
+            ("middle_01_r", (70.0, 0.0, 0.0)),
+            ("middle_02_r", (58.0, 0.0, 0.0)),
+            ("middle_03_r", (42.0, 0.0, 0.0)),
+            ("ring_01_r", (65.0, 0.0, 0.0)),
+            ("ring_02_r", (52.0, 0.0, 0.0)),
+            ("thumb_01_r", (30.0, 40.0, 0.0)),
+            ("thumb_02_r", (35.0, 0.0, 0.0)),
+            ("index_01_l", (68.0, 0.0, 0.0)),
+            ("index_02_l", (55.0, 0.0, 0.0)),
+            ("index_03_l", (40.0, 0.0, 0.0)),
+            ("middle_01_l", (70.0, 0.0, 0.0)),
+            ("middle_02_l", (58.0, 0.0, 0.0)),
+            ("middle_03_l", (42.0, 0.0, 0.0)),
+            ("ring_01_l", (65.0, 0.0, 0.0)),
+            ("ring_02_l", (52.0, 0.0, 0.0)),
+            ("thumb_01_l", (30.0, -40.0, 0.0)),
+            ("thumb_02_l", (35.0, 0.0, 0.0)),
         ),
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "two-arm carry lift + grip curl (quaternion)"
+    meta["intent"] = "shoulder-carry arm wrap + stronger two-hand curl (pristine base)"
     return meta
 
 
@@ -158,7 +166,7 @@ def main() -> int:
         "role": "H12",
         "utc": "2026-12-12T18:50Z",
         "action": ACTION_NAME,
-        "source_ref": str(SRC.relative_to(ROOT)),
+        "source_ref": str(SRC.relative_to(ROOT)) if SRC.is_relative_to(ROOT) else str(SRC),
         "blend": str(BLEND.relative_to(ROOT)),
         "glb": str(OUT_GLB.relative_to(ROOT)),
         "public": str(PUBLIC.relative_to(ROOT)),

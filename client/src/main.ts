@@ -1768,7 +1768,14 @@ function frame(now: number) {
   // old code mutated shared materials, which also unbatched the rigs). aiming = the shot line, otherwise the companion corridor ====
   {
     const t = String(game.state.hotbar[game.state.hotbarIndex] ?? '');
-    updateFamilyCameraFade(character.root, adam.root, jacq.root, camRig.camera.position, p.aiming || t === 'dart_rifle' || t === 'net_gun' ? shotDir : null);
+    updateFamilyCameraFade(
+      character.root,
+      adam.root,
+      jacq.root,
+      camRig.camera.position,
+      p.aiming || t === 'dart_rifle' || t === 'net_gun' ? shotDir : null,
+      { adamCarried: !!game.state.companion.carried },
+    );
   }
   // ==== LEAD end ====
   if (p.aiming) camRig.camera.fov = THREE.MathUtils.lerp(camRig.camera.fov, ADS_FOV, 0.14);
