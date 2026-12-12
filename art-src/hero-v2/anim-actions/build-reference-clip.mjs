@@ -7,6 +7,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const JSON_CHUNK = 0x4e4f534a, BIN_CHUNK = 0x004e4942;
 const fail = s => { throw new Error('H12: ' + s); };
@@ -147,4 +148,4 @@ async function main() {
   await writeFile(target+'.receipt.json',JSON.stringify(receipt,null,2),{flag:'wx'});
   console.log(JSON.stringify(receipt));
 }
-if(process.argv[1]&&import.meta.url===new URL('file://'+resolve(process.argv[1])).href) await main();
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href) await main();
