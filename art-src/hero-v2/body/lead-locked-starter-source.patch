@@ -1,0 +1,121 @@
+diff --git a/scripts/hero/build_hero_g1.py b/scripts/hero/build_hero_g1.py
+index 149c18e..62467e5 100644
+--- a/scripts/hero/build_hero_g1.py
++++ b/scripts/hero/build_hero_g1.py
+@@ -10,6 +10,7 @@
+ import hashlib
+ import json
+ import math
++import os
+ import platform
+ import sys
+ from pathlib import Path
+@@ -32,6 +33,7 @@
+     "toddler": dict(gender=0.5, age=0.06, muscle=0.5, weight=0.5, height=0.5, proportions=0.5),
+ }
+ PRESETS.update({k: v["macro"] for k, v in hf.FATHERS.items()})
++PRESETS["starter-review"] = dict(gender=1.0, age=13.0/48.0, muscle=0.5, weight=0.5, height=0.5, proportions=0.5)
+ SKIN = (0.62, 0.42, 0.32, 1.0)
+ FACE_GROUPS = {"body": 0}  # the CC0 eyeball / lash helper meshes render as flat slits behind the lids here: the face presets use own UV-sphere eyes
+ 
+@@ -61,13 +63,65 @@
+     return x * x * (3 - 2 * x)
+ 
+ 
+-def build(preset):
++def locked_starter(Vd, blends, base):
++    """Only the approved H01 review recipe; never auto-run on other presets."""
++    root = Path(__file__).resolve().parents[2]
++    sys.path.insert(0, str(root / "art-src" / "hero-v2" / "body"))
++    from apply_body_details import apply_body_details, coordinates_sha256, git_blob, body_triangles, apply_rows
++    def exact(path, expected):
++        raw = Path(path).read_bytes()
++        require(git_blob(raw) == expected, f"locked input mismatch: {path}")
++        return raw
++    recipe = json.loads(exact(os.environ["H02_STARTER_RECIPE"], "ce8db1f7635551092a14bcd14404cb9c3cb3428f"))
++    require(recipe["status"] == "H01_AUTHORIZED_FOR_ONE_ART_REVIEW_BUILD_ONLY", "review scope mismatch")
++    require(not recipe["release_approval"] and not recipe["final_art_approval"], "unexpected approval scope")
++    exact(base, recipe["base_obj_blob"])
++    macro = recipe["macro_inputs"]
++    require(len(blends) == len(macro), "macro count")
++    for (rel, w), e in zip(blends, macro):
++        require(rel == "macrodetails/" + e["name"] and abs(w-e["w"]) < 1e-12, "macro order/weight")
++        path = mh.data_dir() / "targets" / rel
++        exact(path, e["blob"])
++        require(len(mh.load_target(path)) == e["rows"], "macro row count")
++    body, details = apply_body_details(Vd, base, {
++        "approvalRef": "H01 c627aa4e1985f0dc46a69ebfc733bb2e22e24491 / one review build",
++        "inputCoordinatesSha256": coordinates_sha256(Vd),
++        "weights": recipe["body_details"]["signed_weights"],
++    })
++    head = json.loads(exact(os.environ["H02_HEAD_LAYER"], recipe["head_layer"]["blob"]))
++    rows = {}
++    for row in head["rows"]:
++        require(len(row) == 4, "invalid head row")
++        i, *d = row
++        require(type(i) is int and 0 <= i < 19158 and i not in rows and all(math.isfinite(x) for x in d), "head source ID")
++        rows[i] = tuple(d)
++    require(len(rows) == recipe["head_layer"]["rows"], "head row count")
++    tris = body_triangles(Path(base).read_bytes())
++    joined, head_receipt = apply_rows(body, tris, [(rows, 1.0)])
++    # Combined macro->joined check (same source ID domain, no shape reapplication).
++    delta = {i: tuple(b-a for a,b in zip(p,q)) for i,(p,q) in enumerate(zip(Vd,joined)) if p != q}
++    _, combined = apply_rows(Vd, tris, [(delta, 1.0)])
++    ref = json.loads(exact(os.environ["H02_COORD_REFERENCE"], "2b578282e8cc616a4884a297d392d73d4f90669b"))
++    require(ref["recipeCommit"] == "c627aa4e1985f0dc46a69ebfc733bb2e22e24491" and len(ref["positions"]) == 19158, "reference scope")
++    residual = max(math.dist(p,q) for p,q in zip(joined,ref["positions"]))
++    require(residual <= 1e-7, f"shared coordinate mismatch (dm): {residual}")
++    return joined, {"body":details, "head":head_receipt, "combined":combined,
++                    "joinedCoordinatesSha256":coordinates_sha256(joined),
++                    "maxReferenceResidualDm":residual,
++                    "status":"LOCKED_STARTER_SOURCE_FOR_REVIEW_NOT_FINAL_ART"}
++
++
++def build(preset, source_dir=None):
+     V, VT, groups = mh.load_obj(mh.data_dir() / "3dobjs" / "base.obj")
+     fspec = hf.FATHERS.get(preset)
+     blends = mh.blend_targets(**PRESETS[preset])
+     Vd, used = mh.deformed_vertices(V, blends, fspec["face"] if fspec else ())
+     missing = [u for u in used if u[2] == "MISSING"]
+     require(not missing, f"missing targets: {missing}")
++    locked_info = None
++    if preset == "starter-review":
++        require(source_dir is not None, "fresh source stage directory required")
++        Vd, locked_info = locked_starter(Vd, blends, mh.data_dir() / "3dobjs" / "base.obj")
+     # obj (dm, Y up, +Z front) -> Blender metres (x, -z, y), feet on the ground, centred on x
+     ys = [v[1] for v in Vd[:13380]]
+     foot = min(ys)
+@@ -97,6 +151,12 @@
+         p.use_smooth = True
+     body = bpy.data.objects.new("H_Body", me)
+     bpy.context.scene.collection.objects.link(body)
++    if locked_info is not None:
++        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "art-src" / "hero-v2" / "face-rig"))
++        from stage_lead_face_source import stage
++        stage(body, Vd, mh.data_dir() / "3dobjs" / "base.obj", source_dir)
++        body["source_pose"] = "A-pose"
++        (source_dir / "locked-recipe-receipt.json").write_text(json.dumps(locked_info, indent=2)+"\n", encoding="utf-8")
+     if fspec:
+         # skin tints (multiplied with the skin colour): lips, brows, cheeks, eye bags — masks = the vertex sets of the CC0 targets that move those parts
+         tint = [[1.0, 1.0, 1.0, 1.0] for _ in range(nv)]
+@@ -509,6 +569,20 @@
+     blend, glb = out / f"{stem}.blend", out / f"{stem}.glb"
+     bpy.ops.wm.read_factory_settings(use_empty=True)
+     scene = bpy.context.scene
++    if preset == "starter-review":
++        source_dir = out / "starter-source"
++        body, arm, height, used, eyes, fspec = build(preset, source_dir)
++        # Private editable source, not a public/runtime model. No placeholder export.
++        body.hide_render = True
++        authoring = source_dir / "source-authoring.blend"
++        bpy.ops.wm.save_as_mainfile(filepath=str(authoring), compress=True)
++        require(authoring.is_file() and authoring.stat().st_size <= 10 * 1024 * 1024, "authoring blend budget")
++        receipt = {"status":"STARTER_A_POSE_SOURCE_ONLY_NOT_FINAL_ART", "blend":sha(authoring),
++                   "source":sha(source_dir / "joined-source.obj"), "height_m":height,
++                   "bones":len(arm.data.bones), "vertices":len(body.data.vertices)}
++        (source_dir / "authoring-receipt.json").write_text(json.dumps(receipt,indent=2)+"\n", encoding="utf-8")
++        print("HERO_STARTER_SOURCE", json.dumps(receipt))
++        return
+     body, arm, height, used, eyes, fspec = build(preset)
+     arms_down_rest(body, arm)
+     # eyes were located in the A-pose build: the head did not move, they stay valid
