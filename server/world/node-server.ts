@@ -12,6 +12,7 @@ import { testBoss } from './test-combat.ts'; // ==== COMBAT ==== CQ4 two-phone e
 import { preloadRoomPhys } from '../../shared/physics/room-phys.ts'; // ==== COMBAT ==== C-A4
 import { invariantsRoute, vitalsRoute } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5, S-0d4f95d
 import { nodeQaInbox } from './qa-inbox-node.ts'; // ==== LIVEOPS ==== QA-INBOX-1
+import { adminRestoreRoute } from './admin-restore-route.ts'; // ==== LIVEOPS ==== ADMIN-NODE
 
 const dir = process.env.TF_DATA || path.resolve(process.cwd(), 'server/data/tf2');
 fs.mkdirSync(dir, { recursive: true });
@@ -142,6 +143,7 @@ const server = http.createServer((req, res) => {
   if (qa.route(req, res)) return; // ==== LIVEOPS ==== QA-INBOX-1
   const inv = invariantsRoute(req.url ?? '/', req.method ?? 'GET', req.headers.authorization, process.env.ADMIN_TOKEN, hub.watch) ?? vitalsRoute(req.url ?? '/', req.method ?? 'GET', req.headers.authorization, process.env.ADMIN_TOKEN, () => hub.adminVitals()); // ==== LIVEOPS ==== S-b7e4cd5, S-0d4f95d /admin/vitals
   if (inv) return void (res.writeHead(inv.status, { 'content-type': 'application/json', 'cache-control': 'no-store' }), res.end(inv.body)); // ==== LIVEOPS ====
+  const adm = adminRestoreRoute(req.url ?? '/', req.method ?? 'GET', req.headers.authorization, process.env.ADMIN_TOKEN, hub); if (adm) return void adm.then((r) => (res.writeHead(r.status, { 'content-type': 'application/json', 'cache-control': 'no-store' }), res.end(r.body)), () => (res.writeHead(500), res.end('{"ok":false,"err":"server"}'))); // ==== LIVEOPS ==== ADMIN-NODE /admin/copies|restore
   if (process.env.TF_TEST === '1' && testHook(req, res)) return;
   if (req.url === '/health') {
     res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });

@@ -4,6 +4,8 @@
    live server is not touched (a real run sets a new ADMIN_TOKEN secret, which restarts the live server).
 
      node scripts/restore-world-dry-run.mjs            (starts `wrangler dev` itself on :8795 with a fresh store)
+     node scripts/restore-world-dry-run.mjs --node     (ADMIN-NODE: the self-hosted Node room server instead — builds
+                                                        server/dist/tf2.mjs and runs it on :8795 with a fresh TF_DATA)
      node scripts/restore-world-dry-run.mjs --url http://127.0.0.1:8795 --token T   (an already running worker / Node server)
 
    What it proves, in order:
@@ -29,6 +31,7 @@ const arg = (k) => {
 };
 const PORT = Number(arg('port') ?? 8795);
 let base = arg('url') ?? `http://127.0.0.1:${PORT}`;
+const NODE = process.argv.includes('--node');
 const TOKEN = arg('token') ?? 'dryrun' + Math.random().toString(36).slice(2, 14);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const step = (s) => console.log(`\n== ${s}`);
@@ -56,7 +59,10 @@ async function startWorker() {
     /* free: good */
   }
   const persist = fs.mkdtempSync(path.join(os.tmpdir(), 'tf-restore-dry-'));
-  worker = spawn('npx', ['wrangler', 'dev', '--config', 'server/cf/wrangler.toml', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', persist, '--var', `ADMIN_TOKEN:${TOKEN}`, '--var', 'TF_COMMIT:dryrun'], {
+  if (NODE) execFileSync('npm', ['run', '-s', 'build:server'], { stdio: 'inherit' });
+  worker = NODE
+    ? spawn('node', ['server/dist/tf2.mjs'], { env: { ...process.env, PORT: String(PORT), TF_DATA: persist, ADMIN_TOKEN: TOKEN, TF_COMMIT: 'dryrun' }, stdio: ['ignore', 'pipe', 'pipe'], detached: true })
+    : spawn('npx', ['wrangler', 'dev', '--config', 'server/cf/wrangler.toml', '--port', String(PORT), '--ip', '127.0.0.1', '--persist-to', persist, '--var', `ADMIN_TOKEN:${TOKEN}`, '--var', 'TF_COMMIT:dryrun'], {
     env: { ...process.env, WRANGLER_SEND_METRICS: 'false' },
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true, // own process group: stop() ends npx, wrangler AND workerd (a SIGTERM to npx alone left workerd serving)
@@ -72,7 +78,7 @@ async function startWorker() {
     }
     await wait(500);
   }
-  fail(`wrangler dev did not start:\n${log.slice(-2000)}`);
+  fail(`${NODE ? 'node server' : 'wrangler dev'} did not start:\n${log.slice(-2000)}`);
 }
 
 /** One player on the real socket. Keeps the state from snap + frames. */
@@ -165,7 +171,7 @@ function runWorkflow(code, action, from = 'h0') {
 }
 
 if (!arg('url')) {
-  step(`start the real worker code: wrangler dev :${PORT} (local workerd, fresh store, ADMIN_TOKEN as a local var)`);
+  step(NODE ? `start the self-hosted Node room server :${PORT} (server/dist/tf2.mjs, fresh TF_DATA, ADMIN_TOKEN env)` : `start the real worker code: wrangler dev :${PORT} (local workerd, fresh store, ADMIN_TOKEN as a local var)`);
   await startWorker();
 }
 console.log(`server ${base}: ${(await (await fetch(`${base}/health`)).text()).slice(0, 120)}`);
@@ -235,6 +241,6 @@ const day = runWorkflow(a.code, 'restore', 'day');
 console.log(day.out);
 if (day.exit !== 0) fail(`restore from=day exit ${day.exit}`);
 
-console.log(`\nPASS restore-world dry-run on ${base}: list, busy refusal, restore h0 + day, world back, replaced world kept as ${kept}`);
+console.log(`\nPASS restore-world dry-run on ${NODE ? 'the Node server ' : ''}${base}: list, busy refusal, restore h0 + day, world back, replaced world kept as ${kept}`);
 stop();
 process.exit(0);
