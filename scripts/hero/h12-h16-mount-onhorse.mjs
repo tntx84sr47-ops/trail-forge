@@ -189,7 +189,7 @@ await writeFile(
     stats,
     reinProbe,
     shots: ['mid', 'close', 'side', 'front'],
-    seat: 'astride + riderLift 1.45; horse back-offset 0.18 (mid-barrel) + moderated thigh wrap',
+    seat: 'astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap',
     reins: 'short palm→withers tubes clamped to 0.38m (held-grip read)',
     fade: 'ridden horse skipped in fadeNearBodies (opaque seat read)',
     pages_dispatch: false,

@@ -6,8 +6,8 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-mount.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-mount-h12.glb",
-  "sha256": "6f32ea1649e7925cc8979a77cff32cace8e9d675e69c4e7186a6f34012e7898a",
-  "bytes": 3672648,
+  "sha256": "a48563e51038cef938fad6168d70a3e238c647563e6065e783db2cdc8155ca22",
+  "bytes": 3672368,
   "authoring": {
     "action": "H12_Mount",
     "frame0": 0.0,
@@ -19,8 +19,8 @@
       {
         "bone": "thigh_l",
         "delta_deg": [
-          32.0,
-          20.0,
+          42.0,
+          34.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -29,8 +29,8 @@
       {
         "bone": "thigh_r",
         "delta_deg": [
-          32.0,
-          -20.0,
+          42.0,
+          -34.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -39,8 +39,8 @@
       {
         "bone": "calf_l",
         "delta_deg": [
-          -42.0,
-          6.0,
+          -52.0,
+          14.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -49,8 +49,8 @@
       {
         "bone": "calf_r",
         "delta_deg": [
-          -42.0,
-          -6.0,
+          -52.0,
+          -14.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -59,7 +59,7 @@
       {
         "bone": "pelvis",
         "delta_deg": [
-          -10.0,
+          -6.0,
           0.0,
           0.0
         ],
@@ -69,7 +69,7 @@
       {
         "bone": "spine_01",
         "delta_deg": [
-          3.0,
+          4.0,
           0.0,
           0.0
         ],
@@ -79,7 +79,7 @@
       {
         "bone": "spine_02",
         "delta_deg": [
-          2.0,
+          3.0,
           0.0,
           0.0
         ],
@@ -360,72 +360,72 @@
     "mid": {
       "frame": 203,
       "foot_l": [
-        -0.091,
-        -0.4371,
-        0.2372
+        -0.1537,
+        -0.252,
+        0.1575
       ],
       "foot_r": [
-        0.4493,
-        -0.5776,
-        0.6121
+        0.5557,
+        -0.3839,
+        0.5137
       ],
       "hand_r": [
         -0.2037,
-        -0.0851,
-        0.9
+        -0.0705,
+        0.8912
       ],
       "calf_l": [
-        -0.0248,
-        -0.2978,
-        0.672
+        -0.0613,
+        -0.1687,
+        0.6018
       ],
       "calf_r": [
-        0.1887,
-        -0.3248,
-        0.8967
+        0.2437,
+        -0.2145,
+        0.8084
       ],
       "pelvis": [
         -0.0,
         -0.0062,
         0.9959
       ],
-      "sole_y": -0.5776,
-      "knee_spread": 0.2135
+      "sole_y": -0.3839,
+      "knee_spread": 0.305
     },
     "end": {
       "frame": 369,
       "foot_l": [
-        -0.4188,
-        -0.3041,
-        0.3404
+        -0.4614,
+        -0.0749,
+        0.2896
       ],
       "foot_r": [
-        0.419,
-        -0.3042,
-        0.3406
+        0.4616,
+        -0.075,
+        0.2898
       ],
       "hand_r": [
         -0.2033,
-        -0.153,
-        0.9502
+        -0.1432,
+        0.9339
       ],
       "calf_l": [
-        -0.1894,
-        -0.2241,
-        0.7326
+        -0.2106,
+        -0.0778,
+        0.6768
       ],
       "calf_r": [
-        0.1895,
-        -0.2242,
-        0.7327
+        0.2106,
+        -0.0779,
+        0.6769
       ],
       "pelvis": [
         -0.0,
         -0.0062,
         0.9959
       ],
-      "sole_y": -0.3042,
-      "knee_spread": 0.3789
+      "sole_y": -0.075,
+      "knee_spread": 0.4212
     }
   },
   "notes": [

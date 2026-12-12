@@ -402,7 +402,7 @@ const ident = new THREE.Quaternion();
 const wristWorld = new THREE.Vector3();
 
 /** Fallback wrist-local palm point if finger bones are missing. */
-const H12_PALM_GRIP = new THREE.Vector3(0.01, -0.095, 0.035);
+const H12_PALM_GRIP = new THREE.Vector3(0.008, -0.11, 0.028);
 const _gripA = new THREE.Vector3();
 const _gripB = new THREE.Vector3();
 const _gripC = new THREE.Vector3();
@@ -419,12 +419,13 @@ function rightPalmContact(model: THREE.Object3D | undefined): THREE.Vector3 | nu
   if (!mid || !th) return null;
   mid.getWorldPosition(_gripA);
   th.getWorldPosition(_gripB);
-  wristWorld.copy(_gripA).lerp(_gripB, 0.42);
+  // Bias toward middle proximal (finger curl) so the handle seats inside the fist.
+  wristWorld.copy(_gripA).lerp(_gripB, 0.32);
   const hand = model.getObjectByName('hand_r');
   if (hand) {
-    // Mild seat into the palm — strong lerp left the handle beside empty fingers.
+    // Stronger palm seat — 0.28 left ~6cm float; pull handle into hand_r.
     hand.getWorldPosition(_gripC);
-    wristWorld.lerp(_gripC, 0.16);
+    wristWorld.lerp(_gripC, 0.42);
   }
   return wristWorld;
 }

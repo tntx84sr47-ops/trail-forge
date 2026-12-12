@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T21:41:07.370Z",
-  "tip": "b7fd29a70",
+  "utc": "2026-12-12T21:56:56.233Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -8,41 +8,41 @@
   },
   "clips": {
     "gather": {
-      "gapPalmSocketM": 0.073,
+      "gapPalmSocketM": 0.054,
       "fingerGapsM": {
-        "hand_r": 0.073,
-        "middle_01_r": 0.046,
-        "thumb_01_r": 0.034,
-        "index_03_r": 0.053,
-        "middle_03_r": 0.056
+        "hand_r": 0.054,
+        "middle_01_r": 0.063,
+        "thumb_01_r": 0.026,
+        "index_03_r": 0.065,
+        "middle_03_r": 0.063
       }
     },
     "craft": {
-      "gapPalmSocketM": 0.073,
+      "gapPalmSocketM": 0.054,
       "fingerGapsM": {
-        "hand_r": 0.073,
-        "middle_01_r": 0.046,
-        "thumb_01_r": 0.034,
-        "index_03_r": 0.04,
-        "middle_03_r": 0.041
+        "hand_r": 0.054,
+        "middle_01_r": 0.063,
+        "thumb_01_r": 0.026,
+        "index_03_r": 0.052,
+        "middle_03_r": 0.046
       }
     },
     "carry": {
       "carried": true
     },
     "mount": {
-      "seat": "astride + riderLift 1.45; horse back-offset 0.18 (mid-barrel) + moderated thigh wrap",
+      "seat": "astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap",
       "reins": "short palm\u2192withers tubes clamped to 0.38m (held-grip read)",
       "reinProbe": {
-        "gapHandLWithersM": 0.341,
-        "gapHandRWithersM": 0.341,
-        "reinTubeLM": 0.341,
-        "reinTubeRM": 0.341,
+        "gapHandLWithersM": 0.353,
+        "gapHandRWithersM": 0.353,
+        "reinTubeLM": 0.353,
+        "reinTubeRM": 0.353,
         "maxTubeM": 0.38
       },
       "fade": "ridden horse skipped in fadeNearBodies (opaque seat read)"
     }
   },
   "pages_dispatch": false,
-  "note": "Short held reins (\u22640.38m) from MH palms toward withers; mid-barrel seat."
+  "note": "riderLift 1.55 + wide thigh wrap; palm seat lerp 0.42 (gap~5.4cm); short reins \u22640.38m."
 }
