@@ -76,6 +76,28 @@ def mapped_deltas(target, source_ids, body_ids, matrix):
     return [transform(target.get(i, (0., 0., 0.)), matrix) for i in source_ids]
 
 
+def resolve_source_ids(obj, name, count, body, approved_source_sha256):
+    """Explicit source-ID interchange; no automatic alias or nearest-neighbour fallback."""
+    attr = obj.data.attributes.get(name)
+    if attr is None or attr.domain != 'POINT' or attr.data_type != 'INT':
+        raise ValueError('POINT/INT source ID attribute required: ' + name)
+    ids = [x.value for x in attr.data]
+    if len(ids) != len(obj.data.vertices) or any(not 0 <= i < count for i in ids):
+        raise ValueError('invalid source ID attribute')
+    if not body.issubset(ids):
+        raise ValueError('joined body source IDs must be complete; retopology needs separate correspondence')
+    other = obj.data.attributes.get('mh_source_id' if name == 'source_id' else 'source_id')
+    if other is not None and (other.domain != 'POINT' or other.data_type != 'INT' or [x.value for x in other.data] != ids):
+        raise ValueError('conflicting source ID attributes')
+    if name == 'source_id':
+        if (not approved_source_sha256 or len(approved_source_sha256) != 64
+                or any(c not in '0123456789abcdef' for c in approved_source_sha256.lower())
+                or obj.get('source_id_base') != 0
+                or obj.get('source_sha256') != approved_source_sha256.lower()):
+            raise ValueError('H02 source_id requires zero-based metadata and exact approved source SHA256')
+    return ids
+
+
 def source_bank(root, count):
     manifest = json.loads((root/'SOURCE-PINS.json').read_text())
     if manifest['source_commit'] != 'a8bc2d54ff0ac92e78ff71431b1023eda42bf482':
@@ -133,6 +155,8 @@ def main(argv):
     p.add_argument('--input-blend', type=pathlib.Path)
     p.add_argument('--input-sha256')
     p.add_argument('--object')
+    p.add_argument('--source-id-attribute', choices=('mh_source_id', 'source_id'), default='mh_source_id')
+    p.add_argument('--approved-source-sha256', help='Exact H02 full morphed source OBJ SHA256; required with source_id')
     p.add_argument('--weights', nargs=3, type=float)
     p.add_argument('--matrix', nargs=9, type=float, help='Raw hm08 delta to mesh-local 3x3, row major; approved by H02/H10')
     p.add_argument('--output-blend', type=pathlib.Path)
@@ -160,14 +184,10 @@ def main(argv):
     obj = bpy.data.objects.get(a.object)
     if obj is None or obj.type != 'MESH' or obj.data.shape_keys is not None or obj.data.users != 1:
         p.error('requires uniquely owned mesh without shape keys; never overwrite existing rig')
-    attr = obj.data.attributes.get('mh_source_id')
-    if attr is None or attr.domain != 'POINT' or attr.data_type != 'INT':
-        p.error('POINT/INT mh_source_id required; no inferred nearest-neighbor mapping')
-    ids = [x.value for x in attr.data]
-    if len(ids) != len(obj.data.vertices) or any(not 0 <= i < count for i in ids):
-        p.error('invalid source ID attribute')
-    if not body.issubset(ids):
-        p.error('joined body source IDs must be complete; retopology needs separate correspondence')
+    try:
+        ids = resolve_source_ids(obj, a.source_id_attribute, count, body, a.approved_source_sha256)
+    except ValueError as exc:
+        p.error(str(exc))
     prepared = {}
     omitted_nonbody = {}
     present = set(ids)
@@ -184,7 +204,7 @@ def main(argv):
         for i, v in enumerate(delta):
             key.data[i].co = tuple(basis.data[i].co[j]+v[j] for j in range(3))
     bpy.ops.wm.save_as_mainfile(filepath=str(a.output_blend.resolve()), compress=True)
-    print(json.dumps({'status':'candidate shapes only; artist/contact/export review required', 'keys':names, 'vertices':len(ids), 'input_sha256':a.input_sha256, 'output_sha256':hashlib.sha256(a.output_blend.read_bytes()).hexdigest(), 'weights':a.weights, 'matrix':m, 'omitted_nonbody_source_ids':omitted_nonbody}, indent=2))
+    print(json.dumps({'status':'candidate shapes only; artist/contact/export review required', 'keys':names, 'vertices':len(ids), 'input_sha256':a.input_sha256, 'output_sha256':hashlib.sha256(a.output_blend.read_bytes()).hexdigest(), 'weights':a.weights, 'matrix':m, 'source_id_attribute':a.source_id_attribute, 'approved_source_sha256':a.approved_source_sha256, 'omitted_nonbody_source_ids':omitted_nonbody}, indent=2))
 
 
 if __name__ == '__main__':
