@@ -1,6 +1,7 @@
 /* ITEMS B4: a graded, worn item handed from one phone to another through the server room (Family), with real CDP taps at 956x440.
    The exchange window shows the instance (grade frame + name + condition) on both phones; after both confirm, the SAME uid with the
-   same grade and durability is in B's bag and gone from A's. Needs `npm run build:server` first (TF_TEST=1 hooks). */
+   same grade and durability is in B's bag and gone from A's. Needs `npm run build:server` first (TF_TEST=1 hooks) — server/dist is
+   git-ignored, so an old bundle silently tests old server code (I-H5 found one from 12-06). */
 import { test, expect, type Page } from '@playwright/test';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
@@ -56,8 +57,9 @@ test('ITEMS-B4: graded axe (uid, grade, durability) moves between two phones by 
   const A0 = await launch({ width: 956, height: 440 }, QUERY);
   const B0 = await launch({ width: 956, height: 440 }, QUERY);
   for (const x of [A0, B0]) x.page.on('pageerror', (e) => errors.push(String(e)));
+  for (const x of [A0, B0]) await x.page.waitForFunction(() => !!(window as any).__tf?.net, null, { timeout: 120_000 }); // I-H5: a busy machine boots slower
   await ev(A0.page, `tf.net.createRoom('family')`);
-  await A0.page.waitForFunction(() => (window as any).__tf.net.room?.code, null, { timeout: 30_000 });
+  await A0.page.waitForFunction(() => (window as any).__tf?.net?.room?.code, null, { timeout: 30_000 });
   const code = (await ev(A0.page, 'tf.net.room.code')) as string;
   await ev(B0.page, `tf.net.joinRoom(${JSON.stringify(code)})`);
   for (const p of [A0.page, B0.page]) {
@@ -78,9 +80,19 @@ test('ITEMS-B4: graded axe (uid, grade, durability) moves between two phones by 
   await when(A.page, `tf.state.inventory.some(s => s.id === 'pick' && s.uid)`, 60_000);
   const before = (await ev(A.page, `tf.state.inventory.filter(s => s.id === 'pick' && s.uid).pop()`)) as { uid: string; g: number; dur: number };
 
-  await tapSel(A, '[data-act="menu"]');
-  await tapSel(A, '[data-m="exchange"]');
-  await tapSel(A, `[data-xo="${B.id}"]`);
+  // I-H5: the invite tap can land while the menu still slides in; a player taps again until the trade exists in the room
+  const tradeOpen = `Object.values(tf.state.market.trades ?? {}).some(t => t.offer && t.offer['${B.id}'])`;
+  let invited = false;
+  for (let i = 0; i < 5 && !invited; i++) {
+    if (!(await A.page.locator(`[data-xo="${B.id}"]`).count())) {
+      await ev(A.page, `tf.command({ type: 'openPanel', panel: null })`);
+      await tapSel(A, '[data-act="menu"]');
+      await tapSel(A, '[data-m="exchange"]');
+    }
+    await tapSel(A, `[data-xo="${B.id}"]`);
+    invited = await when(A.page, tradeOpen, 15_000).then(() => true, () => false);
+  }
+  if (!invited) throw new Error('A tapped B five times and no trade opened in the room');
   await when(B.page, `!!document.querySelector('.mk-xwrap')`, 90_000);
   // A real player taps again if the window redrew under the finger; the state is the judge.
   let offered = false;

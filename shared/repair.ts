@@ -749,20 +749,29 @@ export function itemsCommand(state: GameState, cmd: { type: string } & Record<st
 
 // ---------------------------------------------------------------------------------------------------------------- tick
 
-const riding = new WeakMap<GameState, { x: number; z: number; m: number; t: number; load?: Load; nb?: number }>();
+type Ride = { x: number; z: number; m: number; t: number; load?: Load; nb?: number };
+/** I-H5: one record per room member (state.activeId), not per world: in a room every member's tick runs on the same state
+ *  object with that member's slice swapped in, so a shared record mixed the one-second timer (the upkeep always fell on the
+ *  same member) and the last position (distance "ridden" between two players). */
+const riding = new WeakMap<GameState, Map<string, Ride>>();
 /**
  * Per-player tick: saddle wear by distance ridden (1 point per 25 m) and its comfort bonus (stamina while riding, by grade);
  * plain durable rows that arrived through old code paths become unique instances (once a second).
  */
 export function itemsTick(state: GameState, dt: number, events: GameEvent[]): void {
   const p = state.player;
-  let r = riding.get(state);
-  if (!r) {
+  let members = riding.get(state);
+  if (!members) {
     migrateItems(state); // first tick of this state: uid counter above every existing uid
     normalizeTack(state); // IQ3 stage 2: stage-1 tack on a horse becomes a Standard instance
-    riding.set(state, (r = { x: p.position.x, z: p.position.z, m: 0, t: 0, load: playerLoad(state).load }));
-    unlockFromBuilds(state); // I6: a loaded world re-derives its opened recipes silently
     migrateSaddlebags(state); // IQ1b: saddlebags weighed in the player's kg (old saves: once, nothing removed)
+    riding.set(state, (members = new Map()));
+  }
+  const who = state.activeId ?? '';
+  let r = members.get(who);
+  if (!r) {
+    members.set(who, (r = { x: p.position.x, z: p.position.z, m: 0, t: 0, load: playerLoad(state).load }));
+    unlockFromBuilds(state); // I6: a loaded world re-derives its opened recipes silently (for each member)
     r.nb = state.builds?.length ?? 0;
   }
   // I6: a new station (workbench, furnace) opens its recipes at once
