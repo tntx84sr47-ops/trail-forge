@@ -70,26 +70,26 @@ def polish_craft(arm) -> dict:
             # Right knife hand toward workpiece; left steadies the blank
             ("upperarm_r", (-38.0, 28.0, 0.0)),
             ("lowerarm_r", (-62.0, 0.0, 0.0)),
-            ("hand_r", (-28.0, 8.0, 12.0)),
+            ("hand_r", (-32.0, 12.0, 16.0)),
             ("upperarm_l", (-32.0, -24.0, 0.0)),
             ("lowerarm_l", (-55.0, 0.0, 0.0)),
             ("hand_l", (-22.0, -8.0, -10.0)),
-            # Stronger two-hand wrap on knife / blank
-            ("index_01_r", (70.0, 0.0, 0.0)),
-            ("index_02_r", (58.0, 0.0, 0.0)),
-            ("index_03_r", (42.0, 0.0, 0.0)),
-            ("middle_01_r", (72.0, 0.0, 0.0)),
-            ("middle_02_r", (60.0, 0.0, 0.0)),
-            ("middle_03_r", (42.0, 0.0, 0.0)),
-            ("ring_01_r", (68.0, 0.0, 0.0)),
-            ("ring_02_r", (55.0, 0.0, 0.0)),
-            ("ring_03_r", (40.0, 0.0, 0.0)),
-            ("pinky_01_r", (62.0, 0.0, 0.0)),
-            ("pinky_02_r", (50.0, 0.0, 0.0)),
-            ("pinky_03_r", (36.0, 0.0, 0.0)),
-            ("thumb_01_r", (32.0, 42.0, 0.0)),
-            ("thumb_02_r", (38.0, 0.0, 0.0)),
-            ("thumb_03_r", (30.0, 0.0, 0.0)),
+            # Stronger two-hand wrap on knife / blank + thumb opposition
+            ("index_01_r", (78.0, 0.0, 0.0)),
+            ("index_02_r", (65.0, 0.0, 0.0)),
+            ("index_03_r", (48.0, 0.0, 0.0)),
+            ("middle_01_r", (80.0, 0.0, 0.0)),
+            ("middle_02_r", (68.0, 0.0, 0.0)),
+            ("middle_03_r", (48.0, 0.0, 0.0)),
+            ("ring_01_r", (76.0, 0.0, 0.0)),
+            ("ring_02_r", (62.0, 0.0, 0.0)),
+            ("ring_03_r", (45.0, 0.0, 0.0)),
+            ("pinky_01_r", (70.0, 0.0, 0.0)),
+            ("pinky_02_r", (56.0, 0.0, 0.0)),
+            ("pinky_03_r", (42.0, 0.0, 0.0)),
+            ("thumb_01_r", (42.0, 58.0, 18.0)),
+            ("thumb_02_r", (48.0, 10.0, 0.0)),
+            ("thumb_03_r", (40.0, 0.0, 0.0)),
             ("index_01_l", (58.0, 0.0, 0.0)),
             ("index_02_l", (48.0, 0.0, 0.0)),
             ("index_03_l", (35.0, 0.0, 0.0)),
@@ -102,7 +102,7 @@ def polish_craft(arm) -> dict:
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "two-hand craft wrap on knife/blank (pristine base)"
+    meta["intent"] = "two-hand craft wrap + thumb opposition on knife (pristine base)"
     return meta
 
 

@@ -405,8 +405,13 @@ const wristWorld = new THREE.Vector3();
 const H12_PALM_GRIP = new THREE.Vector3(0.01, -0.095, 0.035);
 const _gripA = new THREE.Vector3();
 const _gripB = new THREE.Vector3();
+const _gripC = new THREE.Vector3();
 
-/** World point inside the right-hand curl (middle proximal ↔ thumb). */
+/**
+ * World point inside the right-hand curl (middle proximal ↔ thumb), then
+ * pulled toward hand_r so the handle seats in the palm instead of floating
+ * in front of the fingers.
+ */
 function rightPalmContact(model: THREE.Object3D | undefined): THREE.Vector3 | null {
   if (!model) return null;
   const mid = model.getObjectByName('middle_01_r');
@@ -414,7 +419,14 @@ function rightPalmContact(model: THREE.Object3D | undefined): THREE.Vector3 | nu
   if (!mid || !th) return null;
   mid.getWorldPosition(_gripA);
   th.getWorldPosition(_gripB);
-  return wristWorld.copy(_gripA).lerp(_gripB, 0.45);
+  wristWorld.copy(_gripA).lerp(_gripB, 0.42);
+  const hand = model.getObjectByName('hand_r');
+  if (hand) {
+    // Mild seat into the palm — strong lerp left the handle beside empty fingers.
+    hand.getWorldPosition(_gripC);
+    wristWorld.lerp(_gripC, 0.16);
+  }
+  return wristWorld;
 }
 
 function driveSockets(v: V2): void {

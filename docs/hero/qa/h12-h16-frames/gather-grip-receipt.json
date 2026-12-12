@@ -1,12 +1,6 @@
 {
-  "utc": "2026-12-12T20:18:15.423Z",
-  "gapPalmSocketM": 0.084,
-  "grip": "rightPalmContact(middle_01\u2194thumb) + stronger wrap GLB from pristine",
-  "pages_dispatch": false,
-  "fingerGapsM": {
-    "middle_01_r": 0.036,
-    "thumb_01_r": 0.043,
-    "index_03_r": 0.062,
-    "middle_03_r": 0.069
-  }
+  "utc": "2026-12-12T20:39:58.719Z",
+  "gapPalmSocketM": 0.072,
+  "grip": "rightPalmContact(mid\u2194thumb + mild hand seat) + gather wrap GLB",
+  "pages_dispatch": false
 }
