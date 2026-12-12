@@ -301,6 +301,10 @@ export function prepareHeroV2Secondary(model: ModelNode, specs: readonly Seconda
   if (expectedParents) for (const [name,parent] of expectedParents) {
     if (name!=='Root' && core.get(name)?.parent!==core.get(parent)) throw new Error('base rig parent identity mismatch: '+name);
   }
+  // Current G1 family exports have no authored secondary bindings. Keep
+  // mount-time rig validation, but do not sample, allocate, or retain a driver
+  // on the frame path until an asset actually has approved moving pivots.
+  if (!specs.length) return { update(): void {}, reset(): void {}, release(): void {} };
   const driver=new HeroV2SecondaryDriver(bindHeroV2Secondary(model,specs,envelope,rig,additions));
   // Resolve the node references once; capture their live local rotations only
   // after H10 drives the core pose. Never use caller-supplied stale rotations.
