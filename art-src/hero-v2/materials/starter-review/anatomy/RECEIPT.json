@@ -1,0 +1,81 @@
+{
+  "status": "ANATOMICAL_SUPPORT_REVIEW_PROCEDURAL_NOT_FINAL_ART",
+  "recipe": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+  "base": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "replay": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "H03support": "6dd83ded2e2b063a5a185ba2ed3229f10bf91535",
+  "H05expression": "86ed7746303f442db8c726260dd5473ba583944f",
+  "resolution": 1024,
+  "triangles": 26756,
+  "covered": 654441,
+  "padded": 128764,
+  "overlap": 0,
+  "degenerate": 0,
+  "regions": [
+    {
+      "name": "lip",
+      "vertices": 171,
+      "interiorPixelsAbove05": 1300,
+      "interiorPixelsAbove50": 713
+    },
+    {
+      "name": "lid",
+      "vertices": 90,
+      "interiorPixelsAbove05": 261,
+      "interiorPixelsAbove50": 155
+    },
+    {
+      "name": "nose",
+      "vertices": 38,
+      "interiorPixelsAbove05": 214,
+      "interiorPixelsAbove50": 112
+    },
+    {
+      "name": "ear",
+      "vertices": 846,
+      "interiorPixelsAbove05": 46907,
+      "interiorPixelsAbove50": 33577
+    }
+  ],
+  "files": [
+    {
+      "name": "baseColor-anatomy.png",
+      "sha": "3400f48ba5818ba04277776aa15adeb69503ef63",
+      "bytes": 149423,
+      "stats": {
+        "used": 20,
+        "min": 72,
+        "max": 184
+      }
+    },
+    {
+      "name": "orm-anatomy.png",
+      "sha": "0e909a786caca7dc61ba45760eb5ee118a740036",
+      "bytes": 249794,
+      "stats": {
+        "used": 15,
+        "min": 8,
+        "max": 22
+      }
+    },
+    {
+      "name": "anatomy-guide.png",
+      "sha": "262ce1f5f4b9378447867f87bf79c5cf410db976",
+      "bytes": 13705,
+      "stats": {
+        "used": 10,
+        "min": 0,
+        "max": 48
+      }
+    }
+  ],
+  "generator": "925dc9e5b025cfcc7fcd18d2c635f715e73f4f23",
+  "guide": "R lip support, G eyelid support, B max(nose,ear) support; linear authoring guide only",
+  "limits": [
+    "support derives from sculpt/closure deltas, not exact anatomical or vermilion boundaries; manually review actual face, lips, inner mouth, eyelids",
+    "no nails or finger joint painting, no Blender, no visual acceptance, no Node CLI; V8 raster only",
+    "original G1.7 maps remain unchanged; choose one review PBR set, not both",
+    "source A-pose replay, exact final source UV must be matched; normal preview is not MikkTSpace"
+  ],
+  "suggestions": "H03/H05 review lip and eyelid boundaries on actual fitted face; Lead render clothed starter with one map set and bake final tangent normal."
+}
