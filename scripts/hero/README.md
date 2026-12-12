@@ -19,6 +19,17 @@ exact-plane hems, 11-21 mm loose, >= 5 mm clear of the skin, procedural greyscal
 `render_views.py -- FILE.blend OUT_DIR back,side,feet,hands,torso,head-back` renders extra review views with the same studio light.
 Game: `?herov2=hero-g1-father-a-starter`. Delivery paths: `art-src/hero-v2/wardrobe/`, `docs/hero/wardrobe/`.
 
+## H15 LOD set (budget gate + exports)
+```
+# integrate existing #1399 gate (on this branch / after merge):
+node --test scripts/hero/h15-budget.test.mjs scripts/hero/h15-lod-set.test.mjs
+node scripts/hero/h15-budget.mjs client/public/assets/hero-v2/hero-g1-father-a-starter.glb high
+# build high/medium/low from the live starter .blend (Cursor bpy executor):
+$BLENDER_PY scripts/hero/h15_export_lod.py
+node scripts/hero/h15-lod-set.mjs docs/hero/portability/lod/hero-g1-father-a-starter-lod-set.json
+```
+Opt-in in game: `?herov2=hero-g1-father-a-starter-high` (also `-medium` / `-low`). Same 53-bone drive skeleton as the master; material merge + decimate only. Master `hero-g1-father-a-starter.glb` unchanged.
+
 ## Hair + brows (H06, LEAD executor)
 `hero_hair.py`: thin scalp shell + alpha-cut hair cards (flow radial from the crown with a side sweep, long on top / short at the sides and nape, fringe over the hairline) + brow ribbons;
 procedural strand textures. `glb_patch.py` sets alphaMode MASK on the card materials after export (the Blender exporter writes BLEND). `build_all.sh` rebuilds the three

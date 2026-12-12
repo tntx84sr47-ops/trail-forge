@@ -1,0 +1,64 @@
+{
+  "schema": "hero-lod-receipt/1",
+  "character": "hero-g1-father-a-starter",
+  "pass": true,
+  "results": [
+    {
+      "tier": "high",
+      "file": "hero-g1-father-a-starter-high.glb",
+      "sha256": "5b1d5c0494375b8aafaf0b941e9cdda48521f9fbf7c7740cee7786200077c524",
+      "stats": {
+        "triangles": 51054,
+        "vertices": 34506,
+        "draws": 8,
+        "joints": 53,
+        "edge": 1024,
+        "textureBytes": 11272196,
+        "morphBytes": 0,
+        "morphTargets": 0
+      },
+      "requiredMorphs": [],
+      "namedMorphs": []
+    },
+    {
+      "tier": "medium",
+      "file": "hero-g1-father-a-starter-medium.glb",
+      "sha256": "22c14ddfe0b384ffb8585b43a17cdc9e3a195ac207f51b09de1771edacac07a8",
+      "stats": {
+        "triangles": 28079,
+        "vertices": 21560,
+        "draws": 4,
+        "joints": 53,
+        "edge": 1024,
+        "textureBytes": 7689556,
+        "morphBytes": 0,
+        "morphTargets": 0
+      },
+      "requiredMorphs": [],
+      "namedMorphs": []
+    },
+    {
+      "tier": "low",
+      "file": "hero-g1-father-a-starter-low.glb",
+      "sha256": "9efc3e28dbe072ffb720dfe224f99c935e6ebeb8ca170e0108d235ba13c0fcb1",
+      "stats": {
+        "triangles": 9183,
+        "vertices": 9537,
+        "draws": 2,
+        "joints": 53,
+        "edge": 512,
+        "textureBytes": 699052,
+        "morphBytes": 0,
+        "morphTargets": 0
+      },
+      "requiredMorphs": [],
+      "namedMorphs": []
+    }
+  ],
+  "issues": [],
+  "limitations": [
+    "logical authoring budgets only",
+    "requiredMorphs are caller-declared, not expression/identity proof",
+    "Khronos, rig rest, device and visual acceptance separate"
+  ]
+}
