@@ -22,6 +22,7 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mh_data as mh  # noqa: E402
 import hero_face as hf  # noqa: E402
+import hero_wardrobe as hw  # noqa: E402
 import numpy as np  # noqa: E402
 
 PRESETS = {
@@ -219,6 +220,29 @@ def textured_material(name, img, rough):
     return m
 
 
+def detail_material(name, img, factor, rough, metallic=0.0):
+    """Greyscale detail texture x colour factor (exports as baseColorTexture + baseColorFactor); no texture = plain colour."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    n = m.node_tree.nodes
+    b = n.get("Principled BSDF")
+    if img is not None:
+        t = n.new("ShaderNodeTexImage")
+        t.image = img
+        mix = n.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.blend_type = "MULTIPLY"
+        mix.inputs[0].default_value = 1.0
+        mix.inputs[7].default_value = (*factor, 1.0)
+        m.node_tree.links.new(t.outputs["Color"], mix.inputs[6])
+        m.node_tree.links.new(mix.outputs[2], b.inputs["Base Color"])
+    else:
+        b.inputs["Base Color"].default_value = (*factor, 1.0)
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Metallic"].default_value = metallic
+    return m
+
+
 def skin_vertex_material(name, rgb):
     """Base colour = skin colour x the per-vertex tint (lips, brows, cheeks): the game can recolour the skin through the material factor."""
     m = bpy.data.materials.new(name)
@@ -289,7 +313,10 @@ def smooth_boundary(verts, passes=6, factor=0.6):
             v.co = v.co.lerp(c, factor)
 
 
-def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None):
+wardrobe_report = {}
+
+
+def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
     if fspec:
         skin = skin_vertex_material("H_Skin", fspec["skin"])
         eyem = textured_material("H_Eye", None, 0.12)
@@ -299,7 +326,16 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None):
         skin = material("H_Skin", SKIN, 0.55, 0.12)
     tee = material("H_Tee", (0.52, 0.60, 0.70, 1), 0.92)
     trunks = material("H_Trunks", (0.30, 0.22, 0.15, 1), 0.92)
-    if fspec:
+    outfit_idx = None
+    if fspec and outfit:
+        weave = pixels_image("H_WeaveTex", hw.weave_texture())
+        grain = pixels_image("H_GrainTex", hw.grain_texture())
+        om = {}
+        for nm, (fac, rough, kind) in hw.FACTORS.items():
+            om[nm] = detail_material(nm, {"weave": weave, "grain": grain}.get(kind), fac, rough, 0.75 if nm == "H_Metal" else 0.0)
+        mats = (skin, om["H_Shirt"], om["H_Trousers"], eyem, lash, hairm, om["H_Belt"], om["H_Boots"], om["H_Metal"], om["H_Sole"])
+        outfit_idx = {"shirt": 1, "trousers": 2, "belt": 6, "boots": 7, "metal": 8, "sole": 9}
+    elif fspec:
         mats = (skin, tee, trunks, eyem, lash, hairm)
     else:
         eyew = material("H_EyeWhite", (0.92, 0.92, 0.9, 1), 0.25)
@@ -338,6 +374,9 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None):
         return z_tee_bot - 0.03 < c.z < z_collar + 0.03 and not heavy_arm(f)  # torso + upper arms; the sleeve hem is the elbow weight boundary
     jobs = [("trunks", region_trunks, [(z_trunk_top / h, True), (z_trunk_bot / h, False)], 2, 0.009),
             ("tee", region_tee, [(z_collar / h, True), (z_tee_bot / h, False)], 1, 0.017)]
+    if outfit_idx:
+        wardrobe_report.update(hw.starter_outfit(bm, nude, bvh, deform, arm, names, outfit_idx))
+        jobs = []
     for kind, region, cuts, mat_index, thick in jobs:
         before = {f for f in bm.faces}
         faces = [f for f in nude if region(f)]
@@ -500,19 +539,21 @@ def studio(scene, height, three_quarter_only=False):
 
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    require(1 <= len(args) <= 2, "usage: build_hero_g1.py -- OUT_DIR [preset]")
+    require(1 <= len(args) <= 3, "usage: build_hero_g1.py -- OUT_DIR [preset [starter]]")
     out = Path(args[0]).expanduser().resolve()
     preset = args[1] if len(args) > 1 else "adult-male"
     require(preset in PRESETS, f"unknown preset {preset}")
     (out / "renders").mkdir(parents=True, exist_ok=True)
-    stem = f"hero-g1-{preset}"
+    outfit = args[2] if len(args) > 2 else None
+    require(outfit in (None, "starter"), f"unknown outfit {outfit}")
+    stem = f"hero-g1-{preset}" + (f"-{outfit}" if outfit else "")
     blend, glb = out / f"{stem}.blend", out / f"{stem}.glb"
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     body, arm, height, used, eyes, fspec = build(preset)
     arms_down_rest(body, arm)
     # eyes were located in the A-pose build: the head did not move, they stay valid
-    add_underlayer_and_eyes(body, arm, height, eyes, fspec)
+    add_underlayer_and_eyes(body, arm, height, eyes, fspec, outfit)
     socks = sockets(arm)
     for p in body.data.polygons:
         p.use_smooth = True
@@ -538,7 +579,7 @@ def main():
     cam.data.lens = 120
     shots = {"head": (0.5, -1.1, 0.05)}
     if fspec:
-        shots = {"face-front": (0.0, -1.3, 0.03), "face-three-quarter": (0.75, -1.05, 0.04), "face-side": (1.3, 0.0, 0.03)}
+        shots = {"portrait-front": (0.0, -1.3, 0.03), "portrait-three-quarter": (0.75, -1.05, 0.04), "portrait-side": (1.3, 0.0, 0.03)}
         scene.render.resolution_x, scene.render.resolution_y = 900, 900
     for name, off in shots.items():
         aim_at = head + Vector((0, 0, 0.07))
@@ -562,6 +603,8 @@ def main():
         "polygons": len(body.data.polygons),
         "materials": [m.name for m in body.data.materials],
         "files": {p.name: sha(p) for p in [blend, glb, *sorted((out / "renders").glob("*.png"))]},
+        "outfit": outfit,
+        "outfit_report": {k: v for k, v in wardrobe_report.items()},
         "is_final_art": False,
         "missing_for_art": ["hair", "face detail targets (H03)", "skin textures (H04)", "real eyes (H05)", "wardrobe (H08)", "hands/feet detail (H07)"],
     }

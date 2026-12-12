@@ -221,15 +221,15 @@
       "bytes": 1820224,
       "sha256": "3ce939a4d26f93f4dca6bc3e23a66befd50ed5ae6fd37da709cc0ebf4e0fc628"
     },
-    "hero-g1-father-c-face-front.png": {
+    "hero-g1-father-c-portrait-front.png": {
       "bytes": 812330,
       "sha256": "f0f1c184b869b6d51f305762fc2d6082d64094286ec00115fb89164cd6fb2216"
     },
-    "hero-g1-father-c-face-side.png": {
+    "hero-g1-father-c-portrait-side.png": {
       "bytes": 829767,
       "sha256": "ddcbdbd74006a2efd01d6e3197e95fa76a1141148911ddd70c9c9def0cd1b5be"
     },
-    "hero-g1-father-c-face-three-quarter.png": {
+    "hero-g1-father-c-portrait-three-quarter.png": {
       "bytes": 829674,
       "sha256": "1809c132ba006e7523736ec20350be90984b9726f068829b54b6e1d683020eee"
     },

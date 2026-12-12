@@ -4945,3 +4945,8 @@ S-ce8b3dc	S-ce8b3dc	2026-12-11	HERO	coord/HANDOFF.md:3236	one joined topology, p
 S-efbbfa9	S-efbbfa9	2026-12-11	HERO	coord/HANDOFF.md:3237	execute existing package before expanding tests, resolve observed failures in owner lane, independent real candidate acceptance and device proof before any default/deploy
 S-bb60f4f	S-bb60f4f	2026-12-12	LEAD	coord/HANDOFF.md:3238	after the pick: H06 real hair + brows + stubble, H05 lashes/lids/expression shapes (smile is baked now), H04 skin bakes, H08 historic outfit
 S-327b429	S-327b429	2026-12-12	LEAD	coord/HANDOFF.md:3238	wire the family: adult-female / child / toddler faces get the same treatment from the same script
+S-2662da9	S-2662da9	2026-12-12	LEAD	coord/HANDOFF.md:3239	decide the rule «baked clothes ↔ equipped gear» (hide the shirt primitive when a vest is worn)
+S-dd99e32	S-dd99e32	2026-12-12	LEAD	coord/HANDOFF.md:3239	hair: replace the cap by a real groom (H06)
+S-67ba7d2	S-67ba7d2	2026-12-12	LEAD	coord/HANDOFF.md:3239	collar, laces, seams and a boot shape
+S-72463fd	S-72463fd	2026-12-12	LEAD	coord/HANDOFF.md:3239	the same outfits for the mother / daughter / toddler presets
+S-42223cb	S-42223cb	2026-12-12	LEAD	coord/HANDOFF.md:3239	LOD for the 44k-tri body (H13/H15)
