@@ -1,0 +1,110 @@
+{
+  "status": "Actual source-space technical pose review; not Blender, rendered material, dental occlusion or art acceptance",
+  "pins": {
+    "body": "2b578282e8cc616a4884a297d392d73d4f90669b",
+    "topology": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "expressions": "86ed7746303f442db8c726260dd5473ba583944f",
+    "jaw": "305bae1ab86c30da8851deaaa40a3868ee78f8f4",
+    "components": "b3e7ef10a011316c3931a5c26c6370574b8c2de2",
+    "teeth": "bebf1f2119bb3ff53d853a6cfb63f8700e5587ab",
+    "eyes": "22c32699faa206062f4f335121a397a5863d828b"
+  },
+  "panels": "columns neutral, smile .65, mouth .5, smile .35+mouth .5+blink 1; rows front and 30 degrees",
+  "render": "CPU orthographic z-buffer, smooth face normals, diagnostic flat colors; separate rigid upper/lower tooth components only; gum/tongue intentionally omitted until weights authored",
+  "records": [
+    {
+      "view": "front",
+      "name": "neutral",
+      "smile": 0,
+      "mouth": 0,
+      "blink": 0,
+      "visibleRigidToothPixels": 4,
+      "visibleEyePixels": 446,
+      "nonpositiveNeutralRelativeTriangleNormals": 0,
+      "minimumBodyTriangleAreaDm2": 0.000003622536423075171
+    },
+    {
+      "view": "front",
+      "name": "smile",
+      "smile": 0.65,
+      "mouth": 0,
+      "blink": 0,
+      "visibleRigidToothPixels": 0,
+      "visibleEyePixels": 446,
+      "nonpositiveNeutralRelativeTriangleNormals": 0,
+      "minimumBodyTriangleAreaDm2": 0.0000013062971769371416
+    },
+    {
+      "view": "front",
+      "name": "jaw-open",
+      "smile": 0,
+      "mouth": 0.5,
+      "blink": 0,
+      "visibleRigidToothPixels": 162,
+      "visibleEyePixels": 446,
+      "nonpositiveNeutralRelativeTriangleNormals": 42,
+      "minimumBodyTriangleAreaDm2": 0.000010330726177185913
+    },
+    {
+      "view": "front",
+      "name": "combined",
+      "smile": 0.35,
+      "mouth": 0.5,
+      "blink": 1,
+      "visibleRigidToothPixels": 158,
+      "visibleEyePixels": 0,
+      "nonpositiveNeutralRelativeTriangleNormals": 66,
+      "minimumBodyTriangleAreaDm2": 0.0000016804388570678298
+    },
+    {
+      "view": "30deg",
+      "name": "neutral",
+      "smile": 0,
+      "mouth": 0,
+      "blink": 0,
+      "visibleRigidToothPixels": 1,
+      "visibleEyePixels": 376,
+      "nonpositiveNeutralRelativeTriangleNormals": 0,
+      "minimumBodyTriangleAreaDm2": 0.000003622536423075171
+    },
+    {
+      "view": "30deg",
+      "name": "smile",
+      "smile": 0.65,
+      "mouth": 0,
+      "blink": 0,
+      "visibleRigidToothPixels": 0,
+      "visibleEyePixels": 376,
+      "nonpositiveNeutralRelativeTriangleNormals": 0,
+      "minimumBodyTriangleAreaDm2": 0.0000013062971769371416
+    },
+    {
+      "view": "30deg",
+      "name": "jaw-open",
+      "smile": 0,
+      "mouth": 0.5,
+      "blink": 0,
+      "visibleRigidToothPixels": 254,
+      "visibleEyePixels": 376,
+      "nonpositiveNeutralRelativeTriangleNormals": 42,
+      "minimumBodyTriangleAreaDm2": 0.000010330726177185913
+    },
+    {
+      "view": "30deg",
+      "name": "combined",
+      "smile": 0.35,
+      "mouth": 0.5,
+      "blink": 1,
+      "visibleRigidToothPixels": 246,
+      "visibleEyePixels": 0,
+      "nonpositiveNeutralRelativeTriangleNormals": 66,
+      "minimumBodyTriangleAreaDm2": 0.0000016804388570678298
+    }
+  ],
+  "limitations": [
+    "Neutral-relative normal orientation is not collision test.",
+    "Pose only, not continuous motion; no age-specific dental approval.",
+    "No skin shader, hair, lashes, gums, tongue or lip contact validation."
+  ],
+  "suggestions": "Review combined smile and jaw shape in integrated Blender with authored tissues, H04 maps and H06 groom; do not activate unapproved channels."
+}
