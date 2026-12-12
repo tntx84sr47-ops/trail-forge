@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T20:23:13.323Z",
+  "utc": "2026-12-12T20:33:34.331Z",
   "setup": {
     "player": {
       "x": 28,
@@ -27,12 +27,22 @@
       "candidates": 1,
       "active": 1
     },
-    "bench": true
+    "bench": true,
+    "gapPalmSocketM": 0.084,
+    "fingerGapsM": {
+      "hand_r": 0.084,
+      "middle_01_r": 0.036,
+      "thumb_01_r": 0.043,
+      "index_03_r": 0.058,
+      "middle_03_r": 0.065,
+      "hand_l": 1.051,
+      "middle_01_l": 1.119
+    }
   },
   "stats": {
     "clip": "craft",
     "playing": 1,
-    "time": 12.177,
+    "time": 12.227,
     "anim": "craft",
     "queue": 1,
     "workshop": {
@@ -46,6 +56,7 @@
     "close",
     "side"
   ],
-  "intent": "workbench + craft_plank mid-job workpiece + H12 craft + knife",
+  "intent": "workbench + craft_plank mid-job + stronger two-hand wrap from pristine",
+  "grip": "H12 craft wrap (pristine base) + knife/blank station",
   "pages_dispatch": false
 }

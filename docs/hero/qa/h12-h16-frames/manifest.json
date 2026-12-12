@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T19:22:14.701Z",
-  "tip": "1fd2d8dc3",
+  "utc": "2026-12-12T20:34:00.138Z",
+  "tip": "0109794d4",
   "results": [
     {
       "clip": "gather",
@@ -25,7 +25,8 @@
     "full",
     "end",
     "feet",
-    "close"
+    "close",
+    "station"
   ],
-  "note": "H16 seek; full+feet; companions hidden; Mount rein grip; contact HOLD"
+  "note": "H16 seek; craft two-hand wrap from pristine; gather/carry wrap prior; Mount rein grip; contact HOLD (device open)"
 }

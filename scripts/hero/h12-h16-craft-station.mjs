@@ -103,12 +103,23 @@ const probe = await page.evaluate(() => {
   const tf = window.__tf;
   const st = tf.state;
   const job = st.craftQueue?.[0];
-  const tool = tf.scene.getObjectByName('char-hero-adult')?.getObjectByName('hero-held-tool');
+  const root = tf.scene.getObjectByName('char-hero-adult');
+  const tool = root?.getObjectByName('hero-held-tool');
   let workpiece = 0;
   tf.scene.traverse((o) => {
     if (o.name?.startsWith?.('workpiece:')) workpiece++;
   });
   const wb = st.builds.find((b) => b.uid === 'h16_wb');
+  const dist = (a, b) => {
+    if (!a || !b) return null;
+    const ax = a.matrixWorld.elements[12], ay = a.matrixWorld.elements[13], az = a.matrixWorld.elements[14];
+    const bx = b.matrixWorld.elements[12], by = b.matrixWorld.elements[13], bz = b.matrixWorld.elements[14];
+    return Math.round(Math.hypot(ax - bx, ay - by, az - bz) * 1000) / 1000;
+  };
+  const fingerGapsM = {};
+  for (const n of ['hand_r', 'middle_01_r', 'thumb_01_r', 'index_03_r', 'middle_03_r', 'hand_l', 'middle_01_l']) {
+    fingerGapsM[n] = dist(root?.getObjectByName(n), tool);
+  }
   return {
     anim: st.player.anim,
     queue: st.craftQueue?.length ?? 0,
@@ -120,6 +131,8 @@ const probe = await page.evaluate(() => {
     workpiece,
     workshop: window.__tfWorkshopArt ?? null,
     bench: !!wb,
+    gapPalmSocketM: fingerGapsM.hand_r,
+    fingerGapsM,
   };
 });
 
@@ -132,22 +145,43 @@ const pCam = async (eye, look, file) => {
 const pos = setup.player;
 const bx = setup.bench.x;
 const bz = setup.bench.z;
+const handAim = await page.evaluate(() => {
+  const root = window.__tf.scene.getObjectByName('char-hero-adult');
+  const hand = root?.getObjectByName('hand_r');
+  const tool = root?.getObjectByName('hero-held-tool');
+  if (!hand || !tool) return null;
+  const hx = hand.matrixWorld.elements[12], hy = hand.matrixWorld.elements[13], hz = hand.matrixWorld.elements[14];
+  const sx = tool.matrixWorld.elements[12], sy = tool.matrixWorld.elements[13], sz = tool.matrixWorld.elements[14];
+  return {
+    mid: [(hx + sx) * 0.5, (hy + sy) * 0.5, (hz + sz) * 0.5],
+    hand: [hx, hy, hz],
+  };
+});
 // Mid: 3/4 over the bench — station + hero + workpiece
 await pCam(
-  [pos.x + 2.8, pos.y + 1.55, pos.z - 0.4],
-  [bx, pos.y + 0.85, (pos.z + bz) * 0.5],
+  [pos.x + 2.6, pos.y + 1.45, pos.z - 0.55],
+  [bx, pos.y + 0.9, (pos.z + bz) * 0.5],
   'craft-station-mid-956x440.png',
 );
-// Close: elevated side of bench — hands + workpiece on the tabletop
-await pCam(
-  [bx + 1.55, pos.y + 1.35, bz - 0.35],
-  [bx - 0.1, pos.y + 0.95, bz - 0.05],
-  'craft-station-close-956x440.png',
-);
+// Close: side-on grip read at palm/tool mid (same idea as gather-close)
+if (handAim?.mid) {
+  const [lx, ly, lz] = handAim.mid;
+  await pCam(
+    [lx + 0.85, ly + 0.22, lz + 0.2],
+    [lx, ly, lz],
+    'craft-station-close-956x440.png',
+  );
+} else {
+  await pCam(
+    [bx + 1.2, pos.y + 1.05, bz - 0.55],
+    [bx, pos.y + 0.85, bz - 0.15],
+    'craft-station-close-956x440.png',
+  );
+}
 // Side: foot support vs kneeling carve pose
 await pCam(
-  [pos.x + 3.4, pos.y + 1.15, pos.z + 0.9],
-  [pos.x, pos.y + 0.7, pos.z + 0.5],
+  [pos.x + 3.2, pos.y + 1.05, pos.z + 0.85],
+  [pos.x, pos.y + 0.65, pos.z + 0.55],
   'craft-station-side-956x440.png',
 );
 
@@ -168,7 +202,8 @@ await writeFile(
     probe,
     stats,
     shots: ['mid', 'close', 'side'],
-    intent: 'workbench + craft_plank mid-job workpiece + H12 craft + knife',
+    intent: 'workbench + craft_plank mid-job + stronger two-hand wrap from pristine',
+    grip: 'H12 craft wrap (pristine base) + knife/blank station',
     pages_dispatch: false,
   }, null, 2) + '\n',
 );

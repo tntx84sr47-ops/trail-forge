@@ -17,7 +17,9 @@ import bpy
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from h12_author_lib import frame_span, polish_window  # noqa: E402
-SRC = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-craft-h12.glb"
+# Prefer pristine clip (no stacked polish). Fallback to the live reference.
+PRISTINE = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-craft-h12.pristine.glb"
+SRC = PRISTINE if PRISTINE.is_file() else ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-craft-h12.glb"
 BLEND = ROOT / "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-craft.blend"
 OUT_GLB = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-craft-h12.glb"
 PUBLIC = ROOT / "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-craft-h12.glb"
@@ -61,42 +63,46 @@ def polish_craft(arm) -> dict:
     meta = polish_window(
         action,
         center=mid,
-        half_width=0.22,
+        half_width=0.32,
         deltas=(
-            ("spine_02", (6.0, 0.0, 0.0)),
-            ("spine_03", (10.0, 0.0, 0.0)),
-            ("upperarm_r", (-28.0, 20.0, 0.0)),
-            ("lowerarm_r", (-48.0, 0.0, 0.0)),
-            ("hand_r", (-20.0, 0.0, 8.0)),
-            ("upperarm_l", (-22.0, -18.0, 0.0)),
-            ("lowerarm_l", (-40.0, 0.0, 0.0)),
-            ("hand_l", (-15.0, 0.0, -6.0)),
-            ("index_01_r", (50.0, 0.0, 0.0)),
-            ("index_02_r", (40.0, 0.0, 0.0)),
-            ("index_03_r", (30.0, 0.0, 0.0)),
-            ("middle_01_r", (52.0, 0.0, 0.0)),
-            ("middle_02_r", (42.0, 0.0, 0.0)),
-            ("middle_03_r", (30.0, 0.0, 0.0)),
-            ("ring_01_r", (50.0, 0.0, 0.0)),
-            ("ring_02_r", (40.0, 0.0, 0.0)),
-            ("ring_03_r", (28.0, 0.0, 0.0)),
-            ("pinky_01_r", (45.0, 0.0, 0.0)),
-            ("pinky_02_r", (35.0, 0.0, 0.0)),
-            ("pinky_03_r", (25.0, 0.0, 0.0)),
-            ("thumb_01_r", (22.0, 30.0, 0.0)),
-            ("thumb_02_r", (28.0, 0.0, 0.0)),
-            ("thumb_03_r", (22.0, 0.0, 0.0)),
-            ("index_01_l", (48.0, 0.0, 0.0)),
-            ("index_02_l", (38.0, 0.0, 0.0)),
-            ("middle_01_l", (50.0, 0.0, 0.0)),
-            ("middle_02_l", (40.0, 0.0, 0.0)),
-            ("thumb_01_l", (20.0, -28.0, 0.0)),
-            ("thumb_02_l", (25.0, 0.0, 0.0)),
+            ("spine_02", (8.0, 0.0, 0.0)),
+            ("spine_03", (12.0, 0.0, 0.0)),
+            # Right knife hand toward workpiece; left steadies the blank
+            ("upperarm_r", (-38.0, 28.0, 0.0)),
+            ("lowerarm_r", (-62.0, 0.0, 0.0)),
+            ("hand_r", (-28.0, 8.0, 12.0)),
+            ("upperarm_l", (-32.0, -24.0, 0.0)),
+            ("lowerarm_l", (-55.0, 0.0, 0.0)),
+            ("hand_l", (-22.0, -8.0, -10.0)),
+            # Stronger two-hand wrap on knife / blank
+            ("index_01_r", (70.0, 0.0, 0.0)),
+            ("index_02_r", (58.0, 0.0, 0.0)),
+            ("index_03_r", (42.0, 0.0, 0.0)),
+            ("middle_01_r", (72.0, 0.0, 0.0)),
+            ("middle_02_r", (60.0, 0.0, 0.0)),
+            ("middle_03_r", (42.0, 0.0, 0.0)),
+            ("ring_01_r", (68.0, 0.0, 0.0)),
+            ("ring_02_r", (55.0, 0.0, 0.0)),
+            ("ring_03_r", (40.0, 0.0, 0.0)),
+            ("pinky_01_r", (62.0, 0.0, 0.0)),
+            ("pinky_02_r", (50.0, 0.0, 0.0)),
+            ("pinky_03_r", (36.0, 0.0, 0.0)),
+            ("thumb_01_r", (32.0, 42.0, 0.0)),
+            ("thumb_02_r", (38.0, 0.0, 0.0)),
+            ("thumb_03_r", (30.0, 0.0, 0.0)),
+            ("index_01_l", (58.0, 0.0, 0.0)),
+            ("index_02_l", (48.0, 0.0, 0.0)),
+            ("index_03_l", (35.0, 0.0, 0.0)),
+            ("middle_01_l", (60.0, 0.0, 0.0)),
+            ("middle_02_l", (50.0, 0.0, 0.0)),
+            ("middle_03_l", (35.0, 0.0, 0.0)),
+            ("thumb_01_l", (28.0, -38.0, 0.0)),
+            ("thumb_02_l", (32.0, 0.0, 0.0)),
         ),
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "two-hand craft work + grip curl (quaternion)"
+    meta["intent"] = "two-hand craft wrap on knife/blank (pristine base)"
     return meta
 
 
