@@ -1,0 +1,60 @@
+{
+  "status": "review only, not replacement of first assembly pin",
+  "sourceBlob": "20840decbe0122de4a465599218443c5b5d8f5af",
+  "sourceChunksCRCVerified": 292,
+  "width": 2048,
+  "height": 2048,
+  "visibleAlphaGe90": 2394918,
+  "sourceVisibleGrayMean": 27.39259172965421,
+  "warmVisibleRGBMean": [
+    39.78164346336701,
+    24.024449271332045,
+    15.002755835481633
+  ],
+  "alphaChangedPixels": 0,
+  "fullRGBAAdler": 763861130,
+  "tiles": [
+    {
+      "name": "short01-warm-brown-2k-tile-0-0.png",
+      "sha": "037ce251ad05154bcf8ff56836eefa3cfe1d21b6",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 1024,
+      "bytes": 993784,
+      "rgbaAdler": 169268399
+    },
+    {
+      "name": "short01-warm-brown-2k-tile-0-1.png",
+      "sha": "b526791805f13e30d2abc79af10882e292540699",
+      "x": 1024,
+      "y": 0,
+      "width": 1024,
+      "height": 1024,
+      "bytes": 888530,
+      "rgbaAdler": 574833687
+    },
+    {
+      "name": "short01-warm-brown-2k-tile-1-0.png",
+      "sha": "9473b33cb09987e763bf97cc78d4bc434a041184",
+      "x": 0,
+      "y": 1024,
+      "width": 1024,
+      "height": 1024,
+      "bytes": 1077361,
+      "rgbaAdler": 782881289
+    },
+    {
+      "name": "short01-warm-brown-2k-tile-1-1.png",
+      "sha": "fb28d1782c6a410a04c22cd597e0cfe0344172aa",
+      "x": 1024,
+      "y": 1024,
+      "width": 1024,
+      "height": 1024,
+      "bytes": 870598,
+      "rgbaAdler": 1684385184
+    }
+  ],
+  "method": "approved H01 warm ramp applied to exact source; lossless independent PNG quadrants; each decoded byte-for-byte verified; assemble using helper; no extra resampling",
+  "limitations": "not final groom/atlas approval; no Blender or game execution"
+}

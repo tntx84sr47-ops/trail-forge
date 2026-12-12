@@ -1,0 +1,75 @@
+{
+  "status": "review-only colorway; do not change H01 assembly pin",
+  "source_blob": "20840decbe0122de4a465599218443c5b5d8f5af",
+  "source_license": "CC0 per source-intake/short01/SOURCE-PINS.json",
+  "review_png_blob": "42dee53eaaa73742e7b3590a49871589fdfc99e4",
+  "review_size": [
+    512,
+    512
+  ],
+  "source_size": [
+    2048,
+    2048
+  ],
+  "algorithm": "luminance-dependent sRGB RGB ramp; original full-resolution alpha untouched by RGB transform; 4x4 linear-light premultiplied-alpha box reduction (no alpha coverage compensation)",
+  "ramp": [
+    [
+      0,
+      7,
+      4,
+      3
+    ],
+    [
+      16,
+      24,
+      13,
+      8
+    ],
+    [
+      32,
+      47,
+      29,
+      18
+    ],
+    [
+      64,
+      78,
+      50,
+      32
+    ],
+    [
+      96,
+      112,
+      77,
+      50
+    ],
+    [
+      160,
+      170,
+      128,
+      86
+    ],
+    [
+      255,
+      242,
+      206,
+      158
+    ]
+  ],
+  "source_visible_alpha_ge_90": 2394918,
+  "source_visible_mean_rgb": [
+    27.39259172965421,
+    27.39259172965421,
+    27.39259172965421
+  ],
+  "transformed_full_visible_mean_rgb": [
+    39.78164346336701,
+    24.024449271332045,
+    15.002755835481633
+  ],
+  "review_visible_alpha_ge_90": 151175,
+  "review_bytes": 447222,
+  "review_inflated_roundtrip_bytes": 1049088,
+  "verification": "V8 actual original PNG decoded with CRC and Adler checks; review PNG compressed payload exact inflate roundtrip. Python reproduction helper authored, not run on pinned original. Output PNG encoding may differ; compare decoded pixels.",
+  "limitations": "Review mip is not a final gameplay atlas. No full-resolution output committed, actual textured groom render, mip/AA sequence, material approval or Blender/game execution. Preserve exact H01 first assembly pin; no substitution. Full-resolution upload attempt transport failed."
+}

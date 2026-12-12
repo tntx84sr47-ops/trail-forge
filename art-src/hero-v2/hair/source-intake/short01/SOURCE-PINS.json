@@ -1,0 +1,34 @@
+{
+  "status": "source intake only; not approved character art",
+  "license": "CC0 1.0",
+  "officialCatalog": "https://www.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+  "sourceMirror": "https://github.com/vidya-hub/makehuman-core/tree/main/data/hair/short01",
+  "independentMirror": "https://github.com/simgine/simgine/tree/main/characters/visuals/make_human/items/hair/short01",
+  "files": [
+    {
+      "name": "short01.mhclo",
+      "sha": "69b7368fa3a8919d4c6e8fe31aa86162187ddd76",
+      "encoding": "binary"
+    },
+    {
+      "name": "short01.mhmat",
+      "sha": "eabbd7aecd01c69338f930316f0cdebb6abfc65c",
+      "encoding": "binary"
+    },
+    {
+      "name": "short01.obj",
+      "sha": "e27260bc13bf99dbf0ea197af1c742bb60714fcb",
+      "encoding": "binary"
+    },
+    {
+      "name": "short01_diffuse.png",
+      "sha": "20840decbe0122de4a465599218443c5b5d8f5af",
+      "encoding": "binary"
+    }
+  ],
+  "limitations": [
+    "Source headers explicitly CC0; four matching blob SHAs on independent mirrors; official ZIP not downloaded or hashed.",
+    "Legacy MakeHuman material shader references are not shipped. Remap to H15 approved glTF material.",
+    "H03 scalp approval and H01 style gate pending; not fitted, rendered, or accepted."
+  ]
+}
