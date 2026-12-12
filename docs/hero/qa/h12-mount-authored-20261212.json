@@ -6,8 +6,8 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-mount.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-mount-h12.glb",
-  "sha256": "387b88fae40bc3a5a1ca825d912fb3f1ed82648e9dce4bc2bbc934f3b51fca2b",
-  "bytes": 3672516,
+  "sha256": "426f26402e9dca2bc2bec2e4bc34b6fb5aedc582ff548f92bba75fc1e1427ea0",
+  "bytes": 3672512,
   "authoring": {
     "action": "H12_Mount",
     "frame0": 0.0,
@@ -19,8 +19,8 @@
       {
         "bone": "thigh_l",
         "delta_deg": [
-          70.0,
-          18.0,
+          32.0,
+          22.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -29,8 +29,8 @@
       {
         "bone": "thigh_r",
         "delta_deg": [
-          70.0,
-          -18.0,
+          32.0,
+          -22.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -39,8 +39,8 @@
       {
         "bone": "calf_l",
         "delta_deg": [
-          90.0,
-          0.0,
+          -38.0,
+          8.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -49,8 +49,8 @@
       {
         "bone": "calf_r",
         "delta_deg": [
-          90.0,
-          0.0,
+          -38.0,
+          -8.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -59,7 +59,7 @@
       {
         "bone": "pelvis",
         "delta_deg": [
-          -10.0,
+          -14.0,
           0.0,
           0.0
         ],
@@ -69,7 +69,7 @@
       {
         "bone": "spine_01",
         "delta_deg": [
-          6.0,
+          4.0,
           0.0,
           0.0
         ],
@@ -79,7 +79,7 @@
       {
         "bone": "spine_02",
         "delta_deg": [
-          4.0,
+          3.0,
           0.0,
           0.0
         ],
@@ -99,8 +99,8 @@
       {
         "bone": "upperarm_l",
         "delta_deg": [
-          -28.0,
-          12.0,
+          -30.0,
+          14.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -109,8 +109,8 @@
       {
         "bone": "upperarm_r",
         "delta_deg": [
-          -28.0,
-          -12.0,
+          -30.0,
+          -14.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -119,7 +119,7 @@
       {
         "bone": "lowerarm_l",
         "delta_deg": [
-          -22.0,
+          -24.0,
           0.0,
           0.0
         ],
@@ -129,7 +129,7 @@
       {
         "bone": "lowerarm_r",
         "delta_deg": [
-          -22.0,
+          -24.0,
           0.0,
           0.0
         ],
@@ -319,7 +319,7 @@
     ],
     "dropped_euler": 0,
     "layered": true,
-    "intent": "seated thighs/calves + rein arms + rein grip (quaternion fcurves)"
+    "intent": "horseback astride seat + rein grip (quaternion fcurves)"
   },
   "samples": {
     "start": {
@@ -360,72 +360,72 @@
     "mid": {
       "frame": 203,
       "foot_l": [
-        0.1192,
-        0.1612,
-        0.9306
+        -0.0823,
+        -0.455,
+        0.2542
       ],
       "foot_r": [
-        -0.0753,
-        0.1206,
-        0.8715
+        0.4497,
+        -0.571,
+        0.6196
       ],
       "hand_r": [
+        -0.1912,
         -0.1952,
-        -0.208,
-        0.9019
+        0.9208
       ],
       "calf_l": [
-        -0.0565,
-        -0.0624,
-        0.5673
+        -0.0322,
+        -0.3141,
+        0.6906
       ],
       "calf_r": [
-        0.1896,
-        -0.2344,
-        0.7426
+        0.1988,
+        -0.3206,
+        0.9148
       ],
       "pelvis": [
         -0.0,
         -0.0062,
         0.9959
       ],
-      "sole_y": 0.1206,
-      "knee_spread": 0.2461
+      "sole_y": -0.571,
+      "knee_spread": 0.231
     },
     "end": {
       "frame": 369,
       "foot_l": [
-        0.102,
-        0.1602,
-        0.9321
+        -0.4035,
+        -0.3095,
+        0.3405
       ],
       "foot_r": [
-        -0.102,
-        0.1601,
-        0.9321
+        0.4037,
+        -0.3096,
+        0.3407
       ],
       "hand_r": [
-        -0.1949,
-        -0.2695,
-        0.9887
+        -0.1909,
+        -0.2498,
+        1.0064
       ],
       "calf_l": [
-        -0.2136,
-        -0.056,
-        0.6742
+        -0.1947,
+        -0.2311,
+        0.7443
       ],
       "calf_r": [
-        0.2137,
-        -0.0561,
-        0.6743
+        0.1947,
+        -0.2311,
+        0.7445
       ],
       "pelvis": [
         -0.0,
         -0.0062,
         0.9959
       ],
-      "sole_y": 0.1601,
-      "knee_spread": 0.4273
+      "sole_y": -0.3096,
+      "knee_spread": 0.3894
     }
   },
   "notes": [

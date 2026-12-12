@@ -131,21 +131,21 @@ def polish_mount(arm) -> dict:
     all_frames = sorted({kp.co.x for fc in bag.fcurves for kp in fc.keyframe_points})
     seat_frames = [f for f in all_frames if f >= seat0 - 0.01]
 
-    # Local Euler XYZ deltas composed onto the evaluated quaternion at each source key.
-    # MH thighs: +X flexes; ±Y abducts L/R; calves +X tuck for a clear sit silhouette.
+    # Horseback seat (not floating tuck): moderate thigh flex + abduction, calves hang
+    # toward stirrups, slight pelvis settle, rein reach + finger curl.
     seat_deltas = (
-        ("thigh_l", (70.0, 18.0, 0.0)),
-        ("thigh_r", (70.0, -18.0, 0.0)),
-        ("calf_l", (90.0, 0.0, 0.0)),
-        ("calf_r", (90.0, 0.0, 0.0)),
-        ("pelvis", (-10.0, 0.0, 0.0)),
-        ("spine_01", (6.0, 0.0, 0.0)),
-        ("spine_02", (4.0, 0.0, 0.0)),
+        ("thigh_l", (32.0, 22.0, 0.0)),
+        ("thigh_r", (32.0, -22.0, 0.0)),
+        ("calf_l", (-38.0, 8.0, 0.0)),
+        ("calf_r", (-38.0, -8.0, 0.0)),
+        ("pelvis", (-14.0, 0.0, 0.0)),
+        ("spine_01", (4.0, 0.0, 0.0)),
+        ("spine_02", (3.0, 0.0, 0.0)),
         ("spine_03", (2.0, 0.0, 0.0)),
-        ("upperarm_l", (-28.0, 12.0, 0.0)),
-        ("upperarm_r", (-28.0, -12.0, 0.0)),
-        ("lowerarm_l", (-22.0, 0.0, 0.0)),
-        ("lowerarm_r", (-22.0, 0.0, 0.0)),
+        ("upperarm_l", (-30.0, 14.0, 0.0)),
+        ("upperarm_r", (-30.0, -14.0, 0.0)),
+        ("lowerarm_l", (-24.0, 0.0, 0.0)),
+        ("lowerarm_r", (-24.0, 0.0, 0.0)),
         ("hand_l", (-8.0, 0.0, 0.0)),
         ("hand_r", (-8.0, 0.0, 0.0)),
         # Rein grip curl (both hands)
@@ -190,7 +190,7 @@ def polish_mount(arm) -> dict:
         "polish": polished,
         "dropped_euler": dropped,
         "layered": True,
-        "intent": "seated thighs/calves + rein arms + rein grip (quaternion fcurves)",
+        "intent": "horseback astride seat + rein grip (quaternion fcurves)",
     }
 
 
