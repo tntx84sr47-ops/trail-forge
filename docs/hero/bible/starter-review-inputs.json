@@ -579,7 +579,7 @@
       "scope": "Compact visual navigation/reference only; not a full-resolution sculpt reference, not textures or production geometry."
     },
     "cuff_interface_review": {
-      "status": "PROVISIONAL_FIT_GUIDE_ONLY_NOT_FINAL_WRAPS",
+      "status": "SUPERSEDED_AS_VISIBLE_ASSET_RETAIN_INNER_GUIDE_ONLY",
       "pins": {
         "obj": {
           "commit": "b56432c9b3043cc05681e3d9616a78e9e1d7fa60",
@@ -816,6 +816,39 @@
       "art_direction": "Use this warm muted mid-tone flax candidate for the actual sewn tunic. It is brighter than dark trousers/sash and darker than pale wraps, preserves a coherent three-part palette. Direct preview remains regular and flat; add garment-specific wear/fold/seam scale on actual drape, do not paint artificial directional shadows or repeat patches in fabric tile. No global recolor, new textile or wardrobe variant requested.",
       "binding": "Use basecolor + normal-gl + flax-orm; do not also bind roughness.png separately or use preview.png as runtime map. ORM green pixel-identical to legacy grayscale roughness. Actual UV scale 64mm, +Y normal, repeat tiling, skin and leather pins unchanged. H08/H04 actual garment assignment and H15 mip/AA check; H16 inspect actual clothed scene under matched light.",
       "limitations": "No physically fitted cloth, Blender/game shader test, historical authentication or final visual acceptance. Source material already existed."
+    },
+    "ankle_wrap_review": {
+      "status": "DENSE_MASTER_FIT_CANDIDATE_ONLY_GAMEPLAY_HOLD",
+      "left": {
+        "commit": "0092b235872acc1387478b0ee84d56db08f5b0f0",
+        "path": "art-src/hero-v2/wardrobe/starter-ankle-wrap-review/wrap-L.glb",
+        "blob": "0cf945e8966bb472d495375b6d30fb88557727d8"
+      },
+      "right": {
+        "commit": "0092b235872acc1387478b0ee84d56db08f5b0f0",
+        "path": "art-src/hero-v2/wardrobe/starter-ankle-wrap-review/wrap-R.glb",
+        "blob": "98a3cd46423237f59a55b2709729c80268c9ae8b"
+      },
+      "receipt": {
+        "commit": "0092b235872acc1387478b0ee84d56db08f5b0f0",
+        "path": "art-src/hero-v2/wardrobe/starter-ankle-wrap-review/receipt.json",
+        "blob": "618957597722af4c1b58af13d0a48946e7fd4d3e"
+      },
+      "edge_projection": {
+        "commit": "0092b235872acc1387478b0ee84d56db08f5b0f0",
+        "path": "art-src/hero-v2/wardrobe/starter-ankle-wrap-review/edge-views.svg",
+        "blob": "5f1a1988438d2684fe8cc2fffac9c78a2bf4f42c"
+      },
+      "independent_check": "Decoded both actual GLB2 binaries, each 333560 bytes, one unskinned primitive, 7695 vertices and 14360 triangles, valid finite POSITION/NORMAL/UV and indices, zero triangle area cross product <1e-12 m², normal lengths within 4.1e-8 of 1. Generated and personally inspected four orthographic CPU depth-buffer geometry-only views (front/profile per foot); no actual cloth material, shoes, trousers or rig in this inspection.",
+      "art_direction": "Visible helical overlap is a meaningful improvement over dark tube; geometry remains cylindrical, smooth and nearly regularly layered with exposed vertical strip ends. Actual concept requires softer uneven folded overlaps and tucked ends. Fit on same post-rest body and actual trouser hem/shoe, preserve pale cloth and natural coverage; do not append old cuff guide. Current static dense strips may be used for internal fit study, NOT gameplay or final acceptance. No new costume variant.",
+      "budget": {
+        "wrap_pair_triangles": 28720,
+        "previous_H16_source_subtotal": 56266,
+        "additive_subtotal_with_dense_wraps": 84986,
+        "wrap_fraction_of_subtotal": 0.3379380133198409,
+        "scope": "Illustrative source subtotal, not an exported or measured runtime triangle count, excludes band/teeth/lashes/extra layers. H15/H08 coordinate actual gameplay budget; prioritize reduction of invisible overlapping/back surfaces after fit, preserve silhouette and seam ridges, compare actual matched normal-camera render before approving. Do not claim a fixed reduction target is validated."
+      },
+      "fit_limits": "H08 reported sampled right shoe clearance 0.0524mm and minimum interlayer gap 0.0054mm; these are not continuous clearance or flex proof. Refit against authoritative posed body/garment; do not force larger offset that destroys natural overlap. H10/H07 check ankle flex and contact; H16 independent review."
     }
   }
 }
