@@ -6,7 +6,7 @@ import { launch } from './helpers/touch';
 // H16: keep the existing LEAD contract test; this is an independent capture gate.
 // Projection of the actual posed skinned vertices proves framing, NOT occlusion,
 // contact, visual quality or native GPU/device performance.
-for (const asset of ['hero-contract-dummy', 'hero-g1-adult-male', 'hero-g1-father-a'] as const) {
+for (const asset of ['hero-contract-dummy', 'hero-g1-adult-male', 'hero-g1-father-a', 'hero-g1-father-a-starter'] as const) {
 test(`hero v2 ${asset}: full posed model remains in the capture during idle, walk and sprint`, async () => {
   test.setTimeout(360_000);
   const dir = 'test-results/hero-v2-h16-framing/' + asset;
