@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T22:26:32.959Z",
+  "utc": "2026-12-12T22:30:26.327Z",
   "gapPalmSocketM": 0.071,
   "fingerGapsM": {
     "hand_r": 0.071,
@@ -8,6 +8,6 @@
     "index_03_r": 0.051,
     "middle_03_r": 0.051
   },
-  "grip": "stronger mid-nudge palm + MH orient + tip curl",
+  "grip": "slimmer axe handle + mid-nudge + MH orient + tip curl",
   "pages_dispatch": false
 }

@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:29:30.189Z",
-  "tip": "77c487f7f",
+  "utc": "2026-12-12T22:31:11.102Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -30,10 +30,9 @@
         "reinTubeLM": 0.353,
         "reinTubeRM": 0.353,
         "maxTubeM": 0.38
-      },
-      "seat": "astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap"
+      }
     }
   },
   "pages_dispatch": false,
-  "note": "Carry back 0.02; torso gap; mid-nudge tips; contact HOLD."
+  "note": "Slimmer axe/knife grips for wrap read; contact HOLD."
 }

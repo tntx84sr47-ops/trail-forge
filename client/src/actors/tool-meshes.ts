@@ -33,9 +33,9 @@ const BUILD: Record<string, () => THREE.Object3D> = {
   // Hotbar tools — chunky readable silhouettes (play-cam distance), never a brown stick.
   axe: () => {
     const g = new THREE.Group();
-    // Handle through local origin (z=0) so H12 palm socket seats the grip, not a +Z float
-    g.add(cyl(0.028, 0.034, 0.58, wood(WOOD), 0, -0.2, 0));
-    g.add(cyl(0.036, 0.036, 0.06, wood(DARK_WOOD), 0, 0.06, 0));
+    // Handle through local origin (z=0); slightly slimmer grip so MH tip curl wraps clean
+    g.add(cyl(0.024, 0.030, 0.58, wood(WOOD), 0, -0.2, 0));
+    g.add(cyl(0.032, 0.032, 0.06, wood(DARK_WOOD), 0, 0.06, 0));
     const blade = box(0.055, 0.2, 0.26, iron(IRON), 0.04, -0.48, 0.04);
     blade.rotation.z = 0.18;
     g.add(blade);
@@ -129,9 +129,10 @@ const BUILD: Record<string, () => THREE.Object3D> = {
   },
   knife: () => {
     const g = new THREE.Group();
-    g.add(box(0.045, 0.14, 0.04, wood(DARK_WOOD), 0, -0.02, 0));
-    g.add(box(0.06, 0.02, 0.05, iron(IRON), 0, -0.08, 0));
-    g.add(box(0.018, 0.2, 0.05, iron(STEEL), 0, -0.2, 0));
+    // Slimmer grip box so H12 tip curl seats without a fat-handle float
+    g.add(box(0.034, 0.14, 0.032, wood(DARK_WOOD), 0, -0.02, 0));
+    g.add(box(0.05, 0.018, 0.042, iron(IRON), 0, -0.08, 0));
+    g.add(box(0.016, 0.2, 0.045, iron(STEEL), 0, -0.2, 0));
     return g;
   },
   spoon: () => {
