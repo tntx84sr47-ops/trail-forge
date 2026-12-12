@@ -21,6 +21,8 @@ from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mh_data as mh  # noqa: E402
+import hero_face as hf  # noqa: E402
+import numpy as np  # noqa: E402
 
 PRESETS = {
     # gender 1 male .. 0 female, age 0 baby / .1875 child / .5 young adult / 1 old (MakeHuman macro scale), see mh_data.blend_targets
@@ -29,7 +31,9 @@ PRESETS = {
     "child": dict(gender=0.5, age=0.17, muscle=0.5, weight=0.5, height=0.5, proportions=0.5),
     "toddler": dict(gender=0.5, age=0.06, muscle=0.5, weight=0.5, height=0.5, proportions=0.5),
 }
+PRESETS.update({k: v["macro"] for k, v in hf.FATHERS.items()})
 SKIN = (0.62, 0.42, 0.32, 1.0)
+FACE_GROUPS = {"body": 0}  # the CC0 eyeball / lash helper meshes render as flat slits behind the lids here: the face presets use own UV-sphere eyes
 
 
 def require(ok, msg):
@@ -52,10 +56,16 @@ def material(name, color, rough=0.6, sss=0.0):
     return m
 
 
+def smooth01(x):
+    x = min(1.0, max(0.0, x))
+    return x * x * (3 - 2 * x)
+
+
 def build(preset):
     V, VT, groups = mh.load_obj(mh.data_dir() / "3dobjs" / "base.obj")
+    fspec = hf.FATHERS.get(preset)
     blends = mh.blend_targets(**PRESETS[preset])
-    Vd, used = mh.deformed_vertices(V, blends)
+    Vd, used = mh.deformed_vertices(V, blends, fspec["face"] if fspec else ())
     missing = [u for u in used if u[2] == "MISSING"]
     require(not missing, f"missing targets: {missing}")
     # obj (dm, Y up, +Z front) -> Blender metres (x, -z, y), feet on the ground, centred on x
@@ -65,10 +75,16 @@ def build(preset):
         return Vector((v[0] * mh.DM, -v[2] * mh.DM, (v[1] - foot) * mh.DM))
     Vb = [B(v) for v in Vd]
     height = (max(ys) - foot) * mh.DM
-    # body mesh
-    faces = groups["body"]
+    # body mesh (+ for a face preset the CC0 helper parts: eyeballs, lashes, hair cap; all vertices are kept so the weight indices stay valid)
+    gmap = FACE_GROUPS if fspec else {"body": 0}
+    nv = len(Vd) if fspec else 13380
+    faces, fmat = [], []
+    for g, mi in gmap.items():
+        for f in groups.get(g, []):
+            faces.append(f)
+            fmat.append(mi)
     me = bpy.data.meshes.new("H_Body")
-    me.from_pydata([tuple(Vb[i]) for i in range(13380)], [], [[i for i, _ in f] for f in faces])
+    me.from_pydata([tuple(Vb[i]) for i in range(nv)], [], [[i for i, _ in f] for f in faces])
     me.update()
     uv = me.uv_layers.new(name="UVMap")
     li = 0
@@ -76,10 +92,38 @@ def build(preset):
         for _, t in f:
             uv.data[li].uv = VT[t] if t >= 0 else (0, 0)
             li += 1
+    for p, mi in zip(me.polygons, fmat):
+        p.material_index = mi
+        p.use_smooth = True
     body = bpy.data.objects.new("H_Body", me)
     bpy.context.scene.collection.objects.link(body)
-    for p in me.polygons:
-        p.use_smooth = True
+    if fspec:
+        # skin tints (multiplied with the skin colour): lips, brows, cheeks, eye bags — masks = the vertex sets of the CC0 targets that move those parts
+        tint = [[1.0, 1.0, 1.0, 1.0] for _ in range(nv)]
+        def paint(rel, rgb, strength=1.0, lo=0.25, hi=0.75):
+            for i, w in hf.mask(mh.target_magnitudes(rel), lo, hi).items():
+                if i < nv:
+                    for k in range(3):
+                        tint[i][k] *= 1 - (1 - rgb[k]) * w * strength
+        paint("mouth/mouth-lowerlip-volume-incr", (1.0, 0.60, 0.58))
+        paint("mouth/mouth-upperlip-volume-incr", (1.0, 0.60, 0.58))
+        brow = tuple(min(1.0, c * 1.3 + 0.08) for c in fspec["hair"])
+        eyes_early = {s_: B(mh.cube_center(Vd, groups, f"joint-{s_}-eye")) for s_ in ("l", "r")}
+        for i in range(13380):  # brows: a band above each eye, on the front of the face
+            co = Vb[i]
+            for e in eyes_early.values():
+                dx, dz = abs(co.x - e.x), co.z - e.z
+                if dx < 0.034 and 0.013 < dz < 0.036 and co.y < e.y + 0.012:
+                    w = (1 - smooth01(dx / 0.034)) * min(1.0, (dz - 0.013) / 0.008) * min(1.0, (0.036 - dz) / 0.008)
+                    for k_ in range(3):
+                        tint[i][k_] *= 1 - (1 - brow[k_]) * w
+        paint("cheek/l-cheek-volume-incr", (1.0, 0.86, 0.84), 0.5, 0.1, 0.9)
+        paint("cheek/r-cheek-volume-incr", (1.0, 0.86, 0.84), 0.5, 0.1, 0.9)
+        paint("eyes/l-eye-bag-incr", (0.90, 0.80, 0.80), 0.6, 0.1, 0.9)
+        paint("eyes/r-eye-bag-incr", (0.90, 0.80, 0.80), 0.6, 0.1, 0.9)
+        ca = me.color_attributes.new("Col", "FLOAT_COLOR", "POINT")
+        for i in range(nv):
+            ca.data[i].color = tint[i]
     # armature from the CC0 rig json: heads/tails from the (deformed) joint helper cubes
     rig = mh.rig_json("game_engine")
     def pos(spec):
@@ -110,14 +154,14 @@ def build(preset):
     for bone, lst in W.items():
         g = body.vertex_groups.new(name=bone)
         for vi, w in lst:
-            if vi < 13380 and w > 1e-4:
+            if vi < nv and w > 1e-4:
                 g.add([vi], w, "ADD")
     mod = body.modifiers.new("H_Skin", "ARMATURE")
     mod.object = arm
     body.parent = arm
     joints = {n: (pos(b["head"]), pos(b["tail"])) for n, b in rig.items()}
     eyes = {s: B(mh.cube_center(Vd, groups, f"joint-{s}-eye")) for s in ("l", "r")}
-    return body, arm, height, used, eyes
+    return body, arm, height, used, eyes, fspec
 
 
 def aim(arm, bone, target):
@@ -153,20 +197,127 @@ def arms_down_rest(body, arm):
     m.object = arm
 
 
-def add_underlayer_and_eyes(body, arm, height, eyes):
-    skin = material("H_Skin", SKIN, 0.55, 0.12)
+def pixels_image(name, arr):
+    if arr.shape[2] == 3:
+        arr = np.concatenate([arr, np.ones(arr.shape[:2] + (1,))], axis=2)
+    img = bpy.data.images.new(name, arr.shape[1], arr.shape[0], alpha=False)
+    img.pixels = arr.astype("float32").flatten().tolist()
+    img.pack()
+    return img
+
+
+def textured_material(name, img, rough):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    n = m.node_tree.nodes
+    b = n.get("Principled BSDF")
+    t = n.new("ShaderNodeTexImage")
+    t.image = img
+    t.name = "Tex"
+    m.node_tree.links.new(t.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = rough
+    return m
+
+
+def skin_vertex_material(name, rgb):
+    """Base colour = skin colour x the per-vertex tint (lips, brows, cheeks): the game can recolour the skin through the material factor."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    n = m.node_tree.nodes
+    b = n.get("Principled BSDF")
+    att = n.new("ShaderNodeVertexColor")
+    att.layer_name = "Col"
+    mix = n.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    mix.inputs[0].default_value = 1.0
+    mix.inputs[6].default_value = (*rgb, 1.0)
+    m.node_tree.links.new(att.outputs["Color"], mix.inputs[7])
+    m.node_tree.links.new(mix.outputs[2], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.55
+    if "Subsurface Weight" in b.inputs:
+        b.inputs["Subsurface Weight"].default_value = 0.12
+    return m
+
+
+def bake_eye(me, polys, iris_rgb, size=512):
+    """Bake one eyeball into a 0..1 texture by rasterising its faces in UV: every texel gets the direction it belongs to (theta from the front axis -Y,
+    phi around it) and the colour of sclera / iris / pupil there. Both eyes share the image (same UV layout, same direction rule)."""
+    uvd = me.uv_layers[0].data
+    arr = np.ones((size, size, 3)) * np.array([0.93, 0.91, 0.88])
+    cpos = sum((me.vertices[v].co for p in polys for v in p.vertices), Vector()) / sum(len(p.vertices) for p in polys)
+    for p in polys:
+        corners = [(np.array(uvd[li].uv), (me.vertices[vi].co - cpos).normalized()) for li, vi in zip(p.loop_indices, p.vertices)]
+        for tri in ((0, 1, 2), (0, 2, 3)) if len(corners) == 4 else ((0, 1, 2),):
+            (a_, da), (b_, db), (c_, dc) = (corners[i] for i in tri)
+            pts = np.array([a_, b_, c_]) * size
+            x0, x1 = int(max(0, np.floor(pts[:, 0].min()))), int(min(size - 1, np.ceil(pts[:, 0].max())))
+            y0, y1 = int(max(0, np.floor(pts[:, 1].min()))), int(min(size - 1, np.ceil(pts[:, 1].max())))
+            if x1 < x0 or y1 < y0:
+                continue
+            xs, ys = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+            (px0, py0), (px1, py1), (px2, py2) = pts
+            den = (py1 - py2) * (px0 - px2) + (px2 - px1) * (py0 - py2)
+            if abs(den) < 1e-9:
+                continue
+            l0 = ((py1 - py2) * (xs - px2) + (px2 - px1) * (ys - py2)) / den
+            l1 = ((py2 - py0) * (xs - px2) + (px0 - px2) * (ys - py2)) / den
+            l2 = 1 - l0 - l1
+            inside = (l0 >= -0.02) & (l1 >= -0.02) & (l2 >= -0.02)
+            if not inside.any():
+                continue
+            dirv = l0[..., None] * np.array(da) + l1[..., None] * np.array(db) + l2[..., None] * np.array(dc)
+            dirv /= np.linalg.norm(dirv, axis=2, keepdims=True) + 1e-9
+            theta = np.arccos(np.clip(-dirv[..., 1], -1, 1))  # Blender front is -Y
+            phi = np.arctan2(dirv[..., 2], dirv[..., 0])
+            col = hf.eye_color(theta, phi, iris_rgb)
+            sub = arr[y0:y1 + 1, x0:x1 + 1]
+            sub[inside] = col[inside]
+    return pixels_image("H_EyeTex", arr[::-1].copy())  # Blender images are bottom-up
+
+
+def smooth_boundary(verts, passes=6, factor=0.6):
+    """Straighten the hem / hairline of a shell: each boundary vertex moves toward the mean of its two boundary neighbours."""
+    bverts = [v for v in verts if v.is_boundary]
+    for _ in range(passes):
+        moved = {}
+        for v in bverts:
+            nb = [e.other_vert(v) for e in v.link_edges if e.is_boundary]
+            if len(nb) == 2:
+                moved[v] = (nb[0].co + nb[1].co) / 2
+        for v, c in moved.items():
+            v.co = v.co.lerp(c, factor)
+
+
+def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None):
+    if fspec:
+        skin = skin_vertex_material("H_Skin", fspec["skin"])
+        eyem = textured_material("H_Eye", None, 0.12)
+        lash = material("H_Lashes", (0.04, 0.03, 0.025, 1), 0.7)
+        hairm = textured_material("H_Hair", pixels_image("H_HairTex", hf.hair_texture(512, fspec["hair"])), 0.55)
+    else:
+        skin = material("H_Skin", SKIN, 0.55, 0.12)
     tee = material("H_Tee", (0.52, 0.60, 0.70, 1), 0.92)
     trunks = material("H_Trunks", (0.30, 0.22, 0.15, 1), 0.92)
-    eyew = material("H_EyeWhite", (0.92, 0.92, 0.9, 1), 0.25)
-    iris = material("H_Iris", (0.16, 0.10, 0.06, 1), 0.2)
-    for m in (skin, tee, trunks, eyew, iris):
+    if fspec:
+        mats = (skin, tee, trunks, eyem, lash, hairm)
+    else:
+        eyew = material("H_EyeWhite", (0.92, 0.92, 0.9, 1), 0.25)
+        iris = material("H_Iris", (0.16, 0.10, 0.06, 1), 0.2)
+        mats = (skin, tee, trunks, eyew, iris)
+    for m in mats:
         body.data.materials.append(m)
     bm = bmesh.new()
     bm.from_mesh(body.data)
     bm.faces.ensure_lookup_table()
+    if fspec:  # the helper vertices of the groups we did not use (genitals, tights, teeth ...) are loose: drop them (weights stay with the rest)
+        bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context="VERTS")
+        bm.verts.ensure_lookup_table()
+        bm.faces.ensure_lookup_table()
     deform = bm.verts.layers.deform.verify()
-    bvh = BVHTree.FromBMesh(bm)  # the nude body only (taken before any shell exists): shells are kept outside it
-    nude = set(bm.faces)  # only nude body faces may seed a shell (never another shell)
+    nude_polys = [f for f in bm.faces if f.material_index == 0]
+    bvh = BVHTree.FromPolygons([tuple(v.co) for v in bm.verts], [tuple(v.index for v in f.verts) for f in nude_polys])  # the nude body only
+    nude = set(nude_polys)  # only nude body faces may seed a shell (never another shell)
     h = height
     names = {g.index: g.name for g in body.vertex_groups}
     handy = {i for i, n in names.items() if n.startswith(("hand_", "lowerarm_", "thumb_", "index_", "middle_", "ring_", "pinky_"))}
@@ -212,6 +363,7 @@ def add_underlayer_and_eyes(body, arm, height, eyes):
                     moved[v] = sum((n.co for n in nb), Vector()) / len(nb)
             for v, c in moved.items():
                 v.co = v.co.lerp(c, 0.5)
+        smooth_boundary(newv)
         for v in newv:  # clearance: never inside (or touching) the skin, so no hole can appear
             loc, nrm, _i, _d = bvh.find_nearest(v.co)
             if loc is not None and (v.co - loc).dot(nrm) < 0.005:
@@ -221,25 +373,75 @@ def add_underlayer_and_eyes(body, arm, height, eyes):
             f.material_index = mat_index
         bm.verts.ensure_lookup_table()
         bm.faces.ensure_lookup_table()
-    # eyes: white sphere + dark iris cap, weighted to the head bone
+    if fspec:
+        # hair: a short cut grown from the scalp faces of the body above a hairline (eye line + forehead / temple / ear / nape), offset, relaxed,
+        # kept clear of the skin; cylindrical UV so the strand texture runs top to bottom. The real groom is H06's job.
+        ec = (eyes["l"] + eyes["r"]) / 2
+        hl_pts = [(-0.06, 0.064), (0.02, 0.060), (0.06, 0.042), (0.095, 0.022), (0.125, -0.005), (0.16, -0.05), (0.21, -0.085)]
+        def hairline(dy):
+            if dy <= hl_pts[0][0]:
+                return hl_pts[0][1]
+            for (a0, b0), (a1, b1) in zip(hl_pts, hl_pts[1:]):
+                if dy <= a1:
+                    return b0 + (b1 - b0) * (dy - a0) / (a1 - a0)
+            return hl_pts[-1][1]
+        def region_hair(f):
+            c = f.calc_center_median()
+            return abs(c.x) < 0.11 and c.z > ec.z - 0.095 and c.z > ec.z + hairline(c.y - ec.y)
+        before = {f for f in bm.faces}
+        faces = [f for f in nude if region_hair(f)]
+        require(len(faces) > 150, f"hair: too few faces {len(faces)}")
+        res = bmesh.ops.duplicate(bm, geom=faces)
+        bm.normal_update()
+        newf = [f for f in bm.faces if f not in before]
+        newv = {v for f in newf for v in f.verts}
+        for v in newv:
+            v.co += v.normal * 0.021
+        interior = [v for v in newv if not v.is_boundary]
+        for _ in range(6):
+            moved = {v: sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) for v in interior if v.link_edges}
+            for v, c in moved.items():
+                v.co = v.co.lerp(c, 0.5)
+        smooth_boundary(newv, 10, 0.7)
+        for v in newv:
+            loc, nrm, _i, _d = bvh.find_nearest(v.co)
+            if loc is not None and (v.co - loc).dot(nrm) < 0.010:
+                v.co = loc + nrm * 0.011
+        bm.normal_update()
+        uvl = bm.loops.layers.uv.active
+        z_lo, z_hi = ec.z - 0.095, max(v.co.z for v in newv)
+        for f in newf:
+            f.material_index = 5
+            for lp in f.loops:
+                co = lp.vert.co
+                lp[uvl].uv = (math.atan2(co.x - ec.x, -(co.y - ec.y - 0.09)) / (2 * math.pi) + 0.5, (co.z - z_lo) / (z_hi - z_lo))
+        bm.verts.ensure_lookup_table()
+        bm.faces.ensure_lookup_table()
+    # eyes, weighted to the head bone: face presets = one textured UV sphere per eye (iris baked below); old presets = white sphere + dark iris cap
     head_idx = body.vertex_groups["head"].index
     for side, c in eyes.items():
-        r = 0.0115
-        res = bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=r, matrix=Matrix.Translation(c + Vector((0, -0.002, 0))))
+        r = 0.0118 if fspec else 0.0115
+        res = bmesh.ops.create_uvsphere(bm, u_segments=32 if fspec else 20, v_segments=20 if fspec else 12, radius=r, calc_uvs=bool(fspec),
+                                        matrix=Matrix.Translation(c + Vector((0, -0.002, 0))))
         for v in res["verts"]:
             v[deform][head_idx] = 1.0
         for f in {f for v in res["verts"] for f in v.link_faces}:
             f.material_index = 3
-        res2 = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=r * 0.62, matrix=Matrix.Translation(c + Vector((0, -r * 0.93, 0))) @ Matrix.Scale(0.45, 4, Vector((0, 1, 0))))
-        for v in res2["verts"]:
-            v[deform][head_idx] = 1.0
-        for f in {f for v in res2["verts"] for f in v.link_faces}:
-            f.material_index = 4
+        if not fspec:
+            res2 = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=8, radius=r * 0.62, matrix=Matrix.Translation(c + Vector((0, -r * 0.93, 0))) @ Matrix.Scale(0.45, 4, Vector((0, 1, 0))))
+            for v in res2["verts"]:
+                v[deform][head_idx] = 1.0
+            for f in {f for v in res2["verts"] for f in v.link_faces}:
+                f.material_index = 4
     for f in bm.faces:
         f.smooth = True
     bm.normal_update()
     bm.to_mesh(body.data)
     bm.free()
+    if fspec:
+        me = body.data
+        left = [p for p in me.polygons if p.material_index == 3 and sum(me.vertices[v].co.x for v in p.vertices) / len(p.vertices) > 0]
+        eyem.node_tree.nodes["Tex"].image = bake_eye(me, left, fspec["iris"])
     body.data.update()
     # base skin material on the original faces (index 0 already default)
 
@@ -307,10 +509,10 @@ def main():
     blend, glb = out / f"{stem}.blend", out / f"{stem}.glb"
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    body, arm, height, used, eyes = build(preset)
+    body, arm, height, used, eyes, fspec = build(preset)
     arms_down_rest(body, arm)
     # eyes were located in the A-pose build: the head did not move, they stay valid
-    add_underlayer_and_eyes(body, arm, height, eyes)
+    add_underlayer_and_eyes(body, arm, height, eyes, fspec)
     socks = sockets(arm)
     for p in body.data.polygons:
         p.use_smooth = True
@@ -324,19 +526,26 @@ def main():
     require("FINISHED" in res and glb.is_file(), "GLB export failed")
     cam, mid = studio(scene, height)
     views = {"front": (0, -1, 0.0), "side": (1, 0, 0.0), "back": (0, 1, 0.0), "three-quarter": (0.7, -0.7, 0.0)}
+    if fspec:
+        views = {"front": (0, -1, 0.0), "three-quarter": (0.7, -0.7, 0.0)}
     dist = height * 2.3
     for name, d in views.items():
         cam.location = mid + Vector(d).normalized() * dist
         cam.rotation_euler = (mid - cam.location).to_track_quat("-Z", "Y").to_euler()
         scene.render.filepath = str(out / "renders" / f"{stem}-{name}.png")
         bpy.ops.render.render(write_still=True)
-    # head close-up
     head = arm.data.bones["head"].head_local
     cam.data.lens = 120
-    cam.location = head + Vector((0.5, -1.1, 0.05))
-    cam.rotation_euler = ((head + Vector((0, 0, 0.07))) - cam.location).to_track_quat("-Z", "Y").to_euler()
-    scene.render.filepath = str(out / "renders" / f"{stem}-head.png")
-    bpy.ops.render.render(write_still=True)
+    shots = {"head": (0.5, -1.1, 0.05)}
+    if fspec:
+        shots = {"face-front": (0.0, -1.3, 0.03), "face-three-quarter": (0.75, -1.05, 0.04), "face-side": (1.3, 0.0, 0.03)}
+        scene.render.resolution_x, scene.render.resolution_y = 900, 900
+    for name, off in shots.items():
+        aim_at = head + Vector((0, 0, 0.07))
+        cam.location = head + Vector(off)
+        cam.rotation_euler = (aim_at - cam.location).to_track_quat("-Z", "Y").to_euler()
+        scene.render.filepath = str(out / "renders" / f"{stem}-{name}.png")
+        bpy.ops.render.render(write_still=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     receipt = {
         "status": "BUILT_G1_PROTOTYPE",
