@@ -1,0 +1,137 @@
+{
+  "schema": 1,
+  "status": "CC0_AUTHORING_INPUT_ONLY_NO_IDENTITY_RECIPE",
+  "source_repository": "makehumancommunity/makehuman",
+  "source_commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "license": "CC0-1.0; original per-file headers preserved; license texts already in H14 escrow",
+  "license_escrow_commit": "28ed62a5d4702f149707fc1030b6ada71d8ce121",
+  "base_mesh": {
+    "git_blob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "canonical_path": "art-src/hero-v2/mh-cc0/data/3dobjs/base.obj",
+    "source_vertices": 19158,
+    "body_ids": [
+      0,
+      13379
+    ]
+  },
+  "production_base": "06342635368f21eeda9442bb04366e0d4742ae15",
+  "owner_style_decision": "51bb08a1b06fe607944cdafd718094250e6eee31",
+  "scope": "H02 torso and shoulder morphology only; no duplicate base, skeleton, face, hands/feet, wardrobe or runtime",
+  "application": "Original plain-text CC0 MakeHuman targets (not MPFB2 gzip). LEAD author may use explicit reviewed weights on the full Vd source array after macros, before rig helper positions, A-pose staging and arms-down bake. Do not apply them to the merged prototype or direct to arms-down mesh. Do not assume increase/decrease are exact inverses, or copy left/right displacement without review. Preserve complete source IDs, helper motion, and single 53-bone rig. Existing builder supports gz extras; convert only in authoring workspace if needed, with uncompressed original content hash verified. No default recipe or identity approval. H01 and H02 inspect clothed result, H04/H08 refit skin/wardrobe, H10 check joint positions/poses, H16 independent review.",
+  "files": [
+    {
+      "path": "makehuman/data/targets/torso/torso-muscle-dorsi-decr.target",
+      "git_blob": "c0f21430035c5ae4305b167260bd6cb950dedb79",
+      "bytes": 17154,
+      "rows": 868,
+      "bodyIds": 497,
+      "helperIds": 371
+    },
+    {
+      "path": "makehuman/data/targets/torso/torso-muscle-dorsi-incr.target",
+      "git_blob": "c215cf67a90c46fb34d09b9b14ed11cdf8f3de61",
+      "bytes": 18435,
+      "rows": 868,
+      "bodyIds": 497,
+      "helperIds": 371
+    },
+    {
+      "path": "makehuman/data/targets/torso/torso-muscle-pectoral-decr.target",
+      "git_blob": "2954b9182e385df0d25c5810dcaa3b3c6a3a1a20",
+      "bytes": 10694,
+      "rows": 470,
+      "bodyIds": 470,
+      "helperIds": 0
+    },
+    {
+      "path": "makehuman/data/targets/torso/torso-muscle-pectoral-incr.target",
+      "git_blob": "748ac8f473d9cb45086b662b9891ea71fdf56f04",
+      "bytes": 17400,
+      "rows": 863,
+      "bodyIds": 472,
+      "helperIds": 391
+    },
+    {
+      "path": "makehuman/data/targets/torso/torso-scale-depth-decr.target",
+      "git_blob": "68da2fa7686f0ed94c57104c2c6cd7459344b9a1",
+      "bytes": 42626,
+      "rows": 2831,
+      "bodyIds": 1671,
+      "helperIds": 1160
+    },
+    {
+      "path": "makehuman/data/targets/torso/torso-scale-depth-incr.target",
+      "git_blob": "265f5bb7e4cf6f8d69fdc465618875ff16c25d03",
+      "bytes": 40255,
+      "rows": 2651,
+      "bodyIds": 1590,
+      "helperIds": 1061
+    },
+    {
+      "path": "makehuman/data/targets/torso/torso-scale-horiz-decr.target",
+      "git_blob": "41377d31b764d5530b82ad2a7f9dd7aebd60c66a",
+      "bytes": 116893,
+      "rows": 7836,
+      "bodyIds": 5866,
+      "helperIds": 1970
+    },
+    {
+      "path": "makehuman/data/targets/torso/torso-scale-horiz-incr.target",
+      "git_blob": "f428c36c65c2bd2b43136c95ffd571c9579d0501",
+      "bytes": 107221,
+      "rows": 7196,
+      "bodyIds": 5526,
+      "helperIds": 1670
+    },
+    {
+      "path": "makehuman/data/targets/torso/torso-vshape-decr.target",
+      "git_blob": "7c3704e8d44ad64f9fc18b7fa2e1b76ac642a64b",
+      "bytes": 96183,
+      "rows": 6420,
+      "bodyIds": 5088,
+      "helperIds": 1332
+    },
+    {
+      "path": "makehuman/data/targets/torso/torso-vshape-incr.target",
+      "git_blob": "67721c8f8f59059da8baf9ada02c6013ddf695b3",
+      "bytes": 95207,
+      "rows": 6342,
+      "bodyIds": 5036,
+      "helperIds": 1306
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/l-upperarm-shoulder-muscle-decr.target",
+      "git_blob": "bb5321a24056065705c761485b9c38e187e65cee",
+      "bytes": 1973,
+      "rows": 62,
+      "bodyIds": 50,
+      "helperIds": 12
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/l-upperarm-shoulder-muscle-incr.target",
+      "git_blob": "8b7a68ae1755075505aae515a367e9ba57312653",
+      "bytes": 5387,
+      "rows": 237,
+      "bodyIds": 163,
+      "helperIds": 74
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/r-upperarm-shoulder-muscle-decr.target",
+      "git_blob": "f8023b211fb60db7521fa10b013513857e197d69",
+      "bytes": 1914,
+      "rows": 62,
+      "bodyIds": 50,
+      "helperIds": 12
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/r-upperarm-shoulder-muscle-incr.target",
+      "git_blob": "99375b9747b8b0578035aa9315c33f28aef6dce9",
+      "bytes": 5529,
+      "rows": 237,
+      "bodyIds": 163,
+      "helperIds": 74
+    }
+  ],
+  "total_bytes": 576871,
+  "total_target_rows": 36943
+}
