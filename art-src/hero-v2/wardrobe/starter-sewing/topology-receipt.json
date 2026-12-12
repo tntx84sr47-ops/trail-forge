@@ -1,0 +1,38 @@
+{
+  "status": "EXACT_PATTERN_MAPS_VALIDATED_NOT_SIMULATED",
+  "maps": [
+    {
+      "kind": "lower",
+      "pattern_blob": "85e32393324d1a6ed3fbcd8b81cc3536c216c783",
+      "vertices": 2856,
+      "faces": 5280,
+      "sewing": 138,
+      "welded_vertices": 2719,
+      "boundary_loop_edges": [
+        40,
+        80,
+        40
+      ],
+      "structural_edges": 8132,
+      "waist_pins": 84
+    },
+    {
+      "kind": "tunic",
+      "pattern_blob": "c95849bed37d38feffa618059965972346326d44",
+      "vertices": 4090,
+      "faces": 7696,
+      "sewing": 160,
+      "welded_vertices": 3934,
+      "boundary_loop_edges": [
+        88,
+        40,
+        24,
+        24
+      ],
+      "structural_edges": 11782,
+      "waist_pins": 0
+    }
+  ],
+  "negative_controls": 3,
+  "execution": "V8 exact pinned source maps; no Blender/Node CLI/drape executed."
+}
