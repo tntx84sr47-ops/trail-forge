@@ -4955,3 +4955,6 @@ S-5c0252a	S-5c0252a	2026-12-12	LEAD	coord/HANDOFF.md:3240	hair LOD / atlas + a l
 S-0178739	S-0178739	2026-12-12	LEAD	coord/HANDOFF.md:3240	eyelashes + stubble + a softer fringe
 S-a07ca85	S-a07ca85	2026-12-12	LEAD	coord/HANDOFF.md:3240	secondary motion for the hair (H09)
 S-4fed8af	S-4fed8af	2026-12-12	LEAD	coord/HANDOFF.md:3240	long hair for the mother/daughter presets with the same card code
+S-3ece726	S-3ece726	2026-12-12	LEAD	coord/HANDOFF.md:3241	owner: pick the face A/B/C and report phone speed
+S-e4c5f45	S-e4c5f45	2026-12-12	LEAD	coord/HANDOFF.md:3241	hide baked sleeves when a jacket is worn
+S-d376d60	S-d376d60	2026-12-12	LEAD	coord/HANDOFF.md:3241	persist the flag in settings instead of the URL once the owner approves
