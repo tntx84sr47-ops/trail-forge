@@ -6,8 +6,8 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-craft.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-craft-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-craft-h12.glb",
-  "sha256": "24176725110a1db834c5855c01264792b014003efa1d5b88bd39bc05f3ea54df",
-  "bytes": 3602796,
+  "sha256": "daf5f0e0ea29c5ebeb304f489a2936169d267876c576974e4aea3efe87e72f4a",
+  "bytes": 3763488,
   "authoring": {
     "frame0": 0.0,
     "frame1": 479.1816101074219,
@@ -94,12 +94,222 @@
         ],
         "mode": "quaternion_fcurve",
         "keys": 16
+      },
+      {
+        "bone": "index_01_r",
+        "delta_deg": [
+          50.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "index_02_r",
+        "delta_deg": [
+          40.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "index_03_r",
+        "delta_deg": [
+          30.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "middle_01_r",
+        "delta_deg": [
+          52.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "middle_02_r",
+        "delta_deg": [
+          42.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "middle_03_r",
+        "delta_deg": [
+          30.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "ring_01_r",
+        "delta_deg": [
+          50.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "ring_02_r",
+        "delta_deg": [
+          40.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "ring_03_r",
+        "delta_deg": [
+          28.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "pinky_01_r",
+        "delta_deg": [
+          45.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "pinky_02_r",
+        "delta_deg": [
+          35.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "pinky_03_r",
+        "delta_deg": [
+          25.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "thumb_01_r",
+        "delta_deg": [
+          22.0,
+          30.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "thumb_02_r",
+        "delta_deg": [
+          28.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "thumb_03_r",
+        "delta_deg": [
+          22.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "index_01_l",
+        "delta_deg": [
+          48.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "index_02_l",
+        "delta_deg": [
+          38.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "middle_01_l",
+        "delta_deg": [
+          50.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "middle_02_l",
+        "delta_deg": [
+          40.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "thumb_01_l",
+        "delta_deg": [
+          20.0,
+          -28.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
+      },
+      {
+        "bone": "thumb_02_l",
+        "delta_deg": [
+          25.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 16
       }
     ],
     "layered": true,
     "action": "H12_Craft",
     "mid": 215.63172454833986,
-    "intent": "two-hand craft work (quaternion)"
+    "intent": "two-hand craft work + grip curl (quaternion)"
   },
   "samples": {
     "start": {

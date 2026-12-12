@@ -71,11 +71,32 @@ def polish_craft(arm) -> dict:
             ("upperarm_l", (-22.0, -18.0, 0.0)),
             ("lowerarm_l", (-40.0, 0.0, 0.0)),
             ("hand_l", (-15.0, 0.0, -6.0)),
+            ("index_01_r", (50.0, 0.0, 0.0)),
+            ("index_02_r", (40.0, 0.0, 0.0)),
+            ("index_03_r", (30.0, 0.0, 0.0)),
+            ("middle_01_r", (52.0, 0.0, 0.0)),
+            ("middle_02_r", (42.0, 0.0, 0.0)),
+            ("middle_03_r", (30.0, 0.0, 0.0)),
+            ("ring_01_r", (50.0, 0.0, 0.0)),
+            ("ring_02_r", (40.0, 0.0, 0.0)),
+            ("ring_03_r", (28.0, 0.0, 0.0)),
+            ("pinky_01_r", (45.0, 0.0, 0.0)),
+            ("pinky_02_r", (35.0, 0.0, 0.0)),
+            ("pinky_03_r", (25.0, 0.0, 0.0)),
+            ("thumb_01_r", (22.0, 30.0, 0.0)),
+            ("thumb_02_r", (28.0, 0.0, 0.0)),
+            ("thumb_03_r", (22.0, 0.0, 0.0)),
+            ("index_01_l", (48.0, 0.0, 0.0)),
+            ("index_02_l", (38.0, 0.0, 0.0)),
+            ("middle_01_l", (50.0, 0.0, 0.0)),
+            ("middle_02_l", (40.0, 0.0, 0.0)),
+            ("thumb_01_l", (20.0, -28.0, 0.0)),
+            ("thumb_02_l", (25.0, 0.0, 0.0)),
         ),
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "two-hand craft work (quaternion)"
+    meta["intent"] = "two-hand craft work + grip curl (quaternion)"
     return meta
 
 
