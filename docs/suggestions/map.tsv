@@ -80,6 +80,7 @@ S-7b1aba1	-	9	owner-ask	COMBAT	decided	Viktor	1	2026-12-05	2026-12-05	WORLD	WE10
 S-b65b19d	-	9	owner-ask	LEAD	done	LEAD	1	2026-12-05	2026-12-05	COMBAT	Viktor: who restores a damaged family world today — a small admin command `restoreRoom <code> <prev>` on the hub would make it a one-tap fix		player family phone owner	daily copy + restore button (room-daily.ts, restore-world.yml)	coord/HANDOFF.md:532
 S-07c7e30	P1	9	work	ART	open		6	2026-12-03	2026-12-03	ChatGPT	define visual acceptance at 24/48px and 956x440		player phone x6		coord/inbox-claude.md:45 coord/inbox-claude.md:48 coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:64 coord/inbox-claude.md:71
 S-08589ca	P1	9	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy		player owner x6		coord/inbox-claude.md:52 coord/inbox-claude.md:55 coord/inbox-claude.md:63 coord/inbox-claude.md:66 coord/inbox-claude.md:71 coord/inbox-claude.md:78
+S-669e050	ASK	8	owner-ask	LEAD	open		1	2026-12-12	2026-12-12	LEAD	owner: confirm the CC0 MakeHuman-derived family bodies or name another source, and pick the style		player family owner recent		coord/HANDOFF.md:3230
 S-017983c	P1	8	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	the owner's next phone look at dusk/noon shadows		player phone owner recent		coord/HANDOFF.md:3146
 S-1961317	P1	8	work	WORLD	open		1	2026-12-11	2026-12-11	ITEMS	first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old		player family ux recent		coord/HANDOFF.md:3183
 S-1bf19c5	-	8	work	COMBAT	done	COMBAT	3	2026-12-11	2026-12-11	COMBAT	show the F/RMB hint next to the bow on PC		player ux x3 recent	PC how-to-shoot banner for bow/sling/crossbow merged	coord/HANDOFF.md:3160 coord/HANDOFF.md:3165 coord/HANDOFF.md:3166
@@ -185,6 +186,7 @@ S-067a7b0	P1	7	work	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	FIN-4: add a v2 aut
 S-0b2ed22	P1	7	work	LEAD	open		2	2026-12-11	2026-12-11	COMBAT	LEAD: the one-time 'Click the game to take the mouse' card overlaps the bow stats line at 956x440 — move it down 30 px		player phone x2 recent		coord/HANDOFF.md:3177 coord/HANDOFF.md:3178
 S-3cab987	P1	7	work	LEAD	open		2	2026-12-11	2026-12-11	COMBAT	the same once-hint for the lasso on PC		player ux x2 recent		coord/HANDOFF.md:3177 coord/HANDOFF.md:3178
 S-4ce1eee	P1	7	work	LEAD	open		2	2026-12-11	2026-12-11	COMBAT	left-hand mode check of the ring at 844x390		player phone x2 recent		coord/HANDOFF.md:3187 coord/HANDOFF.md:3188
+S-585f939	P1	7	work	LEAD	open		1	2026-12-11	2026-12-11	H04	make H04 executor explicit, freeze joined UV before bakes, no global skin brightening or default change		player bug/save recent		coord/HANDOFF.md:3231
 S-98d4169	-	7	work	LIVEOPS	done	claude5-liveops	1	2026-12-11	2026-12-11	LIVEOPS	1) the downloaded .tfsave file name could carry the save version too (e.g. trail-frontier-v4-2026-12-11.tfsave)		player bug/save recent	already: shared/save.ts saveFile() names it trail-frontier-save-v{SAVE_VERSION}-{map}.tfsave	coord/HANDOFF.md:3182
 S-a16d815	P1	7	work	WORLD	open		1	2026-12-11	2026-12-11	LEAD	L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw		player bug/save recent		coord/HANDOFF.md:3155
 S-b04cd9e	P1	7	work	ITEMS	open		1	2026-12-11	2026-12-11	ITEMS	ITEMS next: unify bought vs crafted hammer rows (save migration)		player bug/save recent		coord/HANDOFF.md:3187
@@ -210,7 +212,7 @@ S-c00b235	P1	7	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	the Nightly live red
 S-c488e18	P1	7	work	LEAD	open		2	2026-12-10	2026-12-10	COMBAT	RENDER: a small 💢 over an angry villager's head so kids see who is cross		player family x2 recent		coord/HANDOFF.md:3029 coord/HANDOFF.md:3031
 S-d1014a0	P1	7	work	LEAD	open		2	2026-12-10	2026-12-10	WORLD	a small "⇄ Signpost" chip on Action when both a node and a post are in reach, so the child can pick		player family x2 recent		coord/HANDOFF.md:3101 coord/HANDOFF.md:3102
 S-d48c931	P1	7	work	LEAD	open		2	2026-12-10	2026-12-10	COMBAT	a toddler-short version of both lines		player family x2 recent		coord/HANDOFF.md:2962 coord/HANDOFF.md:2964
-S-d8bafaf	P1	7	work	ITEMS	open		1	2026-12-10	2026-12-10	WORLD	same chip on a broken Worn-tab row (ITEMS)		player bug/save recent		coord/HANDOFF.md:2969
+S-d8bafaf	P2	7	work	ITEMS	open		1	2026-12-10	2026-12-10	WORLD	same chip on a broken Worn-tab row (ITEMS)		player bug/save recent		coord/HANDOFF.md:2969
 S-e515559	P2	7	work	LEAD	open		1	2026-12-10	2026-12-10	LIVEOPS	1) after 3 green scheduled nights (first 2026-12-11 02:41 UTC) add 'Nightly live' to red-alarm.yml		player bug/save recent		coord/HANDOFF.md:3083
 S-f843b5b	ASK	7	owner-ask	LEAD	open		2	2026-12-10	2026-12-10	ITEMS	owner brief on village income (a)/(b)		player owner x2 recent		coord/HANDOFF.md:3078 coord/HANDOFF.md:3079
 S-353d8e6	P2	7	work	COMBAT	open		2	2026-12-09	2026-12-09	LEAD	phone check of draw calls near a dungeon		player phone x2 recent		coord/HANDOFF.md:2918 coord/HANDOFF.md:2920
@@ -381,6 +383,7 @@ S-c06cb4a	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	postpone random 
 S-daddfed	P2	7	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	read eight key scenes aloud, approve RU before EN adaptation		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
 S-e5c6044	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	first validate T-18 economy using simulated novice/mid/endgame cohorts		player x6		coord/inbox-claude.md:45 coord/inbox-claude.md:48 coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:64 coord/inbox-claude.md:71
 S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
+S-ec11d12	P2	6	work	ART	open		1	2026-12-12	2026-12-12	LEAD	wire adult-female/child/toddler GLBs (art-src/hero-v2/exports) to the creator/profile (H14 with LEAD)		player family recent		coord/HANDOFF.md:3230
 S-0bd842f	P2	6	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	iPhone `?gpu=1` run before anyone considers a default		player phone recent		coord/HANDOFF.md:3224
 S-0bec9cb	P2	6	work	COMBAT	open		1	2026-12-11	2026-12-11	COMBAT	the parent panel could show 'first fight: 4/6 slower swings left'		player family recent		coord/HANDOFF.md:3193
 S-0fcc47e	P2	6	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	only promote to default after an iPhone `?gpu=1` run shows ≤2 ms extra per frame		player phone recent		coord/HANDOFF.md:3154
@@ -567,8 +570,8 @@ S-507ba4a	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	quest goal star on 
 S-51d8e9f	P2	6	work	ITEMS	open		3	2026-12-08	2026-12-08	LEAD	show the member's worn gear in the same list		player x3 recent		coord/HANDOFF.md:2618 coord/HANDOFF.md:2620 coord/HANDOFF.md:2621
 S-53683d3	P2	6	work	ART	open		1	2026-12-08	2026-12-08	ART	compare held models at 48px and landscape 956x440 with original		player phone recent		coord/HANDOFF.md:2722
 S-53be8cc	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	COMBAT	let the craft hint icons under the banner fade while it shows		player ux recent		coord/HANDOFF.md:2449
-S-556ad92	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	let family members with store_put rights restock from the stall window (today they use the crate window, which is hidden near a stranger's stall)		player family recent		coord/HANDOFF.md:2450
-S-57c4d19	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	ART	add distinct occupation wardrobe to NPC profiles through authoritative data owner		player owner recent		coord/HANDOFF.md:2717
+S-556ad92	P3	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	let family members with store_put rights restock from the stall window (today they use the crate window, which is hidden near a stranger's stall)		player family recent		coord/HANDOFF.md:2450
+S-57c4d19	P3	6	work	LEAD	open		1	2026-12-08	2026-12-08	ART	add distinct occupation wardrobe to NPC profiles through authoritative data owner		player owner recent		coord/HANDOFF.md:2717
 S-5cf1fb6	P3	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	add a shop-owner scenario to the E12 soak and shop commands to the I2 fuzzer before G-3 merges		player owner recent		coord/HANDOFF.md:2437
 S-60084df	-	6	work	LEAD	done	LEAD	1	2026-12-08	2026-12-08	LEAD	G-3 player stall is the core: build it as one shared shop component used by NPC and player owners (owner rule: same building rules)		player owner recent	G-3 player stall v1 (shared/shops.ts, shop-ui.ts); graded goods = G-3b	coord/HANDOFF.md:2437
 S-61580e9	ASK	6	owner-ask	LEAD	open		1	2026-12-08	2026-12-08	ART	owner P0 actual NPC equipment sockets and ground/shadow alignment		player owner recent		coord/HANDOFF.md:2713
@@ -1209,12 +1212,14 @@ S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap 
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
+S-97cc5d3	P3	4	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	next real steps in order: H03 head/face targets + H06 hair (the head is the first thing a player sees), H04 skin bakes, H08 historic starter outfit replacing the underlayer, H11 clips		player recent		coord/HANDOFF.md:3230
 S-039f3a7	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	near-action column covers the woodcutter rank label in villages		player recent		coord/HANDOFF.md:3183
 S-0ac1191	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LIVEOPS	LEAD: the restore workflow could read a long-lived TF_ADMIN_TOKEN repo secret (deploy already sets it) instead of uploading a fresh secret each run — no live restart for a plain «list»		player recent		coord/HANDOFF.md:3218
 S-0d7ab48	P3	4	work	WORLD	open		1	2026-12-11	2026-12-11	ITEMS	WORLD: move spawn trees out of the camp signpost radius		player recent		coord/HANDOFF.md:3187
 S-0f0bd95	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	one canonical `?herolook=review` alias for the 7 flags so testers do not paste a long query		player recent		coord/HANDOFF.md:3159
 S-14d6b6e	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	next W2-07: step 5 specialisations / regional sellers / work orders		player recent		coord/HANDOFF.md:3168
 S-15f11e8	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	the legacy escape hatch can be deleted once nobody replays old logs		player recent		coord/HANDOFF.md:3136
+S-189218b	P3	4	work	LIVEOPS	open		1	2026-12-11	2026-12-11	H08	assign named executor, align with approved body proportions and era, require complete clothed figure rather than isolated garment fragments, no default/deploy		player recent		coord/HANDOFF.md:3232
 S-1ae5ce9	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	COMBAT	a dot on the ring edge when the boss winds up (out of sight warning)		player recent		coord/HANDOFF.md:3208
 S-27033a6	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	ITEMS	room join could give the starting hammer as an instance at once (same as solo) — one LEAD/COMBAT hook in room-sim if wanted		player recent		coord/HANDOFF.md:3200
 S-3297d20	-	4	work	LIVEOPS	done	claude5-liveops	1	2026-12-11	2026-12-11	LIVEOPS	1) the alarm could @-mention nobody but add the PR's lane label (LIVEOPS/ITEMS/…) from the PR title prefix so the right lane sees it first		player recent	the red-main alarm body names the lane of the first red PR from its title prefix (LIVEOPS/ITEMS/COMBAT/WORLD/LEAD incl. FIN-n and lead-*, ChatGPT/art, Grok/Cursor); unknown prefix → no line; text only, no @-mentions	coord/HANDOFF.md:3197
@@ -1228,7 +1233,9 @@ S-5e7b26a	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	COMBAT	PC: a key (e.g. B)
 S-647f828	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	villagers now sleep for 1 h in 4: watch the 'whole day' behaviour in a long real session		player recent		coord/HANDOFF.md:3136
 S-66e4d63	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	PRs #1028 #1029 #1033 #1041 can be closed as integrated		player recent		coord/HANDOFF.md:3146
 S-6dc69ce	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	LEAD	FIN-3: aim with the blowpipe with Adam on the line		player recent		coord/HANDOFF.md:3144
+S-6f88d23	P3	4	work	LIVEOPS	open		1	2026-12-11	2026-12-11	H02	approve source and H01 style before authoring, preserve joint/source mapping, avoid further diagnostic crops, no default/deploy		player recent		coord/HANDOFF.md:3234
 S-7e0bfbd	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	H02/H03/H05/H07/H08/H10/H11/H12/H14 sessions start from the paste messages in §6		player recent		coord/HANDOFF.md:3229
+S-807f52c	P3	4	work	LIVEOPS	open		1	2026-12-11	2026-12-11	H03	designate H03 executor directly in GitHub, preserve shared seam and facial identity, stop repeated G0 experiments, no default/deploy		player recent		coord/HANDOFF.md:3233
 S-8402e94	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	LEAD	do not auto-play `ch1_night` during combat (ChatGPT's own warning)		player recent		coord/HANDOFF.md:3155
 S-8adf94e	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LIVEOPS	1) teams could agree on one prefix for checklists/release PRs (e.g. «LEAD release: …») so the alarm can name them too		player recent		coord/HANDOFF.md:3203
 S-917e89e	P3	4	work	COMBAT	open		1	2026-12-11	2026-12-11	COMBAT	pitch a little down toward a big boss too		player recent		coord/HANDOFF.md:3211
@@ -1241,6 +1248,7 @@ S-b8fe868	P3	4	work	WORLD	open		1	2026-12-11	2026-12-11	LEAD	WORLD: put the boat
 S-bca00b2	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	a `?lang=` line in the in-game settings help so testers know the switch		player recent		coord/HANDOFF.md:3150
 S-bee2879	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	LEAD: a «keep holding» cue on the gather ring (hud.ts hook) — first tree ~28 s		player recent		coord/HANDOFF.md:3187
 S-cd0de47	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	L2: rewrite o1-story against the current story flow		player recent		coord/HANDOFF.md:3219
+S-ce8b3dc	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	HERO	one joined topology, preserve sockets, real contact renders		player recent		coord/HANDOFF.md:3236
 S-dd08345	P3	4	work	WORLD	open		1	2026-12-11	2026-12-11	ITEMS	#06 HUD: «Ride» / «Trader 100%» bubbles cover the right quest chip and the minimap edge		player recent		coord/HANDOFF.md:3183
 S-f4462da	P3	4	work	ITEMS	open		1	2026-12-11	2026-12-11	ITEMS	show the village stall fill in the market row so players see why wood pays less		player recent		coord/HANDOFF.md:3177
 S-fcd1c83	P3	4	work	WORLD	open		1	2026-12-11	2026-12-11	LEAD	add the unfolded horse bar to h3-overlap's state list		player recent		coord/HANDOFF.md:3227
@@ -3034,6 +3042,7 @@ S-899f767	ASK	2	owner-ask	ITEMS	open		1	2026-12-11	2026-12-11	ITEMS	next ITEMS: 
 S-a45140a	P3	2	work	COMBAT	open		3	2026-12-11	2026-12-11	COMBAT	e2e for the crossbow on PC in Hardcore		process x3 recent		coord/HANDOFF.md:3160 coord/HANDOFF.md:3165 coord/HANDOFF.md:3166
 S-af6fa07	P3	2	work	LIVEOPS	open		1	2026-12-11	2026-12-11	LEAD	build `server/dist` in the two-phone specs' globalSetup so nobody trips on a stale bundle		process phone recent		coord/HANDOFF.md:3163
 S-c1d17d0	P3	2	work	WORLD	open		1	2026-12-11	2026-12-11	LEAD	1) bench specs should assert on draw calls and triangles, not on software-GL frame times		process phone recent		coord/HANDOFF.md:3228
+S-efbbfa9	P3	2	work	LIVEOPS	open		1	2026-12-11	2026-12-11	HERO	execute existing package before expanding tests, resolve observed failures in owner lane, independent real candidate acceptance and device proof before any default/deploy		process owner recent		coord/HANDOFF.md:3237
 S-8f919b6	ASK	2	owner-ask	WORLD	open		1	2026-12-10	2026-12-10	LEAD	WORLD decides three-mesh-bvh / recast only after the owner answers Q3 in docs/decisions/OWNER-QUESTIONS-2026-12-10.md		process owner recent		coord/HANDOFF.md:3129
 S-0155492	P3	2	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	add a thermal variant: a final 60 s baseline to measure the heat drop		process phone recent		coord/HANDOFF.md:2858
 S-06584f0	P3	2	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	CI could skip Tests for coord/docs-only pushes (workflow edit, needs owner OK: .github/workflows is closed to lanes)		process owner recent		coord/HANDOFF.md:2859
@@ -3133,6 +3142,7 @@ S-bf79e9b	P3	1	work	LEAD	open		1	2026-12-03	2026-12-03	patch	lead dispatch kitla
 S-e47a14d	P3	1	work	WORLD	open		1	2026-12-03	2026-12-03	ChatGPT	direct-render vertical slice first, measure real phone, coordinate terrain with T-26. T-20/T-25 ZIP already in replies/chatgpt		process phone		coord/HANDOFF.md:44
 S-05e0bad	P3	0	work	LIVEOPS	open		1	2026-12-11	2026-12-11	LEAD	LIVEOPS's weekly «all e2e specs» run would have caught this the day it broke		process recent		coord/HANDOFF.md:3219
 S-0b88c9e	P3	0	work	LEAD	open		1	2026-12-11	2026-12-11	LIVEOPS	1) a weekly «all e2e specs» run (not only the nightly set) would surface stale specs like these the day they break		process recent		coord/HANDOFF.md:3212
+S-144ddb0	P3	0	work	ART	open		1	2026-12-11	2026-12-11	H06	single named executor, preserve natural hairline and scalp contact, measure pose envelopes before motion, no default/deploy		process recent		coord/HANDOFF.md:3235
 S-2cf8021	P3	0	work	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	the guard could log `dropped` to the QA inbox so silent regenerations are seen		process recent		coord/HANDOFF.md:3143
 S-3d7ecbc	P3	0	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	one shared `bootSettled` for every spec that reloads		process recent		coord/HANDOFF.md:3150
 S-413c77a	P3	0	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	1) any spec that compares on-screen pixels should poll a stable value, not sleep		process recent		coord/HANDOFF.md:3165
@@ -3479,6 +3489,8 @@ S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
 S-1867e9d	P3	-4	work	ITEMS	open		1	2026-12-11	2026-12-11	ITEMS	RU coin pill says «150 coins»		player terse recent		coord/HANDOFF.md:3183
+S-ac2d804	P3	-4	work	LEAD	open		1	2026-12-11	2026-12-11	H02	assign one named H02 executor directly		player terse recent		coord/HANDOFF.md:3234
+S-ea2437b	P3	-4	work	LEAD	open		1	2026-12-11	2026-12-11	HERO	#1400 comment 7639592483		player terse recent		coord/HANDOFF.md:3236
 S-0d2f02b	P3	-4	work	ART	open		1	2026-12-10	2026-12-10	LEAD	blink for the face art		player terse recent		coord/HANDOFF.md:3049
 S-2fa459d	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	blink for villager faces		player terse recent		coord/HANDOFF.md:3051
 S-35f5474	P3	-4	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	pollen colour by season		player terse recent		coord/HANDOFF.md:2913
