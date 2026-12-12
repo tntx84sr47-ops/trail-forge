@@ -37,7 +37,7 @@ export class PreMigrate {
   constructor(
     private readonly store: Store,
     private readonly now: () => number,
-    private readonly build: string = serverBuildId(),
+    readonly build: string = serverBuildId(), // ==== LIVEOPS ==== BUILD-ID: readable for /health (saveBuild)
   ) {}
 
   /** Call before a room is built from `saved`. Copies it when this build is not the one that last opened the room. True when it did. */

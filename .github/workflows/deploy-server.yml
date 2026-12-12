@@ -54,7 +54,7 @@ jobs:
         name: wrangler deploy
         run: |
           set -o pipefail
-          npx wrangler deploy --config server/cf/wrangler.toml --var "TF_COMMIT:${GITHUB_SHA::7}" 2>&1 | tee /tmp/deploy.log
+          npx wrangler deploy --config server/cf/wrangler.toml --var "TF_COMMIT:${GITHUB_SHA::7}" --var "TF_BUILD_SHA:${GITHUB_SHA}" 2>&1 | tee /tmp/deploy.log
           url=$(grep -oE 'https://[A-Za-z0-9.-]+\.workers\.dev' /tmp/deploy.log | head -1 || true)
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - if: steps.gate.outputs.have == 'true'

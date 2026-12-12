@@ -51,6 +51,8 @@ export interface HubOpts {
   room?: Pick<RoomSimOpts, 'phys' | 'mobPhys'>;
   /** ==== LIVEOPS ==== S-b7e4cd5: how often a live room's invariants are checked (default 5 min). */
   invEveryMs?: number;
+  /** ==== LIVEOPS ==== BUILD-ID: the deploy's build id for SAVE-SAFE-1 (worker env TF_BUILD_SHA); unset = serverBuildId(). */
+  build?: string;
 }
 
 interface Player {
@@ -151,7 +153,7 @@ export class Hub {
     this.rnd = opts.random ?? ((n) => crypto.getRandomValues(new Uint8Array(n)));
     this.phraseOk = opts.phraseOk ?? ((k) => /^[a-z0-9_.-]{1,40}$/.test(k));
     this.backups = new RoomBackups(store, this.now);
-    this.premig = new PreMigrate(store, this.now); // ==== LEAD ==== SAVE-SAFE-1
+    this.premig = new PreMigrate(store, this.now, opts.build || undefined); // ==== LEAD ==== SAVE-SAFE-1; LIVEOPS BUILD-ID: opts.build
     this.daily = new RoomDaily(store, this.now); // ==== LEAD ==== Q9
     this.roomOpts = opts.room ?? {}; // ==== COMBAT ==== C-A4
     this.watch = new RoomWatch(this.now, opts.invEveryMs); // ==== LIVEOPS ==== S-b7e4cd5
@@ -716,7 +718,7 @@ export class Hub {
   // ==== LEAD end ====
   adminVitals() { return { slowRooms: this.vitals.slowRoomsList(), physRooms: physRoomsList(this.sims.entries()), at: new Date(this.now()).toISOString() }; } // ==== LIVEOPS ==== S-0d4f95d: /admin/vitals (owner token)
   stats() {
-    return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length, physRooms: [...this.sims.values()].filter((x) => x.phys || x.mobPhys).length, ...this.watch.stats(), ...this.vitals.stats(), ...hubShape(this.sims.values(), this.rooms) }; // ==== COMBAT ==== C-A4 physRooms; LIVEOPS S-b7e4cd5 inv*, S-06d3063 pump*, S-9d2a22f shape
+    return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length, physRooms: [...this.sims.values()].filter((x) => x.phys || x.mobPhys).length, ...this.watch.stats(), ...this.vitals.stats(), ...hubShape(this.sims.values(), this.rooms), saveBuild: this.premig.build }; // ==== COMBAT ==== C-A4 physRooms; LIVEOPS S-b7e4cd5 inv*, S-06d3063 pump*, S-9d2a22f shape; BUILD-ID saveBuild
   }
 }
 

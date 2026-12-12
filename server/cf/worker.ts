@@ -2,6 +2,7 @@
    One Durable Object ("main") hosts every family room — plenty for a family game, stays on the free plan. */
 import { Hub, PROTOCOL, MAX_MEMBERS, EMPTY_ROOM_TTL_MS, type Store } from '../world/hub.ts';
 import { routeQa, type QaEnv } from './qa-inbox-do.ts'; // ==== LIVEOPS ==== QA-INBOX-1
+import { buildIdFromSha } from '../world/build-id.ts'; // ==== LIVEOPS ==== BUILD-ID
 import { setCompanionFeature } from '../../shared/companion-feature.ts';
 // LEAD (owner 2026-12-07): Jacqueline is off in the live rooms for now; saves keep her, she comes back when this is removed
 setCompanionFeature(false);
@@ -13,6 +14,8 @@ interface Env {
   TF_COMMIT?: string;
   /** LEAD Q9: secret for /admin/* (set by the deploy workflow from the TF_ADMIN_TOKEN repo secret); unset = /admin is closed. */
   ADMIN_TOKEN?: string;
+  /** LIVEOPS BUILD-ID: full commit sha, set by deploy-server.yml (--var TF_BUILD_SHA:<sha>); SAVE-SAFE-1 copies a world before a new build opens it. */
+  TF_BUILD_SHA?: string;
 }
 
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, OPTIONS', 'access-control-allow-headers': '*' };
@@ -52,7 +55,7 @@ export class TFHub implements DurableObject {
     private ctx: DurableObjectState,
     private env: Env,
   ) {
-    this.hub = new Hub(chunkedStore(ctx.storage));
+    this.hub = new Hub(chunkedStore(ctx.storage), { build: buildIdFromSha(env.TF_BUILD_SHA) }); // LIVEOPS BUILD-ID: env, not process.env (no process in the worker)
     void ctx.blockConcurrencyWhile(async () => {
       await this.hub.init();
       await this.armSweep();

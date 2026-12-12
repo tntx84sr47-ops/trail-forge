@@ -23,4 +23,4 @@ cp docs/FIN4-gen-save.ts.txt /tmp/old-<sha>/tests/zz-gen-save.test.ts  # createG
 (cd /tmp/old-<sha> && OLD_SHA=<sha> WORLDV=2 OUT_DIR=/tmp/out npx vitest run tests/zz-gen-save.test.ts)
 ```
 then copy `<sha>.tfsave` / `<sha>.json` to `tests/fixtures/saves/old-build-<sha>.*` and add the stem to `CASES`.
-Not covered here (FIN-4 items 2-4: two-phone room server, `deploy-server.yml` TF_BUILD_SHA, restore workflow dry-run): those need the live room server / GitHub secrets.
+Not covered here (FIN-4 items 2-4: two-phone room server, `deploy-server.yml` TF_BUILD_SHA (done without an owner secret: docs/liveops/BUILD-ID.md), restore workflow dry-run): those need the live room server / GitHub secrets.
