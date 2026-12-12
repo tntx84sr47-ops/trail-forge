@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T20:45:50.388Z",
-  "tip": "d7b905e88",
+  "utc": "2026-12-12T20:47:38.858Z",
+  "tip": "47fe39783",
   "results": [
     {
       "clip": "gather",
@@ -28,5 +28,5 @@
     "close",
     "station"
   ],
-  "note": "H16 seek; mount saddle seat 0.22 + astride from pristine; craft/gather/carry wraps prior; contact HOLD (device open)"
+  "note": "H16 seek; mount palm-anchored reins + saddle 0.22; craft/gather wraps; contact HOLD (device open)"
 }
