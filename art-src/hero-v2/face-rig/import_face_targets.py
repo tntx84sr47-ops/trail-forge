@@ -169,9 +169,12 @@ def main(argv):
     if not body.issubset(ids):
         p.error('joined body source IDs must be complete; retopology needs separate correspondence')
     prepared = {}
+    omitted_nonbody = {}
+    present = set(ids)
     for name in names:
         raw = blend_targets([bank[g][name] for g in GROUPS], a.weights)
         prepared[name] = mapped_deltas(raw, ids, body, m)
+        omitted_nonbody[name] = sorted(set(raw).difference(present).difference(body))
     basis = obj.shape_key_add(name='Basis', from_mix=False)
     obj.data.shape_keys.use_relative = True
     for name, delta in prepared.items():
@@ -181,7 +184,7 @@ def main(argv):
         for i, v in enumerate(delta):
             key.data[i].co = tuple(basis.data[i].co[j]+v[j] for j in range(3))
     bpy.ops.wm.save_as_mainfile(filepath=str(a.output_blend.resolve()), compress=True)
-    print(json.dumps({'status':'candidate shapes only; artist/contact/export review required', 'keys':names, 'vertices':len(ids), 'input_sha256':a.input_sha256, 'output_sha256':hashlib.sha256(a.output_blend.read_bytes()).hexdigest(), 'weights':a.weights, 'matrix':m}, indent=2))
+    print(json.dumps({'status':'candidate shapes only; artist/contact/export review required', 'keys':names, 'vertices':len(ids), 'input_sha256':a.input_sha256, 'output_sha256':hashlib.sha256(a.output_blend.read_bytes()).hexdigest(), 'weights':a.weights, 'matrix':m, 'omitted_nonbody_source_ids':omitted_nonbody}, indent=2))
 
 
 if __name__ == '__main__':
