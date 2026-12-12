@@ -60,6 +60,16 @@
       "source": "art-src/hero-v2/exports/hero-g1-father-c.glb",
       "publicAtBase": false,
       "route": "explicit review only; not mapped to family"
+    },
+    {
+      "id": "father-a-starter",
+      "gitBlob": "f29d5201ab7ef1c6255e2599047085349a6f83d4",
+      "bytes": 2744032,
+      "publicAtBase": true,
+      "source": "client/public/assets/hero-v2/hero-g1-father-a-starter.glb",
+      "observedAt": "f95ed202cd30513c4266b22384aadb0fe3a783ee",
+      "route": "explicit review only; not mapped to family",
+      "contact": "fitted footwear; no matching calibration; never reuse bare-skin father-a record"
     }
   ]
 }
