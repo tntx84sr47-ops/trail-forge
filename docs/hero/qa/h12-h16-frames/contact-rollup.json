@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:41:17.918Z",
-  "tip": "995ee2980",
+  "utc": "2026-12-12T22:42:11.816Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -8,24 +8,16 @@
   },
   "clips": {
     "gather": {
-      "gapPalmSocketM": 0.071,
-      "visual": "solid palm seat"
+      "gapPalmSocketM": 0.071
     },
     "craft": {
-      "gapPalmSocketM": 0.071,
-      "visual": "flush palm"
+      "gapPalmSocketM": 0.071
     },
     "carry": {
-      "gapHandAdamLegs": 0.303,
-      "gapHandAdamTorso": 0.444,
-      "carryFit": {
-        "scale": 0.6949685873539942,
-        "lift": -0.23726072816014965,
-        "back": 0.057248037725027914
-      }
+      "gapHandAdamLegs": 0.299,
+      "gapHandAdamTorso": 0.441
     },
     "mount": {
-      "seat": "astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap",
       "reinProbe": {
         "gapHandLWithersM": 0.353,
         "gapHandRWithersM": 0.353,
@@ -36,5 +28,5 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry adduct cradle legs gap~0.30; gather/craft solid; contact HOLD (device)."
+  "note": "Carry legs gap~0.30; gather/craft solid; contact HOLD (device)."
 }
