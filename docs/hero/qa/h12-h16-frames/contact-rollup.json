@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T23:13:53.705Z",
+  "utc": "2026-12-12T23:16:38.841Z",
   "tip": "c528c434a",
   "gates": {
     "framing": "PASS",
@@ -8,20 +8,20 @@
   },
   "clips": {
     "gather": {
-      "gapPalmSocketM": 0.082,
-      "tipIndex03": 0.028,
+      "gapPalmSocketM": 0.085,
+      "tipIndex03": 0.026,
       "tipMiddle03": 0.027
     },
     "craft": {
-      "gapPalmSocketM": 0.081,
-      "tipIndex03": 0.023,
-      "tipMiddle03": 0.017
+      "gapPalmSocketM": 0.083,
+      "tipIndex03": 0.021,
+      "tipMiddle03": 0.018
     },
     "carry": {
-      "gapHandAdamLegs": 0.208,
-      "gapHandAdamTorso": 0.393,
-      "gapHandAdam": 0.258,
-      "spreadNote": "adduct past pristine; legs gap ~0.21"
+      "gapHandAdamLegs": 0.192,
+      "gapHandAdamTorso": 0.384,
+      "gapHandAdam": 0.246,
+      "spreadNote": "adduct past pristine; legs gap ~0.19"
     },
     "mount": {
       "reinProbe": {
@@ -31,11 +31,11 @@
         "reinTubeRM": 0.326,
         "maxTubeM": 0.35
       },
-      "note": "thigh wrap evidence cam + reins~0.33"
+      "note": "wider thigh/calf + thigh evidence cam"
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs~0.21; gather tips~2.7cm; craft~1.7cm; tip-nudge 0.26; thigh cam; contact HOLD (device + final wrap).",
+  "note": "Carry legs~0.19; gather tips~2.6cm; craft~1.8cm; dual-tip palm nudge; wider thighs; contact HOLD (device + final wrap).",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
