@@ -20,6 +20,8 @@ const ERR: Record<string, () => string> = {
   pin_needed: () => tx('owner.pin_set'),
   host_only: () => L('Это может только владелец мира', 'Only the world owner can do this'),
   no_such_player: () => L('Игрок не найден', 'Player not found'),
+  no_copy: () => L('Этой копии мира больше нет', 'This world copy is gone'), // ==== LIVEOPS ==== W2-05
+  copy_unreadable: () => L('Копия повреждена — мир оставлен как есть', 'The copy is damaged — the world is left as it is'), // ==== LIVEOPS ==== W2-05
 };
 
 interface Lists {

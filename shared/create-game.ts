@@ -3315,7 +3315,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           state.journal = ['journal.start'];
           {
             state.story = initialStory(computeStorySites(camp, lake, heightAt, waterLevel));
+            const capital = (state.market as { capital?: unknown }).capital; // ==== LIVEOPS ==== W2-05 (Agent05 #1036): keep the starting-capital markers,
             state.market = initialMarket();
+            if (capital) Object.assign(state.market, { capital }); // ==== LIVEOPS ==== W2-05: else a reload grants members + villages their capital again
             delete state.quests;
           }
           pending.push({ type: 'toast', key: 'toast.new_game' });

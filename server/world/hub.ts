@@ -7,7 +7,7 @@ import { RoomSim } from './room-sim.ts';
 import type { RoomSimOpts } from './room-sim.ts'; // ==== COMBAT ==== C-A4
 import { physOptsFor } from './phys-cap.ts'; // ==== COMBAT ==== C-A4
 import { fillPlayed, nextPlayed } from './world-usage.ts'; // ==== LEAD ==== ORPHAN-1
-import { PreMigrate } from './room-premigrate.ts'; // ==== LEAD ==== SAVE-SAFE-1
+import { PreMigrate, preKey, freeUndoKey } from './room-premigrate.ts'; // ==== LEAD ==== SAVE-SAFE-1; LIVEOPS W2-05 preKey, freeUndoKey
 import { RoomBackups, loadMeta, saveMeta } from './room-backup.ts';
 import { RoomWatch } from './room-invariants.ts'; // ==== LIVEOPS ==== S-b7e4cd5 live-world invariants
 import { worldCapError, hostedList } from './world-cap.ts';
@@ -571,6 +571,13 @@ export class Hub {
         if (room.host !== p.id) return this.send(c, { t: 'error', k: 'host_only' });
         if (String(m.confirm ?? '').toUpperCase().trim() !== code) return this.send(c, { t: 'error', k: 'confirm_needed' });
         if (!(await this.pinOk(room, m.pin))) return this.send(c, { t: 'error', k: 'pin_wrong' });
+        // ==== LIVEOPS begin ==== W2-05 (Agent05 #1036): check the copy BEFORE the live world is detached (a refusal keeps it and its pending autosave)
+        const chosen = Number.isInteger(Number(m.slot)) && Number(m.slot) >= 0 ? await this.store.get(preKey(code, Number(m.slot))) : undefined;
+        if (chosen === undefined) return this.send(c, { t: 'error', k: 'no_copy' });
+        if (!this.copyLoads(code, chosen)) return this.send(c, { t: 'error', k: 'copy_unreadable' });
+        const latest = this.sims.get(code)?.save(); // progress since the last autosave is kept apart too, not only the stored world
+        if (latest !== undefined && latest !== chosen && latest !== (await this.store.get('sim:' + code))) await this.store.put(await freeUndoKey(this.store, `simbad:${code}:${this.now()}:live`, latest), latest);
+        // ==== LIVEOPS end ====
         const live = this.sims.get(code);
         this.sims.delete(code); // nothing may autosave the old world over the copy
         this.dirty.delete(code);
@@ -716,6 +723,8 @@ export class Hub {
     });
   }
   // ==== LEAD end ====
+  /** ==== LIVEOPS ==== W2-05: a world copy opens as a room (same test as the daily restore's loadsCleanly). */
+  private copyLoads(code: string, save: string): boolean { const r = this.rooms[code]; try { const t = new RoomSim({ seed: roomSeed(code), mapId: r?.map ?? 'moontrail', hardcore: r?.mode === 'hardcore', save, worldV: r?.worldV ?? 1 }); const ok = !t.loadFailed; t.dispose(); return ok; } catch { return false; } }
   adminVitals() { return { slowRooms: this.vitals.slowRoomsList(), physRooms: physRoomsList(this.sims.entries()), at: new Date(this.now()).toISOString() }; } // ==== LIVEOPS ==== S-0d4f95d: /admin/vitals (owner token)
   stats() {
     return { conns: this.conns.size, rooms: Object.keys(this.rooms).length, sims: this.sims.size, players: Object.keys(this.players).length, physRooms: [...this.sims.values()].filter((x) => x.phys || x.mobPhys).length, ...this.watch.stats(), ...this.vitals.stats(), ...hubShape(this.sims.values(), this.rooms), saveBuild: this.premig.build }; // ==== COMBAT ==== C-A4 physRooms; LIVEOPS S-b7e4cd5 inv*, S-06d3063 pump*, S-9d2a22f shape; BUILD-ID saveBuild

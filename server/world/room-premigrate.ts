@@ -77,7 +77,8 @@ export class PreMigrate {
     const copy = await this.store.get(preKey(code, slot));
     if (copy === undefined) return false;
     const current = await this.store.get('sim:' + code);
-    if (current !== undefined) await this.store.put(`simbad:${code}:${this.now()}`, current);
+    if (current === copy) return true; // ==== LIVEOPS ==== W2-05 (Agent05 #1036): restoring the copy the room already has changes nothing
+    if (current !== undefined) await this.store.put(await freeUndoKey(this.store, `simbad:${code}:${this.now()}`, current), current); // ==== LIVEOPS ==== W2-05: an earlier undo at the same clock tick is never overwritten
     await this.store.put('sim:' + code, copy);
     return true;
   }
@@ -88,3 +89,14 @@ export class PreMigrate {
     await this.store.del?.(verKey(code));
   }
 }
+
+// ==== LIVEOPS begin ==== W2-05: undo keys are unique — `<base>`, then `<base>.1`, `<base>.2`… (a key that already holds the same bytes is reused)
+export async function freeUndoKey(store: Store, base: string, bytes: string): Promise<string> {
+  for (let i = 0; i < 1000; i++) {
+    const key = i === 0 ? base : `${base}.${i}`;
+    const had = await store.get(key);
+    if (had === undefined || had === bytes) return key;
+  }
+  return `${base}.${Date.now()}`;
+}
+// ==== LIVEOPS end ====
