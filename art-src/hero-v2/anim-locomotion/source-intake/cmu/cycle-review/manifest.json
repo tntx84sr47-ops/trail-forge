@@ -1,0 +1,232 @@
+{
+  "status": "RAW_SOURCE_CYCLE_CANDIDATES_ONLY",
+  "sourceCommit": "2cd1a65218787fdb8cdf0d519b970fa2a9b60165",
+  "algorithm": "Search 2-frame start increments and every second duration sample in authored ranges. Compare 16 heading-relative joint positions and velocities, separate foot RMS, root speed/height/yaw differences; idle penalizes root and toe excursions. Endpoints inclusive; no blending, synthetic frames, reference T-pose, root correction, or retarget. End duplicate handling not decided.",
+  "frameIndex": "zero-based original BVH row, row0 converter reference; all selected rows >0",
+  "metrics": "distances normalized by each source mean leg length; velocities leg lengths/s; angles radians. Scores are review heuristics, not physical acceptance. Root translation is untouched raw capture and not simulation input.",
+  "candidatePolicy": "Chosen three with endpoint RMS <.03 leg lengths in this scan; others held. This is author selection, not a guaranteed loop/contact pass.",
+  "rows": [
+    {
+      "id": "walk",
+      "sourceFile": "walk.bvh",
+      "sourceBlob": "bf2d8ff47b338d7b0a9a74fed26020fd4e1d07cd",
+      "minT": 0.8,
+      "maxT": 1.65,
+      "disposition": "REVIEW_TRIM_ONLY",
+      "metrics": {
+        "start": 106,
+        "end": 251,
+        "duration": 1.2083285,
+        "score": 0.04689053562830923,
+        "pose": 0.0219500458600238,
+        "feet": 0.02241532827093673,
+        "velocity": 0.17232314995756925,
+        "rootV": 0.07431885469827475,
+        "rootY": 0.0012577587981340722,
+        "dyaw": 0.045027736979152855,
+        "delta": [
+          -0.9776757731391433,
+          -0.0012577587981340722,
+          0.9308077084507749
+        ],
+        "rootExcursion": 0,
+        "footExcursion": 0,
+        "maxPose": 0.03373083467293199,
+        "searchPairs": 4947
+      },
+      "output": {
+        "file": "walk-cycle-source.bvh",
+        "blob": "daca0cfc59197004adf22e65f12e714d1bb140ea",
+        "frames": 146
+      }
+    },
+    {
+      "id": "run",
+      "sourceFile": "run.bvh",
+      "sourceBlob": "d5946f78e3f8877e5bd9a1c74c57647d5afe14e9",
+      "minT": 0.55,
+      "maxT": 1.05,
+      "disposition": "HOLD_NO_LOOP_ASSET",
+      "metrics": {
+        "start": 60,
+        "end": 141,
+        "duration": 0.6749973,
+        "score": 0.2062243943768875,
+        "pose": 0.0937690510203736,
+        "feet": 0.07612585926723432,
+        "velocity": 0.9111341589391233,
+        "rootV": 0.3303827389033501,
+        "rootY": 0.07340882637286202,
+        "dyaw": 0.07125050380784995,
+        "delta": [
+          0.026621580315059644,
+          0.073408826372862,
+          -3.568610641599469
+        ],
+        "rootExcursion": 0,
+        "footExcursion": 0,
+        "maxPose": 0.14124728689762556,
+        "searchPairs": 705
+      },
+      "output": null
+    },
+    {
+      "id": "jog",
+      "sourceFile": "additional/jog-candidate.bvh",
+      "sourceBlob": "18affdfb0e2680a1c53b9f09e414f783a1131d06",
+      "minT": 0.55,
+      "maxT": 1.1,
+      "disposition": "REVIEW_TRIM_ONLY",
+      "metrics": {
+        "start": 22,
+        "end": 107,
+        "duration": 0.7083305,
+        "score": 0.05544278006930068,
+        "pose": 0.023327196537147824,
+        "feet": 0.021344307166183168,
+        "velocity": 0.40147558245185194,
+        "rootV": 0.11553447730376562,
+        "rootY": 0.009670144074932602,
+        "dyaw": 0.009323935036882544,
+        "delta": [
+          0.01513222411725755,
+          0.009670144074932604,
+          2.874973910277783
+        ],
+        "rootExcursion": 0,
+        "footExcursion": 0,
+        "maxPose": 0.04655034145225563,
+        "searchPairs": 627
+      },
+      "output": {
+        "file": "jog-cycle-source.bvh",
+        "blob": "d1ce709ac2e794b7373cf32a6d94d7147f615451",
+        "frames": 86
+      }
+    },
+    {
+      "id": "fast-run",
+      "sourceFile": "additional/fast-run-candidate.bvh",
+      "sourceBlob": "29f29782fcdaea2e1ae42a001f888e30b22793d4",
+      "minT": 0.55,
+      "maxT": 0.9,
+      "disposition": "HOLD_NO_LOOP_ASSET",
+      "metrics": {
+        "start": 2,
+        "end": 85,
+        "duration": 0.6916639,
+        "score": 0.5170079781513541,
+        "pose": 0.18474254774625418,
+        "feet": 0.22829841435966403,
+        "velocity": 2.695795090615838,
+        "rootV": 3.7004198867143456,
+        "rootY": 0.06648599037168883,
+        "dyaw": 0.0665233437980326,
+        "delta": [
+          4.356052921734421,
+          -0.06648599037168883,
+          0.26602735326487237
+        ],
+        "rootExcursion": 0,
+        "footExcursion": 0,
+        "maxPose": 0.32902755809120815,
+        "searchPairs": 221
+      },
+      "output": null
+    },
+    {
+      "id": "fast-run-short",
+      "sourceFile": "additional/fast-run-short-candidate.bvh",
+      "sourceBlob": "0aa85569ed7ce8c7cca2749198b188c0acb3d49d",
+      "minT": 0.55,
+      "maxT": 0.65,
+      "disposition": "HOLD_NO_LOOP_ASSET",
+      "metrics": {
+        "start": 4,
+        "end": 73,
+        "duration": 0.5749977000000001,
+        "score": 0.8016880281500822,
+        "pose": 0.2432110561964176,
+        "feet": 0.2562457248620267,
+        "velocity": 10.274616385555113,
+        "rootV": 0.9644436022957699,
+        "rootY": 0.11630878726139673,
+        "dyaw": 0.049361420244494074,
+        "delta": [
+          -4.462430506329124,
+          0.11630878726139672,
+          -0.13279761611640503
+        ],
+        "rootExcursion": 0,
+        "footExcursion": 0,
+        "maxPose": 0.36155259698043674,
+        "searchPairs": 6
+      },
+      "output": null
+    },
+    {
+      "id": "crouch",
+      "sourceFile": "additional/crouch-walk-candidate.bvh",
+      "sourceBlob": "da8401a35739fdda93f15c3ef48390f496a9369e",
+      "minT": 0.8,
+      "maxT": 1.8,
+      "disposition": "REVIEW_TRIM_ONLY",
+      "metrics": {
+        "start": 900,
+        "end": 1045,
+        "duration": 1.2083285,
+        "score": 0.03247730974794876,
+        "pose": 0.013869905303173372,
+        "feet": 0.01572895186323759,
+        "velocity": 0.06464981575695462,
+        "rootV": 0.06989311179954595,
+        "rootY": 0.01827787590145657,
+        "dyaw": 0.002796671676372764,
+        "delta": [
+          1.2557975913471349,
+          -0.01827787590145657,
+          -0.005992184868405614
+        ],
+        "rootExcursion": 0,
+        "footExcursion": 0,
+        "maxPose": 0.023059977116612937,
+        "searchPairs": 23528
+      },
+      "output": {
+        "file": "crouch-cycle-source.bvh",
+        "blob": "8d0be64a2414d43eb5200dc83690bcb9d6aa13c6",
+        "frames": 146
+      }
+    },
+    {
+      "id": "idle",
+      "sourceFile": "additional/idle-stationary-candidate.bvh",
+      "sourceBlob": "83e973b43b5b264f336e5e34116f141640f341dc",
+      "minT": 1,
+      "maxT": 1.5,
+      "disposition": "HOLD_NO_LOOP_ASSET",
+      "metrics": {
+        "start": 244,
+        "end": 365,
+        "duration": 1.0083293,
+        "score": 0.18026410962295578,
+        "pose": 0.04478984655909477,
+        "feet": 0.03109930515481497,
+        "velocity": 0.25477071095368503,
+        "rootV": 0.33180441093801133,
+        "rootY": 0.006830725299704771,
+        "dyaw": 0.08278392411252544,
+        "delta": [
+          0.01693116878658167,
+          -0.006830725299704771,
+          -0.02242924725276195
+        ],
+        "rootExcursion": 0.03760235553975289,
+        "footExcursion": 0.007591494750859378,
+        "maxPose": 0.13023264998888442,
+        "searchPairs": 16245
+      },
+      "output": null
+    }
+  ]
+}
