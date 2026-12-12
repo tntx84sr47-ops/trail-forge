@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T20:29:36.029Z",
+  "utc": "2026-12-12T21:13:11.756Z",
   "setup": {
     "carried": true,
     "adamVisible": true
@@ -9,16 +9,16 @@
     "anim": "idle",
     "adam": {
       "x": 36,
-      "y": 15.16601101544168,
-      "z": 29.862604709459934,
+      "y": 15.166010800355762,
+      "z": 29.862604731330265,
       "visible": true
     },
     "hand": {
-      "x": 35.493788223661696,
-      "y": 15.707326111095322,
-      "z": 29.58910348128411
+      "x": 35.48874389760733,
+      "y": 15.823364944158941,
+      "z": 29.63780632684113
     },
-    "gapHandAdam": 0.79
+    "gapHandAdam": 0.863
   },
   "stats": {
     "clip": "carry",
@@ -31,10 +31,6 @@
     "close",
     "mid"
   ],
-  "intent": "Adam carried opaque + stronger H12 carry arm wrap; shoulder frac 0.74; axe hidden",
-  "pages_dispatch": false,
-  "carryFit": {
-    "SHOULDER_FRAC": 0.74
-  },
-  "adamOpaqueWhenCarried": true
+  "intent": "Adam carried + H12 carry mid; axe hidden",
+  "pages_dispatch": false
 }

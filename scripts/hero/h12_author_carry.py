@@ -67,39 +67,41 @@ def polish_carry(arm) -> dict:
         deltas=(
             ("spine_01", (-8.0, 0.0, 0.0)),
             ("spine_02", (-6.0, 0.0, 0.0)),
-            # Arms raise + wrap inward around a shoulder-carried child
-            ("upperarm_l", (-72.0, 38.0, 8.0)),
-            ("upperarm_r", (-72.0, -38.0, -8.0)),
-            ("lowerarm_l", (-88.0, 12.0, 0.0)),
-            ("lowerarm_r", (-88.0, -12.0, 0.0)),
-            ("hand_l", (-18.0, 10.0, -12.0)),
-            ("hand_r", (-18.0, -10.0, 12.0)),
-            # Stronger two-hand wrap curl
-            ("index_01_r", (68.0, 0.0, 0.0)),
-            ("index_02_r", (55.0, 0.0, 0.0)),
-            ("index_03_r", (40.0, 0.0, 0.0)),
-            ("middle_01_r", (70.0, 0.0, 0.0)),
-            ("middle_02_r", (58.0, 0.0, 0.0)),
-            ("middle_03_r", (42.0, 0.0, 0.0)),
-            ("ring_01_r", (65.0, 0.0, 0.0)),
-            ("ring_02_r", (52.0, 0.0, 0.0)),
-            ("thumb_01_r", (30.0, 40.0, 0.0)),
-            ("thumb_02_r", (35.0, 0.0, 0.0)),
-            ("index_01_l", (68.0, 0.0, 0.0)),
-            ("index_02_l", (55.0, 0.0, 0.0)),
-            ("index_03_l", (40.0, 0.0, 0.0)),
-            ("middle_01_l", (70.0, 0.0, 0.0)),
-            ("middle_02_l", (58.0, 0.0, 0.0)),
-            ("middle_03_l", (42.0, 0.0, 0.0)),
-            ("ring_01_l", (65.0, 0.0, 0.0)),
-            ("ring_02_l", (52.0, 0.0, 0.0)),
-            ("thumb_01_l", (30.0, -40.0, 0.0)),
-            ("thumb_02_l", (35.0, 0.0, 0.0)),
+            # Arms raise + wrap inward around shoulder-carried Adam
+            ("upperarm_l", (-82.0, 46.0, 10.0)),
+            ("upperarm_r", (-82.0, -46.0, -10.0)),
+            ("lowerarm_l", (-98.0, 16.0, 0.0)),
+            ("lowerarm_r", (-98.0, -16.0, 0.0)),
+            ("hand_l", (-24.0, 14.0, -16.0)),
+            ("hand_r", (-24.0, -14.0, 16.0)),
+            # Tight two-hand cradle curl
+            ("index_01_r", (78.0, 0.0, 0.0)),
+            ("index_02_r", (65.0, 0.0, 0.0)),
+            ("index_03_r", (48.0, 0.0, 0.0)),
+            ("middle_01_r", (80.0, 0.0, 0.0)),
+            ("middle_02_r", (68.0, 0.0, 0.0)),
+            ("middle_03_r", (50.0, 0.0, 0.0)),
+            ("ring_01_r", (75.0, 0.0, 0.0)),
+            ("ring_02_r", (62.0, 0.0, 0.0)),
+            ("ring_03_r", (45.0, 0.0, 0.0)),
+            ("thumb_01_r", (36.0, 48.0, 0.0)),
+            ("thumb_02_r", (42.0, 0.0, 0.0)),
+            ("index_01_l", (78.0, 0.0, 0.0)),
+            ("index_02_l", (65.0, 0.0, 0.0)),
+            ("index_03_l", (48.0, 0.0, 0.0)),
+            ("middle_01_l", (80.0, 0.0, 0.0)),
+            ("middle_02_l", (68.0, 0.0, 0.0)),
+            ("middle_03_l", (50.0, 0.0, 0.0)),
+            ("ring_01_l", (75.0, 0.0, 0.0)),
+            ("ring_02_l", (62.0, 0.0, 0.0)),
+            ("ring_03_l", (45.0, 0.0, 0.0)),
+            ("thumb_01_l", (36.0, -48.0, 0.0)),
+            ("thumb_02_l", (42.0, 0.0, 0.0)),
         ),
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "shoulder-carry arm wrap + stronger two-hand curl (pristine base)"
+    meta["intent"] = "tighter shoulder-carry cradle wrap (pristine; toward wrap PASS)"
     return meta
 
 
