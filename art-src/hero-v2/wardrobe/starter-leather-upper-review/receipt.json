@@ -1,0 +1,87 @@
+{
+  "status": "STARTER_PANELLED_LEATHER_UPPER_STATIC_REVIEW",
+  "source_replay": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "base": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "sole": "8da185b65c50f66a035f5de4e2ae69d477d23d8d",
+  "vertices": 5516,
+  "triangles": 7916,
+  "solid_triangles": 7680,
+  "solid_welded_bad_edges": 0,
+  "min_triangle_area_m2": 0.0000019194913585985438,
+  "min_uv_area": 1.3170606416590402e-7,
+  "radial_thickness_m": 0.0016,
+  "heights_m": [
+    -0.001,
+    0.003,
+    0.007,
+    0.012,
+    0.018,
+    0.024,
+    0.03,
+    0.036,
+    0.044,
+    0.052,
+    0.06,
+    0.069,
+    0.078,
+    0.087,
+    0.095
+  ],
+  "feet": [
+    {
+      "side": "L",
+      "triangles": 3958,
+      "body_triangles": 2215,
+      "clipped_vertex_records": 25850,
+      "min_sample_radial_gap_m": 0.002000232477324268,
+      "first_slab_sample_gap_m": 0.007333275213127682,
+      "slab_mid_direction_certified_margin_m": 0.001999999999999995,
+      "negative_samples": 0,
+      "panels": [
+        {
+          "name": "Vamp",
+          "triangles": 896
+        },
+        {
+          "name": "Quarter_A",
+          "triangles": 1344
+        },
+        {
+          "name": "Quarter_B",
+          "triangles": 1344
+        }
+      ],
+      "stitch_dashes": 59,
+      "max_bottom_bound_shortfall_m": -0.0008062507789971252,
+      "max_outer_radius_m": 0.17056726847544496
+    },
+    {
+      "side": "R",
+      "triangles": 3958,
+      "body_triangles": 2215,
+      "clipped_vertex_records": 25850,
+      "min_sample_radial_gap_m": 0.002000232477324261,
+      "first_slab_sample_gap_m": 0.00873927655057341,
+      "slab_mid_direction_certified_margin_m": 0.001999999999999995,
+      "negative_samples": 0,
+      "panels": [
+        {
+          "name": "Vamp",
+          "triangles": 896
+        },
+        {
+          "name": "Quarter_A",
+          "triangles": 1344
+        },
+        {
+          "name": "Quarter_B",
+          "triangles": 1344
+        }
+      ],
+      "stitch_dashes": 59,
+      "max_bottom_bound_shortfall_m": -0.0008062507789970697,
+      "max_outer_radius_m": 0.17056726847544496
+    }
+  ],
+  "limitations": "Slab-sector radial envelope from actual source, not physically sewn/developed leather, first slab sampled only, no closed-volume collision or pose proof, closure, rig, Blender/game or approval."
+}

@@ -1,0 +1,59 @@
+{
+  "status": "LOCAL_ROLL_TRIM_REVIEW_NOT_FITTED",
+  "map_blob": "caaaef0e49e63245dfebeb376d54fd713e3e81a1",
+  "pattern_blob": "c95849bed37d38feffa618059965972346326d44",
+  "profile_m": [
+    [
+      0,
+      0
+    ],
+    [
+      0.001,
+      0.0018
+    ],
+    [
+      0.004,
+      0.003
+    ],
+    [
+      0.01,
+      0.0036
+    ],
+    [
+      0.015,
+      0.0028
+    ],
+    [
+      0.018,
+      0.0013
+    ],
+    [
+      0.019,
+      0.0002
+    ]
+  ],
+  "nominal_test": [
+    {
+      "side": "negative_x",
+      "vertices": 175,
+      "triangles": 288,
+      "actual_cuff_perimeter_m": 0.2393151977639128,
+      "max_attachment_error_m": 0,
+      "min_face_area_m2": 0.0000065841406793856576,
+      "min_proximal_advance_m": 0.02375
+    },
+    {
+      "side": "positive_x",
+      "vertices": 175,
+      "triangles": 288,
+      "actual_cuff_perimeter_m": 0.23931519776391288,
+      "max_attachment_error_m": 0,
+      "min_face_area_m2": 0.000006638433614565539,
+      "min_proximal_advance_m": 0.02375
+    }
+  ],
+  "limitations": "Nominal circular review geometry only. Fit function tested on nominal inputs; no actual drape or source skin. Trim is open attached overlay, not sewn/folded physical simulation or closed thickness. No collision, no actual crease compression, material render, rig or game approval.",
+  "negative_control": "collapsed cuff rejected",
+  "total_vertices": 350,
+  "total_triangles": 576
+}

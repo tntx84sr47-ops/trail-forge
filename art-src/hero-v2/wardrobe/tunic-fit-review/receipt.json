@@ -1,0 +1,30 @@
+{
+  "status": "STATIC_ADULT_TUNIC_FIT_REVIEW_NOT_FINAL_PATTERN",
+  "source": "5046fe7cd3d18b9c0b287f7457fefe8bfee4521f",
+  "donor_outer_vertices": 2034,
+  "donor_outer_triangles": 3920,
+  "outer_vertices": 2402,
+  "outer_triangles": 4656,
+  "solid_vertices": 4804,
+  "solid_triangles": 9616,
+  "export_vertices": 6035,
+  "openings": [
+    54,
+    26,
+    26,
+    46
+  ],
+  "thickness_m": 0.0015,
+  "hem_nominal_y_m": 0.835,
+  "hem_extension_rows": 8,
+  "max_join_radial_move_m": 0.009728224945537711,
+  "max_collar_cuff_smoothing_m": 0.002785961709846283,
+  "validation_rays": 1472,
+  "min_sampled_trunk_hull_radial_gap_m": 0.00833528562651295,
+  "max_sampled_trunk_hull_radial_gap_m": 0.037815438239530166,
+  "min_triangle_area_m2": 6.816148461650681e-7,
+  "nonpositive_projected_uv": 0,
+  "bad_solid_edges": 0,
+  "uv": "dominant-plane metric projection per face, intentional repeats/overlap and discontinuities; no sewn packed atlas",
+  "limitations": "adult temporary tee donor; torso/trunks hull at nominal skirt row heights only; no continuous skin/hand/pose collision, no rig, no Blender or game proof, no historical approval"
+}

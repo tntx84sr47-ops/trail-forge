@@ -1,0 +1,18 @@
+{
+  "source": "5046fe7cd3d18b9c0b287f7457fefe8bfee4521f",
+  "status": "STATIC_ADULT_CALIBRATION_BAND_NOT_FINAL_COSTUME",
+  "vertices": 776,
+  "welded_vertices": 384,
+  "triangles": 768,
+  "width_m": 0.04499999999999993,
+  "thickness_radial_m": 0.003,
+  "inner_perimeter_m": 0.8744545392315424,
+  "validation_rays": 11904,
+  "minimum_sampled_radial_gap_m": 0.004522226957660913,
+  "maximum_sampled_radial_gap_m": 0.00834770768504435,
+  "minimum_triangle_area_m2": 0.000010192830732022653,
+  "nonpositive_obj_uv_triangles": 0,
+  "bad_welded_edges": 0,
+  "units": "metres, GLB mesh-local Y-up +Z front",
+  "limitations": "first radial torso intersection, not all 3D triangles or posed collision; no closure hardware, rig, texture or game integration"
+}

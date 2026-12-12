@@ -1,0 +1,44 @@
+{
+  "status": "STARTER_STATIC_SOLE_BLANK_REVIEW",
+  "source_body": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "source_cad": "aead3aadc2203b33d116ce5f812fd10022390467",
+  "cut_height_m": 0.067397,
+  "margin_m": 0.004,
+  "top_y_m": -0.001,
+  "bottom_y_m": -0.006,
+  "thickness_m": 0.005,
+  "vertices": 772,
+  "triangles": 512,
+  "welded_vertices": 260,
+  "min_area_m2": 9.825369953877509e-7,
+  "bad_welded_edges": 0,
+  "soles": [
+    {
+      "side": "L",
+      "clipped_skin_polygon_vertex_records": 6403,
+      "cad_transverse_points": 1324,
+      "source_length_m": 0.21469111111111114,
+      "source_width_m": 0.08136111111111113,
+      "sole_length_m": 0.22269111111111115,
+      "sole_width_m": 0.08936111111111114,
+      "perimeter_m": 0.5276771258554884,
+      "min_skin_projected_support_gap_m": 0.003999999999999997,
+      "min_cad_support_gap_m": 0.004044219975163521,
+      "cad_only_worst_support_minus_skin_m": -0.01073455555555558
+    },
+    {
+      "side": "R",
+      "clipped_skin_polygon_vertex_records": 6403,
+      "cad_transverse_points": 1324,
+      "source_length_m": 0.21469111111111114,
+      "source_width_m": 0.08136111111111113,
+      "sole_length_m": 0.22269111111111115,
+      "sole_width_m": 0.08936111111111114,
+      "perimeter_m": 0.5276771258554882,
+      "min_skin_projected_support_gap_m": 0.003999999999999976,
+      "min_cad_support_gap_m": 0.004044219975163521,
+      "cad_only_worst_support_minus_skin_m": -0.01073455555555558
+    }
+  ],
+  "limitations": "Convex projected footprint blank, not anatomical upper, arch or sole flexibility; no gait/contact, rig, historic approval, Blender/game or Khronos execution. Sole extends 6mm below original floor; H10/grounding must account for actual final footwear."
+}

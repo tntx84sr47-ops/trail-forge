@@ -1,0 +1,36 @@
+{
+  "status": "STATIC_CLOSED_WALL_UPPER_REVIEW",
+  "source_body": "5046fe7cd3d18b9c0b287f7457fefe8bfee4521f",
+  "source_sole": "d926244818e86f961066d1be6f1337b6fe69560a",
+  "wall_support_offset_m": 0.002,
+  "collar_y_m": 0.105,
+  "rings": 12,
+  "vertices": 3640,
+  "triangles": 6144,
+  "welded_vertices": 3072,
+  "min_triangle_area_m2": 2.94681155466292e-7,
+  "bad_welded_edges": 0,
+  "feet": [
+    {
+      "side": "L",
+      "source_triangles": 2200,
+      "clipped_polygon_vertices": 11611,
+      "support_inequality_checks": 743104,
+      "min_inner_support_clearance_m": 0.0031999999999999806,
+      "max_nonlocal_support_gap_m": 0.2614857932460467,
+      "sole_interface_support_error_m": 2.7755575615628914e-16,
+      "collar_opening_perimeter_m": 0.26841450127855526
+    },
+    {
+      "side": "R",
+      "source_triangles": 2200,
+      "clipped_polygon_vertices": 11611,
+      "support_inequality_checks": 743104,
+      "min_inner_support_clearance_m": 0.0031999999999999806,
+      "max_nonlocal_support_gap_m": 0.2614857932460467,
+      "sole_interface_support_error_m": 3.3306690738754696e-16,
+      "collar_opening_perimeter_m": 0.26841450120381877
+    }
+  ],
+  "limitations": "Convex piecewise support envelope, not sewn pattern or natural shoe shape. Clearance is linear half-space support for clipped triangles in selected foot region, not full body/dynamic collision; no closure, texture, skinning, Blender/game or historical approval."
+}

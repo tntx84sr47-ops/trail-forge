@@ -1,0 +1,63 @@
+{
+  "status": "UV_NORMAL_SOURCE_REPAIR_ONLY",
+  "source_audit": "H16 G1.30 acfb5aa8",
+  "original_blobs": [
+    "0cf945e8966bb472d495375b6d30fb88557727d8",
+    "98a3cd46423237f59a55b2709729c80268c9ae8b"
+  ],
+  "repaired_blobs": [
+    "8285a8d5691d0ca28017b49808d7672c6fb45b0e",
+    "0588e51446184a149450256bee6e1f7ec7b11c54"
+  ],
+  "results": [
+    {
+      "side": "L",
+      "before": {
+        "degenerate_uv": 1048,
+        "negative_face_normal": 23,
+        "min_normal_dot": -0.1450279410358417,
+        "min_uv_area": 0,
+        "min_triangle_area_m2": 1.506172362075354e-7
+      },
+      "after": {
+        "degenerate_uv": 0,
+        "negative_face_normal": 0,
+        "min_normal_dot": 0.9198226893553987,
+        "min_uv_area": 0.00003618386019379333,
+        "min_triangle_area_m2": 1.506172362075354e-7
+      },
+      "source_vertices": 7695,
+      "repaired_vertices": 9262,
+      "triangles": 14360,
+      "flat_corner_fallback_faces": 0,
+      "exact_triangle_position_order": true,
+      "maximum_position_change_m": 0,
+      "bytes": 383720
+    },
+    {
+      "side": "R",
+      "before": {
+        "degenerate_uv": 1048,
+        "negative_face_normal": 28,
+        "min_normal_dot": -0.19088809668580384,
+        "min_uv_area": 0,
+        "min_triangle_area_m2": 1.4911724022442074e-7
+      },
+      "after": {
+        "degenerate_uv": 0,
+        "negative_face_normal": 0,
+        "min_normal_dot": 0.786777736111506,
+        "min_uv_area": 0.00003611769554300384,
+        "min_triangle_area_m2": 1.4911724022442074e-7
+      },
+      "source_vertices": 7695,
+      "repaired_vertices": 9262,
+      "triangles": 14360,
+      "flat_corner_fallback_faces": 0,
+      "exact_triangle_position_order": true,
+      "maximum_position_change_m": 0,
+      "bytes": 383720
+    }
+  ],
+  "limitations": "Actual original GLB geometry exactly preserved in each triangle; edge/cap UV split and geometric normals repaired, no tangents, texture binding, Blender or actual normal-map rendering, skin, post-rest drape/flex, LOD/game/final art proof. Dense master only."
+}
