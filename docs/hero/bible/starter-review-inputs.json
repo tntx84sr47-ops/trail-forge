@@ -70,13 +70,13 @@
       "requires": "Actual eye children under head, H10 reviewed pivots and explicit rig manifest"
     },
     "hair": {
-      "status": "FITTED_REFERENCE_AVAILABLE_AUTHORITATIVE_FIT_PENDING",
+      "status": "PROVISIONAL_SHORT01_ALLOWED_FOR_FIRST_ASSEMBLY_FINAL_GROOM_HOLD",
       "source_reference": "2b578282e8cc616a4884a297d392d73d4f90669b",
       "reference_script_commit": "e5b5190b05d7b0edc0712228c36222d6efc0bfd6",
       "owner": "H06"
     },
     "wardrobe": {
-      "status": "STARTER_PATTERN_AND_SOLE_AVAILABLE_ACTUAL_DRAPE_PENDING",
+      "status": "STARTER_PATTERN_SOLE_AND_STATIC_UPPER_AVAILABLE_ACTUAL_DRAPE_AND_CLOSURE_PENDING",
       "owner": "H08",
       "adult_pattern_commit": "6755cd78bebe1314515ae2a18725c0d7cc93c0b9",
       "adult_sewing_stage_commit": "d4733d46eee3cfd2cb6fbc3965c202021ffa53a4",
@@ -140,8 +140,8 @@
       "min_triangle_area_m2": 2.3019145529680258e-7,
       "method": "H01 V8 OBJ parse, fan triangulation area and index checks; not rendered or collision-tested"
     },
-    "hair_gate": "Fit reference available; rerun on authoritative source, actual alpha atlas, head-only weights on MPFB bone head (not legacy H_head); no secondary. Verify irregular curl silhouette and visible ears, reject rigid cap or dark temple gaps.",
-    "wardrobe_gate": "Starter flat pattern, soles and stitch topology available. Actual evaluated drape and shoe upper/closure still pending. No adult size reuse; H08 seam-map only after actual stage, H07 surface patches are fitting references.",
+    "hair_gate": "Provisional fitted short01 allowed only for first clothed review; final groom HOLD (high abrupt hairline, close crop, uniform nape, missing asymmetric swept curls). Refit on authoritative source, actual alpha atlas, head-only weights on MPFB head; no secondary. Do not block first assembled render on final groom.",
+    "wardrobe_gate": "Starter pattern, soles, stitch topology and static leather upper available. Refit to authoritative post-bake source; actual sewn drape, shoe closure, sole flex and clearance still pending. No adult size reuse. H08/H07/H10 own fit and contact.",
     "skin_gate": "Keep original three pinned maps for first integrated review; use locked height-review instructions, no double tint or runtime normal acceptance.",
     "father_candidates": {
       "sheet_blob": "b61fc5923c91d80d7a200a43c828ea90e76c3896",
@@ -149,5 +149,71 @@
       "visual_note": "H01 inspected actual A/B/C front and 3/4 sheet: rigid blunt hair rim and side gaps; blurred brows, waxy skin, weak lid and lip definition. B strongest structure as advisory only, no identity approval. Do not reuse adult assets on starter."
     },
     "next": "One LEAD Blender assembly from immutable recipe: source IDs, fitted eyes/skin/hair, actual sewn clothes and shoes, full unclipped front/side/back/3-4, head and 956x440 gameplay. H16 independent acceptance, then family/age expansion."
+  },
+  "assembly_execution_update": {
+    "base": "8390e05e73a3ef867ece4f1baec9dc28e972edb4",
+    "status": "SOURCE_RUNNER_READY_UNEXECUTED_HERE",
+    "pins": {
+      "source_runner": {
+        "commit": "d0bb349a1bb162db5b12a08dad5c962bce25f184",
+        "path": "art-src/hero-v2/body/run-locked-starter-source.sh",
+        "blob": "4a4fe6f851ab7bda39408ea9b3b2a25715a8a8c5"
+      },
+      "source_patch": {
+        "commit": "a5f0d4608864acffcba9162111540e0bba5f2e8c",
+        "path": "art-src/hero-v2/body/lead-locked-starter-source.patch",
+        "blob": "0f104ceae68498e6bda2edae4608f7926a2b04e4"
+      },
+      "skin_manifest": {
+        "commit": "1b1cd52c712061f1a5fe9c90fed8c464bd6c87e5",
+        "path": "art-src/hero-v2/materials/prepare_locked_review.py",
+        "blob": "11d16d94d0b329c9b720929f9518522c7ba7e6d8"
+      },
+      "shoe_upper": {
+        "commit": "de5edac5cede3320ddd7cecc6fa732c10db90a30",
+        "path": "art-src/hero-v2/wardrobe/starter-leather-upper-review/upper.obj",
+        "blob": "96bd167633805c93d5049b19dd1d59b3ccf43150"
+      },
+      "shoe_receipt": {
+        "commit": "de5edac5cede3320ddd7cecc6fa732c10db90a30",
+        "path": "art-src/hero-v2/wardrobe/starter-leather-upper-review/receipt.json",
+        "blob": "063005a6a552dedf42b0bc2ee4839233c6f83f4b"
+      },
+      "leather_receipt": {
+        "commit": "9715704ddb158d8054b87283391e47de8bc25bc8",
+        "path": "art-src/hero-v2/wardrobe/materials/walnut-leather-review/receipt.json",
+        "blob": "0e957324cac7bc63658b7bd1eff1ce4dfe302318"
+      },
+      "hair_review": {
+        "commit": "d1ed9b12001c589102310d740255dec625ea9174",
+        "path": "docs/hero/bible/short01-review.md",
+        "blob": "7227a5d8cca9266be37fe352cd4c5005270556a7"
+      }
+    },
+    "source_stage": {
+      "builder_before": "149c18edfa492881ffc1caadfd2ab676bd006a70",
+      "builder_after_h02": "62467e5c97268f8fdb7e6bdde0c857d0a1887182",
+      "expected": [
+        "joined-source.obj",
+        "receipt.json",
+        "locked-recipe-receipt.json",
+        "source-authoring.blend",
+        "authoring-receipt.json"
+      ],
+      "warning": "H02 runner only stages source using H02 patch. It does not install H10 final exporter correction or assemble clothing. LEAD owns combining the nonoverlapping H10 patch; see #1402 comment 7641730482. Do not modify runner hash guard or overwrite working checkout."
+    },
+    "shoe_review": {
+      "triangles": 7916,
+      "vertices": 5516,
+      "source_replay": "2b578282e8cc616a4884a297d392d73d4f90669b",
+      "minimum_reported_sample_gap_m": 0.002000232477324261,
+      "scope": "Static radial envelope, not sewn leather, closed-volume collision, gait or historical acceptance. Use provisional for one clothed render after actual fit."
+    },
+    "order": [
+      "Run H02 pinned source stage once on designated Blender host; retain worktree/logs and verify five outputs and hashes.",
+      "Use same source IDs and shared recipe; fit eyes, skin, provisional hair, garment drape and fitted footwear. H04 manifest preparation requires actual clothed blend with original skin quads and POINT INT source_id.",
+      "Return actual unclipped front/profile/back/3-4, face and hands/shoes closeups, and full-body 956x440 review. H16 separate static acceptance from gait/sprint/stairs defects.",
+      "Keep father A/B/C separate, no adult identity selection, no final art approval or default/deploy."
+    ]
   }
 }
