@@ -1,0 +1,23 @@
+{
+  "role": "H13",
+  "utc": "2026-12-12T18:12Z",
+  "main_base": "7cf7c0604",
+  "candidate": "hero-g1-father-a-starter",
+  "starter_sha16": "d178a4cf1b1e0d49",
+  "layer": "client/src/actors/hero-v2-life.ts LifeFrameLayer",
+  "port": "bone-only (head/spine_03/spine_01); morph blink/speech omitted until H05 targets exist",
+  "hook": "syncHeroV2: beforePose → drive → afterPose(idle)",
+  "idle_gate": "poser.anim==='idle' && speed<0.35",
+  "node_tests": "scripts/hero/h13-life.test.mjs 9/9",
+  "suite": "tests/e2e/lead-hero-v2.spec.ts",
+  "e2e": {
+    "life": 1,
+    "lifeIdle_min": 10,
+    "lifeBreath_idle": 0.455,
+    "walk_neutral": true
+  },
+  "evidence": {
+    "idle": "docs/hero/game/hero-v2-father-a-starter-h13-idle-life-956x440.png"
+  },
+  "pages_dispatch": false
+}

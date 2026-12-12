@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { CharacterRig } from './character';
+import { LifeFrameLayer, type LifePosePort, type LifeSignals, neutralLife } from './hero-v2-life.ts';
 
 /**
  * HERO v2 (H10 contract, data/hero-v2/rig-contract.json): a character authored in Blender and exported as GLB is mounted on the adult
@@ -52,7 +53,11 @@ const GEAR_HIDES: { socket: string; materials: string[] }[] = [
 
 type Joints = { body: THREE.Object3D } & Partial<Record<JointKey, THREE.Object3D>>;
 
-export const heroV2Stats = { requested: 0, mounted: 0, active: 0, skeleton: '', bones: 0, meshes: 0, vertices: 0, hiddenOld: 0, frames: 0, maxBoneDeg: 0, ms: 0, url: '', error: '', heightM: 0, handAnchors: 0, soleLiftMm: 0 };
+export const heroV2Stats = {
+  requested: 0, mounted: 0, active: 0, skeleton: '', bones: 0, meshes: 0, vertices: 0, hiddenOld: 0, frames: 0, maxBoneDeg: 0, ms: 0, url: '', error: '', heightM: 0, handAnchors: 0, soleLiftMm: 0,
+  // H13 life layer (idle performance signals; presentation-only)
+  life: 0, lifeIdle: 0, lifeBreath: 0, lifeBlink: 0, lifeYaw: 0,
+};
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroV2?: unknown }).__tfHeroV2 = heroV2Stats;
 
 interface Link { bones: { bone: THREE.Object3D; frac: number; restLocal: THREE.Quaternion; rest: THREE.Quaternion; restInv: THREE.Quaternion }[]; joint: THREE.Object3D }
@@ -68,6 +73,8 @@ interface V2 {
   torsoRest?: { joint: THREE.Object3D; y: number };
   gear?: { mesh: THREE.Mesh; socks: THREE.Object3D[] }[];
   gearAt?: number;
+  life?: LifeFrameLayer;
+  lastLife?: LifeSignals;
 }
 
 /** `?herov2=name` -> `name`, or null. */
@@ -95,10 +102,43 @@ function joints(root: THREE.Object3D): Joints | null {
 const loader = new GLTFLoader();
 const assetUrl = (name: string) => `${(import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? './'}assets/hero-v2/${name}.glb`;
 
+/** H13: bone-only LifePosePort — no guessed morph names; blink/speech omitted until H05 morphs exist. */
+function makeLifePort(model: THREE.Object3D): LifePosePort | null {
+  const head = model.getObjectByName('head') as THREE.Bone | undefined;
+  const spine = model.getObjectByName('spine_03') as THREE.Bone | undefined;
+  const spine1 = model.getObjectByName('spine_01') as THREE.Bone | undefined;
+  if (!head?.isBone || !spine?.isBone || !spine1?.isBone) return null;
+  const eul = new THREE.Euler(0, 0, 0, 'YXZ');
+  const q = new THREE.Quaternion();
+  return {
+    capture() {
+      const h = head.quaternion.clone();
+      const s = spine.quaternion.clone();
+      const s1 = spine1.quaternion.clone();
+      return () => {
+        head.quaternion.copy(h);
+        spine.quaternion.copy(s);
+        spine1.quaternion.copy(s1);
+      };
+    },
+    apply(signals) {
+      eul.set(signals.pitch * 0.2, signals.yaw, 0);
+      head.quaternion.multiply(q.setFromEuler(eul));
+      eul.set(signals.breath * 0.025, 0, 0);
+      spine.quaternion.multiply(q.setFromEuler(eul));
+      eul.set(0, signals.idleShift * 0.02, 0);
+      spine1.quaternion.multiply(q.setFromEuler(eul));
+    },
+  };
+}
+
 function release(rig: CharacterRig, v: V2): void {
   if (v.state === 'released') return;
   if (v.state === 'active') heroV2Stats.active--;
   v.state = 'released';
+  v.life?.dispose();
+  v.life = undefined;
+  v.lastLife = undefined;
   if (v.model) {
     v.model.removeFromParent();
     v.model.traverse((o) => {
@@ -207,6 +247,13 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
   v.gear = [...byMesh].map(([mesh, socks]) => ({ mesh, socks }));
   v.model = model;
   v.name = name;
+  if (mh) {
+    const port = makeLifePort(model);
+    if (port) {
+      v.life = new LifeFrameLayer((name.length * 2654435761) >>> 0, port);
+      heroV2Stats.life = 1;
+    }
+  }
   drive(v); // first visible frame is posed, not bind-pose
   // H11: after first posed frame, lift so mesh soles meet the ground under the ankle.
   // Whole-model translate cannot change sole↔foot gap (skinned); use ankle height (~80 mm) as the
@@ -283,13 +330,13 @@ function drive(v: V2): void {
 }
 
 /** Called once per frame after the hero's own pose update (next to syncHeroArt). Mounts on first call when the flag is present. */
-export function syncHeroV2(rig: CharacterRig): void {
+export function syncHeroV2(rig: CharacterRig, dt = 1 / 60): void {
   if (typeof location === 'undefined') return;
   const name = heroV2Name(location.search);
   const ud = rig.root.userData as { heroV2?: V2 };
   let v = ud.heroV2;
   if (!name || rig.root.name !== 'char-hero-adult') {
-    if (v) { release(rig, v); delete ud.heroV2; }
+    if (v) { release(rig, v); delete ud.heroV2; heroV2Stats.life = 0; }
     return;
   }
   if (v && v.name && v.name !== name && v.state !== 'loading') {
@@ -306,5 +353,22 @@ export function syncHeroV2(rig: CharacterRig): void {
     mount(rig, v, name).catch((error: unknown) => { v!.state = 'failed'; heroV2Stats.error = String(error); });
     return;
   }
-  if (v.state === 'active') drive(v);
+  if (v.state === 'active') {
+    const poser = rig.poser as { anim?: string; speed?: number } | undefined;
+    const anim = poser?.anim ?? 'idle';
+    const speed = poser?.speed ?? 0;
+    const idle = anim === 'idle' && speed < 0.35;
+    v.life?.beforePose();
+    drive(v);
+    if (v.life) {
+      const sig = v.life.afterPose({ dt, idle });
+      v.lastLife = sig;
+      if (idle) heroV2Stats.lifeIdle++;
+      heroV2Stats.lifeBreath = Math.round(sig.breath * 1000) / 1000;
+      heroV2Stats.lifeBlink = Math.round(sig.blink * 1000) / 1000;
+      heroV2Stats.lifeYaw = Math.round(sig.yaw * 1000) / 1000;
+    } else {
+      v.lastLife = neutralLife();
+    }
+  }
 }

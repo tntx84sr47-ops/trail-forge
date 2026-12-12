@@ -1534,7 +1534,7 @@ function frame(now: number) {
   character.update(dt, camRig.camera);
   setArtLite(isSoftware || game.state.quality === 'low' || !!game.state.batterySaver); // ==== LEAD ==== LITE tier: mid-detail ChatGPT art
   syncHeroArt(character, dt); // ==== LEAD ====
-  syncHeroV2(character); // ==== LEAD ==== HERO v2 (opt-in)
+  syncHeroV2(character, dt); // ==== LEAD ==== HERO v2 (opt-in) + H13 life layer
   character.setVisibleBody(game.state.cameraMode !== 'first');
   character.root.updateMatrixWorld(true);
 

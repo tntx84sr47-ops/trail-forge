@@ -244,6 +244,50 @@ test('hero v2 father-a-starter: H11 foot contact idle/walk', async () => {
   await browser.close();
 });
 
+/** H13: reversible idle life layer on the mounted MH starter — breath/shift while idle, neutral on walk. */
+test('hero v2 father-a-starter: H13 idle life layer', async () => {
+  test.setTimeout(240_000);
+  const { browser, page } = await launch({ width: 956, height: 440 }, FS);
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    document.getElementById('tutSkip')?.click();
+    setInterval(() => { tf.state.quests.scenes.length = 0; tf.state.timeOfDay = 0.5; tf.state.weather = 'clear'; }, 100);
+    const p = tf.state.player.position; p.x = 40; p.z = 40; p.y = tf.game.heightAt(40, 40) + 1;
+    for (const h of tf.state.horses) { h.x = 90; h.z = 90; }
+    tf.state.companion.x = 80; tf.state.companion.z = 80;
+  });
+  await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.active), { timeout: 60_000 }).toBe(1);
+  const mounted = await page.evaluate(() => ({ ...(window as any).__tfHeroV2 }));
+  expect(mounted.life).toBe(1);
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    tf.state.player.anim = 'idle';
+    tf.state.player.work = null;
+    tf.state.player.speed = 0;
+  });
+  await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.lifeIdle), { timeout: 8_000 }).toBeGreaterThan(10);
+  const idle = await page.evaluate(() => ({ ...(window as any).__tfHeroV2 }));
+  console.log('H13_IDLE', JSON.stringify({ life: idle.life, lifeIdle: idle.lifeIdle, lifeBreath: idle.lifeBreath, lifeBlink: idle.lifeBlink }));
+  expect(Math.abs(idle.lifeBreath)).toBeGreaterThan(0.01);
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const p = tf.state.player.position;
+    tf.camAt([p.x + 2.2, p.y + 1.2, p.z - 0.4], [p.x, p.y + 1.05, p.z]);
+  });
+  await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-h13-idle-life-956x440.png' });
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(900);
+  const walk = await page.evaluate(() => ({ ...(window as any).__tfHeroV2 }));
+  console.log('H13_WALK', JSON.stringify({ lifeBreath: walk.lifeBreath, lifeYaw: walk.lifeYaw, lifeBlink: walk.lifeBlink }));
+  expect(walk.lifeBreath).toBe(0);
+  expect(walk.lifeYaw).toBe(0);
+  await page.keyboard.up('KeyW');
+  expect(errs).toEqual([]);
+  await browser.close();
+});
+
 test('hero v2: no flag = nothing loaded', async () => {
   test.setTimeout(200_000);
   const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0');
