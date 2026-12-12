@@ -17,9 +17,24 @@ function imageSize(b,mime){
  throw Error('unsupported image format '+mime);
 }
 function mipBytes(w,h){let n=0;for(;;){n+=w*h*4;if(w===1&&h===1)return n;w=Math.max(1,Math.floor(w/2));h=Math.max(1,Math.floor(h/2));}}
+// Only optional scalar specular is budget-neutral; texture-bearing extensions still fail closed.
+function scalarSpecularOK(j){
+ const allowed="KHR_materials_specular";
+ if((j.extensionsRequired||[]).length||(j.extensionsUsed||[]).some(x=>x!==allowed))return false;
+ for(const m of j.materials||[]){
+  for(const [name,e] of Object.entries(m.extensions||{})){
+   if(name!==allowed||!(j.extensionsUsed||[]).includes(allowed)||!e||typeof e!=="object"||Array.isArray(e))return false;
+   if(Object.keys(e).some(k=>!["specularFactor","specularColorFactor"].includes(k)))return false;
+   const unit=x=>typeof x==="number"&&Number.isFinite(x)&&x>=0&&x<=1;
+   if(e.specularFactor!==undefined&&!unit(e.specularFactor))return false;
+   if(e.specularColorFactor!==undefined&&(!Array.isArray(e.specularColorFactor)||e.specularColorFactor.length!==3||!e.specularColorFactor.every(unit)))return false;
+  }
+ }
+ return true;
+}
 function assess(j,bin,tier){
  const cap=CAPS[tier];requireOK(Object.hasOwn(CAPS,tier),'unknown tier');requireOK((j.buffers||[]).length===1&&!j.buffers[0].uri&&Number.isSafeInteger(j.buffers[0].byteLength)&&j.buffers[0].byteLength>=0&&j.buffers[0].byteLength<=bin.length,'single embedded buffer required');
- requireOK(!(j.extensionsRequired||[]).length&&!(j.extensionsUsed||[]).length,'extensions require separate budget review');
+ requireOK(scalarSpecularOK(j),'extensions require separate budget review (only optional scalar KHR_materials_specular supported)');
  const stats={triangles:0,vertices:0,draws:0,joints:0,edge:0,textureBytes:0,morphBytes:0,morphTargets:0};const acc=j.accessors||[],meshes=j.meshes||[],nodes=j.nodes||[],skins=j.skins||[];
  const usedSkins=new Set();let skinnedDraws=0;
  for(const skin of skins){requireOK(Array.isArray(skin.joints)&&skin.joints.length>0&&skin.joints.every(i=>Number.isInteger(i)&&nodes[i])&&new Set(skin.joints).size===skin.joints.length,'bad skin joints');}
