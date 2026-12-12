@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 14:21 America/New_York (19:21Z). Exact tip: `origin/main` = `2c94adcab` (Mount rein grip + H16 full/feet).
+Refresh 2026-12-12 14:21 America/New_York (19:21Z). Exact tip: `origin/main` = `fcf0ed58a` (Mount rein grip + companion-free H16 frames).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -8,7 +8,7 @@ Refresh 2026-12-12 14:21 America/New_York (19:21Z). Exact tip: `origin/main` = `
 | Commit | What |
 |---|---|
 | `4566972a1` | Carry grip + H16 refresh |
-| `2c94adcab` | **Mount rein grip + full/feet H16 frames + h12Time** |
+| `fcf0ed58a` | **Mount rein grip + full/feet H16 frames + h12Time** |
 
 ## HERO wave result
 | Card | State | Evidence |
