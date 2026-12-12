@@ -1,0 +1,556 @@
+{
+  "schema": 1,
+  "base": "645b1fc51886aafcce7d1d76aa44d45ae0c61a7d",
+  "mode": "NO_AUTO_INTEGRATION",
+  "refs": {
+    "1016": "a216f3f925cec2362188eeacca1b68f3f354ab27",
+    "1021": "fe449f5acb4d49553ccf9f2d6ec7a18d8bb84278",
+    "1028": "38d2e6874cbf3b19b9f79e61086a775785e1852a",
+    "1029": "36161633ef10174827858c51448e85a9fc570063",
+    "1032": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+    "1033": "98538b530dde4fc327c139a696745d4a81ac27a9",
+    "1034": "b4c793217241a7598286a908cfd668f071e8b4fb",
+    "1035": "b219cadffa17d6dffeaa6a826c28f028e5fe0a52",
+    "1036": "b20cd0813940b26429627e72f5e70202fe95665e",
+    "1039": "23d167533354a484dc026e3a8abb57876cfc17d6",
+    "1040": "b8849e3c36028c3d9611cc2a53add11705188f09",
+    "1041": "6b36e265b98eeb303da4979b2882abf6041754b7"
+  },
+  "sourcePins": {
+    "client/src/render/sky.ts": "f7eb27bf9d1c2ac9dc6b7b913d1ebda2e77248cf",
+    "client/src/render/models.ts": "a91f20780d019b32fe944c555e93ffee771be2ce",
+    "client/src/mobs/npc-view.ts": "1486ce4cfb8c8ed4faa26d7c96121eb45988202c",
+    "client/src/story/bake.ts": "23de50ee384df9924283dae291a1ec38f86da5ef",
+    "client/src/input/dispatch.ts": "67fc95be7ca38677aa15329bd8da1efe335a76f3",
+    "client/src/input/controls.ts": "737dfa34983207c59d5e7c0e32a062ecd490fb4e",
+    "client/src/ui/hud.ts": "e40c27a20c8947a3f83abf15373b131933d3e730",
+    "client/src/main.ts": "61e2a8f2164f7a7ed5f7211e44b23b53b6c21004",
+    "client/src/ui/qa-tester.ts": "f55cdc8a246032bf577ca34b6c31dc2ebe57419a",
+    "client/src/combat/sling-charge.ts": "e2d2e519ccfd96f79922e8e64fe26cd5db65d69d",
+    "shared/drop-pickup.ts": "4aad5211fec639f9432537ddf8eff923efd69c51",
+    "shared/create-game.ts": "cb6322515b3e1e87460d89fe5955268b3de8d762",
+    "server/world/room-premigrate.ts": "94112c54a375e7df220ffa2b4a960cd2303a3722",
+    "scripts/bench-eval.mjs": "b120d0b6913c0daccfd6cd355954c4ba3e3c577a",
+    "tests/lead-bench-eval.test.ts": "81fc843ab47f6d3b7ef6784efa78e55213cb9c03",
+    "client/src/render/bench.ts": "6ea30ebb5584f13fb22418b55058414f1a7719d4",
+    "scripts/bench-mac.mjs": "0ca6928ed873afdb97377196a72fd21de162fc41",
+    "client/public/assets/rocks/rock_a.glb": "7c65790c051f469d70df2857251572e36ee1a6ee",
+    "client/public/assets/rocks/rock_b.glb": "09282508be76228485c62f428ae1bbaa4616ae6e",
+    "client/public/assets/rocks/rock_c.glb": "486f5c937e21df6f136478da04312aaa556ea7ca"
+  },
+  "groups": [
+    {
+      "id": "V1-sky-correctness",
+      "owners": [
+        "LEAD",
+        "M37",
+        "QA-D"
+      ],
+      "status": "REVIEW_ONLY",
+      "steps": [
+        {
+          "kind": "diff",
+          "pr": 1028,
+          "base": "8e2205b329269694a57c79a736a61bab4cdec367",
+          "head": "38d2e6874cbf3b19b9f79e61086a775785e1852a",
+          "paths": [
+            "client/src/render/sky.ts"
+          ]
+        },
+        {
+          "kind": "diff",
+          "pr": 1029,
+          "base": "f0f8747f5db5e031d4cf63a6b3873efca1b7cebc",
+          "head": "36161633ef10174827858c51448e85a9fc570063",
+          "paths": [
+            "client/src/render/sky.ts"
+          ]
+        },
+        {
+          "kind": "diff",
+          "pr": 1041,
+          "base": "2ee77438a1297afbc0b66291e5c954e6ae73aebf",
+          "head": "6b36e265b98eeb303da4979b2882abf6041754b7",
+          "paths": [
+            "client/src/render/sky.ts"
+          ]
+        }
+      ],
+      "evidence": "6/6 exact context orders and reversals, identical final text",
+      "gate": "existing private sky route, owner approval; no shadow patch here"
+    },
+    {
+      "id": "V2-model-kit",
+      "owners": [
+        "LEAD",
+        "ART",
+        "WORLD"
+      ],
+      "status": "REVIEW_ONLY",
+      "steps": [
+        {
+          "kind": "patch",
+          "pr": 1039,
+          "head": "23d167533354a484dc026e3a8abb57876cfc17d6",
+          "path": "coord/replies/chatgpt/AGENT01-MODEL-KIT-RETRY.patch",
+          "blob": "48c8f772f7b49979e475888f9553177ca6ece3cf"
+        }
+      ],
+      "evidence": "existing exact-source replay and synthetic browser fetch evidence",
+      "gate": "AGENT01-PRIVATE-RUN.sh and opt-in full-game spec; candidate must recover real GLB request"
+    },
+    {
+      "id": "V3-rocks",
+      "owners": [
+        "LEAD",
+        "ART",
+        "WORLD",
+        "QA-A"
+      ],
+      "status": "SELECTIVE_ONLY",
+      "steps": [
+        {
+          "kind": "blob",
+          "pr": 1021,
+          "head": "fe449f5acb4d49553ccf9f2d6ec7a18d8bb84278",
+          "from": "data/art-qa/m38/rock-color-repair/rock_a.glb",
+          "path": "client/public/assets/rocks/rock_a.glb",
+          "old": "7c65790c051f469d70df2857251572e36ee1a6ee",
+          "blob": "d1db81e829d29c3e724567558acaa67b55d93b38"
+        },
+        {
+          "kind": "blob",
+          "pr": 1021,
+          "head": "fe449f5acb4d49553ccf9f2d6ec7a18d8bb84278",
+          "from": "data/art-qa/m38/rock-color-repair/rock_b.glb",
+          "path": "client/public/assets/rocks/rock_b.glb",
+          "old": "09282508be76228485c62f428ae1bbaa4616ae6e",
+          "blob": "16ba520b89ab64e5cfbe5cd95c56bed03f5edc37"
+        },
+        {
+          "kind": "blob",
+          "pr": 1021,
+          "head": "fe449f5acb4d49553ccf9f2d6ec7a18d8bb84278",
+          "from": "data/art-qa/m38/rock-color-repair/rock_c.glb",
+          "path": "client/public/assets/rocks/rock_c.glb",
+          "old": "486f5c937e21df6f136478da04312aaa556ea7ca",
+          "blob": "bccbdb3959446bf6cd37a169568da19736c37a44"
+        }
+      ],
+      "evidence": "three binary contracts previously verified; 2907 color-only changes",
+      "gate": "locked T-45, actual scene, no full #1021 merge"
+    },
+    {
+      "id": "V4-npc",
+      "owners": [
+        "LEAD",
+        "WORLD",
+        "ART"
+      ],
+      "status": "SELECTIVE_ONLY",
+      "steps": [
+        {
+          "kind": "diff",
+          "pr": 1016,
+          "base": "c45d9d9b6b4b32408d2f43b293d89bcdea6e216c",
+          "head": "a216f3f925cec2362188eeacca1b68f3f354ab27",
+          "paths": [
+            "client/src/mobs/npc-view.ts",
+            "client/src/story/bake.ts",
+            "client/src/mobs/story-npc-visibility.ts",
+            "tests/real1-baked-story-npc.test.ts",
+            "tests/real1-story-npc-visibility.test.ts"
+          ]
+        }
+      ],
+      "evidence": "old blobs unchanged, helper absent, not independently integrated",
+      "gate": "check current NPC visual layers and actual scene; no wholesale merge"
+    },
+    {
+      "id": "V5-shadow",
+      "owners": [
+        "LEAD",
+        "M37",
+        "PERF",
+        "QA-D"
+      ],
+      "status": "HOLD_PERFORMANCE",
+      "steps": [
+        {
+          "kind": "diff",
+          "pr": 1033,
+          "base": "59eb985af04fd587bddc0b81c94599f779f648b7",
+          "head": "98538b530dde4fc327c139a696745d4a81ac27a9",
+          "paths": [
+            "client/src/render/sky.ts"
+          ]
+        }
+      ],
+      "evidence": "24/24 with V1 in-memory order and reversal; not a performance proof",
+      "gate": "explicit separate private caster/visual cost approval; never silently enable with V1"
+    },
+    {
+      "id": "I1-input",
+      "owners": [
+        "LEAD",
+        "GROK",
+        "COMBAT"
+      ],
+      "status": "REVIEW_ONLY",
+      "steps": [
+        {
+          "kind": "patch",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "path": "coord/replies/chatgpt/AGENT06-combined-review.patch",
+          "blob": "c2d628119fcf586775f9c962b34f8aedbdeb3030"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/e2e/input06-qa-geometry.spec.ts",
+          "path": "tests/e2e/input06-qa-geometry.spec.ts",
+          "old": null,
+          "blob": "1ffbd678ed4eec93773b9a60d7e6ba3629f3bc65"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/e2e/input06-qa-modal-keyboard.spec.ts",
+          "path": "tests/e2e/input06-qa-modal-keyboard.spec.ts",
+          "old": null,
+          "blob": "c31e17a70d0b676e7413c96a60d2033a1be310ed"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/e2e/input06-qa-report-contract.spec.ts",
+          "path": "tests/e2e/input06-qa-report-contract.spec.ts",
+          "old": null,
+          "blob": "6716efbeaf2558bde305f30c444f9b55947ba051"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/e2e/input06-stick-interruption.spec.ts",
+          "path": "tests/e2e/input06-stick-interruption.spec.ts",
+          "old": null,
+          "blob": "5ced9add5db69032fc9bad8a2f4a033cfbec81c1"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/e2e/input06-touch-cancel.spec.ts",
+          "path": "tests/e2e/input06-touch-cancel.spec.ts",
+          "old": null,
+          "blob": "d2b02e5e92d58e8519d6e82589ced6e0e20253de"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/input06-aim-cancellation.test.ts",
+          "path": "tests/input06-aim-cancellation.test.ts",
+          "old": null,
+          "blob": "a9bb3e3440ff0269fcb6b6b4bd379500be8aa126"
+        },
+        {
+          "kind": "blob",
+          "pr": 1032,
+          "head": "b8eaaa93c05b9603c44d24863e507a88af5f8043",
+          "from": "tests/input06-device-ownership.test.ts",
+          "path": "tests/input06-device-ownership.test.ts",
+          "old": null,
+          "blob": "64d878a1094f5c685286560583512dbad763a011"
+        }
+      ],
+      "evidence": "Combined owner patch 37/37 exact context hunks, byte-identical to old 41-hunk sequence and both exact reverse on current source; do NOT apply both",
+      "gate": "owner policy, existing unit/e2e specs and full tsc; red tests not standalone; seven exact regression files included, no duplicate old patches"
+    },
+    {
+      "id": "I2-pickup",
+      "owners": [
+        "ITEMS",
+        "WORLD",
+        "LEAD"
+      ],
+      "status": "REVIEW_ONLY",
+      "steps": [
+        {
+          "kind": "patch",
+          "pr": 1034,
+          "head": "b4c793217241a7598286a908cfd668f071e8b4fb",
+          "path": "coord/replies/chatgpt/AGENT04-pickup-capacity-review.patch",
+          "blob": "21e94a27f6a1f793f448a47f4e284e7389305e9a"
+        },
+        {
+          "kind": "blob",
+          "pr": 1034,
+          "head": "b4c793217241a7598286a908cfd668f071e8b4fb",
+          "from": "tests/agent04-pickup-capacity.test.ts",
+          "path": "tests/agent04-pickup-capacity.test.ts",
+          "old": null,
+          "blob": "9d97c8ac239371d211c773c19527fc133ecd842e"
+        }
+      ],
+      "evidence": "2/2 exact hunks and reverse",
+      "gate": "existing inventory/pickup/log regression; synthetic metadata reachability not established; TF_AGENT04_PICKUP=1 required for new opt-in test"
+    },
+    {
+      "id": "I3-save",
+      "owners": [
+        "LEAD",
+        "LIVEOPS"
+      ],
+      "status": "REVIEW_ONLY",
+      "steps": [
+        {
+          "kind": "patch",
+          "pr": 1036,
+          "head": "b20cd0813940b26429627e72f5e70202fe95665e",
+          "path": "coord/replies/chatgpt/AGENT05-PREMIGRATE-REVIEW.patch",
+          "blob": "450d51024c67e4c1e8a1be5e17ca9a143cce4fb5"
+        }
+      ],
+      "evidence": "3/3 exact hunks and reverse, owner actual local crash receipt",
+      "gate": "select one persistence solution, real Hub/CF concurrency and preservation tests; never run on family data"
+    },
+    {
+      "id": "I4-bench",
+      "owners": [
+        "LEAD",
+        "PERF"
+      ],
+      "status": "REVIEW_ONLY",
+      "steps": [
+        {
+          "kind": "patch",
+          "pr": 1040,
+          "head": "b8849e3c36028c3d9611cc2a53add11705188f09",
+          "path": "coord/replies/chatgpt/AGENT03-PERF-REPRO-integration.patch",
+          "blob": "e32b539f7e0552ccde97cca0cc08c2840eaa504f"
+        }
+      ],
+      "evidence": "8/8 exact hunks and reverse",
+      "gate": "evaluator + CLI tests; matched receipt, no device run per patch"
+    }
+  ],
+  "hold": [
+    {
+      "pr": 1035,
+      "reason": "World/clock/release policy selection and current-main reconciliation; do not apply or repin automatically"
+    },
+    {
+      "pr": 1036,
+      "reason": "Capital patch and shared writer decisions separate from premigration; no blind stacking"
+    },
+    {
+      "pr": 337,
+      "reason": "Public Pages freeze still open; LEAD/LIVEOPS owner release gate"
+    },
+    {
+      "pr": 1039,
+      "reason": "Dungeon/lantern lifecycle/gate and inventory review notes require owner selection; not automatically included"
+    },
+    {
+      "pr": 1035,
+      "reason": "Base I10 timeout on b903efc; LEAD/ITEMS/CI isolate same test on current base and candidate, do not suppress or increase global timeout blindly"
+    }
+  ],
+  "observations": {
+    "skyOrders": 6,
+    "skyPlusShadowOrders": 24,
+    "sharedCoreOrders": 24,
+    "inputHunks": 41,
+    "otherHunks": 13,
+    "fullGameExecuted": false,
+    "ownerApprovalObserved": false,
+    "inputCombinedHunks": 37,
+    "inputCombinedEquivalent": true,
+    "visualCandidate": {
+      "baseTree": "f64e90f46357f363d1a742695a9cd335db5d8f00",
+      "tree": "89dda9d22838b1d12885defeaf4082cd68907a94",
+      "changedPaths": 10,
+      "modified": 7,
+      "added": 3,
+      "exactReverseTree": true,
+      "referenceCreated": false
+    },
+    "interactionCandidate": {
+      "baseTree": "f64e90f46357f363d1a742695a9cd335db5d8f00",
+      "tree": "2c5d79c981407e13c6ac377ec7b83809fa4fedcb",
+      "changedPaths": 21,
+      "modified": 13,
+      "added": 8,
+      "exactReverseTree": true,
+      "independentTrees": 4,
+      "exactReverseTrees": 5,
+      "referenceCreated": false,
+      "sourceContextHunks": 50
+    },
+    "combinedCandidate": {
+      "baseTree": "f64e90f46357f363d1a742695a9cd335db5d8f00",
+      "tree": "6e21ee747615584e04dadbc61b0e1524accfd07e",
+      "changedPaths": 31,
+      "modified": 20,
+      "added": 11,
+      "exactReverseTree": true,
+      "referenceCreated": false,
+      "semanticAcceptance": false
+    },
+    "baseCI": {
+      "base": "b903efc6881042032a19db774103d8d63c796348",
+      "run": 48466961414,
+      "job": 148882131853,
+      "passed": 4257,
+      "skipped": 14,
+      "failed": 1,
+      "failure": "tests/items-i10.test.ts wrong types at every level never throw and the game keeps running timed out in 60000ms",
+      "newerRun": 48467703386,
+      "newerStatus": "in_progress at inspection",
+      "previousGreen": {
+        "run": 48465167857,
+        "job": 148876934740,
+        "passed": 4258,
+        "skipped": 14,
+        "itemsI10SuiteDurationMs": 60140
+      },
+      "latestInspected": {
+        "base": "645b1fc51886aafcce7d1d76aa44d45ae0c61a7d",
+        "tests": 48470096780,
+        "status": "completed",
+        "conclusion": "success",
+        "pages": 48470097116,
+        "pagesStatus": "completed",
+        "pagesConclusion": "success",
+        "candidateCIPass": false
+      }
+    },
+    "previousExpectedTrees": {
+      "V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "892a4c1e0ed71a72d9503c2b4497e75ba2f9f49a",
+      "I1-input": "4adf5fe666cfee6eb8bf1cd338e8b12c1a449e51",
+      "I2-pickup": "74b2f8aae547be1e4f4b1e449e4c1484f6bfd140",
+      "I3-save": "d946f8f2f8c3de8e1bcfa1ed6098aa411bfa081e",
+      "I4-bench": "761850b5d60c7504cebaf7e2a58dc155fde9ec31",
+      "I1-input,I2-pickup,I3-save,I4-bench": "e8c6121aaa3208f283df8acd412cde6ca98801d1",
+      "I1-input,I2-pickup,I3-save,I4-bench,V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "2fd0f572e2e691aba64427a6ed0e7fa16cbe3f04"
+    },
+    "takeoverRebase": {
+      "baseTree": "96e73f22e95adcb7c90303b58fa03b82033eca67",
+      "base": "f18092646a494bc22bd25f2d892aa371f173e051",
+      "sourceConflict": "client/src/ui/hud.ts",
+      "hudOldCandidate": "dc75300cfd7f6ebac3af2a10a7faf0a8056c6d05",
+      "hudNewCandidate": "9c82ee4ab8b96d5b95cf6e7c450ac4a1f0a227e0",
+      "hunks": 11,
+      "priorCandidateReproduced": true,
+      "holdMakePreserved": true,
+      "exactTextReverse": true,
+      "receipts": {
+        "V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": {
+          "tree": "892a4c1e0ed71a72d9503c2b4497e75ba2f9f49a",
+          "paths": 10,
+          "reverseExact": true
+        },
+        "I1-input": {
+          "tree": "4adf5fe666cfee6eb8bf1cd338e8b12c1a449e51",
+          "paths": 13,
+          "reverseExact": true
+        },
+        "I2-pickup": {
+          "tree": "74b2f8aae547be1e4f4b1e449e4c1484f6bfd140",
+          "paths": 3,
+          "reverseExact": true
+        },
+        "I3-save": {
+          "tree": "d946f8f2f8c3de8e1bcfa1ed6098aa411bfa081e",
+          "paths": 1,
+          "reverseExact": true
+        },
+        "I4-bench": {
+          "tree": "761850b5d60c7504cebaf7e2a58dc155fde9ec31",
+          "paths": 4,
+          "reverseExact": true
+        },
+        "I1-input,I2-pickup,I3-save,I4-bench": {
+          "tree": "e8c6121aaa3208f283df8acd412cde6ca98801d1",
+          "paths": 21,
+          "reverseExact": true
+        },
+        "I1-input,I2-pickup,I3-save,I4-bench,V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": {
+          "tree": "2fd0f572e2e691aba64427a6ed0e7fa16cbe3f04",
+          "paths": 31,
+          "reverseExact": true
+        }
+      },
+      "fullGameExecuted": false
+    },
+    "greenBaseRebase": {
+      "base": "645b1fc51886aafcce7d1d76aa44d45ae0c61a7d",
+      "baseTree": "f64e90f46357f363d1a742695a9cd335db5d8f00",
+      "sourcePinsUnchanged": 20,
+      "changedTargetPaths": 31,
+      "conflicts": 0,
+      "baseLeaves": 6685,
+      "candidateLeaves": 6696,
+      "receipts": {
+        "V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": {
+          "tree": "89dda9d22838b1d12885defeaf4082cd68907a94",
+          "paths": 10,
+          "reverseExact": true
+        },
+        "I1-input": {
+          "tree": "ccffad4d91bda9140be43da4c878d260aca4b144",
+          "paths": 13,
+          "reverseExact": true
+        },
+        "I2-pickup": {
+          "tree": "10288681c4895be64554b31c232f9d72830ed43e",
+          "paths": 3,
+          "reverseExact": true
+        },
+        "I3-save": {
+          "tree": "981d809acd43f3f7c5d1d029a9fbec0c58782503",
+          "paths": 1,
+          "reverseExact": true
+        },
+        "I4-bench": {
+          "tree": "8749e137f14dadfcf72258a2de7539ef2dcf231f",
+          "paths": 4,
+          "reverseExact": true
+        },
+        "I1-input,I2-pickup,I3-save,I4-bench": {
+          "tree": "2c5d79c981407e13c6ac377ec7b83809fa4fedcb",
+          "paths": 21,
+          "reverseExact": true
+        },
+        "I1-input,I2-pickup,I3-save,I4-bench,V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": {
+          "tree": "6e21ee747615584e04dadbc61b0e1524accfd07e",
+          "paths": 31,
+          "reverseExact": true
+        }
+      },
+      "fullGameExecuted": false
+    }
+  },
+  "limitations": [
+    "Exact textual context compatibility is not Git apply or game acceptance",
+    "No full repository checkout in agent environment",
+    "No runtime, main, merge, deployment or workflow edits",
+    "Hardware only after owner-approved substantial batch/release per #1046"
+  ],
+  "previousBase": "f18092646a494bc22bd25f2d892aa371f173e051",
+  "expectedTrees": {
+    "V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "89dda9d22838b1d12885defeaf4082cd68907a94",
+    "I1-input": "ccffad4d91bda9140be43da4c878d260aca4b144",
+    "I2-pickup": "10288681c4895be64554b31c232f9d72830ed43e",
+    "I3-save": "981d809acd43f3f7c5d1d029a9fbec0c58782503",
+    "I4-bench": "8749e137f14dadfcf72258a2de7539ef2dcf231f",
+    "I1-input,I2-pickup,I3-save,I4-bench": "2c5d79c981407e13c6ac377ec7b83809fa4fedcb",
+    "I1-input,I2-pickup,I3-save,I4-bench,V1-sky-correctness,V2-model-kit,V3-rocks,V4-npc": "6e21ee747615584e04dadbc61b0e1524accfd07e"
+  }
+}

@@ -1,0 +1,69 @@
+/**
+ * LEAD CRAFT-2 §6.2 «mass process» — hold the Make button for about a second and it makes the most the bag allows
+ * (the same amount as the «max» chip), instead of one tap = the chosen amount. A plain tap is untouched. Finger-friendly:
+ * the long press never opens the browser's context menu, and the click that follows the release is swallowed.
+ */
+export const HOLD_MAKE_MS = 700;
+
+export function wireHoldMake(btn: HTMLElement | null, onHold: () => void, ms = HOLD_MAKE_MS): void {
+  if (!btn) return;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  let fired = false;
+  let ownedPress = false;
+  let pressId: number | null = null;
+  const clear = (): void => {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    window.removeEventListener('tf-qa-input-open', interrupt);
+    window.removeEventListener('blur', interrupt);
+    window.removeEventListener('pagehide', interrupt);
+    document.removeEventListener('visibilitychange', visibility);
+  };
+  const interrupt = (): void => {
+    if (timer !== null) fired = true;
+    pressId = null;
+    clear();
+  };
+  const visibility = (): void => { if (document.hidden) interrupt(); };
+  btn.addEventListener('pointerdown', (e) => {
+    if (!e.isPrimary || e.button !== 0 || pressId !== null) return;
+    pressId = e.pointerId;
+    fired = false;
+    ownedPress = true;
+    clear();
+    if (!btn.isConnected || document.hidden || document.getElementById('qaOverlay')?.hidden === false) {
+      fired = true;
+      return;
+    }
+    window.addEventListener('tf-qa-input-open', interrupt);
+    window.addEventListener('blur', interrupt);
+    window.addEventListener('pagehide', interrupt);
+    document.addEventListener('visibilitychange', visibility);
+    timer = setTimeout(() => {
+      clear();
+      fired = true;
+      if (!btn.isConnected || document.hidden || document.getElementById('qaOverlay')?.hidden === false) return;
+      onHold();
+    }, ms);
+  });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel', 'lostpointercapture']) btn.addEventListener(ev, (e) => {
+    if ((e as PointerEvent).pointerId !== pressId) return;
+    pressId = null;
+    if (ev !== 'pointerup') fired = true;
+    clear();
+  });
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+  // capture: runs before the normal click handler of the button, which must not run after a hold
+  btn.addEventListener(
+    'click',
+    (e) => {
+      const orphan = e.detail > 0 && !ownedPress;
+      ownedPress = false;
+      if (!fired && !orphan) return;
+      fired = false;
+      e.stopImmediatePropagation();
+      e.preventDefault();
+    },
+    true,
+  );
+}

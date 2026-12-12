@@ -1,0 +1,26 @@
+diff --git a/client/src/render/models.ts b/client/src/render/models.ts
+--- a/client/src/render/models.ts
++++ b/client/src/render/models.ts
+@@ -46,8 +46,18 @@
+   parts.set(name, p);
+ }
+-export function loadModelKit(): Promise<void> {
+-  if (!loading) loading = Promise.all([...BUILDINGS.map((n) => loadOne(`./assets/village/${n}.glb`, n)), ...ROCKS.map((n) => loadOne(`./assets/rocks/${n}.glb`, n))]).then(() => { ready = true; }).catch((e) => { console.warn('model kit', e); });
+-  return loading;
+-}
++export function loadModelKit(): Promise<void> {
++  if (!loading) {
++    const jobs = [...BUILDINGS.map(name => ({ url: `./assets/village/${name}.glb`, name })),
++      ...ROCKS.map(name => ({ url: `./assets/rocks/${name}.glb`, name }))];
++    loading = Promise.all(jobs.map(async ({ url, name }) => {
++      for (let attempt = 0; attempt < 2; attempt++) {
++        try { await loadOne(url, name); return true; }
++        catch (e) { if (attempt === 1) console.warn('model kit', name, e); }
++      }
++      return false;
++    })).then(results => { ready = results.every(Boolean); });
++  }
++  return loading;
++}
+ export function modelKitReady(): boolean { return ready; }
+ export function buildingModel(name: BuildingModel, wallHex: number): THREE.Group | null {
