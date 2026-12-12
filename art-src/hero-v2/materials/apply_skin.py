@@ -112,6 +112,47 @@ def make_skin(images, uv_name):
     links.new(channels.outputs["Red"], ao.inputs["Occlusion"])
     return mat
 
+def review_frame_objects(scene, body, wardrobe, manifest):
+    """Explicit assembled character meshes only; never guess hair/eye/floor names."""
+    names = manifest.get("reviewFrameObjects")
+    require(isinstance(names, list) and names and
+            all(isinstance(n, str) and n.strip() for n in names),
+            "starter review requires explicit reviewFrameObjects (body, outfit, eyes, groom)")
+    require(len(names) == len(set(names)), "duplicate review frame object")
+    required = {body.name} | {item["object"] for item in wardrobe}
+    require(required.issubset(names), "frame object list omits body or wardrobe")
+    objects = []
+    for name in names:
+        obj = scene.objects.get(name)
+        require(obj is not None and obj.type == "MESH", "invalid review frame mesh: " + name)
+        require_render_visible(obj, bpy.context.view_layer, name)
+        objects.append(obj)
+    return objects
+
+def replace_full_body_frames(shots, scene, objects):
+    # Reuse H14's exact existing framing algorithm; no alternate implementation.
+    from starter_uv import git_blob
+    helper = Path(__file__).with_name("family_studio.py")
+    require(helper.is_file() and git_blob(helper.read_bytes()) ==
+            "a3f7887eb52b2006ce680eaf22c83482d210f71a", "stage exact H14 family_studio.py")
+    from family_studio import VIEWS, evaluated_points, project_bounds, plan
+    points = tuple(evaluated_points(objects, bpy.context.evaluated_depsgraph_get()))
+    render = scene.render
+    aspect = (render.resolution_x * render.pixel_aspect_x) / (render.resolution_y * render.pixel_aspect_y)
+    bounds = {view: project_bounds(points, direction) for view, direction in VIEWS.items()}
+    common = max(plan(bounds[view], direction, aspect)["ortho_scale"]
+                 for view, direction in VIEWS.items())
+    for view, direction in VIEWS.items():
+        frame = plan(bounds[view], direction, aspect, common_scale=common)
+        location = Vector(frame["location"])
+        rotation = (Vector(frame["target"]) - location).to_track_quat("-Z", "Y").to_euler()
+        shots[view] = {"location": tuple(location), "rotationEuler": tuple(rotation),
+                       "type": "ORTHO", "orthoScale": common,
+                       "clipStart": frame["clip_start"], "clipEnd": frame["clip_end"],
+                       "marginX": frame["margin_x"], "marginY": frame["margin_y"],
+                       "projectedBounds": bounds[view]}
+    return shots
+
 def build_capture_plan(arm, height, include_hands):
     """One immutable shot plan shared by the baseline and candidate."""
     mid = Vector((0, 0, height * 0.52))
@@ -147,7 +188,19 @@ def build_capture_plan(arm, height, include_hands):
 
 def capture(scene, camera, shots, out, prefix):
     for name, shot in shots.items():
-        camera.data.lens = shot["lensMm"]
+        camera.data.type = shot.get("type", "PERSP")
+        if camera.data.type == "ORTHO":
+            camera.data.sensor_fit = "HORIZONTAL"
+            camera.data.shift_x = camera.data.shift_y = 0.0
+            camera.data.ortho_scale = shot["orthoScale"]
+            camera.data.clip_start = shot["clipStart"]
+            camera.data.clip_end = shot["clipEnd"]
+        else:
+            camera.data.lens = shot["lensMm"]
+            if "perspectiveCamera" in shot:
+                settings = shot["perspectiveCamera"]
+                for name, value in settings.items():
+                    setattr(camera.data, name, value)
         camera.location = shot["location"]
         camera.rotation_mode = "XYZ"
         camera.rotation_euler = shot["rotationEuler"]
@@ -240,6 +293,17 @@ def main():
         require(scene.unit_settings.scale_length == 1.0, "height review expects scene metres")
     mat = make_skin(images, uv.name)
     shots = build_capture_plan(arm, height, review_kind == "starter-review")
+    frame_names = None
+    if review_kind == "starter-review":
+        require(camera.data.type == "PERSP", "expected perspective studio for closeups")
+        frame_objects = review_frame_objects(scene, body, wardrobe, m)
+        frame_names = [obj.name for obj in frame_objects]
+        settings = {name: getattr(camera.data, name) for name in
+                    ("sensor_fit", "shift_x", "shift_y", "clip_start", "clip_end")}
+        shots = replace_full_body_frames(shots, scene, frame_objects)
+        for shot in shots.values():
+            if shot.get("type") != "ORTHO":
+                shot["perspectiveCamera"] = settings
     out.mkdir(parents=True, exist_ok=False)
     capture(scene, camera, shots, out, "baseline")
     body.data.materials[slot] = mat
@@ -250,7 +314,7 @@ def main():
     receipt = {"status":"MATERIAL_REVIEW_NOT_FINAL_ART", "sourceBlendSha256":m["sourceBlendSha256"],
                "skinUvSha256":pin, "skinFaces":faces, "tier":m["tier"], "identity":m["identity"],
                "mapManifestSha256":digest(manifest), "blender":bpy.app.version_string,
-               "reviewKind":review_kind, "matchedCameraPlan":shots, "wardrobeBindings":wardrobe, "wardrobeReviewRef":m.get("wardrobeReviewRef"),
+               "reviewKind":review_kind, "matchedCameraPlan":shots, "reviewFrameObjects":frame_names, "wardrobeBindings":wardrobe, "wardrobeReviewRef":m.get("wardrobeReviewRef"),
                "detailMode":"LOCKED_HEIGHT_REVIEW_ONLY" if height_review else "SUPPLIED_MIKKTSPACE_NORMAL",
                "heightEncoding":m.get("heightEncoding") if height_review else None,
                "exportApproval":False, "sourceUvVerifiedAgainstCC0":height_review,
