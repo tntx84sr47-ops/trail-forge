@@ -113,12 +113,16 @@ def blend_targets(gender=1.0, age=0.5, muscle=0.5, weight=0.5, height=0.5, propo
 
 def deformed_vertices(V, blends, extra=()):
     """Base + weighted target offsets (dm). `extra` = more (relative path, weight) pairs, e.g. detail targets for the face."""
-    root = data_dir() / "targets"
+    roots = [data_dir() / "targets"]
+    full = os.environ.get("HERO_MH_DATA_FULL")  # optional full checkout of mpfb2/src/mpfb/data for targets outside the vendored subset
+    if full:
+        roots.append(Path(full) / "targets")
     out = [list(v) for v in V]
     used = []
     for rel, w in list(blends) + list(extra):
-        p = root / rel
-        if not p.is_file():
+        rel = rel if rel.endswith(".target.gz") else rel + ".target.gz"
+        p = next((r / rel for r in roots if (r / rel).is_file()), None)
+        if p is None:
             used.append((rel, w, "MISSING"))
             continue
         t = load_target(p)
@@ -143,3 +147,11 @@ def rig_json(name="game_engine"):
 
 def weights_json(name="game_engine"):
     return json.loads((data_dir() / "rigs" / "standard" / f"weights.{name}.json").read_text(encoding="utf-8"))["weights"]
+
+
+def target_magnitudes(rel):
+    """{vertex index: |offset| in dm} of one target, e.g. 'mouth/mouth-lowerlip-volume-incr': a data-driven mask of the region it moves (lips, brows, cheeks)."""
+    roots = [data_dir() / "targets"] + ([Path(os.environ["HERO_MH_DATA_FULL"]) / "targets"] if os.environ.get("HERO_MH_DATA_FULL") else [])
+    p = next(r / f"{rel}.target.gz" for r in roots if (r / f"{rel}.target.gz").is_file())
+    t = load_target(p)
+    return {i: (d[0] ** 2 + d[1] ** 2 + d[2] ** 2) ** 0.5 for i, d in t.items()}

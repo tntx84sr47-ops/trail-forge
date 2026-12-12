@@ -10,118 +10,165 @@
     {
       "path": "targets/head/head-oval.target.gz",
       "git_blob": "2cedc197b97351b7eabd7fc6b936eb28f38470db",
-      "bytes": 9625
+      "bytes": 9625,
+      "repository_path": "art-src/hero-v2/mh-cc0/data/targets/head/head-oval.target.gz",
+      "storage": "canonical_vendor"
     },
     {
       "path": "targets/head/head-invertedtriangular.target.gz",
       "git_blob": "20010f624cd23eee045130f724e7ee9805e39854",
-      "bytes": 7881
+      "bytes": 7881,
+      "repository_path": "art-src/hero-v2/head/targets/head/head-invertedtriangular.target.gz",
+      "storage": "h03_escrow"
     },
     {
       "path": "targets/chin/chin-width-decr.target.gz",
       "git_blob": "42c327335ebb95c7a138c1288f027c169aebbce5",
-      "bytes": 768
+      "bytes": 768,
+      "repository_path": "art-src/hero-v2/mh-cc0/data/targets/chin/chin-width-decr.target.gz",
+      "storage": "canonical_vendor"
     },
     {
       "path": "targets/chin/chin-height-decr.target.gz",
       "git_blob": "822ffbb9257f3ff7de627d7ecc46ff8488c5152f",
-      "bytes": 1136
+      "bytes": 1136,
+      "repository_path": "art-src/hero-v2/mh-cc0/data/targets/chin/chin-height-decr.target.gz",
+      "storage": "canonical_vendor"
     },
     {
       "path": "targets/chin/chin-jaw-drop-decr.target.gz",
       "git_blob": "d26ed5dd5c26c2e2365a31dc78ad4cbb5194093b",
-      "bytes": 374
+      "bytes": 374,
+      "repository_path": "art-src/hero-v2/head/targets/chin/chin-jaw-drop-decr.target.gz",
+      "storage": "h03_escrow"
     },
     {
       "path": "targets/cheek/l-cheek-volume-incr.target.gz",
       "git_blob": "09c81b95d4dc1b72b0585b745225e51ee468c963",
-      "bytes": 1274
+      "bytes": 1274,
+      "repository_path": "art-src/hero-v2/mh-cc0/data/targets/cheek/l-cheek-volume-incr.target.gz",
+      "storage": "canonical_vendor"
     },
     {
       "path": "targets/cheek/r-cheek-volume-incr.target.gz",
       "git_blob": "5e8ea41a6ca1d8ec8ce89d493a5c89212f6f23f3",
-      "bytes": 1288
+      "bytes": 1288,
+      "repository_path": "art-src/hero-v2/mh-cc0/data/targets/cheek/r-cheek-volume-incr.target.gz",
+      "storage": "canonical_vendor"
     },
     {
       "path": "targets/chin/chin-width-incr.target.gz",
       "git_blob": "cb6446913d1707993fdeb1fa9aae0f86efd2f8b7",
-      "bytes": 1110
+      "bytes": 1110,
+      "repository_path": "art-src/hero-v2/mh-cc0/data/targets/chin/chin-width-incr.target.gz",
+      "storage": "canonical_vendor"
     },
     {
       "path": "targets/cheek/l-cheek-bones-incr.target.gz",
       "git_blob": "6dcd1f96fa7666811605c46753d61a4984c4c634",
-      "bytes": 305
+      "bytes": 305,
+      "repository_path": "art-src/hero-v2/mh-cc0/data/targets/cheek/l-cheek-bones-incr.target.gz",
+      "storage": "canonical_vendor"
     },
     {
       "path": "targets/cheek/r-cheek-bones-incr.target.gz",
       "git_blob": "3eca5afc671d5b66d7bd1ec9b189bfc44e40f56d",
-      "bytes": 310
+      "bytes": 310,
+      "repository_path": "art-src/hero-v2/mh-cc0/data/targets/cheek/r-cheek-bones-incr.target.gz",
+      "storage": "canonical_vendor"
     },
     {
       "path": "targets/nose/nose-scale-depth-decr.target.gz",
       "git_blob": "1de3b643df5b473b166cb99b54130559157f514b",
-      "bytes": 1503
+      "bytes": 1503,
+      "repository_path": "art-src/hero-v2/head/targets/nose/nose-scale-depth-decr.target.gz",
+      "storage": "h03_escrow"
     },
     {
       "path": "targets/nose/nose-scale-depth-incr.target.gz",
       "git_blob": "a9abb4665e4eebb7118b317d0cec3be26cfcea6e",
-      "bytes": 1384
+      "bytes": 1384,
+      "repository_path": "art-src/hero-v2/head/targets/nose/nose-scale-depth-incr.target.gz",
+      "storage": "h03_escrow"
     },
     {
       "path": "targets/nose/nose-hump-decr.target.gz",
       "git_blob": "271c0d4724bc74b366e983e6d972918bc67fdb61",
-      "bytes": 200
+      "bytes": 200,
+      "repository_path": "art-src/hero-v2/head/targets/nose/nose-hump-decr.target.gz",
+      "storage": "h03_escrow"
     },
     {
       "path": "targets/nose/nose-hump-incr.target.gz",
       "git_blob": "edeb60198859ec783f01ad4d79e55708ab20e112",
-      "bytes": 1368
+      "bytes": 1368,
+      "repository_path": "art-src/hero-v2/head/targets/nose/nose-hump-incr.target.gz",
+      "storage": "h03_escrow"
     },
     {
       "path": "targets/nose/nose-point-width-decr.target.gz",
       "git_blob": "59efc41e0d5920ca17cebed2ac51d180fd2961f3",
-      "bytes": 416
+      "bytes": 416,
+      "repository_path": "art-src/hero-v2/head/targets/nose/nose-point-width-decr.target.gz",
+      "storage": "h03_escrow"
     },
     {
       "path": "targets/nose/nose-point-width-incr.target.gz",
       "git_blob": "dd912e8f50cc0e9dffc12f17aa481456eb667a71",
-      "bytes": 322
+      "bytes": 322,
+      "repository_path": "art-src/hero-v2/head/targets/nose/nose-point-width-incr.target.gz",
+      "storage": "h03_escrow"
     },
     {
       "path": "targets/mouth/mouth-cupidsbow-incr.target.gz",
       "git_blob": "d0ea64ed7629e53e4b90043ed34df0bb364fa6df",
-      "bytes": 483
+      "bytes": 483,
+      "repository_path": "art-src/hero-v2/head/targets/mouth/mouth-cupidsbow-incr.target.gz",
+      "storage": "h03_escrow"
     },
     {
       "path": "targets/mouth/mouth-upperlip-volume-incr.target.gz",
       "git_blob": "1b1ad69e27ae330a6a88b03869c7fbc5344e5cfc",
-      "bytes": 861
+      "bytes": 861,
+      "repository_path": "art-src/hero-v2/mh-cc0/data/targets/mouth/mouth-upperlip-volume-incr.target.gz",
+      "storage": "canonical_vendor"
     },
     {
       "path": "targets/mouth/mouth-lowerlip-volume-incr.target.gz",
       "git_blob": "5b355ad4514e4a8fb0cafc5c03b56825afc58341",
-      "bytes": 896
+      "bytes": 896,
+      "repository_path": "art-src/hero-v2/mh-cc0/data/targets/mouth/mouth-lowerlip-volume-incr.target.gz",
+      "storage": "canonical_vendor"
     },
     {
       "path": "targets/ears/l-ear-scale-decr.target.gz",
       "git_blob": "d1355197079a8bf2b7d19938eb81b855bcb295ea",
-      "bytes": 3343
+      "bytes": 3343,
+      "repository_path": "art-src/hero-v2/head/targets/ears/l-ear-scale-decr.target.gz",
+      "storage": "h03_escrow"
     },
     {
       "path": "targets/ears/r-ear-scale-decr.target.gz",
       "git_blob": "7ce4ad987acb68fc53e2207d3515670eab03bfbb",
-      "bytes": 3372
+      "bytes": 3372,
+      "repository_path": "art-src/hero-v2/head/targets/ears/r-ear-scale-decr.target.gz",
+      "storage": "h03_escrow"
     },
     {
       "path": "targets/asym/asym-cheek-1-l.target.gz",
       "git_blob": "f8a8419ae7ff77c93ebaa93a8ef11c50f0a4dbdf",
-      "bytes": 940
+      "bytes": 940,
+      "repository_path": "art-src/hero-v2/head/targets/asym/asym-cheek-1-l.target.gz",
+      "storage": "h03_escrow"
     },
     {
       "path": "targets/asym/asym-nose-1-r.target.gz",
       "git_blob": "e11e4cda8f07f93702977746d4c4ca6125e50cb4",
-      "bytes": 1132
+      "bytes": 1132,
+      "repository_path": "art-src/hero-v2/head/targets/asym/asym-nose-1-r.target.gz",
+      "storage": "h03_escrow"
     }
   ],
-  "usage": "Use existing mh_data.load_target on these gzip files; combine explicitly chosen target weights with macro-deformed full 19158 positions before rig fit, rest bake or retopo. No automatic coefficients. Preserve helpers and original IDs; no old head transplant. H10/LEAD own build script and final export; H05 owns contact/expressions. Adolescent starter distinct from adult calibration. Real Blender sculpt and matched renders still required."
+  "usage": "Use existing mh_data.load_target on the exact repository_path in each manifest entry. Historical target paths and original pins remain immutable; 10 identical source files now live only in canonical vendor, 13 remain H03 escrow. Existing starter-neutral-01.delta.json is unchanged. Apply H01-approved combined recipe ce8db1f7 only once before joint fit. The isolated apply_starter_layer.py recreates macro-only inputs and must NOT be used after H02 details. No father identity selected; no final art or runtime change.",
+  "reconciled_main": "8390e05e73a3ef867ece4f1baec9dc28e972edb4"
 }
