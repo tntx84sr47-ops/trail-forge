@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 14:30 America/New_York (19:30Z). Exact tip: `origin/main` = `5fe2ed8fc` (axe-hide + Mount-on-horse).
+Refresh 2026-12-12 14:35 America/New_York (19:35Z). Exact tip:  =  (gather grip nudge).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -7,16 +7,14 @@ Refresh 2026-12-12 14:30 America/New_York (19:30Z). Exact tip: `origin/main` = `
 ## Landed (main)
 | Commit | What |
 |---|---|
-| `fcf0ed58a` | Mount rein + full/feet H16 frames |
-| `b8924b05b` | Mount-on-horse contact frames |
-| `5fe2ed8fc` | **Hide axe on carry/mount frames; on-horse refresh** |
+|  | axe-hide + Mount-on-horse |
+|  | **gather/craft palm grip nudge** |
 
 ## HERO wave result
 | Card | State | Evidence |
 |---|---|---|
-| H12 | mid+grip; Mount rein | GLBs + receipts |
-| H16 | framing PASS / contact HOLD | on-horse mid; axe-hide; gather grip still open |
+| H12 | grip nudge + on-horse | hero-glb-live H12_GRIP_NUDGE |
+| H16 | framing PASS / contact HOLD | re-review gather close |
 | H01 | WAITING | owner A/B/C |
-| I02 | BLOCKED | isolated H16 suite still off main |
 
-Starter sha16 `d178a4cf1b1e0d49`. Public release **not** dispatched.
+Starter sha16 . Public release **not** dispatched.
