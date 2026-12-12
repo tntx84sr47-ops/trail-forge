@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent
 PIN = 'ca9458b6182db4b8688a7cc6170e7846d17e6e1a'
 NEUTRAL = {'teeth': 'bebf1f2119bb3ff53d853a6cfb63f8700e5587ab',
            'tongue': 'c0e00ac1968fc30a337636a074a747330f7b608d'}
+ARCH_PIN = '83194a48ef18ebc57d40c27ca3816050338791e5'
 COUNTS = {'teeth': 3868, 'tongue': 226}
 TOL = 2e-5  # metres, review replay tolerance; not contact clearance
 
@@ -80,7 +81,37 @@ def interpolate(knots, u):
             [lerp(x,y) for x,y in zip(a['translationDm'],b['translationDm'])])
 
 
-def apply_static(arm, body, stage, u, *, explicit_review=False):
+def tongue_arch_rows(u):
+    """Exact sampled 5% arch candidate; no interpolation or extrapolation.
+
+    The reviewed raw jaw linear transform is a rotation around +X, so the
+    blended linear map (1-w)I + wR fixes every X-only delta. The stored
+    posed-space X-only offsets are therefore exactly pre-skin X offsets
+    for this specific static affine; this is NOT true for general deltas.
+    """
+    raw = (ROOT/'starter-review-fit/tongue-arch-fit-review.json').read_bytes()
+    if git(raw) != ARCH_PIN:
+        raise ValueError('tongue arch candidate pin mismatch')
+    j = json.loads(raw)
+    if (j['pins']['oral'] != PIN or j['pins']['tongue'] != NEUTRAL['tongue']
+            or j['selection']['fraction'] != .05):
+        raise ValueError('tongue arch candidate dependency mismatch')
+    samples = {0.: {}}
+    for state in j['selectedPoseRows']:
+        rows = state['rows']
+        d = {i:x for i,x,y,z in rows}
+        if (state['fraction'] != .05 or state['u'] in samples or len(d) != len(rows)
+                or any(type(i) is not int or not 0 <= i < 226
+                       or not math.isfinite(x) or abs(x) > .009
+                       or y != 0 or z != 0 for i,x,y,z in rows)):
+            raise ValueError('invalid X-only tongue arch offset')
+        samples[state['u']] = d
+    if sorted(samples) != [i/16 for i in range(9)] or u not in samples:
+        raise ValueError('arch candidate restricted to exact reviewed samples 0..0.5')
+    return samples[u]
+
+
+def apply_static(arm, body, stage, u, *, explicit_review=False, review_tongue_arch=False):
     """Apply a single static oral pose and verify actual evaluated vertices.
 
     stage is authoritative H05 stage receipt. Existing attached oral objects
@@ -94,6 +125,7 @@ def apply_static(arm, body, stage, u, *, explicit_review=False):
     from mathutils import Matrix, Vector
     knots, data = load_candidate()
     ka,kb,t,angle,shift = interpolate(knots,u)
+    arch = tongue_arch_rows(u) if review_tongue_arch else {}
     s = stage['metresPerRawUnit']
     origin = stage['rawOriginXYZ']
     if (not math.isfinite(s) or s <= 0 or len(origin) != 3
@@ -157,6 +189,8 @@ def apply_static(arm, body, stage, u, *, explicit_review=False):
                 a = keys[ka].get(i,(0,0,0))
                 b = keys[kb].get(i,(0,0,0))
                 d = Vector([(1-t)*x+t*y for x,y in zip(a,b)])
+                if name == 'tongue':
+                    d.x += arch.get(i,0.)
                 p = v.co + C.to_3x3() @ d
                 key.data[i].co = p
                 w = weights[i]
@@ -181,7 +215,9 @@ def apply_static(arm, body, stage, u, *, explicit_review=False):
                 ev.to_mesh_clear()
         return {'status':'static review only; not aesthetic or contact approval',
                 'u':u,'rawJawAngleDeg':angle,'rawJawTranslationDm':shift,
-                'correctiveBlob':PIN,'evaluated':result}
+                'correctiveBlob':PIN,
+                'tongueArchBlob':ARCH_PIN if review_tongue_arch else None,
+                'tongueArchRows':len(arch),'evaluated':result}
     except Exception:
         jaw.matrix_basis = before
         for obj in changed:
