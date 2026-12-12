@@ -1,0 +1,100 @@
+{
+  "schema": 1,
+  "status": "H01_SHARED_STARTER_REVIEW_INPUTS_READY_FOR_LEAD_AUTHORING_NOT_FINAL_ART",
+  "recipe": {
+    "commit": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+    "blob": "ce8db1f7635551092a14bcd14404cb9c3cb3428f",
+    "immutable": true
+  },
+  "production_base": "06342635368f21eeda9442bb04366e0d4742ae15",
+  "source_reference": {
+    "commit": "6aafb4e632ee1a5dd6fa62d381fd468ac7b1e69a",
+    "path": "art-src/hero-v2/body/starter-review-reference/coordinate-replay.json",
+    "blob": "2b578282e8cc616a4884a297d392d73d4f90669b",
+    "positions": 19158,
+    "authoritative_blender_source": false
+  },
+  "receipts": [
+    {
+      "role": "body",
+      "commit": "6aafb4e632ee1a5dd6fa62d381fd468ac7b1e69a",
+      "path": "art-src/hero-v2/body/starter-review-reference/REFERENCE.json",
+      "blob": "d00cf590acdbe59a515a453e2d62bff609e05dac"
+    },
+    {
+      "role": "face",
+      "commit": "9179bb7fdc1fd27c5b35baaf4c1be51dfb9e882f",
+      "path": "art-src/hero-v2/face-rig/starter-review-fit/receipt.json",
+      "blob": "4e141c178e3fde049a098f5f3f2bedb17a5efd54"
+    },
+    {
+      "role": "skin",
+      "commit": "314ae710971989c176e3b9dc2b1ecbb226c0a1ab",
+      "path": "art-src/hero-v2/materials/starter-review/RECEIPT.json",
+      "blob": "b4ef5bb2d1d30163f74cee37be9bc89fa3f2d009"
+    }
+  ],
+  "initial_review_inputs": {
+    "eye_geometry": {
+      "commit": "9179bb7fdc1fd27c5b35baaf4c1be51dfb9e882f",
+      "path": "art-src/hero-v2/face-rig/starter-review-fit/eyes-low.obj",
+      "blob": "22c32699faa206062f4f335121a397a5863d828b",
+      "triangles": 172,
+      "scope": "First textured eye review, rerun fitting on authoritative staged source; no high-shell overlay"
+    },
+    "skin_maps": {
+      "commit": "314ae710971989c176e3b9dc2b1ecbb226c0a1ab",
+      "directory": "art-src/hero-v2/materials/starter-review/",
+      "files": [
+        {
+          "name": "baseColor.png",
+          "blob": "41c3e4b96336b51d07f4cb971294f7ddd9f3713f",
+          "bytes": 219997
+        },
+        {
+          "name": "orm.png",
+          "blob": "379c5e60bbd469237e37f5e25a7a1f061eb690d6",
+          "bytes": 325705
+        },
+        {
+          "name": "height-detail.png",
+          "blob": "6a489307565a8886d7569c34aeb640de93fcec64",
+          "bytes": 718322
+        }
+      ],
+      "scope": "Calibration only. Height is authoring input, bake final tangent normal. Verify exact UV."
+    },
+    "eye_attachment": {
+      "commit": "3e8c15f7215828e50b4726ec3e3fa09faea1ab9a",
+      "blob": "966fca6f18f2a503416840992ccfabefe82937b3",
+      "requires": "Actual eye children under head, H10 reviewed pivots and explicit rig manifest"
+    },
+    "hair": {
+      "status": "FIT_PENDING",
+      "source_reference": "2b578282e8cc616a4884a297d392d73d4f90669b",
+      "reference_script_commit": "e5b5190b05d7b0edc0712228c36222d6efc0bfd6",
+      "owner": "H06"
+    },
+    "wardrobe": {
+      "status": "ADOLESCENT_DRAPE_PENDING",
+      "owner": "H08",
+      "adult_pattern_commit": "6755cd78bebe1314515ae2a18725c0d7cc93c0b9",
+      "adult_sewing_stage_commit": "d4733d46eee3cfd2cb6fbc3965c202021ffa53a4",
+      "adult_sole_commit": "8558b7ee8145604f222a0db9ce9f4dc460ea31d9",
+      "scope": "Dimensional inputs only; refit to actual starter, preserve footwear grounding."
+    }
+  },
+  "review_gates": {
+    "combined_source_numeric": "H03/H05 reported PASS on replay; H01 cross-checked exact receipt source identity, not independently recomputed geometry",
+    "gaze_blink": "H01 inspected 3/4 CPU diagnostic c9a7a24d; HOLD animation/contact, closed lids uneven and no textured real render",
+    "normal_preview": "ff42502b source-space only; not approved runtime normal",
+    "oral": "Hold actual jaw/teeth/gum fit and expression, no runtime activation",
+    "rig": "H10/LEAD own actual 53-core-bone contract plus explicit reviewed face additions; H09 no automatic extension",
+    "actual_blender_build": "PENDING",
+    "actual_game_art_acceptance": "PENDING",
+    "final_art_approval": false,
+    "release_approval": false
+  },
+  "next": "LEAD execute single existing builder, compare authoritative source against reference, rerun fitted geometry, fit hair and sewn wardrobe, render full clothed starter and independent H16 evidence. No second mesh, no changed recipe, no default/deploy.",
+  "suggestions": "Use exact shared input receipts, do not confuse procedural atlas or CPU gaze mask with finished art; prioritize one complete clothed render."
+}
