@@ -28,22 +28,41 @@ await page.evaluate(() => {
   }
 });
 const clips = ['gather','craft','carry','mount'];
-const results = [];
-for (const clip of clips) {
-  await page.evaluate((c) => {
+/** Seek H12 mixer to a fraction of the current clip (mount is ~15s — wall-clock waits miss the seat). */
+async function seekH12(frac) {
+  await page.evaluate((f) => {
+    const root = window.__tf.scene.getObjectByName('char-hero-adult');
+    const h = root?.userData?.heroV2?.h12;
+    const act = h?.action;
+    if (!act) return;
+    const dur = act.getClip()?.duration || 1;
+    act.time = Math.max(0, Math.min(dur * 0.999, dur * f));
+    h.mixer.update(0);
+  }, frac);
+}
+async function camWide() {
+  await page.evaluate(() => {
     const tf = window.__tf;
     const p = tf.state.player.position;
-    window.__tfHeroV2.forceH12 = c;
     tf.camAt([p.x + 2.6, p.y + 1.15, p.z - 0.35], [p.x, p.y + 0.95, p.z]);
-  }, clip);
+  });
+}
+const results = [];
+for (const clip of clips) {
+  await page.evaluate((c) => { window.__tfHeroV2.forceH12 = c; }, clip);
   await page.waitForFunction((c) => window.__tfHeroV2.h12Clip === c && window.__tfHeroV2.h12Playing === 1, clip, { timeout: 10000 });
-  await page.waitForTimeout(400);
+  await camWide();
+  await seekH12(0.04);
+  await page.waitForTimeout(200);
   await page.screenshot({ path: `${out}/${clip}-start-956x440.png` });
-  await page.waitForTimeout(1200);
+  await seekH12(0.55);
+  await page.waitForTimeout(200);
   await page.screenshot({ path: `${out}/${clip}-mid-956x440.png` });
-  await page.waitForTimeout(1200);
+  await seekH12(0.92);
+  await page.waitForTimeout(200);
   await page.screenshot({ path: `${out}/${clip}-end-956x440.png` });
-  // closeup torso/hands
+  // closeup torso/hands at mid seat/work
+  await seekH12(0.55);
   await page.evaluate(() => {
     const tf = window.__tf;
     const root = tf.scene.getObjectByName('char-hero-adult');
@@ -52,7 +71,7 @@ for (const clip of clips) {
     const v = hand.getWorldPosition(new hand.position.constructor());
     tf.camAt([v.x + 0.55, v.y + 0.12, v.z - 0.35], [v.x, v.y, v.z]);
   });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(200);
   await page.screenshot({ path: `${out}/${clip}-close-956x440.png` });
   results.push({ clip, playing: await page.evaluate(() => window.__tfHeroV2.h12Playing) });
 }

@@ -2,7 +2,8 @@
 """H12: author one Mount Action from the same-asset live reference GLB (bpy 5).
 
 Imports art-src/.../hero-g1-father-a-starter-mount-h12.glb, renames the Action,
-applies a light grip/reach polish on the right arm during the strike window,
+applies seated thigh/calf + rein polish via quaternion composition (source clips
+are quaternion-tracked; Euler keys are ignored by glTF export),
 writes an editable .blend + exported GLB + clearance receipt. No second rig.
 """
 from __future__ import annotations
@@ -13,7 +14,7 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Euler, Vector
+from mathutils import Euler, Quaternion
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.glb"
@@ -58,8 +59,53 @@ def frame_span(action) -> tuple[float, float]:
     return frames[0], frames[-1]
 
 
+def channelbag(action):
+    return action.layers[0].strips[0].channelbag(action.slots[0])
+
+
+def drop_euler_curves(action) -> int:
+    """Remove rotation_euler fcurves so glTF keeps a single quaternion rotation mode."""
+    if not action.layers or not action.slots:
+        return 0
+    bag = channelbag(action)
+    removed = 0
+    for fc in list(bag.fcurves):
+        if ".rotation_euler" in fc.data_path:
+            bag.fcurves.remove(fc)
+            removed += 1
+    return removed
+
+
+def quat_curves(bag, bone: str) -> dict[int, object]:
+    path = f'pose.bones["{bone}"].rotation_quaternion'
+    return {fc.array_index: fc for fc in bag.fcurves if fc.data_path == path}
+
+
+def eval_quat(bag, bone: str, fr: float) -> Quaternion:
+    curves = quat_curves(bag, bone)
+    if len(curves) < 4:
+        raise RuntimeError(f"missing quaternion curves for {bone}")
+    return Quaternion([curves[i].evaluate(fr) for i in range(4)])
+
+
+def write_quat(bag, bone: str, fr: float, q: Quaternion) -> None:
+    curves = quat_curves(bag, bone)
+    for i in range(4):
+        fc = curves[i]
+        found = None
+        for kp in fc.keyframe_points:
+            if abs(kp.co.x - fr) < 0.02:
+                found = kp
+                break
+        if found is not None:
+            found.co.y = q[i]
+        else:
+            fc.keyframe_points.insert(fr, q[i])
+        fc.update()
+
+
 def polish_mount(arm) -> dict:
-    """Subtle authored polish: deepen forward reach + wrist flex in mid Action."""
+    """Seat polish: write quaternion deltas into layered Action fcurves (bpy5)."""
     action = arm.animation_data.action if arm.animation_data else None
     if action is None:
         for a in bpy.data.actions:
@@ -73,38 +119,69 @@ def polish_mount(arm) -> dict:
         arm.animation_data_create()
     arm.animation_data.action = action
 
-    f0, f1 = frame_span(action)
-    mid = f0 + 0.45 * (f1 - f0)
-    span = max(1.0, f1 - f0)
+    dropped = drop_euler_curves(action)
+    bag = channelbag(action)
 
-    bpy.context.view_layer.objects.active = arm
-    bpy.ops.object.mode_set(mode="POSE")
+    f0, f1 = frame_span(action)
+    span = max(1.0, f1 - f0)
+    # Mount capture: before → seated. Seat holds for the latter ~70% of the clip.
+    seat0 = f0 + 0.28 * span
+    seat1 = f1
+    mid = seat0 + 0.5 * (seat1 - seat0)
+    all_frames = sorted({kp.co.x for fc in bag.fcurves for kp in fc.keyframe_points})
+    seat_frames = [f for f in all_frames if f >= seat0 - 0.01]
+
+    # Local Euler XYZ deltas composed onto the evaluated quaternion at each source key.
+    # MH thighs: +X flexes; ±Y abducts L/R; calves +X tuck for a clear sit silhouette.
+    seat_deltas = (
+        ("thigh_l", (70.0, 18.0, 0.0)),
+        ("thigh_r", (70.0, -18.0, 0.0)),
+        ("calf_l", (90.0, 0.0, 0.0)),
+        ("calf_r", (90.0, 0.0, 0.0)),
+        ("pelvis", (-10.0, 0.0, 0.0)),
+        ("spine_01", (6.0, 0.0, 0.0)),
+        ("spine_02", (4.0, 0.0, 0.0)),
+        ("spine_03", (2.0, 0.0, 0.0)),
+        ("upperarm_l", (-28.0, 12.0, 0.0)),
+        ("upperarm_r", (-28.0, -12.0, 0.0)),
+        ("lowerarm_l", (-22.0, 0.0, 0.0)),
+        ("lowerarm_r", (-22.0, 0.0, 0.0)),
+        ("hand_l", (-8.0, 0.0, 0.0)),
+        ("hand_r", (-8.0, 0.0, 0.0)),
+    )
+
     polished = []
-    for bname, axis, delta, window in (
-        ("lowerarm_r", 0, math.radians(-6), 0.18),
-        ("hand_r", 0, math.radians(-8), 0.18),
-        ("spine_03", 0, math.radians(3), 0.22),
-    ):
-        pb = arm.pose.bones.get(bname)
-        if not pb:
+    for bname, deg in seat_deltas:
+        if not quat_curves(bag, bname):
             continue
-        pb.rotation_mode = "XYZ"
-        for t in (mid - window * span, mid, mid + window * span):
-            fr = int(round(t))
-            bpy.context.scene.frame_set(fr)
-            weight = 1.0 if abs(t - mid) < 0.01 else 0.45
-            arm.pose.bones[bname].rotation_euler[axis] += delta * weight
-            arm.pose.bones[bname].keyframe_insert(data_path="rotation_euler", index=axis, frame=fr)
-        polished.append({"bone": bname, "axis": axis, "delta_deg": round(math.degrees(delta), 2)})
-    bpy.ops.object.mode_set(mode="OBJECT")
-    return {"action": ACTION_NAME, "frame0": f0, "frame1": f1, "mid": mid, "polish": polished, "layered": True}
+        delta = Euler(tuple(math.radians(d) for d in deg), "XYZ").to_quaternion()
+        for fr in seat_frames:
+            # Ease across the first ~12% of the seat window
+            t = 0.0 if seat1 <= seat0 else (fr - seat0) / (seat1 - seat0)
+            w = 0.35 + 0.65 * min(1.0, max(0.0, t / 0.12))
+            base = eval_quat(bag, bname, fr)
+            ease = Quaternion((1.0, 0.0, 0.0, 0.0)).slerp(delta, w)
+            write_quat(bag, bname, fr, (ease @ base).normalized())
+        polished.append({"bone": bname, "delta_deg": list(deg), "mode": "quaternion_fcurve", "keys": len(seat_frames)})
+    return {
+        "action": ACTION_NAME,
+        "frame0": f0,
+        "frame1": f1,
+        "mid": mid,
+        "seat0": seat0,
+        "seat_keys": len(seat_frames),
+        "polish": polished,
+        "dropped_euler": dropped,
+        "layered": True,
+        "intent": "seated thighs/calves + rein arms (quaternion fcurves)",
+    }
 
 
 def measure(arm) -> dict:
     """Foot / hand_r world samples at start, mid, end of Action."""
     action = arm.animation_data.action
     f0, f1 = frame_span(action)
-    mid = f0 + 0.45 * (f1 - f0)
+    mid = f0 + 0.55 * (f1 - f0)
     samples = {}
     for label, fr in (("start", f0), ("mid", mid), ("end", f1)):
         bpy.context.scene.frame_set(int(round(fr)))
@@ -119,13 +196,20 @@ def measure(arm) -> dict:
         foot_l = wpos("foot_l")
         foot_r = wpos("foot_r")
         hand_r = wpos("hand_r")
+        calf_l = wpos("calf_l")
+        calf_r = wpos("calf_r")
+        pelvis = wpos("pelvis")
         sole = min(foot_l[1], foot_r[1]) if foot_l and foot_r else None
         samples[label] = {
             "frame": int(round(fr)),
             "foot_l": foot_l,
             "foot_r": foot_r,
             "hand_r": hand_r,
+            "calf_l": calf_l,
+            "calf_r": calf_r,
+            "pelvis": pelvis,
             "sole_y": sole,
+            "knee_spread": round(abs(calf_l[0] - calf_r[0]), 4) if calf_l and calf_r else None,
         }
     return samples
 
@@ -160,7 +244,7 @@ def main() -> int:
     sha = hashlib.sha256(OUT_GLB.read_bytes()).hexdigest()
     receipt = {
         "role": "H12",
-        "utc": "2026-12-12T18:50Z",
+        "utc": "2026-12-12T18:57Z",
         "action": ACTION_NAME,
         "source_ref": str(SRC.relative_to(ROOT)),
         "blend": str(BLEND.relative_to(ROOT)),
@@ -171,7 +255,7 @@ def main() -> int:
         "authoring": meta,
         "samples": samples,
         "notes": [
-            "same-asset Mount Action polish (reach/wrist/spine)",
+            "same-asset Mount Action polish (quaternion seat + rein)",
             "editable .blend for further H12 work",
             "runtime public GLB replaced for herov2 play",
             "final contact/visual still HOLD for H16",
@@ -180,7 +264,7 @@ def main() -> int:
     }
     RECEIPT.parent.mkdir(parents=True, exist_ok=True)
     RECEIPT.write_text(json.dumps(receipt, indent=2) + "\n")
-    print(json.dumps({"status": "OK", "action": ACTION_NAME, "sha256": sha, "blend": str(BLEND)}, indent=2))
+    print(json.dumps({"status": "OK", "action": ACTION_NAME, "sha256": sha, "samples": samples, "blend": str(BLEND)}, indent=2))
     return 0
 
 

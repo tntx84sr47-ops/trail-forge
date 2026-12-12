@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T18:52:27.290Z",
-  "tip": "cfd4a970e",
+  "utc": "2026-12-12T19:00:00.227Z",
+  "tip": "2b9c497f4",
   "results": [
     {
       "clip": "gather",
@@ -19,5 +19,5 @@
       "playing": 1
     }
   ],
-  "note": "H16 review frames; cutscene HUD; gear sockets hidden; final contact still HOLD"
+  "note": "H16 review frames via mixer seek (0.04/0.55/0.92); Mount seat quaternion polish; gear hidden; final contact still HOLD"
 }

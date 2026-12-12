@@ -1,36 +1,165 @@
 {
   "role": "H12",
-  "utc": "2026-12-12T18:49Z",
+  "utc": "2026-12-12T18:57Z",
   "action": "H12_Mount",
   "source_ref": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.glb",
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-mount.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-mount-h12.glb",
-  "sha256": "6e4b23bd287134654d717832634c699a2d699a75f82e8e715803cbdfd5f67919",
-  "bytes": 3566412,
+  "sha256": "ee156430671f8179940f85cac2d37e03fe8a27dc80b705e59368a5626559bbdb",
+  "bytes": 3578236,
   "authoring": {
     "action": "H12_Mount",
     "frame0": 0.0,
     "frame1": 369.184814453125,
-    "mid": 166.13316650390627,
+    "mid": 236.27828125,
+    "seat0": 103.37174804687501,
+    "seat_keys": 22,
     "polish": [
       {
-        "bone": "lowerarm_r",
-        "axis": 0,
-        "delta_deg": -6.0
+        "bone": "thigh_l",
+        "delta_deg": [
+          70.0,
+          18.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
       },
       {
-        "bone": "hand_r",
-        "axis": 0,
-        "delta_deg": -8.0
+        "bone": "thigh_r",
+        "delta_deg": [
+          70.0,
+          -18.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
+      },
+      {
+        "bone": "calf_l",
+        "delta_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
+      },
+      {
+        "bone": "calf_r",
+        "delta_deg": [
+          90.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
+      },
+      {
+        "bone": "pelvis",
+        "delta_deg": [
+          -10.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
+      },
+      {
+        "bone": "spine_01",
+        "delta_deg": [
+          6.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
+      },
+      {
+        "bone": "spine_02",
+        "delta_deg": [
+          4.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
       },
       {
         "bone": "spine_03",
-        "axis": 0,
-        "delta_deg": 3.0
+        "delta_deg": [
+          2.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
+      },
+      {
+        "bone": "upperarm_l",
+        "delta_deg": [
+          -28.0,
+          12.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
+      },
+      {
+        "bone": "upperarm_r",
+        "delta_deg": [
+          -28.0,
+          -12.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
+      },
+      {
+        "bone": "lowerarm_l",
+        "delta_deg": [
+          -22.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
+      },
+      {
+        "bone": "lowerarm_r",
+        "delta_deg": [
+          -22.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
+      },
+      {
+        "bone": "hand_l",
+        "delta_deg": [
+          -8.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
+      },
+      {
+        "bone": "hand_r",
+        "delta_deg": [
+          -8.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 22
       }
     ],
-    "layered": true
+    "dropped_euler": 0,
+    "layered": true,
+    "intent": "seated thighs/calves + rein arms (quaternion fcurves)"
   },
   "samples": {
     "start": {
@@ -46,53 +175,101 @@
         0.1034
       ],
       "hand_r": [
-        -0.2805,
-        -0.0169,
-        0.9274
+        -0.2789,
+        -0.0593,
+        0.934
       ],
-      "sole_y": -0.012
+      "calf_l": [
+        0.1542,
+        -0.1582,
+        0.5627
+      ],
+      "calf_r": [
+        -0.1542,
+        -0.1194,
+        0.5497
+      ],
+      "pelvis": [
+        -0.0,
+        -0.0062,
+        0.9959
+      ],
+      "sole_y": -0.012,
+      "knee_spread": 0.3084
     },
     "mid": {
-      "frame": 166,
+      "frame": 203,
       "foot_l": [
-        0.0512,
-        -0.3923,
-        0.3385
+        0.1192,
+        0.1612,
+        0.9306
       ],
       "foot_r": [
-        0.1167,
-        -0.5229,
-        0.4871
+        -0.0753,
+        0.1206,
+        0.8715
       ],
       "hand_r": [
-        -0.242,
-        -0.3909,
-        0.9708
+        -0.1952,
+        -0.208,
+        0.9019
       ],
-      "sole_y": -0.5229
+      "calf_l": [
+        -0.0565,
+        -0.0624,
+        0.5673
+      ],
+      "calf_r": [
+        0.1896,
+        -0.2344,
+        0.7426
+      ],
+      "pelvis": [
+        -0.0,
+        -0.0062,
+        0.9959
+      ],
+      "sole_y": 0.1206,
+      "knee_spread": 0.2461
     },
     "end": {
       "frame": 369,
       "foot_l": [
-        -0.1191,
-        -0.362,
-        0.3697
+        0.102,
+        0.1602,
+        0.9321
       ],
       "foot_r": [
-        0.1193,
-        -0.3621,
-        0.3698
+        -0.102,
+        0.1601,
+        0.9321
       ],
       "hand_r": [
-        -0.2413,
-        -0.4042,
-        1.0259
+        -0.1949,
+        -0.2695,
+        0.9887
       ],
-      "sole_y": -0.3621
+      "calf_l": [
+        -0.2136,
+        -0.056,
+        0.6742
+      ],
+      "calf_r": [
+        0.2137,
+        -0.0561,
+        0.6743
+      ],
+      "pelvis": [
+        -0.0,
+        -0.0062,
+        0.9959
+      ],
+      "sole_y": 0.1601,
+      "knee_spread": 0.4273
     }
   },
   "notes": [
-    "same-asset Mount Action polish (reach/wrist/spine)",
+    "same-asset Mount Action polish (quaternion seat + rein)",
     "editable .blend for further H12 work",
     "runtime public GLB replaced for herov2 play",
     "final contact/visual still HOLD for H16"
