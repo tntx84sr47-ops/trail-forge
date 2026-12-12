@@ -487,7 +487,12 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
             for lp in f.loops:
                 co = lp.vert.co
                 lp[uvl].uv = (4 * (math.atan2(co.x - crown.x, -(co.y - crown.y)) / (2 * math.pi) + 0.5), (co - crown).length / rmax * 1.4)
-        ncards = hh.add_hair_cards(bm, bvh, newf, deform, body.vertex_groups["head"].index, card_idx, ec, seed=5)
+        # Father/adult: slightly wilder fringe than the default (H06 — less bowl silhouette).
+        ncards = hh.add_hair_cards(
+            bm, bvh, newf, deform, body.vertex_groups["head"].index, card_idx, ec,
+            seed=5, fringe=110, low=260,
+            style=dict(top_len=0.064, side_len=0.016, front_len=0.034, sweep_deg=48.0, lift=0.095),
+        )
         hair_report["cards"] = ncards
         hair_report["brows"] = hh.add_brows(bm, bvh, deform, body.vertex_groups["head"].index, brow_idx, eyes, ec.y)
         bm.verts.ensure_lookup_table()

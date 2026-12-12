@@ -16,7 +16,7 @@
   },
   "height_m": 1.815,
   "blender": "5.0.1",
-  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "platform": "Linux-6.12.115+-x86_64-with-glibc2.39",
   "renderer": "Cycles CPU",
   "source": "MakeHuman/MPFB2 CC0 data (github.com/makehumancommunity/mpfb2), read by scripts/hero/mh_data.py without any of their code",
   "targets_used": [
@@ -217,8 +217,8 @@
     }
   ],
   "bones": 53,
-  "vertices": 31116,
-  "polygons": 25588,
+  "vertices": 31132,
+  "polygons": 25566,
   "materials": [
     "H_Skin",
     "H_Shirt",
@@ -235,36 +235,36 @@
   ],
   "files": {
     "hero-g1-father-a-starter.blend": {
-      "bytes": 2193289,
-      "sha256": "a9e927d6135573dd9fcfff99fcad5f8da478a570b4679d768ec78ff7662e3442"
+      "bytes": 2190416,
+      "sha256": "1943b9504cef3024069cc907dc2acd84ce0e56b2673103a670085240bc69d9a5"
     },
     "hero-g1-father-a-starter.glb": {
-      "bytes": 3223576,
-      "sha256": "630b7f317c5a5b536f8e55dc796fd4a3e2db0a4ff6773522d0d9e3cbc2b8530c"
+      "bytes": 3224380,
+      "sha256": "bea582935c14afa59b57c4407cb063979efa875d5526a2d481a892a9f1879bea"
     },
     "hero-g1-father-a-starter-front.png": {
-      "bytes": 888886,
-      "sha256": "f440b9fed73ab82160c34a0221426822b3121c4dd310392f56cc29edc586ae49"
+      "bytes": 889474,
+      "sha256": "c2249765a2300bc42c8f9368f9398efcb069034566b876b8de0f586444fa6fd3"
     },
     "hero-g1-father-a-starter-portrait-front.png": {
-      "bytes": 917385,
-      "sha256": "6b17d53d6eb467f08b7302b2daffa43e498761dea582d3a64a33f75315d385cd"
+      "bytes": 911319,
+      "sha256": "bb5f66c06629542f38a4466aa79e103e52ed4e8abd609b1ef77488ac999c33be"
     },
     "hero-g1-father-a-starter-portrait-side.png": {
-      "bytes": 942630,
-      "sha256": "e8f319aa72e92948f518e96c2fde9b3c81296165cae42b6e9d5c61cb38ec444e"
+      "bytes": 939250,
+      "sha256": "5240a235f68f83fa0c5e3f02367455bb36f5b8f090d5c89e5c3fc1814956bcc7"
     },
     "hero-g1-father-a-starter-portrait-three-quarter.png": {
-      "bytes": 942488,
-      "sha256": "05638eece584f95a7d4426ddb2cb3e56f1b3128933b49f99d4dccbdc19b0c1ee"
+      "bytes": 934816,
+      "sha256": "998a7b8ebc77b33ed433b0bebaea1110f1120098b05a4018697615bbe5641896"
     },
     "hero-g1-father-a-starter-three-quarter.png": {
-      "bytes": 873437,
-      "sha256": "25b5eef6082e4534525a20de836b98eb1b075b53401864c30129a4d218bb59cd"
+      "bytes": 873906,
+      "sha256": "57aaf79bbf9029d17f1697341deaff605e364838565b6881cbc37ffc9a44f196"
     }
   },
   "hair": {
-    "cards": 890,
+    "cards": 920,
     "brows": 2
   },
   "outfit": "starter",
