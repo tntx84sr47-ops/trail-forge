@@ -150,6 +150,28 @@ const stats = await page.evaluate(() => ({
   playerMounted: window.__tf.state.player.mounted,
   ropes: window.__tfRopes ?? null,
 }));
+const reinProbe = await page.evaluate(() => {
+  const tf = window.__tf;
+  const st = tf.state;
+  const root = tf.scene.getObjectByName('char-hero-adult');
+  const h = st.horses.find((x) => x.mounted) ?? st.horses[0];
+  if (!root || !h) return null;
+  const yaw = st.player.yaw ?? 0;
+  const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
+  const bit = { x: h.x + hy * 0.55, y: h.y + 1.5, z: h.z + hz * 0.55 };
+  const dist = (bone) => {
+    const o = root.getObjectByName(bone);
+    if (!o) return null;
+    const x = o.matrixWorld.elements[12], y = o.matrixWorld.elements[13], z = o.matrixWorld.elements[14];
+    return Math.round(Math.hypot(x - bit.x, y - bit.y, z - bit.z) * 1000) / 1000;
+  };
+  return {
+    gapHandLBitM: dist('hand_l'),
+    gapHandRBitM: dist('hand_r'),
+    gapMiddleLBitM: dist('middle_01_l'),
+    gapMiddleRBitM: dist('middle_01_r'),
+  };
+});
 await writeFile(
   `${out}/mount-onhorse-receipt.json`,
   JSON.stringify({
@@ -158,12 +180,13 @@ await writeFile(
     pos,
     ropeStats,
     stats,
+    reinProbe,
     shots: ['mid', 'close', 'side', 'front'],
     seat: 'astride + riderLift 1.40; horse back-offset 0.18 (mid-barrel) + moderated thigh wrap',
-    reins: 'HorseRopes tubes from MH palm (middle↔thumb) → bit; no outward nudge',
+    reins: 'forward arm reach + HorseRopes palm→bit tubes',
     fade: 'ridden horse skipped in fadeNearBodies (opaque seat read)',
     pages_dispatch: false,
   }, null, 2) + '\n',
 );
-console.log(JSON.stringify({ mounted, ropeStats, stats, pos }));
+console.log(JSON.stringify({ mounted, ropeStats, stats, reinProbe, pos }));
 await browser.close();

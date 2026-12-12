@@ -191,10 +191,10 @@ export class HorseRopes {
         const yaw = state.player.yaw;
         const rx = Math.cos(yaw), rz = -Math.sin(yaw); // right vector on XZ
         const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
-        // Bit slightly ahead/above the poll so tubes clear the neck mesh in side/front frames
-        const bitX = h.x + hy * 1.25;
-        const bitY = h.y + 1.62;
-        const bitZ = h.z + hz * 1.25;
+        // Rein attach at withers (not muzzle 1.25) so short tubes meet MH hands
+        const bitX = h.x + hy * 0.55;
+        const bitY = h.y + 1.5;
+        const bitZ = h.z + hz * 0.55;
         let left = reinHands?.l;
         let right = reinHands?.r;
         if (!left || !right) {

@@ -1,7 +1,6 @@
 {
-  "utc": "2026-12-12T21:33:03.963Z",
-  "tip": "6dd64c19f",
-  "docs_tip": "bd5fda232",
+  "utc": "2026-12-12T21:37:26.582Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -30,18 +29,21 @@
         "hand_l": 1.047,
         "middle_01_l": 1.103
       },
-      "workpiece": 1,
-      "bench": true,
       "grip": "tight craft wrap + handle z=0; seek 0.48 polish window; tipGaps ~4cm"
     },
     "carry": {
       "carried": true,
-      "gapHandAdam": 0.863,
-      "intent": "Adam carried + H12 carry mid; axe hidden"
+      "gapHandAdam": 0.863
     },
     "mount": {
       "seat": "astride + riderLift 1.40; horse back-offset 0.18 (mid-barrel) + moderated thigh wrap",
-      "reins": "HorseRopes tubes from MH palm (middle\u2194thumb) \u2192 bit; no outward nudge",
+      "reins": "forward arm reach + HorseRopes palm\u2192bit tubes",
+      "reinProbe": {
+        "gapHandLBitM": 0.564,
+        "gapHandRBitM": 0.564,
+        "gapMiddleLBitM": 0.66,
+        "gapMiddleRBitM": 0.66
+      },
       "fade": "ridden horse skipped in fadeNearBodies (opaque seat read)",
       "ropeStats": {
         "segments": 2,
@@ -51,5 +53,5 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Lead contact rollup for independent H16 re-review; final wrap PASS + device still open."
+  "note": "Lead contact rollup; mount rein attach at withers + forward reach; wrap suite prior."
 }
