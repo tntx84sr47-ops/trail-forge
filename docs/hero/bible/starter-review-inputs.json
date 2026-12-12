@@ -120,7 +120,45 @@
           "criterion": "Preserve identity, silhouette and material quality in game and in motion; simplify after art master review with matched visual evidence, not by sacrificing defining features."
         }
       ],
-      "next": "LEAD execute existing first neutral clothed build; use it to locate the real visual gaps and authorize concrete sculpt/groom/drape/material revisions in existing owners' paths. If chosen source or method cannot achieve target, present evidence and alternative production route rather than quietly lowering threshold. H01 and H16 review, owner sees actual in-game candidate before release. No new disconnected variants or diagnostic suite."
+      "next": "LEAD execute existing first neutral clothed build; use it to locate the real visual gaps and authorize concrete sculpt/groom/drape/material revisions in existing owners' paths. If chosen source or method cannot achieve target, present evidence and alternative production route rather than quietly lowering threshold. H01 and H16 review, owner sees actual in-game candidate before release. No new disconnected variants or diagnostic suite.",
+      "owner_confirmed_production_order": {
+        "status": "MASTER_ART_FIRST_CONFIRMED_BY_OWNER",
+        "rule": "Master art must satisfy H01 concept fidelity before visual compromises for game LOD. Keep technical compatibility checks in parallel, but no budget-driven simplification of master. Existing starter recipe remains a provisional source, not a mandate to retain MakeHuman or current methods if insufficient. Evidence-based alternate route requires LEAD coordination and applicable source rights, not another parallel identity.",
+        "milestones": [
+          "One editable, individually sculpted starter master with fitted realistic hair, face, skin, clothes, hands and footwear, evaluated in consistent light and full-body four views and portrait.",
+          "H01/H16 compare against approved reference, return concrete corrections; no technical-pass substitution. Owner reviews actual visual candidate.",
+          "After master artistic approval, derive runtime topology/materials/rig and LOD from approved master; compare game views and motion against it, retain high-quality source."
+        ]
+      },
+      "latest_real_blender_review": {
+        "status": "FATHER_A_CLOTHED_TECHNICAL_PROTOTYPE_NOT_ART_APPROVED_NOT_YOUTH_STARTER",
+        "commit": "f95ed202cd30513c4266b22384aadb0fe3a783ee",
+        "pr": 1415,
+        "receipt": {
+          "path": "docs/hero/wardrobe/hero-g1-father-a-starter-receipt.json",
+          "blob": "00b4f2933c0568e7398a625618806e083ed9eafa"
+        },
+        "inspected": [
+          {
+            "path": "docs/hero/wardrobe/hero-g1-father-a-starter-front.png",
+            "blob": "b0e0e1c0dfbfbcaf50916aee1e735175d5701cc7"
+          },
+          {
+            "path": "docs/hero/wardrobe/hero-g1-father-a-starter-portrait-front.png",
+            "blob": "6fedead3b3b9d46a0ea8e942f74ced84008bc8c5"
+          },
+          {
+            "path": "docs/hero/wardrobe/hero-g1-father-a-starter-feet.png",
+            "blob": "367f0f2b819585c50c8ef89fe29502507ba2660e"
+          }
+        ],
+        "method_source": {
+          "path": "scripts/hero/hero_wardrobe.py",
+          "blob": "c368c33658331a08f4525ccf3a10f397c5bbd15c"
+        },
+        "findings": "Real Blender execution is meaningful pipeline progress. Actual father-a receipt says BUILT_G1_PROTOTYPE and is_final_art=false. Front frame crops footwear. Visible helmet hair, waxy flat face and blurred brows, body-following nearly smooth sleeves/trousers, rigid metal-buckle belt, tall boots with toe-shaped bumps. Existing source explicitly duplicates/offsets nude faces and makes mid-calf boots: this is not the pattern-sewn youthful concept outfit. Do not improve shell cloth by adding more procedural noise; use real authored panel drape and independently modeled boots. Father identity remains separate; do not substitute it for youth.",
+        "dispatch": "LEAD now formally named in main handover register. Execute locked H02 runner at its exact original base, not rebased onto changed main builder; old main preimage guard intentionally fixed. Use existing H03/H04/H05/H06/H08 data as inputs to actual starter master, not evidence of achieved quality. Preserve adult prototype separately. Require actual uncut neutral master four views and portrait before game LOD; compare material, silhouette, age and identity. If current tools cannot achieve sculpt, curves and cloth quality, escalate actual artist/executor capability gap and alternative route rather than lower quality."
+      }
     }
   },
   "next": "LEAD execute single existing builder, compare authoritative source against reference, rerun fitted geometry, fit hair and sewn wardrobe, render full clothed starter and independent H16 evidence. No second mesh, no changed recipe, no default/deploy.",
