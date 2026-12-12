@@ -1,0 +1,48 @@
+{
+  "status": "ORIGINAL_TILE_MATERIAL_REVIEW_ONLY",
+  "resolution": 256,
+  "tile_m": 0.064,
+  "grain_cells_per_axis": 38,
+  "physical_sample_m": 0.00025,
+  "height_range_m": [
+    -0.000008215801921646183,
+    0.000042856406956425316
+  ],
+  "roughness_range": [
+    0.6276907469342924,
+    0.8270908814185408
+  ],
+  "roughness_mean": 0.7201019427247218,
+  "normal_min_z": 0.9940602581389911,
+  "max_slope": 0.109481367453267,
+  "period_error": 0,
+  "metallic": 0,
+  "ao": 1,
+  "basecolor_color_space": "sRGB",
+  "normal_convention": "+Y tangent / OpenGL",
+  "orm_channels": "R=1 G=roughness B=0",
+  "assets": {
+    "basecolor.png": {
+      "git_blob": "6d70843a2c8e5fa63b10e82dad1a10c5a8a0f5a9",
+      "bytes": 196960
+    },
+    "normal-gl.png": {
+      "git_blob": "0043860e1cb7be7d1fbf7c6d0f3d6536337fd6e2",
+      "bytes": 196947
+    },
+    "orm.png": {
+      "git_blob": "1031e58e8023c790a902f9b49f61169bbf85bbc4",
+      "bytes": 196947
+    },
+    "preview.png": {
+      "git_blob": "f64674bc06ecb78b1e57a4a023a6c40e5bad8f9c",
+      "bytes": 196960
+    }
+  },
+  "checks": {
+    "repeat_field_512_uv_samples": "PASS",
+    "deterministic_full_pixel_arrays": "PASS",
+    "png_chunk_crc_deflate_adler_pixel_readback_4_of_4": "PASS"
+  },
+  "limitations": "Procedural material candidate, not photographed or scanned leather. No actual UV fitting, mesh, edge wear, closure, Blender, game or art approval."
+}
