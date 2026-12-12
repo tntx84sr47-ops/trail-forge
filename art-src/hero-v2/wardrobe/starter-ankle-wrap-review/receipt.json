@@ -1,0 +1,58 @@
+{
+  "status": "STARTER_WOVEN_WRAP_STATIC_REVIEW",
+  "guide_blob": "8861d88b43f987ccbbcba1bd04cf8adb61776922",
+  "shoe_blob": "96bd167633805c93d5049b19dd1d59b3ccf43150",
+  "turns": 3.8,
+  "pitch_m": 0.01,
+  "width_m": 0.018,
+  "radial_thickness_m": 0.00027,
+  "feet": [
+    {
+      "side": "L",
+      "vertices": 7695,
+      "triangles": 14360,
+      "welded_vertices": 7182,
+      "bad_oriented_edges": 0,
+      "min_triangle_area_m2": 1.5061780476715884e-7,
+      "strip_length_m": 0.772750335930305,
+      "volume_m3": 0.0000035878730756581224,
+      "radial_samples": 12480,
+      "shoe_overlap_samples": 1554,
+      "guide_min_radial_gap_m": 0.0004117301511016441,
+      "shoe_min_radial_gap_m": 0.0003829121723575857,
+      "nominal_gap_coverage_m": [
+        0.095,
+        0.12
+      ],
+      "uncovered_nominal_gap_samples": 0,
+      "odd_ray_intersection_samples": 0,
+      "multi_layer_samples": 4875,
+      "min_sample_layer_gap_m": 0.000008183889061458283,
+      "float32_max_error_m": 7.450375483220029e-9
+    },
+    {
+      "side": "R",
+      "vertices": 7695,
+      "triangles": 14360,
+      "welded_vertices": 7182,
+      "bad_oriented_edges": 0,
+      "min_triangle_area_m2": 1.491200017370187e-7,
+      "strip_length_m": 0.7728932780128781,
+      "volume_m3": 0.000003584011803654319,
+      "radial_samples": 12480,
+      "shoe_overlap_samples": 1542,
+      "guide_min_radial_gap_m": 0.00025698460715224,
+      "shoe_min_radial_gap_m": 0.00005242284939040859,
+      "nominal_gap_coverage_m": [
+        0.095,
+        0.12
+      ],
+      "uncovered_nominal_gap_samples": 0,
+      "odd_ray_intersection_samples": 0,
+      "multi_layer_samples": 4866,
+      "min_sample_layer_gap_m": 0.000005395567518162725,
+      "float32_max_error_m": 7.448638816853759e-9
+    }
+  ],
+  "limitations": "Raw starter cuff inner guide, no actual post-rest skin/trouser surface, sampled radial checks only, near-touching layers, no continuous self-intersection proof, no rig/pose/Blender/game/art acceptance. GLB preview constant material, bind separate G1.16 maps."
+}
