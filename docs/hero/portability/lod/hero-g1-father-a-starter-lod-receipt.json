@@ -6,10 +6,10 @@
     {
       "tier": "high",
       "file": "hero-g1-father-a-starter-high.glb",
-      "sha256": "0a96dd42202d0c51f9f365911e3e0e22f9d329cd0369e63dd68bfcf0b55269eb",
+      "sha256": "39c206985be664d8a3f6de264f398e27cb2247892f025819a30e9ccbebdfb87e",
       "stats": {
-        "triangles": 53164,
-        "vertices": 37002,
+        "triangles": 53168,
+        "vertices": 37013,
         "draws": 8,
         "joints": 53,
         "edge": 1024,
@@ -23,9 +23,9 @@
     {
       "tier": "medium",
       "file": "hero-g1-father-a-starter-medium.glb",
-      "sha256": "e0224e176a0b7910342e003981ece5e25653fe975b93d4c6a2bd836374e0a7a8",
+      "sha256": "69767e9abe147229adef2f1429e31679a2070fc95f40fe782edbf90c869b4e6e",
       "stats": {
-        "triangles": 29240,
+        "triangles": 29241,
         "vertices": 23438,
         "draws": 4,
         "joints": 53,
@@ -40,14 +40,14 @@
     {
       "tier": "low",
       "file": "hero-g1-father-a-starter-low.glb",
-      "sha256": "353e6aca12b1b33cbfd36f36d15885ea8ebcda74b842a3c02cf58d4026e83a52",
+      "sha256": "93590c8c5f5ff2d0f4afee341b38168cd5a4773e6461ea7a65aa6a6bc1afbcbc",
       "stats": {
-        "triangles": 9564,
-        "vertices": 10635,
-        "draws": 2,
+        "triangles": 9565,
+        "vertices": 10636,
+        "draws": 4,
         "joints": 53,
         "edge": 512,
-        "textureBytes": 699052,
+        "textureBytes": 3495252,
         "morphBytes": 0,
         "morphTargets": 0
       },

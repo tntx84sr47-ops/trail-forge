@@ -10,11 +10,18 @@ import numpy as np
 
 # detail targets are (relative path under targets/, weight); l-/r- pairs are listed explicitly
 FATHERS = {
-    "father-a": dict(  # warm, open, gently smiling — H02: firmer frontier build (more muscle / ideal proportions)
+    "father-a": dict(  # warm oval — H02 firmer build; H03: more neutral lips/nose/cheeks/lids (provisional master pending owner A/B/C)
         macro=dict(gender=1.0, age=0.58, muscle=0.68, weight=0.50, height=0.56, proportions=0.72, race=(0.10, 0.10, 0.80)),
-        face=[("head/head-oval", 0.5), ("mouth/mouth-angles-up", 0.55), ("cheek/l-cheek-volume-incr", 0.28), ("cheek/r-cheek-volume-incr", 0.28),
-              ("eyebrows/eyebrows-angle-up", 0.25), ("eyes/l-eye-height1-incr", 0.25), ("eyes/r-eye-height1-incr", 0.25),
-              ("nose/nose-width1-decr", 0.15), ("chin/chin-width-decr", 0.15)],
+        face=[("head/head-oval", 0.5),
+              ("mouth/mouth-angles-up", 0.22),  # less smile → nearer neutral
+              ("mouth/mouth-upperlip-volume-incr", 0.22), ("mouth/mouth-lowerlip-volume-incr", 0.18),
+              ("cheek/l-cheek-bones-incr", 0.18), ("cheek/r-cheek-bones-incr", 0.18),
+              ("cheek/l-cheek-volume-incr", 0.18), ("cheek/r-cheek-volume-incr", 0.18),
+              ("eyebrows/eyebrows-angle-up", 0.18),
+              ("eyes/l-eye-height1-incr", 0.20), ("eyes/r-eye-height1-incr", 0.20),
+              ("eyes/l-eye-bag-incr", 0.12), ("eyes/r-eye-bag-incr", 0.12),  # adult lid/under-eye cue
+              ("nose/nose-width1-decr", 0.12), ("nose/nose-volume-incr", 0.12),
+              ("chin/chin-width-decr", 0.12), ("forehead/forehead-temple-incr", 0.10)],
         skin=(0.60, 0.40, 0.30), hair=(0.22, 0.14, 0.08), iris=(0.36, 0.24, 0.10)),
     "father-b": dict(  # strong, calm, kind
         macro=dict(gender=1.0, age=0.60, muscle=0.62, weight=0.52, height=0.60, proportions=0.60, race=(0.18, 0.12, 0.70)),

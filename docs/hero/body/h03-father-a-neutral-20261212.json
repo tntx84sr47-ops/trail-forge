@@ -1,0 +1,36 @@
+{
+  "role": "H03",
+  "utc": "2026-12-12T18:20Z",
+  "main_base_before": "a5d4b88cc",
+  "candidate": "hero-g1-father-a-starter",
+  "note": "provisional master pending owner A/B/C",
+  "changes": [
+    "more neutral mouth",
+    "lip volume",
+    "cheek bones",
+    "subtle eye bags",
+    "nose volume"
+  ],
+  "face": {
+    "gender": 1.0,
+    "age": 0.58,
+    "muscle": 0.68,
+    "weight": 0.5,
+    "height": 0.56,
+    "proportions": 0.72,
+    "race": [
+      0.1,
+      0.1,
+      0.8
+    ]
+  },
+  "targets_note": "see hero_face.FATHERS[father-a].face",
+  "starter_sha16": "d178a4cf1b1e0d49",
+  "evidence": {
+    "portrait": "docs/hero/wardrobe/hero-g1-father-a-starter-portrait-front.png",
+    "portrait_side": "docs/hero/wardrobe/hero-g1-father-a-starter-portrait-side.png",
+    "three_quarter": "docs/hero/wardrobe/hero-g1-father-a-starter-portrait-three-quarter.png",
+    "game_closeup": "docs/hero/game/hero-v2-father-a-starter-closeup-956x440.png"
+  },
+  "pages_dispatch": false
+}

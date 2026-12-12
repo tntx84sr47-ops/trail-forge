@@ -49,21 +49,23 @@ MEDIUM_MAP = {
 }
 MEDIUM_NAMES = ["H_Skin", "H_Cloth", "H_Footwear", "H_HairCards"]
 
+# H10/H15: keep Cloth + Footwear on low so GEAR_HIDES can still replace pants/boots
+# (skin/eyes/scalp/shirt/belt/metal → Body; trousers→Cloth; boots+sole→Footwear; cards/brows→HairCards).
 LOW_MAP = {
-    0: 0,
-    1: 0,
-    2: 0,
-    3: 0,
-    4: 0,
-    5: 0,
-    6: 0,
-    7: 0,
-    8: 0,
-    9: 0,
-    10: 1,  # HairCards
-    11: 1,
+    0: 0,  # Skin → Body
+    1: 0,  # Shirt → Body (vest does not hide baked shirt by contract)
+    2: 1,  # Trousers → Cloth
+    3: 0,  # Eye → Body
+    4: 0,  # Lashes → Body
+    5: 0,  # Hair scalp → Body
+    6: 0,  # Belt → Body
+    7: 2,  # Boots → Footwear
+    8: 0,  # Metal → Body
+    9: 2,  # Sole → Footwear
+    10: 3,  # HairCards
+    11: 3,  # Brows → HairCards
 }
-LOW_NAMES = ["H_Body", "H_HairCards"]
+LOW_NAMES = ["H_Body", "H_Cloth", "H_Footwear", "H_HairCards"]
 
 
 def _set_alpha_mask(path: Path, names: set[str], cutoff: float = 0.4) -> int:
@@ -150,9 +152,119 @@ def _decimate(obj, ratio: float):
         arm.object = target
 
 
-def _export(glb: Path, mask_names: set[str]):
+def _retarget_empty_images() -> None:
+    """Material.copy() can leave Image Texture nodes on empty .001 stubs; point them back at live images."""
+    live: dict[str, bpy.types.Image] = {}
+    for img in bpy.data.images:
+        if img.name in ("Render Result", "Viewer Node"):
+            continue
+        if img.has_data and max(img.size) > 0:
+            live[img.name.split(".")[0]] = img
+    for mat in bpy.data.materials:
+        if not mat.use_nodes or not mat.node_tree:
+            continue
+        for node in mat.node_tree.nodes:
+            if node.type != "TEX_IMAGE" or node.image is None:
+                continue
+            if node.image.has_data and max(node.image.size) > 0:
+                continue
+            src = live.get(node.image.name.split(".")[0])
+            if src is not None:
+                node.image = src
+
+
+def _glb_cap_edge(path: Path, max_edge: int) -> int:
+    """Resize embedded PNG/JPEG images in a GLB so max(width, height) <= max_edge.
+
+    Post-export (Pillow) — more reliable than fighting bpy 5.0 packed-image export.
+    Returns the number of images resized. Source .blend is untouched.
+    """
+    from io import BytesIO
+
+    from PIL import Image
+
+    data = path.read_bytes()
+    magic, version, _length = struct.unpack("<4sII", data[:12])
+    if magic != b"glTF" or version != 2:
+        raise ValueError("not a GLB 2.0")
+    jlen, jtype = struct.unpack("<II", data[12:20])
+    if jtype != 0x4E4F534A:
+        raise ValueError("first chunk is not JSON")
+    doc = json.loads(data[20 : 20 + jlen])
+    rest = data[20 + jlen :]
+    if len(rest) < 8:
+        raise ValueError("missing BIN chunk")
+    blen, btype = struct.unpack("<II", rest[:8])
+    if btype != 0x004E4942:
+        raise ValueError("second chunk is not BIN")
+    bin0 = bytearray(rest[8 : 8 + blen])
+    resized = 0
+    # Rebuild buffer from views we touch; keep other views intact by rewriting whole BIN at end.
+    new_blobs: list[bytes] = []
+    new_views: list[dict] = []
+    old_views = doc.get("bufferViews", [])
+    # Map old view index -> whether replaced
+    replaced: dict[int, bytes] = {}
+    for im in doc.get("images", []):
+        bv_i = im.get("bufferView")
+        if bv_i is None:
+            continue
+        bv = old_views[bv_i]
+        start = bv.get("byteOffset", 0)
+        chunk = bytes(bin0[start : start + bv["byteLength"]])
+        mime = im.get("mimeType", "image/png")
+        try:
+            pil = Image.open(BytesIO(chunk))
+            pil.load()
+        except Exception:
+            continue
+        w, h = pil.size
+        if max(w, h) <= max_edge:
+            continue
+        scale = max_edge / float(max(w, h))
+        nw, nh = max(1, int(round(w * scale))), max(1, int(round(h * scale)))
+        pil = pil.resize((nw, nh), Image.Resampling.LANCZOS)
+        out = BytesIO()
+        if mime == "image/jpeg":
+            pil = pil.convert("RGB")
+            pil.save(out, format="JPEG", quality=85, optimize=True)
+        else:
+            im["mimeType"] = "image/png"
+            if pil.mode not in ("RGB", "RGBA"):
+                pil = pil.convert("RGBA")
+            pil.save(out, format="PNG", optimize=True)
+        replaced[bv_i] = out.getvalue()
+        resized += 1
+    if not replaced:
+        return 0
+    # Rebuild BIN with updated views (preserve order of bufferViews).
+    cursor = 0
+    new_bin = bytearray()
+    for i, bv in enumerate(old_views):
+        blob = replaced.get(i)
+        if blob is None:
+            start = bv.get("byteOffset", 0)
+            blob = bytes(bin0[start : start + bv["byteLength"]])
+        pad = (-len(blob)) % 4
+        bv["byteOffset"] = cursor
+        bv["byteLength"] = len(blob)
+        new_bin.extend(blob)
+        new_bin.extend(b"\x00" * pad)
+        cursor = len(new_bin)
+    doc["buffers"] = [{"byteLength": len(new_bin)}]
+    body = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    body += b" " * (-len(body) % 4)
+    out = struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(body) + 8 + len(new_bin))
+    out += struct.pack("<II", len(body), 0x4E4F534A) + body
+    out += struct.pack("<II", len(new_bin), 0x004E4942) + bytes(new_bin)
+    path.write_bytes(out)
+    return resized
+
+
+def _export(glb: Path, mask_names: set[str], max_edge: int | None = None):
     arm = bpy.data.objects.get("H_Rig")
     body = _body()
+    _retarget_empty_images()
     # Drop studio floor if present
     floor = bpy.data.objects.get("Plane")
     if floor:
@@ -182,6 +294,8 @@ def _export(glb: Path, mask_names: set[str]):
         n = _set_alpha_mask(glb, mask_names, 0.4)
         if n < len(mask_names):
             raise RuntimeError(f"alpha-mask patch expected {len(mask_names)} got {n}: {mask_names}")
+    if max_edge is not None:
+        _glb_cap_edge(glb, max_edge)
 
 
 def build(blend: Path, out_dir: Path) -> dict:
@@ -196,22 +310,22 @@ def build(blend: Path, out_dir: Path) -> dict:
     _export(high, {"H_HairCards", "H_Brows"})
     tiers.append(("high", high))
 
-    # MEDIUM — fewer mats + mild decimate
+    # MEDIUM — fewer mats + mild decimate + 1k texture cap
     _open(blend)
     body = _body()
     _apply_remap(body, MEDIUM_MAP, MEDIUM_NAMES)
     _decimate(body, 0.55)
     med = out_dir / "hero-g1-father-a-starter-medium.glb"
-    _export(med, {"H_HairCards"})
+    _export(med, {"H_HairCards"}, max_edge=1024)
     tiers.append(("medium", med))
 
-    # LOW — 2 mats + stronger decimate
+    # LOW — Cloth+Footwear retained for GEAR_HIDES + stronger decimate + 512 texture cap
     _open(blend)
     body = _body()
     _apply_remap(body, LOW_MAP, LOW_NAMES)
     _decimate(body, 0.18)
     low = out_dir / "hero-g1-father-a-starter-low.glb"
-    _export(low, {"H_HairCards"})
+    _export(low, {"H_HairCards"}, max_edge=512)
     tiers.append(("low", low))
 
     manifest = {

@@ -1,0 +1,14 @@
+{
+  "role": "H10/H15",
+  "utc": "2026-12-12T18:20Z",
+  "change": "low LOD retains H_Cloth + H_Footwear for GEAR_HIDES; draws cap 4; weave downscaled to 512",
+  "low_materials": [
+    "H_Body",
+    "H_Cloth",
+    "H_Footwear",
+    "H_HairCards"
+  ],
+  "lod_receipt": "docs/hero/portability/lod/hero-g1-father-a-starter-lod-receipt.json",
+  "pass": true,
+  "starter_sha16": "d178a4cf1b1e0d49"
+}

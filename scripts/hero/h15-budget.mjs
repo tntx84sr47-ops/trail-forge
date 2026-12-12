@@ -4,7 +4,8 @@ const MiB=1048576;
 // Joint caps stay at 64 across tiers: gameplay LODs must keep the same MakeHuman
 // `game_engine` 53-bone drive skeleton (`hero-glb-live.ts` SPEC_MH). Mesh/draw/texture
 // costs still step down high→medium→low. Caps are provisional authoring limits.
-const CAPS={high:{triangles:60000,vertices:45000,draws:8,joints:64,edge:2048,textureBytes:80*MiB,morphBytes:24*MiB,morphTargets:32},medium:{triangles:30000,vertices:24000,draws:5,joints:64,edge:1024,textureBytes:32*MiB,morphBytes:8*MiB,morphTargets:16},low:{triangles:12000,vertices:12000,draws:3,joints:64,edge:512,textureBytes:12*MiB,morphBytes:2*MiB,morphTargets:8}};
+// low draws 4: retain H_Cloth + H_Footwear for GEAR_HIDES (H10) while still stepping down mesh cost.
+const CAPS={high:{triangles:60000,vertices:45000,draws:8,joints:64,edge:2048,textureBytes:80*MiB,morphBytes:24*MiB,morphTargets:32},medium:{triangles:30000,vertices:24000,draws:5,joints:64,edge:1024,textureBytes:32*MiB,morphBytes:8*MiB,morphTargets:16},low:{triangles:12000,vertices:12000,draws:4,joints:64,edge:512,textureBytes:12*MiB,morphBytes:2*MiB,morphTargets:8}};
 function requireOK(ok,msg){if(!ok)throw Error(msg)}
 function parseGLB(bytes){
  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);

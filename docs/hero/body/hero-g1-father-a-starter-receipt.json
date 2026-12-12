@@ -117,48 +117,88 @@
     },
     {
       "target": "mouth/mouth-angles-up.target.gz",
-      "weight": 0.55,
+      "weight": 0.22,
       "entries": 428
     },
     {
+      "target": "mouth/mouth-upperlip-volume-incr.target.gz",
+      "weight": 0.22,
+      "entries": 168
+    },
+    {
+      "target": "mouth/mouth-lowerlip-volume-incr.target.gz",
+      "weight": 0.18,
+      "entries": 187
+    },
+    {
+      "target": "cheek/l-cheek-bones-incr.target.gz",
+      "weight": 0.18,
+      "entries": 63
+    },
+    {
+      "target": "cheek/r-cheek-bones-incr.target.gz",
+      "weight": 0.18,
+      "entries": 63
+    },
+    {
       "target": "cheek/l-cheek-volume-incr.target.gz",
-      "weight": 0.28,
+      "weight": 0.18,
       "entries": 229
     },
     {
       "target": "cheek/r-cheek-volume-incr.target.gz",
-      "weight": 0.28,
+      "weight": 0.18,
       "entries": 229
     },
     {
       "target": "eyebrows/eyebrows-angle-up.target.gz",
-      "weight": 0.25,
+      "weight": 0.18,
       "entries": 314
     },
     {
       "target": "eyes/l-eye-height1-incr.target.gz",
-      "weight": 0.25,
+      "weight": 0.2,
       "entries": 235
     },
     {
       "target": "eyes/r-eye-height1-incr.target.gz",
-      "weight": 0.25,
+      "weight": 0.2,
       "entries": 215
     },
     {
+      "target": "eyes/l-eye-bag-incr.target.gz",
+      "weight": 0.12,
+      "entries": 60
+    },
+    {
+      "target": "eyes/r-eye-bag-incr.target.gz",
+      "weight": 0.12,
+      "entries": 40
+    },
+    {
       "target": "nose/nose-width1-decr.target.gz",
-      "weight": 0.15,
+      "weight": 0.12,
       "entries": 62
     },
     {
+      "target": "nose/nose-volume-incr.target.gz",
+      "weight": 0.12,
+      "entries": 132
+    },
+    {
       "target": "chin/chin-width-decr.target.gz",
-      "weight": 0.15,
+      "weight": 0.12,
       "entries": 179
+    },
+    {
+      "target": "forehead/forehead-temple-incr.target.gz",
+      "weight": 0.1,
+      "entries": 334
     }
   ],
   "bones": 53,
-  "vertices": 33491,
-  "polygons": 26632,
+  "vertices": 33495,
+  "polygons": 26634,
   "materials": [
     "H_Skin",
     "H_Shirt",
@@ -175,32 +215,32 @@
   ],
   "files": {
     "hero-g1-father-a-starter.blend": {
-      "bytes": 2280884,
-      "sha256": "3a6173892a7894de23e670741c0e6bb5575604287f2cd0aa761e623f2d6b9402"
+      "bytes": 2288993,
+      "sha256": "a64475019f4110507507f5d4c8b2799bed1b58c2c5207c0bdda1b7cbaa8c95e6"
     },
     "hero-g1-father-a-starter.glb": {
-      "bytes": 3419172,
-      "sha256": "fc5b19aed549314031ed89d906019c63ed66faef3d31365886bb8ff61702713c"
+      "bytes": 3420064,
+      "sha256": "d178a4cf1b1e0d49569d03ef0388f1458c0fbf0866671e8cf2a5a556e8e319bf"
     },
     "hero-g1-father-a-starter-front.png": {
-      "bytes": 897040,
-      "sha256": "abbafa6a1936f2e78ec5a4e5d736839f8c100686ff48b815c7a9d020f2c8fc99"
+      "bytes": 897095,
+      "sha256": "e872a2a7201488951d372153a40e24236939062e663e30971c0e9bfed8860f61"
     },
     "hero-g1-father-a-starter-portrait-front.png": {
-      "bytes": 949443,
-      "sha256": "b031a597fd19f6cc19d146be5ccacc9a877e5975e685f4d9eb074f503aa36748"
+      "bytes": 949724,
+      "sha256": "6faddfd917d943a99038030640b863181d27ee17d7d9b44a7976ebae185c09b1"
     },
     "hero-g1-father-a-starter-portrait-side.png": {
-      "bytes": 962366,
-      "sha256": "307d6fe6846d43ab593a60cb3ffd8104552e4b25dda82bfc7bb44f4d3f4d992c"
+      "bytes": 961271,
+      "sha256": "59a76f963d5797146a66baec0fde93997aaaf998e617d349db0b52e8fb290606"
     },
     "hero-g1-father-a-starter-portrait-three-quarter.png": {
-      "bytes": 970360,
-      "sha256": "a0a4282e2061f2aab9e4074910660838955f2fdb41ef12ac3ce2a9be5818bea8"
+      "bytes": 970101,
+      "sha256": "fff5077d825a7a43fe8b1c0a63213214e65fecfc9eb0ff5e3c062cbe7f9d855c"
     },
     "hero-g1-father-a-starter-three-quarter.png": {
-      "bytes": 879376,
-      "sha256": "683245c4fd4cf0a87bd7beca8c8d03b222bce9eea0ed8981f968ba5061bbc77c"
+      "bytes": 879550,
+      "sha256": "5b94f1f8a5e191b28e312ca8d159e1b0455a3d737fb5febf7be33efc7195a6ba"
     }
   },
   "hair": {
