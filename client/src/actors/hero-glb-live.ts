@@ -149,12 +149,10 @@ function resolveH12Action(anim: string): H12Action | null {
   if (!st) return null;
   if (st.horses?.some((h) => h.mounted)) return 'mount';
   if (st.companion?.carried) return 'carry';
-  if ((st.craftQueue?.length ?? 0) > 0 && (anim === 'craft' || anim === 'use_tool' || anim === 'work')) return 'craft';
-  const work = st.player?.work;
-  if (work && (anim === 'chop' || anim === 'swing_axe' || anim === 'work' || anim === 'use_tool'
-    || anim === 'harvest' || anim === 'mine' || anim === 'swing_pick' || anim === 'build')) {
-    return 'gather';
-  }
+  if ((st.craftQueue?.length ?? 0) > 0) return 'craft';
+  // Any active gather/work session — anim name flickers across chop/swing/use_tool.
+  if (st.player?.work) return 'gather';
+  void anim;
   return null;
 }
 

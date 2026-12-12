@@ -402,3 +402,52 @@ test('hero v2: no flag = nothing loaded', async () => {
   expect(st.mounted).toBe(0);
   await browser.close();
 });
+
+/** H12 integration: real axe hold on a living tree triggers gather clip without forceH12. */
+test('hero v2 father-a-starter: H12 real gather hold plays clip', async () => {
+  test.setTimeout(240_000);
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, FS);
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    document.getElementById('tutSkip')?.click();
+    setInterval(() => { tf.state.quests.scenes.length = 0; tf.state.timeOfDay = 0.5; tf.state.weather = 'clear'; }, 100);
+  });
+  await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.active), { timeout: 60_000 }).toBe(1);
+  await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.h12Ready), { timeout: 60_000 }).toBe(4);
+  await page.evaluate(() => { (window as any).__tfHeroV2.forceH12 = ''; });
+  const target = await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const tree = tf.state.resources.find((r: any) => r.kind === 'tree' && r.hp > 0);
+    if (!tree) throw new Error('no tree');
+    const p = tf.state.player.position;
+    p.x = tree.x + 1.15; p.z = tree.z; p.y = tf.game.heightAt(p.x, p.z) + 1;
+    tf.state.player.yaw = Math.atan2(tree.x - p.x, tree.z - p.z);
+    tf.state.hotbar = ['axe', 'pick', 'sickle', null, null, null];
+    tf.state.hotbarIndex = 0;
+    return { id: tree.id, hp: tree.hp };
+  });
+  await page.waitForTimeout(700);
+  const btn = await page.evaluate(() => {
+    const el = document.querySelector('[data-btn="action"]') as HTMLElement | null;
+    if (!el) throw new Error('no action');
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, id: 1 };
+  });
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [btn] });
+  try {
+    await expect.poll(() => page.evaluate(() => !!(window as any).__tf.state.player.work), { timeout: 20_000 }).toBe(true);
+    await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.h12Clip), { timeout: 10_000 }).toBe('gather');
+    await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.h12Playing), { timeout: 5_000 }).toBe(1);
+    const st = await page.evaluate(() => ({ ...(window as any).__tfHeroV2, work: !!(window as any).__tf.state.player.work, hp: (window as any).__tf.state.resources.find((r: any) => r.id === (window as any).__tf.state.player.work?.nodeId)?.hp }));
+    console.log('H12_REAL_GATHER', JSON.stringify(st));
+    await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-h12-real-gather-956x440.png' });
+    expect(st.h12Frames).toBeGreaterThan(3);
+  } finally {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  }
+  void target;
+  expect(errs).toEqual([]);
+  await browser.close();
+});
