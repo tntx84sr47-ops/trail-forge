@@ -1,0 +1,101 @@
+{
+  "role": "H12",
+  "utc": "2026-12-12T18:50Z",
+  "action": "H12_Craft",
+  "source_ref": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-craft-h12.glb",
+  "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-craft.blend",
+  "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-craft-h12.glb",
+  "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-craft-h12.glb",
+  "sha256": "7f78e86ec9a33b04e12deb0fd0a1e82aa2c16c819ef9c17e8509685115672453",
+  "bytes": 3595136,
+  "authoring": {
+    "action": "H12_Craft",
+    "frame0": 0.0,
+    "frame1": 479.1816101074219,
+    "mid": 215.63172454833986,
+    "polish": [
+      {
+        "bone": "lowerarm_r",
+        "axis": 0,
+        "delta_deg": -6.0
+      },
+      {
+        "bone": "hand_r",
+        "axis": 0,
+        "delta_deg": -8.0
+      },
+      {
+        "bone": "spine_03",
+        "axis": 0,
+        "delta_deg": 3.0
+      }
+    ],
+    "layered": true
+  },
+  "samples": {
+    "start": {
+      "frame": 0,
+      "foot_l": [
+        0.1998,
+        -0.012,
+        0.1034
+      ],
+      "foot_r": [
+        -0.1998,
+        -0.012,
+        0.1047
+      ],
+      "hand_r": [
+        -0.2844,
+        -0.0079,
+        0.9303
+      ],
+      "sole_y": -0.012
+    },
+    "mid": {
+      "frame": 216,
+      "foot_l": [
+        0.1998,
+        -0.4298,
+        0.5047
+      ],
+      "foot_r": [
+        -0.1998,
+        0.4637,
+        0.6297
+      ],
+      "hand_r": [
+        -0.4362,
+        -0.3187,
+        0.9815
+      ],
+      "sole_y": -0.4298
+    },
+    "end": {
+      "frame": 479,
+      "foot_l": [
+        0.1998,
+        -0.4299,
+        0.5064
+      ],
+      "foot_r": [
+        -0.1998,
+        0.4634,
+        0.6317
+      ],
+      "hand_r": [
+        -0.4349,
+        -0.3319,
+        0.9801
+      ],
+      "sole_y": -0.4299
+    }
+  },
+  "notes": [
+    "same-asset Craft Action polish (reach/wrist/spine)",
+    "editable .blend for further H12 work",
+    "runtime public GLB replaced for herov2 play",
+    "final contact/visual still HOLD for H16"
+  ],
+  "pages_dispatch": false
+}
