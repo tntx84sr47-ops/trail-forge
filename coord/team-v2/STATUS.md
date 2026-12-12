@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 15:08 America/New_York (20:08Z). Exact tip: `origin/main` = `b59972e5e` (mounted rein tubes + seat offset).
+Refresh 2026-12-12 15:15 America/New_York (20:15Z). Exact tip: `origin/main` = `043685b51` (palm grip + prior rein tubes).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -7,14 +7,14 @@ Refresh 2026-12-12 15:08 America/New_York (20:08Z). Exact tip: `origin/main` = `
 ## Landed (main)
 | Commit | What |
 |---|---|
-| `1f469497` | craft-station frames |
-| `b59972e5e` | **mounted rein tubes + horse back-offset 0.35 + riderLift 1.38** |
+| `b59972e5e` | mounted rein tubes + horse seat offset |
+| `043685b51` | **gather/craft H12_PALM_GRIP (replace bad nudge)** |
 
 ## HERO wave result
 | Card | State | Evidence |
 |---|---|---|
-| H12 | rein tubes + seat offset | HorseRopes reins; create-game back 0.35; riderLift 1.38 |
-| H16 | framing PASS / contact HOLD | mount-onhorse side/front refreshed; gather/craft object still HOLD |
+| H12 | palm grip + rein tubes | H12_PALM_GRIP; HorseRopes reins |
+| H16 | framing PASS / contact HOLD | gather mid/close refreshed; mount reins present |
 | H01 | WAITING | owner A/B/C |
 
 Starter sha16 `d178a4cf1b1e0d49`. Public release **not** dispatched.
