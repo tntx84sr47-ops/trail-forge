@@ -157,8 +157,14 @@ export class HeroV2Secondary {
   update(p: SecondaryPose): void {
     if (this.released) return;
     if (!Object.hasOwn(LIMIT,p.tier) || p.rebase || ![p.dt,p.speed,p.accel,p.turn,p.wind,p.phase].every(Number.isFinite) || p.dt<=0 || p.dt>.25) { this.reset(); return; }
-    if (this.tier !== p.tier) { this.reset(); this.tier=p.tier; }
     const limit = LIMIT[p.tier];
+    if (this.tier !== p.tier) {
+      this.tier=p.tier;
+      if (!limit) { this.reset(); return; }
+      // Keep the spring history of the retained priority prefix. Retire only
+      // the inactive suffix, without writing until the coupled verdict below.
+      for (let i=limit;i<this.states.length;i++) this.states[i].x=this.states[i].v=0;
+    }
     if (!limit) return;
     // Scalar limits do not establish safety of a combined chain. Require
     // the complete current pose and an asset-specific whole-vector verdict.
