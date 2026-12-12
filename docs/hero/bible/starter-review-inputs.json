@@ -505,6 +505,76 @@
         ]
       },
       "art_correction": "Full-resolution reference clearly shows dark soft cloth sash with asymmetric knot and two hanging tails, rolled sleeves, subtle collar slit, worn fabric and separate light woven ankle wraps between gathered trouser cuffs and short leather footwear. This supersedes low-res inference of direct cuff-to-boot tuck or a rigid narrow leather belt as target. Existing H08 lower/tunic/shoe cuts remain first review inputs. Fit tool belt strip is only provisional contact/anchor envelope, not final sash material or shape. Prefer existing cloth pattern/drape work for sash and wraps on the same source, avoid modern laces/hardware if HIST rejects them; historical specifics remain open. First complete static review may use provisional belt and covered cuff while final cloth details remain HOLD. No new outfit or identity."
+    },
+    "detail_reference": {
+      "path": "docs/hero/bible/starter-detail-reference.jpg",
+      "git_blob": "8f5c4ce8dc42ea37fc480fb98618da784a687abb",
+      "sha256": "bbc7787768b3f32922985a357f291f9d949d469c8ecaef0435c2aa8b7764f6b7",
+      "bytes": 3576,
+      "dimensions": [
+        300,
+        122
+      ],
+      "source": "Exact crops from original approved 1536x1024 image, source SHA256 c68463b02a6b9a0c43a51b5a932f21f920292797716506c277c2ee723b159b51, downsampled and JPEG compressed.",
+      "regions_xyxy": [
+        [
+          211,
+          66,
+          328,
+          195
+        ],
+        [
+          177,
+          350,
+          359,
+          567
+        ],
+        [
+          158,
+          731,
+          374,
+          898
+        ]
+      ],
+      "order": [
+        "head and curls",
+        "cloth sash knot and tails",
+        "ankle wraps and leather boots"
+      ],
+      "scope": "Compact visual navigation/reference only; not a full-resolution sculpt reference, not textures or production geometry."
+    },
+    "cuff_interface_review": {
+      "status": "PROVISIONAL_FIT_GUIDE_ONLY_NOT_FINAL_WRAPS",
+      "pins": {
+        "obj": {
+          "commit": "b56432c9b3043cc05681e3d9616a78e9e1d7fa60",
+          "path": "art-src/hero-v2/wardrobe/starter-cuff-review/cuff.obj",
+          "blob": "8861d88b43f987ccbbcba1bd04cf8adb61776922"
+        },
+        "receipt": {
+          "commit": "b56432c9b3043cc05681e3d9616a78e9e1d7fa60",
+          "path": "art-src/hero-v2/wardrobe/starter-cuff-review/receipt.json",
+          "blob": "037200e6d4a375fd50c451ef8e2205d3d0035dfc"
+        },
+        "projection": {
+          "commit": "b56432c9b3043cc05681e3d9616a78e9e1d7fa60",
+          "path": "art-src/hero-v2/wardrobe/starter-cuff-review/views.svg",
+          "blob": "48831940e5f8ddd117c23a25a814f0b24528d41d"
+        }
+      },
+      "independent_review": "Decoded and viewed actual ordered triangle projection: 19495 nonzero-area SVG polygons rasterized. Smooth dark tube fills static transition above boot, but lacks layered light woven wraps, gathered trouser hem and natural fold relief. Not a final costume asset.",
+      "reported_numeric": {
+        "height_m": [
+          0.083,
+          0.14
+        ],
+        "nominal_boot_overlap_m": 0.012,
+        "nominal_trouser_overlap_m": 0.02,
+        "triangles": 6656,
+        "min_sampled_body_clearance_m": 0.0002501939118536439,
+        "min_sampled_shoe_clearance_m": 0.0010520588099536751
+      },
+      "fit_instruction": "Use only as preliminary dimensional/clearance guide when authoring fitted gathered hem and wrap layers on actual same post-rest body. Do not merge the 6656 triangle standalone tube automatically, do not change locked shoe or lower pattern, do not stretch it into final wraps. Existing OBJ is glTF Y-up: explicit basis conversion to Blender Z-up required. Re-measure actual lower drape and sole/ankle contact, then author light woven irregular layered wraps, preserve ankle flex, no visible skin gap in intended outfit. Actual overlap after simulation and motion not proved. H08/H07/H10 own geometry and skinning; H16 independent review."
     }
   }
 }
