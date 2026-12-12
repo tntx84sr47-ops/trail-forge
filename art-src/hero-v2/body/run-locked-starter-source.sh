@@ -42,6 +42,26 @@ put_blob 16e135352df304bd4bc40f48f583f5e8a82a5ac8 .h02-locked-inputs/head.json
 git apply --check "$body/lead-locked-starter-source.patch"
 git apply "$body/lead-locked-starter-source.patch"
 [[ $(git hash-object "$builder") == 62467e5c97268f8fdb7e6bdde0c857d0a1887182 ]]
+# H10 physical-side amendment, from the reviewed combined candidate b13db656.
+# Apply only to the exact H02 postimage; preserve all other builder code.
+python3 - "$builder" <<'PY_H10'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+s = p.read_bytes()
+old = b'''              ("offhand", "hand_l", 0.0), ("gear-glove-l", "hand_l", 0.0), ("hero-held-tool", "hand_r", 0.0), ("gear-glove-r", "hand_r", 0.0),
+              ("gear-boot-l", "foot_l", 0.0), ("gear-boot-r", "foot_r", 0.0)]
+'''
+new = b'''              ("offhand", "hand_r", 0.0), ("gear-glove-l", "hand_r", 0.0), ("hero-held-tool", "hand_l", 0.0), ("gear-glove-r", "hand_l", 0.0),
+              ("gear-boot-l", "foot_r", 0.0), ("gear-boot-r", "foot_l", 0.0)]
+    # Socket suffixes describe legacy gameplay sides (-X L, +X R).
+    # MPFB anatomical suffixes use the opposite X convention.
+'''
+if s.count(old) != 1:
+    raise SystemExit("H10 socket anchor mismatch; stop without writing")
+p.write_bytes(s.replace(old, new, 1))
+PY_H10
+[[ $(git hash-object "$builder") == b13db65699384c0d74ba78dc95c57b03cfd92ec7 ]]
 export H02_STARTER_RECIPE="$work/.h02-locked-inputs/recipe.json"
 export H02_HEAD_LAYER="$work/.h02-locked-inputs/head.json"
 export H02_COORD_REFERENCE="$work/$body/starter-review-reference/coordinate-replay.json"
