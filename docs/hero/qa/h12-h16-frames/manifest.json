@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:14:18.838Z",
-  "tip": "2dd73aec2",
+  "utc": "2026-12-12T22:16:14.695Z",
+  "tip": "7500b872c",
   "results": [
     {
       "clip": "gather",
@@ -28,5 +28,5 @@
     "close",
     "station"
   ],
-  "note": "H16: craft cam+knife; MH hand orient; palm~4.3cm; contact HOLD (device open)"
+  "note": "H16: tip curl + mid-nudge; tip~3-5cm; MH orient; contact HOLD (device open)"
 }
