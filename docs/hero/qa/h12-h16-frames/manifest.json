@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:32:34.389Z",
-  "tip": "dcea67767",
+  "utc": "2026-12-12T22:34:16.194Z",
+  "tip": "77de5fb67",
   "results": [
     {
       "clip": "gather",
@@ -28,5 +28,5 @@
     "close",
     "station"
   ],
-  "note": "H16: slimmer grips; carry~0.47; contact HOLD (device open)"
+  "note": "H16: gather/craft wrap strong; carry~0.47; contact HOLD (device open)"
 }
