@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T20:52:07.805Z",
-  "tip": "ceee2a82d",
+  "utc": "2026-12-12T21:12:15.306Z",
+  "tip": "dd2ed841b",
   "results": [
     {
       "clip": "gather",
@@ -28,5 +28,5 @@
     "close",
     "station"
   ],
-  "note": "H16 seek; tight gather wrap + handle z=0; mount saddle/reins; contact HOLD (device open)"
+  "note": "H16 seek; tight craft+gather wraps + handle z=0; mount saddle; contact HOLD (device open)"
 }
