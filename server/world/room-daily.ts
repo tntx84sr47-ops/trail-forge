@@ -11,6 +11,7 @@
 import type { Store } from './hub.ts';
 import type { RoomSim } from './room-sim.ts';
 import { BACKUP_SLOTS, backupKey } from './room-backup.ts';
+import { shiftPreInfo } from './room-premigrate.ts'; // ==== LIVEOPS ==== W2-05 stage 2
 
 export const DAILY_EVERY_MS = 24 * 60 * 60 * 1000;
 export const dailyKey = (code: string): string => `simday:${code}`;
@@ -44,6 +45,7 @@ export async function keepPreMigration(store: Store, now: () => number, code: st
     }
     await store.put(preKey(code, 0), saved);
     await store.put(preTimeKey(code), String(now()));
+    await shiftPreInfo(store, code, now()); // ==== LIVEOPS ==== W2-05 stage 2: the menu records move with the copies
     return true;
   } catch {
     return false;

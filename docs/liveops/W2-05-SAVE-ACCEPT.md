@@ -37,3 +37,13 @@ The 21 cases of the fixed and passing groups are now a normal vitest: `tests/liv
 
 Reproduce: check out PR #1036's `coord/replies/chatgpt/` onto main, commit it locally (the runner wants a clean tree), then
 `node coord/replies/chatgpt/AGENT05-run-private.mjs $(git rev-parse HEAD)` → `summary.json` in the printed receipt dir.
+
+## Stage 2 — crash-safe rotation and the shared slots (second PR)
+- `room-premigrate.ts` `beforeOpen` (Agent05's PREMIGRATE patch, marked LIVEOPS): slot 1 is rotated first, then ONE pending
+  record (`simpre:<code>:info:pending`: new slot 0 bytes + menu records + build stamp) is written and applied; the next
+  open finishes a pending record left by a crash, so the ring is never rotated twice and no copy is lost or mislabelled.
+- `room-daily.ts` `keepPreMigration` → `shiftPreInfo` (new, room-premigrate.ts): the second writer of the same slots moves
+  the menu records with the copies («World before update» never names the wrong copy).
+- Agent05 runner: **37/37** + baseline 57/57. Real process kills (`AGENT05-NODE-CRASH-RUNNER.mjs`: SIGKILL before/after each
+  store write, Node file store, payloads 10 B and 200 000×): main **8/16**, stage 2 **24/24** (and 16/16 in its baseline set).
+- vitest: the 3 groups + the SIGKILL matrix are in `tests/liveops-w2-05-save-accept.test.ts` (9 tests; on main's code 4 fail).
