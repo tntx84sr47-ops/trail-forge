@@ -1,0 +1,2324 @@
+diff --git a/client/src/render/glb-forest.ts b/client/src/render/glb-forest.ts
+--- a/client/src/render/glb-forest.ts
++++ b/client/src/render/glb-forest.ts
+@@ -10,9 +10,37 @@
+ 
+ const loader = new GLTFLoader();
+ const partsCache = new Map<string, MeshPart[]>();
++const partsPending = new Map<string, Promise<MeshPart[]>>();
+ 
+ type MeshPart = { geo: THREE.BufferGeometry; mat: THREE.Material };
+ 
++/** Only per-forest allocations; template geometry and wind/tree materials are shared. */
++interface ForestOwned {
++  instances: THREE.InstancedMesh[];
++  colliders: THREE.InstancedMesh;
++  lod: ForestLOD | undefined;
++}
++const forestOwned = new WeakMap<THREE.Group, ForestOwned>();
++
++function trackGlbForest(group: THREE.Group, species: Species[], colliders: THREE.InstancedMesh, lod: ForestLOD | undefined): void {
++  forestOwned.set(group, { instances: species.flatMap((sp) => sp.meshes), colliders, lod });
++}
++
++/** Call after permanent removal (or for a superseded load that never entered the scene). */
++export function disposeGlbForest(group: THREE.Group): void {
++  const own = forestOwned.get(group);
++  if (!own) return; // procedural placeholders are not owned by this factory
++  forestOwned.delete(group);
++  for (const mesh of own.instances) mesh.dispose(); // instance attributes only
++  own.colliders.dispose();
++  own.colliders.geometry.dispose();
++  (own.colliders.material as THREE.Material).dispose();
++  if (own.lod) {
++    own.lod.mesh.dispose(); // its per-instance buffer
++    own.lod.dispose(); // its atlas, geometry and material
++  }
++}
++
+ const FOLIAGE_LIFT = 1.9;
+ 
+ const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, side: THREE.DoubleSide });
+@@ -22,10 +50,19 @@
+ const windBushMat = treeMat.clone();
+ applyWind(windBushMat, { height: 1.6, amp: 0.2 });
+ 
+-/** Bakes each source material's colour into vertex colours so trunk + crown merge into a single draw call. */
+-async function loadParts(url: string): Promise<MeshPart[]> {
++/** Share one in-flight template build per URL; rejected loads remain retryable. */
++function loadParts(url: string): Promise<MeshPart[]> {
+   const hit = partsCache.get(url);
+-  if (hit) return hit;
++  if (hit) return Promise.resolve(hit);
++  const pending = partsPending.get(url);
++  if (pending) return pending;
++  const request = buildParts(url).finally(() => partsPending.delete(url));
++  partsPending.set(url, request);
++  return request;
++}
++
++/** Bakes each source material's colour into vertex colours so trunk + crown merge into a single draw call. */
++async function buildParts(url: string): Promise<MeshPart[]> {
+   const gltf = await loader.loadAsync(url);
+   const scene = gltf.scene;
+   scene.updateMatrixWorld(true);
+@@ -109,9 +146,10 @@
+   return specs[0];
+ }
+ 
+-export async function createGlbForest(game: Game, count: number, renderer?: THREE.WebGLRenderer): Promise<THREE.Group> {
+-  const group = new THREE.Group();
+-  group.name = 'trees';
++export function createGlbForest(game: Game, count: number, renderer?: THREE.WebGLRenderer): Promise<THREE.Group>;
++export function createGlbForest(game: Game, count: number, renderer: THREE.WebGLRenderer | undefined, isCurrent: () => boolean): Promise<THREE.Group | null>;
++export async function createGlbForest(game: Game, count: number, renderer?: THREE.WebGLRenderer, isCurrent: () => boolean = () => true): Promise<THREE.Group | null> {
++  if (!isCurrent()) return null;
+   const florida = game.state.mapId === 'florida';
+   const v2Specs = world2ForestSpecs(game); // ==== WORLD ==== T-33 T33c: v2 Moontrail picks trees by region
+   const specs = v2Specs ?? (florida ? floridaSpecs() : moontrailSpecs());
+@@ -123,13 +161,19 @@
+     specs.map(async (s) => {
+       if (templates.has(s.url)) return;
+       try {
+-        templates.set(s.url, artTreeParts(s.url, await loadParts(s.url))); // ==== LEAD ==== ?trees=glb keeps the Quaternius models
++        const parts = await loadParts(s.url);
++        if (isCurrent()) templates.set(s.url, artTreeParts(s.url, parts)); // ==== LEAD ==== ?trees=glb keeps the Quaternius models
+       } catch (e) {
+-        console.warn('glb forest skip', s.url, e);
++        if (isCurrent()) console.warn('glb forest skip', s.url, e);
+       }
+     }),
+   );
+ 
++  // Shared template loads complete normally; only this obsolete forest build is cancelled.
++  // No async boundary below: skip placement, instance buffers and atlas as one unit.
++  if (!isCurrent()) return null;
++  const group = new THREE.Group();
++  group.name = 'trees';
+   const buckets = new Map<string, THREE.Matrix4[]>();
+   for (const s of specs) buckets.set(s.url, []);
+ 
+@@ -219,15 +263,18 @@
+   colliders.name = 'tree-colliders';
+   group.add(colliders);
+ 
++  let ownedLod: ForestLOD | undefined;
+   if (renderer && species.length) {
+     try {
+       const lod = new ForestLOD(renderer, species);
++      ownedLod = lod;
+       group.add(lod.mesh);
+       group.userData.lod = lod;
+     } catch (e) {
+       console.warn('tree impostors', e);
+     }
+   }
++  trackGlbForest(group, species, colliders, ownedLod);
+   return group;
+ }
+ 
+diff --git a/client/src/render/terrain.ts b/client/src/render/terrain.ts
+--- a/client/src/render/terrain.ts
++++ b/client/src/render/terrain.ts
+@@ -2,7 +2,7 @@
+ import { setDrawnTerrain } from '../actors/grounding';
+ import { attachNearPatch } from './near-patch';
+ import type { Game } from '@shared/index.ts';
+-import { attachGlbRocks } from './rocks.ts';
++import { attachGlbRocks, disposeGlbRocks } from './rocks.ts';
+ import { fx } from './fx.ts';
+ import { applyWind } from './wind.ts';
+ import { applyCoverFade } from './gfx/cover-fade';
+@@ -30,6 +30,37 @@
+   return texture(url, { normal: true, wrap: true, repeat: rep, anisotropy: 4, priority: 'near' });
+ }
+ 
++interface TerrainOwned {
++  geometries: Set<THREE.BufferGeometry>;
++  materials: Set<THREE.Material>;
++  groundTex: THREE.DataTexture | null;
++}
++const terrainOwned = new WeakMap<THREE.Mesh, TerrainOwned>();
++
++/** Register only the known factory-owned surface, near patch, river, bridge and diving stone. */
++function trackTerrain(mesh: THREE.Mesh, groundTex: THREE.DataTexture | null): void {
++  const own: TerrainOwned = { geometries: new Set(), materials: new Set(), groundTex };
++  // At this point the factory has attached only its own meshes, not runtime props.
++  mesh.traverse((o) => {
++    const m = o as THREE.Mesh;
++    if (!m.isMesh) return;
++    own.geometries.add(m.geometry);
++    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) own.materials.add(mat);
++  });
++  terrainOwned.set(mesh, own);
++}
++
++/** Permanent detachment only. Geometry disposal also terminates the graded terrain worker. */
++export function disposeTerrain(mesh: THREE.Mesh): void {
++  const own = terrainOwned.get(mesh);
++  if (!own) return;
++  terrainOwned.delete(mesh);
++  for (const geo of own.geometries) geo.dispose();
++  for (const mat of own.materials) mat.dispose();
++  own.groundTex?.dispose();
++  // Never dispose textures from material maps or shader uniforms: the asset loader owns those.
++}
++
+ /** 4-layer splat (grass/dirt/rock/sand) on Poly Haven 1k maps + trail darkening. */
+ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | 'ultra'): THREE.Mesh {
+   const v2 = game.state.worldV === 2;
+@@ -403,6 +434,7 @@
+     water.traverse((o) => (o.raycast = () => {}));
+     mesh.add(water);
+   }
++  trackTerrain(mesh, groundTex);
+   setDrawnTerrain(mesh); // W17: foot IK plants on the drawn triangles (actors/grounding.ts)
+   return mesh;
+ }
+@@ -617,6 +649,30 @@
+ `;
+ 
+ /** Lake: depth-coloured water with foam from depth, two drifting wave layers, fresnel, glint and the R9 sky reflected. */
++/** Per-lake resources only; sky and asset-loader textures remain shared. */
++interface WaterOwned {
++  depth: THREE.DataTexture;
++  surfaceGeo: THREE.BufferGeometry;
++  surfaceMat: THREE.Material;
++  lilies: THREE.InstancedMesh;
++  lilyGeo: THREE.BufferGeometry;
++  lilyMat: THREE.Material;
++}
++const waterOwned = new WeakMap<THREE.Group, WaterOwned>();
++
++/** Release after permanent detachment, not when visibility is toggled. */
++export function disposeWater(group: THREE.Group): void {
++  const own = waterOwned.get(group);
++  if (!own) return;
++  waterOwned.delete(group);
++  own.lilies.dispose();
++  own.lilyGeo.dispose();
++  own.lilyMat.dispose();
++  own.surfaceGeo.dispose();
++  own.surfaceMat.dispose();
++  own.depth.dispose();
++}
++
+ export function createWater(game: Game, sky?: SkyRig): THREE.Group {
+   const lake = game.state.lake;
+   const group = new THREE.Group();
+@@ -727,9 +783,38 @@
+   lilies.frustumCulled = false;
+ 
+   group.add(mesh, lilies);
++  waterOwned.set(group, { depth: depthTex, surfaceGeo: geo, surfaceMat: mat, lilies, lilyGeo, lilyMat });
+   return group;
+ }
+ 
++interface VegetationOwned {
++  instances: THREE.InstancedMesh[];
++  geometries: Set<THREE.BufferGeometry>;
++  materials: Set<THREE.Material>;
++  rockGroup?: THREE.Group;
++}
++const vegetationOwned = new WeakMap<THREE.Object3D, VegetationOwned>();
++
++function trackVegetation(root: THREE.Object3D, instances: THREE.InstancedMesh[], rockGroup?: THREE.Group): void {
++  vegetationOwned.set(root, {
++    instances,
++    geometries: new Set(instances.map(m => m.geometry)),
++    materials: new Set(instances.flatMap(m => Array.isArray(m.material) ? m.material : [m.material])),
++    rockGroup,
++  });
++}
++
++/** Only factory-owned procedural resources; cached GLB templates are not traversed. */
++export function disposeProceduralVegetation(root: THREE.Object3D): void {
++  const own = vegetationOwned.get(root);
++  if (!own) return;
++  vegetationOwned.delete(root);
++  if (own.rockGroup) disposeGlbRocks(own.rockGroup);
++  for (const mesh of own.instances) mesh.dispose();
++  for (const geo of own.geometries) geo.dispose();
++  for (const mat of own.materials) mat.dispose();
++}
++
+ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
+   const blade = new THREE.PlaneGeometry(0.12, 0.55, 1, 2);
+   blade.translate(0, 0.275, 0);
+@@ -775,6 +860,7 @@
+   mesh.computeBoundingSphere();
+   mesh.frustumCulled = false;
+   mesh.name = 'grass';
++  trackVegetation(mesh, [mesh]);
+   return mesh;
+ }
+ 
+@@ -946,6 +1032,7 @@
+   trunkMesh.frustumCulled = false;
+   // The crown meshes were constructed but never attached. Keep the fallback readable while GLBs load.
+   group.add(trunkMesh, crownMeshA, crownMeshB, crownMeshMid);
++  trackVegetation(group, [trunkMesh, crownMeshA, crownMeshB, crownMeshMid]);
+   group.name = 'trees';
+   return group;
+ }
+@@ -1026,6 +1113,7 @@
+     m.castShadow = false;
+   }
+   group.add(stems, tips, leaves);
++  trackVegetation(group, [stems, tips, leaves]);
+   group.name = 'reeds';
+   return group;
+ }
+@@ -1093,11 +1181,13 @@
+   bushes.castShadow = true;
+   if (fernN > 0) ferns.castShadow = false;
+   group.add(bushes, flowers, logs, ...(fernN > 0 ? [ferns] : []));
++  // Include the allocated zero-count fern even when it was never attached.
++  trackVegetation(group, [bushes, flowers, logs, ferns], group);
+   void attachGlbRocks(group, game, rockN * 2);
+   return group;
+ }
+ 
+-export { createCampProps } from './camp';
++export { createCampProps, disposeCampProps } from './camp';
+ 
+ /** Soft contact blob under feet (characters / animals). */
+ export function createBlobShadow(): THREE.Mesh {
+@@ -1132,5 +1222,6 @@
+   const fb = new THREE.MeshLambertMaterial({ color: 0x6f8f4a });
+   fb.userData.tfFallback = true;
+   mesh.material = fb;
++  terrainOwned.get(mesh)?.materials.add(fb); // keep both original (near patch may share it) and fallback
+   return true;
+ }
+diff --git a/client/src/render/rocks.ts b/client/src/render/rocks.ts
+--- a/client/src/render/rocks.ts
++++ b/client/src/render/rocks.ts
+@@ -19,9 +19,23 @@
+   return h;
+ }
+ 
++const ownedRockInstances = new WeakMap<THREE.Group, THREE.InstancedMesh[]>();
++const retiredRockGroups = new WeakSet<THREE.Group>();
++
++/** Permanent retirement only. Shared model-kit geometry/material/texture are not owned here. */
++export function disposeGlbRocks(group: THREE.Group): void {
++  retiredRockGroups.add(group);
++  const instances = ownedRockInstances.get(group);
++  ownedRockInstances.delete(group);
++  if (!instances) return;
++  for (const mesh of instances) mesh.dispose();
++}
++
+ /** Textured GLB boulders scattered around camp; one InstancedMesh per rock variant. */
+ export async function attachGlbRocks(group: THREE.Group, game: Game, count: number): Promise<void> {
++  if (retiredRockGroups.has(group)) return;
+   await loadModelKit();
++  if (retiredRockGroups.has(group)) return;
+   const camp = game.state.camp;
+   const lake = game.state.lake;
+   const rnd = seededRng(mapSeed(game, 77));
+@@ -57,5 +71,8 @@
+     mesh.name = 'glb-rocks';
+     mesh.computeBoundingSphere();
+     group.add(mesh);
++    const instances = ownedRockInstances.get(group) ?? [];
++    instances.push(mesh);
++    ownedRockInstances.set(group, instances);
+   });
+ }
+diff --git a/client/src/render/starter-shelter.ts b/client/src/render/starter-shelter.ts
+--- a/client/src/render/starter-shelter.ts
++++ b/client/src/render/starter-shelter.ts
+@@ -147,8 +147,9 @@
+   const tent = new THREE.Group();
+   tent.name = 'camp-tent';
+ 
++  const canvas = canvasTex();
+   const cloth = new THREE.MeshStandardMaterial({
+-    map: canvasTex(),
++    map: canvas,
+     color: 0xffffff,
+     roughness: 0.9,
+     metalness: 0.02,
+@@ -247,5 +248,16 @@
+     bakeColours([bedroll, pack], 'tent-bedding'),
+     lantern,
+   );
++  shelterCanvases.set(tent, canvas);
+   return tent;
+ }
++
++const shelterCanvases = new WeakMap<THREE.Group, THREE.CanvasTexture>();
++
++/** The camp owns mesh disposal; only this private cloth texture is released here. */
++export function disposeStarterShelterCanvas(tent: THREE.Group): void {
++  const canvas = shelterCanvases.get(tent);
++  if (!canvas) return;
++  shelterCanvases.delete(tent);
++  canvas.dispose();
++}
+diff --git a/client/src/render/camp.ts b/client/src/render/camp.ts
+--- a/client/src/render/camp.ts
++++ b/client/src/render/camp.ts
+@@ -2,8 +2,36 @@
+ import type { Game } from '@shared/index.ts';
+ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+ import { paintedMaterial, boxProject } from './models.ts';
+-import { createStarterShelter } from './starter-shelter.ts';
++import { createStarterShelter, disposeStarterShelterCanvas } from './starter-shelter.ts';
+ 
++interface CampOwned {
++  tent: THREE.Group;
++  geometries: Set<THREE.BufferGeometry>;
++  materials: Set<THREE.Material>;
++}
++const campOwned = new WeakMap<THREE.Group, CampOwned>();
++
++function trackCamp(group: THREE.Group, tent: THREE.Group): void {
++  const own: CampOwned = { tent, geometries: new Set(), materials: new Set() };
++  group.traverse((o) => {
++    const m = o as THREE.Mesh;
++    if (!m.isMesh) return;
++    own.geometries.add(m.geometry);
++    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) own.materials.add(mat);
++  });
++  campOwned.set(group, own);
++}
++
++/** Permanent detachment only; painted material textures are loader-owned and shared. */
++export function disposeCampProps(group: THREE.Group): void {
++  const own = campOwned.get(group);
++  if (!own) return;
++  campOwned.delete(group);
++  for (const geo of own.geometries) geo.dispose();
++  for (const mat of own.materials) mat.dispose();
++  disposeStarterShelterCanvas(own.tent);
++}
++
+ /** Extracted from terrain.ts. Names used by main's fire/smoke update are preserved. */
+ export function createCampProps(game: Game): THREE.Group {
+   const g = new THREE.Group();
+@@ -78,5 +106,6 @@
+   }
+   fire.add(flame, glow);
+   g.add(tent, pier, fire);
++  trackCamp(g, tent);
+   return g;
+ }
+diff --git a/client/src/world/build-lod-cache.ts b/client/src/world/build-lod-cache.ts
+--- a/client/src/world/build-lod-cache.ts
++++ b/client/src/world/build-lod-cache.ts
+@@ -30,6 +30,7 @@
+ export function showLod(holder: THREE.Object3D, lod: 0 | 1 | 2, make: () => THREE.Object3D): boolean {
+   const levels = holder.userData.levels as Levels;
+   let level = levels[lod];
++  const created = !level;
+   if (!level) {
+     level = make();
+     level.position.set(0, 0, 0); // the holder carries the building's place
+@@ -43,7 +44,7 @@
+   holder.userData.lod = lod;
+   holder.userData.g3Model = level.userData.g3Model;
+   holder.userData.fallback = level.userData.fallback;
+-  return changed;
++  return changed || created;
+ }
+ 
+ /**
+@@ -59,13 +60,71 @@
+   });
+ }
+ 
+-/** Free every built level (geometry unless a level shares it). */
++const privateMaterials = new WeakMap<THREE.Object3D, Set<THREE.Material>>();
++
++/** Explicit material ownership, independent of shared geometry. */
++export function ownLodMaterial(level: THREE.Object3D, material: THREE.Material): void {
++  let set = privateMaterials.get(level);
++  if (!set) privateMaterials.set(level, (set = new Set()));
++  set.add(material);
++}
++
++function collectLevel(level: THREE.Object3D, geometries: Set<THREE.BufferGeometry>, materials: Set<THREE.Material>): void {
++  for (const mat of privateMaterials.get(level) ?? []) materials.add(mat);
++  privateMaterials.delete(level);
++  if (!level.userData.sharedGeometry) level.traverse((o) => {
++    const m = o as THREE.Mesh;
++    if (m.isMesh && m.geometry) geometries.add(m.geometry);
++  });
++}
++
++function releaseLevel(level: THREE.Object3D): void {
++  const geometries = new Set<THREE.BufferGeometry>();
++  const materials = new Set<THREE.Material>();
++  collectLevel(level, geometries, materials);
++  for (const geo of geometries) geo.dispose();
++  for (const mat of materials) mat.dispose();
++}
++
++/** Construct a candidate before retiring the current near fallback. A missing or
++ * throwing factory keeps the old level, with one attempt per kit-ready generation. */
++export function refreshNearKit(holder: THREE.Object3D, lod: 0 | 1 | 2, ready: boolean, make: () => THREE.Object3D, releaseAttachments: () => void): boolean {
++  const levels = holder.userData.levels as Levels;
++  const old = levels[0];
++  if (!ready || lod !== 0 || !old?.userData.fallback || old.userData.kitRetryDone) return false;
++  old.userData.kitRetryDone = true;
++  let next: THREE.Object3D;
++  try { next = make(); }
++  catch (e) { console.warn('near building kit refresh', e); return false; }
++  if (next === old) return false;
++  if (next.userData.fallback) {
++    releaseLevel(next);
++    return false;
++  }
++  next.userData.kitRetryDone = true;
++  next.position.set(0, 0, 0);
++  next.rotation.set(0, 0, 0);
++  releaseAttachments();
++  holder.remove(old);
++  levels[0] = next;
++  holder.add(next);
++  holder.userData.built = ((holder.userData.built as number | undefined) ?? 0) + 1;
++  releaseLevel(old);
++  return true;
++}
++
++/** Free all cached levels on retirement; shared model-kit assets stay alive. */
+ export function disposeLodHolder(holder: THREE.Object3D): void {
+-  for (const level of holder.userData.levels as Levels) {
+-    if (!level || level.userData.sharedGeometry) continue;
+-    level.traverse((o) => {
+-      const m = o as THREE.Mesh;
+-      if (m.isMesh) m.geometry?.dispose();
+-    });
++  const levels = holder.userData.levels as Levels;
++  const geometries = new Set<THREE.BufferGeometry>();
++  const materials = new Set<THREE.Material>();
++  for (const i of [0, 1, 2] as const) {
++    const level = levels[i];
++    if (!level) continue;
++    levels[i] = undefined;
++    holder.remove(level);
++    collectLevel(level, geometries, materials);
+   }
++  for (const geo of geometries) geo.dispose();
++  for (const mat of materials) mat.dispose();
+ }
+diff --git a/client/src/world/builds.ts b/client/src/world/builds.ts
+--- a/client/src/world/builds.ts
++++ b/client/src/world/builds.ts
+@@ -6,7 +6,7 @@
+ import { BUILDABLES } from '../data/buildables';
+ import { BUILD_DRAW_DIST, BUILD_DRAW_MAX } from './lod.ts';
+ import { createFarImpostor, createMidBuilding, type BuildLod } from './build-lod.ts';
+-import { disposeLodHolder, isLodHolder, lodHolder, showLod } from './build-lod-cache.ts'; // ==== WORLD ==== W20 keep built LOD levels // WORLD W-A1: buildLodLevel → bandLevel
++import { disposeLodHolder, isLodHolder, lodHolder, showLod, refreshNearKit } from './build-lod-cache.ts'; // ==== WORLD ==== W20 keep built LOD levels // WORLD W-A1: buildLodLevel → bandLevel
+ import { bandKeep, bandLevel } from './lod-band.ts'; // ==== WORLD ==== W-A1
+ import { BUILD_LOD_MID, BUILD_LOD_NEAR } from './build-lod-budget.ts'; // ==== WORLD ==== W-A1
+ import { WorkshopArtLive } from './workshop-art-live.ts'; // ==== LEAD ==== workshop art in the game
+@@ -149,9 +149,11 @@
+       let m=this.meshes.get(b.uid);
+       // G166: rebuild when stage/mat/kit OR LOD band changes (full ↔ mid ↔ far)
+       // ==== WORLD ==== W20 (P0 S-d4892d5): rebuild only when the building changes; a LOD band switch shows a kept level
+-      if(m&&(m.userData.stage!==b.stage||m.userData.mat!==b.mat||(m.userData.fallback&&modelKitReady()))){this.drop(b.uid,m);m=undefined;}
++      if(m&&(m.userData.stage!==b.stage||m.userData.mat!==b.mat)){this.drop(b.uid,m);m=undefined;}
+       if(!m){m=lodHolder();m.userData.stage=b.stage;m.userData.mat=b.mat;if(changed){m.userData.g3Born=now;this.puff(b);}this.meshes.set(b.uid,m);this.group.add(m);}
+-      if(showLod(m,lod,()=>{const partial=stage==='plan'||stage==='foundation'||stage==='frame';const o=lod===2?createFarImpostor(b):lod===1?createMidBuilding(b):b.native&&b.villageBuildingType?(partial?nativeScaffold(b):(regionalVillageMesh(b)??createNativeBuildingMesh(b.villageBuildingType,b.uid,b.stage,b.mat)))/* ==== L4 ==== ?regionart=1 */:playerMesh(b);o.traverse(q=>{const mesh=q as THREE.Mesh;if(mesh.isMesh)mesh.receiveShadow=true;});return o;}))m.userData.g3NearShadow=undefined; // ==== WORLD ==== W20 end
++      const makeLevel=()=>{const partial=stage==='plan'||stage==='foundation'||stage==='frame';const o=lod===2?createFarImpostor(b):lod===1?createMidBuilding(b):b.native&&b.villageBuildingType?(partial?nativeScaffold(b):(regionalVillageMesh(b)??createNativeBuildingMesh(b.villageBuildingType,b.uid,b.stage,b.mat)))/* ==== L4 ==== ?regionart=1 */:playerMesh(b);if(lod===0)o.userData.kitRetryDone=modelKitReady();o.traverse(q=>{const mesh=q as THREE.Mesh;if(mesh.isMesh)mesh.receiveShadow=true;});return o;};
++      const refreshed=refreshNearKit(m,lod,modelKitReady(),makeLevel,()=>this.workshopArt.release(b.uid));
++      if(showLod(m,lod,makeLevel)||refreshed)m.userData.g3NearShadow=undefined; // ==== WORLD ==== W20 end
+       const shadows=lod===0&&d<24;if(m.userData.g3NearShadow!==shadows){m.userData.g3NearShadow=shadows;m.traverse(o=>{const mesh=o as THREE.Mesh;if(mesh.isMesh)mesh.castShadow=shadows;});}
+       const def=BUILDABLES.find(x=>x.id===b.id)!;const lift=(lod>0||(b.native&&b.villageBuildingType))?0:def.size[1]/2;
+       const born=m.userData.g3Born as number|undefined;const q=born===undefined?1:Math.min(1,(now-born)/.28);const bounce=q<1?Math.sin(q*Math.PI)*.10:0;
+diff --git a/client/src/world/build-lod.ts b/client/src/world/build-lod.ts
+--- a/client/src/world/build-lod.ts
++++ b/client/src/world/build-lod.ts
+@@ -118,7 +118,7 @@
+   mesh.position.y = h * 0.45;
+   mesh.name = 'build-lod-far';
+   mesh.userData.lod = 2;
+-  mesh.userData.sharedGeometry = true;
++  mesh.userData.sharedGeometry = false; // this fallback box is allocated per building
+   mesh.castShadow = false;
+   mesh.receiveShadow = true;
+   return mesh;
+diff --git a/client/src/world/village-meshes.ts b/client/src/world/village-meshes.ts
+--- a/client/src/world/village-meshes.ts
++++ b/client/src/world/village-meshes.ts
+@@ -2,6 +2,7 @@
+ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+ import type { BuildStage, VillageBuildingType } from '@shared/villages/types.ts';
+ import type { BuildMat } from '../data/buildables';
++import { ownLodMaterial } from './build-lod-cache.ts';
+ import { buildingModel, modelKitReady, paintedMaterial, boxProject, bakeBuildColors, villageNightFactor, type BuildingModel, type PaintedId } from '../render/models.ts';
+ 
+ const WALL_HEX=[0xe2cfa8,0xd8b98a,0xe8d8b8,0xc9a273,0xdcc49c,0xcdb48c];
+@@ -26,7 +27,7 @@
+  if(f.frame){const b:THREE.BufferGeometry[]=[];for(const x of [-w*.47,w*.47])for(const z of [-d*.47,d*.47])b.push(box(.14,h,.14,x,h/2,z));for(const z of [-d*.47,d*.47])b.push(box(w,.14,.14,0,h,z));g.add(mesh(merged(b),mat('wood_planks'),uid));}
+  if(f.walls){const id:PaintedId=material==='stone'?'stone_wall':material==='metal'?'metal_sheet':'plaster';g.add(mesh(box(w,h,d,0,h/2+.15,0),mat(id,WALL_HEX[uidHash(uid)%WALL_HEX.length]!),uid,id==='stone_wall'),facade(d/2+.05,w,uid));}
+  if(f.roof){const r=gableRoof(w+.8,d+.9,rise,uid);r.position.y=h+.15;g.add(r);}return g;}
+-function hearth(uid:string){const g=new THREE.Group();const base=mesh(new THREE.CylinderGeometry(1.4,1.5,.35,8),mat('stone_wall'),uid,true);base.position.y=.18;const fire=new THREE.Mesh(new THREE.ConeGeometry(.35,.55,6),new THREE.MeshBasicMaterial({color:0xffa030,transparent:true,opacity:.9}));fire.position.y=.45;const lean=mesh(box(2.8,.12,2.2,0,0,0),mat('thatch'),uid);lean.position.set(0,2.55,-.4);lean.rotation.x=-.35;g.add(base,fire,lean);return g;}
++function hearth(uid:string){const g=new THREE.Group();const base=mesh(new THREE.CylinderGeometry(1.4,1.5,.35,8),mat('stone_wall'),uid,true);base.position.y=.18;const fire=new THREE.Mesh(new THREE.ConeGeometry(.35,.55,6),new THREE.MeshBasicMaterial({color:0xffa030,transparent:true,opacity:.9}));fire.position.y=.45;ownLodMaterial(g,fire.material);const lean=mesh(box(2.8,.12,2.2,0,0,0),mat('thatch'),uid);lean.position.set(0,2.55,-.4);lean.rotation.x=-.35;g.add(base,fire,lean);return g;}
+ function tower(uid:string,stage?:BuildStage){const g=new THREE.Group(),f=flags(stage);const base=mesh(new THREE.CylinderGeometry(1.55,1.75,.45,8),mat('stone_wall'),uid,true);base.position.y=.22;g.add(base);if(f.walls){const shaft=mesh(new THREE.CylinderGeometry(1.35,1.45,4.5,8),mat('stone_wall'),uid,true);shaft.position.y=2.45;g.add(shaft);}if(f.roof){const cap=mesh(new THREE.ConeGeometry(1.55,1.4,8),mat('wood_shingles'),uid);cap.position.y=5.2;g.add(cap);}return g;}
+ function field(uid:string){const g=new THREE.Group();g.add(mesh(box(4.2,.08,4.2,0,.04,0),mat('tilled_soil'),uid));const parts:THREE.BufferGeometry[]=[];for(const x of [-2,2])for(const z of [-2,2])parts.push(box(.12,1.1,.12,x,.55,z));g.add(mesh(merged(parts),mat('wood_planks'),uid));return g;}
+ function glbForType(t:VillageBuildingType,uid:string):BuildingModel|null{switch(t){case 'house':return (['house_a','house_b','house_c'] as const)[uidHash(uid)%3]!;case 'warehouse':case 'market':return 'barn';case 'hall':return 'hall';case 'workshop':case 'forge':return 'workshop';case 'tower':return 'tower';default:return null;}}
+diff --git a/client/src/actors/fauna.ts b/client/src/actors/fauna.ts
+--- a/client/src/actors/fauna.ts
++++ b/client/src/actors/fauna.ts
+@@ -4,16 +4,16 @@
+ import { Poser } from './pose';
+ import { dynamicPart, faunaMotion, legPivot, quadParts, finishQuadHead } from './animal-rig';
+ import { BIRDS } from './animal-motion';
+-import { hasFaunaModel, updateFaunaClip } from './glb-fauna';
+-import { createVillager, syncFarVillagers, syncVillagerProps } from './npc-look'; // ==== WORLD ==== N1, N6, WQ1
++import { hasFaunaModel, updateFaunaClip, disposeFaunaClip } from './glb-fauna';
++import { createVillager, syncFarVillagers, syncVillagerProps, disposeNearVillager } from './npc-look'; // ==== WORLD ==== N1, N6, WQ1
+ import { npcLife } from './npc-life'; // ==== WORLD ==== N1
+ import { isAbed } from '@shared/world/village-day.ts'; // ==== WORLD ==== WQ2
+ import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6, WQ1
+ import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
+ import { syncHorseAnatomy, disposeHorseAnatomy, swayHorseHair } from './horse-anatomy-live.ts'; // ==== LEAD ==== anatomical horse
+-import { syncHorseTackArt } from './horse-tack-live.ts'; // ==== LEAD ==== ChatGPT horse tack art seat (?gfx=1 only)
++import { syncHorseTackArt, disposeHorseTackArt } from './horse-tack-live.ts'; // ==== LEAD ==== ChatGPT horse tack art seat (?gfx=1 only)
+ import { applyMoveCue } from './horse-move-cue.ts'; // ==== LEAD ==== HORSE-2 4b rear / piaffe cue
+-import { horseDrawCap, paintHorse } from '../render/world2/horse-coat.ts'; // ==== WORLD ==== WQ3 H1a (H3: draw cap)
++import { horseDrawCap, paintHorse, disposeHorseCoatMaterials } from '../render/world2/horse-coat.ts'; // ==== WORLD ==== WQ3 H1a (H3: draw cap)
+ import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
+ import { haptics } from '../feel/haptics.ts';
+ 
+@@ -28,6 +28,32 @@
+   return m;
+ }
+ 
++interface AnimalOwned {
++  geometries: Set<THREE.BufferGeometry>;
++  materials: Set<THREE.Material>;
++}
++const animalOwned = new WeakMap<THREE.Group, AnimalOwned>();
++function animalResources(root: THREE.Group): AnimalOwned {
++  const own: AnimalOwned = { geometries: new Set(), materials: new Set() };
++  root.traverse(o => {
++    const m = o as THREE.Mesh;
++    if (!m.isMesh) return;
++    own.geometries.add(m.geometry);
++    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) own.materials.add(mat);
++  });
++  return own;
++}
++
++/** Called after detachment. GLB resources have separate ownership. */
++export function disposeAnimalMesh(root: THREE.Group): void {
++  const own = animalOwned.get(root);
++  if (!own) return;
++  animalOwned.delete(root);
++  disposeFaunaClip(root);
++  for (const geo of own.geometries) geo.dispose();
++  for (const mat of own.materials) mat.dispose();
++}
++
+ /** Distinct low-poly animals so the field never feels empty. */
+ function bakeAnimal(g: THREE.Group): THREE.Group {
+   g.updateMatrixWorld(true);
+@@ -38,11 +64,13 @@
+     if (m.isMesh && !keep.has(m) && !Array.isArray(m.material) && !m.material.transparent) list.push(m);
+   });
+   if (list.length < 3) return g;
++  const before = animalResources(g);
+   const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
+   const geos = list.map((m) => {
+     const geo = m.geometry.clone();
+     geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+     const flat = geo.index ? geo.toNonIndexed() : geo;
++    if (flat !== geo) geo.dispose();
+     for (const k of Object.keys(flat.attributes)) if (k !== 'position' && k !== 'normal') flat.deleteAttribute(k);
+     const col = (m.material as THREE.MeshStandardMaterial).color;
+     const n = flat.attributes.position.count;
+@@ -55,21 +83,25 @@
+     flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+     return flat;
+   });
+-  const merged = mergeGeometries(geos, false);
++  let merged: THREE.BufferGeometry | null;
++  try { merged = mergeGeometries(geos, false); }
++  finally { for (const geo of geos) geo.dispose(); }
+   if (!merged) return g;
+-  for (const m of list) {
+-    m.parent?.remove(m);
+-    m.geometry.dispose();
+-  }
++  for (const m of list) m.parent?.remove(m);
+   const body = new THREE.Mesh(merged, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0.04 }));
+   g.add(body);
++  const after = animalResources(g);
++  for (const geo of before.geometries) if (!after.geometries.has(geo)) geo.dispose();
++  for (const mat of before.materials) if (!after.materials.has(mat)) mat.dispose();
+   return g;
+ }
+ 
+ export function createAnimalMesh(kind: string): THREE.Group {
+   const g = buildAnimalMesh(kind);
+   finishQuadHead(g);
+-  return bakeAnimal(g);
++  const baked = bakeAnimal(g);
++  animalOwned.set(baked, animalResources(baked));
++  return baked;
+ }
+ 
+ function buildAnimalMesh(kind: string): THREE.Group {
+@@ -386,6 +418,40 @@
+  * bay coat, white blaze, black mane/tail, western saddle + bags.
+  * Intentionally chunky so third-person camp cam never reads “barrel + sticks”.
+  */
++interface HorseBaseOwned {
++  geometries: Set<THREE.BufferGeometry>;
++  materials: Set<THREE.Material>;
++}
++const horseBaseOwned = new WeakMap<THREE.Group, HorseBaseOwned>();
++
++function trackHorseBase(root: THREE.Group): void {
++  const own: HorseBaseOwned = { geometries: new Set(), materials: new Set() };
++  const collect = (o: THREE.Object3D) => {
++    const m = o as THREE.Mesh;
++    if (!m.isMesh) return;
++    own.geometries.add(m.geometry);
++    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) own.materials.add(mat);
++  };
++  root.traverse(collect);
++  // The legacy tail starts detached, then the hair binding may attach it.
++  (root.userData.motionTail as THREE.Object3D | undefined)?.traverse(collect);
++  horseBaseOwned.set(root, own);
++}
++
++/** Permanent retirement only; undo the batch before the root's removed event. */
++export function disposeHorseMesh(root: THREE.Group): void {
++  const own = horseBaseOwned.get(root);
++  if (!own) return;
++  horseBaseOwned.delete(root);
++  (root.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
++  root.removeFromParent();
++  disposeHorseTackArt(root);
++  disposeHorseAnatomy(root);
++  disposeHorseCoatMaterials(root, own.materials);
++  for (const geo of own.geometries) geo.dispose();
++  for (const mat of own.materials) mat.dispose();
++}
++
+ export function createHorseMesh(): THREE.Group {
+   const g = new THREE.Group();
+   const bay = M(0x8a5533);
+@@ -518,6 +584,7 @@
+   g.userData.legacyTack = [blanket, saddle, pommel, cantle, breast, bagL, bagR, bedroll]; // ==== LEAD ==== the art binding hides these while it draws the real gear
+   dynamicPart(g, headG);
+   g.scale.setScalar(1.08);
++  trackHorseBase(g);
+   return g;
+ }
+ 
+@@ -612,6 +679,7 @@
+     for (const [id, m] of this.animals) {
+       if (!animalKeep.has(id)) {
+         this.group.remove(m);
++        disposeAnimalMesh(m);
+         this.animals.delete(id);
+       }
+     }
+@@ -629,8 +697,7 @@
+     const horseKeep = new Set(nearHorses.map((x) => x.h.id));
+     for (const [id, m] of this.horses) {
+       if (!horseKeep.has(id)) {
+-        disposeHorseAnatomy(m); // ==== LEAD ====
+-        this.group.remove(m);
++        disposeHorseMesh(m); // includes detachment and the anatomy/tack/batch owners
+         this.horses.delete(id);
+       }
+     }
+@@ -667,7 +734,7 @@
+     const alive = new Set(npcs.map((n) => n.id));
+     for (const [id, m] of this.npcs) {
+       if (!alive.has(id)) {
+-        this.group.remove(m);
++        disposeNearVillager(m);
+         this.npcs.delete(id);
+       }
+     }
+@@ -676,7 +743,7 @@
+     syncFarVillagers(this.group, npcs, nearNpcIds, fx, fz, dt, this.pressure); // ==== WORLD ==== WQ1: 1-mesh villagers beyond the 3 full rigs
+     for (const [id, m] of this.npcs) {
+       if (!nearNpcIds.has(id)) {
+-        this.group.remove(m);
++        disposeNearVillager(m);
+         this.npcs.delete(id);
+       }
+     }
+diff --git a/client/src/actors/glb-fauna.ts b/client/src/actors/glb-fauna.ts
+--- a/client/src/actors/glb-fauna.ts
++++ b/client/src/actors/glb-fauna.ts
+@@ -19,12 +19,33 @@
+ export function hasFaunaModel(kind:string):boolean{return Object.prototype.hasOwnProperty.call(MODELS,kind);}
+ import {selectClipNames,type ClipGait} from './fauna-clips';
+ interface Loaded {
+-  group:THREE.Object3D; mixer:THREE.AnimationMixer;
++  group:THREE.Object3D; animatedRoot:THREE.Object3D; mixer:THREE.AnimationMixer;
+   actions:Partial<Record<ClipGait,THREE.AnimationAction>>;active:THREE.AnimationAction|null;
+   originals:THREE.Object3D[]; visible:boolean;
+ }
+ interface Slot {loading:boolean;failed:boolean;rig?:Loaded}
+ const slots=new WeakMap<THREE.Group,Slot>();
++const retired=new WeakSet<THREE.Group>();
++
++function disposeCloneSkeletons(root:THREE.Object3D):void {
++  const skeletons=new Set<THREE.Skeleton>();
++  root.traverse(o=>{const m=o as THREE.SkinnedMesh;if(m.isSkinnedMesh)skeletons.add(m.skeleton);});
++  for(const skeleton of skeletons)skeleton.dispose();
++}
++
++/** Stop per-instance animation and bone textures, never shared GLTF geometry/material. */
++export function disposeFaunaClip(root:THREE.Group):void {
++  retired.add(root);
++  const s=slots.get(root);
++  slots.delete(root);
++  const r=s?.rig;
++  if(!r)return;
++  r.mixer.stopAllAction();
++  r.mixer.uncacheRoot(r.animatedRoot);
++  root.remove(r.group);
++  disposeCloneSkeletons(r.animatedRoot);
++  for(const o of r.originals)o.visible=true;
++}
+ function show(r:Loaded,on:boolean):void{
+   if(r.visible===on)return;r.visible=on;r.group.visible=on;
+   for(const o of r.originals)o.visible=!on;
+@@ -34,6 +55,7 @@
+   const meta=MODELS[kind];if(!meta)return;slot.loading=true;
+   void source(meta).then(gltf=>{
+     slot.loading=false;
++    if(slots.get(root)!==slot||retired.has(root))return;
+     if(!gltf){slot.failed=true;return;}
+     let meshCalls=0;gltf.scene.traverse(o=>{const m=o as THREE.Mesh;if(m.isMesh)meshCalls+=Array.isArray(m.material)?Math.max(1,m.geometry.groups.length):1;});
+     const selected=selectClipNames(gltf.animations.map(a=>a.name));
+@@ -42,7 +64,7 @@
+     if(meshCalls===0||meshCalls>maxMeshes||!selected.idle||!selected.walk){slot.failed=true;return;}
+     if(!root.parent)return;
+     const g=clone(gltf.scene);g.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(g);
+-    const size=bounds.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<.01){slot.failed=true;return;}
++    const size=bounds.getSize(new THREE.Vector3());if(!Number.isFinite(size.y)||size.y<.01){disposeCloneSkeletons(g);slot.failed=true;return;}
+     const holder=new THREE.Group();const scale=meta.height/size.y;g.scale.multiplyScalar(scale);
+     // Align the longest horizontal axis to the procedural +X direction. Forward sign
+     // is an asset-dependent visual check; never infer it from clip names.
+@@ -52,11 +74,11 @@
+     holder.add(g);holder.visible=false;const originals=root.children.slice();root.add(holder);
+     const mixer=new THREE.AnimationMixer(g);const actions:Loaded['actions']={};
+     for(const key of ['idle','walk','trot','gallop'] as const){const clip=gltf.animations.find(a=>a.name===selected[key]);if(clip)actions[key]=mixer.clipAction(clip);}
+-    slot.rig={group:holder,mixer,actions,active:null,originals,visible:false};
++    slot.rig={group:holder,animatedRoot:g,mixer,actions,active:null,originals,visible:false};
+   }).catch(()=>{slot.loading=false;slot.failed=true;});
+ }
+ export function updateFaunaClip(root:THREE.Group,kind:string,speed:number,dt:number,enabled:boolean):void{
+-  if(!hasFaunaModel(kind))return;
++  if(retired.has(root)||!hasFaunaModel(kind))return;
+   let s=slots.get(root);if(!s){if(!enabled)return;s={loading:false,failed:false};slots.set(root,s);}
+   if(!enabled){if(s.rig)show(s.rig,false);return;}
+   if(!s.rig){if(!s.failed&&!s.loading)load(root,kind,s);return;}
+diff --git a/client/src/actors/horse-tack-live.ts b/client/src/actors/horse-tack-live.ts
+--- a/client/src/actors/horse-tack-live.ts
++++ b/client/src/actors/horse-tack-live.ts
+@@ -17,6 +17,14 @@
+ const stats = { synced: 0, legacyHidden: 0, legacyTotal: 0, worn: 0 };
+ if (ON && typeof window !== 'undefined') (window as unknown as { __tfTack?: typeof stats }).__tfTack = stats;
+ 
++/** Permanent retirement: release the binding's private meshes/materials. */
++export function disposeHorseTackArt(m: THREE.Group): void {
++  const b = BIND.get(m);
++  if (!b) return;
++  BIND.delete(m);
++  b.dispose();
++}
++
+ /** Call once per horse per frame (after the coat is painted). `distance` = metres from the camera focus. */
+ export function syncHorseTackArt(m: THREE.Group, h: HorseState, distance: number): void {
+   if (!ON) return;
+diff --git a/client/src/render/world2/horse-coat.ts b/client/src/render/world2/horse-coat.ts
+--- a/client/src/render/world2/horse-coat.ts
++++ b/client/src/render/world2/horse-coat.ts
+@@ -43,6 +43,19 @@
+   baseScale: number;
+ }
+ 
++const coatMaterials = new WeakMap<THREE.Group, Set<THREE.Material>>();
++function ownCoatMaterial(g: THREE.Group, mat: THREE.Material): void {
++  let own = coatMaterials.get(g);
++  if (!own) coatMaterials.set(g, (own = new Set()));
++  own.add(mat);
++}
++
++/** Merge private coat allocations into the base owner's deduplicated disposal set. */
++export function disposeHorseCoatMaterials(g: THREE.Group, into: Set<THREE.Material>): void {
++  for (const mat of coatMaterials.get(g) ?? []) into.add(mat);
++  coatMaterials.delete(g);
++}
++
+ function parts(g: THREE.Group): Parts {
+   const cached = g.userData.coatParts as Parts | undefined;
+   if (cached) return cached;
+@@ -54,6 +67,7 @@
+     const m = o as THREE.Mesh;
+     if (m.isMesh && !Array.isArray(m.material) && (m.material as THREE.MeshStandardMaterial).color?.getHex() === 0x1a120c && m.geometry.type === 'SphereGeometry') {
+       m.material = (m.material as THREE.Material).clone();
++      ownCoatMaterial(g, m.material);
+       (m.material as THREE.MeshStandardMaterial).color.setHex(0x14100c);
+     }
+   });
+@@ -116,6 +130,7 @@
+     if (sock && !(c.userData.sockMat instanceof THREE.Material)) {
+       c.userData.baseMat = c.material;
+       c.userData.sockMat = new THREE.MeshStandardMaterial({ color: WHITE, roughness: 0.85, metalness: 0.05 });
++      ownCoatMaterial(g, c.userData.sockMat as THREE.Material);
+     }
+     c.material = (sock ? c.userData.sockMat : (c.userData.baseMat ?? c.material)) as THREE.Material;
+   }
+diff --git a/client/src/actors/horse-mane-live.ts b/client/src/actors/horse-mane-live.ts
+--- a/client/src/actors/horse-mane-live.ts
++++ b/client/src/actors/horse-mane-live.ts
+@@ -67,7 +67,9 @@
+     }
+     tailArt = sculptedHorseTail(p, 'near') as THREE.Mesh;
+     tailArt.name = 'anatomy-tail';
++    const originalMat = tailArt.material as THREE.Material;
+     tailArt.material = mat;
++    originalMat.dispose(); // its surface textures are cache-owned
+     tailArt.rotation.z = -0.85; // net lean -0.3 rad: root at the croup, the strand hangs behind the hocks, not inside the rump
+     tail.add(tailArt);
+     const tm = tail as THREE.Mesh;
+diff --git a/client/src/actors/npc-look.ts b/client/src/actors/npc-look.ts
+--- a/client/src/actors/npc-look.ts
++++ b/client/src/actors/npc-look.ts
+@@ -64,7 +64,7 @@
+       const arr = new Float32Array(n * 3);
+       for (let i = 0; i < n; i++) arr.set([col.r, col.g, col.b], i * 3);
+       geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+-    } else if (keep.itemSize !== 3) return;
++    } else if (keep.itemSize !== 3) { geo.dispose(); return; }
+     geos.push(geo);
+   });
+   const merged = geos.length ? mergeGeometries(geos, false) : null;
+@@ -294,6 +294,8 @@
+   // ==== LEAD begin ==== art face (one batchable mesh) instead of the primitive head parts; headwear below stays
+   const artFace = villagerFaceArt(n, key, { skin, hair, cloth, female, child, elder });
+   if (artFace) {
++    // These factory-owned primitives were never attached; their palette materials are shared.
++    for (const part of headParts) (part as THREE.Mesh).geometry.dispose();
+     headParts.length = 0; artFace.position.set(0, 1.5, 0); headParts.push(artFace);
+     if (!Array.isArray(artFace.material)) ownedMaterials.add(artFace.material);
+   }
+@@ -509,6 +511,7 @@
+     g,
+     { stride: child ? 3.6 : 2.8 }, // villagers get the ChatGPT idle/lean layers from actors/npc-visual-live.ts (ART-INT-7a, ?npcvisual=0); no persona here, or they would be applied twice
+   );
++  trackNearVillager(g);
+   batchRig(g); // W10: ~12 joint meshes → 1 skinned draw call (tools, yard piles, seat, cargo stay hidden until shown)
+   return g;
+ }
+@@ -568,6 +571,30 @@
+   legL: { hip: THREE.Object3D; knee: THREE.Object3D };
+   legR: { hip: THREE.Object3D; knee: THREE.Object3D };
+ };
++const nearOwnedGeometry = new WeakMap<THREE.Group, Set<THREE.BufferGeometry>>();
++
++function trackNearVillager(root: THREE.Group): void {
++  const owned = new Set<THREE.BufferGeometry>();
++  root.traverse(o => {
++    const m = o as THREE.Mesh;
++    if (m.isMesh && m.geometry) owned.add(m.geometry);
++  });
++  nearOwnedGeometry.set(root, owned);
++}
++
++/** Permanent near-rig retirement, not LOD visibility toggling. Undo the batch
++ * before detaching so its removed-event release cannot run a second time. */
++export function disposeNearVillager(root: THREE.Group): void {
++  const owned = nearOwnedGeometry.get(root);
++  if (!owned) return;
++  nearOwnedGeometry.delete(root);
++  (root.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
++  root.removeFromParent();
++  for (const geo of owned) geo.dispose();
++  const mats = root.userData.npcOwnedMaterials as Set<THREE.Material> | undefined;
++  if (mats) { for (const mat of mats) mat.dispose(); mats.clear(); }
++}
++
+ function releaseFarRepresentation(m: THREE.Object3D): void {
+   (m.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
+   const owned = new Set<THREE.BufferGeometry>();
+diff --git a/client/src/net/remote-players.ts b/client/src/net/remote-players.ts
+--- a/client/src/net/remote-players.ts
++++ b/client/src/net/remote-players.ts
+@@ -13,14 +13,39 @@
+   app: string;
+   /** G194: last applied wearGear signature */
+   gearSig: string;
++  releaseBase?: () => void;
+ }
+ 
+ export interface RemoteDeps {
+   scene: THREE.Scene;
+   makeRig(char: 'hero' | 'jacqueline' | 'adam', app?: Appearance): CharacterRig;
+   makeBlob(): THREE.Object3D;
++  /** Opt-in: fresh private base geometry/materials and blob, empty gear sockets. */
++  ownBase?(rig: CharacterRig, blob: THREE.Object3D): () => void;
+ }
+ 
++/** Snapshot fresh production remote base meshes and blob before wardrobe changes.
++ * Shared texture maps and later equipment are not owned by this snapshot. */
++export function ownRemoteBase(rig: CharacterRig, blob: THREE.Object3D): () => void {
++  const geometries = new Set<THREE.BufferGeometry>();
++  const materials = new Set<THREE.Material>();
++  for (const root of [rig.root, blob]) root.traverse(o => {
++    const m = o as THREE.Mesh;
++    if (!m.isMesh) return;
++    geometries.add(m.geometry);
++    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) materials.add(mat);
++  });
++  let retired = false;
++  return () => {
++    if (retired) return;
++    retired = true;
++    for (const geo of geometries) geo.dispose();
++    for (const mat of materials) mat.dispose();
++    geometries.clear();
++    materials.clear();
++  };
++}
++
+ /** Other family members: interpolated while online, lying on their last spot while offline. */
+ export class RemotePlayers {
+   private slots = new Map<string, Slot>();
+@@ -76,8 +101,9 @@
+           rig.root.name = `remote-${m.id}`;
+           rig.root.rotation.order = 'YXZ';
+           const blob = this.deps.makeBlob();
++          const releaseBase = this.deps.ownBase?.(rig, blob);
+           this.deps.scene.add(rig.root, blob);
+-          slot = { rig, blob, char: m.char, app: appCode, gearSig: '' };
++          slot = { rig, blob, char: m.char, app: appCode, gearSig: '', releaseBase };
+           this.slots.set(m.id, slot);
+         }
+         const { rig, blob } = slot;
+@@ -98,8 +124,8 @@
+         if (gearOf && rig.wearGear) {
+           const gear = gearOf(m.id);
+           if (gear && gear.sig !== slot.gearSig) {
+-            slot.gearSig = gear.sig;
+             rig.wearGear(gear.equipment, gear.grades);
++            slot.gearSig = gear.sig;
+           }
+         }
+         // G188: peel fine gear beyond HERO_GEAR_FULL_DIST
+@@ -116,7 +142,12 @@
+   private drop(id: string): void {
+     const s = this.slots.get(id);
+     if (!s) return;
+-    this.deps.scene.remove(s.rig.root, s.blob);
+     this.slots.delete(id);
++    if (s.releaseBase) {
++      (s.rig.root.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
++      this.deps.scene.remove(s.rig.root, s.blob);
++      try { s.rig.wearGear?.({}, {}); }
++      finally { s.releaseBase(); }
++    } else this.deps.scene.remove(s.rig.root, s.blob);
+   }
+ }
+diff --git a/client/src/actors/character.ts b/client/src/actors/character.ts
+--- a/client/src/actors/character.ts
++++ b/client/src/actors/character.ts
+@@ -76,6 +76,7 @@
+  */
+ export function mergeStatic(root: THREE.Object3D, hips: THREE.Object3D, skip: THREE.Object3D[] = []) {
+   root.updateMatrixWorld(true);
++  const retiredGeometry = new Set<THREE.BufferGeometry>();
+   const vertexMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.7, metalness: 0.03 });
+   const containers: THREE.Object3D[] = [hips];
+   hips.traverse((o) => {
+@@ -103,36 +104,51 @@
+     const inv = new THREE.Matrix4().copy(c.matrixWorld).invert();
+     for (const [material, list] of buckets) {
+       if (list.length < 2) continue;
+-      const geos = list.map((m) => {
+-        const g = m.geometry.clone();
+-        g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+-        const flat = g.index ? g.toNonIndexed() : g;
+-        for (const k of Object.keys(flat.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') flat.deleteAttribute(k);
+-        const n = flat.attributes.position.count;
+-        if (!flat.attributes.uv) flat.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+-        if (material === vertexMat) {
+-          const col = (m.material as THREE.MeshStandardMaterial).color;
+-          const arr = new Float32Array(n * 3);
+-          for (let i = 0; i < n; i++) {
+-            arr[i * 3] = col.r;
+-            arr[i * 3 + 1] = col.g;
+-            arr[i * 3 + 2] = col.b;
++      const temporary = new Set<THREE.BufferGeometry>();
++      let merged: THREE.BufferGeometry | null;
++      try {
++        const geos = list.map((m) => {
++          const g = m.geometry.clone();
++          temporary.add(g);
++          g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
++          const flat = g.index ? g.toNonIndexed() : g;
++          temporary.add(flat);
++          for (const k of Object.keys(flat.attributes)) if (k !== 'position' && k !== 'normal' && k !== 'uv') flat.deleteAttribute(k);
++          const n = flat.attributes.position.count;
++          if (!flat.attributes.uv) flat.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
++          if (material === vertexMat) {
++            const col = (m.material as THREE.MeshStandardMaterial).color;
++            const arr = new Float32Array(n * 3);
++            for (let i = 0; i < n; i++) {
++              arr[i * 3] = col.r;
++              arr[i * 3 + 1] = col.g;
++              arr[i * 3 + 2] = col.b;
++            }
++            flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+           }
+-          flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+-        }
+-        return flat;
+-      });
+-      const merged = mergeGeometries(geos, false);
++          return flat;
++        });
++        merged = mergeGeometries(geos, false);
++      } finally {
++        for (const geo of temporary) geo.dispose();
++      }
+       if (!merged) continue;
+       const mesh = new THREE.Mesh(merged, material);
+       mesh.castShadow = list.some((m) => m.castShadow);
+       for (const m of list) {
+         m.parent?.remove(m);
+-        m.geometry.dispose();
++        retiredGeometry.add(m.geometry);
+       }
+       c.add(mesh);
+     }
+   }
++  // Cloned limbs can share geometry across pivots or with an unmerged mesh.
++  // Retire only after all buckets have finished and the final rig no longer uses it.
++  root.traverse(o => {
++    const m = o as THREE.Mesh;
++    if (m.isMesh) retiredGeometry.delete(m.geometry);
++  });
++  for (const geo of retiredGeometry) geo.dispose();
+   return vertexMat;
+ }
+ 
+diff --git a/client/src/actors/hero-adult.ts b/client/src/actors/hero-adult.ts
+--- a/client/src/actors/hero-adult.ts
++++ b/client/src/actors/hero-adult.ts
+@@ -14,6 +14,7 @@
+  */
+ function bakeStatic(root: THREE.Object3D, pivots: THREE.Object3D[]) {
+   root.updateMatrixWorld(true);
++  const retiredGeometry = new Set<THREE.BufferGeometry>();
+   const boundary = new Set<THREE.Object3D>([root, ...pivots]);
+   const palette = new Set<string>();
+   const vertexMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0.02 });
+@@ -43,35 +44,50 @@
+     const inv = new THREE.Matrix4().copy(b.matrixWorld).invert();
+     for (const [material, list] of buckets) {
+       if (list.length < 2 && !material.userData.bakeable) continue;
+-      const geos = list.map((m) => {
+-        const g = m.geometry.clone();
+-        g.deleteAttribute('uv');
+-        g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+-        const flat = g.index ? g.toNonIndexed() : g;
+-        const col = (m.material as THREE.MeshStandardMaterial).color;
+-        const n = flat.attributes.position.count;
+-        const arr = new Float32Array(n * 3);
+-        for (let i = 0; i < n; i++) {
+-          arr[i * 3] = col.r;
+-          arr[i * 3 + 1] = col.g;
+-          arr[i * 3 + 2] = col.b;
+-        }
+-        flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+-        return flat;
+-      });
+-      const merged = mergeGeometries(geos, false);
++      const temporary = new Set<THREE.BufferGeometry>();
++      let merged: THREE.BufferGeometry | null;
++      try {
++        const geos = list.map((m) => {
++          const g = m.geometry.clone();
++          temporary.add(g);
++          g.deleteAttribute('uv');
++          g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
++          const flat = g.index ? g.toNonIndexed() : g;
++          temporary.add(flat);
++          const col = (m.material as THREE.MeshStandardMaterial).color;
++          const n = flat.attributes.position.count;
++          const arr = new Float32Array(n * 3);
++          for (let i = 0; i < n; i++) {
++            arr[i * 3] = col.r;
++            arr[i * 3 + 1] = col.g;
++            arr[i * 3 + 2] = col.b;
++          }
++          flat.setAttribute('color', new THREE.BufferAttribute(arr, 3));
++          return flat;
++        });
++        merged = mergeGeometries(geos, false);
++      } finally {
++        for (const geo of temporary) geo.dispose();
++      }
+       if (!merged) continue;
+       const mesh = new THREE.Mesh(merged, material);
+       mesh.castShadow = true;
+       for (const m of list) {
+         m.parent?.remove(m);
+-        m.geometry.dispose();
++        retiredGeometry.add(m.geometry);
+       }
+       b.add(mesh);
+     }
+     for (const n of nested) visit(n);
+   };
+   visit(root);
++  // Cloned limbs can share geometry across pivots or with an unmerged mesh.
++  // Retire only after all buckets have finished and the final rig no longer uses it.
++  root.traverse(o => {
++    const m = o as THREE.Mesh;
++    if (m.isMesh) retiredGeometry.delete(m.geometry);
++  });
++  for (const geo of retiredGeometry) geo.dispose();
+   vertexMat.userData.palette = [...palette];
+   root.traverse((o) => {
+     const m = o as THREE.Mesh;
+diff --git a/client/src/actors/gear-meshes.ts b/client/src/actors/gear-meshes.ts
+--- a/client/src/actors/gear-meshes.ts
++++ b/client/src/actors/gear-meshes.ts
+@@ -170,26 +170,48 @@
+   bag: THREE.Group;
+ }
+ 
++interface MountedGear {
++  id: string;
++  grade: number;
++  mesh: THREE.Object3D;
++}
++const mountedGear = new WeakMap<THREE.Group, MountedGear>();
++
+ export function clearGroup(g: THREE.Group) {
++  mountedGear.delete(g);
++  const geometries = new Set<THREE.BufferGeometry>();
+   while (g.children.length) {
+     const c = g.children[0]!;
+     g.remove(c);
+     c.traverse((o) => {
+       const m = o as THREE.Mesh;
+-      if (m.isMesh) m.geometry?.dispose?.();
++      if (m.isMesh && m.geometry) geometries.add(m.geometry);
+     });
+   }
++  for (const geo of geometries) geo.dispose();
+ }
+ 
+ function attach(g: THREE.Group, id: string | undefined, grade: number | undefined, builder: (grade?: number) => THREE.Object3D) {
+-  clearGroup(g);
+-  if (!id) return;
+-  const mesh = builder(grade ?? 0);
++  if (!id) {
++    if (g.children.length) clearGroup(g);
++    else mountedGear.delete(g);
++    return;
++  }
++  const actualGrade = grade ?? 0;
++  const old = mountedGear.get(g);
++  if (old?.id === id && Object.is(old.grade, actualGrade)
++    && g.children.length === 1 && g.children[0] === old.mesh) return;
++
++  // Build before clearing the previous item. A throwing builder leaves the
++  // previous socket intact and does not commit a successful signature.
++  const mesh = builder(actualGrade);
+   mesh.name = `gear:${id}`;
+   mesh.traverse((o) => {
+     (o as THREE.Mesh).castShadow = true;
+   });
++  clearGroup(g);
+   g.add(mesh);
++  mountedGear.set(g, { id, grade: actualGrade, mesh });
+ }
+ 
+ /** Apply equipment ids onto hero gear sockets. Unknown ids clear that slot. */
+diff --git a/client/src/render/world2/rig-batch.ts b/client/src/render/world2/rig-batch.ts
+--- a/client/src/render/world2/rig-batch.ts
++++ b/client/src/render/world2/rig-batch.ts
+@@ -29,6 +29,9 @@
+   geo: THREE.BufferGeometry;
+   mat: THREE.MeshStandardMaterial;
+   batch: number;
++  /** Immutable bake-time material class; the original material may mutate in place. */
++  bakedKey: string;
++  bakedVertexColors: boolean;
+   /** first vertex and vertex count in the batch geometry */
+   start: number;
+   count: number;
+@@ -100,17 +103,32 @@
+   p.mesh.layers.set(RIG_HIDDEN_LAYER);
+ }
+ 
++/** Compare the exact Float32 values that the bone texture receives, not JS doubles. */
++function writeBoneIfChanged(out: Float32Array, offset: number, matrix: THREE.Matrix4): boolean {
++  const e = matrix.elements;
++  for (let j = 0; j < 16; j++) {
++    if (!Object.is(out[offset + j], Math.fround(e[j]!))) {
++      matrix.toArray(out, offset);
++      return true;
++    }
++  }
++  return false;
++}
++
+ class PartSkeleton extends THREE.Skeleton {
+   private readonly rig: RigBatch;
+   private readonly batch: number;
++  private lastBoneTexture: THREE.DataTexture | null = null;
+   constructor(bones: THREE.Object3D[], rig: RigBatch, batch: number) {
+     super(bones as THREE.Bone[], bones.map(() => new THREE.Matrix4()));
+     this.rig = rig;
+     this.batch = batch;
+   }
+   override update(): void {
+-    if (this.boneMatrices) this.rig.sync(this.batch, this.boneMatrices);
+-    if (this.boneTexture !== null) this.boneTexture.needsUpdate = true;
++    const changed = this.boneMatrices ? this.rig.sync(this.batch, this.boneMatrices) : false;
++    const tex = this.boneTexture;
++    if (tex !== null && (changed || tex !== this.lastBoneTexture)) tex.needsUpdate = true;
++    this.lastBoneTexture = tex;
+   }
+ }
+ 
+@@ -200,7 +218,7 @@
+             base[i * 3 + 2] = c.itemSize > 2 ? c.getZ(i) : c.getX(i);
+           }
+         }
+-        const part: Part = { mesh: m, geo: g, mat, batch, start: at, count: n, base, r: -1, g: -1, b: -1, mask: m.layers.mask, dead: false };
++        const part: Part = { mesh: m, geo: g, mat, batch, bakedKey: key, bakedVertexColors: mat.vertexColors, start: at, count: n, base, r: -1, g: -1, b: -1, mask: m.layers.mask, dead: false };
+         writeColour(col, part);
+         parts.push(part);
+         at += n;
+@@ -244,41 +262,47 @@
+   }
+ 
+   /** Per frame, from the skeleton update the renderer runs once per frame for each batch mesh. */
+-  sync(batch: number, out: Float32Array): void {
++  sync(batch: number, out: Float32Array): boolean {
+     const parts = this.byBatch[batch]!;
+     const sk = this.meshes[batch]!;
++    const color = sk.geometry.attributes.color as THREE.BufferAttribute;
+     let recolour = false;
++    let changed = false;
+     for (let i = 0; i < parts.length; i++) {
+       const p = parts[i]!;
+       if (!p.dead) this.check(p);
+       if (p.dead || !this.shown(p.mesh)) {
+-        ZERO.toArray(out, i * 16);
++        if (writeBoneIfChanged(out, i * 16, ZERO)) changed = true;
+         continue;
+       }
+-      p.mesh.matrixWorld.toArray(out, i * 16);
++      if (writeBoneIfChanged(out, i * 16, p.mesh.matrixWorld)) changed = true;
+       const c = p.mat.color;
+       if (c.r !== p.r || c.g !== p.g || c.b !== p.b) {
+-        writeColour(sk.geometry.attributes.color!.array as Float32Array, p);
++        writeColour(color.array as Float32Array, p);
++        // Keep earlier pending ranges: multiple syncs may occur before the renderer uploads.
++        if (p.count > 0) color.addUpdateRange(p.start * 3, p.count * 3);
+         recolour = true;
+       }
+     }
+     if (recolour) {
+-      sk.geometry.attributes.color!.needsUpdate = true;
++      color.needsUpdate = true;
+       rigBatchStats.recolours++;
+     }
++    return changed;
+   }
+ 
+   /** A part whose material or geometry changed under us: re-file it, or let it draw itself again. */
+   private check(p: Part): void {
+     const m = p.mesh;
+     if (m.geometry !== p.geo) return this.fallback(p);
+-    if (m.material === p.mat && batchableMaterial(p.mat)) return;
+-    if (batchableMaterial(m.material) && batchKey(m.material) === batchKey(p.mat) && (m.material.vertexColors === p.mat.vertexColors)) {
+-      p.mat = m.material;
++    const mat = m.material;
++    if (!batchableMaterial(mat) || mat.vertexColors !== p.bakedVertexColors || batchKey(mat) !== p.bakedKey) {
++      return this.fallback(p);
++    }
++    if (mat !== p.mat) {
++      p.mat = mat;
+       p.r = -1; // repaint
+-      return;
+     }
+-    this.fallback(p);
+   }
+ 
+   private fallback(p: Part): void {
+@@ -300,11 +324,24 @@
+   stale(): boolean {
+     let lost = 0;
+     for (const p of this.parts) if (p.dead || !this.shown(p.mesh)) lost++;
+-    let fresh = 0;
+-    this.root.traverseVisible((o) => {
+-      if (o !== this.root && eligible(o)) fresh++;
+-    });
+-    return fresh >= 3 || (lost > 0 && lost >= this.parts.length * 0.5 && fresh >= 2);
++    let fresh = 0;
++    const freshClasses = new Map<string, number>();
++    this.root.traverseVisible((o) => {
++      if (o === this.root || !eligible(o)) return;
++      fresh++;
++      const key = batchKey(o.material as THREE.MeshStandardMaterial);
++      freshClasses.set(key, (freshClasses.get(key) ?? 0) + 1);
++    });
++    if (!(fresh >= 3 || (lost > 0 && lost >= this.parts.length * 0.5 && fresh >= 2))) return false;
++    // A singleton material class is left unbatched by bake(). Do not rebuild the
++    // entire rig repeatedly for singletons that cannot join any other part.
++    for (const n of freshClasses.values()) if (n >= 2) return true;
++    for (const p of this.parts) {
++      if (p.dead || !this.shown(p.mesh) || p.mesh.geometry !== p.geo) continue;
++      const mat = p.mesh.material;
++      if (batchableMaterial(mat) && freshClasses.has(batchKey(mat))) return true;
++    }
++    return false;
+   }
+ 
+   /** GPU buffers go when the rig leaves the scene; they come back by themselves if it is added again. */
+diff --git a/client/src/render/world2/sector-cull.ts b/client/src/render/world2/sector-cull.ts
+--- a/client/src/render/world2/sector-cull.ts
++++ b/client/src/render/world2/sector-cull.ts
+@@ -91,12 +91,13 @@
+ // draws only the near block (onBeforeShadow); the camera pass still draws every visible cell. Quality settings unchanged.
+ /** Cells whose nearest edge is within this many metres of the camera are drawn into the shadow map (box half-diagonal ~40 + margin). */
+ export const SHADOW_NEAR_M = 64;
+-function installShadowLimit(mesh: THREE.InstancedMesh, st: State): void {
++function installShadowLimit(mesh: THREE.InstancedMesh): void {
+   if (mesh.userData.shNear) return;
+   mesh.userData.shNear = true;
+   let saved = -1;
+   mesh.onBeforeShadow = () => {
+-    if (cullStats.off || st.nearW >= mesh.count) return;
++    const st = states.get(mesh); // capture() can replace the state after this hook was installed
++    if (!st || cullStats.off || st.nearW >= mesh.count) return;
+     saved = mesh.count;
+     mesh.count = st.nearW;
+   };
+@@ -174,7 +175,7 @@
+     st.density = density;
+     st.key = STALE;
+   }
+-  installShadowLimit(mesh, st); // LEAD
++  installShadowLimit(mesh); // LEAD
+   const visNear: number[] = []; // LEAD: cells inside the shadow box come first
+   const visFar: number[] = [];
+   for (let c = 0; c < st.cells.length; c++) {
+@@ -188,6 +189,14 @@
+     if (cullStats.off || frustum.intersectsSphere(s)) (edge <= SHADOW_NEAR_M ? visNear : visFar).push(c * 4 + (o.thin3Dist !== undefined && edge > o.thin3Dist ? 3 : o.thinDist !== undefined && edge > o.thinDist ? 2 : 1));
+   }
+   const vis = visNear.concat(visFar); // LEAD
++  // Near/far boundary can move without changing the packed order: refresh shadow count independently.
++  let nearW = 0;
++  for (const v of visNear) {
++    const cell = st.cells[v >> 2]!;
++    const take = density >= 1 ? cell.n : Math.ceil(cell.n * density);
++    nearW += Math.ceil(take / (v & 3));
++  }
++  st.nearW = nearW;
+   cullStats.cells += st.cells.length;
+   cullStats.visibleCells += vis.length;
+   cullStats.instances += st.total;
+@@ -196,10 +205,7 @@
+     const arr = mesh.instanceMatrix.array as Float32Array;
+     const extra = st.extra;
+     let w = 0;
+-    let nearW = 0; // LEAD
+-    let vi = 0; // LEAD
+     for (const v of vis) {
+-      if (vi++ === visNear.length) nearW = w; // LEAD: the near block ends here
+       const cell = st.cells[v >> 2]!;
+       const stride = v & 3;
+       const take = density >= 1 ? cell.n : Math.ceil(cell.n * density);
+@@ -217,8 +223,6 @@
+       for (const e of extra) (e.attr.array as Float32Array).set(e.src.subarray(cell.start * e.size, (cell.start + take) * e.size), w * e.size);
+       w += take;
+     }
+-    if (visNear.length >= vis.length) nearW = w; // LEAD: no far cells
+-    st.nearW = nearW; // LEAD
+     mesh.count = w;
+     mesh.instanceMatrix.clearUpdateRanges();
+     mesh.instanceMatrix.addUpdateRange(0, Math.max(1, w) * 16);
+diff --git a/scripts/bench-eval.mjs b/scripts/bench-eval.mjs
+--- a/scripts/bench-eval.mjs
++++ b/scripts/bench-eval.mjs
+@@ -7,11 +7,87 @@
+ 
+ const fpsOf = (p) => (p.meanMs > 0 ? Math.round((1000 / p.meanMs) * 10) / 10 : 0);
+ 
++/** Optional, externally supplied ordinary WD-1 plan. Legacy callers stay permissive.
++ * Checks reported coverage/configuration and availability of modern metrics, not
++ * actual elapsed capture duration, thermal equivalence or GPU provenance. The
++ * caller must supply an approved minimum sampled-ms floor, not a default. A/B
++ * and Golden plans need their own approved expectations, not this normal plan.
++ */
++function expectedPlanProblems(report, expected) {
++  const problems = [];
++  const names = (a) => Array.isArray(a) && a.length > 0 && a.every(x => typeof x === 'string' && x.trim() === x && x.length > 0) && new Set(a).size === a.length;
++  const offNames = a => Array.isArray(a) && (a.length === 0 || names(a));
++  if (!expected || typeof expected !== 'object' || typeof expected.build !== 'string' || !expected.build.trim() ||
++      !names(expected.tiers) || !expected.tiers.every(t => ['low', 'medium', 'high', 'ultra'].includes(t)) ||
++      !names(expected.spots) || !expected.spots.every(s => ['camp', 'forest', 'lake', 'village', 'hill'].includes(s)) ||
++      !Number.isFinite(expected.secs) || expected.secs <= 0 || expected.secs > 600 ||
++      !Number.isFinite(expected.minSampleMs) || expected.minSampleMs <= 0 || expected.minSampleMs > expected.secs * 1000 ||
++      typeof expected.orbit !== 'boolean' || !offNames(expected.off)) return ['invalid expected ordinary benchmark plan'];
++  if (report?.build !== expected.build) problems.push('unexpected build');
++  if (report?.setup?.secs !== expected.secs) problems.push('unexpected nominal duration');
++  if (report?.setup?.orbit !== expected.orbit) problems.push('unexpected orbit');
++  if (typeof report?.renderer !== 'string' || !report.renderer.trim() || typeof report?.viewport !== 'string' ||
++      !/^\d+x\d+$/.test(report.viewport) || !Number.isFinite(report?.dpr) || report.dpr <= 0) problems.push('missing render context');
++  if (report?.ab != null) problems.push('A/B report is not an ordinary plan');
++  const wanted = new Set(expected.tiers.flatMap(t => expected.spots.map(s => t + '/' + s)));
++  const seenTiers = new Set();
++  const seen = new Set();
++  const positive = x => Number.isFinite(x) && x > 0;
++  const nonnegative = x => Number.isFinite(x) && x >= 0;
++  for (const t of Array.isArray(report?.tiers) ? report.tiers : []) {
++    if (!t || typeof t.tier !== 'string' || !Array.isArray(t.points)) continue; // base evaluator reports malformed data
++    if (seenTiers.has(t.tier)) problems.push('duplicate tier ' + t.tier);
++    seenTiers.add(t.tier);
++    if (!expected.tiers.includes(t.tier) || t.label !== t.tier || t.warm === true ||
++        !offNames(t.off) || t.off.length !== expected.off.length || t.off.some(x => !expected.off.includes(x)))
++      problems.push('unexpected tier configuration ' + t.tier);
++    for (const p of t.points) {
++      if (!p || typeof p.name !== 'string') continue;
++      const key = t.tier + '/' + p.name;
++      if (seen.has(key)) problems.push('duplicate point ' + key);
++      if (!wanted.has(key)) problems.push('unexpected point ' + key);
++      seen.add(key);
++      // Three samples are required to have first/last thirds (frameStats).
++      // The rounded mean gives a conservative lower bound, not an elapsed clock.
++      if (!Number.isInteger(p.frames) || p.frames < 3 || !positive(p.meanMs) ||
++          !positive(p.p95Ms) || !positive(p.p99Ms) || !positive(p.worstMs) || p.p95Ms > p.p99Ms || p.p99Ms > p.worstMs ||
++          !nonnegative(p.low1Fps) || !positive(p.fpsFirst) || !nonnegative(p.fpsLast) ||
++          !Number.isInteger(p.slow33) || p.slow33 < 0 || p.slow33 > p.frames || !positive(p.pixelRatio) ||
++          !Number.isInteger(p.calls) || p.calls < 0 || !Number.isInteger(p.triangles) || p.triangles < 0)
++        problems.push(key + ': incomplete modern frame metrics');
++      else if (p.frames * Math.max(0, p.meanMs - 0.05) < expected.minSampleMs)
++        problems.push(key + ': insufficient sampled duration for expected plan');
++    }
++  }
++  for (const key of wanted) if (!seen.has(key)) problems.push('missing point ' + key);
++  return problems;
++}
++
+ /** One row per tier x scene with the verdict. */
+-export function evaluate(report, targets = TARGETS) {
++export function evaluate(report, targets = TARGETS, expected = undefined) {
+   const rows = [];
+-  for (const t of report?.tiers ?? []) {
+-    for (const p of t.points ?? []) {
++  const incomplete = [];
++  const tiers = Array.isArray(report?.tiers) ? report.tiers : [];
++  if (report?.done !== true) incomplete.push('report not completed');
++  if (!tiers.length) incomplete.push('no tiers');
++  for (const t of tiers) {
++    if (!t || typeof t.tier !== 'string' || !t.tier.trim() || !Array.isArray(t.points) || !t.points.length) {
++      incomplete.push('missing or empty tier');
++      continue;
++    }
++    for (const p of t.points) {
++      if (!p || typeof p.name !== 'string' || !p.name.trim()) {
++        incomplete.push('missing scene');
++        continue;
++      }
++      if (!Number.isInteger(p.frames) || p.frames <= 0 || !Number.isFinite(p.meanMs) || p.meanMs <= 0)
++        incomplete.push(t.tier + '/' + p.name + ': invalid frame sample');
++      for (const key of ['low1Fps', 'worstMs', 'fpsFirst', 'fpsLast', 'slow33']) {
++        if (p[key] !== undefined && (!Number.isFinite(p[key]) || p[key] < 0))
++          incomplete.push(t.tier + '/' + p.name + ': invalid ' + key);
++      }
++      if (p.slow33 !== undefined && (!Number.isInteger(p.slow33) || p.slow33 > p.frames))
++        incomplete.push(t.tier + '/' + p.name + ': invalid slow frame count');
+       const fps = fpsOf(p);
+       const slowFrac = p.frames > 0 && typeof p.slow33 === 'number' ? p.slow33 / p.frames : null;
+       const tail = p.fpsFirst > 0 && typeof p.fpsLast === 'number' ? p.fpsLast / p.fpsFirst : null;
+@@ -27,7 +103,10 @@
+       });
+     }
+   }
+-  return { ok: rows.length > 0 && rows.every((r) => r.pass), empty: rows.length === 0, rows };
++  if (expected !== undefined) incomplete.push(...expectedPlanProblems(report, expected));
++  const invalid = report?.invalid != null && report.invalid !== false && report.invalid !== '';
++  const status = invalid ? 'INVALID' : incomplete.length || !rows.length ? 'INCOMPLETE' : rows.every(r => r.pass) ? 'PASS' : 'FAIL';
++  return { ok: status === 'PASS', empty: rows.length === 0, rows, status, incomplete, invalid: invalid ? report.invalid : null };
+ }
+ 
+ /** Change per tier x scene against an earlier verdict: fps and 1 % low deltas, status 'better' | 'worse' | 'same' (beyond +-5 % FPS). */
+@@ -54,11 +133,13 @@
+       r.tier.padEnd(7), r.scene.padEnd(9), String(r.fps).padStart(5), String(r.low1 ?? '-').padStart(6),
+       (r.slowFrac === null ? '-' : `${Math.round(r.slowFrac * 1000) / 10}%`).padStart(6),
+       (r.tail === null ? '-' : `${Math.round(r.tail * 100)}%`).padStart(5), String(r.draws ?? '-').padStart(7), String(r.tris ?? '-').padStart(8),
+-      String(r.bound ?? '-').padStart(6), (r.pass ? 'PASS' : 'FAIL').padStart(8),
++      String(r.bound ?? '-').padStart(6), (v.status === 'INVALID' || v.status === 'INCOMPLETE' ? v.status : r.pass ? 'PASS' : 'FAIL').padStart(8),
+       d && d.status !== 'new' ? `  ${d.status} (${d.dFps >= 0 ? '+' : ''}${d.dFps} FPS)` : d ? '  new' : '',
+     ].join(' '));
+     for (const f of r.fails) out.push(`          - ${f}`);
+   }
+-  out.push(v.empty ? 'NO DATA: the run produced no points' : v.ok ? 'ALL SCENES PASS' : 'SOME SCENES FAIL');
++  if (v.status === 'INVALID') out.push('INVALID: ' + String(v.invalid));
++  else if (v.status === 'INCOMPLETE') out.push('INCOMPLETE: ' + (v.empty ? 'NO DATA: ' : '') + v.incomplete.join('; '));
++  else out.push(v.empty ? 'NO DATA: the run produced no points' : v.ok ? 'ALL SCENES PASS' : 'SOME SCENES FAIL');
+   return out.join('\n');
+ }
+diff --git a/tests/lead-bench-eval.test.ts b/tests/lead-bench-eval.test.ts
+--- a/tests/lead-bench-eval.test.ts
++++ b/tests/lead-bench-eval.test.ts
+@@ -35,6 +35,27 @@
+     expect(v.rows[0].low1).toBeNull();
+     expect(v.rows[0].tail).toBeNull();
+   });
++  it('separates invalid, incomplete and measured failure', () => {
++    const healthy = rep([pt('camp', 16)]);
++    for (const [report, status] of [
++      [{ ...healthy, invalid: 'Battery Saver' }, 'INVALID'],
++      [{ ...healthy, invalid: 'page hidden', done: false }, 'INVALID'],
++      [{ ...healthy, done: false }, 'INCOMPLETE'],
++      [{ tiers: healthy.tiers }, 'INCOMPLETE'],
++      [rep([pt('camp', 16, { frames: 0 })]), 'INCOMPLETE'],
++      [{ ...healthy, tiers: [...healthy.tiers, { tier: 'ultra', points: [] }] }, 'INCOMPLETE'],
++      [rep([pt('camp', 16, { low1Fps: NaN })]), 'INCOMPLETE'],
++      [{ done: true, tiers: [null] }, 'INCOMPLETE'],
++    ] as const) {
++      const v = evaluate(report);
++      expect(v.ok).toBe(false);
++      expect(v.status).toBe(status);
++      expect(formatVerdict(v)).toContain(status);
++      expect(formatVerdict(v)).not.toContain('ALL SCENES PASS');
++    }
++    expect(evaluate(healthy).status).toBe('PASS');
++    expect(evaluate(rep([pt('camp', 25)])).status).toBe('FAIL');
++  });
+   it('targets are the HOWTO ones', () => {
+     expect(TARGETS).toMatchObject({ meanFps: 55, low1Fps: 40 });
+   });
+diff --git a/client/src/render/bench.ts b/client/src/render/bench.ts
+--- a/client/src/render/bench.ts
++++ b/client/src/render/bench.ts
+@@ -27,6 +27,8 @@
+   worstMs?: number;
+   /** Frames slower than 250 ms: seconds after the point started recording and their length (a start-up stall shows at ~0 s). */
+   hitches?: { at: number; ms: number }[];
++  /** Opt-in review contract: full elapsed window from record entry to first callback at/after deadline. */
++  windowTiming?: { version: 2; nominalMs: number; observedMs: number; sampledMs: number; openingGapMs: number | null; overshootMs: number };
+   slow33?: number;
+   fpsFirst?: number;
+   fpsLast?: number;
+@@ -39,7 +41,7 @@
+   /** Chrome-only JS heap (MB); Safari has no such API, read memory in Web Inspector > Timelines / Xcode. */
+   jsHeapMB?: number;
+   /** P1: GPU memory at the end of the point (MB): GL textures, GL buffers, scene textures (deduped, estimated). */
+-  mem?: { glTexMB: number; glBufMB: number; rbMB: number; sceneTexMB: number; sceneGeoMB: number; sceneTextures: number };
++  mem?: { glTexMB: number; glBufMB: number; rbMB: number; sceneTexMB: number; sceneGeoMB: number; sceneTextures: number; glTracked?: boolean };
+ }
+ export interface BenchTier {
+   tier: Q;
+@@ -207,6 +209,9 @@
+   private readonly orbit: boolean;
+   private readonly only: string[] | null;
+   private rec0 = 0;
++  private openingGapMs: number | null = null;
++  private observedMs = 0;
++  private closePending = false;
+   private tierIx = 0;
+   private spots: Spot[] = [];
+   private spotIx = -1;
+@@ -288,11 +293,13 @@
+     wake.textContent = '☀ …';
+     document.body.appendChild(wake);
+     keepScreenAwake((st) => {
++      if (this.report.done) return;
+       this.report.wakeLock = st;
+       wake.textContent = st === 'on' ? '☀ screen stays on' : st === 'tap' ? '👆 tap once: keep the screen on (and set Auto-Lock: Never)' : '⚠ cannot keep the screen on: set Auto-Lock: Never';
+       wake.style.background = st === 'on' ? 'rgba(20,110,50,.8)' : 'rgba(150,60,0,.9)';
+     });
+     const flag = (why: string): void => {
++      if (this.report.done) return;
+       this.report.invalid = why;
+       wake.textContent = '⚠ ' + why;
+       wake.style.background = 'rgba(170,20,20,.92)';
+@@ -311,6 +318,12 @@
+   /** Before render: pin the world (noon, clear sky), put the hero and the camera on the current spot. */
+   update(now: number, cam: THREE.PerspectiveCamera): void {
+     if (!this.active) return;
++    // End frame snapshotted after render; transition at next pre-render update.
++    if (this.closePending) {
++      this.closePending = false;
++      this.next(now, true);
++      if (!this.active) return;
++    }
+     const st = this.game.state;
+     st.timeOfDay = 0.38;
+     st.weather = 'clear';
+@@ -327,17 +340,18 @@
+       this.runMicro(now, cam);
+       return;
+-    } else if (this.phase === 'settle' && now - this.phaseAt > SETTLE_MS) {
++    } else if (this.phase === 'settle' && !this.micro && now - this.phaseAt > SETTLE_MS) {
+       this.phase = 'record';
+       this.phaseAt = now;
+       this.rec0 = now;
++      this.openingGapMs = this.lastNow > 0 ? now - this.lastNow : null;
++      this.observedMs = 0;
++      this.lastNow = now; // entry establishes the first timestamp, not a sample
+       this.ms = [];
+       this.hitchList = [];
+       this.cpu = [];
+       this.calls = 0;
+       this.live = { triangles: 0, geometries: 0, textures: 0, programs: 0 };
+-    } else if (this.phase === 'record' && now - this.phaseAt > this.pointMs) {
+-      this.next(now);
+-    }
++    } // sample() snapshots the end frame; next update changes tier/scene
+     const s0 = this.spots[Math.max(0, this.spotIx)];
+     if (!s0 || this.phase === 'done') return;
+     // WD-1: a slow full turn while recording, so the view (and the streaming) changes like in play (WD_CONTRACT.orbitTurns)
+@@ -374,7 +388,8 @@
+     if (!this.active) return;
+     const dt = this.lastNow ? now - this.lastNow : 0;
+     this.lastNow = now;
+-    if (this.phase !== 'record') return;
++    if (this.phase !== 'record' || this.closePending) return;
++    this.observedMs = now - this.rec0;
+     if (dt > 250 && this.hitchList.length < 8) this.hitchList.push({ at: Math.round((now - this.rec0) / 100) / 10, ms: Math.round(dt) });
+     if (dt > 0) {
+       this.ms.push(dt);
+@@ -387,6 +402,10 @@
+       textures: info.memory.textures,
+       programs: info.programs?.length ?? 0,
+     };
++    if (!this.micro && this.observedMs >= this.pointMs) {
++      this.finishPoint();
++      this.closePending = true;
++    }
+   }
+ 
+   private finishPoint(): void {
+@@ -410,6 +429,7 @@
+       low1Fps: fs.low1Fps,
+       worstMs: fs.worstMs,
+       hitches: this.hitchList,
++      ...(!this.micro ? { windowTiming: { version: 2 as const, nominalMs: this.pointMs, observedMs: this.observedMs, sampledMs: this.ms.reduce((a, b) => a + b, 0), openingGapMs: this.openingGapMs, overshootMs: Math.max(0, this.observedMs - this.pointMs) } } : {}),
+       slow33: fs.slow33,
+       fpsFirst: fs.fpsFirst,
+       fpsLast: fs.fpsLast,
+@@ -424,7 +444,7 @@
+     const r = this.report;
+     const pr = point.mem;
+     // | device | build | tier | scene | secs | mean FPS | 1% low | worst ms | >33 ms | first -> last third | draws | tris | GPU tex MB | note |
+-    r.rows!.push(`| ${r.setup?.screen ?? ''} @${r.dpr}x | ${r.build} | ${this.cur.tier} | ${point.name} | ${r.setup?.secs ?? 0} | ${fs.meanFps} | ${point.low1Fps} | ${point.worstMs} | ${point.slow33} | ${point.fpsFirst}->${point.fpsLast} | ${point.calls} | ${point.triangles} | ${pr ? pr.glTexMB + pr.sceneTexMB : ''} | cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio} |`);
++    r.rows!.push(`| ${r.setup?.screen ?? ''} @${r.dpr}x | ${r.build} | ${this.cur.tier} | ${point.name} | ${r.setup?.secs ?? 0} | ${fs.meanFps} | ${point.low1Fps} | ${point.worstMs} | ${point.slow33} | ${point.fpsFirst}->${point.fpsLast} | ${point.calls} | ${point.triangles} | ${pr?.glTracked ? pr.glTexMB : ''} | cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio} |`);
+     const ua = navigator.userAgent;
+     const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'browser';
+     r.matched!.push(
+@@ -440,10 +460,10 @@
+         stats: fs,
+         draws: point.calls,
+         tris: point.triangles,
+-        texMB: pr ? Math.round((pr.glTexMB + pr.sceneTexMB) * 10) / 10 : '',
++        texMB: pr?.glTracked ? pr.glTexMB : '',
+         memMB: point.jsHeapMB ?? '',
+         thermal: 'n/a (web)',
+-        note: `cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio}`,
++        note: `cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio}; tex=GL requested estimate${pr ? `; scene tex estimate ${pr.sceneTexMB} MiB; GL tracking ${pr.glTracked ? 'on' : 'unavailable'}` : '; unavailable'}`,
+       }),
+     );
+   }
+@@ -453,6 +473,7 @@
+     const m = this.mem();
+     const r = (b: number) => Math.round((b / 1048576) * 10) / 10;
+     return {
++      glTracked: m.gl !== null,
+       glTexMB: r(m.gl?.textureBytes ?? 0),
+       glBufMB: r(m.gl?.bufferBytes ?? 0),
+       rbMB: r(m.gl?.renderbufferBytes ?? 0),
+@@ -471,8 +492,8 @@
+     this.report.tiers.push(this.cur);
+   }
+ 
+-  private next(now: number): void {
+-    if (this.phase === 'record') this.finishPoint();
++  private next(now: number, pointFinished = false): void {
++    if (this.phase === 'record' && !pointFinished) this.finishPoint();
+     this.spotIx++;
+     if (!this.spots.length) {
+       this.spots = (this.golden && goldenSpots()) || pickSpots(this.game);
+@@ -486,7 +507,7 @@
+         this.phase = 'done';
+         this.setOff?.([]);
+         this.summarize();
+-        this.report.lite = (window as unknown as { __tfDynLite?: { t: number; on: boolean; ms: number }[] }).__tfDynLite ?? []; // stage-2 governor events (when, on/off, how long the switch itself took)
++        this.report.lite = ((window as unknown as { __tfDynLite?: { t: number; on: boolean; ms: number }[] }).__tfDynLite ?? []).map((event) => ({ ...event })); // stage-2 governor events (when, on/off, how long the switch itself took)
+         this.report.done = true;
+         this.active = false;
+         this.show();
+diff --git a/scripts/bench-mac.mjs b/scripts/bench-mac.mjs
+--- a/scripts/bench-mac.mjs
++++ b/scripts/bench-mac.mjs
+@@ -3,9 +3,9 @@
+  *   npm run bench:mac                                  production build, Chrome (real GPU), 3 scenes x 60 s, dynamic resolution on
+  *   npm run bench:mac -- --browser webkit              Playwright WebKit (same engine as Safari, not Safari itself)
+  *   npm run bench:mac -- --url http://localhost:4851/ --secs 20     a local build (vite dev is NOT comparable: unbundled)
+- *   options: --browser chrome|chromium|webkit  --secs N  --tier high|medium|low  --spots camp,village,forest  --headless  --strict
++ *   options: --browser chrome|chromium|webkit  --secs N  --tier high|medium|low  --spots camp,village,forest  --fixed  --headless  --strict
+  *
+- * Opens <url>?bench=1&secs=..&tier=..&spots=..&dyn=1, waits for window.__tfBench.done, saves the raw report to
++ * Opens <url>?bench=1&secs=..&tier=..&spots=..&dyn=1 (omit dyn with --fixed), waits for window.__tfBench.done, saves the raw report to
+  * docs/perf/runs/<date>-<browser>.json, prints the verdict (scripts/bench-eval.mjs) and the change against the previous run of
+  * the same browser. Exit code 1 with --strict when a scene misses the targets (a CI / pre-merge gate). Plug the Mac in and close
+  * other apps first (docs/perf/WD-1-HOWTO.md). Safari itself cannot be driven from here: use the iPhone "Send to studio" button. */
+@@ -34,7 +34,11 @@
+   : await chromium.launch({ ...launchOpts, channel: 'chrome', args: ['--ignore-gpu-blocklist'] });
+ const ctx = await browser.newContext({ viewport: { width: 1470, height: 835 }, deviceScaleFactor: 2 });
+ const page = await ctx.newPage();
+-const target = `${url}${url.includes('?') ? '&' : '?'}bench=1&secs=${secs}&tier=${tier}&spots=${spots}&dyn=1`;
++const targetUrl = new URL(url);
++for (const [key, value] of Object.entries({ bench: '1', secs: String(secs), tier, spots })) targetUrl.searchParams.set(key, value);
++if (flag('fixed')) targetUrl.searchParams.delete('dyn');
++else targetUrl.searchParams.set('dyn', '1');
++const target = targetUrl.toString();
+ console.log(`bench: ${browserName} -> ${target}`);
+ await page.goto(target, { waitUntil: 'domcontentloaded' });
+ const budgetMs = (secs * spots.split(',').length * tier.split(',').length + 180) * 1000;
+diff --git a/godot/scripts/bench.gd b/godot/scripts/bench.gd
+--- a/godot/scripts/bench.gd
++++ b/godot/scripts/bench.gd
+@@ -28,6 +28,9 @@
+ var _loop := 0
+ var _ms := PackedFloat64Array()
+ var _last_us := 0
++var _prev_callback_us := 0
++var _opening_gap_ms: Variant = null
++var _observed_ms := 0.0
+ var _draws := 0
+ var _tris := 0
+ var _start_us := 0
+@@ -106,6 +109,8 @@
+ 	if _spots.is_empty() or _phase == "done":
+ 		return
+ 	var now := Time.get_ticks_usec()
++	var previous := _prev_callback_us
++	_prev_callback_us = now
+ 	var since_ms := (now - _phase_us) / 1000.0
+ 	if _phase == "warm":
+ 		if since_ms > float(_contract.get("warmMs", 3500)):
+@@ -115,7 +120,9 @@
+ 			_phase = "record"
+ 			_phase_us = now
+ 			_ms = PackedFloat64Array()
+-			_last_us = 0
++			_last_us = now # same start timestamp as the web recorder
++			_opening_gap_ms = (now - previous) / 1000.0 if previous > 0 else null
++			_observed_ms = 0.0
+ 			_draws = 0
+ 			_tris = 0
+ 	elif _phase == "record":
+@@ -123,12 +130,14 @@
+ 		if _last_us > 0:
+ 			_ms.append((now - _last_us) / 1000.0)
+ 		_last_us = now
++		_observed_ms = since_ms
+ 		_draws = maxi(_draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+ 		_tris = maxi(_tris, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+-		if since_ms > secs * 1000.0:
++		if since_ms >= secs * 1000.0:
+ 			_next(now)
+ 	if _phase != "done":
+-		_place(clampf(since_ms / (secs * 1000.0), 0.0, 1.0) if _phase == "record" else 0.0)
++		# _phase_us may have changed in this callback: do not use stale settle elapsed time.
++		_place(clampf((now - _phase_us) / (secs * 1000000.0), 0.0, 1.0) if _phase == "record" else 0.0)
+ 
+ 
+ func _place(phase: float) -> void:
+@@ -224,6 +233,10 @@
+ 	var res := "%dx%d" % [int(vp.size.x * vp.scaling_3d_scale), int(vp.size.y * vp.scaling_3d_scale)] # the 3D internal resolution
+ 	var fb := fallback_reason()
+ 	var point := {"scene": scene, "loop": _loop, "stats": st, "draws": _draws, "tris": _tris, "texMB": tex, "videoMB": vid, "memMB": mem, "res": res, "fallback": fb}
++	var sampled_ms := 0.0
++	for interval in _ms:
++		sampled_ms += interval
++	point["windowTiming"] = {"version": 2, "nominalMs": secs * 1000.0, "observedMs": _observed_ms, "sampledMs": sampled_ms, "openingGapMs": _opening_gap_ms, "overshootMs": maxf(0.0, _observed_ms - secs * 1000.0)}
+ 	_points.append(point)
+ 	var note := ("stress loop %d" % _loop) if _loop > 0 else ""
+ 	if int(st.frames) < 10:
+diff --git a/client/src/render/gpu-mem.ts b/client/src/render/gpu-mem.ts
+--- a/client/src/render/gpu-mem.ts
++++ b/client/src/render/gpu-mem.ts
+@@ -33,6 +33,7 @@
+ }
+ interface RendererLike {
+   info: { memory: { textures: number; geometries: number } };
++  getContext?(): WebGLRenderingContext | WebGL2RenderingContext;
+ }
+ 
+ /**
+@@ -86,9 +87,12 @@
+   tex: Map<WebGLTexture, Map<string, number>>;
+   buf: Map<WebGLBuffer, number>;
+   rb: Map<WebGLRenderbuffer, number>;
++  syncLoss(): boolean;
+ }
+ 
+-let tracker: Tracker | null = null;
++// Keep renderer contexts separate; no cross-context fallback for explicit queries.
++const trackers = new WeakMap<WebGLRenderingContext | WebGL2RenderingContext, Tracker>();
++let latestTracker: Tracker | null = null;
+ 
+ /** Bytes per texel of a sized or unsized internal format (WebGL2 constants). Unknown → 4. */
+ function bpp(fmt: number): number {
+@@ -198,19 +202,48 @@
+   return [s.videoWidth || s.naturalWidth || s.width || 0, s.videoHeight || s.naturalHeight || s.height || 0];
+ }
+ 
++/** Requested bytes, not resident VRAM. WebGL 2 typed offsets/counts use elements. */
++function viewUploadBytes(data: unknown, offset = 0, length = 0): number | null {
++  if (!ArrayBuffer.isView(data)) return null;
++  const stride = (data as { BYTES_PER_ELEMENT?: number }).BYTES_PER_ELEMENT ?? 1;
++  const total = data.byteLength / stride;
++  if (!Number.isSafeInteger(offset) || offset < 0 || offset > total || !Number.isSafeInteger(length) || length < 0) return null;
++  const count = length || total - offset;
++  return count <= total - offset ? count * stride : null;
++}
++function compressedUploadBytes(data: unknown, offset = 0, length = 0): number | null {
++  // Numeric overload: imageSize in bytes, then PBO offset (not allocation size).
++  if (typeof data === 'number') return Number.isSafeInteger(data) && data >= 0 && Number.isSafeInteger(offset) && offset >= 0 ? data : null;
++  return viewUploadBytes(data, offset, length);
++}
++
+ /** Wrap the allocation entry points of one context. Idempotent per context. */
+ export function instrumentGl(glIn: WebGLRenderingContext | WebGL2RenderingContext): void {
+-  const gl = glIn as WebGL2RenderingContext & { __tfMem?: boolean };
+-  if (gl.__tfMem) return;
+-  gl.__tfMem = true;
+-  const t: Tracker = { tex: new Map(), buf: new Map(), rb: new Map() };
+-  tracker = t;
++  const gl = glIn as WebGL2RenderingContext;
++  if (trackers.has(gl)) return;
++  const t: Tracker = { tex: new Map(), buf: new Map(), rb: new Map(), syncLoss: () => false };
++  trackers.set(gl, t);
++  latestTracker = t;
+ 
+   let unit = 0;
+   const bound = new Map<string, WebGLTexture | null>(); // `${unit}:${target}` → texture
+   const bufBound = new Map<number, WebGLBuffer | null>();
+   let rbBound: WebGLRenderbuffer | null = null;
+ 
++  const reset = () => {
++    t.tex.clear(); t.buf.clear(); t.rb.clear();
++    bound.clear(); bufBound.clear(); rbBound = null; unit = 0;
++  };
++  t.syncLoss = () => {
++    if (!gl.isContextLost()) return false;
++    reset();
++    return true;
++  };
++  // Reset at loss, not on restoration: earlier restore listeners may already upload new resources.
++  // Do not preventDefault or take over the engine's recovery policy.
++  gl.canvas.addEventListener('webglcontextlost', reset, true);
++  t.syncLoss();
++
+   const texTarget = (target: number): number => (target >= 0x8515 && target <= 0x851a ? 0x8513 : target); // cube faces → CUBE_MAP
+   const cur = (target: number): WebGLTexture | null => bound.get(`${unit}:${texTarget(target)}`) ?? null;
+   const put = (target: number, level: number, bytes: number) => {
+@@ -227,7 +260,7 @@
+     (gl as unknown as Record<string, unknown>)[name] = function (this: unknown, ...args: unknown[]) {
+       const r = orig.apply(gl, args);
+       try {
+-        (after as (...a: unknown[]) => void)(...args);
++        if (!t.syncLoss()) (after as (...a: unknown[]) => void)(...args);
+       } catch {
+         /* accounting must never break rendering */
+       }
+@@ -242,7 +275,10 @@
+     bound.set(`${unit}:${target}`, tex);
+   });
+   wrap('deleteTexture', (tex: WebGLTexture | null) => {
+-    if (tex) t.tex.delete(tex);
++    if (tex) {
++      t.tex.delete(tex);
++      for (const [key, value] of bound) if (value === tex) bound.delete(key);
++    }
+   });
+   wrap('texImage2D', (...a: unknown[]) => {
+     const target = a[0] as number;
+@@ -273,33 +309,40 @@
+     put(target, 0, bytes);
+   });
+   wrap('compressedTexImage2D', (...a: unknown[]) => {
+-    const data = a[6] as ArrayBufferView | number | undefined;
+-    const bytes = typeof data === 'number' ? (a[7] as number) || 0 : (data?.byteLength ?? 0);
+-    put(a[0] as number, a[1] as number, bytes);
++    const bytes = compressedUploadBytes(a[6], a[7] as number | undefined, a[8] as number | undefined);
++    if (bytes !== null) put(a[0] as number, a[1] as number, bytes);
+   });
+   wrap('compressedTexImage3D', (...a: unknown[]) => {
+-    const data = a[7] as ArrayBufferView | undefined;
+-    put(a[0] as number, a[1] as number, data?.byteLength ?? 0);
++    const bytes = compressedUploadBytes(a[7], a[8] as number | undefined, a[9] as number | undefined);
++    if (bytes !== null) put(a[0] as number, a[1] as number, bytes);
+   });
+ 
+   wrap('bindBuffer', (target: number, b: WebGLBuffer | null) => {
+     bufBound.set(target, b);
+   });
+   wrap('deleteBuffer', (b: WebGLBuffer | null) => {
+-    if (b) t.buf.delete(b);
++    if (b) {
++      t.buf.delete(b);
++      for (const [target, value] of bufBound) if (value === b) bufBound.delete(target);
++    }
+   });
+-  wrap('bufferData', (target: number, data: number | ArrayBufferView | ArrayBuffer | null) => {
++  wrap('bufferData', (target: number, data: number | ArrayBufferView | ArrayBuffer | null, _usage?: number, offset?: number, length?: number) => {
+     const b = bufBound.get(target);
+     if (!b) return;
+-    const bytes = typeof data === 'number' ? data : (data?.byteLength ?? 0);
+-    t.buf.set(b, bytes);
++    const bytes = typeof data === 'number' ? data
++      : ArrayBuffer.isView(data) ? viewUploadBytes(data, offset, length)
++      : data?.byteLength ?? 0;
++    if (bytes !== null && Number.isSafeInteger(bytes) && bytes >= 0) t.buf.set(b, bytes);
+   });
+ 
+   wrap('bindRenderbuffer', (_target: number, rb: WebGLRenderbuffer | null) => {
+     rbBound = rb;
+   });
+   wrap('deleteRenderbuffer', (rb: WebGLRenderbuffer | null) => {
+-    if (rb) t.rb.delete(rb);
++    if (rb) {
++      t.rb.delete(rb);
++      if (rbBound === rb) rbBound = null;
++    }
+   });
+   wrap('renderbufferStorage', (_t: number, fmt: number, w: number, h: number) => {
+     if (rbBound) t.rb.set(rbBound, w * h * bpp(fmt));
+@@ -309,9 +352,9 @@
+   });
+ }
+ 
+-export function glMemory(): GlMem | null {
+-  const t = tracker;
+-  if (!t) return null;
++export function glMemory(gl?: WebGLRenderingContext | WebGL2RenderingContext): GlMem | null {
++  const t = gl ? trackers.get(gl) : latestTracker;
++  if (!t || t.syncLoss()) return null;
+   let textureBytes = 0;
+   for (const m of t.tex.values()) for (const b of m.values()) textureBytes += b;
+   let bufferBytes = 0;
+@@ -415,7 +458,7 @@
+ 
+ export function gpuMemory(scene: ObjLike, renderer: RendererLike): GpuMem {
+   return {
+-    gl: glMemory(),
++    gl: renderer.getContext ? glMemory(renderer.getContext()) : glMemory(),
+     scene: sceneMemory(scene),
+     info: { textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries },
+   };
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -32,16 +32,20 @@
+ import { createGame, signposts } from '@shared/index.ts';
+ import {
+   createTerrain,
++  disposeTerrain,
+   createWater,
++  disposeWater,
+   createGrass,
++  disposeProceduralVegetation,
+   setGrassDensity,
+   createTrees,
+   createReeds,
+   createCampProps,
++  disposeCampProps,
+   createUndergrowth,
+   createBlobShadow,
+ } from './render/terrain';
+-import { createGlbForest, updateForestLod } from './render/glb-forest';
++import { createGlbForest, disposeGlbForest, updateForestLod } from './render/glb-forest';
+ import { setTrample, setAimTunnel, setGrassFade, updateWind } from './render/wind';
+ import { createSky } from './render/sky';
+ import { GraphicsArt } from './render/gfx/runtime';
+@@ -79,7 +83,7 @@
+ import { mountShell, openCreator } from './start/start-ui';
+ import { mountS1Ui } from './ui/s1-ui';
+ import { BODY_SCALE, decodeAppearance, defaultAppearance, encodeAppearance, bodyKind, toHeroLook } from '@shared/appearance.ts';
+-import { RemotePlayers } from './net/remote-players';
++import { RemotePlayers, ownRemoteBase } from './net/remote-players';
+ import { applyGearLodRoot, gearLodLevel } from './actors/gear-lod.ts';
+ import { seasonalBias, seasonalHeadlineText } from '@shared/liveops/seasonal-bias.ts';
+ import { remoteGearOf } from '@shared/remote-gear.ts';
+@@ -517,12 +521,21 @@
+   return trees.getObjectByName('tree-colliders') ?? trees.children[0] ?? trees;
+ }
+ 
++let forestEpoch = 0;
+ async function upgradeForest() {
++  const epoch = ++forestEpoch;
+   // Volumetric GLB crowns on every quality tier; only the instance count scales (draw calls stay constant).
+   const count = isSoftware ? 70 : game.state.quality === 'ultra' ? 220 : game.state.quality === 'high' ? 160 : game.state.quality === 'medium' ? 120 : 90;
+   try {
+-    const next = await createGlbForest(game, count, renderer);
++    const next = await createGlbForest(game, count, renderer, () => epoch === forestEpoch);
++    if (!next) return;
++    if (epoch !== forestEpoch) {
++      disposeGlbForest(next);
++      return;
++    }
+     scene.remove(trees);
++    disposeGlbForest(trees);
++    disposeProceduralVegetation(trees);
+     trees = next;
+     scene.add(trees);
+     colliders = [terrain, treeColliderRoot(), builds.group, camp];
+@@ -958,6 +971,7 @@
+         ? makeAdam(adamTextures)
+         : createHeroAdult(app ? toHeroLook(app) : defaultHeroLook(), app ?? undefined),
+   makeBlob: createBlobShadow,
++  ownBase: ownRemoteBase,
+ });
+ let jacClaimSent = '';
+ let jacSyncT = 0;
+@@ -1057,8 +1071,13 @@
+ let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
+ 
+ function rebuildWorld() {
++  ++forestEpoch; // invalidate an older async forest even if this rebuild fails
+   scene.remove(terrain, water, grass, trees, reeds, undergrowth, camp);
+-  terrain.geometry.dispose();
++  disposeGlbForest(trees);
++  for (const root of [grass, trees, reeds, undergrowth]) disposeProceduralVegetation(root);
++  disposeWater(water);
++  disposeTerrain(terrain);
++  disposeCampProps(camp);
+   terrain = createTerrain(game, game.state.quality);
+   water = createWater(game, sky);
+   grass = createGrass(
+diff --git a/client/src/actors/hero-live-neck-bridge.ts b/client/src/actors/hero-live-neck-bridge.ts
+--- a/client/src/actors/hero-live-neck-bridge.ts
++++ b/client/src/actors/hero-live-neck-bridge.ts
+@@ -23,6 +23,27 @@
+  const metrics={active:false,updates:0,fallbacks:0,triangles:0,edgeError:0,ms:0,error:'',calibrated:false,colorEdgeError:0,anatomyStrength:0};
+  const originalColor=neck.geometry.getAttribute('color');
+  const baseColor=originalColor?[originalColor.getX(0),originalColor.getY(0),originalColor.getZ(0)]:[1,1,1];
++ // Pigment is a function of the fixed base color, edge samples and grid shape,
++ // not of the head transform. Keep the private color attribute unchanged when
++ // only the animated geometry moves. Snapshot values, not array identities.
++ let pigmentState: {colors:THREE.BufferAttribute|THREE.InterleavedBufferAttribute;count:number;steps:number;edge:number[][]|null;useEdge:boolean;error:number}|undefined;
++ function syncPigment(colors:THREE.BufferAttribute|THREE.InterleavedBufferAttribute,data:{count:number;steps:number},edgeColors:number[][]|null){
++  const prior=pigmentState;
++  if(prior&&prior.colors===colors&&prior.count===data.count&&prior.steps===data.steps&&
++    (prior.edge===null?edgeColors===null:edgeColors!==null&&prior.edge.length===edgeColors.length&&
++      prior.edge.every((row,i)=>row.length===edgeColors[i]!.length&&row.every((v,j)=>Object.is(v,edgeColors[i]![j]))))){
++   return prior;
++  }
++  const pigment=edgeColors&&edgeColors.length===data.count?bridgeEdgeColors(baseColor,edgeColors,data.steps):null;
++  const useEdge=!!pigment&&pigment.length===colors.array.length;
++  if(useEdge){(colors.array as Float32Array).set(pigment);}
++  else{for(let i=0;i<colors.count;i++)colors.setXYZ(i,baseColor[0]!,baseColor[1]!,baseColor[2]!);}
++  colors.needsUpdate=true;
++  let colorError=0;
++  if(useEdge&&edgeColors){const offset=data.steps*(data.count+1);for(let i=0;i<data.count;i++){const q=edgeColors[i]!;colorError=Math.max(colorError,Math.hypot(colors.getX(offset+i)-q[0]!,colors.getY(offset+i)-q[1]!,colors.getZ(offset+i)-q[2]!));}}
++  pigmentState={colors,count:data.count,steps:data.steps,edge:edgeColors?.map(row=>row.slice())??null,useEdge,error:colorError};
++  return pigmentState;
++ }
+  function fallback(){if(metrics.active||metrics.fallbacks===0)metrics.fallbacks++;metrics.active=false;previous=undefined;bridge.visible=false;neck.visible=originallyVisible;}
+  function sync(edgeColors:number[][]|null=null){
+   const t0=performance.now();
+@@ -52,18 +73,12 @@
+     g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+    }else{(old.array as Float32Array).set(data.positions);old.needsUpdate=true;}
+    const colors=g.getAttribute('color');
+-   const pigment=edgeColors&&edgeColors.length===data.count?bridgeEdgeColors(baseColor,edgeColors,data.steps):null;
+-   const useEdge=!!pigment&&pigment.length===colors.array.length;
+-   if(useEdge){(colors.array as Float32Array).set(pigment);}
+-   else{for(let i=0;i<colors.count;i++)colors.setXYZ(i,baseColor[0]!,baseColor[1]!,baseColor[2]!);}
+-   colors.needsUpdate=true;
++   const {useEdge,error:colorError}=syncPigment(colors,data,edgeColors);
+    if(useEdge!==metrics.calibrated){
+     mat.copy(neck.material);
+     if(useEdge){mat.color.set(0xffffff);mat.map=null;mat.roughness=.84;mat.normalScale.set(.14,.14);}
+     mat.needsUpdate=true;metrics.calibrated=useEdge;
+    }
+-   let colorError=0;
+-   if(useEdge&&edgeColors){const offset=data.steps*(data.count+1);for(let i=0;i<data.count;i++){const q=edgeColors[i]!;colorError=Math.max(colorError,Math.hypot(colors.getX(offset+i)-q[0]!,colors.getY(offset+i)-q[1]!,colors.getZ(offset+i)-q[2]!));}}
+    metrics.colorEdgeError=colorError;
+    g.computeVertexNormals();
+    const n=g.getAttribute('normal');
+diff --git a/client/src/render/gfx/hero-trouser-binding.ts b/client/src/render/gfx/hero-trouser-binding.ts
+--- a/client/src/render/gfx/hero-trouser-binding.ts
++++ b/client/src/render/gfx/hero-trouser-binding.ts
+@@ -26,6 +26,19 @@
+  const bones=pivots.map((p,i)=>{const b=new THREE.Bone();b.name='trousers-'+i;b.position.fromArray(p);mesh.add(b);return b;});
+  mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.52,0),1.2);for(const b of bones)b.matrixAutoUpdate=false;
+  body.add(mesh);mesh.visible=false;const inv=new THREE.Matrix4();let maps=false,visible=false,correction=false,rigid=true,age=25,shapeRevision=0,cpuMs=0,lastKey='',updates=0;
++ // Exact fast path before the existing seven-decimal pose key. Keep the
++ // legacy quantization policy for changed matrices, including signed zero.
++ const exactPose=new Float64Array(bones.length*16);
++ let exactRevision=-1;
++ function sameExactPose(){
++  if(!lastKey||exactRevision!==shapeRevision)return false;
++  for(let i=0;i<bones.length;i++)for(let j=0;j<16;j++)if(!Object.is(exactPose[i*16+j],bones[i]!.matrix.elements[j]))return false;
++  return true;
++ }
++ function rememberExactPose(){
++  for(let i=0;i<bones.length;i++)exactPose.set(bones[i]!.matrix.elements,i*16);
++  exactRevision=shapeRevision;
++ }
+  const restP=g.getAttribute('position'),restN=g.getAttribute('normal'),original=Float32Array.from(restP.array),originalN=Float32Array.from(restN.array);
+  let corrected:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>|null=null;
+  const packed=new Float64Array(bones.length*8),blend=new Float64Array(8),scratch=new Float64Array(3),matrix=new THREE.Matrix4(),recomposed=new THREE.Matrix4(),q=new THREE.Quaternion(),translation=new THREE.Vector3(),scale=new THREE.Vector3(),one=new THREE.Vector3(1,1,1);
+@@ -36,12 +49,16 @@
+   body.updateWorldMatrix(true,false);inv.copy(body.matrixWorld).invert();
+   for(let i=0;i<bones.length;i++){sources[i]!.updateWorldMatrix(true,false);bones[i]!.matrix.multiplyMatrices(inv,sources[i]!.matrixWorld);bones[i]!.matrixWorldNeedsUpdate=true;}
+   if(!correction){cpuMs=0;visibility();return;}
+-  const key=shapeRevision+':'+bones.map(b=>b.matrix.elements.map(v=>v.toFixed(7)).join(',')).join(';');if(key===lastKey){visibility();return;}lastKey=key;const start=performance.now();rigid=true;
++  if(sameExactPose()){visibility();return;}
++  const key=shapeRevision+':'+bones.map(b=>b.matrix.elements.map(v=>v.toFixed(7)).join(',')).join(';');
++  if(key===lastKey){rememberExactPose();visibility();return;}
++  const start=performance.now();rigid=true;
+   for(let i=0;i<bones.length;i++){matrix.multiplyMatrices(bones[i]!.matrix,mesh.skeleton.boneInverses[i]!);matrix.decompose(translation,q,scale);recomposed.compose(translation,q,one);if(matrix.elements.some((v,k)=>Math.abs(v-recomposed.elements[k]!)>1e-3)){rigid=false;break;}packRigidDualQuat(packed,i*8,q.x,q.y,q.z,q.w,translation.x,translation.y,translation.z);}
+   if(rigid){const dst=ensureCorrected().geometry,p=dst.getAttribute('position'),n=dst.getAttribute('normal');
+    for(let i=0;i<restP.count;i++){blendDualQuat(blend,packed,cut.skinIndices,cut.skinWeights,i*4);dualQuatPoint(scratch,blend,restP.getX(i),restP.getY(i),restP.getZ(i));p.setXYZ(i,scratch[0]!,scratch[1]!,scratch[2]!);rotateQuat(scratch,blend,restN.getX(i),restN.getY(i),restN.getZ(i));n.setXYZ(i,scratch[0]!,scratch[1]!,scratch[2]!);}p.needsUpdate=n.needsUpdate=true;updates++;
+   }
+   cpuMs=performance.now()-start;visibility();
++  lastKey=key;rememberExactPose();
+  }
+  function setAge(value:number){if(value===age)return;age=value;shapeRevision++;for(let i=0;i<restP.count;i++){const p=trouserAgePoint(age,original[i*3]!,original[i*3+1]!,original[i*3+2]!);restP.setXYZ(i,p[0]!,p[1]!,p[2]!);}restP.needsUpdate=true;if(age===25){(restN.array as Float32Array).set(originalN);restN.needsUpdate=true;}else{g.computeVertexNormals();weldFaceNormals(g,cut.sourceIds);}lastKey='';sync();}
+  return {setVisible(on:boolean){if(on&&!maps){maps=true;const t=textiles.get('twill','leg');mat.map=t.map;mat.normalMap=t.normalMap;mat.roughnessMap=t.roughnessMap;mat.roughness=1;mat.normalScale.set(.4,.4);mat.needsUpdate=true;}visible=on;visibility();if(on)sync();},sync,setAge,
+diff --git a/client/src/render/gfx/hero-upper-garment-binding.ts b/client/src/render/gfx/hero-upper-garment-binding.ts
+--- a/client/src/render/gfx/hero-upper-garment-binding.ts
++++ b/client/src/render/gfx/hero-upper-garment-binding.ts
+@@ -53,7 +53,35 @@
+  const bones=pivots.map((p,i)=>{const b=new THREE.Bone();b.name=data.boneNames[i]!;b.position.fromArray(p);mesh.add(b);return b;});
+  mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.22,0),1.05);for(const b of bones)b.matrixAutoUpdate=false;
+  body.add(mesh);mesh.visible=false;const inv=new THREE.Matrix4();let maps=false;
+- function sync(){if(!mesh.visible)return;body.updateWorldMatrix(true,false);inv.copy(body.matrixWorld).invert();for(let i=0;i<bones.length;i++){sources[i]!.updateWorldMatrix(true,false);bones[i]!.matrix.multiplyMatrices(inv,sources[i]!.matrixWorld);bones[i]!.matrixWorldNeedsUpdate=true;}}
++ // The shirt owns these target bone matrices. Keep the exact source inputs
++ // and output, so repeated syncs can skip arithmetic without quantization.
++ const previousBody=new Float64Array(16),previousSource=new Float64Array(bones.length*16),previousLocal=new Float64Array(bones.length*16);
++ const valid=new Uint8Array(bones.length);let bodyValid=false;
++ function sameMatrix(snapshot:Float64Array,offset:number,m:THREE.Matrix4){
++  for(let j=0;j<16;j++)if(!Object.is(snapshot[offset+j],m.elements[j]))return false;
++  return true;
++ }
++ function sync(){
++  if(!mesh.visible)return;
++  body.updateWorldMatrix(true,false);
++  if(!bodyValid||!sameMatrix(previousBody,0,body.matrixWorld)){
++   valid.fill(0);bodyValid=false;
++   inv.copy(body.matrixWorld).invert();
++   previousBody.set(body.matrixWorld.elements);bodyValid=true;
++  }
++  for(let i=0;i<bones.length;i++){
++   const source=sources[i]!,bone=bones[i]!,offset=i*16;
++   source.updateWorldMatrix(true,false);
++   if(!valid[i]||!sameMatrix(previousSource,offset,source.matrixWorld)||!sameMatrix(previousLocal,offset,bone.matrix)){
++    valid[i]=0;
++    bone.matrix.multiplyMatrices(inv,source.matrixWorld);
++    previousSource.set(source.matrixWorld.elements,offset);
++    previousLocal.set(bone.matrix.elements,offset);valid[i]=1;
++   }
++   // Preserve the original world-update contract (including parent changes).
++   bone.matrixWorldNeedsUpdate=true;
++  }
++ }
+  function setAge(v:number){if(v===age)return;age=v;for(const g of cache.values())g.dispose();cache.clear();mesh.geometry=geometry(finished);mesh.updateMorphTargets();}
+  function setFinish(on:boolean){if(finished===on)return;finished=on;mesh.geometry=geometry(finished);mesh.updateMorphTargets();}
+  function setCuffs(on:boolean){if(cuffs===on)return;cuffs=on;mesh.geometry=geometry(finished);mesh.updateMorphTargets();}
+diff --git a/client/src/render/gfx/hero-authored-head.ts b/client/src/render/gfx/hero-authored-head.ts
+--- a/client/src/render/gfx/hero-authored-head.ts
++++ b/client/src/render/gfx/hero-authored-head.ts
+@@ -26,21 +26,23 @@
+  weldFaceNormals(g,data.sourceMap);
+  g.computeBoundingSphere();return g;
+ }
+-type EyeOptics={pivots:THREE.Group[];lashes:THREE.Mesh;triangles:number;vertices:number;frames:number;targetError:number};
++type EyeOptics={pivots:THREE.Group[];lashes:THREE.Mesh;triangles:number;vertices:number;frames:number;targetError:number;direction:THREE.Vector3;rayA:THREE.Vector3;rayB:THREE.Vector3};
+ const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:THREE.Mesh[];optics?:EyeOptics}>();
+ export function updateAuthoredHeroFace(root:THREE.Group,dt:number,mode:HeroFaceMode='quiet',speed=0){
+  const p=performances.get(root);if(!p)return;
+  const sample=p.clock.update(dt,mode,speed);
+  if(!p.optics){applyFaceSample(p.head,p.eyes,sample);return;}
+  const o=p.optics;
+- applyFaceSample(p.head,o.pivots,sample);
+  const angles=binocularAngles(o.pivots.map(e=>e.position.toArray()),sample.yaw,sample.pitch,3);
++ // The valid binocular solution replaces both rotations; avoid writing the
++ // independent gaze first. Preserve that fallback for invalid solutions.
++ applyFaceSample(p.head,angles?[]:o.pivots,sample);
+  if(angles){
+   for(let i=0;i<o.pivots.length;i++)o.pivots[i]!.rotation.set(angles[i]![0]!,angles[i]![1]!,0,'YXZ');
+   // Compare the two evaluated gaze rays at the common target's forward depth.
+   const a=o.pivots[0]!,b=o.pivots[1]!,z=(a.position.z+b.position.z)/2+3*Math.cos(Math.max(-.14,Math.min(.14,sample.yaw)))*Math.cos(Math.max(-.065,Math.min(.065,sample.pitch)));
+-  const ray=(e:THREE.Group)=>{const d=new THREE.Vector3(0,0,1).applyQuaternion(e.quaternion);return e.position.clone().addScaledVector(d,(z-e.position.z)/d.z);};
+-  o.targetError=ray(a).distanceTo(ray(b));o.frames++;
++  const ray=(e:THREE.Group,out:THREE.Vector3)=>{const d=o.direction.set(0,0,1).applyQuaternion(e.quaternion);return out.copy(e.position).addScaledVector(d,(z-e.position.z)/d.z);};
++  o.targetError=ray(a,o.rayA).distanceTo(ray(b,o.rayB));o.frames++;
+  }
+  updateHeroLashes(o.lashes,sample);
+ }
+@@ -95,7 +97,7 @@
+  installAuthoredFaceTargets(g,asset.head.sourceMap);head.updateMorphTargets();
+  let optics:EyeOptics|undefined;
+  if(eyeOptics){
+-  const lashes=createHeroLashes(age,offset,hair);root.add(lashes);optics={pivots,lashes,triangles,vertices,frames:0,targetError:0};
++  const lashes=createHeroLashes(age,offset,hair);root.add(lashes);optics={pivots,lashes,triangles,vertices,frames:0,targetError:0,direction:new THREE.Vector3(),rayA:new THREE.Vector3(),rayB:new THREE.Vector3()};
+  }
+  performances.set(root,{clock:new HeroFaceClock(),head,eyes,optics});
+  return root;
+diff --git a/client/src/render/gfx/hero-hair-groom.ts b/client/src/render/gfx/hero-hair-groom.ts
+--- a/client/src/render/gfx/hero-hair-groom.ts
++++ b/client/src/render/gfx/hero-hair-groom.ts
+@@ -16,6 +16,7 @@
+  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const positions:number[]=[],colors:number[]=[],indices:number[]=[];
+  const base=new THREE.Color(hair),root=new THREE.Vector3(),normal=new THREE.Vector3(),flow=new THREE.Vector3(),side=new THREE.Vector3();
++ const center=new THREE.Vector3(),q=new THREE.Vector3(),gray=new THREE.Color('#aaa29a'),pigmentScratch=new THREE.Color();
+  for(let i=0;i<count&&total>0;i++){
+   const pick=rand()*total;let lo=0,hi=areas.length-1;
+   while(lo<hi){const mid=(lo+hi)>>>1;if(areas[mid]!<pick)lo=mid+1;else hi=mid;}
+@@ -33,11 +34,11 @@
+   if(profile){flow.fromArray(profile.tangent);side.fromArray(profile.side);}
+   const taper=regional&&distance?hairlineTaper(tri.reduce((sum,id,j)=>sum+distance.getX(id)*w[j]!,0)):null;
+   const strandLength=(profile?.length??len)*(taper?.length??1),strandWidth=(profile?.width??width)*(taper?.width??1);
+-  const pigment=profile?base.clone().lerp(new THREE.Color('#aaa29a'),profile.gray):base;
++  const pigment=profile?pigmentScratch.copy(base).lerp(gray,profile.gray):base;
+   for(let j=0;j<4;j++){
+-   const t=j/3,center=root.clone().addScaledVector(normal,.0005+strandLength*(profile?.lift??.42)*(taper?.lift??1)*Math.sin(t*Math.PI*.76)).addScaledVector(flow,strandLength*t*.86);
++   const t=j/3;center.copy(root).addScaledVector(normal,.0005+strandLength*(profile?.lift??.42)*(taper?.lift??1)*Math.sin(t*Math.PI*.76)).addScaledVector(flow,strandLength*t*.86);
+    const half=strandWidth*(1-t*.94),k=(profile?.shade??shade)*(.72+.37*t);
+-   for(const sign of [-1,1]){const q=center.clone().addScaledVector(side,half*sign);positions.push(q.x,q.y,q.z);colors.push(pigment.r*k,pigment.g*k,pigment.b*k);}
++   for(const sign of [-1,1]){q.copy(center).addScaledVector(side,half*sign);positions.push(q.x,q.y,q.z);colors.push(pigment.r*k,pigment.g*k,pigment.b*k);}
+    if(j<3){const q=start+j*2;indices.push(q,q+2,q+1,q+1,q+2,q+3);}
+   }
+  }
+diff --git a/client/src/render/gfx/hero-facial-performance.ts b/client/src/render/gfx/hero-facial-performance.ts
+--- a/client/src/render/gfx/hero-facial-performance.ts
++++ b/client/src/render/gfx/hero-facial-performance.ts
+@@ -38,7 +38,9 @@
+ export function weldFaceNormals(g:THREE.BufferGeometry,sourceMap:readonly number[]){
+  const n=g.getAttribute('normal'),sum=new Map<number,THREE.Vector3>();
+  for(let i=0;i<n.count;i++){const id=sourceMap[i]!;let v=sum.get(id);if(!v){v=new THREE.Vector3();sum.set(id,v);}v.x+=n.getX(i);v.y+=n.getY(i);v.z+=n.getZ(i);}
+- for(let i=0;i<n.count;i++){const v=sum.get(sourceMap[i]!)!.clone().normalize();n.setXYZ(i,v.x,v.y,v.z);}
++ // Each seam group has the same accumulated vector. Normalize it once.
++ for(const v of sum.values())v.normalize();
++ for(let i=0;i<n.count;i++){const v=sum.get(sourceMap[i]!)!;n.setXYZ(i,v.x,v.y,v.z);}
+ }
+ export function installAuthoredFaceTargets(g:THREE.BufferGeometry,sourceMap:readonly number[]){
+  const p=g.getAttribute('position'),n=g.getAttribute('normal');

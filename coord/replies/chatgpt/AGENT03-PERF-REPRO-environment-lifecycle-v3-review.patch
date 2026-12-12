@@ -1,0 +1,471 @@
+diff --git a/client/src/render/glb-forest.ts b/client/src/render/glb-forest.ts
+--- a/client/src/render/glb-forest.ts
++++ b/client/src/render/glb-forest.ts
+@@ -10,9 +10,37 @@
+ 
+ const loader = new GLTFLoader();
+ const partsCache = new Map<string, MeshPart[]>();
++const partsPending = new Map<string, Promise<MeshPart[]>>();
+ 
+ type MeshPart = { geo: THREE.BufferGeometry; mat: THREE.Material };
+ 
++/** Only per-forest allocations; template geometry and wind/tree materials are shared. */
++interface ForestOwned {
++  instances: THREE.InstancedMesh[];
++  colliders: THREE.InstancedMesh;
++  lod: ForestLOD | undefined;
++}
++const forestOwned = new WeakMap<THREE.Group, ForestOwned>();
++
++function trackGlbForest(group: THREE.Group, species: Species[], colliders: THREE.InstancedMesh, lod: ForestLOD | undefined): void {
++  forestOwned.set(group, { instances: species.flatMap((sp) => sp.meshes), colliders, lod });
++}
++
++/** Call after permanent removal (or for a superseded load that never entered the scene). */
++export function disposeGlbForest(group: THREE.Group): void {
++  const own = forestOwned.get(group);
++  if (!own) return; // procedural placeholders are not owned by this factory
++  forestOwned.delete(group);
++  for (const mesh of own.instances) mesh.dispose(); // instance attributes only
++  own.colliders.dispose();
++  own.colliders.geometry.dispose();
++  (own.colliders.material as THREE.Material).dispose();
++  if (own.lod) {
++    own.lod.mesh.dispose(); // its per-instance buffer
++    own.lod.dispose(); // its atlas, geometry and material
++  }
++}
++
+ const FOLIAGE_LIFT = 1.9;
+ 
+ const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, side: THREE.DoubleSide });
+@@ -22,10 +50,19 @@
+ const windBushMat = treeMat.clone();
+ applyWind(windBushMat, { height: 1.6, amp: 0.2 });
+ 
+-/** Bakes each source material's colour into vertex colours so trunk + crown merge into a single draw call. */
+-async function loadParts(url: string): Promise<MeshPart[]> {
++/** Share one in-flight template build per URL; rejected loads remain retryable. */
++function loadParts(url: string): Promise<MeshPart[]> {
+   const hit = partsCache.get(url);
+-  if (hit) return hit;
++  if (hit) return Promise.resolve(hit);
++  const pending = partsPending.get(url);
++  if (pending) return pending;
++  const request = buildParts(url).finally(() => partsPending.delete(url));
++  partsPending.set(url, request);
++  return request;
++}
++
++/** Bakes each source material's colour into vertex colours so trunk + crown merge into a single draw call. */
++async function buildParts(url: string): Promise<MeshPart[]> {
+   const gltf = await loader.loadAsync(url);
+   const scene = gltf.scene;
+   scene.updateMatrixWorld(true);
+@@ -109,9 +146,10 @@
+   return specs[0];
+ }
+ 
+-export async function createGlbForest(game: Game, count: number, renderer?: THREE.WebGLRenderer): Promise<THREE.Group> {
+-  const group = new THREE.Group();
+-  group.name = 'trees';
++export function createGlbForest(game: Game, count: number, renderer?: THREE.WebGLRenderer): Promise<THREE.Group>;
++export function createGlbForest(game: Game, count: number, renderer: THREE.WebGLRenderer | undefined, isCurrent: () => boolean): Promise<THREE.Group | null>;
++export async function createGlbForest(game: Game, count: number, renderer?: THREE.WebGLRenderer, isCurrent: () => boolean = () => true): Promise<THREE.Group | null> {
++  if (!isCurrent()) return null;
+   const florida = game.state.mapId === 'florida';
+   const v2Specs = world2ForestSpecs(game); // ==== WORLD ==== T-33 T33c: v2 Moontrail picks trees by region
+   const specs = v2Specs ?? (florida ? floridaSpecs() : moontrailSpecs());
+@@ -123,13 +161,19 @@
+     specs.map(async (s) => {
+       if (templates.has(s.url)) return;
+       try {
+-        templates.set(s.url, artTreeParts(s.url, await loadParts(s.url))); // ==== LEAD ==== ?trees=glb keeps the Quaternius models
++        const parts = await loadParts(s.url);
++        if (isCurrent()) templates.set(s.url, artTreeParts(s.url, parts)); // ==== LEAD ==== ?trees=glb keeps the Quaternius models
+       } catch (e) {
+-        console.warn('glb forest skip', s.url, e);
++        if (isCurrent()) console.warn('glb forest skip', s.url, e);
+       }
+     }),
+   );
+ 
++  // Shared template loads complete normally; only this obsolete forest build is cancelled.
++  // No async boundary below: skip placement, instance buffers and atlas as one unit.
++  if (!isCurrent()) return null;
++  const group = new THREE.Group();
++  group.name = 'trees';
+   const buckets = new Map<string, THREE.Matrix4[]>();
+   for (const s of specs) buckets.set(s.url, []);
+ 
+@@ -219,15 +263,18 @@
+   colliders.name = 'tree-colliders';
+   group.add(colliders);
+ 
++  let ownedLod: ForestLOD | undefined;
+   if (renderer && species.length) {
+     try {
+       const lod = new ForestLOD(renderer, species);
++      ownedLod = lod;
+       group.add(lod.mesh);
+       group.userData.lod = lod;
+     } catch (e) {
+       console.warn('tree impostors', e);
+     }
+   }
++  trackGlbForest(group, species, colliders, ownedLod);
+   return group;
+ }
+ 
+diff --git a/client/src/render/terrain.ts b/client/src/render/terrain.ts
+--- a/client/src/render/terrain.ts
++++ b/client/src/render/terrain.ts
+@@ -2,7 +2,7 @@
+ import { setDrawnTerrain } from '../actors/grounding';
+ import { attachNearPatch } from './near-patch';
+ import type { Game } from '@shared/index.ts';
+-import { attachGlbRocks } from './rocks.ts';
++import { attachGlbRocks, disposeGlbRocks } from './rocks.ts';
+ import { fx } from './fx.ts';
+ import { applyWind } from './wind.ts';
+ import { applyCoverFade } from './gfx/cover-fade';
+@@ -30,6 +30,37 @@
+   return texture(url, { normal: true, wrap: true, repeat: rep, anisotropy: 4, priority: 'near' });
+ }
+ 
++interface TerrainOwned {
++  geometries: Set<THREE.BufferGeometry>;
++  materials: Set<THREE.Material>;
++  groundTex: THREE.DataTexture | null;
++}
++const terrainOwned = new WeakMap<THREE.Mesh, TerrainOwned>();
++
++/** Register only the known factory-owned surface, near patch, river, bridge and diving stone. */
++function trackTerrain(mesh: THREE.Mesh, groundTex: THREE.DataTexture | null): void {
++  const own: TerrainOwned = { geometries: new Set(), materials: new Set(), groundTex };
++  // At this point the factory has attached only its own meshes, not runtime props.
++  mesh.traverse((o) => {
++    const m = o as THREE.Mesh;
++    if (!m.isMesh) return;
++    own.geometries.add(m.geometry);
++    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) own.materials.add(mat);
++  });
++  terrainOwned.set(mesh, own);
++}
++
++/** Permanent detachment only. Geometry disposal also terminates the graded terrain worker. */
++export function disposeTerrain(mesh: THREE.Mesh): void {
++  const own = terrainOwned.get(mesh);
++  if (!own) return;
++  terrainOwned.delete(mesh);
++  for (const geo of own.geometries) geo.dispose();
++  for (const mat of own.materials) mat.dispose();
++  own.groundTex?.dispose();
++  // Never dispose textures from material maps or shader uniforms: the asset loader owns those.
++}
++
+ /** 4-layer splat (grass/dirt/rock/sand) on Poly Haven 1k maps + trail darkening. */
+ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | 'ultra'): THREE.Mesh {
+   const v2 = game.state.worldV === 2;
+@@ -403,6 +434,7 @@
+     water.traverse((o) => (o.raycast = () => {}));
+     mesh.add(water);
+   }
++  trackTerrain(mesh, groundTex);
+   setDrawnTerrain(mesh); // W17: foot IK plants on the drawn triangles (actors/grounding.ts)
+   return mesh;
+ }
+@@ -617,6 +649,30 @@
+ `;
+ 
+ /** Lake: depth-coloured water with foam from depth, two drifting wave layers, fresnel, glint and the R9 sky reflected. */
++/** Per-lake resources only; sky and asset-loader textures remain shared. */
++interface WaterOwned {
++  depth: THREE.DataTexture;
++  surfaceGeo: THREE.BufferGeometry;
++  surfaceMat: THREE.Material;
++  lilies: THREE.InstancedMesh;
++  lilyGeo: THREE.BufferGeometry;
++  lilyMat: THREE.Material;
++}
++const waterOwned = new WeakMap<THREE.Group, WaterOwned>();
++
++/** Release after permanent detachment, not when visibility is toggled. */
++export function disposeWater(group: THREE.Group): void {
++  const own = waterOwned.get(group);
++  if (!own) return;
++  waterOwned.delete(group);
++  own.lilies.dispose();
++  own.lilyGeo.dispose();
++  own.lilyMat.dispose();
++  own.surfaceGeo.dispose();
++  own.surfaceMat.dispose();
++  own.depth.dispose();
++}
++
+ export function createWater(game: Game, sky?: SkyRig): THREE.Group {
+   const lake = game.state.lake;
+   const group = new THREE.Group();
+@@ -727,9 +783,38 @@
+   lilies.frustumCulled = false;
+ 
+   group.add(mesh, lilies);
++  waterOwned.set(group, { depth: depthTex, surfaceGeo: geo, surfaceMat: mat, lilies, lilyGeo, lilyMat });
+   return group;
+ }
+ 
++interface VegetationOwned {
++  instances: THREE.InstancedMesh[];
++  geometries: Set<THREE.BufferGeometry>;
++  materials: Set<THREE.Material>;
++  rockGroup?: THREE.Group;
++}
++const vegetationOwned = new WeakMap<THREE.Object3D, VegetationOwned>();
++
++function trackVegetation(root: THREE.Object3D, instances: THREE.InstancedMesh[], rockGroup?: THREE.Group): void {
++  vegetationOwned.set(root, {
++    instances,
++    geometries: new Set(instances.map(m => m.geometry)),
++    materials: new Set(instances.flatMap(m => Array.isArray(m.material) ? m.material : [m.material])),
++    rockGroup,
++  });
++}
++
++/** Only factory-owned procedural resources; cached GLB templates are not traversed. */
++export function disposeProceduralVegetation(root: THREE.Object3D): void {
++  const own = vegetationOwned.get(root);
++  if (!own) return;
++  vegetationOwned.delete(root);
++  if (own.rockGroup) disposeGlbRocks(own.rockGroup);
++  for (const mesh of own.instances) mesh.dispose();
++  for (const geo of own.geometries) geo.dispose();
++  for (const mat of own.materials) mat.dispose();
++}
++
+ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
+   const blade = new THREE.PlaneGeometry(0.12, 0.55, 1, 2);
+   blade.translate(0, 0.275, 0);
+@@ -775,6 +860,7 @@
+   mesh.computeBoundingSphere();
+   mesh.frustumCulled = false;
+   mesh.name = 'grass';
++  trackVegetation(mesh, [mesh]);
+   return mesh;
+ }
+ 
+@@ -946,6 +1032,7 @@
+   trunkMesh.frustumCulled = false;
+   // The crown meshes were constructed but never attached. Keep the fallback readable while GLBs load.
+   group.add(trunkMesh, crownMeshA, crownMeshB, crownMeshMid);
++  trackVegetation(group, [trunkMesh, crownMeshA, crownMeshB, crownMeshMid]);
+   group.name = 'trees';
+   return group;
+ }
+@@ -1026,6 +1113,7 @@
+     m.castShadow = false;
+   }
+   group.add(stems, tips, leaves);
++  trackVegetation(group, [stems, tips, leaves]);
+   group.name = 'reeds';
+   return group;
+ }
+@@ -1093,11 +1181,13 @@
+   bushes.castShadow = true;
+   if (fernN > 0) ferns.castShadow = false;
+   group.add(bushes, flowers, logs, ...(fernN > 0 ? [ferns] : []));
++  // Include the allocated zero-count fern even when it was never attached.
++  trackVegetation(group, [bushes, flowers, logs, ferns], group);
+   void attachGlbRocks(group, game, rockN * 2);
+   return group;
+ }
+ 
+-export { createCampProps } from './camp';
++export { createCampProps, disposeCampProps } from './camp';
+ 
+ /** Soft contact blob under feet (characters / animals). */
+ export function createBlobShadow(): THREE.Mesh {
+@@ -1132,5 +1222,6 @@
+   const fb = new THREE.MeshLambertMaterial({ color: 0x6f8f4a });
+   fb.userData.tfFallback = true;
+   mesh.material = fb;
++  terrainOwned.get(mesh)?.materials.add(fb); // keep both original (near patch may share it) and fallback
+   return true;
+ }
+diff --git a/client/src/render/rocks.ts b/client/src/render/rocks.ts
+--- a/client/src/render/rocks.ts
++++ b/client/src/render/rocks.ts
+@@ -19,9 +19,23 @@
+   return h;
+ }
+ 
++const ownedRockInstances = new WeakMap<THREE.Group, THREE.InstancedMesh[]>();
++const retiredRockGroups = new WeakSet<THREE.Group>();
++
++/** Permanent retirement only. Shared model-kit geometry/material/texture are not owned here. */
++export function disposeGlbRocks(group: THREE.Group): void {
++  retiredRockGroups.add(group);
++  const instances = ownedRockInstances.get(group);
++  ownedRockInstances.delete(group);
++  if (!instances) return;
++  for (const mesh of instances) mesh.dispose();
++}
++
+ /** Textured GLB boulders scattered around camp; one InstancedMesh per rock variant. */
+ export async function attachGlbRocks(group: THREE.Group, game: Game, count: number): Promise<void> {
++  if (retiredRockGroups.has(group)) return;
+   await loadModelKit();
++  if (retiredRockGroups.has(group)) return;
+   const camp = game.state.camp;
+   const lake = game.state.lake;
+   const rnd = seededRng(mapSeed(game, 77));
+@@ -57,5 +71,8 @@
+     mesh.name = 'glb-rocks';
+     mesh.computeBoundingSphere();
+     group.add(mesh);
++    const instances = ownedRockInstances.get(group) ?? [];
++    instances.push(mesh);
++    ownedRockInstances.set(group, instances);
+   });
+ }
+diff --git a/client/src/render/starter-shelter.ts b/client/src/render/starter-shelter.ts
+--- a/client/src/render/starter-shelter.ts
++++ b/client/src/render/starter-shelter.ts
+@@ -147,8 +147,9 @@
+   const tent = new THREE.Group();
+   tent.name = 'camp-tent';
+ 
++  const canvas = canvasTex();
+   const cloth = new THREE.MeshStandardMaterial({
+-    map: canvasTex(),
++    map: canvas,
+     color: 0xffffff,
+     roughness: 0.9,
+     metalness: 0.02,
+@@ -247,5 +248,16 @@
+     bakeColours([bedroll, pack], 'tent-bedding'),
+     lantern,
+   );
++  shelterCanvases.set(tent, canvas);
+   return tent;
+ }
++
++const shelterCanvases = new WeakMap<THREE.Group, THREE.CanvasTexture>();
++
++/** The camp owns mesh disposal; only this private cloth texture is released here. */
++export function disposeStarterShelterCanvas(tent: THREE.Group): void {
++  const canvas = shelterCanvases.get(tent);
++  if (!canvas) return;
++  shelterCanvases.delete(tent);
++  canvas.dispose();
++}
+diff --git a/client/src/render/camp.ts b/client/src/render/camp.ts
+--- a/client/src/render/camp.ts
++++ b/client/src/render/camp.ts
+@@ -2,8 +2,36 @@
+ import type { Game } from '@shared/index.ts';
+ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+ import { paintedMaterial, boxProject } from './models.ts';
+-import { createStarterShelter } from './starter-shelter.ts';
++import { createStarterShelter, disposeStarterShelterCanvas } from './starter-shelter.ts';
+ 
++interface CampOwned {
++  tent: THREE.Group;
++  geometries: Set<THREE.BufferGeometry>;
++  materials: Set<THREE.Material>;
++}
++const campOwned = new WeakMap<THREE.Group, CampOwned>();
++
++function trackCamp(group: THREE.Group, tent: THREE.Group): void {
++  const own: CampOwned = { tent, geometries: new Set(), materials: new Set() };
++  group.traverse((o) => {
++    const m = o as THREE.Mesh;
++    if (!m.isMesh) return;
++    own.geometries.add(m.geometry);
++    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) own.materials.add(mat);
++  });
++  campOwned.set(group, own);
++}
++
++/** Permanent detachment only; painted material textures are loader-owned and shared. */
++export function disposeCampProps(group: THREE.Group): void {
++  const own = campOwned.get(group);
++  if (!own) return;
++  campOwned.delete(group);
++  for (const geo of own.geometries) geo.dispose();
++  for (const mat of own.materials) mat.dispose();
++  disposeStarterShelterCanvas(own.tent);
++}
++
+ /** Extracted from terrain.ts. Names used by main's fire/smoke update are preserved. */
+ export function createCampProps(game: Game): THREE.Group {
+   const g = new THREE.Group();
+@@ -78,5 +106,6 @@
+   }
+   fire.add(flame, glow);
+   g.add(tent, pier, fire);
++  trackCamp(g, tent);
+   return g;
+ }
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -32,16 +32,20 @@
+ import { createGame, signposts } from '@shared/index.ts';
+ import {
+   createTerrain,
++  disposeTerrain,
+   createWater,
++  disposeWater,
+   createGrass,
++  disposeProceduralVegetation,
+   setGrassDensity,
+   createTrees,
+   createReeds,
+   createCampProps,
++  disposeCampProps,
+   createUndergrowth,
+   createBlobShadow,
+ } from './render/terrain';
+-import { createGlbForest, updateForestLod } from './render/glb-forest';
++import { createGlbForest, disposeGlbForest, updateForestLod } from './render/glb-forest';
+ import { setTrample, setAimTunnel, setGrassFade, updateWind } from './render/wind';
+ import { createSky } from './render/sky';
+ import { GraphicsArt } from './render/gfx/runtime';
+@@ -516,12 +520,21 @@
+   return trees.getObjectByName('tree-colliders') ?? trees.children[0] ?? trees;
+ }
+ 
++let forestEpoch = 0;
+ async function upgradeForest() {
++  const epoch = ++forestEpoch;
+   // Volumetric GLB crowns on every quality tier; only the instance count scales (draw calls stay constant).
+   const count = isSoftware ? 70 : game.state.quality === 'ultra' ? 220 : game.state.quality === 'high' ? 160 : game.state.quality === 'medium' ? 120 : 90;
+   try {
+-    const next = await createGlbForest(game, count, renderer);
++    const next = await createGlbForest(game, count, renderer, () => epoch === forestEpoch);
++    if (!next) return;
++    if (epoch !== forestEpoch) {
++      disposeGlbForest(next);
++      return;
++    }
+     scene.remove(trees);
++    disposeGlbForest(trees);
++    disposeProceduralVegetation(trees);
+     trees = next;
+     scene.add(trees);
+     colliders = [terrain, treeColliderRoot(), builds.group, camp];
+@@ -1056,8 +1069,13 @@
+ let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
+ 
+ function rebuildWorld() {
++  ++forestEpoch; // invalidate an older async forest even if this rebuild fails
+   scene.remove(terrain, water, grass, trees, reeds, undergrowth, camp);
+-  terrain.geometry.dispose();
++  disposeGlbForest(trees);
++  for (const root of [grass, trees, reeds, undergrowth]) disposeProceduralVegetation(root);
++  disposeWater(water);
++  disposeTerrain(terrain);
++  disposeCampProps(camp);
+   terrain = createTerrain(game, game.state.quality);
+   water = createWater(game, sky);
+   grass = createGrass(

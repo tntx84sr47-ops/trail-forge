@@ -1,0 +1,42 @@
+diff --git a/client/src/render/bench.ts b/client/src/render/bench.ts
+--- a/client/src/render/bench.ts
++++ b/client/src/render/bench.ts
+@@ -39,7 +39,7 @@
+   /** Chrome-only JS heap (MB); Safari has no such API, read memory in Web Inspector > Timelines / Xcode. */
+   jsHeapMB?: number;
+   /** P1: GPU memory at the end of the point (MB): GL textures, GL buffers, scene textures (deduped, estimated). */
+-  mem?: { glTexMB: number; glBufMB: number; rbMB: number; sceneTexMB: number; sceneGeoMB: number; sceneTextures: number };
++  mem?: { glTexMB: number; glBufMB: number; rbMB: number; sceneTexMB: number; sceneGeoMB: number; sceneTextures: number; glTracked?: boolean };
+ }
+ export interface BenchTier {
+   tier: Q;
+@@ -424,7 +424,7 @@
+     const r = this.report;
+     const pr = point.mem;
+     // | device | build | tier | scene | secs | mean FPS | 1% low | worst ms | >33 ms | first -> last third | draws | tris | GPU tex MB | note |
+-    r.rows!.push(`| ${r.setup?.screen ?? ''} @${r.dpr}x | ${r.build} | ${this.cur.tier} | ${point.name} | ${r.setup?.secs ?? 0} | ${fs.meanFps} | ${point.low1Fps} | ${point.worstMs} | ${point.slow33} | ${point.fpsFirst}->${point.fpsLast} | ${point.calls} | ${point.triangles} | ${pr ? pr.glTexMB + pr.sceneTexMB : ''} | cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio} |`);
++    r.rows!.push(`| ${r.setup?.screen ?? ''} @${r.dpr}x | ${r.build} | ${this.cur.tier} | ${point.name} | ${r.setup?.secs ?? 0} | ${fs.meanFps} | ${point.low1Fps} | ${point.worstMs} | ${point.slow33} | ${point.fpsFirst}->${point.fpsLast} | ${point.calls} | ${point.triangles} | ${pr?.glTracked ? pr.glTexMB : ''} | cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio} |`);
+     const ua = navigator.userAgent;
+     const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'browser';
+     r.matched!.push(
+@@ -440,10 +440,10 @@
+         stats: fs,
+         draws: point.calls,
+         tris: point.triangles,
+-        texMB: pr ? Math.round((pr.glTexMB + pr.sceneTexMB) * 10) / 10 : '',
++        texMB: pr?.glTracked ? pr.glTexMB : '',
+         memMB: point.jsHeapMB ?? '',
+         thermal: 'n/a (web)',
+-        note: `cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio}`,
++        note: `cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio}; tex=GL requested estimate${pr ? `; scene tex estimate ${pr.sceneTexMB} MiB; GL tracking ${pr.glTracked ? 'on' : 'unavailable'}` : '; unavailable'}`,
+       }),
+     );
+   }
+@@ -453,6 +453,7 @@
+     const m = this.mem();
+     const r = (b: number) => Math.round((b / 1048576) * 10) / 10;
+     return {
++      glTracked: m.gl !== null,
+       glTexMB: r(m.gl?.textureBytes ?? 0),
+       glBufMB: r(m.gl?.bufferBytes ?? 0),
+       rbMB: r(m.gl?.renderbufferBytes ?? 0),

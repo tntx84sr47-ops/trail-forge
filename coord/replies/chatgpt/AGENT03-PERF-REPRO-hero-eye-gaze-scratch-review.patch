@@ -1,0 +1,40 @@
+diff --git a/client/src/render/gfx/hero-authored-head.ts b/client/src/render/gfx/hero-authored-head.ts
+--- a/client/src/render/gfx/hero-authored-head.ts
++++ b/client/src/render/gfx/hero-authored-head.ts
+@@ -26,21 +26,23 @@
+  weldFaceNormals(g,data.sourceMap);
+  g.computeBoundingSphere();return g;
+ }
+-type EyeOptics={pivots:THREE.Group[];lashes:THREE.Mesh;triangles:number;vertices:number;frames:number;targetError:number};
++type EyeOptics={pivots:THREE.Group[];lashes:THREE.Mesh;triangles:number;vertices:number;frames:number;targetError:number;direction:THREE.Vector3;rayA:THREE.Vector3;rayB:THREE.Vector3};
+ const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:THREE.Mesh[];optics?:EyeOptics}>();
+ export function updateAuthoredHeroFace(root:THREE.Group,dt:number,mode:HeroFaceMode='quiet',speed=0){
+  const p=performances.get(root);if(!p)return;
+  const sample=p.clock.update(dt,mode,speed);
+  if(!p.optics){applyFaceSample(p.head,p.eyes,sample);return;}
+  const o=p.optics;
+- applyFaceSample(p.head,o.pivots,sample);
+  const angles=binocularAngles(o.pivots.map(e=>e.position.toArray()),sample.yaw,sample.pitch,3);
++ // The valid binocular solution replaces both rotations; avoid writing the
++ // independent gaze first. Preserve that fallback for invalid solutions.
++ applyFaceSample(p.head,angles?[]:o.pivots,sample);
+  if(angles){
+   for(let i=0;i<o.pivots.length;i++)o.pivots[i]!.rotation.set(angles[i]![0]!,angles[i]![1]!,0,'YXZ');
+   // Compare the two evaluated gaze rays at the common target's forward depth.
+   const a=o.pivots[0]!,b=o.pivots[1]!,z=(a.position.z+b.position.z)/2+3*Math.cos(Math.max(-.14,Math.min(.14,sample.yaw)))*Math.cos(Math.max(-.065,Math.min(.065,sample.pitch)));
+-  const ray=(e:THREE.Group)=>{const d=new THREE.Vector3(0,0,1).applyQuaternion(e.quaternion);return e.position.clone().addScaledVector(d,(z-e.position.z)/d.z);};
+-  o.targetError=ray(a).distanceTo(ray(b));o.frames++;
++  const ray=(e:THREE.Group,out:THREE.Vector3)=>{const d=o.direction.set(0,0,1).applyQuaternion(e.quaternion);return out.copy(e.position).addScaledVector(d,(z-e.position.z)/d.z);};
++  o.targetError=ray(a,o.rayA).distanceTo(ray(b,o.rayB));o.frames++;
+  }
+  updateHeroLashes(o.lashes,sample);
+ }
+@@ -95,7 +97,7 @@
+  installAuthoredFaceTargets(g,asset.head.sourceMap);head.updateMorphTargets();
+  let optics:EyeOptics|undefined;
+  if(eyeOptics){
+-  const lashes=createHeroLashes(age,offset,hair);root.add(lashes);optics={pivots,lashes,triangles,vertices,frames:0,targetError:0};
++  const lashes=createHeroLashes(age,offset,hair);root.add(lashes);optics={pivots,lashes,triangles,vertices,frames:0,targetError:0,direction:new THREE.Vector3(),rayA:new THREE.Vector3(),rayB:new THREE.Vector3()};
+  }
+  performances.set(root,{clock:new HeroFaceClock(),head,eyes,optics});
+  return root;

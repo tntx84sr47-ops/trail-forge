@@ -1,0 +1,40 @@
+diff --git a/client/src/render/gfx/hero-upper-garment-binding.ts b/client/src/render/gfx/hero-upper-garment-binding.ts
+--- a/client/src/render/gfx/hero-upper-garment-binding.ts
++++ b/client/src/render/gfx/hero-upper-garment-binding.ts
+@@ -53,7 +53,35 @@
+  const bones=pivots.map((p,i)=>{const b=new THREE.Bone();b.name=data.boneNames[i]!;b.position.fromArray(p);mesh.add(b);return b;});
+  mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.22,0),1.05);for(const b of bones)b.matrixAutoUpdate=false;
+  body.add(mesh);mesh.visible=false;const inv=new THREE.Matrix4();let maps=false;
+- function sync(){if(!mesh.visible)return;body.updateWorldMatrix(true,false);inv.copy(body.matrixWorld).invert();for(let i=0;i<bones.length;i++){sources[i]!.updateWorldMatrix(true,false);bones[i]!.matrix.multiplyMatrices(inv,sources[i]!.matrixWorld);bones[i]!.matrixWorldNeedsUpdate=true;}}
++ // The shirt owns these target bone matrices. Keep the exact source inputs
++ // and output, so repeated syncs can skip arithmetic without quantization.
++ const previousBody=new Float64Array(16),previousSource=new Float64Array(bones.length*16),previousLocal=new Float64Array(bones.length*16);
++ const valid=new Uint8Array(bones.length);let bodyValid=false;
++ function sameMatrix(snapshot:Float64Array,offset:number,m:THREE.Matrix4){
++  for(let j=0;j<16;j++)if(!Object.is(snapshot[offset+j],m.elements[j]))return false;
++  return true;
++ }
++ function sync(){
++  if(!mesh.visible)return;
++  body.updateWorldMatrix(true,false);
++  if(!bodyValid||!sameMatrix(previousBody,0,body.matrixWorld)){
++   valid.fill(0);bodyValid=false;
++   inv.copy(body.matrixWorld).invert();
++   previousBody.set(body.matrixWorld.elements);bodyValid=true;
++  }
++  for(let i=0;i<bones.length;i++){
++   const source=sources[i]!,bone=bones[i]!,offset=i*16;
++   source.updateWorldMatrix(true,false);
++   if(!valid[i]||!sameMatrix(previousSource,offset,source.matrixWorld)||!sameMatrix(previousLocal,offset,bone.matrix)){
++    valid[i]=0;
++    bone.matrix.multiplyMatrices(inv,source.matrixWorld);
++    previousSource.set(source.matrixWorld.elements,offset);
++    previousLocal.set(bone.matrix.elements,offset);valid[i]=1;
++   }
++   // Preserve the original world-update contract (including parent changes).
++   bone.matrixWorldNeedsUpdate=true;
++  }
++ }
+  function setAge(v:number){if(v===age)return;age=v;for(const g of cache.values())g.dispose();cache.clear();mesh.geometry=geometry(finished);mesh.updateMorphTargets();}
+  function setFinish(on:boolean){if(finished===on)return;finished=on;mesh.geometry=geometry(finished);mesh.updateMorphTargets();}
+  function setCuffs(on:boolean){if(cuffs===on)return;cuffs=on;mesh.geometry=geometry(finished);mesh.updateMorphTargets();}

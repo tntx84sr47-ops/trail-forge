@@ -1,0 +1,143 @@
+diff --git a/client/src/render/terrain.ts b/client/src/render/terrain.ts
+--- a/client/src/render/terrain.ts
++++ b/client/src/render/terrain.ts
+@@ -2,7 +2,7 @@
+ import { setDrawnTerrain } from '../actors/grounding';
+ import { attachNearPatch } from './near-patch';
+ import type { Game } from '@shared/index.ts';
+-import { attachGlbRocks } from './rocks.ts';
++import { attachGlbRocks, disposeGlbRocks } from './rocks.ts';
+ import { fx } from './fx.ts';
+ import { applyWind } from './wind.ts';
+ import { applyCoverFade } from './gfx/cover-fade';
+@@ -730,6 +730,34 @@
+   return group;
+ }
+ 
++interface VegetationOwned {
++  instances: THREE.InstancedMesh[];
++  geometries: Set<THREE.BufferGeometry>;
++  materials: Set<THREE.Material>;
++  rockGroup?: THREE.Group;
++}
++const vegetationOwned = new WeakMap<THREE.Object3D, VegetationOwned>();
++
++function trackVegetation(root: THREE.Object3D, instances: THREE.InstancedMesh[], rockGroup?: THREE.Group): void {
++  vegetationOwned.set(root, {
++    instances,
++    geometries: new Set(instances.map(m => m.geometry)),
++    materials: new Set(instances.flatMap(m => Array.isArray(m.material) ? m.material : [m.material])),
++    rockGroup,
++  });
++}
++
++/** Only factory-owned procedural resources; cached GLB templates are not traversed. */
++export function disposeProceduralVegetation(root: THREE.Object3D): void {
++  const own = vegetationOwned.get(root);
++  if (!own) return;
++  vegetationOwned.delete(root);
++  if (own.rockGroup) disposeGlbRocks(own.rockGroup);
++  for (const mesh of own.instances) mesh.dispose();
++  for (const geo of own.geometries) geo.dispose();
++  for (const mat of own.materials) mat.dispose();
++}
++
+ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
+   const blade = new THREE.PlaneGeometry(0.12, 0.55, 1, 2);
+   blade.translate(0, 0.275, 0);
+@@ -775,6 +803,7 @@
+   mesh.computeBoundingSphere();
+   mesh.frustumCulled = false;
+   mesh.name = 'grass';
++  trackVegetation(mesh, [mesh]);
+   return mesh;
+ }
+ 
+@@ -946,6 +975,7 @@
+   trunkMesh.frustumCulled = false;
+   // The crown meshes were constructed but never attached. Keep the fallback readable while GLBs load.
+   group.add(trunkMesh, crownMeshA, crownMeshB, crownMeshMid);
++  trackVegetation(group, [trunkMesh, crownMeshA, crownMeshB, crownMeshMid]);
+   group.name = 'trees';
+   return group;
+ }
+@@ -1026,6 +1056,7 @@
+     m.castShadow = false;
+   }
+   group.add(stems, tips, leaves);
++  trackVegetation(group, [stems, tips, leaves]);
+   group.name = 'reeds';
+   return group;
+ }
+@@ -1093,6 +1124,8 @@
+   bushes.castShadow = true;
+   if (fernN > 0) ferns.castShadow = false;
+   group.add(bushes, flowers, logs, ...(fernN > 0 ? [ferns] : []));
++  // Include the allocated zero-count fern even when it was never attached.
++  trackVegetation(group, [bushes, flowers, logs, ferns], group);
+   void attachGlbRocks(group, game, rockN * 2);
+   return group;
+ }
+diff --git a/client/src/render/rocks.ts b/client/src/render/rocks.ts
+--- a/client/src/render/rocks.ts
++++ b/client/src/render/rocks.ts
+@@ -19,9 +19,23 @@
+   return h;
+ }
+ 
++const ownedRockInstances = new WeakMap<THREE.Group, THREE.InstancedMesh[]>();
++const retiredRockGroups = new WeakSet<THREE.Group>();
++
++/** Permanent retirement only. Shared model-kit geometry/material/texture are not owned here. */
++export function disposeGlbRocks(group: THREE.Group): void {
++  retiredRockGroups.add(group);
++  const instances = ownedRockInstances.get(group);
++  ownedRockInstances.delete(group);
++  if (!instances) return;
++  for (const mesh of instances) mesh.dispose();
++}
++
+ /** Textured GLB boulders scattered around camp; one InstancedMesh per rock variant. */
+ export async function attachGlbRocks(group: THREE.Group, game: Game, count: number): Promise<void> {
++  if (retiredRockGroups.has(group)) return;
+   await loadModelKit();
++  if (retiredRockGroups.has(group)) return;
+   const camp = game.state.camp;
+   const lake = game.state.lake;
+   const rnd = seededRng(mapSeed(game, 77));
+@@ -57,5 +71,8 @@
+     mesh.name = 'glb-rocks';
+     mesh.computeBoundingSphere();
+     group.add(mesh);
++    const instances = ownedRockInstances.get(group) ?? [];
++    instances.push(mesh);
++    ownedRockInstances.set(group, instances);
+   });
+ }
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -34,6 +34,7 @@
+   createTerrain,
+   createWater,
+   createGrass,
++  disposeProceduralVegetation,
+   setGrassDensity,
+   createTrees,
+   createReeds,
+@@ -522,6 +523,7 @@
+   try {
+     const next = await createGlbForest(game, count, renderer);
+     scene.remove(trees);
++    disposeProceduralVegetation(trees);
+     trees = next;
+     scene.add(trees);
+     colliders = [terrain, treeColliderRoot(), builds.group, camp];
+@@ -1057,6 +1059,7 @@
+ 
+ function rebuildWorld() {
+   scene.remove(terrain, water, grass, trees, reeds, undergrowth, camp);
++  for (const root of [grass, trees, reeds, undergrowth]) disposeProceduralVegetation(root);
+   terrain.geometry.dispose();
+   terrain = createTerrain(game, game.state.quality);
+   water = createWater(game, sky);

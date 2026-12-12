@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "baseCommit": "f18092646a494bc22bd25f2d892aa371f173e051",
+  "baseTree": "96e73f22e95adcb7c90303b58fa03b82033eca67",
+  "agent01PreviousCombinedTree": "f31f7a5c82e93b53b1950aded50e1831b1ee607c",
+  "verifiedI4Tree": "761850b5d60c7504cebaf7e2a58dc155fde9ec31",
+  "optionalQaReceiptTree": "6837b10ec5e1412b9599b81f34d68758334b38d5",
+  "reverseTree": "96e73f22e95adcb7c90303b58fa03b82033eca67",
+  "patches": [
+    "e32b539f7e0552ccde97cca0cc08c2840eaa504f",
+    "1e6e9c5cd37094162aead390e55acc3a33525ca7"
+  ],
+  "i4": [
+    {
+      "path": "client/src/render/bench.ts",
+      "old": "6ea30ebb5584f13fb22418b55058414f1a7719d4",
+      "candidate": "1f78dcd82988a23142cd470948ecd889daf663c1",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/bench-eval.mjs",
+      "old": "b120d0b6913c0daccfd6cd355954c4ba3e3c577a",
+      "candidate": "7e5329012456cb1dd62e67245982f57dd4b8ba6a",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/bench-mac.mjs",
+      "old": "0ca6928ed873afdb97377196a72fd21de162fc41",
+      "candidate": "9a83582ca4583a99843565b5d635b6ffa6af00f5",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/lead-bench-eval.test.ts",
+      "old": "81fc843ab47f6d3b7ef6784efa78e55213cb9c03",
+      "candidate": "04d56bfcf9ca96e71ec90bfd260477cbbfe87f81",
+      "mode": "100644"
+    }
+  ],
+  "combined": [
+    {
+      "path": "client/src/render/bench.ts",
+      "old": "6ea30ebb5584f13fb22418b55058414f1a7719d4",
+      "candidate": "1f78dcd82988a23142cd470948ecd889daf663c1",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/bench-eval.mjs",
+      "old": "b120d0b6913c0daccfd6cd355954c4ba3e3c577a",
+      "candidate": "7e5329012456cb1dd62e67245982f57dd4b8ba6a",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/bench-mac.mjs",
+      "old": "0ca6928ed873afdb97377196a72fd21de162fc41",
+      "candidate": "9a83582ca4583a99843565b5d635b6ffa6af00f5",
+      "mode": "100644"
+    },
+    {
+      "path": "scripts/qa-pull.mts",
+      "old": "c405f9962fc939b0c968156383c60ca726ab8ad7",
+      "candidate": "3e9767c1bc2afd6d7fe6980462717e9963a4b8e8",
+      "mode": "100644"
+    },
+    {
+      "path": "shared/bench-submit.ts",
+      "old": "24dc29bf915672db2539f62746cf9b5393c8052c",
+      "candidate": "d8afceaa5928ab57e907eda254f1983dd553263f",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/lead-bench-eval.test.ts",
+      "old": "81fc843ab47f6d3b7ef6784efa78e55213cb9c03",
+      "candidate": "04d56bfcf9ca96e71ec90bfd260477cbbfe87f81",
+      "mode": "100644"
+    },
+    {
+      "path": "tests/perf-auto-bench-submit.test.ts",
+      "old": "4d40ad6e8f3b44eda2ae4e4e0addf36eb192721f",
+      "candidate": "f98307ad0f5f63b935f550c0cd6368f820dbb283",
+      "mode": "100644"
+    }
+  ],
+  "leafCounts": [
+    6684,
+    6684,
+    6684
+  ],
+  "exactReverse": true,
+  "fullProjectRun": false,
+  "ownerApproval": false,
+  "limitations": [
+    "unreferenced Git objects, may be garbage collected; not a runtime commit",
+    "I4 candidate blobs independently recreated from exact patch and identical to Agent01 previous combined tree",
+    "optional QA receipt requires separate LEAD/LIVEOPS approval; do not add automatically to Agent01 manifest",
+    "no actual Git CLI/TypeScript/Vitest/browser/server/device run; no main/ref/deploy/CI change"
+  ]
+}

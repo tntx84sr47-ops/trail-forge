@@ -1,0 +1,68 @@
+diff --git a/client/src/actors/npc-look.ts b/client/src/actors/npc-look.ts
+--- a/client/src/actors/npc-look.ts
++++ b/client/src/actors/npc-look.ts
+@@ -431,22 +431,49 @@
+ // ---- WQ1 stage 2: far villagers. The frame budget allows only 3 full rigs (~10 calls each); beyond them, up to 3 more
+ // villagers are drawn as ONE static mesh each (same look, rest pose, a small walking bob), so a village reads as
+ // inhabited and nobody pops into existence at 15 m. Geometry is shared per look (role, gender, palette, profession).
+-const farGeo = new Map<string, THREE.BufferGeometry>();
++const FAR_GEO_LIMIT = 64;
++interface FarGeoEntry { geo: THREE.BufferGeometry; refs: number }
++const farGeo = new Map<string, FarGeoEntry>();
++const farOwners = new WeakMap<THREE.Mesh, FarGeoEntry>();
++
++/** LRU eviction only for unused geometry; active meshes may temporarily exceed the limit. */
++function trimFarGeo(): void {
++  if (farGeo.size <= FAR_GEO_LIMIT) return;
++  for (const [key, entry] of farGeo) {
++    if (entry.refs !== 0) continue;
++    farGeo.delete(key);
++    entry.geo.dispose();
++    if (farGeo.size <= FAR_GEO_LIMIT) break;
++  }
++}
++
++function releaseFarMesh(mesh: THREE.Mesh): void {
++  const entry = farOwners.get(mesh);
++  if (!entry) return;
++  farOwners.delete(mesh);
++  entry.refs--;
++  trimFarGeo();
++}
+ function farLookKey(n: NpcState): string {
+   return `${n.role}|${n.gender}|${n.palette}|${n.profession}|${String(n.id ?? '').length % 4}`;
+ }
+ function farMeshFor(n: NpcState): THREE.Mesh {
+   const key = farLookKey(n);
+-  let geo = farGeo.get(key);
+-  if (!geo) {
++  let entry = farGeo.get(key);
++  if (!entry) {
+     const full = createVillager(n);
+     const flat = flattenProp(full) as THREE.Mesh;
+-    geo = flat.isMesh ? flat.geometry : new THREE.BufferGeometry();
++    const geo = flat.isMesh ? flat.geometry : new THREE.BufferGeometry();
+     full.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
+-    if (farGeo.size > 64) farGeo.clear();
+-    farGeo.set(key, geo);
++    entry = { geo, refs: 0 };
+   }
+-  const m = new THREE.Mesh(geo, propMat);
++  // Refresh recency on acquire; increment before eviction so this mesh is protected.
++  farGeo.delete(key);
++  farGeo.set(key, entry);
++  const m = new THREE.Mesh(entry.geo, propMat);
++  entry.refs++;
++  farOwners.set(m, entry);
++  trimFarGeo();
+   m.name = 'npc-far';
+   return m;
+ }
+@@ -471,6 +498,7 @@
+   for (const [id, m] of st.shown) {
+     if (keep.has(id)) continue;
+     group.remove(m);
++    releaseFarMesh(m);
+     st.shown.delete(id);
+   }
+   for (const { n } of pick) {
