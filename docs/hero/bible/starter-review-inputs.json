@@ -230,9 +230,9 @@
         "blob": "f25ef14a44ef14e9487ad3e6e60564641df957ef"
       },
       "sewing_runner": {
-        "commit": "f3f052ea0bb0c03a42f46854aa73617ad8506ad7",
+        "commit": "e7939235cc31fc525149a67b19c56af6f6db757a",
         "path": "art-src/hero-v2/wardrobe/starter-sewing/sew_starter.py",
-        "blob": "58c92fe159bac7a5caa379ff5188ab40e0407a46"
+        "blob": "251eded0f6e65754671b16efc187e9b4203d8f78"
       },
       "sewing_lower_map": {
         "commit": "f3f052ea0bb0c03a42f46854aa73617ad8506ad7",
@@ -250,9 +250,9 @@
         "blob": "f1c6ef78282ac187555679d333438df51ae64b1a"
       },
       "sewing_instructions": {
-        "commit": "f3f052ea0bb0c03a42f46854aa73617ad8506ad7",
+        "commit": "e7939235cc31fc525149a67b19c56af6f6db757a",
         "path": "art-src/hero-v2/wardrobe/starter-sewing/README.md",
-        "blob": "9a7e939e19483df44d7aeeaf4c2f3e363d106b62"
+        "blob": "0edd73954cbaf7707f17550f74c0aee04f49f995"
       },
       "belt_fit": {
         "commit": "cd7b6521c4761dc261bf7d3cfa3e18ee425ca9a8",
@@ -330,7 +330,28 @@
         "total_triangles": 12976
       },
       "limitations": "Reported exact topology receipts; no actual placement, simulation, pose or rendered outfit yet. H01 did not execute Blender.",
-      "sash_fit_note": "Existing H08 local folded sash detail allowed for actual fit, not an automatic mesh append; connect to actual soft waist band, left-side knot, natural tails. Retain original locked cuts; do not stall first assembly on final detailing."
+      "sash_fit_note": "Existing H08 local folded sash detail allowed for actual fit, not an automatic mesh append; connect to actual soft waist band, left-side knot, natural tails. Retain original locked cuts; do not stall first assembly on final detailing.",
+      "pbr_successor": {
+        "status": "SOURCE_PIN_RECONCILED_ACTUAL_EXECUTION_PENDING",
+        "previous_runner": {
+          "commit": "f3f052ea0bb0c03a42f46854aa73617ad8506ad7",
+          "path": "art-src/hero-v2/wardrobe/starter-sewing/sew_starter.py",
+          "blob": "58c92fe159bac7a5caa379ff5188ab40e0407a46"
+        },
+        "current_runner": {
+          "commit": "e7939235cc31fc525149a67b19c56af6f6db757a",
+          "path": "art-src/hero-v2/wardrobe/starter-sewing/sew_starter.py",
+          "blob": "251eded0f6e65754671b16efc187e9b4203d8f78"
+        },
+        "exact_material_pin_matches": 6,
+        "unchanged_topology_pins": [
+          "6cb75ce1f89d06375ac6dfa96095f443c244e7df",
+          "caaaef0e49e63245dfebeb376d54fd713e3e81a1",
+          "f1c6ef78282ac187555679d333438df51ae64b1a"
+        ],
+        "review": "Read actual source: six approved exact map hashes, physical UV, REPEAT, sRGB base, linear normal +Y and ORM, packed images, linked principled channels. Welded output receives same material and preserved per-corner physical UV. Source-level review only; no bpy execution or proof of shader appearance. Geometry-only OBJ does not carry this material; preserve actual review blend shader or bind exact maps in assembled scene.",
+        "execution": "Stage exact successor and sibling materials directory or explicit placement material_root. Keep same authored post-rest body and lower-then-tunic order. Retain actual packed review blend, map receipt, evaluated drape and weld receipt; H04/H16 verify final assembled material identity and actual render. No new texture or garment variants; source-stage first."
+      }
     },
     "h01_freeze": {
       "status": "H01_FIRST_ASSEMBLY_ART_DIRECTION_FROZEN_PENDING_ACTUAL_EXECUTION",
