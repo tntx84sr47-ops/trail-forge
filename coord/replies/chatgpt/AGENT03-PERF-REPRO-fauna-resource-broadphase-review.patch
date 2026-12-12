@@ -1,0 +1,68 @@
+diff --git a/client/src/actors/fauna.ts b/client/src/actors/fauna.ts
+--- a/client/src/actors/fauna.ts
++++ b/client/src/actors/fauna.ts
+@@ -572,13 +572,17 @@
+     const fz = focus?.z ?? 0;
+     npcs = npcs.filter((n) => !isAbed(n)); // ==== WORLD ==== WQ2: villagers asleep indoors are not drawn
+     const animalKeep = new Set<string>();
+-    const rankedAnimals = animals
+-      .map((a) => ({
+-        a,
+-        d: Math.hypot(a.x - fx, a.z - fz),
+-        fly: BIRDS.has(a.kind),
+-      }))
+-      .filter((x) => x.d < (x.fly ? FAUNA_DRAW_DIST_FLY : FAUNA_DRAW_DIST_GROUND))
++    const animalCandidates: { a: AnimalState; d: number; fly: boolean }[] = [];
++    for (const a of animals) {
++      const fly = BIRDS.has(a.kind), limit = fly ? FAUNA_DRAW_DIST_FLY : FAUNA_DRAW_DIST_GROUND;
++      const dx = a.x - fx, dz = a.z - fz;
++      // Axis broad phase with a conservative rounding margin; exact radial
++      // eligibility, stable input order and draw budget remain unchanged.
++      if (Math.abs(dx) > limit + 1 || Math.abs(dz) > limit + 1) continue;
++      const d = Math.hypot(dx, dz);
++      if (d < limit) animalCandidates.push({ a, d, fly });
++    }
++    const rankedAnimals = animalCandidates
+       .sort((a, b) => a.d - b.d)
+       // Draw-call budget: few nearby animals; keep procedural (GLB multiplies submeshes)
+       .slice(0, Math.max(1, FAUNA_DRAW_MAX - this.pressure));
+@@ -616,10 +620,15 @@
+       }
+     }
+     // Keep the ridden mount visible under the hero (ride_horse lifts bodyY ~0.5 expecting a horse).
+-    const nearHorses = horses
+-      .map((h) => ({ h, d: Math.hypot(h.x - fx, h.z - fz) }))
++    const horseCandidates: { h: HorseState; d: number }[] = [];
++    for (const h of horses) {
++      const dx = h.x - fx, dz = h.z - fz;
++      if (Math.abs(dx) > 46 || Math.abs(dz) > 46) continue;
++      const d = Math.hypot(dx, dz);
+       // Quaternius Horse.glb ≈ 8 draw calls; beyond 45 m it is a speck
+-      .filter((x) => x.d < 45)
++      if (d < 45) horseCandidates.push({ h, d });
++    }
++    const nearHorses = horseCandidates
+       .sort((a, b) => {
+         if (a.h.mounted !== b.h.mounted) return a.h.mounted ? -1 : 1;
+         return a.d - b.d;
+diff --git a/client/src/world/resources.ts b/client/src/world/resources.ts
+--- a/client/src/world/resources.ts
++++ b/client/src/world/resources.ts
+@@ -122,9 +122,14 @@
+     const fx = focus?.x ?? 0;
+     const fz = focus?.z ?? 0;
+     // Near+mid ring so harvestables don't pop in only at feet (owner: map draws too late)
+-    const ranked = nodes
+-      .map((n) => ({ n, d: Math.hypot(n.x - fx, n.z - fz) }))
+-      .filter((x) => x.d < RESOURCE_DRAW_DIST)
++    const candidates: { n: ResourceNode; d: number }[] = [];
++    for (const n of nodes) {
++      const dx = n.x - fx, dz = n.z - fz;
++      if (Math.abs(dx) > RESOURCE_DRAW_DIST + 1 || Math.abs(dz) > RESOURCE_DRAW_DIST + 1) continue;
++      const d = Math.hypot(dx, dz);
++      if (d < RESOURCE_DRAW_DIST) candidates.push({ n, d });
++    }
++    const ranked = candidates
+       .sort((a, b) => a.d - b.d)
+       .slice(0, RESOURCE_DRAW_MAX);
+     const keep = new Set(ranked.map((x) => x.n.id));
