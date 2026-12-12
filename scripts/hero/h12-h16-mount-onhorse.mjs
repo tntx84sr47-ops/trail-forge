@@ -31,12 +31,12 @@ const mounted = await page.evaluate(() => {
   const tf = window.__tf;
   const st = tf.state;
   const p = st.player.position;
-  // Clear of tent/fire/trees so mid/side read seat + reins without clutter
-  p.x = 28;
-  p.z = 22;
+  // Clear of tent/fire/trees/craft leftovers so mid/side read seat + reins
+  p.x = 42;
+  p.z = 38;
   p.y = tf.game.heightAt(p.x, p.z) + 1;
   st.player.yaw = 0; // face +Z for predictable yaw-relative cameras
-  st.builds = (st.builds ?? []).filter((b) => b.uid !== 'h16_wb');
+  st.builds = [];
   st.craftQueue = [];
   let h = st.horses.find((x) => x.tamed) ?? st.horses[0];
   if (!h) {
@@ -160,6 +160,7 @@ await writeFile(
     shots: ['mid', 'close', 'side', 'front'],
     seat: 'astride + riderLift 1.40; horse back-offset 0.22 (saddle, not neck)',
     reins: 'HorseRopes tubes from MH palm (middle↔thumb) → bit; no outward nudge',
+    fade: 'ridden horse skipped in fadeNearBodies (opaque seat read)',
     pages_dispatch: false,
   }, null, 2) + '\n',
 );

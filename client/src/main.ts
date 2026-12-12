@@ -1122,7 +1122,13 @@ const FADE_START = 3.0;
 const shotDir = new THREE.Vector3();
 function fadeNearBodies(cam: THREE.Vector3) {
   const tmp: CameraBody = { x: 0, y: 0, z: 0, h: 0 };
+  const ride = fauna.riddenMesh();
   fauna.eachBody((g, x, y, z, h) => {
+    // H16: ridden horse stays opaque so seat/rein contact frames are readable
+    if (ride && g === ride) {
+      setBodyOpacity(g, 1);
+      return;
+    }
     tmp.x = x;
     tmp.y = y;
     tmp.z = z;

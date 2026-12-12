@@ -551,6 +551,10 @@ export class FaunaView {
     if (!m) return 0;
     return Math.max(0, 1.4 * m.scale.y + 0.02 - 1.42 * heroScaleY);
   }
+  /** Mounted horse mesh (H16: keep opaque under camera fade for seat/rein reads). */
+  riddenMesh(): THREE.Group | null {
+    return this.rideMesh;
+  }
   // ==== LEAD end ====
   drainGreetPings(): { x: number; y: number; z: number }[] {
     if (!this.greetPings.length) return [];
