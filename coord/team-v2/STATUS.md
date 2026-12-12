@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 17:43 America/New_York (22:43Z). Exact tip: `origin/main` = `f5994a9f6` (slim axe; docs tip `3bf4d041a`).
+Refresh 2026-12-12 17:47 America/New_York (22:47Z). Exact tip: `origin/main` = `de0ca280b` (tighter adduct carry; docs tip `8ddc652de`).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -7,14 +7,14 @@ Refresh 2026-12-12 17:43 America/New_York (22:43Z). Exact tip: `origin/main` = `
 ## Landed (main)
 | Commit | What |
 |---|---|
-| `f00f5f066` | carry BACK_FRAC 0.02; legs gap~0.30 |
-| `f5994a9f6` | **axe grip r=0.022–0.028 for tip wrap** |
-| `3bf4d041a` | H16 tip sha |
+| `f5994a9f6` | slim axe grip |
+| `de0ca280b` | **tighter adduct carry cradle (legs gap ~0.27)** |
+| `8ddc652de` | H16 tip sha |
 
 ## HERO wave result
 | Card | State | Evidence |
 |---|---|---|
-| H12 | wrap suite advancing | carry legs~0.30; gather/craft solid; slim axe |
+| H12 | carry adduct advancing | legs gap 0.47→0.27; gather/craft solid |
 | H16 | framing PASS / contact HOLD | contact-rollup; device open |
 | H01 | WAITING | owner A/B/C |
 
