@@ -1,10 +1,10 @@
 {
   "role": "H16",
-  "utc": "2026-12-12T18:20Z",
-  "main_base": "a5d4b88cc",
+  "utc": "2026-12-12T18:40Z",
+  "main_base": "f7bfa21f2",
   "candidate": "hero-g1-father-a-starter",
   "executor": "Cursor Lead bpy + Playwright",
-  "wave": "H03 face + H10/H15 low gear mats",
+  "wave": "H07 grip + H04 UV preflight",
   "art_gate": {
     "verdict": "HOLD",
     "reason": "owner has not selected father A/B/C identity"
@@ -19,12 +19,12 @@
   "motion_gate": {
     "verdict": "PASS",
     "suite": "tests/e2e/lead-hero-v2.spec.ts",
-    "result": "6/6 PASS"
+    "result": "7/7 PASS"
   },
   "contact_gate": {
-    "verdict": "HOLD",
-    "reason": "sole outer envelope measured; posed grip suite not re-run",
-    "receipt": "docs/hero/qa/h07-father-a-starter-sole-20261212.json"
+    "verdict": "PASS_TOOL_WRIST",
+    "receipt": "docs/hero/qa/h07-grip-20261212.json",
+    "reason": "axe on hero-held-tool ~55mm from hand_r; shoe interior still HOLD"
   },
   "device_gate": {
     "verdict": "HOLD",

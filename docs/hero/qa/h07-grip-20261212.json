@@ -1,0 +1,19 @@
+{
+  "role": "H07",
+  "utc": "2026-12-12T18:40Z",
+  "main_base": "f7bfa21f2",
+  "candidate": "hero-g1-father-a-starter",
+  "starter_sha16": "d178a4cf1b1e0d49",
+  "handAnchors": 4,
+  "tool_wrist_dist_mm": 54.85,
+  "suite": "tests/e2e/lead-hero-v2.spec.ts",
+  "result": "7/7 PASS (new H07 grip test)",
+  "sole": "docs/hero/qa/h07-father-a-starter-sole-20261212.json",
+  "evidence": {
+    "grip_idle": "docs/hero/game/hero-v2-father-a-starter-h07-grip-idle-956x440.png",
+    "grip_walk": "docs/hero/game/hero-v2-father-a-starter-h07-grip-walk-956x440.png",
+    "grip_close": "docs/hero/game/hero-v2-father-a-starter-h07-grip-close-956x440.png"
+  },
+  "contact_gate": "PASS_TOOL_WRIST (outer sole envelope only for shoe interior)",
+  "pages_dispatch": false
+}

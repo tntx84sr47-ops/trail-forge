@@ -83,6 +83,73 @@ test('hero v2 father-a-starter: face close-up + default gear state', async () =>
   await browser.close();
 });
 
+/** H07: posed tool grip on father-a-starter — H10 wrist handAnchors keep hero-held-tool on the MH wrist. */
+test('hero v2 father-a-starter: H07 tool grip + wrist anchors', async () => {
+  test.setTimeout(240_000);
+  const { browser, page } = await launch({ width: 956, height: 440 }, FS);
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    document.getElementById('tutSkip')?.click();
+    setInterval(() => { tf.state.quests.scenes.length = 0; tf.state.timeOfDay = 0.5; tf.state.weather = 'clear'; }, 100);
+    const p = tf.state.player.position; p.x = 40; p.z = 40; p.y = tf.game.heightAt(40, 40) + 1;
+    for (const h of tf.state.horses) { h.x = 90; h.z = 90; }
+    tf.state.companion.x = 80; tf.state.companion.z = 80;
+  });
+  await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.active), { timeout: 60_000 }).toBe(1);
+  const st = await page.evaluate(() => ({ ...(window as any).__tfHeroV2 }));
+  expect(st.handAnchors).toBeGreaterThanOrEqual(4); // offhand, gloves, hero-held-tool
+  // hide baked gear sockets' old meshes for a clean grip silhouette
+  await page.evaluate(() => {
+    const root = (window as any).__tf.scene.getObjectByName('char-hero-adult');
+    for (const n of ['gear-vest', 'gear-pants', 'gear-boot-l', 'gear-boot-r', 'gear-glove-l', 'gear-glove-r', 'gear-bag', 'gear-hat']) {
+      const o = root.getObjectByName(n); if (o) o.visible = false;
+    }
+  });
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    tf.state.hotbar[tf.state.hotbarIndex] = 'axe';
+    const p = tf.state.player.position;
+    tf.state.player.yaw = Math.PI;
+    tf.camAt([p.x + 2.2, p.y + 1.15, p.z - 0.4], [p.x, p.y + 1.05, p.z]);
+  });
+  await page.waitForTimeout(1200);
+  const grip = await page.evaluate(() => {
+    const root = (window as any).__tf.scene.getObjectByName('char-hero-adult');
+    const tool = root.getObjectByName('hero-held-tool');
+    const hand = root.getObjectByName('hero-v2')?.getObjectByName('hand_r');
+    if (!tool || !hand) return { ok: false, distMm: -1, toolKids: -1 };
+    const tw = tool.getWorldPosition(new (tool.position.constructor as any)());
+    const hw = hand.getWorldPosition(new (hand.position.constructor as any)());
+    const distMm = Math.hypot(tw.x - hw.x, tw.y - hw.y, tw.z - hw.z) * 1000;
+    return { ok: true, distMm, toolKids: tool.children.filter((c: any) => c.visible).length, toolName: tool.name };
+  });
+  console.log('H07_GRIP', JSON.stringify(grip));
+  expect(grip.ok).toBe(true);
+  expect(grip.toolKids).toBeGreaterThan(0);
+  expect(grip.distMm).toBeGreaterThan(0);
+  expect(grip.distMm).toBeLessThan(180); // socket follows wrist; tool mesh sits near the hand
+  await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-h07-grip-idle-956x440.png' });
+  // walk with axe for a posed contact frame
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-h07-grip-walk-956x440.png' });
+  await page.keyboard.up('KeyW');
+  // close-up of right hand / tool
+  const hand = await page.evaluate(() => {
+    const r = (window as any).__tf.scene.getObjectByName('char-hero-adult');
+    const h = r.getObjectByName('hero-v2')?.getObjectByName('hand_r');
+    const v = h.getWorldPosition(new (h.position.constructor as any)());
+    return { x: v.x, y: v.y, z: v.z };
+  });
+  await page.evaluate((h) => { (window as any).__tf.camAt([h.x + 0.55, h.y + 0.15, h.z - 0.35], [h.x, h.y, h.z]); }, hand);
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-h07-grip-close-956x440.png' });
+  expect(errs).toEqual([]);
+  await browser.close();
+});
+
 test('hero v2: no flag = nothing loaded', async () => {
   test.setTimeout(200_000);
   const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0');

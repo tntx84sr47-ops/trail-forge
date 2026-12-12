@@ -52,7 +52,7 @@ const GEAR_HIDES: { socket: string; materials: string[] }[] = [
 
 type Joints = { body: THREE.Object3D } & Partial<Record<JointKey, THREE.Object3D>>;
 
-export const heroV2Stats = { requested: 0, mounted: 0, active: 0, skeleton: '', bones: 0, meshes: 0, vertices: 0, hiddenOld: 0, frames: 0, maxBoneDeg: 0, ms: 0, url: '', error: '', heightM: 0 };
+export const heroV2Stats = { requested: 0, mounted: 0, active: 0, skeleton: '', bones: 0, meshes: 0, vertices: 0, hiddenOld: 0, frames: 0, maxBoneDeg: 0, ms: 0, url: '', error: '', heightM: 0, handAnchors: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroV2?: unknown }).__tfHeroV2 = heroV2Stats;
 
 interface Link { bones: { bone: THREE.Object3D; frac: number; restLocal: THREE.Quaternion; rest: THREE.Quaternion; restInv: THREE.Quaternion }[]; joint: THREE.Object3D }
@@ -215,6 +215,7 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
   heroV2Stats.meshes = meshes;
   heroV2Stats.vertices = verts;
   heroV2Stats.hiddenOld = v.hidden.length;
+  heroV2Stats.handAnchors = v.handAnchors.length;
   heroV2Stats.ms = Math.round((performance.now() - t0) * 10) / 10;
 }
 
