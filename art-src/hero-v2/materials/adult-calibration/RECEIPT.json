@@ -1,0 +1,41 @@
+{
+  "status": "CALIBRATION_REVIEW_ONLY",
+  "identity": "adult G1 calibration, not adolescent starter",
+  "sourceGLB": {
+    "gitBlob": "5046fe7cd3d18b9c0b287f7457fefe8bfee4521f",
+    "sha256": "d88b02511591ea4d79cd28ce8512f0ac9691e42fa1fb55c4640d3f50ff247faa",
+    "commit": "06342635368f21eeda9442bb04366e0d4742ae15"
+  },
+  "resolution": 1024,
+  "covered": 654441,
+  "padded": 128764,
+  "overlap": 0,
+  "method": "Original surface-coordinate procedural pigment and roughness, no external photo or baked lighting. Neutral normal intentionally lacks detail. No claim final art.",
+  "maps": [
+    {
+      "file": "baseColor.png",
+      "bytes": 166114,
+      "palette": 64,
+      "distinct": 16,
+      "gitBlob": "b2147bbcb8670c8108b541e64603fc32a35ce142",
+      "colorSpace": "sRGB"
+    },
+    {
+      "file": "normal-neutral.png",
+      "bytes": 6693,
+      "palette": 1,
+      "distinct": 1,
+      "gitBlob": "0270b091f2acfe53b10ab514894abd40be4e04ec",
+      "colorSpace": "Non-Color"
+    },
+    {
+      "file": "orm.png",
+      "bytes": 308361,
+      "palette": 32,
+      "distinct": 17,
+      "gitBlob": "afab2c4e3bd40d86cd20a233f651912dee044c7a",
+      "colorSpace": "Non-Color"
+    }
+  ],
+  "notes": "Not a ready apply_skin.py manifest. Executor must pin actual Blender skin UV and verify visual quality; no true pore normal yet. No runtime promotion."
+}

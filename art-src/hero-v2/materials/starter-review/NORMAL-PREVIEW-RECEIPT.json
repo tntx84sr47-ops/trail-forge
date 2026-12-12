@@ -1,0 +1,32 @@
+{
+  "status": "SOURCE_SPACE_TANGENT_PREVIEW_ONLY_NOT_MIKKTSPACE",
+  "sourceRecipe": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+  "coordinateReplayBlob": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "base": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "map": {
+    "blob": "ff42502bdbd61f04aa4e4d52f9e01691b7a3a22b",
+    "bytes": 661042,
+    "resolution": 1024,
+    "channels": "linear RGB; +U,+V in source OBJ; top-left PNG rows",
+    "generator": "956675bbe39ddfabaa37026a83c8d1da2fc150e1"
+  },
+  "method": "central finite differences of same continuous pre-quantization procedural height field as G1.7; area-weighted vertex normals and UV-seam-split tangent accumulation, orthogonalized interpolated basis; 16x16 indexed RGB palette; not MikkTSpace",
+  "metrics": {
+    "covered": 654441,
+    "padded": 128764,
+    "overlap": 0,
+    "degenerate": 0,
+    "clipped": 0,
+    "maxTilt": 1.4391596311194206,
+    "meanTilt": 0.34549920027861647,
+    "nonflatComparedTo128128255": 525179,
+    "maxQuantError": 0.3174575648168858,
+    "paletteIndices": 33
+  },
+  "limitations": [
+    "source A-pose, not final arms-down geometry; no actual Blender MikkTSpace, H10 export, visual render or Node CLI",
+    "Preview uses continuous underlying height, not finite differences of quantized PNG; do not substitute as approved gameplay normal",
+    "Palette quantization; no authored pores or anatomical lip/nail detail; actual seam/lighting review required"
+  ],
+  "suggestions": "Rebake exact final mesh with actual MikkTSpace and compare matched views; avoid normal Y double flip."
+}

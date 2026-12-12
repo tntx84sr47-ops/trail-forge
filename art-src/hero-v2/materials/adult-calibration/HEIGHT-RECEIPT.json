@@ -1,0 +1,19 @@
+{
+  "status": "ADULT_CALIBRATION_HEIGHT_SOURCE_ONLY",
+  "sourceGLB": "5046fe7cd3d18b9c0b287f7457fefe8bfee4521f",
+  "width": 2048,
+  "height": 2048,
+  "covered": 2617705,
+  "padded": 515518,
+  "overlap": 0,
+  "range": [
+    58,
+    199
+  ],
+  "distinct": 142,
+  "metersPerEncodedUnit": 9.411764705882353e-7,
+  "zeroHeightEncoded": 127.5,
+  "colorSpace": "Non-Color",
+  "notes": "Subtle 3D surface-coordinate noise at 80/190/320 lattice cells per metre, not real pores or sculpted wrinkles. Use as source height, not normal or displacement geometry. Blender bump evaluation/bake and MikkTSpace verification required.",
+  "pngBlob": "81234b91f7d69b66aebd33bb31bf9bdc4a4f0dfc"
+}

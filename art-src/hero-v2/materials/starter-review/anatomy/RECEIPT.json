@@ -1,0 +1,81 @@
+{
+  "status": "UNIFIED_FACE_HAND_SUPPORT_REVIEW_NOT_FINAL_ART",
+  "recipe": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+  "base": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "replay": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "H03support": "6dd83ded2e2b063a5a185ba2ed3229f10bf91535",
+  "H05expression": "86ed7746303f442db8c726260dd5473ba583944f",
+  "H07fit": "aead3aadc2203b33d116ce5f812fd10022390467",
+  "resolution": 1024,
+  "triangles": 26756,
+  "covered": 654441,
+  "padded": 128764,
+  "overlap": 0,
+  "degenerate": 0,
+  "faceRegions": [
+    1300,
+    261,
+    214,
+    46907
+  ],
+  "handGuide": {
+    "channels": "R joint neighborhood, G distal phalanx neighborhood (NOT nail), B digit proximity",
+    "pixels": [
+      11292,
+      2362,
+      18860
+    ],
+    "vertexCounts": [
+      2306,
+      820,
+      2822
+    ],
+    "sideVertices": [
+      1411,
+      1411
+    ],
+    "perDigit": {
+      "r-index": 307,
+      "r-middle": 292,
+      "r-ring": 292,
+      "r-pinky": 319,
+      "r-thumb": 201,
+      "l-index": 307,
+      "l-middle": 292,
+      "l-ring": 292,
+      "l-pinky": 319,
+      "l-thumb": 201
+    }
+  },
+  "files": [
+    {
+      "name": "baseColor-anatomy.png",
+      "sha": "ae008770adf50f4d14f1bdb4f13fecd073de70f5",
+      "bytes": 150626
+    },
+    {
+      "name": "orm-anatomy.png",
+      "sha": "9d90b9a754e11ef45dca9413d3223957028c4ac3",
+      "bytes": 252516
+    },
+    {
+      "name": "anatomy-guide.png",
+      "sha": "262ce1f5f4b9378447867f87bf79c5cf410db976",
+      "bytes": 13705,
+      "unchanged": true
+    },
+    {
+      "name": "hands-guide.png",
+      "sha": "af53f4cc12b9c7a8a97db051db47922b2d06b750",
+      "bytes": 19346
+    }
+  ],
+  "generator": "d2f58fd436766706aa05696b10d0fff2593232a7",
+  "limits": [
+    "joint proximity around digits not anatomical skin folds; palm normal is unoriented; no nail plate mask or sculpted nail; no palm/dorsal identification",
+    "modest extra pigmentation and roughness only; no new height or normal",
+    "same prior facial mask byte-for-byte; single unified PBR review set; H07 actual final geometry may differ",
+    "no Blender/render/game/Node CLI; V8 raster and source pins"
+  ],
+  "suggestions": "H07 verify actual dorsal surface and nail plates; H01/H16 review on clothed final source; do not add extra gameplay textures."
+}

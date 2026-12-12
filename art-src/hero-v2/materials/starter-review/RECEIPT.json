@@ -1,0 +1,61 @@
+{
+  "status": "STARTER_PROCEDURAL_CALIBRATION_NOT_FINAL_ART",
+  "sourceRecipe": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+  "coordinateReplayBlob": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "base": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "resolution": 1024,
+  "triangles": 26756,
+  "covered": 654441,
+  "padded": 128764,
+  "overlap": 0,
+  "degenerate": 0,
+  "files": [
+    {
+      "name": "baseColor.png",
+      "sha": "41c3e4b96336b51d07f4cb971294f7ddd9f3713f",
+      "bytes": 219997,
+      "stats": {
+        "used": 20,
+        "min": 34,
+        "max": 93
+      }
+    },
+    {
+      "name": "orm.png",
+      "sha": "379c5e60bbd469237e37f5e25a7a1f061eb690d6",
+      "bytes": 325705,
+      "stats": {
+        "used": 13,
+        "min": 11,
+        "max": 23
+      }
+    },
+    {
+      "name": "height-detail.png",
+      "sha": "6a489307565a8886d7569c34aeb640de93fcec64",
+      "bytes": 718322,
+      "stats": {
+        "used": 71,
+        "min": 29,
+        "max": 99
+      }
+    }
+  ],
+  "channels": {
+    "baseColor": "sRGB",
+    "orm": "linear R=255 G=roughness B=0",
+    "height": "linear full encoded range -0.08 to +0.08 mm; authoring only; bake on final tangent basis"
+  },
+  "limitations": [
+    "Exact H05 coordinate replay not authoritative Lead .blend; verify staged source UV before use",
+    "Procedural pigment and broad cheek/ear/extremity warmth only; no precise lip/nail/ear masks or approved identity",
+    "No tangent normal, Blender render, game capture or Node CLI execution; rasterizer executed in V8",
+    "Adult maps not reused"
+  ],
+  "suggestions": "One approved clothed starter; inspect and author anatomical detail, bake normal, matched Blender/game images.",
+  "verification": {
+    "reproduction": "3/3 exact PNG byte comparison using V8 generation core; Node CLI not run",
+    "readback": "3/3 full fixed-DEFLATE decode, 50 PNG chunk CRCs, Adler32, all 3,145,728 pixel indices validated; exact committed blob IDs",
+    "generator": "build-starter-atlas.mjs"
+  }
+}
