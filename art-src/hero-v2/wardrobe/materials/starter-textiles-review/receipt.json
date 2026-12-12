@@ -1,0 +1,97 @@
+{
+  "status": "STARTER_TEXTILE_MATERIAL_CANDIDATES_NOT_ART_APPROVED",
+  "direction": "H01 full-resolution concept correction cc0ddf25 / comment 7643129937",
+  "stats": [
+    {
+      "name": "dark-wool",
+      "resolution": 256,
+      "tile_m": 0.064,
+      "yarns_per_axis": 48,
+      "weave": "2/2-inspired twill",
+      "mean_srgb": [
+        0.28197230918741667,
+        0.21245206945085163,
+        0.16417834712008963
+      ],
+      "height_range_m": [
+        -0.000010094682605930153,
+        0.0001664631768720958
+      ],
+      "roughness_range": [
+        0.8407838545200453,
+        0.9132157948872824
+      ],
+      "minimum_normal_z": 0.9719891653838608,
+      "period_error": 0,
+      "box8_max_red_mean_deviation": 0.026544847675328442
+    },
+    {
+      "name": "light-wrap",
+      "resolution": 256,
+      "tile_m": 0.064,
+      "yarns_per_axis": 32,
+      "weave": "plain weave",
+      "mean_srgb": [
+        0.64379206638704,
+        0.5792873008578402,
+        0.4720316569010081
+      ],
+      "height_range_m": [
+        -0.000011378387038222322,
+        0.00021205355577625423
+      ],
+      "roughness_range": [
+        0.7930367280043092,
+        0.8656631539332708
+      ],
+      "minimum_normal_z": 0.9722103665978012,
+      "period_error": 0,
+      "box8_max_red_mean_deviation": 0.029982443416881832
+    }
+  ],
+  "maps": {
+    "dark-wool-basecolor.png": {
+      "git_blob": "f120cad58da6f313c436e2d4c2e51685e6bba8e5",
+      "bytes": 196960
+    },
+    "dark-wool-normal-gl.png": {
+      "git_blob": "f5f2936baa9864767b780ca5fceddfde6644b2f3",
+      "bytes": 196947
+    },
+    "dark-wool-orm.png": {
+      "git_blob": "314fc6a20b3e8ae9516ede61cbf0e6f857ca5596",
+      "bytes": 196947
+    },
+    "dark-wool-preview.png": {
+      "git_blob": "0a2a78fa088d0dcfed5bff30cc876c8d057ae228",
+      "bytes": 196960
+    },
+    "light-wrap-basecolor.png": {
+      "git_blob": "7cc3433dbdcd2978d0d640c7a361baa00bbc2d70",
+      "bytes": 196960
+    },
+    "light-wrap-normal-gl.png": {
+      "git_blob": "6d4590b08b552897299815ad970204d4350ea028",
+      "bytes": 196947
+    },
+    "light-wrap-orm.png": {
+      "git_blob": "c8bcff7400c96d4ba35fe409c0ed3a5a0f7a037e",
+      "bytes": 196947
+    },
+    "light-wrap-preview.png": {
+      "git_blob": "509686c91d64b18b356284e3aa923bc6edfb5957",
+      "bytes": 196960
+    }
+  },
+  "checks": {
+    "periodic_field_512_samples_per_material": "PASS",
+    "full_png_deterministic_repeat": "8/8",
+    "png_crc_adler_pixel_decode": "8/8"
+  },
+  "channels": {
+    "basecolor": "sRGB",
+    "normal": "linear +Y OpenGL",
+    "orm": "linear, R=1 G=roughness B=0"
+  },
+  "limitations": "Original procedural textile candidates, not scan or exact sampled concept albedo. No UV fit, local weathering, shader/game mip, Blender rendering, historical or final art approval."
+}
