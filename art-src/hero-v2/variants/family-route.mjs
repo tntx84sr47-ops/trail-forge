@@ -25,8 +25,20 @@ export function legacyBodyFactors(look) {
 export function neutralScalePlan(root,body,expectedRootFactor,expectedBodyFactors) {
   const valid=v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x)&&x>0);
   if(!valid(root)||!valid(body)||!valid(expectedBodyFactors)||!Number.isFinite(expectedRootFactor)||expectedRootFactor<=0)return null;
-  // Refuse to guess when another subsystem owns an unexpected transform.
   const near=(a,b)=>Math.abs(a-b)<=1e-6*Math.max(1,Math.abs(b));
   if(!root.every(x=>near(x,expectedRootFactor))||!body.every((x,i)=>near(x,expectedBodyFactors[i])))return null;
-  return {root:[1,1,1],body:[1,1,1],restoreRoot:[...root],restoreBody:[...body]};
+  // Preserve the game root scale: riderLift and remote snapshots read it.
+  // Cancel only the existing visual body scale and root's uniform factor, so
+  // world-space body basis is 1:1 before H10 adopts the actual joint offsets.
+  // Caller must verify no scaled ancestor, reset pose/grounding on transition,
+  // and never activate this candidate for mounted or carried gameplay.
+  const local=1/expectedRootFactor;
+  return {root:[...root],body:[local,local,local],restoreRoot:[...root],restoreBody:[...body]};
+}
+export function familyActivationAllowed(scope, state) {
+  if(scope==="preview")return true;
+  if(scope!=="local"&&scope!=="remote")return false;
+  // Mount only at a known stable idle point after the owning caller has
+  // confirmed non-mounted / non-carried state and reset pose/foot history.
+  return state?.mounted===false&&state?.carried===false&&state?.animation==="idle"&&state?.poseReset===true;
 }
