@@ -159,7 +159,7 @@ await writeFile(
     stats,
     shots: ['mid', 'close', 'side', 'front'],
     seat: 'astride + riderLift 1.40; horse back-offset 0.22 (saddle, not neck)',
-    reins: 'HorseRopes cylinder tubes L/R hand → bit (thick leather)',
+    reins: 'HorseRopes tubes from MH palm (middle↔thumb) → bit; no outward nudge',
     pages_dispatch: false,
   }, null, 2) + '\n',
 );

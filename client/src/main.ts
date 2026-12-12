@@ -1732,17 +1732,26 @@ function frame(now: number) {
   stableUi.update(game); // ==== WORLD ==== WQ3 H1c
   horseTrustUi.update(game); // ==== WORLD ==== WQ3 H2a
   horseLeadUi.update(game); // ==== WORLD ==== WQ3 H5a
-  { // ==== LEAD ==== H16 mounted reins from live MH hand bones when available
+  { // ==== LEAD ==== H16 mounted reins from live MH palm (middle↔thumb) when available
     let reinHands: { l: { x: number; y: number; z: number }; r: { x: number; y: number; z: number } } | null = null;
     if (game.state.player.mounted) {
-      const hl = character.root.getObjectByName('hand_l');
-      const hr = character.root.getObjectByName('hand_r');
-      if (hl && hr) {
-        hl.getWorldPosition(projVec);
-        const l = { x: projVec.x, y: projVec.y, z: projVec.z };
-        hr.getWorldPosition(projVec);
-        reinHands = { l, r: { x: projVec.x, y: projVec.y, z: projVec.z } };
-      }
+      const palm = (side: 'l' | 'r') => {
+        const mid = character.root.getObjectByName(`middle_01_${side}`);
+        const th = character.root.getObjectByName(`thumb_01_${side}`) ?? character.root.getObjectByName(`thumb_02_${side}`);
+        const hand = character.root.getObjectByName(`hand_${side}`);
+        if (mid && th) {
+          mid.getWorldPosition(projVec);
+          const x = projVec.x, y = projVec.y, z = projVec.z;
+          th.getWorldPosition(projVec);
+          return { x: x * 0.55 + projVec.x * 0.45, y: y * 0.55 + projVec.y * 0.45, z: z * 0.55 + projVec.z * 0.45 };
+        }
+        if (!hand) return null;
+        hand.getWorldPosition(projVec);
+        return { x: projVec.x, y: projVec.y, z: projVec.z };
+      };
+      const l = palm('l');
+      const r = palm('r');
+      if (l && r) reinHands = { l, r };
     }
     horseRopes.update(game.state, reinHands);
   } // ==== WORLD ==== WQ3 H5a lead ropes + mounted reins

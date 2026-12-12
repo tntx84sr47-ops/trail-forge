@@ -200,13 +200,14 @@ export class HorseRopes {
         if (!left || !right) {
           const p = state.player.position;
           const fx = Math.sin(yaw), fz = Math.cos(yaw);
-          const handY = p.y + 0.05;
-          left = { x: p.x + fx * 0.35 - rx * 0.28, y: handY, z: p.z + fz * 0.35 - rz * 0.28 };
-          right = { x: p.x + fx * 0.35 + rx * 0.28, y: handY, z: p.z + fz * 0.35 + rz * 0.28 };
+          // Seated hand height (~chest), not soles — fallback only when MH bones missing
+          const handY = p.y + 1.05;
+          left = { x: p.x + fx * 0.25 - rx * 0.18, y: handY, z: p.z + fz * 0.25 - rz * 0.18 };
+          right = { x: p.x + fx * 0.25 + rx * 0.18, y: handY, z: p.z + fz * 0.25 + rz * 0.18 };
         }
-        // Nudge hand ends slightly outward so reins read outside the barrel
-        this.drawReinTube(left.x - rx * 0.06, left.y + 0.02, left.z - rz * 0.06, bitX - rx * 0.12, bitY, bitZ - rz * 0.12, 0.08);
-        this.drawReinTube(right.x + rx * 0.06, right.y + 0.02, right.z + rz * 0.06, bitX + rx * 0.12, bitY, bitZ + rz * 0.12, 0.08);
+        // Start exactly at MH hands (no outward nudge — that floated tubes off the grip)
+        this.drawReinTube(left.x, left.y, left.z, bitX - rx * 0.1, bitY, bitZ - rz * 0.1, 0.05);
+        this.drawReinTube(right.x, right.y, right.z, bitX + rx * 0.1, bitY, bitZ + rz * 0.1, 0.05);
         this.stats.reins = 2;
         n += 2; // count toward segments so QA receipts stay comparable
       }
