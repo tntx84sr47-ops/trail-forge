@@ -192,13 +192,13 @@ def add_brows(bm, bvh, deform, head_idx, mat_index, eyes, face_y):  # returns th
     uvl = bm.loops.layers.uv.active
     for c in eyes.values():
         sign = 1.0 if c.x > 0 else -1.0
-        K = 8
+        K = 10  # H06: denser brow ribbon
         cols = []
         for k in range(K + 1):
             s = k / K
             dx = -0.022 + 0.056 * s
             zc = c.z + 0.019 + 0.006 * (1 - ((dx - 0.004) / 0.030) ** 2) - 0.004 * max(0.0, (dx - 0.018) / 0.020)
-            wd = 0.0095 - 0.0055 * smoothstep(s)
+            wd = 0.011 - 0.006 * smoothstep(s)  # slightly fuller brows
             col = []
             for dz in (-wd / 2, wd / 2):
                 o = Vector((c.x + sign * dx, face_y - 0.2, zc + dz))
@@ -216,7 +216,6 @@ def add_brows(bm, bvh, deform, head_idx, mat_index, eyes, face_y):  # returns th
             f.material_index = mat_index
             f.smooth = True
             for lp in f.loops:
-                vi = verts[k:k + 2]
                 is_hi = lp.vert in (verts[k][1], verts[k + 1][1])
                 is_next = lp.vert in (verts[k + 1][0], verts[k + 1][1])
                 lp[uvl].uv = ((k + (1 if is_next else 0)) / K, 1.0 if is_hi else 0.0)
@@ -226,3 +225,52 @@ def add_brows(bm, bvh, deform, head_idx, mat_index, eyes, face_y):  # returns th
     bm.verts.ensure_lookup_table()
     bm.faces.ensure_lookup_table()
     return len(eyes)
+
+
+def add_stubble(bm, bvh, deform, head_idx, mat_index, eye_center, seed=11, count=220):
+    """H06: short jaw/chin stubble cards (reuse hair-card material / MASK). Returns card count."""
+    rng = random.Random(seed)
+    uvl = bm.loops.layers.uv.active
+    z_lip = eye_center.z - 0.055
+    z_chin = eye_center.z - 0.12
+    made = 0
+    for _ in range(count * 3):  # oversample; reject until `count`
+        if made >= count:
+            break
+        x = rng.uniform(-0.055, 0.055)
+        z = rng.uniform(z_chin, z_lip + 0.01)
+        # cheek sides denser near jaw hinge
+        if abs(x) < 0.018 and z > z_lip - 0.02 and rng.random() < 0.55:
+            continue  # keep philtrum / mouth clear
+        o = Vector((x, eye_center.y - 0.25, z))
+        loc, nrm, _i, _d = bvh.ray_cast(o, Vector((0, 1, 0)), 0.6)
+        if loc is None or nrm.y > -0.15:
+            continue
+        # stay on lower face / jaw (not neck, not scalp)
+        if loc.z > z_lip + 0.012 or loc.z < z_chin - 0.01:
+            continue
+        length = 0.0045 * (0.7 + 0.6 * rng.random())
+        width = 0.0032 * (0.8 + 0.5 * rng.random())
+        up = Vector((0, 0, 1))
+        side = nrm.cross(up)
+        if side.length < 1e-5:
+            continue
+        side.normalize()
+        flow = (side * rng.choice((-1, 1)) * 0.35 + up * 0.65 - nrm * 0.05).normalized()
+        base = loc + nrm * 0.0009
+        tip = base + flow * length + nrm * (0.0015 * rng.random())
+        s0, s1 = side * width / 2, side * width / 2 * 0.55
+        v00, v01 = bm.verts.new(base - s0), bm.verts.new(base + s0)
+        v10, v11 = bm.verts.new(tip - s1), bm.verts.new(tip + s1)
+        f = bm.faces.new((v00, v01, v11, v10))
+        f.material_index = mat_index
+        f.smooth = True
+        for lp in f.loops:
+            i = (v00, v01, v11, v10).index(lp.vert)
+            lp[uvl].uv = (i in (1, 2), 0.0 if i < 2 else 1.0)
+        for vv in (v00, v01, v10, v11):
+            vv[deform][head_idx] = 1.0
+        made += 1
+    bm.verts.ensure_lookup_table()
+    bm.faces.ensure_lookup_table()
+    return made

@@ -1,0 +1,46 @@
+{
+  "status": "H02_BODY_MEASURE_AND_REBUILD",
+  "preset": "father-a starter",
+  "macro": {
+    "muscle": 0.68,
+    "weight": 0.5,
+    "proportions": 0.72,
+    "height": 0.56
+  },
+  "bones": 53,
+  "vertices": 32042,
+  "polygons": 25810,
+  "skin_polys": 13378,
+  "materials": [
+    "H_Skin",
+    "H_Shirt",
+    "H_Trousers",
+    "H_Eye",
+    "H_Lashes",
+    "H_Hair",
+    "H_Belt",
+    "H_Boots",
+    "H_Metal",
+    "H_Sole",
+    "H_HairCards",
+    "H_Brows"
+  ],
+  "polys_by_mat": {
+    "0": 13378,
+    "9": 1002,
+    "7": 1738,
+    "2": 1442,
+    "8": 30,
+    "6": 106,
+    "1": 2816,
+    "5": 252,
+    "10": 3746,
+    "11": 20,
+    "3": 1280
+  },
+  "glb_bytes": 3284088,
+  "glb_sha256_16": "72b82cfe0836ba7b",
+  "glb_sha256": "72b82cfe0836ba7bbdcb9303c43583dbd1a14a2ccd32fdb3800c99251a687509",
+  "blend": "art-src/hero-v2/wardrobe/hero-g1-father-a-starter.blend",
+  "pipeline": "scripts/hero/build_hero_g1.py + mh_data.py (CC0)"
+}

@@ -1,0 +1,15 @@
+{
+  "role": "H06",
+  "utc": "2026-12-12T17:10Z",
+  "changes": [
+    "denser brow ribbons (K=10, fuller width)",
+    "jaw/chin stubble cards (~220) reusing H_HairCards MASK material (no extra draw)"
+  ],
+  "pipeline": "scripts/hero/hero_hair.py add_stubble + add_brows; build_hero_g1.py",
+  "starter_sha16": "72b82cfe0836ba7b",
+  "evidence": [
+    "docs/hero/body/father-a-starter-portrait.png",
+    "docs/hero/body/father-a-starter-portrait-side.png",
+    "docs/hero/game/hero-v2-father-a-starter-closeup-956x440.png"
+  ]
+}

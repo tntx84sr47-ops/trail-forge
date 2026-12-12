@@ -495,6 +495,8 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
         )
         hair_report["cards"] = ncards
         hair_report["brows"] = hh.add_brows(bm, bvh, deform, body.vertex_groups["head"].index, brow_idx, eyes, ec.y)
+        # H06 stubble reuses hair-card material (MASK) — no extra draw call on the master.
+        hair_report["stubble"] = hh.add_stubble(bm, bvh, deform, body.vertex_groups["head"].index, card_idx, ec)
         bm.verts.ensure_lookup_table()
         bm.faces.ensure_lookup_table()
     # eyes, weighted to the head bone: face presets = one textured UV sphere per eye (iris baked below); old presets = white sphere + dark iris cap
