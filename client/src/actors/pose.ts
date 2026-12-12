@@ -109,6 +109,15 @@ export class Poser {
   setGather(kind: string | null | undefined) { this.gatherKind = isGatherKind(kind) ? kind : null; }
   // ==== ITEMS end ====
 
+  /** Presentation rest calibration; preserve the current animated Y offset. Returns previous base. (H10 selective) */
+  setTorsoRestY(y: number): number {
+    if (!Number.isFinite(y)) throw new Error('invalid torso rest Y');
+    const old = this.j.torsoY;
+    this.j.torso.position.y += y - old;
+    this.j.torsoY = y;
+    return old;
+  }
+
   setCarried(on: boolean) {
     this.carry = on;
   }
