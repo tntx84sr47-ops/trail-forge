@@ -62,5 +62,10 @@
     "the pinned starter in main is NOT replaced: swapping it for the candidate (and rebuilding dependants, e.g. H12 anim-actions blends that reference it) is Cursor's decision",
     "wardrobe in this pipeline is baked as materials of H_Body (not separate objects): H04 wardrobeBindings must be defined by the assembler for that layout",
     "byte-reproducibility of a Blender rebuild is not guaranteed (see runtime_neutrality)"
-  ]
+  ],
+  "reconcile_2026-12-12_main_fcf0ed58": {
+    "base_main": "fcf0ed58a",
+    "rebased": "branch rebased onto fcf0ed58 without conflict; build_hero_g1.py and the pinned starter blend (sha256_16 a64475019f411050) and runtime GLB are unchanged on main since 1f945226, so the candidate and the guard/equivalence results above still apply to the exact current pinned starter",
+    "h12_compat": "H12 author scripts (scripts/hero/h12_author_*.py) read the runtime-GLB-derived references, not the starter .blend. Candidate GLB vs main runtime GLB: 1 skin, 53 joints both, node names identical, same triangle set (2,432 tris in the only differing mesh view = index ORDER only, run-to-run nondeterminism also present between two unpatched builds), POSITION/JOINTS/WEIGHTS/IBM buffers byte-identical; the only other differing view is the eye-texture PNG. No H12 action or GLB was re-authored or touched."
+  }
 }
