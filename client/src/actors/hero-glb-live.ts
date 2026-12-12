@@ -431,7 +431,7 @@ function rightPalmContact(model: THREE.Object3D | undefined): THREE.Vector3 | nu
   if (hand) {
     // Palm seat, then mid/tip nudge so distal tips close residual tip air.
     hand.getWorldPosition(_gripC);
-    wristWorld.lerp(_gripC, 0.26);
+    wristWorld.lerp(_gripC, 0.28);
     wristWorld.lerp(_gripA, 0.22);
     if (tipM) {
       tipM.getWorldPosition(_gripC);
@@ -441,6 +441,9 @@ function rightPalmContact(model: THREE.Object3D | undefined): THREE.Vector3 | nu
       }
       // Soft pull toward curled tips — closes gather tip cm without yanking off palm.
       wristWorld.lerp(_gripC, 0.70);
+      // Mild palm recovery so hand_r gap does not float while tips stay tight.
+      hand.getWorldPosition(_gripA);
+      wristWorld.lerp(_gripA, 0.06);
     }
   }
   return wristWorld;
