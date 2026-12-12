@@ -329,7 +329,8 @@
         },
         "total_triangles": 12976
       },
-      "limitations": "Reported exact topology receipts; no actual placement, simulation, pose or rendered outfit yet. H01 did not execute Blender."
+      "limitations": "Reported exact topology receipts; no actual placement, simulation, pose or rendered outfit yet. H01 did not execute Blender.",
+      "sash_fit_note": "Existing H08 local folded sash detail allowed for actual fit, not an automatic mesh append; connect to actual soft waist band, left-side knot, natural tails. Retain original locked cuts; do not stall first assembly on final detailing."
     }
   },
   "hair_refinement_review": {
@@ -392,6 +393,35 @@
       },
       "art_note": "Local frontal fringe now irregular, crown wisps and nape edge more varied. Profile and rear still form large dense dark mass; temples sharply cut, detached-looking thin crown wisps and sparse outlined tips, little broad curl layering. Near-black grayscale atlas lacks approved warm brown variation. Do not brighten uniformly or alter alpha to hide shape defects. Next same-source textured refinement with broader shaped overlapping locks, softer temple/nape and controlled warm brown highlights, matched lighting and game-scale alpha/mip check. Keep original provisional assembly lock to avoid changing target before first build.",
       "limitations": "Existing CPU nearest-alpha image only; no new render/mesh, no actual face, Blender, animation, PBR or hair collision proof."
+    },
+    "warm_brown_colorway": {
+      "status": "COLOR_DIRECTION_APPROVED_FOR_MATCHED_GROOM_REVIEW_ONLY",
+      "preview": {
+        "commit": "c7fa0d9312aed6597bdbb319a1e40a95bb200551",
+        "path": "art-src/hero-v2/hair/starter-review/short01-warm-brown-review-512.png",
+        "blob": "42dee53eaaa73742e7b3590a49871589fdfc99e4"
+      },
+      "receipt": {
+        "commit": "c7fa0d9312aed6597bdbb319a1e40a95bb200551",
+        "path": "art-src/hero-v2/hair/starter-review/short01-warm-brown-receipt.json",
+        "blob": "14e64132c1974fe75ad299fb6138af2f304ec74c"
+      },
+      "independent_visual": "Directly viewed actual 512 RGBA atlas: warm dark brown fiber variation rather than black grayscale. Major island remains very dark; review color in neutral and sunny light on actual swept geometry, not by judging atlas alone. Do not promote 512 review mip to production, or claim full-res output exists.",
+      "reported_metrics": {
+        "source_visible_mean_rgb": [
+          27.39259,
+          27.39259,
+          27.39259
+        ],
+        "transformed_full_visible_mean_rgb": [
+          39.78164,
+          24.02445,
+          15.00276
+        ],
+        "source_alpha_ge90": 2394918,
+        "review_alpha_ge90": 151175
+      },
+      "requirements": "H06 reproduce full-res 2048 candidate with existing helper on actual exact source, verify alpha preserved at pixel level and deliver matched original versus warm swept geometry rendered with same camera/light; H15 assess actual mip/AA, H16 independent. Full-res upload failed, no full-res committed. Original provisional first-assembly hair and atlas pins unchanged. Color improvement does not resolve cap silhouette."
     }
   },
   "wardrobe_art_direction": {
@@ -695,6 +725,32 @@
       "art_direction": "Dark muted warm brown swatch and pale neutral woven wrap swatch are sufficiently distinct, restrained, and consistent with first concept review; both still visually repetitive and almost flat at this scale. They are material bases, not weathered clothing. Use dark wool-like candidate on actual gathered trousers and soft sash; use pale candidate on distinct overlapping woven ankle wraps only; preserve existing shoe leather. Do not repurpose either as tunic merely to fill missing material. H08/H04 identify existing tunic material and pin or report missing; tunic should read as lighter earthy woven fabric. Local wear must follow folds, seams, contact and exposed edges, no global noise contrast or double tint.",
       "binding": "256x256 tiles at 64mm physical repeat; set actual metre-based UV scale on fitted cloth (not one tile per garment). sRGB only basecolor; linear +Y normals and ORM R=1 G=roughness B=0; no second green flip or preview map as texture. Verify exporter handling, actual mip/AA, no moire, cloth/leather separation and matching studio/game lighting. Fine weave may disappear at game camera; preserve larger authored fold/silhouette and localized wear rather than exaggerating micrograin.",
       "limitations": "No Blender shader binding or rendering, no UV fit, pose, sewn garment, historical or final art acceptance. This does not block first assembly; no alternate costume or texture variants requested."
+    },
+    "sash_detail_review": {
+      "status": "H01_ACCEPTS_LOCAL_CANDIDATE_FOR_ACTUAL_FIT_ONLY",
+      "obj": {
+        "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+        "path": "art-src/hero-v2/wardrobe/starter-sash-knot-review/sash.obj",
+        "blob": "163bc6920f7ed1b5bd06e95a7db56509635cc106"
+      },
+      "mtl": {
+        "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+        "path": "art-src/hero-v2/wardrobe/starter-sash-knot-review/sash.mtl",
+        "blob": "d57524c487f808ff23778a440b380aaf8c36a977"
+      },
+      "projection": {
+        "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+        "path": "art-src/hero-v2/wardrobe/starter-sash-knot-review/views.svg",
+        "blob": "413c3df67908c36332a9be3b6fb90c0b267f2971"
+      },
+      "receipt": {
+        "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+        "path": "art-src/hero-v2/wardrobe/starter-sash-knot-review/receipt.json",
+        "blob": "e75fb8b053af5c92f86ba8158db84af574667d5b"
+      },
+      "independent_visual": "Decoded actual 8512 ordered nondegenerate shaded SVG triangles and viewed front and 3/4. Asymmetric lengths and folded silhouette are closer to original. Upper loop reads as disconnected arch until attached to actual waist wrap; many narrow regular fold stripes and dark triangle artifacts in painter preview, cause not established. Do not treat these as proven mesh intersections or texture defects. Inspect knot connection, fold widths, raw ends and actual material before approval.",
+      "fit": "Use existing belt fit only as contact envelope; fit soft fabric around sewn tunic with gathering. Place knot off center at character LEFT (viewer right in approved front image); local x=tangent y=up z=outward, construct real world basis, do not interpret local OBJ as world mesh. Fit tails so they hang naturally from knot over tunic and do not float; retain asymmetric lengths as provisional, compare at actual game camera. H08 owns surface placement; H09/H10 motion, binding and budget. 4256 tris local candidate, not approved runtime budget. No additional sash variants.",
+      "limitations": "Three closed pieces, not physically tied or simulated; no actual body, band, tunic, collision or pose proof."
     }
   }
 }
