@@ -724,7 +724,8 @@
       },
       "art_direction": "Dark muted warm brown swatch and pale neutral woven wrap swatch are sufficiently distinct, restrained, and consistent with first concept review; both still visually repetitive and almost flat at this scale. They are material bases, not weathered clothing. Use dark wool-like candidate on actual gathered trousers and soft sash; use pale candidate on distinct overlapping woven ankle wraps only; preserve existing shoe leather. Do not repurpose either as tunic merely to fill missing material. H08/H04 identify existing tunic material and pin or report missing; tunic should read as lighter earthy woven fabric. Local wear must follow folds, seams, contact and exposed edges, no global noise contrast or double tint.",
       "binding": "256x256 tiles at 64mm physical repeat; set actual metre-based UV scale on fitted cloth (not one tile per garment). sRGB only basecolor; linear +Y normals and ORM R=1 G=roughness B=0; no second green flip or preview map as texture. Verify exporter handling, actual mip/AA, no moire, cloth/leather separation and matching studio/game lighting. Fine weave may disappear at game camera; preserve larger authored fold/silhouette and localized wear rather than exaggerating micrograin.",
-      "limitations": "No Blender shader binding or rendering, no UV fit, pose, sewn garment, historical or final art acceptance. This does not block first assembly; no alternate costume or texture variants requested."
+      "limitations": "No Blender shader binding or rendering, no UV fit, pose, sewn garment, historical or final art acceptance. This does not block first assembly; no alternate costume or texture variants requested.",
+      "tunic_material_followup": "RESOLVED: existing flax-weave-review accepted; see tunic_material. No new material requested."
     },
     "sash_detail_review": {
       "status": "H01_ACCEPTS_LOCAL_CANDIDATE_FOR_ACTUAL_FIT_ONLY",
@@ -751,6 +752,70 @@
       "independent_visual": "Decoded actual 8512 ordered nondegenerate shaded SVG triangles and viewed front and 3/4. Asymmetric lengths and folded silhouette are closer to original. Upper loop reads as disconnected arch until attached to actual waist wrap; many narrow regular fold stripes and dark triangle artifacts in painter preview, cause not established. Do not treat these as proven mesh intersections or texture defects. Inspect knot connection, fold widths, raw ends and actual material before approval.",
       "fit": "Use existing belt fit only as contact envelope; fit soft fabric around sewn tunic with gathering. Place knot off center at character LEFT (viewer right in approved front image); local x=tangent y=up z=outward, construct real world basis, do not interpret local OBJ as world mesh. Fit tails so they hang naturally from knot over tunic and do not float; retain asymmetric lengths as provisional, compare at actual game camera. H08 owns surface placement; H09/H10 motion, binding and budget. 4256 tris local candidate, not approved runtime budget. No additional sash variants.",
       "limitations": "Three closed pieces, not physically tied or simulated; no actual body, band, tunic, collision or pose proof."
+    },
+    "tunic_material": {
+      "status": "EXISTING_H08_FLAX_REDISCOVERED_APPROVED_FOR_FIRST_FITTED_REVIEW_ONLY",
+      "source": "Existing #1408 changed-path list, fetched at exact revision; no new material created.",
+      "receipt": {
+        "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+        "path": "art-src/hero-v2/wardrobe/materials/flax-weave-review/receipt.json",
+        "blob": "e910f983286da25e3ced21be2eb485953639e603"
+      },
+      "maps": {
+        "basecolor.png": {
+          "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+          "path": "art-src/hero-v2/wardrobe/materials/flax-weave-review/basecolor.png",
+          "blob": "87fac04ba5843595296ac80b02fdddac981f55eb",
+          "bytes": 787085,
+          "color_space": "sRGB"
+        },
+        "normal-gl.png": {
+          "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+          "path": "art-src/hero-v2/wardrobe/materials/flax-weave-review/normal-gl.png",
+          "blob": "ccdc1fe78b4c1931e367c36800965f8c6e95e155",
+          "bytes": 787072,
+          "color_space": "Non-Color +Y"
+        },
+        "flax-orm.png": {
+          "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+          "path": "art-src/hero-v2/wardrobe/materials/flax-weave-review/flax-orm.png",
+          "blob": "27663cadc1f8c567682013dc4d5a6820310d73ee",
+          "bytes": 787072,
+          "color_space": "Non-Color ORM"
+        },
+        "roughness.png": {
+          "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+          "path": "art-src/hero-v2/wardrobe/materials/flax-weave-review/roughness.png",
+          "blob": "ed41bc60191c662b563f11de7ff3bc0fcdf678dd",
+          "bytes": 262744,
+          "color_space": "Non-Color reference only"
+        },
+        "preview.png": {
+          "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+          "path": "art-src/hero-v2/wardrobe/materials/flax-weave-review/preview.png",
+          "blob": "46c3843ba4405a38b1787c9a6eb5633aef8c9f94",
+          "bytes": 787085,
+          "color_space": "sRGB review only"
+        }
+      },
+      "independent_checks": {
+        "actual_pngs": "5/5 CRC, Adler32, dimensions, RGB/grayscale channels, byte count and sRGB tag verified; directly viewed original albedo and preview.",
+        "orm_green_equals_original_roughness": "262144/262144 pixels exact, R255/B0 all pixels",
+        "base_mean_srgb": [
+          0.5505064422009038,
+          0.43545955583161,
+          0.3354035770191866
+        ],
+        "roughness_mean": 0.8404107785692402,
+        "normal_blue_byte_range": [
+          246,
+          255
+        ],
+        "physical_repeat_m": 0.064
+      },
+      "art_direction": "Use this warm muted mid-tone flax candidate for the actual sewn tunic. It is brighter than dark trousers/sash and darker than pale wraps, preserves a coherent three-part palette. Direct preview remains regular and flat; add garment-specific wear/fold/seam scale on actual drape, do not paint artificial directional shadows or repeat patches in fabric tile. No global recolor, new textile or wardrobe variant requested.",
+      "binding": "Use basecolor + normal-gl + flax-orm; do not also bind roughness.png separately or use preview.png as runtime map. ORM green pixel-identical to legacy grayscale roughness. Actual UV scale 64mm, +Y normal, repeat tiling, skin and leather pins unchanged. H08/H04 actual garment assignment and H15 mip/AA check; H16 inspect actual clothed scene under matched light.",
+      "limitations": "No physically fitted cloth, Blender/game shader test, historical authentication or final visual acceptance. Source material already existed."
     }
   }
 }
