@@ -1,0 +1,63 @@
+{
+  "role": "H08",
+  "utc": "2026-12-12T17:20Z",
+  "main_base_before": "58005469a",
+  "candidate": "hero-g1-father-a-starter",
+  "executor": "Cursor Lead bpy + existing hero_wardrobe.py",
+  "changes": [
+    "deeper open neckline + standing collar band",
+    "longer shirt hem + stronger hip flare",
+    "sleeve cuff thicken near wrist",
+    "boot top leather cuff + front lace strip"
+  ],
+  "outfit_report": {
+    "trousers": 2008,
+    "boots": 2384,
+    "boot_cuff": 40,
+    "boot_lace": 236,
+    "shirt": 2886,
+    "collar": 210,
+    "_z": {
+      "z_hip": 0.9850876927375793,
+      "z_belt": 1.0615381842851639,
+      "z_hem": 0.8900876927375794,
+      "z_waist": 1.0850614124536515,
+      "z_boot": 0.32725527584552766,
+      "z_collar": 1.5408239582180976,
+      "z_collar_band": 1.5688239582180976
+    },
+    "belt": 106
+  },
+  "macro": {
+    "gender": 1.0,
+    "age": 0.58,
+    "muscle": 0.68,
+    "weight": 0.5,
+    "height": 0.56,
+    "proportions": 0.72,
+    "race": [
+      0.1,
+      0.1,
+      0.8
+    ]
+  },
+  "height_m": 1.83,
+  "bones": 53,
+  "starter_sha16": "6ebac241d65ea624",
+  "blend": "art-src/hero-v2/wardrobe/hero-g1-father-a-starter.blend",
+  "glb": "client/public/assets/hero-v2/hero-g1-father-a-starter.glb",
+  "evidence": {
+    "portrait": "docs/hero/wardrobe/hero-g1-father-a-starter-portrait-front.png",
+    "portrait_side": "docs/hero/wardrobe/hero-g1-father-a-starter-portrait-side.png",
+    "full_front": "docs/hero/wardrobe/hero-g1-father-a-starter-front.png",
+    "side": "docs/hero/wardrobe/hero-g1-father-a-starter-side.png",
+    "back": "docs/hero/wardrobe/hero-g1-father-a-starter-back.png",
+    "feet": "docs/hero/wardrobe/hero-g1-father-a-starter-feet.png",
+    "torso": "docs/hero/wardrobe/hero-g1-father-a-starter-torso.png",
+    "hands": "docs/hero/wardrobe/hero-g1-father-a-starter-hands.png"
+  },
+  "lod": "docs/hero/portability/lod/hero-g1-father-a-starter-lod-receipt.json",
+  "h07_sole": "docs/hero/qa/h07-father-a-starter-sole-20261212.json",
+  "parallel_systems": false,
+  "pages_dispatch": false
+}

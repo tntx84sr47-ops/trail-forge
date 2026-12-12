@@ -1,10 +1,11 @@
 """H08 STARTER OUTFIT for the realistic family body (LEAD executor, 2026-12-12; G1 prototype, not final art).
 
 Historic-frontier starter clothes, all made from the body's own faces so they follow every bone and never leave holes:
-  shirt   — linen, long sleeves to the wrist, hip length, loose (flare below the belt)
+  shirt   — linen, long sleeves to the wrist, hip length, loose (flare below the belt);
+            open neckline + thin standing collar band; cuff thickening at the wrist
   trousers — wool, waist to ankle
   belt    — leather band at the waist + a small metal buckle
-  boots   — leather, from the sole to mid-calf (trousers are tucked in)
+  boots   — leather, sole to mid-calf (trousers tucked in); top cuff strap + front lace strip
 Method (same as the underlayer in build_hero_g1.py): duplicate the nude faces of a region, cut the hems with EXACT planes (clean edges), push the shell
 out along its normals (loose fit), relax the interior, keep every vertex >= 5 mm clear of the skin (BVH), straighten the hems. Weights, UV and
 the skin's vertex data are copied with the faces. Materials are greyscale detail textures x a colour factor (glTF baseColorFactor), so one 1k weave
@@ -191,8 +192,9 @@ def starter_outfit(bm, nude, bvh, deform, arm, names, mats):
     Lt = z_neck - z_hip
     z_waist = z_hip + 0.17 * Lt                      # trouser top
     z_belt = z_hip + 0.13 * Lt                       # belt centre
-    z_hem = z_hip - 0.075                            # shirt hem: just above the crotch
-    z_collar = z_neck - 0.02 * Lt
+    z_hem = z_hip - 0.095                            # shirt hem: a touch longer (historic tunic cue)
+    z_collar = z_neck - 0.055 * Lt                   # deeper open neckline (was nearly choked at neck)
+    z_collar_band = z_collar + 0.028                 # thin standing collar above the open neckline
     z_boot = z_ankle + 0.55 * (z_knee - z_ankle)     # boot top: mid-calf
     out = {}
 
@@ -242,6 +244,19 @@ def starter_outfit(bm, nude, bvh, deform, arm, names, mats):
             f.material_index = mats["sole"]
     out["boots"] = len(bt)
 
+    # ---- boot top cuff + front lace strip (shoe closure cue without a second footwear system)
+    cuff = [f for f in nude if z_boot - 0.045 < f.calc_center_median().z < z_boot + 0.01 and not is_arm(f)]
+    shell(bm, bvh, cuff, thick=0.022, mat_index=mats["belt"], cuts=[("z", z_boot + 0.006, True), ("z", z_boot - 0.038, False)],
+          clearance=0.018, clear_dist=0.016, tile=TILE["grain"])
+    out["boot_cuff"] = len(cuff)
+    lace = [f for f in nude if z_ankle - 0.01 < f.calc_center_median().z < z_boot - 0.02
+            and abs(f.calc_center_median().x) > 0.02 and f.calc_center_median().y < 0.02 and not is_arm(f)]
+    if lace:
+        shell(bm, bvh, lace, thick=0.019, mat_index=mats["belt"],
+              cuts=[("z", z_boot - 0.02, True), ("z", z_ankle + 0.01, False)],
+              clearance=0.016, clear_dist=0.014, tile=TILE["grain"], relax=4)
+        out["boot_lace"] = len(lace)
+
     # ---- shirt: torso + arms to the wrist, hip length, loose below the belt. Arms hang lower than the hem, so the hem is a plane cut that
     # deletes only the faces that are NOT arm faces; each sleeve has its own plane at the wrist (perpendicular to the forearm).
     sh = []
@@ -262,17 +277,29 @@ def starter_outfit(bm, nude, bvh, deform, arm, names, mats):
 
     def thick_shirt(v):
         w_arm = min(1.0, sum(w for gi, w in v[deform].items() if gi in arm_g))
-        sleeve = 0.012 - 0.005 * smoothstep((z_elbow - v.co.z) / (z_elbow - z_wrist))  # 12 mm at the upper arm, 7 mm at the cuff
-        body = 0.017 + 0.004 * smoothstep((z_belt - v.co.z) / 0.06)  # a little more over the hips: the trousers (11 mm) must never show through
+        # 12 mm at upper arm → ~9 mm mid → cuff thickens again near the wrist (rolled hem cue)
+        along = smoothstep((z_elbow - v.co.z) / max(1e-4, z_elbow - z_wrist))
+        sleeve = 0.012 - 0.004 * along + 0.005 * smoothstep((along - 0.72) / 0.28)
+        body = 0.018 + 0.005 * smoothstep((z_belt - v.co.z) / 0.06)  # hip contact: trousers must never show through
         return sleeve * w_arm + body * (1 - w_arm)
 
     def flare_shirt(v):
         w_arm = min(1.0, sum(w for gi, w in v[deform].items() if gi in arm_g))
-        return 0.040 * (1 - w_arm) * smoothstep((z_belt - v.co.z) / (z_belt - z_hem)) if v.co.z < z_belt else 0.0
+        return 0.048 * (1 - w_arm) * smoothstep((z_belt - v.co.z) / (z_belt - z_hem)) if v.co.z < z_belt else 0.0
 
     shell(bm, bvh, sh, thick=thick_shirt, mat_index=mats["shirt"], cuts=cuts, flare=flare_shirt, tile=TILE["weave"], relax=16)
     out["shirt"] = len(sh)
-    out["_z"] = {"z_hip": z_hip, "z_belt": z_belt, "z_hem": z_hem, "z_waist": z_waist, "z_boot": z_boot, "z_collar": z_collar}
+
+    # ---- standing collar band (linen rim above the open neckline; same shirt material)
+    col = [f for f in nude if z_collar - 0.01 < f.calc_center_median().z < z_collar_band + 0.02
+           and not is_arm(f) and abs(f.calc_center_median().x) < 0.12]
+    if col:
+        shell(bm, bvh, col, thick=0.014, mat_index=mats["shirt"],
+              cuts=[("z", z_collar_band, True), ("z", z_collar - 0.004, False)],
+              clearance=0.010, clear_dist=0.008, tile=TILE["weave"], relax=6)
+        out["collar"] = len(col)
+    out["_z"] = {"z_hip": z_hip, "z_belt": z_belt, "z_hem": z_hem, "z_waist": z_waist,
+                 "z_boot": z_boot, "z_collar": z_collar, "z_collar_band": z_collar_band}
 
     # ---- belt: a band of torso faces around the waist, outside the shirt; buckle = a small metal frame in front
     bl = [f for f in nude if z_belt - 0.032 < f.calc_center_median().z < z_belt + 0.032 and not is_arm(f) and abs(f.calc_center_median().x) < 0.25]

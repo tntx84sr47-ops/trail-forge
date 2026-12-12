@@ -157,8 +157,8 @@
     }
   ],
   "bones": 53,
-  "vertices": 32042,
-  "polygons": 25810,
+  "vertices": 32604,
+  "polygons": 26208,
   "materials": [
     "H_Skin",
     "H_Shirt",
@@ -175,32 +175,32 @@
   ],
   "files": {
     "hero-g1-father-a-starter.blend": {
-      "bytes": 2199005,
-      "sha256": "68c14def8761e7c1b7ec049cbcbfa664318a60da6758d0f75201e43467322cac"
+      "bytes": 2249740,
+      "sha256": "61dc95a01c33484341e507c6f403879352f87bbd10573570f8a4950bd2e0335f"
     },
     "hero-g1-father-a-starter.glb": {
-      "bytes": 3284088,
-      "sha256": "72b82cfe0836ba7bbdcb9303c43583dbd1a14a2ccd32fdb3800c99251a687509"
+      "bytes": 3332648,
+      "sha256": "6ebac241d65ea62474d2ad84574d9df28c7a76e9763d48c4e11edcfbc66c7178"
     },
     "hero-g1-father-a-starter-front.png": {
-      "bytes": 893378,
-      "sha256": "7b3c5ef614211124320d8bf19f2b7816f2736e9f40cd5361769f82d669504940"
+      "bytes": 897367,
+      "sha256": "c9e3ced0781df5eb41b8787c3f98a8bad4d79afeaa2f8adb66c172a5bc01a422"
     },
     "hero-g1-father-a-starter-portrait-front.png": {
-      "bytes": 941110,
-      "sha256": "2b3171a6a5f88442f561f8d9a9746634302926e6dbaf041aebfce14d6ead5f8a"
+      "bytes": 948545,
+      "sha256": "597be7d937dcdea1889991c8b4ae39f02c937d572ea0dd9507452f4743b8747c"
     },
     "hero-g1-father-a-starter-portrait-side.png": {
-      "bytes": 953118,
-      "sha256": "77b6a28f0888bd27bb731bbf5f0ef1d9ab7b1fbaaccbb81f0da175871427caaf"
+      "bytes": 958772,
+      "sha256": "bf7ad0f29afb8f25be11fbba9c752f48199633cb56a4443710d7404a21a45244"
     },
     "hero-g1-father-a-starter-portrait-three-quarter.png": {
-      "bytes": 955976,
-      "sha256": "0657527687eb5fef51c8bd9359070bd81951f54536fe6aa33224393f6d196302"
+      "bytes": 962604,
+      "sha256": "cbbb45beb376fa898af5366e17f599d439a39cc8252ae9f29d678081ee9f861b"
     },
     "hero-g1-father-a-starter-three-quarter.png": {
-      "bytes": 876471,
-      "sha256": "467dfea1c69b7421881f18605827100943a5c00554186b42b3bca4916f8d853d"
+      "bytes": 880038,
+      "sha256": "f3ee4c8dcb72f47b9d4cb5f3080e20b1e4d2c3883b3d3213c4bb1577afd95c81"
     }
   },
   "hair": {
@@ -212,14 +212,18 @@
   "outfit_report": {
     "trousers": 2008,
     "boots": 2384,
-    "shirt": 2924,
+    "boot_cuff": 40,
+    "boot_lace": 236,
+    "shirt": 2886,
+    "collar": 210,
     "_z": {
       "z_hip": 0.9850876927375793,
       "z_belt": 1.0615381842851639,
-      "z_hem": 0.9100876927375794,
+      "z_hem": 0.8900876927375794,
       "z_waist": 1.0850614124536515,
       "z_boot": 0.32725527584552766,
-      "z_collar": 1.5614067828655243
+      "z_collar": 1.5408239582180976,
+      "z_collar_band": 1.5688239582180976
     },
     "belt": 106
   },

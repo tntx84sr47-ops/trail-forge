@@ -1,50 +1,48 @@
 {
   "role": "H16",
-  "utc": "2026-12-12T17:10Z",
-  "main_base": "023d30e8e",
+  "utc": "2026-12-12T17:30Z",
+  "main_base": "58005469a",
   "candidate": "hero-g1-father-a-starter",
   "executor": "Cursor Lead bpy + Playwright",
+  "wave": "H08 wardrobe + H07 sole envelope",
   "art_gate": {
     "verdict": "HOLD",
-    "reason": "owner has not selected father A/B/C identity; realistic direction preserved"
+    "reason": "owner has not selected father A/B/C identity"
   },
   "export_gate": {
     "verdict": "PASS",
     "lod_set": true,
     "receipt": "docs/hero/portability/lod/hero-g1-father-a-starter-lod-receipt.json",
-    "starter_sha16": "72b82cfe0836ba7b",
-    "bones": 53,
-    "skin_polys": 13378
+    "starter_sha16": "6ebac241d65ea624",
+    "bones": 53
   },
   "motion_gate": {
     "verdict": "PASS",
     "suite": "tests/e2e/lead-hero-v2.spec.ts",
     "result": "6/6 PASS",
-    "notes": "idle/walk/run + gear hide + no-flag rollback"
+    "notes": "idle/walk/run + gear hide + no-flag rollback; starter vertices 36503"
   },
   "contact_gate": {
     "verdict": "HOLD",
-    "reason": "tool-in-hand wrist anchors present (H10); dedicated contact suite not re-run this wave"
+    "reason": "sole outer envelope measured; posed grip suite not re-run",
+    "receipt": "docs/hero/qa/h07-father-a-starter-sole-20261212.json"
   },
   "device_gate": {
     "verdict": "HOLD",
     "reason": "Mac/iPhone frame times require owner device"
   },
   "evidence": {
-    "blend": "art-src/hero-v2/wardrobe/hero-g1-father-a-starter.blend",
-    "glb": "client/public/assets/hero-v2/hero-g1-father-a-starter.glb",
-    "portrait": "docs/hero/body/father-a-starter-portrait.png",
-    "portrait_side": "docs/hero/body/father-a-starter-portrait-side.png",
-    "full_front": "docs/hero/body/father-a-starter-full-front.png",
-    "side": "docs/hero/body/hero-g1-father-a-starter-side.png",
-    "back": "docs/hero/body/hero-g1-father-a-starter-back.png",
-    "torso": "docs/hero/body/hero-g1-father-a-starter-torso.png",
+    "portrait": "docs/hero/wardrobe/hero-g1-father-a-starter-portrait-front.png",
+    "portrait_side": "docs/hero/wardrobe/hero-g1-father-a-starter-portrait-side.png",
+    "full_front": "docs/hero/wardrobe/hero-g1-father-a-starter-front.png",
+    "side": "docs/hero/wardrobe/hero-g1-father-a-starter-side.png",
+    "back": "docs/hero/wardrobe/hero-g1-father-a-starter-back.png",
+    "feet": "docs/hero/wardrobe/hero-g1-father-a-starter-feet.png",
+    "torso": "docs/hero/wardrobe/hero-g1-father-a-starter-torso.png",
+    "hands": "docs/hero/wardrobe/hero-g1-father-a-starter-hands.png",
     "game_idle": "docs/hero/game/hero-v2-father-a-starter-idle-956x440.png",
     "game_closeup": "docs/hero/game/hero-v2-father-a-starter-closeup-956x440.png",
-    "game_walk": "docs/hero/game/hero-v2-father-a-starter-walk1-956x440.png",
-    "game_run": "docs/hero/game/hero-v2-father-a-starter-run1-956x440.png",
-    "body_measure": "docs/hero/body/h02-father-a-starter-measure-20261212.json"
+    "game_default_gear": "docs/hero/game/hero-v2-father-a-starter-default-gear-956x440.png"
   },
-  "overall": "HOLD_FOR_OWNER_FACE_PICK",
-  "public_release": "NOT_DISPATCHED"
+  "pages_dispatch": false
 }

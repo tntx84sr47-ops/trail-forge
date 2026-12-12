@@ -1,0 +1,12 @@
+{
+  "role": "H07",
+  "utc": "2026-12-12T17:20Z",
+  "asset": "client/public/assets/hero-v2/hero-g1-father-a-starter.glb",
+  "sha16": "6ebac241d65ea624",
+  "vertices": 36503,
+  "sole_band_y_le_16mm": 3178,
+  "sole_y_le_1mm": 589,
+  "y_min_mm": 0.0,
+  "y_max_mm": 1854.4273376464844,
+  "notes": "outer envelope only; posed grip frames still pending dedicated contact suite"
+}
