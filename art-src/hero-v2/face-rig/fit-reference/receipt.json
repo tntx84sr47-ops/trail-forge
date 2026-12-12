@@ -1,0 +1,77 @@
+{
+  "status": "neutral original hm08 fit reference, not approved hero",
+  "sourceBase": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "sourceEyeBlobs": [
+    "01562a9caf4dca9ebb1fd5c24db083c17e724330",
+    "22bc5f77f398c59088804f7f4c9bb0e39d38661d",
+    "ec35d14bd580ed9ec80ac57d48a4f01377b5f899",
+    "fdf7e4089fa66d7dcd6fc277d028884fbce1f410"
+  ],
+  "sourceVersion": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "execution": "exact JS core in connector V8 on pinned actual geometry; node CLI/Blender not run",
+  "high": {
+    "vertices": 1064,
+    "faces": 1020,
+    "triangles": 2040,
+    "uvCount": 808,
+    "minArea": 0.00000836789518073743,
+    "scales": [
+      0.8979492780002426,
+      0.8561349355087644,
+      0.8432112305330116
+    ],
+    "bounds": [
+      [
+        -0.45614049749302277,
+        0.4561404974930227
+      ],
+      [
+        7.136041232687134,
+        7.432095361434792
+      ],
+      [
+        1.1875775297109017,
+        1.4053986264531695
+      ]
+    ],
+    "maxOriginalDelta": 8.476966781207956
+  },
+  "low": {
+    "vertices": 96,
+    "faces": 86,
+    "triangles": 172,
+    "uvCount": 96,
+    "minArea": 0.0001761699999999958,
+    "scales": [
+      0.8499885136687342,
+      0.8500127695282573,
+      0.8499977888825012
+    ],
+    "bounds": [
+      [
+        -0.4459,
+        0.4459
+      ],
+      [
+        7.146,
+        7.4223
+      ],
+      [
+        1.1881,
+        1.392
+      ]
+    ],
+    "maxOriginalDelta": 0
+  },
+  "checks": [
+    "exact low neutral positions",
+    "high and low source vertex counts",
+    "source face counts",
+    "preserve non-position records",
+    "preserve non-position records",
+    "missing helpers",
+    "bad weight",
+    "bad ID"
+  ],
+  "suggestions": "use exact source-order morphed coordinates incl helpers from H02; retain UV and source IDs; validate actual cornea/pupil, closure, rig and renders; never mount neutral reference directly."
+}

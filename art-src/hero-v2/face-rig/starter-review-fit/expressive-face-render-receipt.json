@@ -1,0 +1,69 @@
+{
+  "status": "CPU raster diagnostic only",
+  "expressionBlob": "626e30a71fa728b49e831b79ac9ba9230d571e7a",
+  "eyeBlob": "22c32699faa206062f4f335121a397a5863d828b",
+  "order": [
+    "neutral",
+    "friendly",
+    "attentive",
+    "concern",
+    "effort"
+  ],
+  "views": [
+    "front",
+    "30deg"
+  ],
+  "results": [
+    {
+      "name": "neutral",
+      "view": "front",
+      "visibleEyePixels": 402
+    },
+    {
+      "name": "friendly",
+      "view": "front",
+      "visibleEyePixels": 360
+    },
+    {
+      "name": "attentive",
+      "view": "front",
+      "visibleEyePixels": 416
+    },
+    {
+      "name": "concern",
+      "view": "front",
+      "visibleEyePixels": 366
+    },
+    {
+      "name": "effort",
+      "view": "front",
+      "visibleEyePixels": 340
+    },
+    {
+      "name": "neutral",
+      "view": "30deg",
+      "visibleEyePixels": 337
+    },
+    {
+      "name": "friendly",
+      "view": "30deg",
+      "visibleEyePixels": 303
+    },
+    {
+      "name": "attentive",
+      "view": "30deg",
+      "visibleEyePixels": 355
+    },
+    {
+      "name": "concern",
+      "view": "30deg",
+      "visibleEyePixels": 307
+    },
+    {
+      "name": "effort",
+      "view": "30deg",
+      "visibleEyePixels": 288
+    }
+  ],
+  "limitations": "Actual geometry, schematic iris pigment, no groom/texture/Blender/game/contact or artistic approval."
+}

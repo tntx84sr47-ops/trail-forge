@@ -1,0 +1,45 @@
+{
+  "status": "CPU orthographic geometry raster diagnostic; not Blender render, final material, eye seal, or art approval",
+  "recipeCommit": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+  "coordinateReplayBlob": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "expressionBlob": "86ed7746303f442db8c726260dd5473ba583944f",
+  "baseBlob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "lowEyesBlob": "22c32699faa206062f4f335121a397a5863d828b",
+  "pngBlob": "7d2bf3a5287bbf3fb18fbbd45670f6e0888ce39d",
+  "pngBytes": 942958,
+  "dimensions": [
+    924,
+    340
+  ],
+  "panels": [
+    "neutral",
+    "bilateral closure .5",
+    "bilateral closure 1"
+  ],
+  "camera": "front +Z, orthographic; head crop only; no skin texture, no lighting or color art approval",
+  "method": "Z-buffer triangle rasterizer, smooth vertex normals, flat diagnostic blue on fitted low eye geometry, skin neutral color; both closure raw body deltas applied, no high-eye corrective applied to low eyes",
+  "stats": [
+    {
+      "w": 0,
+      "visibleEyePixelsLeft": 291,
+      "visibleEyePixelsRight": 291,
+      "total": 582
+    },
+    {
+      "w": 0.5,
+      "visibleEyePixelsLeft": 116,
+      "visibleEyePixelsRight": 116,
+      "total": 232
+    },
+    {
+      "w": 1,
+      "visibleEyePixelsLeft": 0,
+      "visibleEyePixelsRight": 0,
+      "total": 0
+    }
+  ],
+  "limitations": [
+    "pixel counts depend on camera/resolution and do not prove eyelid contact, self intersection, or continuous animation; diagnostic colors are not proposed pigment.",
+    "No Blender, GLB or game execution; no new separate character model."
+  ]
+}

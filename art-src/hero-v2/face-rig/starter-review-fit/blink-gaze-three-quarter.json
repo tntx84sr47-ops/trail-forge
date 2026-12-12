@@ -1,0 +1,90 @@
+{
+  "status": "CPU orthographic geometry raster diagnostic; not Blender render, art or gaze/closure acceptance",
+  "recipeCommit": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+  "coordinateReplayBlob": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "expressionBlob": "86ed7746303f442db8c726260dd5473ba583944f",
+  "baseBlob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "lowEyesBlob": "22c32699faa206062f4f335121a397a5863d828b",
+  "pngBlob": "c9a7a24d00ddb9676f37c12fee8935b2ea4e989c",
+  "pngBytes": 1067456,
+  "dimensions": [
+    700,
+    508
+  ],
+  "camera": "30 degree azimuth, orthographic; fixed head; raw space +Y up +Z front",
+  "pivotsDm": [
+    [
+      0.2750361111111111,
+      5.351852777777777,
+      1.1944277777777779
+    ],
+    [
+      -0.2750361111111111,
+      5.351852777777777,
+      1.1944277777777779
+    ]
+  ],
+  "panels": "columns raw yaw/pitch -20/+10, 0/0, +20/-10 degrees; top open, bottom bilateral raw closure 1",
+  "method": "rigid rotations about exact source helper mean; cyan and dark procedural direction cap for diagnostics only, NOT actual iris texture or intended art; z-buffer counts",
+  "stats": [
+    {
+      "w": 0,
+      "yawDeg": -20,
+      "pitchRawXDeg": 10,
+      "visibleLeft": 145,
+      "visibleRight": 121,
+      "total": 266,
+      "maxEyeEdgeLengthResidualMm": 6.522560269672795e-14
+    },
+    {
+      "w": 0,
+      "yawDeg": 0,
+      "pitchRawXDeg": 0,
+      "visibleLeft": 144,
+      "visibleRight": 119,
+      "total": 263,
+      "maxEyeEdgeLengthResidualMm": 0
+    },
+    {
+      "w": 0,
+      "yawDeg": 20,
+      "pitchRawXDeg": -10,
+      "visibleLeft": 141,
+      "visibleRight": 115,
+      "total": 256,
+      "maxEyeEdgeLengthResidualMm": 7.112366251504909e-14
+    },
+    {
+      "w": 1,
+      "yawDeg": -20,
+      "pitchRawXDeg": 10,
+      "visibleLeft": 0,
+      "visibleRight": 0,
+      "total": 0,
+      "maxEyeEdgeLengthResidualMm": 6.522560269672795e-14
+    },
+    {
+      "w": 1,
+      "yawDeg": 0,
+      "pitchRawXDeg": 0,
+      "visibleLeft": 0,
+      "visibleRight": 0,
+      "total": 0,
+      "maxEyeEdgeLengthResidualMm": 0
+    },
+    {
+      "w": 1,
+      "yawDeg": 20,
+      "pitchRawXDeg": -10,
+      "visibleLeft": 0,
+      "visibleRight": 0,
+      "total": 0,
+      "maxEyeEdgeLengthResidualMm": 7.112366251504909e-14
+    }
+  ],
+  "limitations": [
+    "Only three discrete gaze directions, one view, no interpolation, no physical eyelid contact, no 3D collision or final art proof.",
+    "Pitch sign follows raw +X axis, not runtime convention; angles not approved limits.",
+    "No Blender/game or new character model."
+  ]
+}

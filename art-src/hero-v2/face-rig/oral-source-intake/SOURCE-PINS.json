@@ -1,0 +1,83 @@
+{
+  "status": "unapproved authoring input; not finished rig or approved character",
+  "source_repo": "vidya-hub/makehuman-core",
+  "source_commit": "06e129ac920593f9f315e03d6d5b3f843504de7f",
+  "official_catalog": "https://www.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html",
+  "license": "CC0 stated explicitly in OBJ/MHCLO/MHMAT headers; mirror provenance; official ZIP not downloaded or verified; no upstream shader/code copied",
+  "shared_base": {
+    "source_commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+    "git_blob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "mirror_blob": "7f13f3b02bacb880a817306e626e309a4f1062e8",
+    "source_vertices": 19158,
+    "matching_groups": [
+      "body",
+      "helper-tongue",
+      "helper-upper-teeth",
+      "helper-lower-teeth"
+    ],
+    "ordered_face_indices_equal": true,
+    "max_coordinate_delta": 0
+  },
+  "files": [
+    {
+      "path": "data/teeth/teeth_base/teeth.mhmat",
+      "sha": "a0924d3ee39cd846bd1dc3fa8e4a49738a992234",
+      "size": 1086
+    },
+    {
+      "path": "data/teeth/teeth_base/teeth.png",
+      "sha": "338b9e2c2fd123f5e88a3ff2b25ab3269c7c7cd8",
+      "size": 1799930
+    },
+    {
+      "path": "data/teeth/teeth_base/teeth_base.mhclo",
+      "sha": "f7a4201188501ce42eb14a96417d36201eff8265",
+      "size": 263220
+    },
+    {
+      "path": "data/teeth/teeth_base/teeth_base.obj",
+      "sha": "ca5cdd969d151d4a474bfa13764c7d6d8919a4ff",
+      "size": 313110
+    },
+    {
+      "path": "data/tongue/tongue01/tongue01.mhclo",
+      "sha": "73cc90f60a96ade0c358a9e010354d4cdff6ab08",
+      "size": 2113
+    },
+    {
+      "path": "data/tongue/tongue01/tongue01.mhmat",
+      "sha": "fef79c1d97a1900bb7f3f5765d80142a0a1699a3",
+      "size": 1261
+    },
+    {
+      "path": "data/tongue/tongue01/tongue01.obj",
+      "sha": "c9f843d22df386b50c6952ad773fa6719621f1f8",
+      "size": 17155
+    },
+    {
+      "path": "data/tongue/tongue01/tongue01_diffuse.png",
+      "sha": "a61ec5717fab516281952401d033132ba04a5ff1",
+      "size": 625419
+    }
+  ],
+  "verification": {
+    "exact_blob_and_size_matches": 8,
+    "total_bytes": 3023294,
+    "neutral_source_fit": {
+      "teeth": {
+        "vertices": 3868,
+        "triangles": 7120,
+        "uv": 4712,
+        "minArea": 0.000020321853410508532
+      },
+      "tongue": {
+        "vertices": 226,
+        "triangles": 448,
+        "uv": 264,
+        "minArea": 0.00013681759344104795
+      }
+    },
+    "fit_execution": "existing exact H05 JS fit core V8 on actual original neutral source, no fitted oral OBJ saved, no Blender/game/render or pose/occlusion acceptance"
+  },
+  "suggestions": "Use after style/source approval with approved joined head; separately bind upper/lower teeth and tongue to facial jaw rig, reduce gameplay LOD only after actual visual review; preserve H10 final export authority, no merge."
+}

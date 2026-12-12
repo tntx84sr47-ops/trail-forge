@@ -1,0 +1,243 @@
+{
+  "status": "H01-authorized one starter art-review recipe replay; source-space fitted meshes, not final identity, Blender output, or runtime asset",
+  "recipeCommit": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+  "base": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "productionBase": "06342635368f21eeda9442bb04366e0d4742ae15",
+  "macroInputs": [
+    {
+      "name": "african-male-child.target.gz",
+      "w": 0.24444444444444444,
+      "blob": "99c27a03254f5ff2b24e5dde039f07506ffa0477",
+      "rows": 19158
+    },
+    {
+      "name": "asian-male-child.target.gz",
+      "w": 0.24444444444444444,
+      "blob": "c60c929032298fb12e3254b0bf14cd32aee03d3c",
+      "rows": 19150
+    },
+    {
+      "name": "caucasian-male-child.target.gz",
+      "w": 0.24444444444444444,
+      "blob": "2e2d044806fe6200cd94995a58ae559b1cf68250",
+      "rows": 19150
+    },
+    {
+      "name": "universal-male-child-averagemuscle-averageweight.target.gz",
+      "w": 0.7333333333333333,
+      "blob": "5dc1292e32c74fc5ca4817eb0c88bb87ea3e3a0f",
+      "rows": 0
+    },
+    {
+      "name": "african-male-young.target.gz",
+      "w": 0.08888888888888889,
+      "blob": "9766ea5744d25cbe5fac564ec5c2a67c2020d78e",
+      "rows": 19150
+    },
+    {
+      "name": "asian-male-young.target.gz",
+      "w": 0.08888888888888889,
+      "blob": "bdf5b7e7c91df84ef277e312d9809ee62475f2c4",
+      "rows": 19150
+    },
+    {
+      "name": "caucasian-male-young.target.gz",
+      "w": 0.08888888888888889,
+      "blob": "a422546d7026c93e17f04679249f5c7e2d3b7800",
+      "rows": 19150
+    },
+    {
+      "name": "universal-male-young-averagemuscle-averageweight.target.gz",
+      "w": 0.26666666666666666,
+      "blob": "4cc4b83c564a121719ce45f0389e50b01932f358",
+      "rows": 0
+    }
+  ],
+  "bodyInputs": [
+    {
+      "n": "torso/torso-vshape-decr",
+      "w": 0.15,
+      "blob": "7c3704e8d44ad64f9fc18b7fa2e1b76ac642a64b",
+      "rows": 6420
+    },
+    {
+      "n": "torso/torso-muscle-dorsi-decr",
+      "w": 0.1,
+      "blob": "c0f21430035c5ae4305b167260bd6cb950dedb79",
+      "rows": 868
+    },
+    {
+      "n": "torso/torso-muscle-pectoral-decr",
+      "w": 0.1,
+      "blob": "2954b9182e385df0d25c5810dcaa3b3c6a3a1a20",
+      "rows": 470
+    },
+    {
+      "n": "armslegs/l-upperarm-shoulder-muscle-decr",
+      "w": 0.1,
+      "blob": "bb5321a24056065705c761485b9c38e187e65cee",
+      "rows": 62
+    },
+    {
+      "n": "armslegs/r-upperarm-shoulder-muscle-decr",
+      "w": 0.1,
+      "blob": "f8023b211fb60db7521fa10b013513857e197d69",
+      "rows": 62
+    }
+  ],
+  "headLayer": {
+    "commit": "7e416da9de64b303dca2a609d9f428b732152836",
+    "blob": "16e135352df304bd4bc40f48f583f5e8a82a5ac8",
+    "review_png": "86c81cb58152546a43c6e59a90d06a25002ba862",
+    "rows": 3018,
+    "scope": "Apply once for review, not final identity; no double application of targets"
+  },
+  "checks": {
+    "positions": 19158,
+    "bodyTriangles": 26756,
+    "nonpositiveOrDegenerate": 0,
+    "minNormalCosine": 0.9726891135520965,
+    "areaRatio": [
+      0.737982082919617,
+      1.1992448099943358
+    ]
+  },
+  "coordinateReplayBlob": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "fitCoreBlob": "589db1f0da706e9207476259f19db4639596e82b",
+  "assets": [
+    {
+      "name": "eyes-low.obj",
+      "blob": "22c32699faa206062f4f335121a397a5863d828b",
+      "originalObj": "ec35d14bd580ed9ec80ac57d48a4f01377b5f899",
+      "binding": "fdf7e4089fa66d7dcd6fc277d028884fbce1f410",
+      "bytes": 8044,
+      "vertices": 96,
+      "faces": 86,
+      "triangles": 172,
+      "uvCount": 96,
+      "minArea": 0.00016960172358763593,
+      "scales": [
+        0.8163003803251908,
+        0.8228521856162414,
+        0.8283288373944192
+      ],
+      "bounds": [
+        [
+          -0.4167888888888889,
+          0.4167888888888889
+        ],
+        [
+          5.216355555555556,
+          5.487099999999999
+        ],
+        [
+          1.1224333333333332,
+          1.3465555555555557
+        ]
+      ],
+      "maxOriginalDelta": 1.9432864743731129
+    },
+    {
+      "name": "eyes-high.obj",
+      "blob": "a1c3e141a385f171ec65eef16054173d1070969c",
+      "originalObj": "01562a9caf4dca9ebb1fd5c24db083c17e724330",
+      "binding": "22bc5f77f398c59088804f7f4c9bb0e39d38661d",
+      "bytes": 115778,
+      "vertices": 1064,
+      "faces": 1020,
+      "triangles": 2040,
+      "uvCount": 808,
+      "minArea": 0.000008393140246697845,
+      "scales": [
+        0.8623602852943952,
+        0.8287787291204778,
+        0.8217152884404474
+      ],
+      "bounds": [
+        [
+          -0.4263323720083593,
+          0.4263323720083593
+        ],
+        [
+          5.207108836126153,
+          5.496476744439279
+        ],
+        [
+          1.1226364166714922,
+          1.3571145499333186
+        ]
+      ],
+      "maxOriginalDelta": 10.410383457572712
+    },
+    {
+      "name": "teeth.obj",
+      "blob": "bebf1f2119bb3ff53d853a6cfb63f8700e5587ab",
+      "originalObj": "ca5cdd969d151d4a474bfa13764c7d6d8919a4ff",
+      "binding": "f7a4201188501ce42eb14a96417d36201eff8265",
+      "bytes": 371130,
+      "vertices": 3868,
+      "faces": 3560,
+      "triangles": 7120,
+      "uvCount": 4712,
+      "minArea": 0.00001285332779317521,
+      "scales": [
+        1.08823137411702,
+        0.8924364978004816,
+        0.9099166355605325
+      ],
+      "bounds": [
+        [
+          -0.26068395499999997,
+          0.2606812333333333
+        ],
+        [
+          4.418477008355044,
+          4.845007237673336
+        ],
+        [
+          0.7535681583246238,
+          1.3806384742102777
+        ]
+      ],
+      "maxOriginalDelta": 1.600865175040637
+    },
+    {
+      "name": "tongue.obj",
+      "blob": "c0e00ac1968fc30a337636a074a747330f7b608d",
+      "originalObj": "c9f843d22df386b50c6952ad773fa6719621f1f8",
+      "binding": "73cc90f60a96ade0c358a9e010354d4cdff6ab08",
+      "bytes": 20545,
+      "vertices": 226,
+      "faces": 224,
+      "triangles": 448,
+      "uvCount": 264,
+      "minArea": 0.00006302422947133999,
+      "scales": [
+        0.9603663663663664,
+        0.9680468518995433,
+        0.9745070495811873
+      ],
+      "bounds": [
+        [
+          -0.1885444444444445,
+          0.1885444444444445
+        ],
+        [
+          4.556033333333333,
+          4.775233333333333
+        ],
+        [
+          0.7123333333333334,
+          1.3028111111111111
+        ]
+      ],
+      "maxOriginalDelta": 1.9784383845552225
+    }
+  ],
+  "limitations": [
+    "Actual main gzip data decoded with CRC32 and ISIZE verification, exact target rows applied in JS; not LEAD Python build or authoritative staged OBJ hash.",
+    "Fit outputs share the replayed review recipe; rerun from actual staged source before production import; no separate body model on branch.",
+    "No Blender or render, no lid contact, jaw, gum, gaze, age-specific dentition, or runtime acceptance."
+  ],
+  "suggestions": "Use source-space previews only. Execute existing fit CLIs on LEAD authoritative stage and compare fitted positions/topology; no separate rig, no main or default changes."
+}

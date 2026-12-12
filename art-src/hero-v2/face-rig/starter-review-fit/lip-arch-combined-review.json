@@ -1,0 +1,144 @@
+{
+  "status": "Actual integrated source-space comparison only; no Blender or contact/art approval",
+  "pins": {
+    "body": "2b578282e8cc616a4884a297d392d73d4f90669b",
+    "topology": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "expression": "86ed7746303f442db8c726260dd5473ba583944f",
+    "components": "b3e7ef10a011316c3931a5c26c6370574b8c2de2",
+    "teeth": "bebf1f2119bb3ff53d853a6cfb63f8700e5587ab",
+    "tongue": "c0e00ac1968fc30a337636a074a747330f7b608d",
+    "oral": "ca9458b6182db4b8688a7cc6170e7846d17e6e1a",
+    "lip": "98a526a3b102569642415a662650bed4e8966aaa",
+    "cavity": "d14828d7da4291d5008a922e04055fd9cbae3d99",
+    "articulation": "9655d2908674a1b534914e6163b2d7b4eac33681",
+    "arch": "83194a48ef18ebc57d40c27ca3816050338791e5"
+  },
+  "comparison": "Rows .25 and .5; columns front baseline/combined, 30deg baseline/combined. Baseline local lip and oral pre-skin corrections. Combined adds existing upper-lip .25 shape (subtract embedded .1 mouth-open) and selected 5% tongue arch posed deltas. Exact tooth/gum vertices equal between versions.",
+  "results": [
+    {
+      "u": 0.25,
+      "modified": false,
+      "view": "front",
+      "counts": {
+        "skin": 62282,
+        "deepWall": 0,
+        "lowerTeeth": 500,
+        "gum": 0,
+        "tongue": 740,
+        "upperTeeth": 0
+      },
+      "minArea": 0.4279894114824096,
+      "flags": 0
+    },
+    {
+      "u": 0.25,
+      "modified": true,
+      "view": "front",
+      "counts": {
+        "skin": 62018,
+        "deepWall": 0,
+        "lowerTeeth": 524,
+        "gum": 0,
+        "tongue": 902,
+        "upperTeeth": 78
+      },
+      "minArea": 0.40891133309552774,
+      "flags": 0
+    },
+    {
+      "u": 0.25,
+      "modified": false,
+      "view": "30deg",
+      "counts": {
+        "skin": 48876,
+        "deepWall": 0,
+        "lowerTeeth": 380,
+        "gum": 27,
+        "tongue": 460,
+        "upperTeeth": 0
+      },
+      "minArea": 0.4279894114824096,
+      "flags": 0
+    },
+    {
+      "u": 0.25,
+      "modified": true,
+      "view": "30deg",
+      "counts": {
+        "skin": 48719,
+        "deepWall": 0,
+        "lowerTeeth": 400,
+        "gum": 25,
+        "tongue": 532,
+        "upperTeeth": 67
+      },
+      "minArea": 0.40891133309552774,
+      "flags": 0
+    },
+    {
+      "u": 0.5,
+      "modified": false,
+      "view": "front",
+      "counts": {
+        "skin": 61170,
+        "deepWall": 14,
+        "lowerTeeth": 574,
+        "gum": 16,
+        "tongue": 1762,
+        "upperTeeth": 0
+      },
+      "minArea": 0.4178964564110165,
+      "flags": 42
+    },
+    {
+      "u": 0.5,
+      "modified": true,
+      "view": "front",
+      "counts": {
+        "skin": 60906,
+        "deepWall": 14,
+        "lowerTeeth": 578,
+        "gum": 16,
+        "tongue": 1942,
+        "upperTeeth": 80
+      },
+      "minArea": 0.3702697871985565,
+      "flags": 42
+    },
+    {
+      "u": 0.5,
+      "modified": false,
+      "view": "30deg",
+      "counts": {
+        "skin": 48291,
+        "deepWall": 0,
+        "lowerTeeth": 564,
+        "gum": 472,
+        "tongue": 558,
+        "upperTeeth": 0
+      },
+      "minArea": 0.4178964564110165,
+      "flags": 42
+    },
+    {
+      "u": 0.5,
+      "modified": true,
+      "view": "30deg",
+      "counts": {
+        "skin": 48147,
+        "deepWall": 0,
+        "lowerTeeth": 571,
+        "gum": 470,
+        "tongue": 633,
+        "upperTeeth": 64
+      },
+      "minArea": 0.3702697871985565,
+      "flags": 42
+    }
+  ],
+  "limitations": [
+    "Illustrative diagnostic colors, two-sided CPU raster, not PBR or game.",
+    "No recomputation of contact between lifted lip and narrowed tongue; no continuous or complete collision test.",
+    "No runtime activation or anatomy approval."
+  ]
+}
