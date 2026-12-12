@@ -37,8 +37,99 @@ def load_gaze():
     return j,parse_obj(data)
 
 
+def strict_segment_triangle(p, q, a, b, c, eps=1e-7):
+    """Interior segment / triangle crossing in metres, excluding boundary touch.
+
+    This intentionally excludes coplanar, tangent and endpoint-only cases.
+    AABB candidates come from actual evaluated Blender surfaces.
+    """
+    def sub(x,y):
+        return tuple(i-j for i,j in zip(x,y))
+    def cross(x,y):
+        return (x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0])
+    def dot(x,y):
+        return sum(i*j for i,j in zip(x,y))
+    d,e,f = sub(q,p),sub(b,a),sub(c,a)
+    h = cross(d,f)
+    det = dot(e,h)
+    scale = math.sqrt(dot(d,d)*dot(e,e)*dot(f,f))
+    if not math.isfinite(scale) or scale <= 0. or abs(det) <= eps*scale:
+        return False
+    s = sub(p,a)
+    u = dot(s,h)/det
+    k = cross(s,e)
+    v,t = dot(d,k)/det,dot(f,k)/det
+    return eps < u and eps < v and u+v < 1-eps and eps < t < 1-eps
+
+
+def strict_triangles(a,b):
+    return any(strict_segment_triangle(x[i],x[(i+1)%3],*y)
+               for x,y in ((a,b),(b,a)) for i in range(3))
+
+
+def evaluated_triangles(obj,deps,*,body=False):
+    """Actual evaluated world-space triangle fan with original source IDs."""
+    ev = obj.evaluated_get(deps)
+    mesh = ev.to_mesh()
+    try:
+        verts = [tuple(ev.matrix_world @ v.co) for v in mesh.vertices]
+        if not verts or not all(math.isfinite(x) for p in verts for x in p):
+            raise ValueError('invalid evaluated contact coordinates')
+        ids = list(range(len(verts)))
+        if body:
+            attr = mesh.attributes.get('source_id')
+            if attr is None or attr.domain!='POINT' or attr.data_type!='INT':
+                raise ValueError('contact requires POINT/INT skin correspondence')
+            ids = [x.value for x in attr.data]
+            if len(ids)!=13380 or len(verts)!=13380 or set(ids)!=set(range(13380)):
+                raise ValueError('contact source correspondence mismatch')
+        faces = []
+        labels = []
+        for poly in mesh.polygons:
+            v = list(poly.vertices)
+            if len(v)!=4 or len(set(v))!=4:
+                raise ValueError('contact requires intact reviewed quad topology')
+            for tri in ((v[0],v[1],v[2]),(v[0],v[2],v[3])):
+                faces.append(tri)
+                labels.append({'polygon':poly.index,'sourceIds':[ids[i] for i in tri]})
+        if len(faces) != (26756 if body else 86):
+            raise ValueError('unexpected contact triangle count')
+        return verts,faces,labels
+    finally:
+        ev.to_mesh_clear()
+
+
+def evaluated_eye_contact(body,eyes,deps):
+    """Diagnostic crossing pairs, not collision clearance or acceptance.
+
+    Uses Blender BVH overlap only as broad phase; strict interior
+    segment/triangle checks distinguish reported crossing pairs. Retain
+    every implicated source triangle and eye triangle for artist review.
+    """
+    from mathutils.bvhtree import BVHTree
+    skin,faces,labels = evaluated_triangles(body,deps,body=True)
+    sbvh = BVHTree.FromPolygons(skin,faces,all_triangles=True,epsilon=0.)
+    result = {}
+    for name,obj in eyes.items():
+        v,f,l = evaluated_triangles(obj,deps)
+        ebvh = BVHTree.FromPolygons(v,f,all_triangles=True,epsilon=0.)
+        pairs = sorted(set(sbvh.overlap(ebvh)))
+        crossing = []
+        for i,j in pairs:
+            if strict_triangles([skin[k] for k in faces[i]],[v[k] for k in f[j]]):
+                crossing.append({'skin':labels[i],'eye':l[j]})
+        result[name] = {'overlapPairs':len(pairs),'strictCrossingPairs':len(crossing),
+                        'skinSourceIds':sorted({k for p in crossing for k in p['skin']['sourceIds']}),
+                        'pairs':crossing}
+    return {'status':'diagnostic only; intentional lid/eye interfaces may overlap',
+            'limitations':['No coplanar, tangent, endpoint-only, containment or continuous collision test.',
+                           'Pair counts are not penetration depth, severity, or anatomical acceptance.',
+                           'Actual Blender evaluated surfaces, fixed quad fan, world-space metres.'],
+            'eyes':result}
+
+
 def apply_static_gaze(arm,body,stage_dir,fit_dir,neutral_path,reference_path,
-                      yaw,pitch,*,explicit_review=False):
+                      yaw,pitch,*,explicit_review=False, screen_contact=False):
     """Pose only the attached eye bones, verify all 96 actual evaluated eye
     positions and all 13380 evaluated body vertices. Roll back on failure.
     Neither this operation nor passing it establishes eyelid contact.
@@ -134,10 +225,11 @@ def apply_static_gaze(arm,body,stage_dir,fit_dir,neutral_path,reference_path,
             finally:
                 ev.to_mesh_clear()
         skin = check_skin_unchanged(before,body_snapshot(body,deps))
+        contact = evaluated_eye_contact(body,{n:v[0] for n,v in objects.items()},deps) if screen_contact else None
         return {'status':'static gaze review only, no contact or visual approval',
                 'yawRawYDeg':yaw,'pitchRawXDeg':pitch,'gazeEvidenceBlob':GAZE_PIN,
                 'rotationOrder':'raw Y yaw after X pitch',
-                'eyes':results,'bodyExtraMotion':skin}
+                'eyes':results,'bodyExtraMotion':skin,'contactScreen':contact}
     except Exception:
         for _,bone,_,_,basis in objects.values():
             bone.matrix_basis = basis
