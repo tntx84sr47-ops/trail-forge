@@ -1,0 +1,444 @@
+{
+  "status": "PROVISIONAL_STARTER_LOWER_GARMENT_PATTERN",
+  "source_replay": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "base": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "height_m": {
+    "hem": 0.12,
+    "crotch": 0.64,
+    "waist": 0.91
+  },
+  "panels": 4,
+  "vertices": 2856,
+  "triangles": 5280,
+  "seams": 6,
+  "stitch_correspondences": 138,
+  "welded_vertices": 2719,
+  "boundary_loop_edge_counts": [
+    40,
+    80,
+    40
+  ],
+  "bad_oriented_edges": 0,
+  "min_flat_area_m2": 0.00001025360107421884,
+  "cut_allowance_m": 0.012,
+  "cut_self_crossings": 0,
+  "max_seam_length_mismatch_m": 7.632783294297951e-17,
+  "min_nominal_ease_m": 0.06263080533076093,
+  "measured_sections": [
+    {
+      "height_m": 0.12,
+      "kind": "one leg",
+      "perimeter_m": 0.1901480109667988,
+      "bounds_m": [
+        [
+          0.14328745442911908,
+          0.1935236585472016
+        ],
+        [
+          -0.027734059795803463,
+          0.04271812463267897
+        ]
+      ],
+      "all_loop_count": 2,
+      "nominal_circumference_m": 0.264,
+      "nominal_ease_m": 0.0738519890332012
+    },
+    {
+      "height_m": 0.18,
+      "kind": "one leg",
+      "perimeter_m": 0.2234487142349283,
+      "bounds_m": [
+        [
+          0.12706056231696503,
+          0.19605698684878292
+        ],
+        [
+          -0.028992578529293128,
+          0.04433331899880009
+        ]
+      ],
+      "all_loop_count": 2,
+      "nominal_circumference_m": 0.30900000000000005,
+      "nominal_ease_m": 0.08555128576507176
+    },
+    {
+      "height_m": 0.24,
+      "kind": "one leg",
+      "perimeter_m": 0.27364477096889217,
+      "bounds_m": [
+        [
+          0.10836254432724861,
+          0.19690871760730583
+        ],
+        [
+          -0.037018487724491685,
+          0.04928771885088553
+        ]
+      ],
+      "all_loop_count": 2,
+      "nominal_circumference_m": 0.35400000000000004,
+      "nominal_ease_m": 0.08035522903110787
+    },
+    {
+      "height_m": 0.3,
+      "kind": "one leg",
+      "perimeter_m": 0.31136919466923907,
+      "bounds_m": [
+        [
+          0.09443409800512265,
+          0.19632761183350866
+        ],
+        [
+          -0.04302558280399726,
+          0.05587794021678278
+        ]
+      ],
+      "all_loop_count": 2,
+      "nominal_circumference_m": 0.374,
+      "nominal_ease_m": 0.06263080533076093
+    },
+    {
+      "height_m": 0.36,
+      "kind": "one leg",
+      "perimeter_m": 0.3098427251273971,
+      "bounds_m": [
+        [
+          0.09158948303876165,
+          0.1880772054145669
+        ],
+        [
+          -0.03980146337665573,
+          0.06531084151040632
+        ]
+      ],
+      "all_loop_count": 2,
+      "nominal_circumference_m": 0.394,
+      "nominal_ease_m": 0.08415727487260294
+    },
+    {
+      "height_m": 0.42,
+      "kind": "one leg",
+      "perimeter_m": 0.30197418926440206,
+      "bounds_m": [
+        [
+          0.07525479622018602,
+          0.16957129469120402
+        ],
+        [
+          -0.018595388045104334,
+          0.08366494212730834
+        ]
+      ],
+      "all_loop_count": 2,
+      "nominal_circumference_m": 0.41200000000000003,
+      "nominal_ease_m": 0.11002581073559797
+    },
+    {
+      "height_m": 0.48,
+      "kind": "one leg",
+      "perimeter_m": 0.325465490376231,
+      "bounds_m": [
+        [
+          0.059590816874897104,
+          0.16237489170619152
+        ],
+        [
+          -0.015224193366133914,
+          0.09242173097739351
+        ]
+      ],
+      "all_loop_count": 2,
+      "nominal_circumference_m": 0.43,
+      "nominal_ease_m": 0.10453450962376898
+    },
+    {
+      "height_m": 0.54,
+      "kind": "one leg",
+      "perimeter_m": 0.3881899670156833,
+      "bounds_m": [
+        [
+          0.042848657674033404,
+          0.16350483158139534
+        ],
+        [
+          -0.026535416143582267,
+          0.1018366594354413
+        ]
+      ],
+      "all_loop_count": 2,
+      "nominal_circumference_m": 0.47400000000000003,
+      "nominal_ease_m": 0.08581003298431672
+    },
+    {
+      "height_m": 0.6,
+      "kind": "one leg",
+      "perimeter_m": 0.4292509670998639,
+      "bounds_m": [
+        [
+          0.026017822628404588,
+          0.1611309155151523
+        ],
+        [
+          -0.0354671768477075,
+          0.1038056370159237
+        ]
+      ],
+      "all_loop_count": 2,
+      "nominal_circumference_m": 0.514,
+      "nominal_ease_m": 0.08474903290013613
+    },
+    {
+      "height_m": 0.64,
+      "kind": "one leg",
+      "perimeter_m": 0.44322813386284354,
+      "bounds_m": [
+        [
+          0.01726702060550482,
+          0.15655946639628823
+        ],
+        [
+          -0.042912805753252445,
+          0.09991571353705957
+        ]
+      ],
+      "all_loop_count": 2,
+      "nominal_circumference_m": 0.54,
+      "nominal_ease_m": 0.09677186613715649
+    },
+    {
+      "height_m": 0.68,
+      "kind": "central torso",
+      "perimeter_m": 0.8944559788239181,
+      "bounds_m": [
+        [
+          -0.149376952280516,
+          0.149376952280516
+        ],
+        [
+          -0.05950925474015622,
+          0.09350457082783427
+        ]
+      ],
+      "all_loop_count": 1,
+      "nominal_circumference_m": 1.0574198038916833,
+      "nominal_ease_m": 0.1629638250677652
+    },
+    {
+      "height_m": 0.7,
+      "kind": "central torso",
+      "perimeter_m": 0.8107079180123397,
+      "bounds_m": [
+        [
+          -0.14533536744465667,
+          0.14533536744465667
+        ],
+        [
+          -0.07315049637369193,
+          0.09167280713260065
+        ]
+      ],
+      "all_loop_count": 1,
+      "nominal_circumference_m": 1.0382455418381347,
+      "nominal_ease_m": 0.227537623825795
+    },
+    {
+      "height_m": 0.72,
+      "kind": "central torso",
+      "perimeter_m": 0.8021417316464469,
+      "bounds_m": [
+        [
+          -0.14113209741001762,
+          0.14113209741001762
+        ],
+        [
+          -0.07989859629305673,
+          0.10101805527016099
+        ]
+      ],
+      "all_loop_count": 1,
+      "nominal_circumference_m": 1.0151938220799677,
+      "nominal_ease_m": 0.2130520904335208
+    },
+    {
+      "height_m": 0.74,
+      "kind": "central torso",
+      "perimeter_m": 0.7906611900447706,
+      "bounds_m": [
+        [
+          -0.13664861458756028,
+          0.13664861458756028
+        ],
+        [
+          -0.08218997113562802,
+          0.10693599589889713
+        ]
+      ],
+      "all_loop_count": 1,
+      "nominal_circumference_m": 0.9902986333384138,
+      "nominal_ease_m": 0.1996374432936432
+    },
+    {
+      "height_m": 0.76,
+      "kind": "central torso",
+      "perimeter_m": 0.7660545305643339,
+      "bounds_m": [
+        [
+          -0.13283920216974693,
+          0.13283920216974693
+        ],
+        [
+          -0.08051786640831932,
+          0.11080438456280735
+        ]
+      ],
+      "all_loop_count": 1,
+      "nominal_circumference_m": 0.9635939643347051,
+      "nominal_ease_m": 0.1975394337703712
+    },
+    {
+      "height_m": 0.78,
+      "kind": "central torso",
+      "perimeter_m": 0.7355740796029272,
+      "bounds_m": [
+        [
+          -0.12937556419889015,
+          0.12937556419889015
+        ],
+        [
+          -0.07613116340182924,
+          0.11330067821537818
+        ]
+      ],
+      "all_loop_count": 3,
+      "nominal_circumference_m": 0.9361138037900727,
+      "nominal_ease_m": 0.2005397241871455
+    },
+    {
+      "height_m": 0.8,
+      "kind": "central torso",
+      "perimeter_m": 0.7047630592448375,
+      "bounds_m": [
+        [
+          -0.12595373010502173,
+          0.12595373010502173
+        ],
+        [
+          -0.06845094714285721,
+          0.11523052468513519
+        ]
+      ],
+      "all_loop_count": 7,
+      "nominal_circumference_m": 0.9088921404257482,
+      "nominal_ease_m": 0.20412908118091067
+    },
+    {
+      "height_m": 0.82,
+      "kind": "central torso",
+      "perimeter_m": 0.6856008495127462,
+      "bounds_m": [
+        [
+          -0.1242922583402552,
+          0.1242922583402552
+        ],
+        [
+          -0.05797475666666674,
+          0.1171196188971157
+        ]
+      ],
+      "all_loop_count": 7,
+      "nominal_circumference_m": 0.8920538720538721,
+      "nominal_ease_m": 0.20645302254112585
+    },
+    {
+      "height_m": 0.84,
+      "kind": "central torso",
+      "perimeter_m": 0.6631028774390456,
+      "bounds_m": [
+        [
+          -0.12117150381741064,
+          0.12119204707414011
+        ],
+        [
+          -0.048912403114661766,
+          0.1188735537230966
+        ]
+      ],
+      "all_loop_count": 3,
+      "nominal_circumference_m": 0.8775420783047669,
+      "nominal_ease_m": 0.21443920086572132
+    },
+    {
+      "height_m": 0.86,
+      "kind": "central torso",
+      "perimeter_m": 0.645590040536127,
+      "bounds_m": [
+        [
+          -0.11884917836779177,
+          0.11884917836779177
+        ],
+        [
+          -0.04203469869547656,
+          0.11912228147797807
+        ]
+      ],
+      "all_loop_count": 3,
+      "nominal_circumference_m": 0.8663907478996644,
+      "nominal_ease_m": 0.2208007073635374
+    },
+    {
+      "height_m": 0.88,
+      "kind": "central torso",
+      "perimeter_m": 0.6352722670858473,
+      "bounds_m": [
+        [
+          -0.11746630510110781,
+          0.11746630510110781
+        ],
+        [
+          -0.03883348757203166,
+          0.11690311105058186
+        ]
+      ],
+      "all_loop_count": 3,
+      "nominal_circumference_m": 0.8596338695597956,
+      "nominal_ease_m": 0.22436160247394832
+    },
+    {
+      "height_m": 0.9,
+      "kind": "central torso",
+      "perimeter_m": 0.6326610841821251,
+      "bounds_m": [
+        [
+          -0.11578255547004812,
+          0.11578255547004812
+        ],
+        [
+          -0.037944683175225355,
+          0.11712458797571841
+        ]
+      ],
+      "all_loop_count": 3,
+      "nominal_circumference_m": 0.8583054320063922,
+      "nominal_ease_m": 0.22564434782426712
+    },
+    {
+      "height_m": 0.91,
+      "kind": "central torso",
+      "perimeter_m": 0.6372255002950166,
+      "bounds_m": [
+        [
+          -0.11521064156056332,
+          0.11521064156056332
+        ],
+        [
+          -0.03872990763584228,
+          0.11782914861693394
+        ]
+      ],
+      "all_loop_count": 3,
+      "nominal_circumference_m": 0.8600000000000001,
+      "nominal_ease_m": 0.22277449970498353
+    }
+  ],
+  "limitations": "Flat cut trial only, not era approved, sewn, draped, cloth weights, moving crouch ease, belt, Blender/game or art acceptance. Waist/hip geometry may require revision with authoritative staged body."
+}
