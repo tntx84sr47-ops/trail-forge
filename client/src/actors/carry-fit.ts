@@ -15,7 +15,7 @@ export interface CarryFit {
 }
 
 export const CHILD_TO_CARRIER = 0.5; // a toddler is about half of an adult
-export const SHOULDER_FRAC = 0.70; // lower into the arm cradle (0.74 still left a ~0.6m hand gap)
+export const SHOULDER_FRAC = 0.68; // nest into inward cradle (0.70 torso gap still ~0.51m)
 const LEGS_HANG = 0.4; // bent knees: feet hang this fraction of the child's height below his hips
 
 

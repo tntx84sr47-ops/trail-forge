@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:23:51.641Z",
-  "tip": "1d3d43568",
+  "utc": "2026-12-12T22:25:41.760Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -21,9 +21,8 @@
       "gapPalmSocketM": 0.063
     },
     "carry": {
-      "carried": true,
-      "gapHandAdam": 0.39,
-      "gapHandAdamTorso": 0.509
+      "gapHandAdamTorso": 0.479,
+      "gapHandAdam": 0.413
     },
     "mount": {
       "seat": "astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap",
@@ -37,5 +36,5 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry inward wrap (torso gap~0.51); tip curl; MH orient; short reins; contact HOLD."
+  "note": "Carry torso gap~0.48; tip curl; MH orient; short reins; seat 1.55; contact HOLD."
 }
