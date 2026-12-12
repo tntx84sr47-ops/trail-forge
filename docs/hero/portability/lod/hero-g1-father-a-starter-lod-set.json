@@ -1,0 +1,23 @@
+{
+  "schema": "hero-lod-set/1",
+  "character": "hero-g1-father-a-starter",
+  "sourceBlend": "/agent/repos/trail-forge/art-src/hero-v2/wardrobe/hero-g1-father-a-starter.blend",
+  "tiers": {
+    "high": {
+      "file": "hero-g1-father-a-starter-high.glb",
+      "sha256": "5b1d5c0494375b8aafaf0b941e9cdda48521f9fbf7c7740cee7786200077c524",
+      "requiredMorphs": []
+    },
+    "medium": {
+      "file": "hero-g1-father-a-starter-medium.glb",
+      "sha256": "22c14ddfe0b384ffb8585b43a17cdc9e3a195ac207f51b09de1771edacac07a8",
+      "requiredMorphs": []
+    },
+    "low": {
+      "file": "hero-g1-father-a-starter-low.glb",
+      "sha256": "9efc3e28dbe072ffb720dfe224f99c935e6ebeb8ca170e0108d235ba13c0fcb1",
+      "requiredMorphs": []
+    }
+  },
+  "requiredMorphsShared": []
+}
