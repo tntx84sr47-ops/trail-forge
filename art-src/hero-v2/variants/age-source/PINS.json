@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "baseCommit": "8390e05e73a3ef867ece4f1baec9dc28e972edb4",
+  "sourceCommit": "3dd4b202ab5c2f1ac47e391d89302e0258ca3803",
+  "basePath": "art-src/hero-v2/mh-cc0/data/3dobjs/base.obj",
+  "baseBlob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "vertexCount": 19158,
+  "bodyCount": 13380,
+  "rig": "mpfb-game-engine-53-v1",
+  "inputs": [
+    {
+      "name": "african-female-child.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/african-female-child.target.gz",
+      "sha": "ca39763758ffd726802466613ef15d1b70d00275",
+      "bytes": 140780,
+      "source": "main"
+    },
+    {
+      "name": "african-female-young.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/african-female-young.target.gz",
+      "sha": "a0e31579214e23ffb6798513f85079f70b1eb88a",
+      "bytes": 123654,
+      "source": "main"
+    },
+    {
+      "name": "african-male-child.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/african-male-child.target.gz",
+      "sha": "99c27a03254f5ff2b24e5dde039f07506ffa0477",
+      "bytes": 135693,
+      "source": "main"
+    },
+    {
+      "name": "african-male-young.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/african-male-young.target.gz",
+      "sha": "9766ea5744d25cbe5fac564ec5c2a67c2020d78e",
+      "bytes": 132860,
+      "source": "main"
+    },
+    {
+      "name": "asian-female-child.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/asian-female-child.target.gz",
+      "sha": "64929080ba7a34f6551c918391bf1973764608b9",
+      "bytes": 144489,
+      "source": "main"
+    },
+    {
+      "name": "asian-female-young.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/asian-female-young.target.gz",
+      "sha": "cb90d8b5110752170f84dbff9e1ac4513edc3bbf",
+      "bytes": 135687,
+      "source": "main"
+    },
+    {
+      "name": "asian-male-child.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/asian-male-child.target.gz",
+      "sha": "c60c929032298fb12e3254b0bf14cd32aee03d3c",
+      "bytes": 140790,
+      "source": "main"
+    },
+    {
+      "name": "asian-male-young.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/asian-male-young.target.gz",
+      "sha": "bdf5b7e7c91df84ef277e312d9809ee62475f2c4",
+      "bytes": 130005,
+      "source": "main"
+    },
+    {
+      "name": "caucasian-female-child.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/caucasian-female-child.target.gz",
+      "sha": "714391dfda0c6eac9b8e2125e6b82cfcd4a76270",
+      "bytes": 142183,
+      "source": "main"
+    },
+    {
+      "name": "caucasian-female-young.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/caucasian-female-young.target.gz",
+      "sha": "32634e46613fef3e3b56e52c366ba0322a3c084b",
+      "bytes": 127369,
+      "source": "main"
+    },
+    {
+      "name": "caucasian-male-child.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/caucasian-male-child.target.gz",
+      "sha": "2e2d044806fe6200cd94995a58ae559b1cf68250",
+      "bytes": 137652,
+      "source": "main"
+    },
+    {
+      "name": "caucasian-male-young.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/caucasian-male-young.target.gz",
+      "sha": "a422546d7026c93e17f04679249f5c7e2d3b7800",
+      "bytes": 127922,
+      "source": "main"
+    },
+    {
+      "name": "universal-female-child-averagemuscle-averageweight.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/universal-female-child-averagemuscle-averageweight.target.gz",
+      "sha": "64a072fa6edabb033c8e8b445dfde4cbf1d8d13d",
+      "bytes": 78,
+      "source": "main"
+    },
+    {
+      "name": "universal-female-young-averagemuscle-averageweight.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/universal-female-young-averagemuscle-averageweight.target.gz",
+      "sha": "7a9c58f432236cd107ac935ebbe5a18ae2ef0ff4",
+      "bytes": 78,
+      "source": "main"
+    },
+    {
+      "name": "universal-male-child-averagemuscle-averageweight.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/universal-male-child-averagemuscle-averageweight.target.gz",
+      "sha": "5dc1292e32c74fc5ca4817eb0c88bb87ea3e3a0f",
+      "bytes": 76,
+      "source": "main"
+    },
+    {
+      "name": "universal-male-young-averagemuscle-averageweight.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/universal-male-young-averagemuscle-averageweight.target.gz",
+      "sha": "4cc4b83c564a121719ce45f0389e50b01932f358",
+      "bytes": 76,
+      "source": "main"
+    },
+    {
+      "name": "african-female-old.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/african-female-old.target.gz",
+      "sha": "8325de883465696e8e9af870a6ff63084b064408",
+      "bytes": 125676,
+      "source": "main",
+      "upstreamPath": "src/mpfb/data/targets/macrodetails/african-female-old.target.gz"
+    },
+    {
+      "name": "african-male-old.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/african-male-old.target.gz",
+      "sha": "52f833c2999def4127db26f838e5779f77cbca81",
+      "bytes": 127252,
+      "source": "main",
+      "upstreamPath": "src/mpfb/data/targets/macrodetails/african-male-old.target.gz"
+    },
+    {
+      "name": "asian-female-old.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/asian-female-old.target.gz",
+      "sha": "ef1e37933901962b9f45c4aa41198741f67becc7",
+      "bytes": 135183,
+      "source": "main",
+      "upstreamPath": "src/mpfb/data/targets/macrodetails/asian-female-old.target.gz"
+    },
+    {
+      "name": "asian-male-old.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/asian-male-old.target.gz",
+      "sha": "e142a2b4327ff25a6b1b48b99d3e9f7db8de5ee8",
+      "bytes": 130281,
+      "source": "main",
+      "upstreamPath": "src/mpfb/data/targets/macrodetails/asian-male-old.target.gz"
+    },
+    {
+      "name": "caucasian-female-old.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/caucasian-female-old.target.gz",
+      "sha": "6bcb4ae250919d5f177da08381229a61ab31cdff",
+      "bytes": 116944,
+      "source": "main",
+      "upstreamPath": "src/mpfb/data/targets/macrodetails/caucasian-female-old.target.gz"
+    },
+    {
+      "name": "caucasian-male-old.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/caucasian-male-old.target.gz",
+      "sha": "f14d7c89660d73c12758623634c4d4f9d0160fb2",
+      "bytes": 112944,
+      "source": "main",
+      "upstreamPath": "src/mpfb/data/targets/macrodetails/caucasian-male-old.target.gz"
+    },
+    {
+      "name": "universal-female-old-averagemuscle-averageweight.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/universal-female-old-averagemuscle-averageweight.target.gz",
+      "sha": "32c60988a64ff1b3f2907ff8181a210c0ac68978",
+      "bytes": 76,
+      "source": "main",
+      "upstreamPath": "src/mpfb/data/targets/macrodetails/universal-female-old-averagemuscle-averageweight.target.gz"
+    },
+    {
+      "name": "universal-male-old-averagemuscle-averageweight.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/universal-male-old-averagemuscle-averageweight.target.gz",
+      "sha": "2f566bec26a14011818209bbf0867d1309d79805",
+      "bytes": 74,
+      "source": "main",
+      "upstreamPath": "src/mpfb/data/targets/macrodetails/universal-male-old-averagemuscle-averageweight.target.gz"
+    }
+  ],
+  "scope": "24 exact macro inputs now canonical in LEAD vendor. No duplicate source escrow needed. Equal-weight neutral macro probe only; not approved age or father identity calibration."
+}

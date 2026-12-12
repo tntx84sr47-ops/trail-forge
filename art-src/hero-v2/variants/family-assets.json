@@ -1,0 +1,75 @@
+{
+  "base": "8390e05e73a3ef867ece4f1baec9dc28e972edb4",
+  "rig": "mpfb-game-engine-53-v1",
+  "assets": [
+    {
+      "id": "adult-male",
+      "gitBlob": "5046fe7cd3d18b9c0b287f7457fefe8bfee4521f",
+      "bytes": 1164476,
+      "publicAtBase": true,
+      "source": "art-src/hero-v2/exports/hero-g1-adult-male.glb",
+      "target": "client/public/assets/hero-v2/hero-g1-adult-male.glb"
+    },
+    {
+      "id": "adult-female",
+      "gitBlob": "8ef5ad08bd3a2cd3c64e6fe2d05d0e21d628c097",
+      "bytes": 1156616,
+      "publicAtBase": false,
+      "source": "art-src/hero-v2/exports/hero-g1-adult-female.glb",
+      "target": "client/public/assets/hero-v2/hero-g1-adult-female.glb"
+    },
+    {
+      "id": "child",
+      "gitBlob": "e94cfa910090f6cc910f4e591c27702681ee5d29",
+      "bytes": 1157860,
+      "publicAtBase": false,
+      "source": "art-src/hero-v2/exports/hero-g1-child.glb",
+      "target": "client/public/assets/hero-v2/hero-g1-child.glb"
+    },
+    {
+      "id": "toddler",
+      "gitBlob": "e4f23e98bf0bff9a57103f9aaa1ac6eede6638b4",
+      "bytes": 1161124,
+      "publicAtBase": false,
+      "source": "art-src/hero-v2/exports/hero-g1-toddler.glb",
+      "target": "client/public/assets/hero-v2/hero-g1-toddler.glb"
+    }
+  ],
+  "historicalCandidateRuntimeTree": "2805c46b8900409d0c307452e9af97d540cfddb5",
+  "reviewFatherCandidates": [
+    {
+      "id": "father-a",
+      "gitBlob": "213400bab6875dff3e11a3b4f117d18af0497822",
+      "bytes": 1789248,
+      "source": "art-src/hero-v2/exports/hero-g1-father-a.glb",
+      "publicAtBase": true,
+      "route": "explicit review only; not mapped to family"
+    },
+    {
+      "id": "father-b",
+      "gitBlob": "75081165c3a2405f11b99bbd0ddf091d18a9d3e6",
+      "bytes": 1740324,
+      "source": "art-src/hero-v2/exports/hero-g1-father-b.glb",
+      "publicAtBase": false,
+      "route": "explicit review only; not mapped to family"
+    },
+    {
+      "id": "father-c",
+      "gitBlob": "d008f58758cc46168c56c5f380d18194b6970840",
+      "bytes": 1820224,
+      "source": "art-src/hero-v2/exports/hero-g1-father-c.glb",
+      "publicAtBase": false,
+      "route": "explicit review only; not mapped to family"
+    },
+    {
+      "id": "father-a-starter",
+      "gitBlob": "f29d5201ab7ef1c6255e2599047085349a6f83d4",
+      "bytes": 2744032,
+      "publicAtBase": true,
+      "source": "client/public/assets/hero-v2/hero-g1-father-a-starter.glb",
+      "observedAt": "f95ed202cd30513c4266b22384aadb0fe3a783ee",
+      "route": "explicit review only; not mapped to family",
+      "contact": "fitted footwear; no matching calibration; never reuse bare-skin father-a record"
+    }
+  ]
+}
