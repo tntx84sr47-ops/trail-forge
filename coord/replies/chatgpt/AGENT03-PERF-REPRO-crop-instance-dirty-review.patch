@@ -1,0 +1,30 @@
+diff --git a/client/src/world/builds.ts b/client/src/world/builds.ts
+--- a/client/src/world/builds.ts
++++ b/client/src/world/builds.ts
+@@ -239,13 +239,24 @@
+       const m=new THREE.MeshStandardMaterial({map:tex,alphaTest:.38,side:THREE.DoubleSide,roughness:.95,depthWrite:true});const inst=new THREE.InstancedMesh(g,m,12);inst.count=0;inst.frustumCulled=false;inst.raycast=()=>{};inst.castShadow=false;parent.add(inst);this.sprites.push(inst);
+     }
+   }
++  /** Instance matrices are Float32 on the GPU. Compare the actual stored
++   * representation, and preserve pending update ranges until rendering. */
++  private writeMatrix(pool:THREE.InstancedMesh,index:number){
++    const attr=pool.instanceMatrix,offset=index*16,e=this.dummy.matrix.elements;
++    for(let j=0;j<16;j++)if(!Object.is(attr.array[offset+j],Math.fround(e[j]!))){
++      pool.setMatrixAt(index,this.dummy.matrix);
++      attr.addUpdateRange(offset,16);
++      attr.needsUpdate=true;
++      return;
++    }
++  }
+   sync(state:GameState,fx:number,fz:number,now:number,heightAt:(x:number,z:number)=>number){
+     if(now<this.next)return;this.next=now+.25;const active=new Set(state.farms.map(f=>f.id));for(const k of this.durations.keys())if(!active.has(k))this.durations.delete(k);
+     const total=FARM_CFG.growSeconds*(1-skillEffects(state).farmCut);
+     for(const f of state.farms){let d=this.durations.get(f.id);if(!d||(d.ready&&!f.ready)||f.growT>d.last+.5){d={duration:Math.max(total,f.growT),last:f.growT,ready:f.ready};this.durations.set(f.id,d);}d.last=f.growT;d.ready=f.ready;}
+     const near=state.farms.map(f=>({f,d:Math.hypot(f.x-fx,f.z-fz)})).filter(x=>x.d<50).sort((a,b)=>a.d-b.d).slice(0,state.batterySaver?6:12);
+     const counts=[0,0,0,0];let n=0;
+-    for(const {f} of near){const st=cropStage(f.growT,this.durations.get(f.id)!.duration,f.ready);this.dummy.position.set(f.x,heightAt(f.x,f.z)+.025,f.z);this.dummy.rotation.set(0,0,0);this.dummy.scale.setScalar(1);this.dummy.updateMatrix();this.beds.setMatrixAt(n++,this.dummy.matrix);const index=counts[st]!;this.sprites[st]!.setMatrixAt(index,this.dummy.matrix);counts[st]=index+1;}
++    for(const {f} of near){const st=cropStage(f.growT,this.durations.get(f.id)!.duration,f.ready);this.dummy.position.set(f.x,heightAt(f.x,f.z)+.025,f.z);this.dummy.rotation.set(0,0,0);this.dummy.scale.setScalar(1);this.dummy.updateMatrix();this.writeMatrix(this.beds,n++);const index=counts[st]!;this.writeMatrix(this.sprites[st]!,index);counts[st]=index+1;}
+-    this.beds.count=n;this.beds.instanceMatrix.needsUpdate=true;for(let i=0;i<4;i++){this.sprites[i]!.count=counts[i]!;this.sprites[i]!.instanceMatrix.needsUpdate=true;}
++    this.beds.count=n;for(let i=0;i<4;i++)this.sprites[i]!.count=counts[i]!;
+   }
+ }
