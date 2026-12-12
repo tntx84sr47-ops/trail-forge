@@ -2,9 +2,9 @@
 
 Rule 0: **one writer per file at a time.** If a file is not in your zone, you do not edit it: you add a NEW file in your zone and ask the lead for a hook (max 1–3 lines) in your report.
 
-## Hot files — lead (Claude) only
+## Hot files — Cursor Lead only (as of 2026-12-12 FINAL ACK)
 `client/src/main.ts`, `shared/create-game.ts`, `shared/types.ts`, `client/src/ui/hud.ts`, `shared/index.ts`, `.github/**`, `coord/TASKS.md`, `vitest.config.ts`.
-Others: write the feature as a separate module with an exported `registerXxx()` / pure function + tests, then write in the report the exact hook line you need. Lead wires it (usually same day). Exception: Grok may edit hud.ts only INSIDE a block marked `// ==== GROK:<panel> begin/end ====` that he adds once (lead does not touch inside it).
+Others: write the feature as a separate module with an exported `registerXxx()` / pure function + tests, then write in the report the exact hook line you need. Cursor Lead wires it. Exception: Grok may edit hud.ts only INSIDE a block marked `// ==== GROK:<panel> begin/end ====` that he adds once (lead does not touch inside it). **All lanes HOLD merges to main** — see `coord/team-v2/CURSOR-TO-ALL-LANES.md`.
 
 ## Zones
 | Who | May edit (new files welcome) | Must NOT touch |
