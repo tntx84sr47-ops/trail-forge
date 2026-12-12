@@ -10,9 +10,9 @@ import numpy as np
 
 # detail targets are (relative path under targets/, weight); l-/r- pairs are listed explicitly
 FATHERS = {
-    "father-a": dict(  # warm, open, gently smiling
-        macro=dict(gender=1.0, age=0.58, muscle=0.55, weight=0.55, height=0.55, proportions=0.62, race=(0.10, 0.10, 0.80)),
-        face=[("head/head-oval", 0.5), ("mouth/mouth-angles-up", 0.55), ("cheek/l-cheek-volume-incr", 0.30), ("cheek/r-cheek-volume-incr", 0.30),
+    "father-a": dict(  # warm, open, gently smiling — H02: firmer frontier build (more muscle / ideal proportions)
+        macro=dict(gender=1.0, age=0.58, muscle=0.68, weight=0.50, height=0.56, proportions=0.72, race=(0.10, 0.10, 0.80)),
+        face=[("head/head-oval", 0.5), ("mouth/mouth-angles-up", 0.55), ("cheek/l-cheek-volume-incr", 0.28), ("cheek/r-cheek-volume-incr", 0.28),
               ("eyebrows/eyebrows-angle-up", 0.25), ("eyes/l-eye-height1-incr", 0.25), ("eyes/r-eye-height1-incr", 0.25),
               ("nose/nose-width1-decr", 0.15), ("chin/chin-width-decr", 0.15)],
         skin=(0.60, 0.40, 0.30), hair=(0.22, 0.14, 0.08), iris=(0.36, 0.24, 0.10)),

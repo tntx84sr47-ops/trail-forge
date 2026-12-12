@@ -4,17 +4,17 @@
   "macro": {
     "gender": 1.0,
     "age": 0.58,
-    "muscle": 0.55,
-    "weight": 0.55,
-    "height": 0.55,
-    "proportions": 0.62,
+    "muscle": 0.68,
+    "weight": 0.5,
+    "height": 0.56,
+    "proportions": 0.72,
     "race": [
       0.1,
       0.1,
       0.8
     ]
   },
-  "height_m": 1.815,
+  "height_m": 1.83,
   "blender": "5.0.1",
   "platform": "Linux-6.12.115+-x86_64-with-glibc2.39",
   "renderer": "Cycles CPU",
@@ -37,62 +37,32 @@
     },
     {
       "target": "macrodetails/universal-male-young-averagemuscle-averageweight.target.gz",
-      "weight": 0.6804,
+      "weight": 0.5376,
       "entries": 0
     },
     {
       "target": "macrodetails/height/male-young-averagemuscle-averageweight-maxheight.target.gz",
-      "weight": 0.068,
+      "weight": 0.0645,
       "entries": 19150
     },
     {
       "target": "macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions.target.gz",
-      "weight": 0.1633,
+      "weight": 0.2365,
       "entries": 9378
     },
     {
-      "target": "macrodetails/universal-male-young-averagemuscle-maxweight.target.gz",
-      "weight": 0.0756,
-      "entries": 7354
-    },
-    {
-      "target": "macrodetails/height/male-young-averagemuscle-maxweight-maxheight.target.gz",
-      "weight": 0.0076,
-      "entries": 19150
-    },
-    {
-      "target": "macrodetails/proportions/male-young-averagemuscle-maxweight-idealproportions.target.gz",
-      "weight": 0.0181,
-      "entries": 9288
-    },
-    {
       "target": "macrodetails/universal-male-young-maxmuscle-averageweight.target.gz",
-      "weight": 0.0756,
+      "weight": 0.3024,
       "entries": 6825
     },
     {
       "target": "macrodetails/height/male-young-maxmuscle-averageweight-maxheight.target.gz",
-      "weight": 0.0076,
+      "weight": 0.0363,
       "entries": 19150
     },
     {
       "target": "macrodetails/proportions/male-young-maxmuscle-averageweight-idealproportions.target.gz",
-      "weight": 0.0181,
-      "entries": 9229
-    },
-    {
-      "target": "macrodetails/universal-male-young-maxmuscle-maxweight.target.gz",
-      "weight": 0.0084,
-      "entries": 8239
-    },
-    {
-      "target": "macrodetails/height/male-young-maxmuscle-maxweight-maxheight.target.gz",
-      "weight": 0.0008,
-      "entries": 19150
-    },
-    {
-      "target": "macrodetails/proportions/male-young-maxmuscle-maxweight-idealproportions.target.gz",
-      "weight": 0.002,
+      "weight": 0.1331,
       "entries": 9229
     },
     {
@@ -112,62 +82,32 @@
     },
     {
       "target": "macrodetails/universal-male-old-averagemuscle-averageweight.target.gz",
-      "weight": 0.1296,
+      "weight": 0.1024,
       "entries": 0
     },
     {
       "target": "macrodetails/height/male-old-averagemuscle-averageweight-maxheight.target.gz",
-      "weight": 0.013,
+      "weight": 0.0123,
       "entries": 19150
     },
     {
       "target": "macrodetails/proportions/male-old-averagemuscle-averageweight-idealproportions.target.gz",
-      "weight": 0.0311,
-      "entries": 9229
-    },
-    {
-      "target": "macrodetails/universal-male-old-averagemuscle-maxweight.target.gz",
-      "weight": 0.0144,
-      "entries": 7299
-    },
-    {
-      "target": "macrodetails/height/male-old-averagemuscle-maxweight-maxheight.target.gz",
-      "weight": 0.0014,
-      "entries": 19150
-    },
-    {
-      "target": "macrodetails/proportions/male-old-averagemuscle-maxweight-idealproportions.target.gz",
-      "weight": 0.0035,
+      "weight": 0.0451,
       "entries": 9229
     },
     {
       "target": "macrodetails/universal-male-old-maxmuscle-averageweight.target.gz",
-      "weight": 0.0144,
+      "weight": 0.0576,
       "entries": 6947
     },
     {
       "target": "macrodetails/height/male-old-maxmuscle-averageweight-maxheight.target.gz",
-      "weight": 0.0014,
+      "weight": 0.0069,
       "entries": 19150
     },
     {
       "target": "macrodetails/proportions/male-old-maxmuscle-averageweight-idealproportions.target.gz",
-      "weight": 0.0035,
-      "entries": 9229
-    },
-    {
-      "target": "macrodetails/universal-male-old-maxmuscle-maxweight.target.gz",
-      "weight": 0.0016,
-      "entries": 8241
-    },
-    {
-      "target": "macrodetails/height/male-old-maxmuscle-maxweight-maxheight.target.gz",
-      "weight": 0.0002,
-      "entries": 19150
-    },
-    {
-      "target": "macrodetails/proportions/male-old-maxmuscle-maxweight-idealproportions.target.gz",
-      "weight": 0.0004,
+      "weight": 0.0253,
       "entries": 9229
     },
     {
@@ -182,12 +122,12 @@
     },
     {
       "target": "cheek/l-cheek-volume-incr.target.gz",
-      "weight": 0.3,
+      "weight": 0.28,
       "entries": 229
     },
     {
       "target": "cheek/r-cheek-volume-incr.target.gz",
-      "weight": 0.3,
+      "weight": 0.28,
       "entries": 229
     },
     {
@@ -217,8 +157,8 @@
     }
   ],
   "bones": 53,
-  "vertices": 26610,
-  "polygons": 21108,
+  "vertices": 27467,
+  "polygons": 21324,
   "materials": [
     "H_Skin",
     "H_Tee",
@@ -231,37 +171,38 @@
   ],
   "files": {
     "hero-g1-father-a.blend": {
-      "bytes": 1448588,
-      "sha256": "9268421037df49dd703fbe9d67413aa6de2e1498470f8c09c830039781ab95c1"
+      "bytes": 1465658,
+      "sha256": "57ce932c07912a26dc6759bcc0364ef4a1559bafd40b0979d7fe078b9a206ac7"
     },
     "hero-g1-father-a.glb": {
-      "bytes": 2272584,
-      "sha256": "bc52d5cce45bd318106871b6f1e55a9e5e08e8266de6ada9ce6ec820418d6fcd"
+      "bytes": 2330036,
+      "sha256": "ecf3cf9f8b406910933a0fd391a019205fb14bc3e6d8db45db9398b1548d510f"
     },
     "hero-g1-father-a-front.png": {
-      "bytes": 779933,
-      "sha256": "fd88730293da9f6e0ba995c0150e192067f6310145a578214c7f1a54d9670361"
+      "bytes": 785722,
+      "sha256": "8c5a1c758a2071807e9fe44cb1f50502a36b7ed035b49dd7cc7fe301896c13b8"
     },
     "hero-g1-father-a-portrait-front.png": {
-      "bytes": 874907,
-      "sha256": "1eb7c2186319aa75539971927ec42772fdef5530cd2b68609c42d7a35590fdda"
+      "bytes": 907002,
+      "sha256": "c55db8ef424c1d2163b89adc63248936a09d1b8f376878c53fdb48b6037e5e2d"
     },
     "hero-g1-father-a-portrait-side.png": {
-      "bytes": 922186,
-      "sha256": "062286990249316ac76f254e878b14f86898817e9d816cf3449bae8000f2564f"
+      "bytes": 939700,
+      "sha256": "213684919586304117080717b3c3d3984b16b18af809ab450a24efc8e09b765c"
     },
     "hero-g1-father-a-portrait-three-quarter.png": {
-      "bytes": 908028,
-      "sha256": "1c3b9af41c869c4855d7b5c184bc19e79bfce48fbc78e61f6bcbdfbdeed693bc"
+      "bytes": 934104,
+      "sha256": "0bbd21d7f4eb8803b9f16335d1d57bb09c363c197cfc98bce6210e74b03f2123"
     },
     "hero-g1-father-a-three-quarter.png": {
-      "bytes": 778515,
-      "sha256": "d2a48cb52b2876136aee04f47f6ad9630665e4f06f9fe197f65f03593c23288d"
+      "bytes": 782637,
+      "sha256": "ea4a226e60d1804163dbce323386e7d649cf08206c23833b31bd929f1a892b5b"
     }
   },
   "hair": {
     "cards": 920,
-    "brows": 2
+    "brows": 2,
+    "stubble": 220
   },
   "outfit": null,
   "outfit_report": {},
