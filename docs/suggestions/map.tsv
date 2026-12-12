@@ -383,7 +383,9 @@ S-c06cb4a	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	postpone random 
 S-daddfed	P2	7	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	read eight key scenes aloud, approve RU before EN adaptation		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
 S-e5c6044	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	first validate T-18 economy using simulated novice/mid/endgame cohorts		player x6		coord/inbox-claude.md:45 coord/inbox-claude.md:48 coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:64 coord/inbox-claude.md:71
 S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
+S-00b0796	ASK	6	owner-ask	LEAD	open		1	2026-12-12	2026-12-12	LEAD	owner picks the face A/B/C (hair colours differ)		player owner recent		coord/HANDOFF.md:3240
 S-327b429	P2	6	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	wire the family: adult-female / child / toddler faces get the same treatment from the same script		player family recent		coord/HANDOFF.md:3238
+S-4fed8af	P2	6	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	long hair for the mother/daughter presets with the same card code		player family recent		coord/HANDOFF.md:3240
 S-72463fd	P2	6	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	the same outfits for the mother / daughter / toddler presets		player family recent		coord/HANDOFF.md:3239
 S-ec11d12	P2	6	work	ART	open		1	2026-12-12	2026-12-12	LEAD	wire adult-female/child/toddler GLBs (art-src/hero-v2/exports) to the creator/profile (H14 with LEAD)		player family recent		coord/HANDOFF.md:3230
 S-0bd842f	P2	6	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	iPhone `?gpu=1` run before anyone considers a default		player phone recent		coord/HANDOFF.md:3224
@@ -569,7 +571,7 @@ S-4ca26a7	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	'walk to the quest 
 S-4f42231	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	LEAD	quest "Teach an apprentice" (mentor title at rank 3)		player x3 recent		coord/HANDOFF.md:2802 coord/HANDOFF.md:2899 coord/HANDOFF.md:2900
 S-4f918d5	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	CHATGPT	matched native Godot flat/10/20deg replay and physical iPhone/M2 verification		player phone recent		coord/HANDOFF.md:2812
 S-507ba4a	-	6	work	WORLD	done		1	2026-12-08	2026-12-08	WORLD	quest goal star on the kid map		player family recent	W27: quest goal ring on the child map (v1 + v2)	coord/HANDOFF.md:2491
-S-51d8e9f	P2	6	work	ITEMS	open		3	2026-12-08	2026-12-08	LEAD	show the member's worn gear in the same list		player x3 recent		coord/HANDOFF.md:2618 coord/HANDOFF.md:2620 coord/HANDOFF.md:2621
+S-51d8e9f	P3	6	work	ITEMS	open		3	2026-12-08	2026-12-08	LEAD	show the member's worn gear in the same list		player x3 recent		coord/HANDOFF.md:2618 coord/HANDOFF.md:2620 coord/HANDOFF.md:2621
 S-53683d3	P3	6	work	ART	open		1	2026-12-08	2026-12-08	ART	compare held models at 48px and landscape 956x440 with original		player phone recent		coord/HANDOFF.md:2722
 S-53be8cc	P3	6	work	ITEMS	open		1	2026-12-08	2026-12-08	COMBAT	let the craft hint icons under the banner fade while it shows		player ux recent		coord/HANDOFF.md:2449
 S-556ad92	P3	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	let family members with store_put rights restock from the stall window (today they use the crate window, which is hidden near a stranger's stall)		player family recent		coord/HANDOFF.md:2450
@@ -1216,6 +1218,7 @@ S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree folia
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
 S-2662da9	P3	4	work	ITEMS	open		1	2026-12-12	2026-12-12	LEAD	decide the rule «baked clothes ↔ equipped gear» (hide the shirt primitive when a vest is worn)		player recent		coord/HANDOFF.md:3239
 S-42223cb	P3	4	work	WORLD	open		1	2026-12-12	2026-12-12	LEAD	LOD for the 44k-tri body (H13/H15)		player recent		coord/HANDOFF.md:3239
+S-5c0252a	P3	4	work	WORLD	open		1	2026-12-12	2026-12-12	LEAD	hair LOD / atlas + a lower-poly body LOD for phones (H13/H15)		player recent		coord/HANDOFF.md:3240
 S-67ba7d2	P3	4	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	collar, laces, seams and a boot shape		player recent		coord/HANDOFF.md:3239
 S-97cc5d3	P3	4	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	next real steps in order: H03 head/face targets + H06 hair (the head is the first thing a player sees), H04 skin bakes, H08 historic starter outfit replacing the underlayer, H11 clips		player recent		coord/HANDOFF.md:3230
 S-bb60f4f	P3	4	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	after the pick: H06 real hair + brows + stubble, H05 lashes/lids/expression shapes (smile is baked now), H04 skin bakes, H08 historic outfit		player recent		coord/HANDOFF.md:3238
@@ -3495,6 +3498,8 @@ S-5dbf984	P3	-3	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	tune kg values on
 S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says yes/no		player owner terse		coord/HANDOFF.md:48
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
+S-0178739	P3	-4	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	eyelashes + stubble + a softer fringe		player terse recent		coord/HANDOFF.md:3240
+S-a07ca85	P3	-4	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	secondary motion for the hair (H09)		player terse recent		coord/HANDOFF.md:3240
 S-1867e9d	P3	-4	work	ITEMS	open		1	2026-12-11	2026-12-11	ITEMS	RU coin pill says «150 coins»		player terse recent		coord/HANDOFF.md:3183
 S-ac2d804	P3	-4	work	LEAD	open		1	2026-12-11	2026-12-11	H02	assign one named H02 executor directly		player terse recent		coord/HANDOFF.md:3234
 S-ea2437b	P3	-4	work	LEAD	open		1	2026-12-11	2026-12-11	HERO	#1400 comment 7639592483		player terse recent		coord/HANDOFF.md:3236
