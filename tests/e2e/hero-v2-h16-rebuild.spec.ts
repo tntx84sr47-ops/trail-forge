@@ -128,3 +128,145 @@ for (const pending of [false, true]) {
     }
   });
 }
+
+
+// H10 G1.12 frame-boundary candidate: a late response for a superseded
+// asset must never replace the current model on the SAME legacy rig.
+test('hero v2: moving same-rig asset switch rejects a stale father response', async () => {
+  test.setTimeout(300_000);
+  const dir = DIR + '/asset-switch';
+  mkdirSync(dir, { recursive: true });
+  const father = 'hero-g1-father-a', dummy = 'hero-contract-dummy';
+  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0&heroart=0');
+  const errors: string[] = [], routeErrors: string[] = [];
+  const snapshots: Record<string, unknown> = {};
+  let requested = 0, fulfilled = 0, releaseResponse!: () => void;
+  const hold = new Promise<void>(resolve => { releaseResponse = resolve; });
+  page.on('pageerror', e => errors.push(e.message));
+  const flag = (name: string | null) => page.evaluate(name => {
+    const u = new URL(location.href);
+    if (name) u.searchParams.set('herov2', name); else u.searchParams.delete('herov2');
+    history.replaceState(history.state, '', u);
+  }, name);
+  const read = () => page.evaluate(() => {
+    const w = window as any, tf = w.__tf, s = w.__tfHeroV2;
+    const root = tf.scene.getObjectByName('char-hero-adult');
+    const v = root?.userData.heroV2, retired = w.__h16RetiredCandidate;
+    const models: { uuid: string; skeleton: string }[] = [];
+    root?.traverse((o: any) => {
+      if (o.name === 'hero-v2') models.push({ uuid: o.uuid,
+        skeleton: o.getObjectByName('spine_01') ? 'makehuman-game-engine' : 'contract-dummy' });
+    });
+    return { root: root?.uuid ?? null, models, state: v?.state ?? null,
+      retired: retired ? { state: retired.state, hasModel: !!retired.model } : null,
+      active: s.active, mounted: s.mounted, frames: s.frames, error: s.error,
+      url: s.url, anim: tf.state.player.anim };
+  });
+  const capture = async (stage: string) => {
+    const s = await read(); snapshots[stage] = s;
+    await page.screenshot({ path: dir + '/' + stage + '.png', scale: 'css', timeout: 60_000 });
+    return s;
+  };
+  try {
+    await page.evaluate(() => {
+      const tf = (window as any).__tf;
+      document.getElementById('tutSkip')?.click();
+      tf.command({ type: 'openPanel', panel: null });
+      tf.state.hotbar[tf.state.hotbarIndex] = null;
+      const p = tf.state.player.position;
+      p.x = 40; p.z = 40; p.y = tf.heightAt(40, 40) + 1;
+      document.body.classList.add('tf-cutscene');
+      (document.activeElement as HTMLElement | null)?.blur();
+      setInterval(() => {
+        tf.state.quests.scenes.length = 0;
+        tf.state.timeOfDay = .5; tf.state.weather = 'clear';
+        const r = tf.scene.getObjectByName('char-hero-adult');
+        if (r) {
+          const at = r.localToWorld(r.position.clone().set(0, 1, 0));
+          tf.camAt([at.x + 4.8, at.y + .1, at.z], at.toArray());
+        }
+      }, 50);
+    });
+    await bootSettled(page);
+    await expect.poll(async () => !!(await read()).root, { timeout: 40_000 }).toBe(true);
+    const baseline = await capture('baseline');
+    expect(baseline.active).toBe(0);
+    await page.route('**/assets/hero-v2/' + father + '.glb', async route => {
+      requested++;
+      try {
+        const response = await route.fetch();
+        if (!response.ok()) throw Error('real father GLB fetch failed');
+        await hold;
+        await route.fulfill({ response });
+        fulfilled++;
+      } catch (e) { routeErrors.push(String(e)); }
+    });
+    await page.keyboard.down('KeyW');
+    try {
+      await expect.poll(async () => (await read()).anim, { timeout: 30_000 }).toBe('walk');
+      await flag(father);
+      await expect.poll(() => requested, { timeout: 40_000 }).toBe(1);
+      await expect.poll(async () => (await read()).state, { timeout: 40_000 }).toBe('loading');
+      await page.evaluate(() => {
+        const w = window as any;
+        w.__h16RetiredCandidate = w.__tf.scene.getObjectByName('char-hero-adult').userData.heroV2;
+      });
+      const pending = await capture('father-pending');
+      expect(pending.models).toEqual([]);
+      expect(pending.active).toBe(0);
+      expect(fulfilled).toBe(0);
+      await flag(dummy);
+      await expect.poll(async () => {
+        const s = await read();
+        return s.active === 1 && s.state === 'active' && s.models.length === 1 &&
+          s.models[0].skeleton === 'contract-dummy' && s.url.endsWith('/' + dummy + '.glb');
+      }, { timeout: 60_000 }).toBe(true);
+      const mounted = await capture('dummy-before-late-response');
+      expect(mounted.root).toBe(baseline.root);
+      expect(mounted.retired).toEqual({ state: 'released', hasModel: false });
+      expect(mounted.mounted).toBe(baseline.mounted + 1);
+      expect(mounted.frames).toBeGreaterThan(baseline.frames);
+      releaseResponse();
+      await expect.poll(() => fulfilled, { timeout: 40_000 }).toBe(1);
+      // The network completion is not a GLTF parser completion signal.
+      // Observe at least 30 additional drive frames and a bounded settling
+      // interval; record this limitation, not a claim about all late timings.
+      const responseFrame = (await read()).frames;
+      await expect.poll(async () => (await read()).frames, { timeout: 40_000 }).toBeGreaterThan(responseFrame + 30);
+      await page.waitForTimeout(1000);
+      const late = await capture('dummy-after-late-response');
+      expect.soft(late.models).toEqual(mounted.models);
+      expect.soft(late.root).toBe(baseline.root);
+      expect.soft(late.retired).toEqual({ state: 'released', hasModel: false });
+      expect.soft(late.mounted).toBe(mounted.mounted);
+      expect.soft(late.active).toBe(1);
+      expect.soft(late.error).toBe('');
+      // Now switch a MOUNTED dummy to the real father, not a replacement rig.
+      await flag(father);
+      await expect.poll(async () => {
+        const s = await read();
+        return s.active === 1 && s.state === 'active' && s.models.length === 1 &&
+          s.models[0].skeleton === 'makehuman-game-engine' && s.url.endsWith('/' + father + '.glb');
+      }, { timeout: 60_000 }).toBe(true);
+      const final = await capture('father-active');
+      expect.soft(final.root).toBe(baseline.root);
+      expect.soft(final.models[0].uuid).not.toBe(mounted.models[0].uuid);
+      expect.soft(final.mounted).toBe(baseline.mounted + 2);
+      expect.soft(final.error).toBe('');
+      await flag(null);
+      await expect.poll(async () => {
+        const s = await read(); return s.active === 0 && s.state === null && s.models.length === 0;
+      }, { timeout: 30_000 }).toBe(true);
+      const restored = await capture('released');
+      expect.soft(restored.root).toBe(baseline.root);
+      expect.soft(restored.mounted).toBe(baseline.mounted + 2);
+    } finally { await page.keyboard.up('KeyW'); }
+    expect(errors).toEqual([]);
+    expect(routeErrors).toEqual([]);
+  } finally {
+    releaseResponse();
+    writeFileSync(dir + '/receipt.json', JSON.stringify({ snapshots, requested, fulfilled, errors, routeErrors,
+      limitations: 'Requires real H10 integrated frame-boundary/name-switch adapter. Software GL. HTTP response completion plus bounded subsequent frames, not GLTF parser completion, atomic first rendered frame or GPU resource lifetime proof.' }, null, 2));
+    await browser.close();
+  }
+});
