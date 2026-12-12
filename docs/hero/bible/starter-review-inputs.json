@@ -1,0 +1,1103 @@
+{
+  "schema": 1,
+  "status": "H01_SHARED_STARTER_REVIEW_INPUTS_READY_FOR_LEAD_AUTHORING_NOT_FINAL_ART",
+  "recipe": {
+    "commit": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+    "blob": "ce8db1f7635551092a14bcd14404cb9c3cb3428f",
+    "immutable": true
+  },
+  "production_base": "06342635368f21eeda9442bb04366e0d4742ae15",
+  "source_reference": {
+    "commit": "6aafb4e632ee1a5dd6fa62d381fd468ac7b1e69a",
+    "path": "art-src/hero-v2/body/starter-review-reference/coordinate-replay.json",
+    "blob": "2b578282e8cc616a4884a297d392d73d4f90669b",
+    "positions": 19158,
+    "authoritative_blender_source": false
+  },
+  "receipts": [
+    {
+      "role": "body",
+      "commit": "6aafb4e632ee1a5dd6fa62d381fd468ac7b1e69a",
+      "path": "art-src/hero-v2/body/starter-review-reference/REFERENCE.json",
+      "blob": "d00cf590acdbe59a515a453e2d62bff609e05dac"
+    },
+    {
+      "role": "face",
+      "commit": "9179bb7fdc1fd27c5b35baaf4c1be51dfb9e882f",
+      "path": "art-src/hero-v2/face-rig/starter-review-fit/receipt.json",
+      "blob": "4e141c178e3fde049a098f5f3f2bedb17a5efd54"
+    },
+    {
+      "role": "skin",
+      "commit": "314ae710971989c176e3b9dc2b1ecbb226c0a1ab",
+      "path": "art-src/hero-v2/materials/starter-review/RECEIPT.json",
+      "blob": "b4ef5bb2d1d30163f74cee37be9bc89fa3f2d009"
+    }
+  ],
+  "initial_review_inputs": {
+    "eye_geometry": {
+      "commit": "9179bb7fdc1fd27c5b35baaf4c1be51dfb9e882f",
+      "path": "art-src/hero-v2/face-rig/starter-review-fit/eyes-low.obj",
+      "blob": "22c32699faa206062f4f335121a397a5863d828b",
+      "triangles": 172,
+      "scope": "First textured eye review, rerun fitting on authoritative staged source; no high-shell overlay"
+    },
+    "skin_maps": {
+      "commit": "314ae710971989c176e3b9dc2b1ecbb226c0a1ab",
+      "directory": "art-src/hero-v2/materials/starter-review/",
+      "files": [
+        {
+          "name": "baseColor.png",
+          "blob": "41c3e4b96336b51d07f4cb971294f7ddd9f3713f",
+          "bytes": 219997
+        },
+        {
+          "name": "orm.png",
+          "blob": "379c5e60bbd469237e37f5e25a7a1f061eb690d6",
+          "bytes": 325705
+        },
+        {
+          "name": "height-detail.png",
+          "blob": "6a489307565a8886d7569c34aeb640de93fcec64",
+          "bytes": 718322
+        }
+      ],
+      "scope": "Calibration only. Height is authoring input, bake final tangent normal. Verify exact UV."
+    },
+    "eye_attachment": {
+      "commit": "3e8c15f7215828e50b4726ec3e3fa09faea1ab9a",
+      "blob": "966fca6f18f2a503416840992ccfabefe82937b3",
+      "requires": "Actual eye children under head, H10 reviewed pivots and explicit rig manifest"
+    },
+    "hair": {
+      "status": "PROVISIONAL_SHORT01_ALLOWED_FOR_FIRST_ASSEMBLY_FINAL_GROOM_HOLD",
+      "source_reference": "2b578282e8cc616a4884a297d392d73d4f90669b",
+      "reference_script_commit": "e5b5190b05d7b0edc0712228c36222d6efc0bfd6",
+      "owner": "H06"
+    },
+    "wardrobe": {
+      "status": "STARTER_TUNIC_AND_LOWER_FLAT_PATTERNS_SOLES_AND_STATIC_UPPER_AVAILABLE_SEW_AND_FIT_PENDING",
+      "owner": "H08",
+      "adult_pattern_commit": "6755cd78bebe1314515ae2a18725c0d7cc93c0b9",
+      "adult_sewing_stage_commit": "d4733d46eee3cfd2cb6fbc3965c202021ffa53a4",
+      "adult_sole_commit": "8558b7ee8145604f222a0db9ce9f4dc460ea31d9",
+      "scope": "Dimensional inputs only; refit to actual starter, preserve footwear grounding."
+    }
+  },
+  "review_gates": {
+    "combined_source_numeric": "H03/H05 reported PASS on replay; H01 cross-checked exact receipt source identity, not independently recomputed geometry",
+    "gaze_blink": "H01 inspected 3/4 CPU diagnostic c9a7a24d; HOLD animation/contact, closed lids uneven and no textured real render",
+    "normal_preview": "ff42502b source-space only; not approved runtime normal",
+    "oral": "Hold actual jaw/teeth/gum fit and expression, no runtime activation",
+    "rig": "H10/LEAD own actual 53-core-bone contract plus explicit reviewed face additions; H09 no automatic extension",
+    "actual_blender_build": "PENDING",
+    "actual_game_art_acceptance": "PENDING",
+    "final_art_approval": false,
+    "release_approval": false,
+    "concept_fidelity": {
+      "status": "HOLD_FINAL_ART_CURRENT_PROVISIONAL_EVIDENCE_FAR_BELOW_TARGET",
+      "reference": "Approved original 1536x1024 H01 starter concept, SHA256 c68463b02a6b9a0c43a51b5a932f21f920292797716506c277c2ee723b159b51; original is a concept illustration NOT an actual game render. Compact source crops in starter-detail-reference.jpg at 7574c1f5. User explicitly challenged quality shortfall; do not treat assembly authorization as approval to lower original visual ambition.",
+      "acceptance_method": "Review one complete starter in matched neutral full-body four views and face close-up, plus actual gameplay camera, against original. First assembled prototype is a baseline only. Compare visual character, not identical pixels or offline lighting. Technical pass is necessary but not sufficient. Do not substitute adult Father A/B/C or count disconnected mesh checks as final artistic success.",
+      "nonnegotiable_visual_gates": [
+        {
+          "owner": "H02/H03/H05",
+          "criterion": "Believable youthful proportions, recognizable friendly identity, anatomically convincing eyelids, lips, cheek and jaw transitions; no generic mannequin or blank mask."
+        },
+        {
+          "owner": "H04",
+          "criterion": "Natural skin tones, subtle regional variation and realistic material response, not flat plastic or overdrawn texture."
+        },
+        {
+          "owner": "H06",
+          "criterion": "Broad overlapping soft warm-brown curls with coherent silhouette, natural temple/nape and roots, no helmet mass or wire loops."
+        },
+        {
+          "owner": "H08/H07",
+          "criterion": "One fitted textured costume with natural gravity folds, gathered waist, rolled sleeves, tied cloth sash, wrinkled ankle wraps, convincing boots and hands; no rigid tubes or isolated primitive look."
+        },
+        {
+          "owner": "H10/H11/H15",
+          "criterion": "Preserve identity, silhouette and material quality in game and in motion; simplify after art master review with matched visual evidence, not by sacrificing defining features."
+        }
+      ],
+      "next": "LEAD execute existing first neutral clothed build; use it to locate the real visual gaps and authorize concrete sculpt/groom/drape/material revisions in existing owners' paths. If chosen source or method cannot achieve target, present evidence and alternative production route rather than quietly lowering threshold. H01 and H16 review, owner sees actual in-game candidate before release. No new disconnected variants or diagnostic suite.",
+      "owner_confirmed_production_order": {
+        "status": "MASTER_ART_FIRST_CONFIRMED_BY_OWNER",
+        "rule": "Master art must satisfy H01 concept fidelity before visual compromises for game LOD. Keep technical compatibility checks in parallel, but no budget-driven simplification of master. Existing starter recipe remains a provisional source, not a mandate to retain MakeHuman or current methods if insufficient. Evidence-based alternate route requires LEAD coordination and applicable source rights, not another parallel identity.",
+        "milestones": [
+          "One editable, individually sculpted starter master with fitted realistic hair, face, skin, clothes, hands and footwear, evaluated in consistent light and full-body four views and portrait.",
+          "H01/H16 compare against approved reference, return concrete corrections; no technical-pass substitution. Owner reviews actual visual candidate.",
+          "After master artistic approval, derive runtime topology/materials/rig and LOD from approved master; compare game views and motion against it, retain high-quality source."
+        ]
+      },
+      "latest_real_blender_review": {
+        "status": "FATHER_A_CLOTHED_TECHNICAL_PROTOTYPE_NOT_ART_APPROVED_NOT_YOUTH_STARTER",
+        "commit": "f95ed202cd30513c4266b22384aadb0fe3a783ee",
+        "pr": 1415,
+        "receipt": {
+          "path": "docs/hero/wardrobe/hero-g1-father-a-starter-receipt.json",
+          "blob": "00b4f2933c0568e7398a625618806e083ed9eafa"
+        },
+        "inspected": [
+          {
+            "path": "docs/hero/wardrobe/hero-g1-father-a-starter-front.png",
+            "blob": "b0e0e1c0dfbfbcaf50916aee1e735175d5701cc7"
+          },
+          {
+            "path": "docs/hero/wardrobe/hero-g1-father-a-starter-portrait-front.png",
+            "blob": "6fedead3b3b9d46a0ea8e942f74ced84008bc8c5"
+          },
+          {
+            "path": "docs/hero/wardrobe/hero-g1-father-a-starter-feet.png",
+            "blob": "367f0f2b819585c50c8ef89fe29502507ba2660e"
+          }
+        ],
+        "method_source": {
+          "path": "scripts/hero/hero_wardrobe.py",
+          "blob": "c368c33658331a08f4525ccf3a10f397c5bbd15c"
+        },
+        "findings": "Real Blender execution is meaningful pipeline progress. Actual father-a receipt says BUILT_G1_PROTOTYPE and is_final_art=false. Front frame crops footwear. Visible helmet hair, waxy flat face and blurred brows, body-following nearly smooth sleeves/trousers, rigid metal-buckle belt, tall boots with toe-shaped bumps. Existing source explicitly duplicates/offsets nude faces and makes mid-calf boots: this is not the pattern-sewn youthful concept outfit. Do not improve shell cloth by adding more procedural noise; use real authored panel drape and independently modeled boots. Father identity remains separate; do not substitute it for youth.",
+        "dispatch": "LEAD now formally named in main handover register. Execute locked H02 runner at its exact original base, not rebased onto changed main builder; old main preimage guard intentionally fixed. Use existing H03/H04/H05/H06/H08 data as inputs to actual starter master, not evidence of achieved quality. Preserve adult prototype separately. Require actual uncut neutral master four views and portrait before game LOD; compare material, silhouette, age and identity. If current tools cannot achieve sculpt, curves and cloth quality, escalate actual artist/executor capability gap and alternative route rather than lower quality.",
+        "game_visual_review": {
+          "status": "IN_GAME_STILL_EVIDENCE_ART_AND_FRAMING_HOLD",
+          "commit": "f95ed202cd30513c4266b22384aadb0fe3a783ee",
+          "inspected": [
+            {
+              "path": "docs/hero/game/hero-v2-father-a-starter-idle-956x440.png",
+              "blob": "6b2652dd38f7009954081dfddb587ff740599ce3",
+              "finding": "Adult visible near left frame edge; lower feet/tool partly cropped by image border; hair cap and flat garment silhouette remain visible even at game distance."
+            },
+            {
+              "path": "docs/hero/game/hero-v2-father-a-starter-walk2-956x440.png",
+              "blob": "11fd6278419e1b62d7fb310ebdc9b413cdd3aabc",
+              "finding": "Walking adult visible, legs/tool cropped at bottom; contrast with existing stylized family actor makes visual mismatch evident. No continuous gait inference from one still."
+            },
+            {
+              "path": "docs/hero/game/hero-v2-father-a-starter-run2-956x440.png",
+              "blob": "4fdc391c9c40c933bb9b73b15246e7b5ec4fd055",
+              "finding": "Candidate adult absent from frame; only existing stylized actor visible near right. Cannot use as visual running proof for new adult. Does not establish whether candidate disappeared from game or simply left camera field."
+            }
+          ],
+          "decision": "Keep existing prototype and tests as technical baseline. LEAD/H16 add centered full-body matched captures with same actual target identity visible and uncropped throughout idle/walk/run and turn, plus separate fixed portrait and normal gameplay camera. Report camera tracking vs actor visibility separately, no inference of runtime defect from cropped stills. Review continuous captured motion rather than three isolated frames. Master-first art quality remains required; do not use smaller camera framing to conceal low fidelity.",
+          "environment_scope": "Existing stylized trees/ground/family and realistic character are visibly mismatched in these actual stills. Flag to VISUAL Lead for later shared lighting/material and family coherence review, not permission to redesign world or reduce realistic hero target. No new world scope claimed by H01."
+        }
+      }
+    }
+  },
+  "next": "LEAD execute single existing builder, compare authoritative source against reference, rerun fitted geometry, fit hair and sewn wardrobe, render full clothed starter and independent H16 evidence. No second mesh, no changed recipe, no default/deploy.",
+  "suggestions": "Use exact shared input receipts, do not confuse procedural atlas or CPU gaze mask with finished art; prioritize one complete clothed render.",
+  "review_update": {
+    "production_base_observed": "8390e05e73a3ef867ece4f1baec9dc28e972edb4",
+    "starter_recipe_unchanged": true,
+    "reference_pins": {
+      "hair": {
+        "commit": "640815dfe16902d9b33c6708e74ca2e2e5360b20",
+        "path": "art-src/hero-v2/hair/starter-review/short01-fitted-reference.obj",
+        "blob": "ef93150864a1c0e9af202da3215791af6a31078e"
+      },
+      "pattern": {
+        "commit": "bf6df80ddeed635af987babc8ef8a10815df2183",
+        "path": "art-src/hero-v2/wardrobe/starter-pattern-review/pattern.json",
+        "blob": "c95849bed37d38feffa618059965972346326d44"
+      },
+      "sole": {
+        "commit": "4377d703ac1cf275cf3a5503f7e606a19bb4e445",
+        "path": "art-src/hero-v2/wardrobe/starter-sole-review/soles.obj",
+        "blob": "8da185b65c50f66a035f5de4e2ae69d477d23d8d"
+      },
+      "stitch": {
+        "commit": "436d726f0646a54e847df5387e357fad201105af",
+        "path": "art-src/hero-v2/wardrobe/starter-pattern-review/stitch-map.mjs",
+        "blob": "72fcbac44467a6430140e8f0eaf4f201328ca83c"
+      },
+      "extremities": {
+        "commit": "df795f10a5b7a5010dd10fc19069f74dc9c5957e",
+        "path": "art-src/hero-v2/hands-feet/starter-review-surface/source-map.json",
+        "blob": "8eed10ceb9e9e9e120b4b6f9d24f02f8cfbfc03b"
+      },
+      "skin": {
+        "commit": "128bda44c966201a0c66459c0f4240b2671898f0",
+        "path": "art-src/hero-v2/materials/LOCKED-HEIGHT-REVIEW.md",
+        "blob": "f25ef14a44ef14e9487ad3e6e60564641df957ef"
+      }
+    },
+    "hair_independent_numeric": {
+      "vertices": 2984,
+      "uv": 3177,
+      "faces": 1839,
+      "triangles": 3678,
+      "min_triangle_area_m2": 2.3019145529680258e-7,
+      "method": "H01 V8 OBJ parse, fan triangulation area and index checks; not rendered or collision-tested"
+    },
+    "hair_gate": "Provisional fitted short01 allowed only for first clothed review; final groom HOLD (high abrupt hairline, close crop, uniform nape, missing asymmetric swept curls). Refit on authoritative source, actual alpha atlas, head-only weights on MPFB head; no secondary. Do not block first assembled render on final groom.",
+    "wardrobe_gate": "Starter tunic and lower patterns, soles, stitch topology and static leather upper available. H01 accepts one existing lower cut for internal first clothed art review only. Actual sewn drape, gathering, cuff/footwear interface, closure, sole flex and clearance pending; no historical or dynamic approval.",
+    "skin_gate": "Keep original three pinned maps for first integrated review; use locked height-review instructions, no double tint or runtime normal acceptance.",
+    "father_candidates": {
+      "sheet_blob": "b61fc5923c91d80d7a200a43c828ea90e76c3896",
+      "status": "SEPARATE_ADULT_REVIEW_NOT_SELECTED",
+      "visual_note": "H01 inspected actual A/B/C front and 3/4 sheet: rigid blunt hair rim and side gaps; blurred brows, waxy skin, weak lid and lip definition. B strongest structure as advisory only, no identity approval. Do not reuse adult assets on starter."
+    },
+    "next": "One LEAD Blender assembly from immutable recipe: source IDs, fitted eyes/skin/hair, actual sewn clothes and shoes, full unclipped front/side/back/3-4, head and 956x440 gameplay. H16 independent acceptance, then family/age expansion."
+  },
+  "assembly_execution_update": {
+    "base": "8390e05e73a3ef867ece4f1baec9dc28e972edb4",
+    "status": "SOURCE_RUNNER_READY_UNEXECUTED_HERE",
+    "pins": {
+      "source_runner": {
+        "commit": "e9cda8b23de39bbd3bb028d57a28feadd0dee855",
+        "path": "art-src/hero-v2/body/run-locked-starter-source.sh",
+        "blob": "875dbbce38430f095d1d682508f936e46e802c86"
+      },
+      "source_patch": {
+        "commit": "a5f0d4608864acffcba9162111540e0bba5f2e8c",
+        "path": "art-src/hero-v2/body/lead-locked-starter-source.patch",
+        "blob": "0f104ceae68498e6bda2edae4608f7926a2b04e4"
+      },
+      "skin_manifest": {
+        "commit": "128bda44c966201a0c66459c0f4240b2671898f0",
+        "path": "art-src/hero-v2/materials/prepare_locked_review.py",
+        "blob": "93ebd5eb62d0497b6985e382dbe07dd32a5502df"
+      },
+      "shoe_upper": {
+        "commit": "de5edac5cede3320ddd7cecc6fa732c10db90a30",
+        "path": "art-src/hero-v2/wardrobe/starter-leather-upper-review/upper.obj",
+        "blob": "96bd167633805c93d5049b19dd1d59b3ccf43150"
+      },
+      "shoe_receipt": {
+        "commit": "de5edac5cede3320ddd7cecc6fa732c10db90a30",
+        "path": "art-src/hero-v2/wardrobe/starter-leather-upper-review/receipt.json",
+        "blob": "063005a6a552dedf42b0bc2ee4839233c6f83f4b"
+      },
+      "leather_receipt": {
+        "commit": "9715704ddb158d8054b87283391e47de8bc25bc8",
+        "path": "art-src/hero-v2/wardrobe/materials/walnut-leather-review/receipt.json",
+        "blob": "0e957324cac7bc63658b7bd1eff1ce4dfe302318"
+      },
+      "hair_review": {
+        "commit": "d1ed9b12001c589102310d740255dec625ea9174",
+        "path": "docs/hero/bible/short01-review.md",
+        "blob": "7227a5d8cca9266be37fe352cd4c5005270556a7"
+      },
+      "groom_attach": {
+        "commit": "ffe50c055d6cdd7d49398d979a0104d03b065060",
+        "path": "art-src/hero-v2/hair/starter-review/attach_provisional_groom.py",
+        "blob": "567f3d01d08f3f706218914233d09cd6f4305888"
+      },
+      "lower_pattern": {
+        "commit": "8bd267cf747f9a8bbab0d995791d73a24fd06b8c",
+        "path": "art-src/hero-v2/wardrobe/starter-lower-pattern-review/pattern.json",
+        "blob": "85e32393324d1a6ed3fbcd8b81cc3536c216c783"
+      },
+      "lower_receipt": {
+        "commit": "8bd267cf747f9a8bbab0d995791d73a24fd06b8c",
+        "path": "art-src/hero-v2/wardrobe/starter-lower-pattern-review/receipt.json",
+        "blob": "c6d869d44c806d050fc4bdab992291d03c8285f3"
+      },
+      "lower_cut_sheet": {
+        "commit": "8bd267cf747f9a8bbab0d995791d73a24fd06b8c",
+        "path": "art-src/hero-v2/wardrobe/starter-lower-pattern-review/pattern-sheet.svg",
+        "blob": "5782d4d3d13221ec105282093b770084bcba5456"
+      },
+      "skin_binder": {
+        "commit": "128bda44c966201a0c66459c0f4240b2671898f0",
+        "path": "art-src/hero-v2/materials/apply_skin.py",
+        "blob": "95e70ccb9c154120c309d7e8f7ae0e4931093c06"
+      },
+      "skin_visibility": {
+        "commit": "128bda44c966201a0c66459c0f4240b2671898f0",
+        "path": "art-src/hero-v2/materials/review_visibility.py",
+        "blob": "c74e03bfab0f7ee2bcb5b769190a3311d40b12f9"
+      },
+      "skin_uv_guard": {
+        "commit": "128bda44c966201a0c66459c0f4240b2671898f0",
+        "path": "art-src/hero-v2/materials/starter_uv.py",
+        "blob": "8545093632a70638b864db131942654585978ae8"
+      },
+      "skin_instructions": {
+        "commit": "128bda44c966201a0c66459c0f4240b2671898f0",
+        "path": "art-src/hero-v2/materials/LOCKED-HEIGHT-REVIEW.md",
+        "blob": "f25ef14a44ef14e9487ad3e6e60564641df957ef"
+      },
+      "sewing_runner": {
+        "commit": "e7939235cc31fc525149a67b19c56af6f6db757a",
+        "path": "art-src/hero-v2/wardrobe/starter-sewing/sew_starter.py",
+        "blob": "251eded0f6e65754671b16efc187e9b4203d8f78"
+      },
+      "sewing_lower_map": {
+        "commit": "f3f052ea0bb0c03a42f46854aa73617ad8506ad7",
+        "path": "art-src/hero-v2/wardrobe/starter-sewing/lower-map.json",
+        "blob": "6cb75ce1f89d06375ac6dfa96095f443c244e7df"
+      },
+      "sewing_tunic_map": {
+        "commit": "f3f052ea0bb0c03a42f46854aa73617ad8506ad7",
+        "path": "art-src/hero-v2/wardrobe/starter-sewing/tunic-map.json",
+        "blob": "caaaef0e49e63245dfebeb376d54fd713e3e81a1"
+      },
+      "sewing_receipt": {
+        "commit": "f3f052ea0bb0c03a42f46854aa73617ad8506ad7",
+        "path": "art-src/hero-v2/wardrobe/starter-sewing/topology-receipt.json",
+        "blob": "f1c6ef78282ac187555679d333438df51ae64b1a"
+      },
+      "sewing_instructions": {
+        "commit": "e7939235cc31fc525149a67b19c56af6f6db757a",
+        "path": "art-src/hero-v2/wardrobe/starter-sewing/README.md",
+        "blob": "0edd73954cbaf7707f17550f74c0aee04f49f995"
+      },
+      "belt_fit": {
+        "commit": "cd7b6521c4761dc261bf7d3cfa3e18ee425ca9a8",
+        "path": "art-src/hero-v2/wardrobe/starter-belt-fit/fit.mjs",
+        "blob": "cea0808152fedbd65a72ebe5f2571c461ee1c501"
+      },
+      "textile_receipt": {
+        "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+        "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/receipt.json",
+        "blob": "dc911fe0367010fa807550ad5a040e81f348c26d"
+      },
+      "head_integration": {
+        "commit": "fb6c10645348ea7ca7d2f31ca6082b1dfe793a53",
+        "path": "art-src/hero-v2/head/INTEGRATION.md",
+        "blob": "34937db54b4c8cc342c8f5ba8b402fcdb677a752"
+      },
+      "face_importer": {
+        "commit": "ef8989ba360f71eb3f6d4a172423ecd3122bfa5e",
+        "path": "art-src/hero-v2/face-rig/import_face_targets.py",
+        "blob": "a37c97f8b2fc8cb17a3c6064c1d7e505bbb09e79"
+      }
+    },
+    "source_stage": {
+      "builder_before": "149c18edfa492881ffc1caadfd2ab676bd006a70",
+      "builder_after_h02": "62467e5c97268f8fdb7e6bdde0c857d0a1887182",
+      "expected": [
+        "joined-source.obj",
+        "receipt.json",
+        "locked-recipe-receipt.json",
+        "source-authoring.blend",
+        "authoring-receipt.json"
+      ],
+      "warning": "Latest H02 runner applies H10 physical-side socket amendment and guards combined builder hash. It still only stages source, not full rig/export/clothing. Do not apply H10 amendment twice.",
+      "builder_after_h02_h10": "b13db65699384c0d74ba78dc95c57b03cfd92ec7"
+    },
+    "shoe_review": {
+      "triangles": 7916,
+      "vertices": 5516,
+      "source_replay": "2b578282e8cc616a4884a297d392d73d4f90669b",
+      "minimum_reported_sample_gap_m": 0.002000232477324261,
+      "scope": "Static radial envelope, not sewn leather, closed-volume collision, gait or historical acceptance. Use provisional for one clothed render after actual fit."
+    },
+    "order": [
+      "Run latest H02 e9cda8b2 source stage once, keep the isolated worktree and five actual outputs with hashes.",
+      "Load pristine source-authoring blend, validate original 13380 source IDs and 53 bone rig. Attach exact provisional H06 groom using pinned helper BEFORE arms-down rest and BEFORE adding face bones (helper requires 53 bones, identity pose/world matrices, <=2um source fit). Use original ef931508 and 20840dec atlas, not fringe refinement.",
+      "LEAD/H10 own rest bake: inside existing arms_down_rest, after aim loop and OBJECT switch, BEFORE modifier_apply(H_Skin), capture actual H05 rest differential via pinned import_face_targets.capture_rest_bake(body, stage_dir, fresh_receipt); retain returned SHA256. Capture after function returns is too late. Preserve IDs and evaluate preattached meshes consistently; fit wardrobe after rest. Use exact H05 importer with actual source/receipt/SHA, no guessed transforms. No legacy add_underlayer_and_eyes. H03 layer already applied by H02 runner; do not apply twice. Neutral clothed review first, static expressions on separate disposable copies afterward.",
+      "Fit separate H08 sewn wardrobe and footwear, H04 locked material prep on real clothed blend, no topology changes to source skin. Return actual unclipped front/profile/back/3-4, face and hands/shoes closeups, and full-body 956x440 review. H16 separate static acceptance from gait/sprint/stairs defects.",
+      "Keep father A/B/C separate; no adult identity selection, final art approval, default or deploy."
+    ],
+    "skin_toolchain": {
+      "status": "PIN_CORRECTED_H16_G1_26",
+      "source": "https://github.com/tntx84sr47-ops/trail-forge/issues/1402#issuecomment-7642178530",
+      "required_same_directory": [
+        "prepare_locked_review.py",
+        "apply_skin.py",
+        "review_visibility.py",
+        "starter_uv.py",
+        "LOCKED-HEIGHT-REVIEW.md"
+      ],
+      "visibility": "H02 deliberately hides source body in intermediate blend. Do not unhide merely to pass guard. Assemble actual separate fitted clothing first; set body and all bound garments camera-render-visible in active view layer, including collection paths and holdout/indirect-only exclusions. Run updated prepare and apply with same adjacent helpers. H16 still verifies framing, coverage and appearance independently; guard alone is not proof.",
+      "height_review_only": true
+    },
+    "wardrobe_sewing": {
+      "status": "EXACT_MAPS_AND_RUNNER_READY_ACTUAL_PLACEMENT_AND_BLENDER_EXECUTION_PENDING",
+      "order": [
+        "H02 pinned source runner; H10 reviewed post-rest blend (source_id preserved).",
+        "Author real lower panel world-space placement on that body in Blender, preserve original 2856 indices and actual seam orientation; run lower-map with same body blob.",
+        "Inspect lower weld and gathered waist; author actual 4090-index tunic placement over same body/lower; run tunic-map with pinned accepted lower OBJ/receipt.",
+        "Fit provisional belt envelope on actual welded tunic only, not adult calibration or bare body. Refine cloth sash/knot/tails and ankle wraps for final art; H07/H10 sole contact recalibration including sole below bare floor.",
+        "Assemble real render-visible clothing, run pinned H04 preparation and binder. H16 full clothed views, close waist/ankle and game normal camera."
+      ],
+      "topology": {
+        "lower": {
+          "vertices": 2856,
+          "welded": 2719,
+          "triangles": 5280,
+          "sewing_pairs": 138
+        },
+        "tunic": {
+          "vertices": 4090,
+          "welded": 3934,
+          "triangles": 7696,
+          "sewing_pairs": 160
+        },
+        "total_triangles": 12976
+      },
+      "limitations": "Reported exact topology receipts; no actual placement, simulation, pose or rendered outfit yet. H01 did not execute Blender.",
+      "sash_fit_note": "Existing H08 local folded sash detail allowed for actual fit, not an automatic mesh append; connect to actual soft waist band, left-side knot, natural tails. Retain original locked cuts; do not stall first assembly on final detailing.",
+      "pbr_successor": {
+        "status": "SOURCE_PIN_RECONCILED_ACTUAL_EXECUTION_PENDING",
+        "previous_runner": {
+          "commit": "f3f052ea0bb0c03a42f46854aa73617ad8506ad7",
+          "path": "art-src/hero-v2/wardrobe/starter-sewing/sew_starter.py",
+          "blob": "58c92fe159bac7a5caa379ff5188ab40e0407a46"
+        },
+        "current_runner": {
+          "commit": "e7939235cc31fc525149a67b19c56af6f6db757a",
+          "path": "art-src/hero-v2/wardrobe/starter-sewing/sew_starter.py",
+          "blob": "251eded0f6e65754671b16efc187e9b4203d8f78"
+        },
+        "exact_material_pin_matches": 6,
+        "unchanged_topology_pins": [
+          "6cb75ce1f89d06375ac6dfa96095f443c244e7df",
+          "caaaef0e49e63245dfebeb376d54fd713e3e81a1",
+          "f1c6ef78282ac187555679d333438df51ae64b1a"
+        ],
+        "review": "Read actual source: six approved exact map hashes, physical UV, REPEAT, sRGB base, linear normal +Y and ORM, packed images, linked principled channels. Welded output receives same material and preserved per-corner physical UV. Source-level review only; no bpy execution or proof of shader appearance. Geometry-only OBJ does not carry this material; preserve actual review blend shader or bind exact maps in assembled scene.",
+        "execution": "Stage exact successor and sibling materials directory or explicit placement material_root. Keep same authored post-rest body and lower-then-tunic order. Retain actual packed review blend, map receipt, evaluated drape and weld receipt; H04/H16 verify final assembled material identity and actual render. No new texture or garment variants; source-stage first."
+      }
+    },
+    "h01_freeze": {
+      "status": "H01_FIRST_ASSEMBLY_ART_DIRECTION_FROZEN_PENDING_ACTUAL_EXECUTION",
+      "scope": "No more disconnected optional asset variants or review-only diagnostics as substitute for actual source stage and clothed render. Existing provisional parts may be omitted only when optional trim/fit fails, recorded as incomplete art, not silently accepted.",
+      "next": "LEAD designated Blender executor runs existing H02 runner and returns source-stage log + five actual outputs; H08 actual post-rest lower and tunic drape, H10 rig, H04 materials, H16 independent review. H01 resumes corrections from actual integrated images; H08/H15 fix demonstrated UV/LOD defects in their lanes, do not block source stage."
+    },
+    "rest_bake_capture": {
+      "status": "REQUIRED_CALL_SITE_RECONCILED_SOURCE_ONLY_NOT_EXECUTED",
+      "owner": "LEAD/H10",
+      "head_guide": {
+        "commit": "fb6c10645348ea7ca7d2f31ca6082b1dfe793a53",
+        "path": "art-src/hero-v2/head/INTEGRATION.md",
+        "blob": "34937db54b4c8cc342c8f5ba8b402fcdb677a752"
+      },
+      "face_importer": {
+        "commit": "ef8989ba360f71eb3f6d4a172423ecd3122bfa5e",
+        "path": "art-src/hero-v2/face-rig/import_face_targets.py",
+        "blob": "a37c97f8b2fc8cb17a3c6064c1d7e505bbb09e79"
+      },
+      "required_evidence": "Actual fresh measured differential receipt + returned SHA256, authoritative staged source and preserved 13380 IDs, evaluated baked positions and verified preattached groom. No relaxation or replacement with synthetic test results.",
+      "scope": "No new builder or face sculpt; no optional expression/lash gate before first neutral assembled render."
+    },
+    "post_source_stage_dependencies": {
+      "status": "EXACT_POST_STAGE_SOURCE_PINS_VERIFIED_NOT_EXECUTED",
+      "source_runner_unchanged": true,
+      "source_runner_behavior": "Actual e9cda8b2 shell archives H02 body subtree only, then writes H05 stage_lead_face_source.py, H01 recipe and H03 head layer by exact blob. It fetches five commits but does not archive their full face/hair/skin/wardrobe trees. Do not assume those modules exist in the retained worktree.",
+      "executor": "Named LEAD only, retained isolated H02 worktree; no changes to main or original runner. Preserve five original outputs and log/hash receipt outside the working-copy blend.",
+      "dependencies": [
+        {
+          "role": "H05",
+          "commit": "ef8989ba360f71eb3f6d4a172423ecd3122bfa5e",
+          "subtree": "art-src/hero-v2/face-rig",
+          "files": {
+            "stage_lead_face_source.py": "d1c94df6606fbbec34faf21aeacdc4e02db32dfe",
+            "import_face_targets.py": "a37c97f8b2fc8cb17a3c6064c1d7e505bbb09e79",
+            "attach_fitted_eyes.py": "966fca6f18f2a503416840992ccfabefe82937b3",
+            "review_eye_pose.py": "32bebdbe041cef21155d04cb68d4cc684ca35f0e",
+            "review_oral_pose.py": "0d73360b3d06e52e8dd7d2b387ee433d0a27686a",
+            "prepare_oral_review_weights.py": "920a9bd2f330edbdac59e176f45c0cf35935b6a5"
+          },
+          "scope": "Post-stage rest capture and exact neutral eyes on first baseline. Optional static expressions/gaze/oral review on separate copies AFTER first clothed neutral master; rejected/HOLD lash candidates must not be attached. Stage module is byte-identical to original runner pin."
+        },
+        {
+          "role": "H06",
+          "commit": "99f1e2a4ed05e9082dcdfa90903c755e18a99995",
+          "subtree": "art-src/hero-v2/hair",
+          "files": {
+            "starter-review/attach_provisional_groom.py": "567f3d01d08f3f706218914233d09cd6f4305888",
+            "starter-review/short01-fitted-reference.obj": "ef93150864a1c0e9af202da3215791af6a31078e",
+            "source-intake/short01/short01_diffuse.png": "20840decbe0122de4a465599218443c5b5d8f5af"
+          },
+          "scope": "Original short01 calibration only; attach on working copy before rest bake, then measure head rest matrix and evaluated groom world coordinates before/after arms-only bake. If moved, stop and coordinate rebind; do not bake twice or change original master target."
+        }
+      ],
+      "extraction": "For each exact dependency in the retained worktree, git cat-file -e <commit>^{commit} || git fetch --no-tags origin <commit>; git archive <commit> <subtree> | tar -xf -. Check each listed path using git hash-object before invoking. H04/H08 still stage their existing pinned inputs and follow existing toolchain and material/drape instructions; not a new runner or an invitation to mix versions.",
+      "reviewed": "Nine exact file blob checks from GitHub at the two commits (6 H05 + 3 H06); no actual archive extraction, Python, Blender or render executed by H01.",
+      "master_rule": "Strict existing-source fit gates are for the first baseline, not the artistic ceiling. Retain original editable cage; version revised master and refit H05/H06/H04/H08 after real anatomical revisions. No gameplay simplification before H01/H16 art review.",
+      "suggestions_363": "Execute the existing source stage now, assemble one clothed neutral baseline, then refine one editable master against original concept. No new preflight, detached variants, rejected lashes, main/default/deploy."
+    }
+  },
+  "hair_refinement_review": {
+    "status": "HOLD_NOT_REPLACEMENT_FOR_LOCKED_PROVISIONAL_GROOM",
+    "comparison": {
+      "commit": "95a6e5fd3be0bfa20fbf82e836a0efe2c1de043e",
+      "path": "art-src/hero-v2/hair/starter-review/short01-fringe-geometry-comparison.svg",
+      "blob": "8a77c65fc3e9013c2bd9a7d9c40fc6f0ff408e10"
+    },
+    "method": "H01 decoded exact SVG scanline paths to four 256x264 pixel panels, inspected actual geometry image; compare hair mask combining solid hair and gold changed-face color. Not a new render, alpha texture or actual collision test.",
+    "front": {
+      "original_hair_pixels": 7134,
+      "refined_hair_pixels": 7464,
+      "added": 330,
+      "removed": 0,
+      "added_over_body": 330,
+      "added_silhouette": 0,
+      "iou": 0.9557877813504824
+    },
+    "profile": {
+      "original_hair_pixels": 19518,
+      "refined_hair_pixels": 19645,
+      "added": 129,
+      "removed": 2,
+      "added_silhouette": 128,
+      "removed_silhouette": 2,
+      "iou": 0.9933323153662137
+    },
+    "art_note": "Visible localized fringe dip; front silhouette unchanged, profile narrow projecting lock, overall cap and abrupt temple/nape remain. Do not promote based on geometric pixel changes. Next authored irregular dark-brown swept curls and softer temple/nape on same scalp, actual textured matched render; no repeated tiny tip-only variants. First clothed review still uses original provisional helper.",
+    "swept_alpha_followup": {
+      "status": "IMPROVED_LOCAL_DETAIL_FINAL_GROOM_HOLD",
+      "comparison": {
+        "commit": "d998d89f90c548af891d2d39dd116eaf389d24fc",
+        "path": "art-src/hero-v2/hair/starter-review/short01-swept-alpha-ab.svg",
+        "blob": "e093612751a1f6cc4c67d4a5847cd01bfac71e80"
+      },
+      "geometry": {
+        "commit": "2a202f16ad8dbc929b97602be8f682c65750cc72",
+        "path": "art-src/hero-v2/hair/starter-review/short01-swept-groom-refinement.obj",
+        "blob": "9186de291810a4d9f5906bb27021330a8a548ce3"
+      },
+      "independent_pixel_counts": {
+        "method": "Decoded exact 8 SVG scanline panels 240x250; count five grayscale hair palette values, excluding tan head and background; independently viewed image.",
+        "front": [
+          5459,
+          5915
+        ],
+        "three_quarter": [
+          10087,
+          10494
+        ],
+        "profile": [
+          15409,
+          15745
+        ],
+        "rear": [
+          17089,
+          17291
+        ]
+      },
+      "art_note": "Local frontal fringe now irregular, crown wisps and nape edge more varied. Profile and rear still form large dense dark mass; temples sharply cut, detached-looking thin crown wisps and sparse outlined tips, little broad curl layering. Near-black grayscale atlas lacks approved warm brown variation. Do not brighten uniformly or alter alpha to hide shape defects. Next same-source textured refinement with broader shaped overlapping locks, softer temple/nape and controlled warm brown highlights, matched lighting and game-scale alpha/mip check. Keep original provisional assembly lock to avoid changing target before first build.",
+      "limitations": "Existing CPU nearest-alpha image only; no new render/mesh, no actual face, Blender, animation, PBR or hair collision proof."
+    },
+    "warm_brown_colorway": {
+      "status": "COLOR_DIRECTION_APPROVED_FOR_MATCHED_GROOM_REVIEW_ONLY",
+      "preview": {
+        "commit": "c7fa0d9312aed6597bdbb319a1e40a95bb200551",
+        "path": "art-src/hero-v2/hair/starter-review/short01-warm-brown-review-512.png",
+        "blob": "42dee53eaaa73742e7b3590a49871589fdfc99e4"
+      },
+      "receipt": {
+        "commit": "c7fa0d9312aed6597bdbb319a1e40a95bb200551",
+        "path": "art-src/hero-v2/hair/starter-review/short01-warm-brown-receipt.json",
+        "blob": "14e64132c1974fe75ad299fb6138af2f304ec74c"
+      },
+      "independent_visual": "Directly viewed actual 512 RGBA atlas: warm dark brown fiber variation rather than black grayscale. Major island remains very dark; review color in neutral and sunny light on actual swept geometry, not by judging atlas alone. Do not promote 512 review mip to production, or claim full-res output exists.",
+      "reported_metrics": {
+        "source_visible_mean_rgb": [
+          27.39259,
+          27.39259,
+          27.39259
+        ],
+        "transformed_full_visible_mean_rgb": [
+          39.78164,
+          24.02445,
+          15.00276
+        ],
+        "source_alpha_ge90": 2394918,
+        "review_alpha_ge90": 151175
+      },
+      "requirements": "H06 reproduce full-res 2048 candidate with existing helper on actual exact source, verify alpha preserved at pixel level and deliver matched original versus warm swept geometry rendered with same camera/light; H15 assess actual mip/AA, H16 independent. Full-res upload failed, no full-res committed. Original provisional first-assembly hair and atlas pins unchanged. Color improvement does not resolve cap silhouette."
+    }
+  },
+  "wardrobe_art_direction": {
+    "status": "H01_APPROVES_EXISTING_LOWER_PATTERN_FOR_FIRST_CLOTHED_ART_REVIEW_ONLY",
+    "concept_preview": "f22bca7b586c2b48fe8d8048f6b696668915b460",
+    "source_replay": "2b578282e8cc616a4884a297d392d73d4f90669b",
+    "concept_note": "The approved preview shows a belted earthy tunic, distinct dark tapered roomy lower garment, gathered cuff into ankle footwear. This supports one existing provisional trouser cut for review, not historical approval. No modern tee/trunks, exposed underlayer or new alternative outfit. Keep modest functional silhouette and distinct linen/leather response.",
+    "lower_pattern": {
+      "commit": "8bd267cf747f9a8bbab0d995791d73a24fd06b8c",
+      "path": "art-src/hero-v2/wardrobe/starter-lower-pattern-review/pattern.json",
+      "blob": "85e32393324d1a6ed3fbcd8b81cc3536c216c783"
+    },
+    "independent_flat_cut_checks": {
+      "method": "Recomputed polygon areas and all six paired seam path lengths from actual pattern JSON positions/indices in V8; ease recomputed from 23 provided body-section records (body section geometry not independently remeasured).",
+      "stitch_area_m2": [
+        0.16348664562293772,
+        0.17454664562293792,
+        0.16348664562293744,
+        0.1745466456229378
+      ],
+      "cut_area_m2": [
+        0.18732271341378964,
+        0.19871871341378977,
+        0.1873227134137897,
+        0.1987187134137896
+      ],
+      "seam_lengths_m": [
+        [
+          "L_inseam",
+          0.5200000000000001,
+          0.5200000000000001
+        ],
+        [
+          "L_outer",
+          0.8106219118963512,
+          0.8106219118963512
+        ],
+        [
+          "R_inseam",
+          0.5200000000000001,
+          0.5200000000000001
+        ],
+        [
+          "R_outer",
+          0.8106219118963512,
+          0.8106219118963515
+        ],
+        [
+          "front_rise",
+          0.27610188425972304,
+          0.27610188425972304
+        ],
+        [
+          "back_rise",
+          0.27610188425972304,
+          0.27610188425972304
+        ]
+      ],
+      "waist_body_m": 0.6372255002950166,
+      "waist_cut_stitch_circumference_m": 0.86,
+      "waist_gather_to_body_ratio": 0.7409598840639727,
+      "hem_nominal_ease_m": 0.0738519890332012,
+      "min_nominal_ease_m": 0.06263080533076093,
+      "hem_height_m": 0.12,
+      "shoe_upper_max_sample_height_m": 0.095,
+      "nominal_hem_minus_upper_m": 0.025
+    },
+    "fit_decision": "Proceed with one provisional cut and actual sewn fit, not a replacement geometry. Waist 223mm excess vs body is a deliberate gathering candidate, not stretch; gather beneath tunic/belt, keep cloth volumes and avoid balloon hips. Nominal trouser hem at 120mm and upper sampled top at 95mm imply a 25mm height difference before drape, sole and rest changes, not an observed exposed skin gap. H08/H07 fit a coherent cuff/footwear junction on actual post-bake source; retain modest ankle coverage and concept silhouette; no claim a particular high boot/wrap is historically approved. Inspect closure, sole, toe clearance and ankle bend. H09/H10/H11 verify full crouch/stride after static fit; no dynamic acceptance based on perimeter ease.",
+    "historical_status": "PROVISIONAL; HIST/LEAD reconcile era separately without blocking internal first static review; no final historical acceptance.",
+    "acceptance": "One complete fitted tunic + belt + lower garment + footwear, unclipped four views, closeups of waist/cuff/sole, actual 956x440 normal camera. Preserve adolescent identity; separate adult father review. H16 independent; no main/default/deploy.",
+    "full_resolution_reference": {
+      "name": "Trail Frontier: Starter Character Turnaround.png",
+      "storage": "Owner ChatGPT Library; not yet present in GitHub (exact original blob lookup returned 404).",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2406897,
+      "sha256": "c68463b02a6b9a0c43a51b5a932f21f920292797716506c277c2ee723b159b51",
+      "git_blob": "c1f9d65832e861a04f1c27b5cc605d9787e3bc90",
+      "verification": "Materialized original and verified local SHA256, Git blob SHA1, byte length and dimensions; directly viewed full resolution. Concept illustration only, not a calibrated orthographic mesh.",
+      "crop_guides_pixels_xyxy": {
+        "face_fringe_front": [
+          212,
+          66,
+          326,
+          196
+        ],
+        "tunic_sleeve_waist_front": [
+          132,
+          197,
+          399,
+          520
+        ],
+        "sash_knot_and_tails": [
+          195,
+          365,
+          345,
+          567
+        ],
+        "ankle_wraps_and_boots": [
+          155,
+          731,
+          376,
+          898
+        ],
+        "rear_tunic_and_sash": [
+          783,
+          190,
+          1034,
+          522
+        ],
+        "hair_rear": [
+          855,
+          66,
+          965,
+          186
+        ]
+      },
+      "art_correction": "Full-resolution reference clearly shows dark soft cloth sash with asymmetric knot and two hanging tails, rolled sleeves, subtle collar slit, worn fabric and separate light woven ankle wraps between gathered trouser cuffs and short leather footwear. This supersedes low-res inference of direct cuff-to-boot tuck or a rigid narrow leather belt as target. Existing H08 lower/tunic/shoe cuts remain first review inputs. Fit tool belt strip is only provisional contact/anchor envelope, not final sash material or shape. Prefer existing cloth pattern/drape work for sash and wraps on the same source, avoid modern laces/hardware if HIST rejects them; historical specifics remain open. First complete static review may use provisional belt and covered cuff while final cloth details remain HOLD. No new outfit or identity."
+    },
+    "detail_reference": {
+      "path": "docs/hero/bible/starter-detail-reference.jpg",
+      "git_blob": "8f5c4ce8dc42ea37fc480fb98618da784a687abb",
+      "sha256": "bbc7787768b3f32922985a357f291f9d949d469c8ecaef0435c2aa8b7764f6b7",
+      "bytes": 3576,
+      "dimensions": [
+        300,
+        122
+      ],
+      "source": "Exact crops from original approved 1536x1024 image, source SHA256 c68463b02a6b9a0c43a51b5a932f21f920292797716506c277c2ee723b159b51, downsampled and JPEG compressed.",
+      "regions_xyxy": [
+        [
+          211,
+          66,
+          328,
+          195
+        ],
+        [
+          177,
+          350,
+          359,
+          567
+        ],
+        [
+          158,
+          731,
+          374,
+          898
+        ]
+      ],
+      "order": [
+        "head and curls",
+        "cloth sash knot and tails",
+        "ankle wraps and leather boots"
+      ],
+      "scope": "Compact visual navigation/reference only; not a full-resolution sculpt reference, not textures or production geometry."
+    },
+    "cuff_interface_review": {
+      "status": "SUPERSEDED_AS_VISIBLE_ASSET_RETAIN_INNER_GUIDE_ONLY",
+      "pins": {
+        "obj": {
+          "commit": "b56432c9b3043cc05681e3d9616a78e9e1d7fa60",
+          "path": "art-src/hero-v2/wardrobe/starter-cuff-review/cuff.obj",
+          "blob": "8861d88b43f987ccbbcba1bd04cf8adb61776922"
+        },
+        "receipt": {
+          "commit": "b56432c9b3043cc05681e3d9616a78e9e1d7fa60",
+          "path": "art-src/hero-v2/wardrobe/starter-cuff-review/receipt.json",
+          "blob": "037200e6d4a375fd50c451ef8e2205d3d0035dfc"
+        },
+        "projection": {
+          "commit": "b56432c9b3043cc05681e3d9616a78e9e1d7fa60",
+          "path": "art-src/hero-v2/wardrobe/starter-cuff-review/views.svg",
+          "blob": "48831940e5f8ddd117c23a25a814f0b24528d41d"
+        }
+      },
+      "independent_review": "Decoded and viewed actual ordered triangle projection: 19495 nonzero-area SVG polygons rasterized. Smooth dark tube fills static transition above boot, but lacks layered light woven wraps, gathered trouser hem and natural fold relief. Not a final costume asset.",
+      "reported_numeric": {
+        "height_m": [
+          0.083,
+          0.14
+        ],
+        "nominal_boot_overlap_m": 0.012,
+        "nominal_trouser_overlap_m": 0.02,
+        "triangles": 6656,
+        "min_sampled_body_clearance_m": 0.0002501939118536439,
+        "min_sampled_shoe_clearance_m": 0.0010520588099536751
+      },
+      "fit_instruction": "Use only as preliminary dimensional/clearance guide when authoring fitted gathered hem and wrap layers on actual same post-rest body. Do not merge the 6656 triangle standalone tube automatically, do not change locked shoe or lower pattern, do not stretch it into final wraps. Existing OBJ is glTF Y-up: explicit basis conversion to Blender Z-up required. Re-measure actual lower drape and sole/ankle contact, then author light woven irregular layered wraps, preserve ankle flex, no visible skin gap in intended outfit. Actual overlap after simulation and motion not proved. H08/H07/H10 own geometry and skinning; H16 independent review."
+    },
+    "textile_review": {
+      "status": "H01_ACCEPTS_EXISTING_TEXTILE_PAIR_FOR_FIRST_FITTED_ART_REVIEW_ONLY",
+      "receipt": {
+        "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+        "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/receipt.json",
+        "blob": "dc911fe0367010fa807550ad5a040e81f348c26d"
+      },
+      "maps": {
+        "dark-wool-basecolor.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/dark-wool-basecolor.png",
+          "blob": "f120cad58da6f313c436e2d4c2e51685e6bba8e5",
+          "bytes": 196960,
+          "role": "PROVISIONAL_MATERIAL_INPUT"
+        },
+        "dark-wool-normal-gl.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/dark-wool-normal-gl.png",
+          "blob": "f5f2936baa9864767b780ca5fceddfde6644b2f3",
+          "bytes": 196947,
+          "role": "PROVISIONAL_MATERIAL_INPUT"
+        },
+        "dark-wool-orm.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/dark-wool-orm.png",
+          "blob": "314fc6a20b3e8ae9516ede61cbf0e6f857ca5596",
+          "bytes": 196947,
+          "role": "PROVISIONAL_MATERIAL_INPUT"
+        },
+        "dark-wool-preview.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/dark-wool-preview.png",
+          "blob": "0a2a78fa088d0dcfed5bff30cc876c8d057ae228",
+          "bytes": 196960,
+          "role": "REVIEW_SWATCH_NOT_RUNTIME"
+        },
+        "light-wrap-basecolor.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/light-wrap-basecolor.png",
+          "blob": "7cc3433dbdcd2978d0d640c7a361baa00bbc2d70",
+          "bytes": 196960,
+          "role": "PROVISIONAL_MATERIAL_INPUT"
+        },
+        "light-wrap-normal-gl.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/light-wrap-normal-gl.png",
+          "blob": "6d4590b08b552897299815ad970204d4350ea028",
+          "bytes": 196947,
+          "role": "PROVISIONAL_MATERIAL_INPUT"
+        },
+        "light-wrap-orm.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/light-wrap-orm.png",
+          "blob": "c8bcff7400c96d4ba35fe409c0ed3a5a0f7a037e",
+          "bytes": 196947,
+          "role": "PROVISIONAL_MATERIAL_INPUT"
+        },
+        "light-wrap-preview.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/light-wrap-preview.png",
+          "blob": "509686c91d64b18b356284e3aa923bc6edfb5957",
+          "bytes": 196960,
+          "role": "REVIEW_SWATCH_NOT_RUNTIME"
+        }
+      },
+      "independent_check": {
+        "method": "Fetched all 8 actual PNG blobs in base64; independently decoded RGB8 stored DEFLATE scanlines and verified CRC, Adler32, dimensions, byte counts and color-space tags; direct visual inspection of both actual basecolor and both preview images.",
+        "result": "8/8 exact pins and PNG checks PASS",
+        "dark_base_mean_srgb": [
+          0.28197230918734684,
+          0.2124520694508272,
+          0.16417834712009804
+        ],
+        "light_base_mean_srgb": [
+          0.6437920663871017,
+          0.5792873008578432,
+          0.47203165690104165
+        ],
+        "dark_orm_byte_ranges": [
+          [
+            255,
+            255
+          ],
+          [
+            214,
+            233
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "light_orm_byte_ranges": [
+          [
+            255,
+            255
+          ],
+          [
+            202,
+            221
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "both_normal_blue_byte_range": [
+          251,
+          255
+        ]
+      },
+      "art_direction": "Dark muted warm brown swatch and pale neutral woven wrap swatch are sufficiently distinct, restrained, and consistent with first concept review; both still visually repetitive and almost flat at this scale. They are material bases, not weathered clothing. Use dark wool-like candidate on actual gathered trousers and soft sash; use pale candidate on distinct overlapping woven ankle wraps only; preserve existing shoe leather. Do not repurpose either as tunic merely to fill missing material. H08/H04 identify existing tunic material and pin or report missing; tunic should read as lighter earthy woven fabric. Local wear must follow folds, seams, contact and exposed edges, no global noise contrast or double tint.",
+      "binding": "256x256 tiles at 64mm physical repeat; set actual metre-based UV scale on fitted cloth (not one tile per garment). sRGB only basecolor; linear +Y normals and ORM R=1 G=roughness B=0; no second green flip or preview map as texture. Verify exporter handling, actual mip/AA, no moire, cloth/leather separation and matching studio/game lighting. Fine weave may disappear at game camera; preserve larger authored fold/silhouette and localized wear rather than exaggerating micrograin.",
+      "limitations": "No Blender shader binding or rendering, no UV fit, pose, sewn garment, historical or final art acceptance. This does not block first assembly; no alternate costume or texture variants requested.",
+      "tunic_material_followup": "RESOLVED: existing flax-weave-review accepted; see tunic_material. No new material requested."
+    },
+    "sash_detail_review": {
+      "status": "H01_ACCEPTS_LOCAL_CANDIDATE_FOR_ACTUAL_FIT_ONLY",
+      "obj": {
+        "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+        "path": "art-src/hero-v2/wardrobe/starter-sash-knot-review/sash.obj",
+        "blob": "163bc6920f7ed1b5bd06e95a7db56509635cc106"
+      },
+      "mtl": {
+        "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+        "path": "art-src/hero-v2/wardrobe/starter-sash-knot-review/sash.mtl",
+        "blob": "d57524c487f808ff23778a440b380aaf8c36a977"
+      },
+      "projection": {
+        "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+        "path": "art-src/hero-v2/wardrobe/starter-sash-knot-review/views.svg",
+        "blob": "413c3df67908c36332a9be3b6fb90c0b267f2971"
+      },
+      "receipt": {
+        "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+        "path": "art-src/hero-v2/wardrobe/starter-sash-knot-review/receipt.json",
+        "blob": "e75fb8b053af5c92f86ba8158db84af574667d5b"
+      },
+      "independent_visual": "Decoded actual 8512 ordered nondegenerate shaded SVG triangles and viewed front and 3/4. Asymmetric lengths and folded silhouette are closer to original. Upper loop reads as disconnected arch until attached to actual waist wrap; many narrow regular fold stripes and dark triangle artifacts in painter preview, cause not established. Do not treat these as proven mesh intersections or texture defects. Inspect knot connection, fold widths, raw ends and actual material before approval.",
+      "fit": "Use existing belt fit only as contact envelope; fit soft fabric around sewn tunic with gathering. Place knot off center at character LEFT (viewer right in approved front image); local x=tangent y=up z=outward, construct real world basis, do not interpret local OBJ as world mesh. Fit tails so they hang naturally from knot over tunic and do not float; retain asymmetric lengths as provisional, compare at actual game camera. H08 owns surface placement; H09/H10 motion, binding and budget. 4256 tris local candidate, not approved runtime budget. No additional sash variants.",
+      "limitations": "Three closed pieces, not physically tied or simulated; no actual body, band, tunic, collision or pose proof."
+    },
+    "tunic_material": {
+      "status": "EXISTING_H08_FLAX_REDISCOVERED_APPROVED_FOR_FIRST_FITTED_REVIEW_ONLY",
+      "source": "Existing #1408 changed-path list, fetched at exact revision; no new material created.",
+      "receipt": {
+        "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+        "path": "art-src/hero-v2/wardrobe/materials/flax-weave-review/receipt.json",
+        "blob": "e910f983286da25e3ced21be2eb485953639e603"
+      },
+      "maps": {
+        "basecolor.png": {
+          "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+          "path": "art-src/hero-v2/wardrobe/materials/flax-weave-review/basecolor.png",
+          "blob": "87fac04ba5843595296ac80b02fdddac981f55eb",
+          "bytes": 787085,
+          "color_space": "sRGB"
+        },
+        "normal-gl.png": {
+          "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+          "path": "art-src/hero-v2/wardrobe/materials/flax-weave-review/normal-gl.png",
+          "blob": "ccdc1fe78b4c1931e367c36800965f8c6e95e155",
+          "bytes": 787072,
+          "color_space": "Non-Color +Y"
+        },
+        "flax-orm.png": {
+          "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+          "path": "art-src/hero-v2/wardrobe/materials/flax-weave-review/flax-orm.png",
+          "blob": "27663cadc1f8c567682013dc4d5a6820310d73ee",
+          "bytes": 787072,
+          "color_space": "Non-Color ORM"
+        },
+        "roughness.png": {
+          "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+          "path": "art-src/hero-v2/wardrobe/materials/flax-weave-review/roughness.png",
+          "blob": "ed41bc60191c662b563f11de7ff3bc0fcdf678dd",
+          "bytes": 262744,
+          "color_space": "Non-Color reference only"
+        },
+        "preview.png": {
+          "commit": "9c0dd0b005679e354e9ae5455baf91e1d7ee78c9",
+          "path": "art-src/hero-v2/wardrobe/materials/flax-weave-review/preview.png",
+          "blob": "46c3843ba4405a38b1787c9a6eb5633aef8c9f94",
+          "bytes": 787085,
+          "color_space": "sRGB review only"
+        }
+      },
+      "independent_checks": {
+        "actual_pngs": "5/5 CRC, Adler32, dimensions, RGB/grayscale channels, byte count and sRGB tag verified; directly viewed original albedo and preview.",
+        "orm_green_equals_original_roughness": "262144/262144 pixels exact, R255/B0 all pixels",
+        "base_mean_srgb": [
+          0.5505064422009038,
+          0.43545955583161,
+          0.3354035770191866
+        ],
+        "roughness_mean": 0.8404107785692402,
+        "normal_blue_byte_range": [
+          246,
+          255
+        ],
+        "physical_repeat_m": 0.064
+      },
+      "art_direction": "Use this warm muted mid-tone flax candidate for the actual sewn tunic. It is brighter than dark trousers/sash and darker than pale wraps, preserves a coherent three-part palette. Direct preview remains regular and flat; add garment-specific wear/fold/seam scale on actual drape, do not paint artificial directional shadows or repeat patches in fabric tile. No global recolor, new textile or wardrobe variant requested.",
+      "binding": "Use basecolor + normal-gl + flax-orm; do not also bind roughness.png separately or use preview.png as runtime map. ORM green pixel-identical to legacy grayscale roughness. Actual UV scale 64mm, +Y normal, repeat tiling, skin and leather pins unchanged. H08/H04 actual garment assignment and H15 mip/AA check; H16 inspect actual clothed scene under matched light.",
+      "limitations": "No physically fitted cloth, Blender/game shader test, historical authentication or final visual acceptance. Source material already existed."
+    },
+    "ankle_wrap_review": {
+      "status": "DENSE_MASTER_FIT_CANDIDATE_ONLY_GAMEPLAY_HOLD",
+      "left": {
+        "commit": "af5a98db8ade98b525ccb03303791df357ebffdc",
+        "path": "art-src/hero-v2/wardrobe/starter-ankle-wrap-review/wrap-L-uv-fixed.glb",
+        "blob": "8285a8d5691d0ca28017b49808d7672c6fb45b0e"
+      },
+      "right": {
+        "commit": "af5a98db8ade98b525ccb03303791df357ebffdc",
+        "path": "art-src/hero-v2/wardrobe/starter-ankle-wrap-review/wrap-R-uv-fixed.glb",
+        "blob": "0588e51446184a149450256bee6e1f7ec7b11c54"
+      },
+      "receipt": {
+        "commit": "0092b235872acc1387478b0ee84d56db08f5b0f0",
+        "path": "art-src/hero-v2/wardrobe/starter-ankle-wrap-review/receipt.json",
+        "blob": "618957597722af4c1b58af13d0a48946e7fd4d3e"
+      },
+      "edge_projection": {
+        "commit": "0092b235872acc1387478b0ee84d56db08f5b0f0",
+        "path": "art-src/hero-v2/wardrobe/starter-ankle-wrap-review/edge-views.svg",
+        "blob": "5f1a1988438d2684fe8cc2fffac9c78a2bf4f42c"
+      },
+      "independent_check": "Decoded both actual GLB2 binaries, each 333560 bytes, one unskinned primitive, 7695 vertices and 14360 triangles, valid finite POSITION/NORMAL/UV and indices, zero triangle area cross product <1e-12 m², normal lengths within 4.1e-8 of 1. Generated and personally inspected four orthographic CPU depth-buffer geometry-only views (front/profile per foot); no actual cloth material, shoes, trousers or rig in this inspection.",
+      "art_direction": "Visible helical overlap is a meaningful improvement over dark tube; geometry remains cylindrical, smooth and nearly regularly layered with exposed vertical strip ends. Actual concept requires softer uneven folded overlaps and tucked ends. Fit on same post-rest body and actual trouser hem/shoe, preserve pale cloth and natural coverage; do not append old cuff guide. Current static dense strips may be used for internal fit study, NOT gameplay or final acceptance. No new costume variant.",
+      "budget": {
+        "wrap_pair_triangles": 28720,
+        "previous_H16_source_subtotal": 56266,
+        "additive_subtotal_with_dense_wraps": 84986,
+        "wrap_fraction_of_subtotal": 0.3379380133198409,
+        "scope": "Illustrative source subtotal, not an exported or measured runtime triangle count, excludes band/teeth/lashes/extra layers. H15/H08 coordinate actual gameplay budget; prioritize reduction of invisible overlapping/back surfaces after fit, preserve silhouette and seam ridges, compare actual matched normal-camera render before approving. Do not claim a fixed reduction target is validated."
+      },
+      "fit_limits": "H08 reported sampled right shoe clearance 0.0524mm and minimum interlayer gap 0.0054mm; these are not continuous clearance or flex proof. Refit against authoritative posed body/garment; do not force larger offset that destroys natural overlap. H10/H07 check ankle flex and contact; H16 independent review.",
+      "uv_followup": {
+        "status": "SOURCE_UV_AND_NORMAL_DEFECTS_CLOSED_BY_H01_INDEPENDENT_BINARY_REPLAY",
+        "method": "Fetched and decoded all four actual old/new GLB binaries. Compared corresponding ordered triangle positions, recomputed UV area and normalized dot of geometric face normal with summed corner normals. No Blender or tangent shader execution.",
+        "left": {
+          "old_collapsed_uv": 1048,
+          "new_collapsed_uv": 0,
+          "old_negative_normal_dot": 23,
+          "new_negative_normal_dot": 0,
+          "min_uv_area": 0.00003618386019379333,
+          "min_normal_dot": 0.9198226893553988
+        },
+        "right": {
+          "old_collapsed_uv": 1048,
+          "new_collapsed_uv": 0,
+          "old_negative_normal_dot": 28,
+          "new_negative_normal_dot": 0,
+          "min_uv_area": 0.00003611769554300384,
+          "min_normal_dot": 0.786777736111506
+        },
+        "max_ordered_corner_position_delta_m": 0,
+        "triangles_per_foot": 14360,
+        "render_vertices_per_foot": 9262,
+        "bytes_per_foot": 383720,
+        "decision": "Replace fit-master pins only with verified corrected pair. Same geometry; no need to repeat fit on older UV-only versions. Dense master still not gameplay LOD. Actual mapped normal/tangent render, post-rest fit and motion, simplification and H16 independent signoff remain pending. No new asset variant or source-stage blocker."
+      },
+      "original_geometry_provenance": {
+        "left": {
+          "commit": "0092b235872acc1387478b0ee84d56db08f5b0f0",
+          "path": "art-src/hero-v2/wardrobe/starter-ankle-wrap-review/wrap-L.glb",
+          "blob": "0cf945e8966bb472d495375b6d30fb88557727d8"
+        },
+        "right": {
+          "commit": "0092b235872acc1387478b0ee84d56db08f5b0f0",
+          "path": "art-src/hero-v2/wardrobe/starter-ankle-wrap-review/wrap-R.glb",
+          "blob": "98a3cd46423237f59a55b2709729c80268c9ae8b"
+        }
+      }
+    },
+    "sleeve_roll_review": {
+      "status": "OPTIONAL_EXISTING_TRIM_AFTER_SEWN_FIT_NOT_NEW_GATE",
+      "obj": {
+        "commit": "591826b14695e9f15fd5491dabc91d9dff9e468e",
+        "path": "art-src/hero-v2/wardrobe/starter-sleeve-roll-review/roll-nominal.obj",
+        "blob": "fcbab107798a528560b2b89a35240ba699515591"
+      },
+      "fit": {
+        "commit": "591826b14695e9f15fd5491dabc91d9dff9e468e",
+        "path": "art-src/hero-v2/wardrobe/starter-sleeve-roll-review/fit.mjs",
+        "blob": "ed8bcd4283f1656c76f108ede2c774dd00661871"
+      },
+      "mtl": {
+        "commit": "591826b14695e9f15fd5491dabc91d9dff9e468e",
+        "path": "art-src/hero-v2/wardrobe/starter-sleeve-roll-review/roll.mtl",
+        "blob": "a010e0fec272ff06d521732dc8e971ba516f65ad"
+      },
+      "receipt": {
+        "commit": "591826b14695e9f15fd5491dabc91d9dff9e468e",
+        "path": "art-src/hero-v2/wardrobe/starter-sleeve-roll-review/receipt.json",
+        "blob": "eb47a1147caae8e0442cf7c0c89f696652bc409b"
+      },
+      "independent_check": {
+        "vertices": 350,
+        "triangles": 576,
+        "min_3d_triangle_area_m2": 0.0000065841390883385215,
+        "min_uv_triangle_area": 0.0012172200390624978,
+        "coincident_seam_position_error_m": 0,
+        "nominal_u_repeat_at_seam": 3.739299965,
+        "nominal_fractional_repeat_discontinuity": 0.260700035,
+        "scope": "Parsed actual nominal OBJ and recomputed areas, all 14 seam pairs coincide exactly. Noninteger repeat across seam is not inherently invalid; place UV seam at inconspicuous inner sleeve or align phase with actual fabric seam and review under real normal map. Actual sewn cuff and UV continuity with it unmeasured."
+      },
+      "decision": "Fit existing light trim only on actual canonical 3934-vertex sewn tunic, verify actual OBJ and receipt hashes and index ordering; not a new required asset before first body/clothing render. Preserve rounded rolled sleeve from concept, avoid rigid bracelet look, open overlay z-fight or double edge; omit if fit fails and review actual tunic first. No final clothing or runtime approval. No further trim variants."
+    }
+  }
+}
