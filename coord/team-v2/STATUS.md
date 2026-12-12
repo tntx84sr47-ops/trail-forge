@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 15:40 America/New_York (20:40Z). Exact tip: `origin/main` = `f1606a1d2` (craft thumb + palm seat; docs tip `c6f8a7718`).
+Refresh 2026-12-12 15:45 America/New_York (20:45Z). Exact tip: `origin/main` = `d7b905e88` (mount saddle seat; docs tip `047844321`).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -7,15 +7,15 @@ Refresh 2026-12-12 15:40 America/New_York (20:40Z). Exact tip: `origin/main` = `
 ## Landed (main)
 | Commit | What |
 |---|---|
-| `1bac1a809` | stronger craft two-hand wrap from pristine |
-| `f1606a1d2` | **craft thumb opposition + mild palm seat** |
-| `c6f8a7718` | H16 tip sha for craft thumb + palm seat |
+| `f1606a1d2` | craft thumb opposition + mild palm seat |
+| `d7b905e88` | **saddle seat offset 0.22 + astride thighs from pristine** |
+| `047844321` | H16 tip sha for mount saddle seat frames |
 
 ## HERO wave result
 | Card | State | Evidence |
 |---|---|---|
-| H12 | craft wrap + palm seat | craft GLB; rightPalmContact→hand_r 0.16; fingerGaps ~3–7cm |
-| H16 | framing PASS / contact HOLD | craft-station + gather-close refreshed; mount reins; device open |
+| H12 | mount astride + prior wraps | mount GLB; back-offset 0.22; riderLift 1.40 |
+| H16 | framing PASS / contact HOLD | mount-onhorse mid/side/front; craft/gather wraps; device open |
 | H01 | WAITING | owner A/B/C |
 
 Starter sha16 `d178a4cf1b1e0d49`. Public release **not** dispatched.
