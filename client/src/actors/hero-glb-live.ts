@@ -61,6 +61,8 @@ export const heroV2Stats = {
   life: 0, lifeIdle: 0, lifeBreath: 0, lifeBlink: 0, lifeYaw: 0,
   // H12 same-asset action clip playback (opt-out: ?h12play=0)
   h12Ready: 0, h12Clip: '' as string, h12Playing: 0, h12Frames: 0,
+  /** QA: current mixer time / clip duration (seconds). */
+  h12Time: 0, h12Duration: 0,
   /** QA/e2e override: 'gather'|'craft'|'carry'|'mount' — sticky until cleared. */
   forceH12: '' as string,
 };
@@ -442,6 +444,8 @@ function stopH12(v: V2): void {
   v.h12.current = null;
   heroV2Stats.h12Clip = '';
   heroV2Stats.h12Playing = 0;
+  heroV2Stats.h12Time = 0;
+  heroV2Stats.h12Duration = 0;
 }
 
 function playH12(v: V2, action: H12Action, dt: number): boolean {
@@ -462,6 +466,8 @@ function playH12(v: V2, action: H12Action, dt: number): boolean {
   heroV2Stats.frames++;
   heroV2Stats.h12Playing = 1;
   heroV2Stats.h12Frames++;
+  heroV2Stats.h12Time = Math.round((h.action?.time ?? 0) * 1000) / 1000;
+  heroV2Stats.h12Duration = Math.round((clip.duration || 0) * 1000) / 1000;
   return true;
 }
 

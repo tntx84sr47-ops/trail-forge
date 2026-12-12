@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T19:15:02.584Z",
-  "tip": "ec581e445",
+  "utc": "2026-12-12T19:18:23.826Z",
+  "tip": "512bf4f45",
   "results": [
     {
       "clip": "gather",
@@ -19,5 +19,13 @@
       "playing": 1
     }
   ],
-  "note": "H16 seek; Mount seat; Gather/Craft/Carry mid+grip; contact HOLD"
+  "shots": [
+    "start",
+    "mid",
+    "full",
+    "end",
+    "feet",
+    "close"
+  ],
+  "note": "H16 seek; full+feet uncropped; Mount rein grip; h12Time/Duration; contact HOLD"
 }

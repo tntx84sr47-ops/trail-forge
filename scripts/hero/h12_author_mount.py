@@ -148,6 +148,23 @@ def polish_mount(arm) -> dict:
         ("lowerarm_r", (-22.0, 0.0, 0.0)),
         ("hand_l", (-8.0, 0.0, 0.0)),
         ("hand_r", (-8.0, 0.0, 0.0)),
+        # Rein grip curl (both hands)
+        ("index_01_l", (48.0, 0.0, 0.0)),
+        ("index_02_l", (38.0, 0.0, 0.0)),
+        ("middle_01_l", (50.0, 0.0, 0.0)),
+        ("middle_02_l", (40.0, 0.0, 0.0)),
+        ("ring_01_l", (46.0, 0.0, 0.0)),
+        ("ring_02_l", (36.0, 0.0, 0.0)),
+        ("thumb_01_l", (20.0, -28.0, 0.0)),
+        ("thumb_02_l", (24.0, 0.0, 0.0)),
+        ("index_01_r", (48.0, 0.0, 0.0)),
+        ("index_02_r", (38.0, 0.0, 0.0)),
+        ("middle_01_r", (50.0, 0.0, 0.0)),
+        ("middle_02_r", (40.0, 0.0, 0.0)),
+        ("ring_01_r", (46.0, 0.0, 0.0)),
+        ("ring_02_r", (36.0, 0.0, 0.0)),
+        ("thumb_01_r", (20.0, 28.0, 0.0)),
+        ("thumb_02_r", (24.0, 0.0, 0.0)),
     )
 
     polished = []
@@ -173,7 +190,7 @@ def polish_mount(arm) -> dict:
         "polish": polished,
         "dropped_euler": dropped,
         "layered": True,
-        "intent": "seated thighs/calves + rein arms (quaternion fcurves)",
+        "intent": "seated thighs/calves + rein arms + rein grip (quaternion fcurves)",
     }
 
 

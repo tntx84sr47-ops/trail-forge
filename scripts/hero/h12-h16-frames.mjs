@@ -15,8 +15,8 @@ await page.evaluate(() => {
   setInterval(() => { tf.state.quests.scenes.length = 0; tf.state.timeOfDay = 0.5; tf.state.weather = 'clear'; }, 100);
   const p = tf.state.player.position; p.x = 40; p.z = 40; p.y = tf.game.heightAt(40, 40) + 1;
   for (const h of tf.state.horses) { h.x = 90; h.z = 90; }
-  tf.state.companion.x = 80; tf.state.companion.z = 80;
-  // hide HUD chrome for cleaner H16 frames
+  // Park companion off-frame so H16 contact review is not occluded
+  tf.state.companion.x = 200; tf.state.companion.z = 200;
   document.getElementById('hud')?.classList.add('tf-cutscene');
   document.body.classList.add('tf-cutscene');
 });
@@ -40,29 +40,30 @@ async function seekH12(frac) {
     h.mixer.update(0);
   }, frac);
 }
-async function camWide() {
+/** Wide 3/4 that keeps boots in frame (prior cam cropped feet). */
+async function camFull() {
   await page.evaluate(() => {
     const tf = window.__tf;
     const p = tf.state.player.position;
-    tf.camAt([p.x + 2.6, p.y + 1.15, p.z - 0.35], [p.x, p.y + 0.95, p.z]);
+    tf.camAt([p.x + 3.5, p.y + 1.55, p.z - 0.85], [p.x, p.y + 0.72, p.z]);
   });
 }
-const results = [];
-for (const clip of clips) {
-  await page.evaluate((c) => { window.__tfHeroV2.forceH12 = c; }, clip);
-  await page.waitForFunction((c) => window.__tfHeroV2.h12Clip === c && window.__tfHeroV2.h12Playing === 1, clip, { timeout: 10000 });
-  await camWide();
-  await seekH12(0.04);
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: `${out}/${clip}-start-956x440.png` });
-  await seekH12(0.55);
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: `${out}/${clip}-mid-956x440.png` });
-  await seekH12(0.92);
-  await page.waitForTimeout(200);
-  await page.screenshot({ path: `${out}/${clip}-end-956x440.png` });
-  // closeup torso/hands at mid seat/work
-  await seekH12(0.55);
+async function camFeet() {
+  await page.evaluate(() => {
+    const tf = window.__tf;
+    const root = tf.scene.getObjectByName('char-hero-adult');
+    const boot = root.getObjectByName('hero-v2')?.getObjectByName('foot_r')
+      || root.getObjectByName('hero-v2')?.getObjectByName('foot_l');
+    const p = tf.state.player.position;
+    if (!boot) {
+      tf.camAt([p.x + 1.6, p.y + 0.55, p.z - 0.9], [p.x, p.y + 0.12, p.z]);
+      return;
+    }
+    const v = boot.getWorldPosition(new boot.position.constructor());
+    tf.camAt([v.x + 1.15, v.y + 0.55, v.z - 0.75], [v.x, v.y + 0.05, v.z]);
+  });
+}
+async function camHand() {
   await page.evaluate(() => {
     const tf = window.__tf;
     const root = tf.scene.getObjectByName('char-hero-adult');
@@ -71,12 +72,42 @@ for (const clip of clips) {
     const v = hand.getWorldPosition(new hand.position.constructor());
     tf.camAt([v.x + 0.55, v.y + 0.12, v.z - 0.35], [v.x, v.y, v.z]);
   });
+}
+const results = [];
+for (const clip of clips) {
+  await page.evaluate((c) => { window.__tfHeroV2.forceH12 = c; }, clip);
+  await page.waitForFunction((c) => window.__tfHeroV2.h12Clip === c && window.__tfHeroV2.h12Playing === 1, clip, { timeout: 10000 });
+  await camFull();
+  await seekH12(0.04);
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/${clip}-start-956x440.png` });
+  await seekH12(0.55);
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/${clip}-mid-956x440.png` });
+  // Uncropped full-body mid for contact silhouette review
+  await page.screenshot({ path: `${out}/${clip}-full-956x440.png` });
+  await seekH12(0.92);
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/${clip}-end-956x440.png` });
+  // Feet / sole contact at mid
+  await seekH12(0.55);
+  await camFeet();
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/${clip}-feet-956x440.png` });
+  // closeup torso/hands at mid seat/work
+  await camHand();
   await page.waitForTimeout(200);
   await page.screenshot({ path: `${out}/${clip}-close-956x440.png` });
   results.push({ clip, playing: await page.evaluate(() => window.__tfHeroV2.h12Playing) });
 }
 await page.evaluate(() => { window.__tfHeroV2.forceH12 = ''; });
 const { writeFile } = await import('fs/promises');
-await writeFile(`${out}/manifest.json`, JSON.stringify({ utc: new Date().toISOString(), tip: 'cfd4a970e', results, note: 'H16 review frames; cutscene HUD; gear sockets hidden; final contact still HOLD' }, null, 2));
+await writeFile(`${out}/manifest.json`, JSON.stringify({
+  utc: new Date().toISOString(),
+  tip: 'pending',
+  results,
+  shots: ['start', 'mid', 'full', 'end', 'feet', 'close'],
+  note: 'H16 seek frames; full+feet uncropped; companion off-frame; gear hidden; contact still HOLD',
+}, null, 2));
 console.log(JSON.stringify(results));
 await browser.close();
