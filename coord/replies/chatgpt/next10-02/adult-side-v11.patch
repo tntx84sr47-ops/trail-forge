@@ -1,0 +1,129 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+index 08595b2..0412886 100644
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -27,7 +27,8 @@ export class Grounding {
+   private readonly previous=new THREE.Vector3();private have=false;
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
+-  private directionWidth=0;
++  private directionWidth=0;private sideMix=0;private sideEntry=false;
++  private readonly sidePilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultside')==='1';
+   private readonly directionPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultdirection')==='1';
+   private readonly pivotPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultpivot')==='1';
+   private pivotActive=false;private pivotSide=-1;private pivotT=0;private pivotNext=0;private pivotTurn=0;private pivotRootX=0;private pivotRootZ=0;
+@@ -71,7 +72,7 @@ export class Grounding {
+     this.moving+=(Number(active)-this.moving)*Math.min(1,dt*10);
+     const leg=this.legLength()*Math.abs(this.j.body.scale.y*this.root.scale.y);
+     this.length=stepLength(speed,leg,anim==='crouch');
+-    this.directionWidth=0;
++    const wasSide=this.sideMix>0;this.directionWidth=0;this.sideMix=0;
+     if(this.directionPilot&&this.adultReview&&anim==='walk'&&active&&dist>1e-5&&this.root.name==='char-hero-adult'&&ground?.focus&&Math.hypot(p.x-ground.focus.x,p.z-ground.focus.z)<8&&this.j.legL.soleBox&&this.j.legR.soleBox){
+       const l=this.j.legL.foot?.getObjectByName('gear-boot-l'),r=this.j.legR.foot?.getObjectByName('gear-boot-r');
+       if(l&&r&&!l.children.length&&!r.children.length){
+@@ -79,11 +80,26 @@ export class Grounding {
+         const width=Math.abs(this.j.legR.hip.position.x-this.j.legL.hip.position.x)*Math.abs(this.j.body.scale.x*this.root.scale.x);
+         this.length=Math.min(this.length,Math.max(.10,width*.90)/Math.max(.15,lateral));
+         this.directionWidth=.085*smooth((lateral-.20)/.50)*Math.abs(this.j.body.scale.x*this.root.scale.x);
++        if(this.sidePilot&&lateral>.20&&this.flatSideGround(p.x,p.z)){
++          this.sideMix=smooth((lateral-.20)/.50);
++          const scale=Math.abs(this.j.body.scale.x*this.root.scale.x);
++          const longer=Math.min(stepLength(speed,leg,false),Math.max(.10,width*1.50)/Math.max(.15,lateral));
++          this.length+=(longer-this.length)*this.sideMix;
++          this.directionWidth+=this.length*lateral*.22*this.sideMix;
++        }
+       }
+     }
++    this.sideEntry=!wasSide&&this.sideMix>0;
+     if(!active){this.L.planted=this.R.planted=this.L.wasSwing=this.R.wasSwing=false;return phase;}
++    if(this.sideEntry){const rightward=dx*Math.cos(yaw)-dz*Math.sin(yaw)>0;phase=Math.ceil(phase/(2*Math.PI))*2*Math.PI+(rightward?0:Math.PI);}
+     return advancePhase(phase,dist,this.length);
+   }
++  /** A deliberately narrow flat-ground review envelope, not a terrain collision test. */
++  private flatSideGround(x:number,z:number):boolean{
++    if(!ground)return false;
++    const r=.55,c=ground.heightAt(x,z),a=ground.heightAt(x-r,z),b=ground.heightAt(x+r,z),d=ground.heightAt(x,z-r),e=ground.heightAt(x,z+r);
++    return Number.isFinite(c+a+b+d+e)&&Math.max(Math.abs(a-c),Math.abs(b-c),Math.abs(d-c),Math.abs(e-c))<=.006;
++  }
+   /** Override only gait/jump targets, retain the legacy work and interaction poses. */
+   targets(t:PoseVec,phase:number,speed:number,anim:string):void {
+     if(isGait(anim)){
+@@ -157,6 +173,7 @@ export class Grounding {
+     const s=footAt(f.sample,phase,this.length,speed,anim==='crouch');
+     const settling=anim==='idle'||speed<=.20||this.moving<.12;
+     if(settling){s.forward=0;s.lift=0;s.stance=true;}
++    else if(this.sideMix>0&&!s.stance){const u=((phase/(2*Math.PI))%1+1)%1;s.lift+=.025*this.sideMix*Math.sin(Math.PI*(u-.5)*2)**2;}
+     leg.hip.getWorldPosition(this.world);
+     if(this.directionWidth>0&&!settling){const side=leg===this.j.legL?-1:1,yaw=this.root.rotation.y;this.world.x+=side*this.directionWidth*Math.cos(yaw);this.world.z-=side*this.directionWidth*Math.sin(yaw);}
+     const x=this.world.x+this.forward.x*s.forward,z=this.world.z+this.forward.z*s.forward;
+@@ -174,14 +191,14 @@ export class Grounding {
+       f.planted=f.wasSwing=false;
+     }else if(s.stance){
+       f.stopT=-1;
+-      if(!f.planted||f.lastBeat!==beat){f.x=x;f.z=z;f.planted=true;f.lastBeat=beat;}
++      if(!f.planted||f.lastBeat!==beat){if(!(this.sideEntry&&f.age<=.15)){f.x=x;f.z=z;}f.planted=true;f.lastBeat=beat;}
+       f.wasSwing=false;
+     }else{
+       f.stopT=-1;
+       // Lift from the actual last planted anchor, not an independently moving FK foot.
+       const u=((phase/(2*Math.PI))%1+1)%1,q=smooth((u-.5)*2);
+       if(!f.wasSwing||f.swingBeat!==beat){
+-        const valid=f.planted&&f.lastBeat===beat;
++        const valid=f.planted&&f.lastBeat===beat||this.sideEntry&&f.age<=.15;
+         f.swingX=valid?f.x:this.world.x-this.forward.x*this.length*.5;
+         f.swingZ=valid?f.z:this.world.z-this.forward.z*this.length*.5;
+         f.wasSwing=true;f.swingBeat=beat;
+@@ -205,7 +222,7 @@ export class Grounding {
+     if(f.adultSole&&this.rollMotion&&!settling){
+       const u=((phase/(2*Math.PI))%1+1)%1,q=s.stance?u*2:(u-.5)*2;
+       const pitch=s.stance?-.12*(1-smooth(q/.28))+.15*smooth((q-.62)/.38):.15-.27*smooth(q);
+-      f.adultPitch=pitch*smooth(this.moving)*smooth((speed-.2)/.6)*(this.turnPilot?1-smooth(Math.abs(this.turn)/1.5):1);
++      f.adultPitch=pitch*(1-this.sideMix)*smooth(this.moving)*smooth((speed-.2)/.6)*(this.turnPilot?1-smooth(Math.abs(this.turn)/1.5):1);
+     }
+     const box=leg.soleBox,angle=f.adultPitch;
+     const lift=box&&f.adultSole&&this.adultRoll?box[1]*(1-Math.cos(angle))+Math.max(box[2]*Math.sin(angle),box[3]*Math.sin(angle)):0;
+@@ -218,7 +235,7 @@ export class Grounding {
+     return Math.max(0,-this.local.y-Math.sqrt(Math.max(.01,max*max-horizontal*horizontal)));
+   }
+   private adultContact(f:FootState,leg:RigJoints['legL']):void {
+-    if(!f.adultSole||!f.sample.stance||!ground)return;
++    if(!f.adultSole||!ground||!f.sample.stance&&this.sideMix===0)return;
+     const foot=leg.foot!,box=leg.soleBox!;
+     foot.updateWorldMatrix(true,false);
+     let signed=-Infinity;
+@@ -227,6 +244,7 @@ export class Grounding {
+       foot.localToWorld(this.contactPoint);
+       signed=Math.max(signed,ground.heightAt(this.contactPoint.x,this.contactPoint.z)-this.contactPoint.y);
+     }
++    if(!f.sample.stance){if(Number.isFinite(signed)&&signed>.002){f.target.y+=Math.min(.04,signed);this.solve(f,leg);}return;}
+     if(Number.isFinite(signed)&&Math.abs(signed)>.002&&(!f.ik.clamped||signed>0)){f.target.y+=clamp(signed,-.04,.04);this.solve(f,leg);}
+   }
+   /** Match the same sole material point to its previous displayed world position.
+@@ -260,7 +278,7 @@ export class Grounding {
+     if(f.adultOwned){leg.foot!.quaternion.copy(f.adultBase);f.adultOwned=false;}
+     this.local.copy(f.target);leg.hip.parent!.worldToLocal(this.local);this.local.sub(leg.hip.position);
+     const down=Math.max(.015,-this.local.y);
+-    const roll=clamp(Math.atan2(this.local.x,down),-.45,.45);
++    const rollLimit=.45+.10*this.sideMix;const roll=clamp(Math.atan2(this.local.x,down),-rollLimit,rollLimit);
+     let normalAngle=0;
+     if(f.adultSole&&ground&&f.sample.lift<.08){
+       const r=.10,x=f.x,z=f.z,c=ground.heightAt(x,z),x0=ground.heightAt(x-r,z),x1=ground.heightAt(x+r,z),z0=ground.heightAt(x,z-r),z1=ground.heightAt(x,z+r);
+@@ -274,7 +292,17 @@ export class Grounding {
+     const ik=solveLegInto(f.ik,this.local.z,Math.hypot(down,this.local.x),Math.abs(leg.knee!.position.y),Math.abs(leg.foot!.position.y));
+     leg.hip.quaternion.setFromEuler(this.hipEuler.set(ik.hip,0,roll,'ZXY'));leg.knee!.rotation.x=ik.knee;leg.foot!.rotation.x=ik.foot;
+     const pivotYaw=this.pivotActive&&f.adultSole?clamp(angleDelta(this.pivotFeet[leg===this.j.legL?0:1].yaw,this.root.rotation.y),-.65,.65):0;
+-    if(normalAngle>0||Math.abs(f.adultPitch)>1e-8||this.pivotActive&&f.adultSole){
++    if(f.adultSole&&this.sideMix>0&&!f.sample.stance){
++      f.adultBase.copy(leg.foot!.quaternion);
++      // Keep the raised shoe level relative to the body rather than rolling with the shin.
++      this.baseQ.copy(leg.hip.quaternion).multiply(leg.knee!.quaternion).invert();
++      this.deltaQ.identity();
++      if(ground){const r=.10,gx=(ground.heightAt(f.x+r,f.z)-ground.heightAt(f.x-r,f.z))/(2*r),gz=(ground.heightAt(f.x,f.z+r)-ground.heightAt(f.x,f.z-r))/(2*r),m=leg.hip.parent!.matrixWorld.elements;
++        this.normalAxis.set(-gx*m[0]+m[1]-gz*m[2],-gx*m[4]+m[5]-gz*m[6],-gx*m[8]+m[9]-gz*m[10]).normalize();
++        if(Number.isFinite(gx+gz)&&this.normalAxis.y>.8)this.deltaQ.setFromUnitVectors(this.yAxis,this.normalAxis);
++      }
++      leg.foot!.quaternion.copy(this.baseQ).multiply(this.deltaQ).multiply(this.rollQ.setFromAxisAngle(this.xAxis,f.adultPitch));f.adultOwned=true;
++    }else if(normalAngle>0||Math.abs(f.adultPitch)>1e-8||this.pivotActive&&f.adultSole){
+       f.adultBase.copy(leg.foot!.quaternion);
+       if(normalAngle>0)this.deltaQ.setFromAxisAngle(this.normalAxis,normalAngle);else this.deltaQ.identity();this.baseQ.setFromAxisAngle(this.zAxis,roll);this.rollQ.setFromAxisAngle(this.xAxis,f.adultPitch);
+       leg.foot!.quaternion.setFromEuler(this.hipEuler.set(-ik.hip-ik.knee,0,-roll,'XZY')).multiply(this.deltaQ).multiply(this.baseQ).multiply(this.pivotQ.setFromAxisAngle(this.yAxis,pivotYaw)).multiply(this.rollQ);f.adultOwned=true;
