@@ -1,0 +1,143 @@
+{
+  "purpose": "Exact CC0 candidate morph inputs for H07 authoring on shared H02/H14 hm08 source only; pending style/source approval. No runtime import; not final art.",
+  "source_repository": "makehumancommunity/makehuman",
+  "source_commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "base_mesh": {
+    "git_blob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "escrow_commit": "b568ca6c3bb21b820ce64bc396a56d1c89efd0e4"
+  },
+  "license": "CC0 1.0 for assets per accompanying LICENSE.md section C and LICENSE.ASSETS.md",
+  "notes": "Sparse vertex-index deltas, not animations. Apply to exact original topology before retopology; re-fit wrist/ankle and socket contract; test combined changes. No morph selected as canonical.",
+  "files": [
+    {
+      "path": "LICENSE.ASSETS.md",
+      "git_blob": "f3ede1fc3318f8d794e2cb51924186c62f02f71a",
+      "bytes": 6962
+    },
+    {
+      "path": "LICENSE.md",
+      "git_blob": "5d1a49d31ebdaa46b06c52eae2c005c678a63ffa",
+      "bytes": 3598
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/l-foot-scale-depth-decr.target",
+      "git_blob": "067b3b95a35e5ec5fc1d1fb5d9a998107893ac79",
+      "bytes": 25784
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/l-foot-scale-depth-incr.target",
+      "git_blob": "847e1d78ef03ba313ac968dadfae65b0c272380f",
+      "bytes": 24570
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/l-foot-scale-horiz-decr.target",
+      "git_blob": "7d76648f9200ca4a7984bbda9fc954c2d7d20d6d",
+      "bytes": 25216
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/l-foot-scale-horiz-incr.target",
+      "git_blob": "fdad29baf30632d03859856db9c640650ce5629c",
+      "bytes": 25139
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/l-hand-fingers-diameter-decr.target",
+      "git_blob": "03133c6ef4c399240911f67e30d675762d741686",
+      "bytes": 30148
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/l-hand-fingers-diameter-incr.target",
+      "git_blob": "dde38281416666b26a392a54a0a78060e8fc97c4",
+      "bytes": 30945
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/l-hand-fingers-distance-decr.target",
+      "git_blob": "1b19a1b74fccd9b76f08d78109f85b63264a9b25",
+      "bytes": 30351
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/l-hand-fingers-distance-incr.target",
+      "git_blob": "59925c29b8d78197d11f73cfc4b4048faa94e291",
+      "bytes": 30346
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/l-hand-fingers-length-decr.target",
+      "git_blob": "225e2c124c96c0d2fcb48f8d53599b4024771d94",
+      "bytes": 30732
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/l-hand-fingers-length-incr.target",
+      "git_blob": "09681976d8b2d9826f69063894a5197edaf20442",
+      "bytes": 29122
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/r-foot-scale-depth-decr.target",
+      "git_blob": "6b225c0727a03caf77bffea3f06ff4881a17f790",
+      "bytes": 24643
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/r-foot-scale-depth-incr.target",
+      "git_blob": "e2c3b0fbfcd3b9c5a74a7db89bfa8874a84ea1cd",
+      "bytes": 23430
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/r-foot-scale-horiz-decr.target",
+      "git_blob": "b67368bcf1cc429d1f11bc647c7bd9bbabf122eb",
+      "bytes": 24031
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/r-foot-scale-horiz-incr.target",
+      "git_blob": "11b3254a331669d7981d0ae5fc302cd029843439",
+      "bytes": 24037
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/r-hand-fingers-diameter-decr.target",
+      "git_blob": "95ed16982d90b7eb69de690ec403adbf3709e2c9",
+      "bytes": 29890
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/r-hand-fingers-diameter-incr.target",
+      "git_blob": "3dde399db6cd94ed6c2c3ddc74a182530855a017",
+      "bytes": 30988
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/r-hand-fingers-distance-decr.target",
+      "git_blob": "1ee1308f4bb3cddb5e0a0d08b7f0e885863e9263",
+      "bytes": 29990
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/r-hand-fingers-distance-incr.target",
+      "git_blob": "260422491919273917399884da244bd6768fb09b",
+      "bytes": 30367
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/r-hand-fingers-length-decr.target",
+      "git_blob": "62764bfd5b2198221f7de8d57380edf1d5aeead2",
+      "bytes": 29678
+    },
+    {
+      "path": "makehuman/data/targets/armslegs/r-hand-fingers-length-incr.target",
+      "git_blob": "39ef97250f6d4c30636e9d4e1d88d4b4587b2223",
+      "bytes": 30087
+    },
+    {
+      "path": "makehuman/data/targets/measure/measure-ankle-circ-decr.target",
+      "git_blob": "6e3fe4bd7fb5469456e9e57bbf2d9caa3f85649c",
+      "bytes": 16524
+    },
+    {
+      "path": "makehuman/data/targets/measure/measure-ankle-circ-incr.target",
+      "git_blob": "e6a6b302130a70281055489efcf4d8729cc1580d",
+      "bytes": 16414
+    },
+    {
+      "path": "makehuman/data/targets/measure/measure-wrist-circ-decr.target",
+      "git_blob": "778b1ece384d3d283117ebed432a90a31591d188",
+      "bytes": 11983
+    },
+    {
+      "path": "makehuman/data/targets/measure/measure-wrist-circ-incr.target",
+      "git_blob": "1a145bf6d5e033736209fc41c9e19a7feb61f46d",
+      "bytes": 12282
+    }
+  ]
+}
