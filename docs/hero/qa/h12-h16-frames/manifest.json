@@ -1,0 +1,23 @@
+{
+  "utc": "2026-12-12T18:52:27.290Z",
+  "tip": "cfd4a970e",
+  "results": [
+    {
+      "clip": "gather",
+      "playing": 1
+    },
+    {
+      "clip": "craft",
+      "playing": 1
+    },
+    {
+      "clip": "carry",
+      "playing": 1
+    },
+    {
+      "clip": "mount",
+      "playing": 1
+    }
+  ],
+  "note": "H16 review frames; cutscene HUD; gear sockets hidden; final contact still HOLD"
+}

@@ -1,0 +1,22 @@
+{
+  "role": "H16",
+  "utc": "2026-12-12T18:52Z",
+  "main_base": "cfd4a970e",
+  "candidate": "hero-g1-father-a-starter",
+  "frames_dir": "docs/hero/qa/h12-h16-frames",
+  "per_action": ["start", "mid", "end", "close"],
+  "actions": ["gather", "craft", "carry", "mount"],
+  "setup": {
+    "flag": "?jac=0&herov2=hero-g1-father-a-starter",
+    "hud": "tf-cutscene",
+    "gear_sockets_hidden": true,
+    "forceH12": true
+  },
+  "gates": {
+    "frames_captured": true,
+    "final_contact": "HOLD",
+    "art": "HOLD",
+    "note": "Technical playback frames for review; occlusion/seat/rein still not a visual PASS"
+  },
+  "pages_dispatch": false
+}
