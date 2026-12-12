@@ -18,6 +18,8 @@ test('IQ2 I1: new materials and the canvas coat in the craft window', async () =
     tf.state.inventory.push({ id: 'canvas', qty: 2 }, { id: 'strap', qty: 3 }, { id: 'thread', qty: 6 });
     tf.command({ type: 'openPanel', panel: 'craft' });
   });
+  // LEAD #958: the window opens on "Can make"; the coat needs a workbench, so look in All
+  await page.locator('.craft-sheet [data-ctab="all"]').click({ timeout: 10_000 });
   await page.locator('.craft-sheet [data-rid="craft_canvas_coat"]').first().click({ timeout: 10_000 });
   await expect(page.locator('.craft-sheet .cs-title')).toContainText('Canvas coat');
   await expect(page.locator('.craft-sheet .cs-desc')).toContainText('Warmest coat');

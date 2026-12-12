@@ -135,7 +135,8 @@ test('ITEMS-B4: craft → wear → break → repair in the UI (same uid + grade)
     st.inventory.push({ id: 'hammer', qty: 1, g: 2, dur: 40, uid: 'f' + n++ });
     st.inventory.push({ id: 'sickle', qty: 1, g: 4, dur: 0, uid: 'f' + n++ });
   });
-  await tapSel(page, cdp, '[data-act="bag"]'); // close
+  // LEAD hud-clear (owner 2026-12-07): the top buttons hide while a window covers them, so close by command, reopen by a tap
+  await page.evaluate(() => (window as unknown as { __tf: TF }).__tf.command({ type: 'openPanel', panel: null }));
   await tapSel(page, cdp, '[data-act="bag"]'); // reopen: fresh bag
   await page.waitForTimeout(400);
   expect(await page.locator('.cell .it-ico').count()).toBeGreaterThanOrEqual(22);
