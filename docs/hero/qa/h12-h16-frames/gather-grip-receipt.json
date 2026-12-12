@@ -1,6 +1,7 @@
 {
-  "utc": "2026-12-12T20:39:58.719Z",
+  "utc": "2026-12-12T20:49:52.581Z",
   "gapPalmSocketM": 0.072,
-  "grip": "rightPalmContact(mid\u2194thumb + mild hand seat) + gather wrap GLB",
-  "pages_dispatch": false
+  "grip": "rightPalmContact + handle z=0 (axe through palm origin)",
+  "pages_dispatch": false,
+  "note": "visual finger gap ~1\u20132cm after tool-mesh z=0"
 }

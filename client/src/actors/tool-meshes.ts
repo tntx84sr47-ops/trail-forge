@@ -33,30 +33,31 @@ const BUILD: Record<string, () => THREE.Object3D> = {
   // Hotbar tools — chunky readable silhouettes (play-cam distance), never a brown stick.
   axe: () => {
     const g = new THREE.Group();
-    g.add(cyl(0.028, 0.034, 0.58, wood(WOOD), 0, -0.2, 0.02));
-    g.add(cyl(0.036, 0.036, 0.06, wood(DARK_WOOD), 0, 0.06, 0.02));
-    const blade = box(0.055, 0.2, 0.26, iron(IRON), 0.04, -0.48, 0.06);
+    // Handle through local origin (z=0) so H12 palm socket seats the grip, not a +Z float
+    g.add(cyl(0.028, 0.034, 0.58, wood(WOOD), 0, -0.2, 0));
+    g.add(cyl(0.036, 0.036, 0.06, wood(DARK_WOOD), 0, 0.06, 0));
+    const blade = box(0.055, 0.2, 0.26, iron(IRON), 0.04, -0.48, 0.04);
     blade.rotation.z = 0.18;
     g.add(blade);
-    g.add(box(0.03, 0.16, 0.04, iron(STEEL), 0.08, -0.48, 0.16));
-    g.add(box(0.03, 0.08, 0.05, iron(IRON), -0.02, -0.48, 0.05));
+    g.add(box(0.03, 0.16, 0.04, iron(STEEL), 0.08, -0.48, 0.14));
+    g.add(box(0.03, 0.08, 0.05, iron(IRON), -0.02, -0.48, 0.03));
     return g;
   },
   pick: () => {
     const g = new THREE.Group();
-    g.add(cyl(0.026, 0.032, 0.58, wood(WOOD), 0, -0.18, 0.02));
-    g.add(box(0.36, 0.06, 0.06, iron(IRON), 0, -0.48, 0.04));
-    g.add(box(0.06, 0.06, 0.14, iron(IRON), 0.16, -0.48, 0.08));
-    g.add(box(0.05, 0.05, 0.12, iron(IRON), -0.16, -0.48, 0.07));
+    g.add(cyl(0.026, 0.032, 0.58, wood(WOOD), 0, -0.18, 0));
+    g.add(box(0.36, 0.06, 0.06, iron(IRON), 0, -0.48, 0.02));
+    g.add(box(0.06, 0.06, 0.14, iron(IRON), 0.16, -0.48, 0.06));
+    g.add(box(0.05, 0.05, 0.12, iron(IRON), -0.16, -0.48, 0.05));
     return g;
   },
   sickle: () => {
     const g = new THREE.Group();
-    g.add(cyl(0.022, 0.028, 0.28, wood(WOOD), 0, -0.06, 0.02));
+    g.add(cyl(0.022, 0.028, 0.28, wood(WOOD), 0, -0.06, 0));
     const arc = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.022, 6, 14, Math.PI * 1.2), iron(IRON));
     arc.rotation.y = Math.PI / 2;
     arc.rotation.z = -0.4;
-    arc.position.set(0.03, -0.26, 0.05);
+    arc.position.set(0.03, -0.26, 0.03);
     g.add(arc);
     return g;
   },
@@ -113,31 +114,31 @@ const BUILD: Record<string, () => THREE.Object3D> = {
   },
   hammer: () => {
     const g = new THREE.Group();
-    g.add(cyl(0.028, 0.034, 0.48, wood(WOOD), 0, -0.16, 0.02));
-    g.add(box(0.09, 0.09, 0.22, iron(IRON), 0, -0.4, 0.05));
-    g.add(box(0.1, 0.04, 0.05, iron(IRON), 0, -0.4, 0.16));
+    g.add(cyl(0.028, 0.034, 0.48, wood(WOOD), 0, -0.16, 0));
+    g.add(box(0.09, 0.09, 0.22, iron(IRON), 0, -0.4, 0.03));
+    g.add(box(0.1, 0.04, 0.05, iron(IRON), 0, -0.4, 0.14));
     return g;
   },
   needle: () => {
     const g = new THREE.Group();
-    g.add(cyl(0.006, 0.003, 0.14, iron(STEEL), 0, -0.07, 0.03, 6));
-    const th = cyl(0.004, 0.004, 0.26, cloth('#c9452f'), 0, 0.02, -0.07, 5);
+    g.add(cyl(0.006, 0.003, 0.14, iron(STEEL), 0, -0.07, 0, 6));
+    const th = cyl(0.004, 0.004, 0.26, cloth('#c9452f'), 0, 0.02, -0.1, 5);
     th.rotation.x = 1.1;
     g.add(th);
     return g;
   },
   knife: () => {
     const g = new THREE.Group();
-    g.add(box(0.045, 0.14, 0.04, wood(DARK_WOOD), 0, -0.02, 0.03));
-    g.add(box(0.06, 0.02, 0.05, iron(IRON), 0, -0.08, 0.035));
-    g.add(box(0.018, 0.2, 0.05, iron(STEEL), 0, -0.2, 0.04));
+    g.add(box(0.045, 0.14, 0.04, wood(DARK_WOOD), 0, -0.02, 0));
+    g.add(box(0.06, 0.02, 0.05, iron(IRON), 0, -0.08, 0));
+    g.add(box(0.018, 0.2, 0.05, iron(STEEL), 0, -0.2, 0));
     return g;
   },
   spoon: () => {
     const g = new THREE.Group();
-    g.add(cyl(0.016, 0.02, 0.48, wood(WOOD), 0, -0.16, 0.02));
+    g.add(cyl(0.016, 0.02, 0.48, wood(WOOD), 0, -0.16, 0));
     const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), wood(WOOD));
-    bowl.position.set(0, -0.42, 0.02);
+    bowl.position.set(0, -0.42, 0);
     bowl.rotation.x = Math.PI;
     g.add(bowl);
     return g;
