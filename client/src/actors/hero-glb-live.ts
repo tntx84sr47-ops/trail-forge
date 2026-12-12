@@ -440,7 +440,7 @@ function rightPalmContact(model: THREE.Object3D | undefined): THREE.Vector3 | nu
         _gripC.lerp(_gripA, 0.45); // average index+middle distal tips
       }
       // Soft pull toward curled tips — closes gather tip cm without yanking off palm.
-      wristWorld.lerp(_gripC, 0.42);
+      wristWorld.lerp(_gripC, 0.46);
     }
   }
   return wristWorld;

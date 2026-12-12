@@ -144,12 +144,12 @@ def polish_mount(arm) -> dict:
         ("spine_02", (3.0, 0.0, 0.0)),
         ("spine_03", (2.0, 0.0, 0.0)),
         # Narrower rein grip toward withers midline (less Y abduct; mild pitch)
-        ("upperarm_l", (-34.0, 10.0, 0.0)),
-        ("upperarm_r", (-34.0, -10.0, 0.0)),
-        ("lowerarm_l", (-28.0, 0.0, 0.0)),
-        ("lowerarm_r", (-28.0, 0.0, 0.0)),
-        ("hand_l", (-8.0, 6.0, 0.0)),
-        ("hand_r", (-8.0, -6.0, 0.0)),
+        ("upperarm_l", (-32.0, 6.0, 0.0)),
+        ("upperarm_r", (-32.0, -6.0, 0.0)),
+        ("lowerarm_l", (-26.0, 0.0, 0.0)),
+        ("lowerarm_r", (-26.0, 0.0, 0.0)),
+        ("hand_l", (-6.0, 10.0, 0.0)),
+        ("hand_r", (-6.0, -10.0, 0.0)),
         # Rein grip curl (both hands)
         ("index_01_l", (60.0, 0.0, 0.0)),
         ("index_02_l", (48.0, 0.0, 0.0)),

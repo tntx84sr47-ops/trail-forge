@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T23:25:28.994Z",
+  "utc": "2026-12-12T23:28:31.215Z",
   "tip": "3877a9497",
   "gates": {
     "framing": "PASS",
@@ -9,33 +9,33 @@
   "clips": {
     "gather": {
       "gapPalmSocketM": 0.085,
-      "tipIndex03": 0.022,
-      "tipMiddle03": 0.023
+      "tipIndex03": 0.021,
+      "tipMiddle03": 0.022
     },
     "craft": {
       "gapPalmSocketM": 0.083,
       "tipIndex03": 0.018,
-      "tipMiddle03": 0.016
+      "tipMiddle03": 0.015
     },
     "carry": {
-      "gapHandAdamLegs": 0.154,
-      "gapHandAdamTorso": 0.357,
-      "gapHandAdam": 0.225,
+      "gapHandAdamLegs": 0.152,
+      "gapHandAdamTorso": 0.35,
+      "gapHandAdam": 0.229,
       "spreadNote": "adduct past pristine; legs gap ~0.15"
     },
     "mount": {
       "reinProbe": {
-        "gapHandLWithersM": 0.313,
-        "gapHandRWithersM": 0.313,
-        "reinTubeLM": 0.313,
-        "reinTubeRM": 0.313,
-        "maxTubeM": 0.33
+        "gapHandLWithersM": 0.303,
+        "gapHandRWithersM": 0.303,
+        "reinTubeLM": 0.303,
+        "reinTubeRM": 0.303,
+        "maxTubeM": 0.31
       },
-      "note": "narrower rein Y-adduct; tubes~0.31"
+      "note": "narrower rein Y; clamp 0.31; tubes~0.30"
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs~0.15; gather tips~2.2cm; craft~1.6cm; reins~0.31; contact HOLD (device + final wrap).",
+  "note": "Carry legs~0.15; gather tips~2.1cm; craft~1.5cm; reins~0.30 clamp 0.31; contact HOLD (device + final wrap).",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
