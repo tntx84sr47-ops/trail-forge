@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "status": "SELECTED_FOR_REVIEW_OWNER_APPROVAL_PENDING",
+  "direction": "Grounded Naturalism",
+  "base_commit": "f25d5eb43c4ac152d59d8167ab5ee80015ddfcab",
+  "original": {
+    "filename": "a_highly_detailed_realistic_character_turnaround.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "c68463b02a6b9a0c43a51b5a932f21f920292797716506c277c2ee723b159b51",
+    "storage": "H01 owner chat only"
+  },
+  "preview": {
+    "path": "starter-review-preview.jpg",
+    "width": 384,
+    "height": 256,
+    "bytes": 5219,
+    "sha256": "e64807c04f7650c1e70bed3e19210b4ad9162d65a75cf190b411a1ed926a1ee0",
+    "git_blob": "f22bca7b586c2b48fe8d8048f6b696668915b460",
+    "encoding": "JPEG quality 20"
+  },
+  "owner_approval": null,
+  "legal_source_approval": null,
+  "executor": null,
+  "limitations": [
+    "not 3D or calibrated orthography",
+    "costume era provisional",
+    "preview not adequate for fine sculpt detail",
+    "original not in GitHub"
+  ]
+}
