@@ -1,0 +1,67 @@
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -27,6 +27,9 @@
+   private readonly previous=new THREE.Vector3();private have=false;
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
++  reviewStop: {x:number,z:number,safe:boolean}|null=null;
++  reviewStopState='off';private stopElapsed=0;private stopLead=0;private stopFeet=[{x:0,z:0,lift:0,endX:0,endZ:0},{x:0,z:0,lift:0,endX:0,endZ:0}];
++  private stopJustReleased=false;
+   private directionWidth=0;private sideMix=0;private sideEntry=false;
+   private readonly sideExitPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultsideexit')==='1';
+   private previousSideLength=0;private exitT=0;private exitWidth=0;private exitMix=0;private exitLength=0;private exitYaw=0;private lastSideYaw=0;private exitActive=false;
+@@ -105,10 +108,31 @@
+     }
+     if(directSide){this.lastSideYaw=Math.atan2(dx,dz);this.previousSideLength=this.length;}
+     this.sideEntry=!wasSide&&directSide&&!this.exitActive;
++    this.stopJustReleased=false;
++    if(this.updateReviewStop(dt,anim,teleport,active))return phase;
++    if(this.stopJustReleased&&active)this.sideEntry=true;
+     if(!active){this.L.planted=this.R.planted=this.L.wasSwing=this.R.wasSwing=false;return phase;}
+     if(this.sideEntry){const rightward=dx*Math.cos(yaw)-dz*Math.sin(yaw)>0;phase=Math.ceil(phase/(2*Math.PI))*2*Math.PI+(rightward?0:Math.PI);}
+     return advancePhase(phase,dist,this.length);
+   }
++  /** Offline stop intent contract. Caller supplies a reachable planned root endpoint. */
++  private updateReviewStop(dt:number,anim:string,teleport:boolean,active:boolean):boolean{
++    const req=this.reviewStop,root=this.root,legs=[this.j.legL,this.j.legR],feet=[this.L,this.R];
++    const safe=this.adultRoll&&this.sidePilot&&this.directionPilot&&!teleport&&dt>0&&dt<=.1&&(anim==='walk'||anim==='idle')&&root.name==='char-hero-adult'&&!!ground?.focus&&Math.hypot(root.position.x-ground.focus.x,root.position.z-ground.focus.z)<8&&this.flatSideGround(root.position.x,root.position.z)&&legs.every((l,i)=>{const b=l.foot?.getObjectByName(i?'gear-boot-r':'gear-boot-l');return !!l.soleBox&&!!b&&!b.children.length;});
++    if(!safe||req&&!req.safe){this.reviewStopState='off';return false;}
++    if(!req){if(this.reviewStopState==='hold'&&active)this.stopJustReleased=true;else if(this.reviewStopState!=='off'&&!active)return true;this.reviewStopState='off';return false;}
++    if(this.reviewStopState==='off'){
++      if(!Number.isFinite(req.x+req.z)||Math.hypot(req.x-root.position.x,req.z-root.position.z)>.25||feet.some(f=>f.age>.15))return false;
++      this.stopLead=feet[0].sample.stance?1:0;this.stopElapsed=0;this.reviewStopState='land';
++      for(let i=0;i<2;i++){const f=feet[i],p=this.stopFeet[i];legs[i].hip.getWorldPosition(this.world);p.x=f.target.x;p.z=f.target.z;p.lift=Math.max(0,f.lastLift);const width=(i?1:-1)*.045*Math.abs(this.j.body.scale.x*root.scale.x);p.endX=this.world.x+req.x-root.position.x+width*Math.cos(root.rotation.y);p.endZ=this.world.z+req.z-root.position.z-width*Math.sin(root.rotation.y);}
++      const a=this.stopFeet[this.stopLead],b=this.stopFeet[1-this.stopLead],sign=this.stopLead?1:-1,c=Math.cos(root.rotation.y),d=-Math.sin(root.rotation.y);const gap=sign*((a.endX-b.x)*c+(a.endZ-b.z)*d);const extra=Math.max(0,.16-gap);a.endX+=sign*extra*c;a.endZ+=sign*extra*d;
++    }
++    this.stopElapsed+=dt;
++    if(this.stopElapsed>=.20&&this.reviewStopState==='land')this.reviewStopState='transfer';
++    if(this.stopElapsed>=.42&&this.reviewStopState==='transfer')this.reviewStopState='double';
++    if(this.stopElapsed>=.54&&this.reviewStopState==='double')this.reviewStopState='hold';
++    this.sideEntry=false;this.exitActive=false;this.sideMix=1;return true;
++  }
+   /** A deliberately narrow flat-ground review envelope, not a terrain collision test. */
+   private flatSideGround(x:number,z:number):boolean{
+     if(!ground)return false;
+@@ -150,7 +174,7 @@
+     // Strafe uses world displacement, not a fictitious forward speed.
+     const d=Math.hypot(this.dx,this.dz);
+     if(d>.0001){this.forward.set(this.dx/d,0,this.dz/d);if(this.exitActive){const a=this.exitYaw+angleDelta(Math.atan2(this.dx,this.dz),this.exitYaw)*smooth(this.exitT/.40);this.forward.set(Math.sin(a),0,Math.cos(a));}}
+-    this.updatePivot(anim,speed,dt,stiffLeft);
++    this.updatePivot(anim,speed,dt,stiffLeft);if(this.reviewStopState!=='off'){this.pivotActive=false;this.pivotSide=-1;}
+     const a=this.prepare(this.L,j.legL,phase,speed,anim,dt),b=this.prepare(this.R,j.legR,phase+Math.PI,speed,anim,dt);
+     // prepare() returns a body-local deficit; body.position is parent-local.
+     // Root scaling cancels because the translation and limb share that parent.
+@@ -221,6 +245,13 @@
+       f.planted=false;const endX=this.world.x+this.forward.x*this.length*.5,endZ=this.world.z+this.forward.z*this.length*.5;
+       f.x=f.swingX+(endX-f.swingX)*q;f.z=f.swingZ+(endZ-f.swingZ)*q;
+     }
++    if(this.reviewStopState!=='off'){
++      const i=leg===this.j.legL?0:1,p=this.stopFeet[i],lead=i===this.stopLead,u=clamp(lead?this.stopElapsed/.20:(this.stopElapsed-.20)/.22,0,1),q=smooth(u);
++      f.x=p.x+(p.endX-p.x)*q;f.z=p.z+(p.endZ-p.z)*q;
++      s.lift=p.lift*(1-q)+.045*Math.sin(Math.PI*u)**2;
++      s.stance=u>=1||(!lead&&u===0);f.planted=s.stance;f.wasSwing=!s.stance;f.anchorValid=false;
++      if(s.stance)f.lastBeat=beat;
++    }
+     if(this.pivotActive){const i=leg===this.j.legL?0:1,p=this.pivotFeet[i],swing=this.pivotSide===i;f.x=p.x;f.z=p.z;s.stance=!swing;s.lift=swing?.065*Math.sin(Math.PI*this.pivotT)**2:0;f.planted=!swing;if(swing)f.lastBeat=-1;else if(f.lastBeat===-1)f.lastBeat=beat;}
+     // Prevent stale anchors after teleports or very sharp turns.
+     if(Math.hypot(f.x-this.world.x,f.z-this.world.z)>this.length*.85+.15){f.x=x;f.z=z;}
