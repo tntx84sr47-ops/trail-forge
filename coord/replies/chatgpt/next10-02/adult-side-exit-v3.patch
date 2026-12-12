@@ -1,0 +1,53 @@
+diff --git a/client/src/actors/grounding.ts b/client/src/actors/grounding.ts
+index 0412886..27fa2b0 100644
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -28,6 +28,8 @@ export class Grounding {
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
+   private directionWidth=0;private sideMix=0;private sideEntry=false;
++  private readonly sideExitPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultsideexit')==='1';
++  private previousSideLength=0;private exitT=0;private exitWidth=0;private exitMix=0;private exitLength=0;private exitYaw=0;private lastSideYaw=0;private exitActive=false;
+   private readonly sidePilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultside')==='1';
+   private readonly directionPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultdirection')==='1';
+   private readonly pivotPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultpivot')==='1';
+@@ -72,7 +74,8 @@ export class Grounding {
+     this.moving+=(Number(active)-this.moving)*Math.min(1,dt*10);
+     const leg=this.legLength()*Math.abs(this.j.body.scale.y*this.root.scale.y);
+     this.length=stepLength(speed,leg,anim==='crouch');
+-    const wasSide=this.sideMix>0;this.directionWidth=0;this.sideMix=0;
++    const wasSide=this.sideMix>0&&!this.exitActive,oldWidth=this.directionWidth,oldMix=this.sideMix,oldLength=this.previousSideLength;
++    this.directionWidth=0;this.sideMix=0;
+     if(this.directionPilot&&this.adultReview&&anim==='walk'&&active&&dist>1e-5&&this.root.name==='char-hero-adult'&&ground?.focus&&Math.hypot(p.x-ground.focus.x,p.z-ground.focus.z)<8&&this.j.legL.soleBox&&this.j.legR.soleBox){
+       const l=this.j.legL.foot?.getObjectByName('gear-boot-l'),r=this.j.legR.foot?.getObjectByName('gear-boot-r');
+       if(l&&r&&!l.children.length&&!r.children.length){
+@@ -89,7 +92,19 @@ export class Grounding {
+         }
+       }
+     }
+-    this.sideEntry=!wasSide&&this.sideMix>0;
++    const directSide=this.sideMix>0;
++    // Only planned direction change within admitted flat walking. Never retain correction
++    // through an action, teleport, unadmitted terrain, or changed footwear.
++    const canExit=this.sideExitPilot&&this.sidePilot&&this.directionPilot&&this.adultReview&&anim==='walk'&&active&&dist>1e-5&&this.root.name==='char-hero-adult'&&!!ground?.focus&&Math.hypot(p.x-ground.focus.x,p.z-ground.focus.z)<8&&!!this.j.legL.soleBox&&!!this.j.legR.soleBox&&this.flatSideGround(p.x,p.z);
++    if(!canExit||directSide){this.exitActive=false;this.exitT=0;}
++    else if(wasSide){const l=this.j.legL.foot?.getObjectByName('gear-boot-l'),r=this.j.legR.foot?.getObjectByName('gear-boot-r');if(l&&r&&!l.children.length&&!r.children.length){this.exitActive=true;this.exitT=0;this.exitWidth=oldWidth;this.exitMix=oldMix;this.exitLength=oldLength;this.exitYaw=this.lastSideYaw;}}
++    if(this.exitActive){
++      const l=this.j.legL.foot?.getObjectByName('gear-boot-l'),r=this.j.legR.foot?.getObjectByName('gear-boot-r');
++      if(!l||!r||l.children.length||r.children.length){this.exitActive=false;this.exitT=0;}
++      else{this.exitT=Math.min(.40,this.exitT+dt);const w=1-smooth(this.exitT/.40);this.directionWidth=this.exitWidth*w;this.sideMix=this.exitMix*w;this.length+=(this.exitLength-this.length)*w;if(this.exitT>=.40)this.exitActive=false;}
++    }
++    if(directSide){this.lastSideYaw=Math.atan2(dx,dz);this.previousSideLength=this.length;}
++    this.sideEntry=!wasSide&&directSide&&!this.exitActive;
+     if(!active){this.L.planted=this.R.planted=this.L.wasSwing=this.R.wasSwing=false;return phase;}
+     if(this.sideEntry){const rightward=dx*Math.cos(yaw)-dz*Math.sin(yaw)>0;phase=Math.ceil(phase/(2*Math.PI))*2*Math.PI+(rightward?0:Math.PI);}
+     return advancePhase(phase,dist,this.length);
+@@ -134,7 +149,7 @@ export class Grounding {
+     this.forward.set(0,0,1).transformDirection(this.root.matrixWorld);
+     // Strafe uses world displacement, not a fictitious forward speed.
+     const d=Math.hypot(this.dx,this.dz);
+-    if(d>.0001){this.forward.set(this.dx/d,0,this.dz/d);}
++    if(d>.0001){this.forward.set(this.dx/d,0,this.dz/d);if(this.exitActive){const a=this.exitYaw+angleDelta(Math.atan2(this.dx,this.dz),this.exitYaw)*smooth(this.exitT/.40);this.forward.set(Math.sin(a),0,Math.cos(a));}}
+     this.updatePivot(anim,speed,dt,stiffLeft);
+     const a=this.prepare(this.L,j.legL,phase,speed,anim,dt),b=this.prepare(this.R,j.legR,phase+Math.PI,speed,anim,dt);
+     // prepare() returns a body-local deficit; body.position is parent-local.
