@@ -100,7 +100,7 @@ following files in a new directory without changing the assembled source,
 existing worktree or chosen materials. Run in that retained Git worktree.
 Set SOURCE to the actual assembled .blend, METADATA to the assembler's
 explicit real bindings and approval references, and BLENDER_PY to the
-executor's verified Python with bpy. Do not create placeholder metadata.
+executor's verified Python with bpy. Do not create placeholder metadata. METADATA now also requires reviewFrameObjects: an explicit list of ALL actual visible character mesh object names, including H_Body, bound wardrobe, shoes/wraps, face/eyes and groom (as applicable), excluding floor/studio/props. Do not use guessed example names.
 
 ```bash
 set -euo pipefail
@@ -108,10 +108,12 @@ set -euo pipefail
 : "${METADATA:?actual assembler metadata JSON}"
 : "${BLENDER_PY:?verified Blender Python}"
 test -f "$SOURCE" && test -f "$METADATA"
-h04=8d8911ac6789f05b6766ca5e5890eba03361f4e9
+h04=9674c19309d0304623f281c2a1bbbed675b4347a
+h14frame=f9ed512c519e46c296ac5a02efb1473261f26866
 h14=b568ca6c3bb21b820ce64bc396a56d1c89efd0e4
 git cat-file -e "$h04^{commit}" || git fetch --no-tags origin "$h04"
 git cat-file -e "$h14^{commit}" || git fetch --no-tags origin "$h14"
+git cat-file -e "$h14frame^{commit}" || git fetch --no-tags origin "$h14frame"
 stage=$(mktemp -d "${TMPDIR:-/tmp}/hero-h04.XXXXXXXX")
 area=art-src/hero-v2/materials
 git archive "$h04" "$area/apply_skin.py" "$area/prepare_locked_review.py" \
@@ -124,7 +126,10 @@ test "$(git hash-object "$stage/base.obj")" = d26635e9326e3cca30778fd7b9c00062b0
 test "$(git hash-object "$maps/baseColor.png")" = 41c3e4b96336b51d07f4cb971294f7ddd9f3713f
 test "$(git hash-object "$maps/orm.png")" = 379c5e60bbd469237e37f5e25a7a1f061eb690d6
 test "$(git hash-object "$maps/height-detail.png")" = 6a489307565a8886d7569c34aeb640de93fcec64
-test "$(git hash-object "$stage/$area/apply_skin.py")" = 956744747e14844b7f07b27d7eb9454053d81feb
+test "$(git hash-object "$stage/$area/apply_skin.py")" = d5defca746f9f98bf0a8e3071f2bc2cc6ffc203b
+test "$(git hash-object "$stage/$area/prepare_locked_review.py")" = 1b011375471533c21b74b8405c1c48d226226fd5
+git show "$h14frame:art-src/hero-v2/variants/family_studio.py" > "$stage/$area/family_studio.py"
+test "$(git hash-object "$stage/$area/family_studio.py")" = a3f7887eb52b2006ce680eaf22c83482d210f71a
 printf 'H04 stage: %s\n' "$stage"
 "$BLENDER_PY" "$stage/$area/prepare_locked_review.py" -- \
     "$SOURCE" "$stage/base.obj" "$maps" "$METADATA" "$stage/manifest.json"
@@ -135,9 +140,7 @@ printf 'H04 stage: %s\n' "$stage"
 H04 G1.17 adds four hand closeups for a total of nine paired views. The
 same camera locations, Euler angles and lens values are recorded for both
 materials. H14/LEAD must verify actual full-body framing (including hair
-and footwear), hand visibility and matched studio exposure. The nominal
-full-body camera distance is NOT proof of full-body coverage; inspect the
-actual frames and correct the shared review camera if needed, not the skin.
+and footwear), hand visibility and matched studio exposure. G1.19 supersedes the nominal full-body camera distance for the starter: reuse H14's exact evaluated-bounds helper, shared orthographic scale across four views, 8% planned margins, separate perspective closeups. Inspect actual frames for completeness; metadata completeness, Blender evaluation and camera output still require execution and review.
 Record actual source/render/manifest SHA256 and the full review receipt.
 Do not export the height-review blend as final art. Keep the pristine cage
 read-only; after master sculpt/retopo changes, H04 rebakes to the actual
@@ -150,3 +153,7 @@ vectors/bones: 9/5 view counts, repeatability, opposite directions,
 finite JSON and missing-bone rejection passed. Not Blender geometry,
 camera rotation, image coverage or actual rendering proof. The shell
 sequence above is a handoff, not an executed Blender build here.
+
+## G1.19 — reuse the H14 camera authority
+
+The earlier 85mm / height*2.3 perspective framing was implicated in actual cropped feet/crowns (H16 7640361017). At a 36mm sensor width and a square frame, its nominal center-plane vertical coverage is only 0.9741*height, even without footwear, hair or depth. This is a geometric estimate, not a measurement of the new master. The starter now uses H14's pinned `family_studio.py` directly; the legacy five-view calibration remains unchanged. The exact helper is staged only in scratch, not copied to the H04 repository tree. Both material states use the same recorded projected bounds, scale, margins and camera plan. The assembler declares all visible character meshes; the code checks body and bound garment inclusion, uniqueness, mesh type and render visibility, but cannot infer omitted unlisted hair/eyes. No new maps, artwork, Blender execution or H01/H16 acceptance. Actual perspective closeups, camera constraints, evaluated mesh list and render framing remain to be verified on the assembled source.
