@@ -401,10 +401,16 @@ const e = new THREE.Quaternion();
 const ident = new THREE.Quaternion();
 const wristWorld = new THREE.Vector3();
 
+/** Palm-ward nudge (wrist local) so gather/craft axe sits in the curled fingers, not beside them. */
+const H12_GRIP_NUDGE = new THREE.Vector3(0.028, -0.012, 0.035);
+
 function driveSockets(v: V2): void {
+  const grip = v.h12?.current === 'gather' || v.h12?.current === 'craft';
   for (const { socket, wrist, offset } of v.handAnchors) {
     if (!socket.parent) continue;
-    wrist.localToWorld(wristWorld.copy(offset));
+    wristWorld.copy(offset);
+    if (grip && socket.name === 'hero-held-tool') wristWorld.add(H12_GRIP_NUDGE);
+    wrist.localToWorld(wristWorld);
     socket.parent.worldToLocal(wristWorld);
     socket.position.copy(wristWorld);
   }
