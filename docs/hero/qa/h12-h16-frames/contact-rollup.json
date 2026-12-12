@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T23:04:26.527Z",
+  "utc": "2026-12-12T23:05:56.439Z",
   "tip": "3b40ca431",
   "gates": {
     "framing": "PASS",
@@ -36,5 +36,10 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs~0.25; gather tips~3.6cm; craft~2.6cm; reins clamp 0.35; contact HOLD (device + final wrap)."
+  "note": "Carry legs~0.25; gather tips~3.6cm; craft~2.6cm; reins clamp 0.35; wrap cams added; contact HOLD (device + final wrap).",
+  "wrapEvidence": [
+    "gather-wrap-956x440.png",
+    "craft-station-wrap-956x440.png",
+    "carry-close-956x440.png"
+  ]
 }

@@ -171,9 +171,15 @@ const lookGrip = handAim?.mid
   ? [handAim.mid[0], handAim.mid[1], handAim.mid[2]]
   : [pos.x + 0.15, pos.y + 0.7, pos.z + 1.05];
 await pCam(
-  [lookGrip[0] + 1.05, lookGrip[1] + 0.32, lookGrip[2] - 0.55],
+  [lookGrip[0] + 0.72, lookGrip[1] + 0.18, lookGrip[2] - 0.35],
   lookGrip,
   'craft-station-close-956x440.png',
+);
+// High three-quarter knife wrap evidence
+await pCam(
+  [lookGrip[0] + 0.48, lookGrip[1] + 0.52, lookGrip[2] - 0.28],
+  [lookGrip[0], lookGrip[1] - 0.02, lookGrip[2]],
+  'craft-station-wrap-956x440.png',
 );
 // Side: foot support vs kneeling carve pose
 await pCam(

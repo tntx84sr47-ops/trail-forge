@@ -90,11 +90,24 @@ await page.evaluate(() => {
   const hx = hand.matrixWorld.elements[12], hy = hand.matrixWorld.elements[13], hz = hand.matrixWorld.elements[14];
   const sx = sock.matrixWorld.elements[12], sy = sock.matrixWorld.elements[13], sz = sock.matrixWorld.elements[14];
   const lx = (hx + sx) * 0.5, ly = (hy + sy) * 0.5, lz = (hz + sz) * 0.5;
-  // Side-on grip read: right of facing, slightly above the palm/socket mid
-  tf.camAt([lx + 0.75, ly + 0.18, lz + 0.15], [lx, ly, lz]);
+  // Tighter side-on wrap read: right of facing, level with palm/socket mid
+  tf.camAt([lx + 0.55, ly + 0.08, lz + 0.12], [lx, ly - 0.02, lz]);
 });
 await page.waitForTimeout(220);
 await page.screenshot({ path: `${out}/gather-close-956x440.png` });
+await page.evaluate(() => {
+  const tf = window.__tf;
+  const root = tf.scene.getObjectByName('char-hero-adult');
+  const hand = root.getObjectByName('hand_r');
+  const sock = root.getObjectByName('hero-held-tool');
+  const hx = hand.matrixWorld.elements[12], hy = hand.matrixWorld.elements[13], hz = hand.matrixWorld.elements[14];
+  const sx = sock.matrixWorld.elements[12], sy = sock.matrixWorld.elements[13], sz = sock.matrixWorld.elements[14];
+  const lx = (hx + sx) * 0.5, ly = (hy + sy) * 0.5, lz = (hz + sz) * 0.5;
+  // High three-quarter wrap evidence
+  tf.camAt([lx + 0.42, ly + 0.55, lz - 0.35], [lx, ly - 0.02, lz]);
+});
+await page.waitForTimeout(220);
+await page.screenshot({ path: `${out}/gather-wrap-956x440.png` });
 await writeFile(`${out}/gather-grip-receipt.json`, JSON.stringify({
   utc: new Date().toISOString(),
   gapPalmSocketM: gap,
