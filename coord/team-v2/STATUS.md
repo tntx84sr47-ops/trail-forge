@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 14:36 America/New_York (19:36Z). Exact tip: `origin/main` = `2e64277a6` (gather grip nudge).
+Refresh 2026-12-12 14:45 America/New_York (19:45Z). Exact tip: `origin/main` = `6972c596` (grip nudge+ + Mount side/front).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -7,14 +7,14 @@ Refresh 2026-12-12 14:36 America/New_York (19:36Z). Exact tip: `origin/main` = `
 ## Landed (main)
 | Commit | What |
 |---|---|
-| `5fe2ed8fc` | axe-hide + Mount-on-horse |
-| `2e64277a6` | **gather/craft palm grip nudge** |
+| `031e5090e` | horseback astride seat + riderLift 1.50 |
+| `6972c596` | **stronger gather grip nudge + Mount side/front** |
 
 ## HERO wave result
 | Card | State | Evidence |
 |---|---|---|
-| H12 | grip nudge + on-horse | hero-glb-live H12_GRIP_NUDGE |
-| H16 | framing PASS / contact HOLD | re-review gather close |
+| H12 | horseback seat + grip nudge+ | mount GLB; H12_GRIP_NUDGE |
+| H16 | framing PASS / contact HOLD | on-horse side/front; gather close |
 | H01 | WAITING | owner A/B/C |
 
 Starter sha16 `d178a4cf1b1e0d49`. Public release **not** dispatched.
