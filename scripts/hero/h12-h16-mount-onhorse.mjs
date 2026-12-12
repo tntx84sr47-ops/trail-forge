@@ -56,6 +56,11 @@ const mounted = await page.evaluate(() => {
     const o = root?.getObjectByName(n);
     if (o) o.visible = false;
   }
+  // No axe while reviewing Mount-on-horse seat/rein contact
+  for (const n of ['hero-held-tool', 'tool:axe']) {
+    const o = root?.getObjectByName(n);
+    if (o) o.visible = false;
+  }
   return { playerMounted: !!st.player.mounted, horseMounted: !!h.mounted };
 });
 

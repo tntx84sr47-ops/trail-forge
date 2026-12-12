@@ -79,7 +79,16 @@ async function camHand() {
 }
 const results = [];
 for (const clip of clips) {
-  await page.evaluate((c) => { window.__tfHeroV2.forceH12 = c; }, clip);
+  await page.evaluate((c) => {
+    window.__tfHeroV2.forceH12 = c;
+    // H16: axe must not persist into carry/mount review frames
+    const root = window.__tf.scene.getObjectByName('char-hero-adult');
+    const showAxe = c === 'gather' || c === 'craft';
+    for (const n of ['hero-held-tool', 'tool:axe']) {
+      const o = root?.getObjectByName(n);
+      if (o) o.visible = showAxe;
+    }
+  }, clip);
   await page.waitForFunction((c) => window.__tfHeroV2.h12Clip === c && window.__tfHeroV2.h12Playing === 1, clip, { timeout: 10000 });
   await camFull();
   await seekH12(0.04);
