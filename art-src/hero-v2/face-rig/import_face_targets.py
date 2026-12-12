@@ -99,6 +99,149 @@ def resolve_source_ids(obj, name, count, body, approved_source_sha256):
     return ids
 
 
+# Measured Blender rest-bake differential. No guessed per-bone weights.
+REST_TOL_M = 3e-6
+PROBE_M = .05
+
+
+def measured_rows(ids, rest, probes, holdout, offset):
+    """Recover mesh-local LBS Jacobian columns and independently verify a probe."""
+    n = len(ids)
+    if len(set(ids)) != n or any(len(x) != n for x in [rest,*probes,holdout]) or len(probes) != 3:
+        raise ValueError('rest probe coverage mismatch')
+    rows = []
+    worst = 0.
+    for k,i in enumerate(ids):
+        p = rest[k]
+        q = [v[k] for v in probes]
+        actual = holdout[k]
+        if any(len(v) != 3 or not all(map(math.isfinite,v)) for v in [p,*q,actual]):
+            raise ValueError('nonfinite rest probe')
+        m = [[(q[j][a]-p[a])/PROBE_M for j in range(3)] for a in range(3)]
+        expected = tuple(p[a]+d for a,d in enumerate(transform(offset,m)))
+        err = math.dist(expected,actual)
+        if err > REST_TOL_M:
+            raise ValueError('nonlinear or inconsistent rest probe at source ID '+str(i))
+        worst = max(worst,err)
+        rows.append([i,list(p),m])
+    return rows,worst
+
+
+def capture_rest_bake(body, stage_dir, output):
+    """H10 calls AFTER arm aims, immediately BEFORE applying H_Skin.
+
+    Samples the actual modifier on a temporary copy, not a competing rig.
+    Does not alter body, arm, or the saved stage. Save the receipt and use
+    its SHA256 after the normal rest bake, before shape import.
+    """
+    import bpy
+    from mathutils import Vector
+    stage_dir, output = pathlib.Path(stage_dir), pathlib.Path(output)
+    source = (stage_dir/'joined-source.obj').read_bytes()
+    stage = json.loads((stage_dir/'receipt.json').read_text())
+    digest = hashlib.sha256(source).hexdigest()
+    if (stage['sourceSha256'] != digest or stage['baseGitBlob'] != BASE_BLOB
+            or stage['sourceVertices'] != 19158 or stage['bodyIds'] != 13380
+            or stage['sourceIdAttribute'] != 'source_id' or stage['sourceIdBase'] != 0
+            or stage['axisConvention'] != 'source-X,Yup,Zfront_to_blender-X,-Yfront,Zup'):
+        raise ValueError('invalid authoritative stage')
+    s,origin = stage['metresPerRawUnit'],stage['rawOriginXYZ']
+    if (not math.isfinite(s) or s <= 0 or len(origin) != 3 or not all(map(math.isfinite,origin))
+            or stage['deltaMatrix'] != [s,0,0,0,0,-s,0,s,0]):
+        raise ValueError('invalid staged transform')
+    if output.exists():
+        raise ValueError('fresh rest receipt required')
+    ids = resolve_source_ids(body,'source_id',19158,set(range(13380)),digest)
+    mods = list(body.modifiers)
+    if (body.type != 'MESH' or body.data.shape_keys is not None or body.constraints
+            or body.animation_data is not None or not body.matrix_local.is_identity
+            or len(mods) != 1 or mods[0].type != 'ARMATURE' or mods[0].object != body.parent
+            or not mods[0].use_vertex_groups or mods[0].use_bone_envelopes
+            or mods[0].vertex_group or mods[0].use_deform_preserve_volume
+            or not mods[0].show_viewport or not mods[0].show_render):
+        raise ValueError('requires a single ordinary linear H_Skin modifier')
+    raw = [tuple(map(float,line.split()[1:])) for line in source.decode().splitlines() if line.startswith('v ')]
+    if len(raw) != 19158 or any(len(v)!=3 or not all(map(math.isfinite,v)) for v in raw):
+        raise ValueError('invalid staged positions')
+    original = [v.co.copy() for v in body.data.vertices]
+    for i,p in zip(ids,original):
+        x,y,z = (raw[i][j]-origin[j] for j in range(3))
+        if math.dist(p,(s*x,-s*z,s*y)) > REST_TOL_M:
+            raise ValueError('pre-bake stage coordinate mismatch at '+str(i))
+    probe = body.copy()
+    probe.data = body.data.copy()
+    mesh_copy = probe.data
+    try:
+        bpy.context.scene.collection.objects.link(probe)
+        def sample(offset):
+            for v,p in zip(probe.data.vertices,original):
+                v.co = p + Vector(offset)
+            probe.data.update()
+            bpy.context.view_layer.update()
+            evaluated = probe.evaluated_get(bpy.context.evaluated_depsgraph_get())
+            mesh = evaluated.to_mesh()
+            try:
+                attr = mesh.attributes.get('source_id')
+                if (attr is None or [v.value for v in attr.data] != ids
+                        or len(mesh.vertices) != len(ids)):
+                    raise ValueError('evaluated rest correspondence mismatch')
+                return [tuple(v.co) for v in mesh.vertices]
+            finally:
+                evaluated.to_mesh_clear()
+        rest = sample((0.,0.,0.))
+        probes = [sample(tuple(PROBE_M if i==j else 0. for i in range(3))) for j in range(3)]
+        offset = (.017,-.023,.011)
+        rows,worst = measured_rows(ids,rest,probes,sample(offset),offset)
+        # Compare baseline duplicate with original evaluated geometry.
+        ev = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        mesh = ev.to_mesh()
+        try:
+            attr = mesh.attributes.get('source_id')
+            if (attr is None or [v.value for v in attr.data] != ids
+                    or len(mesh.vertices) != len(ids)
+                    or any(math.dist(v.co,p)>REST_TOL_M for v,p in zip(mesh.vertices,rest))):
+                raise ValueError('probe copy differs from actual posed body')
+        finally:
+            ev.to_mesh_clear()
+    finally:
+        bpy.data.objects.remove(probe,do_unlink=True)
+        if mesh_copy.users == 0:
+            bpy.data.meshes.remove(mesh_copy)
+    receipt = {'schema':'h05-rest-bake/1','sourceSha256':digest,
+               'rawToPreMesh':stage['deltaMatrix'],'probeM':PROBE_M,
+               'maxHoldoutErrorM':worst,'rows':rows}
+    with output.open('x',encoding='utf-8') as f:
+        json.dump(receipt,f,allow_nan=False,separators=(',',':'))
+        f.write('\n')
+    return hashlib.sha256(output.read_bytes()).hexdigest()
+
+
+def validate_rest_bake(receipt, ids, positions, source_sha, raw_matrix):
+    """Bind the recorded differential to this exact post-bake mesh by ID."""
+    if (receipt['schema'] != 'h05-rest-bake/1' or receipt['sourceSha256'] != source_sha
+            or receipt['rawToPreMesh'] != [x for row in raw_matrix for x in row]
+            or receipt['probeM'] != PROBE_M
+            or not 0 <= receipt['maxHoldoutErrorM'] <= REST_TOL_M):
+        raise ValueError('rest receipt contract mismatch')
+    rows = receipt['rows']
+    table = {i:(p,m) for i,p,m in rows}
+    if len(rows) != len(ids) or len(table) != len(ids) or set(table) != set(ids) or len(positions) != len(ids):
+        raise ValueError('rest receipt source coverage mismatch')
+    result = {}
+    for i,actual in zip(ids,positions):
+        p,m = table[i]
+        if (len(p)!=3 or len(actual)!=3 or not all(map(math.isfinite,(*p,*actual)))
+                or len(m)!=3 or any(len(row)!=3 or not all(map(math.isfinite,row)) for row in m)
+                or math.dist(p,actual)>REST_TOL_M):
+            raise ValueError('post-bake geometry mismatch at source ID '+str(i))
+        result[i] = m
+    return result
+
+
+def rest_mapped_deltas(target, ids, raw_matrix, differential):
+    return [transform(transform(target.get(i,(0.,0.,0.)),raw_matrix),differential[i]) for i in ids]
+
+
 def source_bank(root, count):
     manifest = json.loads((root/'SOURCE-PINS.json').read_text())
     if manifest['source_commit'] != 'a8bc2d54ff0ac92e78ff71431b1023eda42bf482':
@@ -165,7 +308,36 @@ def self_test():
         except ValueError:
             continue
         raise AssertionError('nonbijective production source IDs accepted: '+str(values))
-    print('PASS: target parser, invalid controls, source grouping, blend, transform, UV copies, missing-body gate, weight gate, six source-ID controls')
+    # Actual per-vertex differential must retain rotation, not translation.
+    rest = [(1.,2.,3.),(0.,0.,0.)]
+    mats = [[[0.,-1.,0.],[1.,0.,0.],[0.,0.,1.]],
+            [[.9,0.,0.],[0.,1.,0.],[0.,0.,.95]]]
+    def probe(d):
+        return [tuple(x+y for x,y in zip(p,transform(d,m))) for p,m in zip(rest,mats)]
+    offset = (.017,-.023,.011)
+    probes = [probe(tuple(PROBE_M if i==j else 0. for i in range(3))) for j in range(3)]
+    rows,worst = measured_rows([0,1],rest,probes,probe(offset),offset)
+    assert worst < 1e-12
+    raw = [[.1,0,0],[0,0,-.1],[0,.1,0]]
+    rec = {'schema':'h05-rest-bake/1','sourceSha256':digest,
+           'rawToPreMesh':[x for row in raw for x in row],
+           'probeM':PROBE_M,'maxHoldoutErrorM':worst,'rows':rows}
+    diff = validate_rest_bake(rec,[1,0],rest[::-1],digest,raw)
+    actual = rest_mapped_deltas({0:(1.,0.,0.)},[1,0],raw,diff)
+    assert math.dist(actual[1],(0.,.1,0.)) < 1e-12 and actual[0] == (0.,0.,0.)
+    try:
+        measured_rows([0,1],rest,probes,[(1.,2.,4.),(0.,0.,0.)],offset)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('invalid holdout accepted')
+    try:
+        validate_rest_bake(rec,[0,1],[(1.,2.,4.),rest[1]],digest,raw)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('different baked geometry accepted')
+    print('PASS: target/parser, source IDs, measured rest differential, holdout and post-bake controls')
 
 
 def main(argv):
@@ -180,12 +352,14 @@ def main(argv):
     p.add_argument('--approved-source-sha256', help='Exact approved H02 full morphed source OBJ SHA256')
     p.add_argument('--weights', nargs=3, type=float)
     p.add_argument('--matrix', nargs=9, type=float, help='Raw hm08 delta to mesh-local 3x3, row major; approved by H02/H10')
+    p.add_argument('--rest-bake-receipt', type=pathlib.Path)
+    p.add_argument('--rest-bake-sha256')
     p.add_argument('--output-blend', type=pathlib.Path)
     a = p.parse_args(argv)
     if a.self_test:
         self_test()
         return
-    if any(v is None for v in (a.source_intake,a.base_obj,a.input_blend,a.input_sha256,a.object,a.approved_source_sha256,a.weights,a.matrix,a.output_blend)):
+    if any(v is None for v in (a.source_intake,a.base_obj,a.input_blend,a.input_sha256,a.object,a.approved_source_sha256,a.weights,a.matrix,a.rest_bake_receipt,a.rest_bake_sha256,a.output_blend)):
         p.error('all production arguments are required; no default identity or transform')
     if a.output_blend.suffix != '.blend' or a.output_blend.exists() or not a.output_blend.parent.is_dir():
         p.error('output must be a fresh .blend in an existing directory')
@@ -209,12 +383,21 @@ def main(argv):
         ids = resolve_source_ids(obj, a.source_id_attribute, count, body, a.approved_source_sha256)
     except ValueError as exc:
         p.error(str(exc))
+    raw_receipt = a.rest_bake_receipt.read_bytes()
+    if hashlib.sha256(raw_receipt).hexdigest() != a.rest_bake_sha256.lower():
+        p.error('rest-bake receipt pin mismatch')
+    try:
+        differential = validate_rest_bake(json.loads(raw_receipt),ids,
+                                           [tuple(v.co) for v in obj.data.vertices],
+                                           a.approved_source_sha256.lower(),m)
+    except ValueError as exc:
+        p.error(str(exc))
     prepared = {}
     omitted_nonbody = {}
     present = set(ids)
     for name in names:
         raw = blend_targets([bank[g][name] for g in GROUPS], a.weights)
-        prepared[name] = mapped_deltas(raw, ids, body, m)
+        prepared[name] = rest_mapped_deltas(raw, ids, m, differential)
         omitted_nonbody[name] = sorted(set(raw).difference(present).difference(body))
     basis = obj.shape_key_add(name='Basis', from_mix=False)
     obj.data.shape_keys.use_relative = True
@@ -225,7 +408,7 @@ def main(argv):
         for i, v in enumerate(delta):
             key.data[i].co = tuple(basis.data[i].co[j]+v[j] for j in range(3))
     bpy.ops.wm.save_as_mainfile(filepath=str(a.output_blend.resolve()), compress=True)
-    print(json.dumps({'status':'candidate shapes only; artist/contact/export review required', 'keys':names, 'vertices':len(ids), 'input_sha256':a.input_sha256, 'output_sha256':hashlib.sha256(a.output_blend.read_bytes()).hexdigest(), 'weights':a.weights, 'matrix':m, 'source_id_attribute':a.source_id_attribute, 'approved_source_sha256':a.approved_source_sha256, 'omitted_nonbody_source_ids':omitted_nonbody}, indent=2))
+    print(json.dumps({'status':'candidate shapes only; artist/contact/export review required', 'keys':names, 'vertices':len(ids), 'input_sha256':a.input_sha256, 'output_sha256':hashlib.sha256(a.output_blend.read_bytes()).hexdigest(), 'weights':a.weights, 'matrix':m, 'source_id_attribute':a.source_id_attribute, 'approved_source_sha256':a.approved_source_sha256, 'rest_bake_sha256':a.rest_bake_sha256,'omitted_nonbody_source_ids':omitted_nonbody}, indent=2))
 
 
 if __name__ == '__main__':
