@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T20:47:38.858Z",
-  "tip": "47fe39783",
+  "utc": "2026-12-12T20:49:53.306Z",
+  "tip": "60c2f0b20",
   "results": [
     {
       "clip": "gather",
@@ -28,5 +28,5 @@
     "close",
     "station"
   ],
-  "note": "H16 seek; mount palm-anchored reins + saddle 0.22; craft/gather wraps; contact HOLD (device open)"
+  "note": "H16 seek; tool handle z=0 palm seat; mount saddle/reins; contact HOLD (device open)"
 }
