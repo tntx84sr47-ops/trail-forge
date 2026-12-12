@@ -1,0 +1,43 @@
+diff --git a/client/src/world/builds.ts b/client/src/world/builds.ts
+--- a/client/src/world/builds.ts
++++ b/client/src/world/builds.ts
+@@ -7,7 +7,7 @@
+ import { BUILD_DRAW_DIST, BUILD_DRAW_MAX } from './lod.ts';
+ import { createFarImpostor, createMidBuilding, type BuildLod } from './build-lod.ts';
+ import { disposeLodHolder, isLodHolder, lodHolder, showLod } from './build-lod-cache.ts'; // ==== WORLD ==== W20 keep built LOD levels // WORLD W-A1: buildLodLevel → bandLevel
+-import { bandKeep, bandLevel } from './lod-band.ts'; // ==== WORLD ==== W-A1
++import { bandKeep, bandLevel, LOD_BAND } from './lod-band.ts'; // ==== WORLD ==== W-A1
+ import { BUILD_LOD_MID, BUILD_LOD_NEAR } from './build-lod-budget.ts'; // ==== WORLD ==== W-A1
+ import { WorkshopArtLive } from './workshop-art-live.ts'; // ==== LEAD ==== workshop art in the game
+ import { createNativeBuildingMesh, setFallbackVillageNight } from './village-meshes.ts';
+@@ -100,6 +100,21 @@
+   const geo=b.stage==='frame'?makeBoxes(b.id,size,true):new THREE.BoxGeometry(size[0]!, .18,size[2]!);
+   boxProject(geo);bakeBuildColors(geo,b.uid,b.rot,true);const mesh=new THREE.Mesh(geo,material(b.stage==='frame'?'wood_planks':'stone_wall'));mesh.position.y=b.stage==='frame'?size[1]!/2:.09;g.add(mesh);return g;
+ }
++/** Conservative broad phase. Do not cache mutable building coordinates:
++ * network snapshots, world switches and construction may replace them in place.
++ * Keep a whole-metre guard beyond the widest sticky distance, then let
++ * bandKeep perform the unchanged exact circular distance selection. */
++function buildDrawCandidates(builds:readonly PlacedBuild[],fx:number,fz:number){
++  const limit=BUILD_DRAW_DIST*(1+LOD_BAND)+1;
++  const candidates:{b:PlacedBuild;id:string;d:number}[]=[];
++  for(const b of builds){
++    const dx=b.x-fx,dz=b.z-fz;
++    if(Math.abs(dx)>limit||Math.abs(dz)>limit)continue;
++    candidates.push({b,id:b.uid,d:Math.hypot(dx,dz)});
++  }
++  return candidates;
++}
++
+ export class BuildView {
+   readonly group=new THREE.Group();
+   readonly ghost=new THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>(new THREE.BoxGeometry(1,1,1),new THREE.MeshStandardMaterial({transparent:true,opacity:.27,color:0x7dba6a,emissive:0x7dba6a,emissiveIntensity:.22,depthWrite:false,side:THREE.DoubleSide}));
+@@ -141,7 +156,7 @@
+   sync(builds:PlacedBuild[],wardOn:boolean,camp:{x:number;y:number;z:number},radius:number,focus?:{x:number;z:number},state?:GameState,heightAt?:(x:number,z:number)=>number,previousCalls=0){
+     const now=performance.now()/1000,dt=this.lastTime?Math.min(.1,Math.max(0,now-this.lastTime)):0;this.lastTime=now;
+     const fx=focus?.x??camp.x,fz=focus?.z??camp.z;
+-    const near=bandKeep(builds.map(b=>({b,id:b.uid,d:Math.hypot(b.x-fx,b.z-fz)})),new Set(this.meshes.keys()),BUILD_DRAW_DIST,BUILD_DRAW_MAX);const keep=new Set(near.map(x=>x.b.uid)); // ==== WORLD ==== W-A1 sticky draw set (no strobe at 160 m / rank 28)
++    const near=bandKeep(buildDrawCandidates(builds,fx,fz),new Set(this.meshes.keys()),BUILD_DRAW_DIST,BUILD_DRAW_MAX);const keep=new Set(near.map(x=>x.b.uid)); // ==== WORLD ==== W-A1 sticky draw set (no strobe at 160 m / rank 28)
+     const liveIds=new Set(builds.map(b=>b.uid));for(const id of this.knownStages.keys())if(!liveIds.has(id))this.knownStages.delete(id);
+     for(const {b,d} of near){
+       const stage=b.stage??'done';const prev=this.knownStages.get(b.uid);const changed=this.seenWorld&&prev!==stage;
