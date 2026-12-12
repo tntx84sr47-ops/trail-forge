@@ -114,6 +114,34 @@ def capture(scene, camera, arm, height, out, prefix):
     scene.render.filepath = str(out / f"{prefix}-head.png")
     bpy.ops.render.render(write_still=True)
 
+def validate_wardrobe(scene, body, manifest):
+    # Legacy adult calibration has its garments on H_Body. The new fitted
+    # starter must explicitly name the actual garment objects/materials.
+    kind = manifest.get("reviewKind", "adult-calibration")
+    require(kind in ("adult-calibration", "starter-review"), "unknown review kind")
+    bindings = manifest.get("wardrobeBindings")
+    if bindings is None:
+        require(kind == "adult-calibration", "starter needs explicit wardrobe bindings")
+        bindings = [{"object": body.name, "material": name} for name in ("H_Tee", "H_Trunks")]
+    require(isinstance(bindings, list) and len(bindings) > 0, "empty wardrobe bindings")
+    if kind == "starter-review":
+        require(bool(manifest.get("wardrobeReviewRef", "").strip()), "missing wardrobe review reference")
+    seen, result = set(), []
+    for binding in bindings:
+        require(isinstance(binding, dict) and set(binding) == {"object", "material"}, "invalid wardrobe binding")
+        name, material = binding["object"], binding["material"]
+        require(isinstance(name, str) and bool(name.strip()) and isinstance(material, str) and bool(material.strip()), "invalid wardrobe name")
+        require((name, material) not in seen and material != "H_Skin", "duplicate binding or skin used as wardrobe")
+        seen.add((name, material))
+        ob = scene.objects.get(name)
+        require(ob is not None and ob.type == "MESH" and not ob.hide_render, "missing/render-hidden garment: " + name)
+        slots = {i for i, mat in enumerate(ob.data.materials) if mat and mat.name == material}
+        require(bool(slots), "missing garment material: " + material)
+        faces = sum(p.material_index in slots for p in ob.data.polygons)
+        require(faces > 0, "empty garment material: " + material)
+        result.append({"object": name, "material": material, "faces": faces})
+    return kind, result
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     require(len(args) == 3, "usage: apply_skin.py -- SOURCE.blend MAP_MANIFEST.json NEW_OUTPUT_DIR")
@@ -142,8 +170,7 @@ def main():
     pin, faces = uv_digest(body.data, slot, uv)
     require(pin == m["skinUvSha256"], "skin UV/layout mismatch: " + pin)
     require(bpy.context.scene.camera is not None, "missing saved studio camera")
-    require(all(s in [x.name for x in body.data.materials if x] for s in ("H_Tee", "H_Trunks")),
-            "G1 clothed source required")
+    review_kind, wardrobe = validate_wardrobe(bpy.context.scene, body, m)
     images = {}
     for role, size in zip(("baseColor", "normal", "orm"), dims[m["tier"]]):
         images[role] = load_map(manifest.parent, m["maps"][role], role, size)
@@ -163,6 +190,7 @@ def main():
     receipt = {"status":"MATERIAL_REVIEW_NOT_FINAL_ART", "sourceBlendSha256":m["sourceBlendSha256"],
                "skinUvSha256":pin, "skinFaces":faces, "tier":m["tier"], "identity":m["identity"],
                "mapManifestSha256":digest(manifest), "blender":bpy.app.version_string,
+               "reviewKind":review_kind, "wardrobeBindings":wardrobe, "wardrobeReviewRef":m.get("wardrobeReviewRef"),
                "files":{p.name:{"sha256":digest(p),"bytes":p.stat().st_size} for p in sorted(out.iterdir()) if p.is_file()}}
     (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 
