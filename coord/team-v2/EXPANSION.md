@@ -1,0 +1,8 @@
+# TEAM V2 expansion — 2026-12-12
+Owner direction: expand available capacity in integration and world content; no duplicate production ownership. Current observed main cfd4a970e85262dbac13e56306f1742dd76bcc7e. Cursor sole main integrator. Public release HOLD.
+
+Wave 1: I01 native Blender/hero preflight (#1407); I02 runtime/test integration (#1393); W01 existing world route survey (#181/#375); W02 settlement block intake (#181/#375). Activate max 2–3 first; others stage. Wave 2 W03 ecology, W04 content/NPC/discoveries, W05 map/navigation, WAIT for first-wave geometry/route/ownership.
+Cards under cards/I01.md ... cards/W05.md. Each role first identifies live base, existing branch/owner and exact paths; no production edit without explicit owner/Lead ACK. No merge authority, default, deploy, save migration or competing runtime. Existing WORLD/ITEMS/COMBAT/GFX/GROK/native ART scopes remain unchanged. Legacy VISUAL Ixx/Wxx IDs are not TEAM V2 role IDs.
+World goal: existing Moontrail v2 seeded camp→lake→forest/village playable golden scene first, preserve region packs/discoveries. Baelo Claudia #1056 is separate staged historical design (500×500m proposal, no migration). One settlement/route loop with actual captures, reachability, stable IDs, RU/EN, bounded performance. No new world engine or standalone economy.
+Integration goal: executable native/checkout work, tested PRs and short receipts to Cursor; lack of toolchain = report exact blocker, no repeated reports. H01/H16/H15 retain art/QA/device authority. Existing owners can decline or adjust path claim.
+Short launch: TEAM V2 <ROLE>. Repo tntx84sr47-ops/trail-forge. Ref coord/team-v2-20261212. Read only coord/team-v2/cards/<ROLE>.md; execute NEXT or stop. No old chat or binary payloads.
