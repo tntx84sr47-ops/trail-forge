@@ -1,0 +1,50 @@
+{
+  "status": "LOCAL_SASH_DETAIL_ART_CANDIDATE_NOT_FITTED",
+  "vertices": 2231,
+  "triangles": 4256,
+  "welded_vertices": 2134,
+  "bad_oriented_edges": 0,
+  "min_triangle_area_m2": 5.001606120122865e-7,
+  "thickness_m": 0.0011,
+  "bounds_m": [
+    [
+      -0.04927181579174418,
+      0.07249725415026065
+    ],
+    [
+      -0.20932697584883797,
+      0.04040393110166514
+    ],
+    [
+      0.001885705879801604,
+      0.057249765497021286
+    ]
+  ],
+  "parts": [
+    {
+      "name": "Tail_Long",
+      "first": 0,
+      "count": 1624,
+      "vertices": 851,
+      "centerline_length_m": 0.21263394146860073,
+      "volume_m3": 0.000008371666974069326
+    },
+    {
+      "name": "Tail_Short",
+      "first": 1624,
+      "count": 1360,
+      "vertices": 713,
+      "centerline_length_m": 0.1736110101763099,
+      "volume_m3": 0.000006556290824558118
+    },
+    {
+      "name": "Knot_Cover",
+      "first": 2984,
+      "count": 1272,
+      "vertices": 667,
+      "centerline_length_m": 0.12138530661152028,
+      "volume_m3": 0.000003905319422263805
+    }
+  ],
+  "limitations": "Three separate closed folded ribbons sculpted as knot cover and tails, not physically tied or simulated. Component overlap not tested, no body, band or tunic fit, no cloth physics, weight transfer, Blender/game or visual approval."
+}

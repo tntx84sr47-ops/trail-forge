@@ -1,0 +1,5 @@
+newmtl H08_DarkWoolReview
+Kd 1 1 1
+Ks 0.025 0.025 0.025
+Ns 4
+map_Kd ../materials/starter-textiles-review/dark-wool-basecolor.png
