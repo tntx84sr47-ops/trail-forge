@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "baseCommit": "06342635368f21eeda9442bb04366e0d4742ae15",
+  "baseCommit": "8390e05e73a3ef867ece4f1baec9dc28e972edb4",
   "sourceCommit": "3dd4b202ab5c2f1ac47e391d89302e0258ca3803",
   "basePath": "art-src/hero-v2/mh-cc0/data/3dobjs/base.obj",
   "baseBlob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
@@ -122,68 +122,68 @@
     },
     {
       "name": "african-female-old.target.gz",
-      "path": "art-src/hero-v2/variants/age-source/targets/african-female-old.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/african-female-old.target.gz",
       "sha": "8325de883465696e8e9af870a6ff63084b064408",
       "bytes": 125676,
-      "source": "mpfb2",
+      "source": "main",
       "upstreamPath": "src/mpfb/data/targets/macrodetails/african-female-old.target.gz"
     },
     {
       "name": "african-male-old.target.gz",
-      "path": "art-src/hero-v2/variants/age-source/targets/african-male-old.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/african-male-old.target.gz",
       "sha": "52f833c2999def4127db26f838e5779f77cbca81",
       "bytes": 127252,
-      "source": "mpfb2",
+      "source": "main",
       "upstreamPath": "src/mpfb/data/targets/macrodetails/african-male-old.target.gz"
     },
     {
       "name": "asian-female-old.target.gz",
-      "path": "art-src/hero-v2/variants/age-source/targets/asian-female-old.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/asian-female-old.target.gz",
       "sha": "ef1e37933901962b9f45c4aa41198741f67becc7",
       "bytes": 135183,
-      "source": "mpfb2",
+      "source": "main",
       "upstreamPath": "src/mpfb/data/targets/macrodetails/asian-female-old.target.gz"
     },
     {
       "name": "asian-male-old.target.gz",
-      "path": "art-src/hero-v2/variants/age-source/targets/asian-male-old.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/asian-male-old.target.gz",
       "sha": "e142a2b4327ff25a6b1b48b99d3e9f7db8de5ee8",
       "bytes": 130281,
-      "source": "mpfb2",
+      "source": "main",
       "upstreamPath": "src/mpfb/data/targets/macrodetails/asian-male-old.target.gz"
     },
     {
       "name": "caucasian-female-old.target.gz",
-      "path": "art-src/hero-v2/variants/age-source/targets/caucasian-female-old.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/caucasian-female-old.target.gz",
       "sha": "6bcb4ae250919d5f177da08381229a61ab31cdff",
       "bytes": 116944,
-      "source": "mpfb2",
+      "source": "main",
       "upstreamPath": "src/mpfb/data/targets/macrodetails/caucasian-female-old.target.gz"
     },
     {
       "name": "caucasian-male-old.target.gz",
-      "path": "art-src/hero-v2/variants/age-source/targets/caucasian-male-old.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/caucasian-male-old.target.gz",
       "sha": "f14d7c89660d73c12758623634c4d4f9d0160fb2",
       "bytes": 112944,
-      "source": "mpfb2",
+      "source": "main",
       "upstreamPath": "src/mpfb/data/targets/macrodetails/caucasian-male-old.target.gz"
     },
     {
       "name": "universal-female-old-averagemuscle-averageweight.target.gz",
-      "path": "art-src/hero-v2/variants/age-source/targets/universal-female-old-averagemuscle-averageweight.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/universal-female-old-averagemuscle-averageweight.target.gz",
       "sha": "32c60988a64ff1b3f2907ff8181a210c0ac68978",
       "bytes": 76,
-      "source": "mpfb2",
+      "source": "main",
       "upstreamPath": "src/mpfb/data/targets/macrodetails/universal-female-old-averagemuscle-averageweight.target.gz"
     },
     {
       "name": "universal-male-old-averagemuscle-averageweight.target.gz",
-      "path": "art-src/hero-v2/variants/age-source/targets/universal-male-old-averagemuscle-averageweight.target.gz",
+      "path": "art-src/hero-v2/mh-cc0/data/targets/macrodetails/universal-male-old-averagemuscle-averageweight.target.gz",
       "sha": "2f566bec26a14011818209bbf0867d1309d79805",
       "bytes": 74,
-      "source": "mpfb2",
+      "source": "main",
       "upstreamPath": "src/mpfb/data/targets/macrodetails/universal-male-old-averagemuscle-averageweight.target.gz"
     }
   ],
-  "scope": "CC0 original old targets, authoring only. H01 starter recipe c627aa4e remains the only authorized art review. Mature macro coefficient is not approved; no new runtime or model."
+  "scope": "24 exact macro inputs now canonical in LEAD vendor. No duplicate source escrow needed. Equal-weight neutral macro probe only; not approved age or father identity calibration."
 }

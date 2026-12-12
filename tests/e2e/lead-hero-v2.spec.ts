@@ -6,8 +6,9 @@ import { launch } from './helpers/touch';
  *  with a free side camera; the default game (no flag) loads nothing. The mesh is the CONTRACT DUMMY, not character art. */
 const FLAG = '?jac=0&herov2=hero-contract-dummy';
 const G1 = '?jac=0&herov2=hero-g1-adult-male';
+const FA = '?jac=0&herov2=hero-g1-father-a';
 
-for (const [flag, tag, bones] of [[FLAG, 'dummy', 12], [G1, 'g1', 15]] as const) test(`hero v2 ${tag}: follows the hero joints (idle, walk, run)`, async () => {
+for (const [flag, tag, bones] of [[FLAG, 'dummy', 12], [G1, 'g1', 15], [FA, 'father-a', 15]] as const) test(`hero v2 ${tag}: follows the hero joints (idle, walk, run)`, async () => {
   test.setTimeout(300_000);
   const { browser, page } = await launch({ width: 956, height: 440 }, flag);
   const errs: string[] = [];

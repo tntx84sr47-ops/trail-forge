@@ -1,4 +1,4 @@
-"""Stage H14's eight pinned MPFB2 inputs for the existing LEAD reader.
+"""Verify and optionally copy the canonical LEAD data for an isolated age-source run.
 No Blender invocation, preset changes, or writes to the vendored source.
 """
 import argparse
@@ -27,26 +27,21 @@ def install(root, dest, pins):
         raise ValueError("fresh output outside checkout required")
     verify(root / pins["basePath"], pins["baseBlob"])
     names = set()
-    old = []
     for item in pins["inputs"]:
         name = item["name"]
         if Path(name).name != name or name in names:
             raise ValueError("invalid or duplicate target name")
         names.add(name)
         verify(root / item["path"], item["sha"], item["bytes"])
-        if item["source"] == "mpfb2":
-            if (vendor / "targets/macrodetails" / name).exists():
-                raise ValueError(f"unexpected existing mature target: {name}")
-            old.append(item)
-    if len(names) != 24 or len(old) != 8:
-        raise ValueError("expected 24 pinned inputs including eight mature files")
+        if (root / item["path"]).resolve() != (vendor / "targets/macrodetails" / name).resolve():
+            raise ValueError("noncanonical target path")
+    if len(names) != 24:
+        raise ValueError("expected 24 pinned macro inputs")
     # Copy rather than symlink so an executor cannot accidentally edit main's data.
     shutil.copytree(vendor, dest, symlinks=False)
-    for item in old:
-        target = dest / "targets/macrodetails" / item["name"]
-        with target.open("xb") as out:
-            out.write((root / item["path"]).read_bytes())
-        verify(target, item["sha"], item["bytes"])
+    for item in pins["inputs"]:
+        verify(dest / "targets/macrodetails" / item["name"], item["sha"], item["bytes"])
+    verify(dest / "3dobjs/base.obj", pins["baseBlob"])
     return dest
 
 
