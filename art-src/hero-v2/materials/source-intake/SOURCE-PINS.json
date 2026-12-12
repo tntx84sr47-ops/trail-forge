@@ -1,0 +1,63 @@
+{
+  "status": "REFERENCE_INPUT_ONLY_NOT_APPROVED_ART",
+  "file": "young_lightskinned_male_diffuse.png",
+  "git_blob": "fa606a870104bb821b3c917aead95efc28505478",
+  "bytes": 3693828,
+  "dimensions": [
+    2048,
+    2048
+  ],
+  "parts": [
+    {
+      "file": "parts/00.b64",
+      "git_blob": "0350f230232d7157953e25df71ea93930e922139"
+    },
+    {
+      "file": "parts/01.b64",
+      "git_blob": "1ff0d3e926c31eff5f93d038510d5a23abcf42f7"
+    },
+    {
+      "file": "parts/02.b64",
+      "git_blob": "3ccfc6f5875418d20fa8156f95313d149071ae0e"
+    },
+    {
+      "file": "parts/03.b64",
+      "git_blob": "bdd1e895aa1c348a813da47f0a06147ce8e7a4ad"
+    },
+    {
+      "file": "parts/04.b64",
+      "git_blob": "c11b804a029ecac10f49530da36b01af4ecd5d00"
+    },
+    {
+      "file": "parts/05.b64",
+      "git_blob": "eec62593d75a8e37d8c60eb278a829f403cf9415"
+    },
+    {
+      "file": "parts/06.b64",
+      "git_blob": "020483854a09c737807915a9ba9f00040667a073"
+    },
+    {
+      "file": "parts/07.b64",
+      "git_blob": "e22e266277c44a090ce492375905b5bf10e5f219"
+    },
+    {
+      "file": "parts/08.b64",
+      "git_blob": "250248925452e3402bebdf547dab3ee9fa6c490d"
+    }
+  ],
+  "source": {
+    "repo": "PeterFacina/richs-houseboat",
+    "commit": "2110bbef8b49c3987638f03d952082cd7f04e9d3",
+    "path": "godot-cove/pedestrians/textures/young_lightskinned_male_diffuse.png",
+    "matching_mirror": "cb8010d6/sport-games@d0ef5f05166e133cf03b524986bb86e9af229708:game/assets/characters/rider0_young_lightskinned_male_diffuse.png"
+  },
+  "provenance": {
+    "record": "data/art-manifest/hero-authored-skin.json",
+    "blob": "978509ffc2c697a077029e98c951dd7c7a5ea9d2",
+    "license_recorded": "CC0-1.0",
+    "official_pack": "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip",
+    "note": "PNG blob matches existing project manifest and two mirrors. Official archive not independently downloaded. LEAD must confirm provenance before production. No other mirror files copied."
+  },
+  "joined_source_candidate": "b568ca6c3bb21b820ce64bc396a56d1c89efd0e4",
+  "usage": "Reference only; baked shading and scalp stubble, not pure PBR or age-neutral. Do not merge or use at runtime. Reconstruct into executor scratch storage; H01/H02 approval and named H04 executor required."
+}
