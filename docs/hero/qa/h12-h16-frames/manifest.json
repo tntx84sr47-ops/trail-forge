@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:11:49.313Z",
-  "tip": "5d4025e20",
+  "utc": "2026-12-12T22:14:18.838Z",
+  "tip": "2dd73aec2",
   "results": [
     {
       "clip": "gather",
@@ -28,5 +28,5 @@
     "close",
     "station"
   ],
-  "note": "H16: MH hand orient sync; palm~4.3cm; seat 1.55; short reins; contact HOLD"
+  "note": "H16: craft cam+knife; MH hand orient; palm~4.3cm; contact HOLD (device open)"
 }
