@@ -1,0 +1,283 @@
+{
+  "schema": 1,
+  "status": "EXACT_SOURCE_DEEP_SURFACE_SELECTION_FOR_ART_REVIEW_NOT_MATERIAL_OR_CONTACT_APPROVAL",
+  "pins": {
+    "baseObj": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "coordinateReplay": "2b578282e8cc616a4884a297d392d73d4f90669b",
+    "expression": "86ed7746303f442db8c726260dd5473ba583944f",
+    "recipe": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491"
+  },
+  "topology": {
+    "bodyQuads": 13378,
+    "undirectedEdges": 26756,
+    "boundaryEdges": 0,
+    "edgesWithMoreThanTwoFaces": 0
+  },
+  "indexing": "zero-based original body group quad ordinal, source vertex IDs, original OBJ UV corner order; match corner IDs rather than assume Blender polygon ordinal survives edits",
+  "sample": {
+    "axis": "raw +Z front, rays toward -Z; raw dm",
+    "expressionWeights": {
+      "eye-left-closure": 0,
+      "eye-right-closure": 0,
+      "mouth-open": 0.5,
+      "mouth-corner-puller": 0
+    },
+    "grid": {
+      "nx": 50,
+      "ny": 40,
+      "xMin": -0.25,
+      "yMin": 4.43,
+      "step": 0.01,
+      "sample": "cell centers"
+    },
+    "criteria": "first body hit at open Z < .9 dm and neutral Z > 1.2 dm",
+    "tested": 2000,
+    "selected": 430,
+    "firstOpenHitZ": [
+      0.5004261933450377,
+      0.5257101754767358
+    ],
+    "firstNeutralHitZ": [
+      1.3904464914998096,
+      1.4753915159666477
+    ],
+    "neutralToOpenDepthDifferenceMm": [
+      86.51925435943677,
+      96.202771394114
+    ]
+  },
+  "selection": [
+    {
+      "bodyQuad": 475,
+      "sourceIds": [
+        705,
+        706,
+        689,
+        688
+      ],
+      "uvCorners": [
+        [
+          0.82985,
+          0.117531
+        ],
+        [
+          0.825891,
+          0.116559
+        ],
+        [
+          0.828039,
+          0.103373
+        ],
+        [
+          0.831701,
+          0.102748
+        ]
+      ],
+      "rayHits": 55
+    },
+    {
+      "bodyQuad": 476,
+      "sourceIds": [
+        687,
+        693,
+        710,
+        704
+      ],
+      "uvCorners": [
+        [
+          0.834536,
+          0.102177
+        ],
+        [
+          0.840687,
+          0.101891
+        ],
+        [
+          0.840687,
+          0.118141
+        ],
+        [
+          0.833529,
+          0.117152
+        ]
+      ],
+      "rayHits": 82
+    },
+    {
+      "bodyQuad": 480,
+      "sourceIds": [
+        700,
+        683,
+        689,
+        706
+      ],
+      "uvCorners": [
+        [
+          0.822585,
+          0.116898
+        ],
+        [
+          0.82372,
+          0.105058
+        ],
+        [
+          0.828039,
+          0.103373
+        ],
+        [
+          0.825891,
+          0.116559
+        ]
+      ],
+      "rayHits": 12
+    },
+    {
+      "bodyQuad": 485,
+      "sourceIds": [
+        688,
+        687,
+        704,
+        705
+      ],
+      "uvCorners": [
+        [
+          0.831701,
+          0.102748
+        ],
+        [
+          0.834536,
+          0.102177
+        ],
+        [
+          0.833529,
+          0.117152
+        ],
+        [
+          0.82985,
+          0.117531
+        ]
+      ],
+      "rayHits": 66
+    },
+    {
+      "bodyQuad": 7097,
+      "sourceIds": [
+        7430,
+        7415,
+        7416,
+        7431
+      ],
+      "uvCorners": [
+        [
+          0.851525,
+          0.117531
+        ],
+        [
+          0.849674,
+          0.102748
+        ],
+        [
+          0.853335,
+          0.103373
+        ],
+        [
+          0.855483,
+          0.116559
+        ]
+      ],
+      "rayHits": 55
+    },
+    {
+      "bodyQuad": 7098,
+      "sourceIds": [
+        7414,
+        7429,
+        710,
+        693
+      ],
+      "uvCorners": [
+        [
+          0.846839,
+          0.102177
+        ],
+        [
+          0.847845,
+          0.117152
+        ],
+        [
+          0.840687,
+          0.118141
+        ],
+        [
+          0.840687,
+          0.101891
+        ]
+      ],
+      "rayHits": 82
+    },
+    {
+      "bodyQuad": 7102,
+      "sourceIds": [
+        7425,
+        7431,
+        7416,
+        7410
+      ],
+      "uvCorners": [
+        [
+          0.858789,
+          0.116898
+        ],
+        [
+          0.855483,
+          0.116559
+        ],
+        [
+          0.853335,
+          0.103373
+        ],
+        [
+          0.857654,
+          0.105058
+        ]
+      ],
+      "rayHits": 12
+    },
+    {
+      "bodyQuad": 7107,
+      "sourceIds": [
+        7415,
+        7430,
+        7429,
+        7414
+      ],
+      "uvCorners": [
+        [
+          0.849674,
+          0.102748
+        ],
+        [
+          0.851525,
+          0.117531
+        ],
+        [
+          0.847845,
+          0.117152
+        ],
+        [
+          0.846839,
+          0.102177
+        ]
+      ],
+      "rayHits": 66
+    }
+  ],
+  "use": "H04/H05 use as exact starting selection of exposed deep body surface. Verify actual assembled cavity with fitted gums/tongue/teeth, light and contact, then choose material and extend selection only if artist evidence supports. Do not delete faces, assign entire skin material, or infer clinical anatomy from ray depth.",
+  "limitations": [
+    "Body-only orthographic sample at one provisional expression. No texture, tooth or soft-tissue occlusion in selection test, no collision, no continuous motion, no Blender execution.",
+    "Closed source surface is an edge-incidence finding, not proof of self-intersection-free or geometrically watertight mesh.",
+    "The eight visible deep quads are not an exhaustive mouth-region mask. UV overlap with unrelated islands not checked; prefer exact face selection before baking.",
+    "No actual mesh or neutral/approved recipe change."
+  ],
+  "suggestions": "Preserve continuous joined skin, review actual cavity shading and H05 tissue correction in same clothed Blender scene; no new shape variant or parallel rig."
+}
