@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "SELECTED_FOR_REVIEW_OWNER_APPROVAL_PENDING",
+  "status": "OWNER_APPROVED_STYLE_AND_CC0_BASE_EXECUTOR_PENDING",
   "direction": "Grounded Naturalism",
   "base_commit": "f25d5eb43c4ac152d59d8167ab5ee80015ddfcab",
   "original": {
@@ -19,13 +19,33 @@
     "git_blob": "f22bca7b586c2b48fe8d8048f6b696668915b460",
     "encoding": "JPEG quality 20"
   },
-  "owner_approval": null,
-  "legal_source_approval": null,
+  "owner_approval": {
+    "status": "APPROVED",
+    "direction": "Grounded Naturalism",
+    "concept_review_commit": "36ad3571daf779ce0bda1785525da3c49a18a4cc",
+    "evidence": "Explicit project owner instruction in H01 chat",
+    "verbatim": "Утверждаю концепт Grounded Naturalism и CC0 MakeHuman как анатомическую основу. Передай решение Lead и запускай производство."
+  },
+  "legal_source_approval": {
+    "status": "APPROVED_AS_ANATOMICAL_BASE",
+    "source": "MakeHuman CC0",
+    "upstream_commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+    "escrow_commit": "b568ca6c3bb21b820ce64bc396a56d1c89efd0e4",
+    "base_obj_git_blob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "source_manifest_git_blob": "ce4185e4a779a58a72515d34c3a43ed82b8381a0",
+    "conditions": "Use legal CC0 assets as authoring input only; preserve source provenance, author individual joined anatomy; no approval of raw base as final art or unlicensed additions."
+  },
   "executor": null,
   "limitations": [
     "not 3D or calibrated orthography",
     "costume era provisional",
     "preview not adequate for fine sculpt detail",
     "original not in GitHub"
-  ]
+  ],
+  "production_dispatch": {
+    "status": "OWNER_AUTHORIZED_LEAD_ASSIGNMENT_PENDING",
+    "issue": 1402,
+    "first_milestone": "One real clothed individual candidate; LEAD distinguishes adolescent starter from adult contract calibration; preserve rig and saves.",
+    "release_approval": false
+  }
 }
