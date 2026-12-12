@@ -6,15 +6,16 @@ import { sampleHeroMotion } from './hero-motion-continuity.mjs';
  * joints, sockets, geometry, mesh weights, or old hero state are written.
  * Bounds are authored/validated by wardrobe/groom + rig owners, NOT inferred
  * collision detection. Missing bounds fail closed to authored neutral. */
+export type SecondaryRig = 'legacy-dummy-12-v1' | 'mpfb-game-engine-53-v1';
 export type SecondaryTier = 'high' | 'mid' | 'lite';
 export type SecondaryChannel = 'hairPitch' | 'hairRoll' | 'clothPitch' | 'clothRoll' | 'bagPitch' | 'bagRoll';
 export type CorePose = Readonly<Record<string, readonly [number,number,number,number]>>;
 export type CoreTranslations = Readonly<Record<string, readonly [number,number,number]>>;
 export type SecondaryAngles = Readonly<Record<string, number>>;
 export type SecondaryEnvelope = (pose: SecondaryPose, angles: SecondaryAngles) => boolean;
-export type SecondaryPose = { corePose?: CorePose; coreTranslations?: CoreTranslations; dt: number; speed: number; accel: number; turn: number; wind: number; phase: number; rebase?: boolean; tier: SecondaryTier };
+export type SecondaryPose = { rig?: SecondaryRig; corePose?: CorePose; coreTranslations?: CoreTranslations; dt: number; speed: number; accel: number; turn: number; wind: number; phase: number; rebase?: boolean; tier: SecondaryTier };
 type Q = { x: number; y: number; z: number; w: number; set(x: number, y: number, z: number, w: number): unknown };
-type Pivot = { name: string; isBone?: boolean; parent: Pivot | null; quaternion: Q; position: {x:number;y:number;z:number} };
+type Pivot = { name: string; isBone?: boolean; parent: Pivot | null; quaternion: Q; position: {x:number;y:number;z:number}; scale?: {x:number;y:number;z:number} };
 type ModelNode = Pivot & { traverse(callback: (node: Pivot) => void): void };
 export type SecondaryBoneSpec = Omit<SecondaryBinding, 'bone'> & { name: string };
 export type SecondaryFrame = { corePose?: CorePose; coreTranslations?: CoreTranslations; x: number; z: number; yaw: number; dt: number; wind: number; phase: number; tier: SecondaryTier; rebase?: boolean };
@@ -25,14 +26,36 @@ type State = { binding: SecondaryBinding; rest: readonly [number, number, number
 const RATE: Record<SecondaryChannel, number> = { hairPitch: 2.1, hairRoll: 2.1, clothPitch: 1.7, clothRoll: 1.7, bagPitch: 3.2, bagRoll: 3.2 };
 const LIMIT: Record<SecondaryTier, number> = { high: 24, mid: 8, lite: 0 };
 const CORE = new Set(['H_torso','H_head','H_armL_shoulder','H_armL_elbow','H_armR_shoulder','H_armR_elbow','H_legL_hip','H_legL_knee','H_legL_foot','H_legR_hip','H_legR_knee','H_legR_foot']);
+// Exact parent graph ratified by H10 for the actual four G1 exports.
+const MH_PARENTS = new Map<string,string>([
+  ['Root','H_Rig'], ['pelvis','Root'], ['spine_01','pelvis'], ['spine_02','spine_01'],
+  ['spine_03','spine_02'], ['neck_01','spine_03'], ['head','neck_01'],
+]);
+for (const side of ['l','r']) {
+  for (const [name,parent] of [['clavicle','spine_03'],['upperarm','clavicle'],['lowerarm','upperarm'],['hand','lowerarm'],['thigh','pelvis'],['calf','thigh'],['foot','calf'],['ball','foot']]) {
+    MH_PARENTS.set(name+'_'+side,parent==='spine_03'||parent==='pelvis'?parent:parent+'_'+side);
+  }
+  for (const finger of ['thumb','index','middle','ring','pinky']) {
+    MH_PARENTS.set(finger+'_01_'+side,'hand_'+side);
+    MH_PARENTS.set(finger+'_02_'+side,finger+'_01_'+side);
+    MH_PARENTS.set(finger+'_03_'+side,finger+'_02_'+side);
+  }
+}
+const MH_CORE = new Set(MH_PARENTS.keys());
+function coreNames(rig: SecondaryRig): ReadonlySet<string> {
+  if (rig==='legacy-dummy-12-v1') return CORE;
+  if (rig==='mpfb-game-engine-53-v1') return MH_CORE;
+  throw new Error('unknown secondary rig');
+}
 const validRange = (r: SecondaryRange | null): r is SecondaryRange => !!r && r.length === 2 && Number.isFinite(r[0]) && Number.isFinite(r[1]) && r[0] <= 0 && r[1] >= 0;
 /** Snapshot of all measured core bone local quaternions. Missing, extra or
  * non-unit data is invalid. The asset envelope must use the same coordinate
  * convention as its pose evidence. */
-export function snapshotSecondaryCorePose(pose: CorePose | undefined): CorePose | null {
-  if (!pose || Object.keys(pose).length !== CORE.size) return null;
+export function snapshotSecondaryCorePose(pose: CorePose | undefined, rig: SecondaryRig='legacy-dummy-12-v1'): CorePose | null {
+  const names=coreNames(rig);
+  if (!pose || Object.keys(pose).length !== names.size) return null;
   const result: Record<string, readonly [number,number,number,number]> = Object.create(null);
-  for (const name of CORE) {
+  for (const name of names) {
     if (!Object.hasOwn(pose,name)) return null;
     const q=pose[name];
     if (!q || q.length!==4 || !q.every(Number.isFinite) || Math.abs(Math.hypot(...q)-1)>1e-5) return null;
@@ -42,10 +65,11 @@ export function snapshotSecondaryCorePose(pose: CorePose | undefined): CorePose 
 }
 /** Current parent-local origins in the same metre space as the fitted asset.
  * Rotations alone cannot describe the independently translated torso. */
-export function snapshotSecondaryCoreTranslations(pose: CoreTranslations | undefined): CoreTranslations | null {
-  if (!pose || Object.keys(pose).length !== CORE.size) return null;
+export function snapshotSecondaryCoreTranslations(pose: CoreTranslations | undefined, rig: SecondaryRig='legacy-dummy-12-v1'): CoreTranslations | null {
+  const names=coreNames(rig);
+  if (!pose || Object.keys(pose).length !== names.size) return null;
   const result: Record<string, readonly [number,number,number]> = Object.create(null);
-  for (const name of CORE) {
+  for (const name of names) {
     if (!Object.hasOwn(pose,name)) return null;
     const p=pose[name];
     if (!p || p.length!==3 || !p.every(Number.isFinite)) return null;
@@ -54,12 +78,12 @@ export function snapshotSecondaryCoreTranslations(pose: CoreTranslations | undef
   return Object.freeze(result);
 }
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
-function dedicated(b: Pivot): boolean {
+function dedicated(b: Pivot, core: ReadonlySet<string>): boolean {
   if (!b.isBone || !/^H_sec_[a-zA-Z0-9_]+$/.test(b.name)) return false;
   let p = b.parent;
   for (let i = 0; p && i < 32; i++, p = p.parent) {
     if (!p.isBone) return false;
-    if (CORE.has(p.name)) return true;
+    if (core.has(p.name)) return true;
     if (!/^H_sec_[a-zA-Z0-9_]+$/.test(p.name)) return false;
   }
   return false;
@@ -81,14 +105,16 @@ export class HeroV2Secondary {
   private tier: SecondaryTier | null = null;
   private released = false;
   private readonly envelope: SecondaryEnvelope | undefined;
-  constructor(bindings: readonly SecondaryBinding[], envelope?: SecondaryEnvelope) {
-    this.envelope=envelope;
+  private readonly rig: SecondaryRig;
+  constructor(bindings: readonly SecondaryBinding[], envelope?: SecondaryEnvelope, rig: SecondaryRig='legacy-dummy-12-v1') {
+    this.envelope=envelope; this.rig=rig;
+    const core=coreNames(rig);
     if (bindings.length > LIMIT.high) throw new Error('secondary binding budget');
     const seen = new Set<Pivot>(), names = new Set<string>();
     for (const b of bindings) {
       const q = b.bone.quaternion, n = Math.hypot(...b.axis);
       const rest = [q.x,q.y,q.z,q.w] as const;
-      if (!dedicated(b.bone) || owners.has(b.bone) || seen.has(b.bone) || names.has(b.bone.name) ||
+      if (!dedicated(b.bone,core) || owners.has(b.bone) || seen.has(b.bone) || names.has(b.bone.name) ||
           !Object.hasOwn(RATE,b.channel) || !Number.isFinite(n) || n < 1e-8 ||
           !Number.isFinite(b.gain) || Math.abs(b.gain)>2 || !validRange(b.range) ||
           b.range[0]<-.8 || b.range[1]>.8 || typeof b.clearance !== 'function' ||
@@ -102,7 +128,7 @@ export class HeroV2Secondary {
     const prior = new Set<Pivot>();
     for (const s of this.states) {
       const p = s.binding.bone.parent;
-      if (p && !CORE.has(p.name) && !prior.has(p)) throw new Error('secondary parent must be bound first: '+s.binding.bone.name);
+      if (p && !core.has(p.name) && !prior.has(p)) throw new Error('secondary parent must be bound first: '+s.binding.bone.name);
       prior.add(s.binding.bone);
     }
     for (const s of this.states) owners.set(s.binding.bone,this);
@@ -116,10 +142,10 @@ export class HeroV2Secondary {
     if (!limit) return;
     // Scalar limits do not establish safety of a combined chain. Require
     // the complete current pose and an asset-specific whole-vector verdict.
-    const corePose=snapshotSecondaryCorePose(p.corePose);
-    const coreTranslations=snapshotSecondaryCoreTranslations(p.coreTranslations);
+    const corePose=snapshotSecondaryCorePose(p.corePose,this.rig);
+    const coreTranslations=snapshotSecondaryCoreTranslations(p.coreTranslations,this.rig);
     if (!corePose || !coreTranslations || !this.envelope) { this.reset(); return; }
-    const frame=Object.freeze({...p,corePose,coreTranslations});
+    const frame=Object.freeze({...p,rig:this.rig,corePose,coreTranslations});
     const targets = secondaryTargets(p.speed,p.accel,p.turn,p.wind,p.phase);
     const dt = Math.min(.1,p.dt);
     for (let i=0;i<Math.min(limit,this.states.length);i++) {
@@ -148,13 +174,14 @@ export class HeroV2Secondary {
  * names in the GLB are errors, and a dedicated subtree cannot contain a
  * contract joint. All validation completes before any quaternion is changed.
  * The owner must still validate the combined pose envelope across all axes. */
-export function bindHeroV2Secondary(model: ModelNode, specs: readonly SecondaryBoneSpec[], envelope?: SecondaryEnvelope): HeroV2Secondary {
+export function bindHeroV2Secondary(model: ModelNode, specs: readonly SecondaryBoneSpec[], envelope?: SecondaryEnvelope, rig: SecondaryRig='legacy-dummy-12-v1'): HeroV2Secondary {
+  const core=coreNames(rig);
   if (specs.length > LIMIT.high) throw new Error('secondary binding budget');
   const names = new Set(specs.map(s => s.name));
   if (names.size !== specs.length) throw new Error('duplicate secondary spec');
   const found = new Map<string, Pivot>();
   model.traverse(node => {
-    if (CORE.has(node.name)) {
+    if (core.has(node.name)) {
       for (let p = node.parent, i=0; p && i<64; p=p.parent,i++) {
         if (names.has(p.name)) throw new Error('secondary ancestor of core joint');
       }
@@ -168,7 +195,7 @@ export function bindHeroV2Secondary(model: ModelNode, specs: readonly SecondaryB
     if (!bone) throw new Error('missing exported secondary bone: '+s.name);
     return { ...s, bone };
   });
-  return new HeroV2Secondary(bindings,envelope);
+  return new HeroV2Secondary(bindings,envelope,rig);
 }
 
 /** One clock/trajectory per mounted presentation. H10 calls after its pose
@@ -204,38 +231,58 @@ export type SecondaryAssetBoneSpec = SecondaryBoneSpec & {
   restQuaternion: readonly [number,number,number,number];
 };
 export type SecondaryAssetFrame = Omit<SecondaryFrame,'corePose'|'coreTranslations'>;
-export function prepareHeroV2Secondary(model: ModelNode, specs: readonly SecondaryAssetBoneSpec[], envelope?: SecondaryEnvelope): {
+export function prepareHeroV2Secondary(model: ModelNode, specs: readonly SecondaryAssetBoneSpec[], envelope?: SecondaryEnvelope, rig: SecondaryRig='legacy-dummy-12-v1'): {
   update(frame: SecondaryAssetFrame): void;
   reset(): void;
   release(): void;
 } {
+  const names=coreNames(rig);
   const core = new Map<string,Pivot>();
+  const scales = new Map<Pivot,readonly [number,number,number]>();
+  const parents = new Map<Pivot,Pivot|null>();
+  function pin(node: Pivot): void {
+    const p=node.scale;
+    if (!p || ![p.x,p.y,p.z].every(v=>Number.isFinite(v)&&v>0)) throw new Error('invalid secondary rig scale: '+node.name);
+    scales.set(node,[p.x,p.y,p.z]); parents.set(node,node.parent);
+  }
   const requested = new Map(specs.map(s=>[s.name,s]));
   const found = new Set<string>();
   if (specs.length>LIMIT.high || requested.size!==specs.length) throw new Error('invalid secondary asset spec count');
   if (specs.length && typeof envelope!=='function') throw new Error('missing secondary asset envelope');
   model.traverse(node=>{
-    if (CORE.has(node.name)) {
+    if (names.has(node.name)) {
       if (!node.isBone || core.has(node.name)) throw new Error('invalid core pose bone: '+node.name);
+      if (rig==='mpfb-game-engine-53-v1') {
+        if (node.parent?.name!==MH_PARENTS.get(node.name)) throw new Error('base rig parent mismatch: '+node.name);
+        pin(node);
+      }
       core.set(node.name,node);
+    } else if (rig==='mpfb-game-engine-53-v1' && node.isBone && !/^H_sec_[a-zA-Z0-9_]+$/.test(node.name)) {
+      // A future facial/deform extension requires a reviewed new pose domain.
+      throw new Error('unlisted base/deform bone: '+node.name);
     }
     const spec=requested.get(node.name);
     if (!spec) return;
     const q=node.quaternion, r=spec.restQuaternion;
-    if (found.has(node.name) || !dedicated(node) || node.parent?.name!==spec.parentName ||
+    if (found.has(node.name) || !dedicated(node,names) || node.parent?.name!==spec.parentName ||
         !r || r.length!==4 || !r.every(Number.isFinite) || Math.abs(Math.hypot(...r)-1)>1e-5 ||
         ![q.x,q.y,q.z,q.w].every(Number.isFinite) || Math.abs(Math.hypot(q.x,q.y,q.z,q.w)-1)>1e-5 ||
         Math.min(Math.hypot(q.x-r[0],q.y-r[1],q.z-r[2],q.w-r[3]),Math.hypot(q.x+r[0],q.y+r[1],q.z+r[2],q.w+r[3]))>1e-5) {
       throw new Error('secondary asset rest/parent mismatch: '+node.name);
     }
+    if (rig==='mpfb-game-engine-53-v1') pin(node);
     found.add(node.name);
   });
-  if (core.size!==CORE.size || found.size!==requested.size) throw new Error('incomplete secondary asset contract');
-  const driver=new HeroV2SecondaryDriver(bindHeroV2Secondary(model,specs,envelope));
+  if (core.size!==names.size || found.size!==requested.size) throw new Error('incomplete secondary asset contract');
+  const driver=new HeroV2SecondaryDriver(bindHeroV2Secondary(model,specs,envelope,rig));
   // Resolve the node references once; capture their live local rotations only
   // after H10 drives the core pose. Never use caller-supplied stale rotations.
   return {
     update(frame: SecondaryAssetFrame): void {
+      for (const [node,rest] of scales) {
+        const p=node.scale;
+        if (node.parent!==parents.get(node) || !p || ![p.x,p.y,p.z].every((v,i)=>Number.isFinite(v)&&Math.abs(v-rest[i])<=1e-6*Math.max(1,Math.abs(rest[i])))) { driver.reset(); return; }
+      }
       const pose: Record<string,readonly [number,number,number,number]> = Object.create(null);
       const translations: Record<string,readonly [number,number,number]> = Object.create(null);
       for (const [name,bone] of core) {
@@ -247,6 +294,6 @@ export function prepareHeroV2Secondary(model: ModelNode, specs: readonly Seconda
       driver.update({...frame,corePose:pose,coreTranslations:translations});
     },
     reset(): void { driver.reset(); },
-    release(): void { driver.release(); core.clear(); },
+    release(): void { driver.release(); core.clear(); scales.clear(); parents.clear(); },
   };
 }
