@@ -157,7 +157,30 @@
           "blob": "c368c33658331a08f4525ccf3a10f397c5bbd15c"
         },
         "findings": "Real Blender execution is meaningful pipeline progress. Actual father-a receipt says BUILT_G1_PROTOTYPE and is_final_art=false. Front frame crops footwear. Visible helmet hair, waxy flat face and blurred brows, body-following nearly smooth sleeves/trousers, rigid metal-buckle belt, tall boots with toe-shaped bumps. Existing source explicitly duplicates/offsets nude faces and makes mid-calf boots: this is not the pattern-sewn youthful concept outfit. Do not improve shell cloth by adding more procedural noise; use real authored panel drape and independently modeled boots. Father identity remains separate; do not substitute it for youth.",
-        "dispatch": "LEAD now formally named in main handover register. Execute locked H02 runner at its exact original base, not rebased onto changed main builder; old main preimage guard intentionally fixed. Use existing H03/H04/H05/H06/H08 data as inputs to actual starter master, not evidence of achieved quality. Preserve adult prototype separately. Require actual uncut neutral master four views and portrait before game LOD; compare material, silhouette, age and identity. If current tools cannot achieve sculpt, curves and cloth quality, escalate actual artist/executor capability gap and alternative route rather than lower quality."
+        "dispatch": "LEAD now formally named in main handover register. Execute locked H02 runner at its exact original base, not rebased onto changed main builder; old main preimage guard intentionally fixed. Use existing H03/H04/H05/H06/H08 data as inputs to actual starter master, not evidence of achieved quality. Preserve adult prototype separately. Require actual uncut neutral master four views and portrait before game LOD; compare material, silhouette, age and identity. If current tools cannot achieve sculpt, curves and cloth quality, escalate actual artist/executor capability gap and alternative route rather than lower quality.",
+        "game_visual_review": {
+          "status": "IN_GAME_STILL_EVIDENCE_ART_AND_FRAMING_HOLD",
+          "commit": "f95ed202cd30513c4266b22384aadb0fe3a783ee",
+          "inspected": [
+            {
+              "path": "docs/hero/game/hero-v2-father-a-starter-idle-956x440.png",
+              "blob": "6b2652dd38f7009954081dfddb587ff740599ce3",
+              "finding": "Adult visible near left frame edge; lower feet/tool partly cropped by image border; hair cap and flat garment silhouette remain visible even at game distance."
+            },
+            {
+              "path": "docs/hero/game/hero-v2-father-a-starter-walk2-956x440.png",
+              "blob": "11fd6278419e1b62d7fb310ebdc9b413cdd3aabc",
+              "finding": "Walking adult visible, legs/tool cropped at bottom; contrast with existing stylized family actor makes visual mismatch evident. No continuous gait inference from one still."
+            },
+            {
+              "path": "docs/hero/game/hero-v2-father-a-starter-run2-956x440.png",
+              "blob": "4fdc391c9c40c933bb9b73b15246e7b5ec4fd055",
+              "finding": "Candidate adult absent from frame; only existing stylized actor visible near right. Cannot use as visual running proof for new adult. Does not establish whether candidate disappeared from game or simply left camera field."
+            }
+          ],
+          "decision": "Keep existing prototype and tests as technical baseline. LEAD/H16 add centered full-body matched captures with same actual target identity visible and uncropped throughout idle/walk/run and turn, plus separate fixed portrait and normal gameplay camera. Report camera tracking vs actor visibility separately, no inference of runtime defect from cropped stills. Review continuous captured motion rather than three isolated frames. Master-first art quality remains required; do not use smaller camera framing to conceal low fidelity.",
+          "environment_scope": "Existing stylized trees/ground/family and realistic character are visibly mismatched in these actual stills. Flag to VISUAL Lead for later shared lighting/material and family coherence review, not permission to redesign world or reduce realistic hero target. No new world scope claimed by H01."
+        }
       }
     }
   },
