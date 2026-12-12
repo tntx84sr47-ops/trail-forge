@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T22:52:57.230Z",
+  "utc": "2026-12-12T22:54:27.856Z",
   "tip": "d89494941",
   "gates": {
     "framing": "PASS",
@@ -14,8 +14,8 @@
     },
     "craft": {
       "gapPalmSocketM": 0.08,
-      "tipIndex03": 0.034,
-      "tipMiddle03": 0.033
+      "tipIndex03": 0.03,
+      "tipMiddle03": 0.026
     },
     "carry": {
       "gapHandAdamLegs": 0.259,
@@ -35,5 +35,5 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs~0.26; gather/craft tip~3–4cm; mount reins~0.33 + wider thigh; contact HOLD (device + final wrap)."
+  "note": "Carry legs~0.26; craft tips~2.6–3cm; gather tips~4cm; mount reins~0.33; contact HOLD (device + final wrap)."
 }
