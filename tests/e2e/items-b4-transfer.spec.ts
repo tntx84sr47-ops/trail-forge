@@ -7,6 +7,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { freshServer } from './helpers/items-fresh-server'; // I-H8: never test a stale server bundle
 import { launch, tap, centerOf, settled } from './helpers/touch';
 import { closeTogether } from './helpers/exchange';
 
@@ -16,7 +17,7 @@ const QUERY = `?gpu=1&server=ws://127.0.0.1:${PORT}/tf-ws`;
 let srv: ChildProcess;
 
 test.beforeAll(async () => {
-  srv = spawn('node', ['server/dist/tf2.mjs'], {
+  srv = spawn('node', [freshServer()], {
     env: { ...process.env, PORT: String(PORT), TF_TEST: '1', TF_DATA: mkdtempSync(join(tmpdir(), 'tf2-b4-')) },
     stdio: 'ignore',
   });
