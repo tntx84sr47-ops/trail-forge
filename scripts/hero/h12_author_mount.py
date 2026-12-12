@@ -132,40 +132,40 @@ def polish_mount(arm) -> dict:
     all_frames = sorted({kp.co.x for fc in bag.fcurves for kp in fc.keyframe_points})
     seat_frames = [f for f in all_frames if f >= seat0 - 0.01]
 
-    # Horseback seat: wider abduction clears shoulders; calves hang to stirrups;
-    # rein reach + finger curl. Pristine base — do not stack polish.
+    # Mid-barrel astride: more thigh flex hugs the barrel; moderate abduction;
+    # calves hang to stirrups; rein reach + finger curl. Pristine base only.
     seat_deltas = (
-        ("thigh_l", (30.0, 24.0, 0.0)),
-        ("thigh_r", (30.0, -24.0, 0.0)),
-        ("calf_l", (-40.0, 8.0, 0.0)),
-        ("calf_r", (-40.0, -8.0, 0.0)),
-        ("pelvis", (-12.0, 0.0, 0.0)),
-        ("spine_01", (4.0, 0.0, 0.0)),
-        ("spine_02", (3.0, 0.0, 0.0)),
+        ("thigh_l", (32.0, 20.0, 0.0)),
+        ("thigh_r", (32.0, -20.0, 0.0)),
+        ("calf_l", (-42.0, 6.0, 0.0)),
+        ("calf_r", (-42.0, -6.0, 0.0)),
+        ("pelvis", (-10.0, 0.0, 0.0)),
+        ("spine_01", (3.0, 0.0, 0.0)),
+        ("spine_02", (2.0, 0.0, 0.0)),
         ("spine_03", (2.0, 0.0, 0.0)),
-        ("upperarm_l", (-34.0, 16.0, 0.0)),
-        ("upperarm_r", (-34.0, -16.0, 0.0)),
-        ("lowerarm_l", (-28.0, 0.0, 0.0)),
-        ("lowerarm_r", (-28.0, 0.0, 0.0)),
-        ("hand_l", (-10.0, 0.0, 0.0)),
-        ("hand_r", (-10.0, 0.0, 0.0)),
+        ("upperarm_l", (-38.0, 18.0, 0.0)),
+        ("upperarm_r", (-38.0, -18.0, 0.0)),
+        ("lowerarm_l", (-32.0, 0.0, 0.0)),
+        ("lowerarm_r", (-32.0, 0.0, 0.0)),
+        ("hand_l", (-12.0, 0.0, 0.0)),
+        ("hand_r", (-12.0, 0.0, 0.0)),
         # Rein grip curl (both hands)
-        ("index_01_l", (55.0, 0.0, 0.0)),
-        ("index_02_l", (44.0, 0.0, 0.0)),
-        ("middle_01_l", (58.0, 0.0, 0.0)),
-        ("middle_02_l", (46.0, 0.0, 0.0)),
-        ("ring_01_l", (52.0, 0.0, 0.0)),
-        ("ring_02_l", (42.0, 0.0, 0.0)),
-        ("thumb_01_l", (24.0, -32.0, 0.0)),
-        ("thumb_02_l", (28.0, 0.0, 0.0)),
-        ("index_01_r", (55.0, 0.0, 0.0)),
-        ("index_02_r", (44.0, 0.0, 0.0)),
-        ("middle_01_r", (58.0, 0.0, 0.0)),
-        ("middle_02_r", (46.0, 0.0, 0.0)),
-        ("ring_01_r", (52.0, 0.0, 0.0)),
-        ("ring_02_r", (42.0, 0.0, 0.0)),
-        ("thumb_01_r", (24.0, 32.0, 0.0)),
-        ("thumb_02_r", (28.0, 0.0, 0.0)),
+        ("index_01_l", (60.0, 0.0, 0.0)),
+        ("index_02_l", (48.0, 0.0, 0.0)),
+        ("middle_01_l", (62.0, 0.0, 0.0)),
+        ("middle_02_l", (50.0, 0.0, 0.0)),
+        ("ring_01_l", (56.0, 0.0, 0.0)),
+        ("ring_02_l", (46.0, 0.0, 0.0)),
+        ("thumb_01_l", (26.0, -34.0, 0.0)),
+        ("thumb_02_l", (30.0, 0.0, 0.0)),
+        ("index_01_r", (60.0, 0.0, 0.0)),
+        ("index_02_r", (48.0, 0.0, 0.0)),
+        ("middle_01_r", (62.0, 0.0, 0.0)),
+        ("middle_02_r", (50.0, 0.0, 0.0)),
+        ("ring_01_r", (56.0, 0.0, 0.0)),
+        ("ring_02_r", (46.0, 0.0, 0.0)),
+        ("thumb_01_r", (26.0, 34.0, 0.0)),
+        ("thumb_02_r", (30.0, 0.0, 0.0)),
     )
 
     polished = []
@@ -191,7 +191,7 @@ def polish_mount(arm) -> dict:
         "polish": polished,
         "dropped_euler": dropped,
         "layered": True,
-        "intent": "wider astride seat + rein grip from pristine (quaternion)",
+        "intent": "mid-barrel thigh wrap + rein grip from pristine (quaternion)",
     }
 
 

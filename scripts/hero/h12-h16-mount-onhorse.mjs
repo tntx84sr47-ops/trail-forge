@@ -48,13 +48,14 @@ const mounted = await page.evaluate(() => {
   h.tamed = true;
   h.summoned = true;
   const yaw = st.player.yaw ?? 0;
-  const back = 0.22;
+  const back = 0.18;
   h.yaw = yaw;
   h.x = p.x - Math.sin(yaw) * back;
   h.z = p.z - Math.cos(yaw) * back;
   h.y = tf.game.heightAt(h.x, h.z);
   h.mounted = true;
   st.player.mounted = true;
+  st.companion.carried = false;
   window.__tfHeroV2.forceH12 = '';
   for (const n of ['char-adam', 'char-jacqueline-ai']) {
     const o = tf.scene.getObjectByName(n);
@@ -158,7 +159,7 @@ await writeFile(
     ropeStats,
     stats,
     shots: ['mid', 'close', 'side', 'front'],
-    seat: 'astride + riderLift 1.40; horse back-offset 0.22 (saddle, not neck)',
+    seat: 'astride + riderLift 1.40; horse back-offset 0.18 (mid-barrel) + moderated thigh wrap',
     reins: 'HorseRopes tubes from MH palm (middle↔thumb) → bit; no outward nudge',
     fade: 'ridden horse skipped in fadeNearBodies (opaque seat read)',
     pages_dispatch: false,

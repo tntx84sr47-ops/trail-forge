@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T21:16:13.991Z",
+  "utc": "2026-12-12T21:32:21.313Z",
   "mounted": {
     "playerMounted": true,
     "horseMounted": true,
@@ -10,7 +10,7 @@
     "y": 15.643252171376881,
     "z": 38,
     "hx": 42,
-    "hz": 37.78,
+    "hz": 37.82,
     "hyaw": 0,
     "pyaw": 0
   },
@@ -37,7 +37,7 @@
     "side",
     "front"
   ],
-  "seat": "astride + riderLift 1.40; horse back-offset 0.22 (saddle, not neck)",
+  "seat": "astride + riderLift 1.40; horse back-offset 0.18 (mid-barrel) + moderated thigh wrap",
   "reins": "HorseRopes tubes from MH palm (middle↔thumb) → bit; no outward nudge",
   "fade": "ridden horse skipped in fadeNearBodies (opaque seat read)",
   "pages_dispatch": false
