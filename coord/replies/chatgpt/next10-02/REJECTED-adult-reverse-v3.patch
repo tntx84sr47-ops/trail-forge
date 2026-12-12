@@ -1,0 +1,51 @@
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -27,6 +27,9 @@
+   private readonly previous=new THREE.Vector3();private have=false;
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
++  private readonly reversePilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultreverse')==='1';
++  private reverseEntry=false;
++  private readonly reverseFeet=[{active:false,x:0,z:0,q:0},{active:false,x:0,z:0,q:0}];
+   private directionWidth=0;private sideMix=0;private sideEntry=false;
+   private readonly sideExitPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultsideexit')==='1';
+   private previousSideLength=0;private exitT=0;private exitWidth=0;private exitMix=0;private exitLength=0;private exitYaw=0;private lastSideYaw=0;private exitActive=false;
+@@ -103,6 +106,8 @@
+       if(!l||!r||l.children.length||r.children.length){this.exitActive=false;this.exitT=0;}
+       else{this.exitT=Math.min(.40,this.exitT+dt);const w=1-smooth(this.exitT/.40);this.directionWidth=this.exitWidth*w;this.sideMix=this.exitMix*w;this.length+=(this.exitLength-this.length)*w;if(this.exitT>=.40)this.exitActive=false;}
+     }
++    this.reverseEntry=this.reversePilot&&canExit&&wasSide&&directSide&&Math.abs(angleDelta(Math.atan2(dx,dz),this.lastSideYaw))>2.4;
++    if(!canExit||!directSide){for(const f of this.reverseFeet)f.active=false;}
+     if(directSide){this.lastSideYaw=Math.atan2(dx,dz);this.previousSideLength=this.length;}
+     this.sideEntry=!wasSide&&directSide&&!this.exitActive;
+     if(!active){this.L.planted=this.R.planted=this.L.wasSwing=this.R.wasSwing=false;return phase;}
+@@ -185,6 +190,8 @@
+   }
+   private prepare(f:FootState,leg:RigJoints['legL'],phase:number,speed:number,anim:string,dt:number):number {
+     const knee=leg.knee!,ankle=leg.foot!;
++    const oldStance=f.sample.stance,oldX=f.x,oldZ=f.z;
++    const h=this.reverseFeet[leg===this.j.legL?0:1];
+     const s=footAt(f.sample,phase,this.length,speed,anim==='crouch');
+     const settling=anim==='idle'||speed<=.20||this.moving<.12;
+     if(settling){s.forward=0;s.lift=0;s.stance=true;}
+@@ -206,7 +213,8 @@
+       f.planted=f.wasSwing=false;
+     }else if(s.stance){
+       f.stopT=-1;
+-      if(!f.planted||f.lastBeat!==beat){if(!(this.sideEntry&&f.age<=.15)){f.x=x;f.z=z;}f.planted=true;f.lastBeat=beat;}
++      if(!f.planted||f.lastBeat!==beat){if(!(this.sideEntry&&f.age<=.15)&&!h.active){f.x=x;f.z=z;}if(this.reverseEntry&&f.age<=.15&&!oldStance){const w=Math.min(1,4.5*dt/Math.max(.001,Math.hypot(f.x-oldX,f.z-oldZ)));f.x=oldX+(f.x-oldX)*w;f.z=oldZ+(f.z-oldZ)*w;}f.planted=true;f.lastBeat=beat;}
++      h.active=false;
+       f.wasSwing=false;
+     }else{
+       f.stopT=-1;
+@@ -219,7 +227,9 @@
+         f.wasSwing=true;f.swingBeat=beat;
+       }
+       f.planted=false;const endX=this.world.x+this.forward.x*this.length*.5,endZ=this.world.z+this.forward.z*this.length*.5;
+-      f.x=f.swingX+(endX-f.swingX)*q;f.z=f.swingZ+(endZ-f.swingZ)*q;
++      if(this.reverseEntry&&f.age<=.15&&!oldStance){h.active=true;h.x=oldX;h.z=oldZ;h.q=q;}
++      if(h.active){const t=smooth(clamp((q-h.q)/Math.max(.001,1-h.q),0,1));const X=h.x+(endX-h.x)*t,Z=h.z+(endZ-h.z)*t,w=Math.min(1,4.5*dt/Math.max(.001,Math.hypot(X-oldX,Z-oldZ)));f.x=oldX+(X-oldX)*w;f.z=oldZ+(Z-oldZ)*w;}
++      else{f.x=f.swingX+(endX-f.swingX)*q;f.z=f.swingZ+(endZ-f.swingZ)*q;}
+     }
+     if(this.pivotActive){const i=leg===this.j.legL?0:1,p=this.pivotFeet[i],swing=this.pivotSide===i;f.x=p.x;f.z=p.z;s.stance=!swing;s.lift=swing?.065*Math.sin(Math.PI*this.pivotT)**2:0;f.planted=!swing;if(swing)f.lastBeat=-1;else if(f.lastBeat===-1)f.lastBeat=beat;}
+     // Prevent stale anchors after teleports or very sharp turns.
