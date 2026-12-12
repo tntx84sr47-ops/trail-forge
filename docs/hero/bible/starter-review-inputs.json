@@ -228,6 +228,36 @@
         "commit": "128bda44c966201a0c66459c0f4240b2671898f0",
         "path": "art-src/hero-v2/materials/LOCKED-HEIGHT-REVIEW.md",
         "blob": "f25ef14a44ef14e9487ad3e6e60564641df957ef"
+      },
+      "sewing_runner": {
+        "commit": "f3f052ea0bb0c03a42f46854aa73617ad8506ad7",
+        "path": "art-src/hero-v2/wardrobe/starter-sewing/sew_starter.py",
+        "blob": "58c92fe159bac7a5caa379ff5188ab40e0407a46"
+      },
+      "sewing_lower_map": {
+        "commit": "f3f052ea0bb0c03a42f46854aa73617ad8506ad7",
+        "path": "art-src/hero-v2/wardrobe/starter-sewing/lower-map.json",
+        "blob": "6cb75ce1f89d06375ac6dfa96095f443c244e7df"
+      },
+      "sewing_tunic_map": {
+        "commit": "f3f052ea0bb0c03a42f46854aa73617ad8506ad7",
+        "path": "art-src/hero-v2/wardrobe/starter-sewing/tunic-map.json",
+        "blob": "caaaef0e49e63245dfebeb376d54fd713e3e81a1"
+      },
+      "sewing_receipt": {
+        "commit": "f3f052ea0bb0c03a42f46854aa73617ad8506ad7",
+        "path": "art-src/hero-v2/wardrobe/starter-sewing/topology-receipt.json",
+        "blob": "f1c6ef78282ac187555679d333438df51ae64b1a"
+      },
+      "sewing_instructions": {
+        "commit": "f3f052ea0bb0c03a42f46854aa73617ad8506ad7",
+        "path": "art-src/hero-v2/wardrobe/starter-sewing/README.md",
+        "blob": "9a7e939e19483df44d7aeeaf4c2f3e363d106b62"
+      },
+      "belt_fit": {
+        "commit": "cd7b6521c4761dc261bf7d3cfa3e18ee425ca9a8",
+        "path": "art-src/hero-v2/wardrobe/starter-belt-fit/fit.mjs",
+        "blob": "cea0808152fedbd65a72ebe5f2571c461ee1c501"
       }
     },
     "source_stage": {
@@ -269,6 +299,32 @@
       ],
       "visibility": "H02 deliberately hides source body in intermediate blend. Do not unhide merely to pass guard. Assemble actual separate fitted clothing first; set body and all bound garments camera-render-visible in active view layer, including collection paths and holdout/indirect-only exclusions. Run updated prepare and apply with same adjacent helpers. H16 still verifies framing, coverage and appearance independently; guard alone is not proof.",
       "height_review_only": true
+    },
+    "wardrobe_sewing": {
+      "status": "EXACT_MAPS_AND_RUNNER_READY_ACTUAL_PLACEMENT_AND_BLENDER_EXECUTION_PENDING",
+      "order": [
+        "H02 pinned source runner; H10 reviewed post-rest blend (source_id preserved).",
+        "Author real lower panel world-space placement on that body in Blender, preserve original 2856 indices and actual seam orientation; run lower-map with same body blob.",
+        "Inspect lower weld and gathered waist; author actual 4090-index tunic placement over same body/lower; run tunic-map with pinned accepted lower OBJ/receipt.",
+        "Fit provisional belt envelope on actual welded tunic only, not adult calibration or bare body. Refine cloth sash/knot/tails and ankle wraps for final art; H07/H10 sole contact recalibration including sole below bare floor.",
+        "Assemble real render-visible clothing, run pinned H04 preparation and binder. H16 full clothed views, close waist/ankle and game normal camera."
+      ],
+      "topology": {
+        "lower": {
+          "vertices": 2856,
+          "welded": 2719,
+          "triangles": 5280,
+          "sewing_pairs": 138
+        },
+        "tunic": {
+          "vertices": 4090,
+          "welded": 3934,
+          "triangles": 7696,
+          "sewing_pairs": 160
+        },
+        "total_triangles": 12976
+      },
+      "limitations": "Reported exact topology receipts; no actual placement, simulation, pose or rendered outfit yet. H01 did not execute Blender."
     }
   },
   "hair_refinement_review": {
@@ -400,6 +456,55 @@
     },
     "fit_decision": "Proceed with one provisional cut and actual sewn fit, not a replacement geometry. Waist 223mm excess vs body is a deliberate gathering candidate, not stretch; gather beneath tunic/belt, keep cloth volumes and avoid balloon hips. Nominal trouser hem at 120mm and upper sampled top at 95mm imply a 25mm height difference before drape, sole and rest changes, not an observed exposed skin gap. H08/H07 fit a coherent cuff/footwear junction on actual post-bake source; retain modest ankle coverage and concept silhouette; no claim a particular high boot/wrap is historically approved. Inspect closure, sole, toe clearance and ankle bend. H09/H10/H11 verify full crouch/stride after static fit; no dynamic acceptance based on perimeter ease.",
     "historical_status": "PROVISIONAL; HIST/LEAD reconcile era separately without blocking internal first static review; no final historical acceptance.",
-    "acceptance": "One complete fitted tunic + belt + lower garment + footwear, unclipped four views, closeups of waist/cuff/sole, actual 956x440 normal camera. Preserve adolescent identity; separate adult father review. H16 independent; no main/default/deploy."
+    "acceptance": "One complete fitted tunic + belt + lower garment + footwear, unclipped four views, closeups of waist/cuff/sole, actual 956x440 normal camera. Preserve adolescent identity; separate adult father review. H16 independent; no main/default/deploy.",
+    "full_resolution_reference": {
+      "name": "Trail Frontier: Starter Character Turnaround.png",
+      "storage": "Owner ChatGPT Library; not yet present in GitHub (exact original blob lookup returned 404).",
+      "width": 1536,
+      "height": 1024,
+      "bytes": 2406897,
+      "sha256": "c68463b02a6b9a0c43a51b5a932f21f920292797716506c277c2ee723b159b51",
+      "git_blob": "c1f9d65832e861a04f1c27b5cc605d9787e3bc90",
+      "verification": "Materialized original and verified local SHA256, Git blob SHA1, byte length and dimensions; directly viewed full resolution. Concept illustration only, not a calibrated orthographic mesh.",
+      "crop_guides_pixels_xyxy": {
+        "face_fringe_front": [
+          212,
+          66,
+          326,
+          196
+        ],
+        "tunic_sleeve_waist_front": [
+          132,
+          197,
+          399,
+          520
+        ],
+        "sash_knot_and_tails": [
+          195,
+          365,
+          345,
+          567
+        ],
+        "ankle_wraps_and_boots": [
+          155,
+          731,
+          376,
+          898
+        ],
+        "rear_tunic_and_sash": [
+          783,
+          190,
+          1034,
+          522
+        ],
+        "hair_rear": [
+          855,
+          66,
+          965,
+          186
+        ]
+      },
+      "art_correction": "Full-resolution reference clearly shows dark soft cloth sash with asymmetric knot and two hanging tails, rolled sleeves, subtle collar slit, worn fabric and separate light woven ankle wraps between gathered trouser cuffs and short leather footwear. This supersedes low-res inference of direct cuff-to-boot tuck or a rigid narrow leather belt as target. Existing H08 lower/tunic/shoe cuts remain first review inputs. Fit tool belt strip is only provisional contact/anchor envelope, not final sash material or shape. Prefer existing cloth pattern/drape work for sash and wraps on the same source, avoid modern laces/hardware if HIST rejects them; historical specifics remain open. First complete static review may use provisional belt and covered cuff while final cloth details remain HOLD. No new outfit or identity."
+    }
   }
 }
