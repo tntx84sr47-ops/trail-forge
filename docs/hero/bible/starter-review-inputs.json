@@ -93,7 +93,35 @@
     "actual_blender_build": "PENDING",
     "actual_game_art_acceptance": "PENDING",
     "final_art_approval": false,
-    "release_approval": false
+    "release_approval": false,
+    "concept_fidelity": {
+      "status": "HOLD_FINAL_ART_CURRENT_PROVISIONAL_EVIDENCE_FAR_BELOW_TARGET",
+      "reference": "Approved original 1536x1024 H01 starter concept, SHA256 c68463b02a6b9a0c43a51b5a932f21f920292797716506c277c2ee723b159b51; original is a concept illustration NOT an actual game render. Compact source crops in starter-detail-reference.jpg at 7574c1f5. User explicitly challenged quality shortfall; do not treat assembly authorization as approval to lower original visual ambition.",
+      "acceptance_method": "Review one complete starter in matched neutral full-body four views and face close-up, plus actual gameplay camera, against original. First assembled prototype is a baseline only. Compare visual character, not identical pixels or offline lighting. Technical pass is necessary but not sufficient. Do not substitute adult Father A/B/C or count disconnected mesh checks as final artistic success.",
+      "nonnegotiable_visual_gates": [
+        {
+          "owner": "H02/H03/H05",
+          "criterion": "Believable youthful proportions, recognizable friendly identity, anatomically convincing eyelids, lips, cheek and jaw transitions; no generic mannequin or blank mask."
+        },
+        {
+          "owner": "H04",
+          "criterion": "Natural skin tones, subtle regional variation and realistic material response, not flat plastic or overdrawn texture."
+        },
+        {
+          "owner": "H06",
+          "criterion": "Broad overlapping soft warm-brown curls with coherent silhouette, natural temple/nape and roots, no helmet mass or wire loops."
+        },
+        {
+          "owner": "H08/H07",
+          "criterion": "One fitted textured costume with natural gravity folds, gathered waist, rolled sleeves, tied cloth sash, wrinkled ankle wraps, convincing boots and hands; no rigid tubes or isolated primitive look."
+        },
+        {
+          "owner": "H10/H11/H15",
+          "criterion": "Preserve identity, silhouette and material quality in game and in motion; simplify after art master review with matched visual evidence, not by sacrificing defining features."
+        }
+      ],
+      "next": "LEAD execute existing first neutral clothed build; use it to locate the real visual gaps and authorize concrete sculpt/groom/drape/material revisions in existing owners' paths. If chosen source or method cannot achieve target, present evidence and alternative production route rather than quietly lowering threshold. H01 and H16 review, owner sees actual in-game candidate before release. No new disconnected variants or diagnostic suite."
+    }
   },
   "next": "LEAD execute single existing builder, compare authoritative source against reference, rerun fitted geometry, fit hair and sewn wardrobe, render full clothed starter and independent H16 evidence. No second mesh, no changed recipe, no default/deploy.",
   "suggestions": "Use exact shared input receipts, do not confuse procedural atlas or CPU gaze mask with finished art; prioritize one complete clothed render.",
