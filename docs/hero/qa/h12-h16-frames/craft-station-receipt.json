@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T23:31:34.801Z",
+  "utc": "2026-12-12T23:34:47.626Z",
   "setup": {
     "player": {
       "x": 28,
@@ -31,7 +31,7 @@
     "gapPalmSocketM": 0.083,
     "fingerGapsM": {
       "hand_r": 0.083,
-      "middle_01_r": 0.037,
+      "middle_01_r": 0.038,
       "thumb_01_r": 0.046,
       "index_03_r": 0.016,
       "middle_03_r": 0.014,
@@ -42,7 +42,7 @@
   "stats": {
     "clip": "craft",
     "playing": 1,
-    "time": 11.13,
+    "time": 11.18,
     "anim": "craft",
     "queue": 1,
     "workshop": {

@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T23:33:25.808Z",
+  "utc": "2026-12-12T23:35:34.538Z",
   "tip": "43f34ea81",
   "gates": {
     "framing": "PASS",
@@ -8,9 +8,9 @@
   },
   "clips": {
     "gather": {
-      "gapPalmSocketM": 0.086,
-      "tipIndex03": 0.019,
-      "tipMiddle03": 0.02
+      "gapPalmSocketM": 0.087,
+      "tipIndex03": 0.018,
+      "tipMiddle03": 0.019
     },
     "craft": {
       "gapPalmSocketM": 0.083,
@@ -25,17 +25,17 @@
     },
     "mount": {
       "reinProbe": {
-        "gapHandLWithersM": 0.301,
-        "gapHandRWithersM": 0.301,
-        "reinTubeLM": 0.3,
-        "reinTubeRM": 0.3,
+        "gapHandLWithersM": 0.298,
+        "gapHandRWithersM": 0.298,
+        "reinTubeLM": 0.298,
+        "reinTubeRM": 0.298,
         "maxTubeM": 0.3
       },
-      "note": "narrower rein Y; clamp 0.30"
+      "note": "midline rein Y=0; tubes~0.30 under clamp"
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs~0.15; gather tips~1.9cm; craft~1.4cm; reins clamp 0.30; contact HOLD (device + final wrap).",
+  "note": "Carry legs~0.15; gather tips~1.8cm; craft~1.4cm; reins~0.30; contact HOLD (device + final wrap).",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
