@@ -26,8 +26,21 @@ URL (`server-url.txt` → the local worker), the token (`openssl rand` → the l
 Runs on main `4425f883`: 3 × PASS (one more run first failed because the previous run's workerd was
 still serving the port with the old token — fixed in the script: own process group, refuses a busy port).
 
-Not covered (on purpose): the `wrangler secret put` upload and the restart it causes on the live server; the Node server
-(`npm run server:tf2`) has no `/admin/copies|restore` routes — production is the Cloudflare worker.
+Not covered (on purpose): the `wrangler secret put` upload and the restart it causes on the live server.
+
+**Self-hosted Node server (ADMIN-NODE, 2026-12-12).** `npm run server:tf2` now has the same owner-token
+`GET /admin/copies?code=` and `POST /admin/restore?code=&from=` as the worker (`server/world/admin-restore-route.ts`,
+same answers incl. 403 `bad_token` when `ADMIN_TOKEN` is unset or wrong). Start it with `ADMIN_TOKEN=<long random>` in the env.
+The same dry-run runs against it:
+
+```bash
+npm run restore:dry-run:node       # builds server/dist/tf2.mjs, runs it on :8796 with a fresh TF_DATA; ~35 s; exit 0 = PASS
+```
+
+Node run on 2026-12-12: PASS — every row of the table above holds (list h0 + day 123 KB, room_busy, restore h0 →
+`simprev:<code>:<time>`, hero back at the spawn 0.0 m / 38.4 m from the walked spot, restore day). For a self-hosted
+server the workflow's `server-url.txt` line and `wrangler secret put` do not apply: call the two routes with curl and the
+token you started the server with.
 
 Last run output:
 ```
