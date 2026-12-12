@@ -1732,7 +1732,20 @@ function frame(now: number) {
   stableUi.update(game); // ==== WORLD ==== WQ3 H1c
   horseTrustUi.update(game); // ==== WORLD ==== WQ3 H2a
   horseLeadUi.update(game); // ==== WORLD ==== WQ3 H5a
-  horseRopes.update(game.state); // ==== WORLD ==== WQ3 H5a lead ropes
+  { // ==== LEAD ==== H16 mounted reins from live MH hand bones when available
+    let reinHands: { l: { x: number; y: number; z: number }; r: { x: number; y: number; z: number } } | null = null;
+    if (game.state.player.mounted) {
+      const hl = character.root.getObjectByName('hand_l');
+      const hr = character.root.getObjectByName('hand_r');
+      if (hl && hr) {
+        hl.getWorldPosition(projVec);
+        const l = { x: projVec.x, y: projVec.y, z: projVec.z };
+        hr.getWorldPosition(projVec);
+        reinHands = { l, r: { x: projVec.x, y: projVec.y, z: projVec.z } };
+      }
+    }
+    horseRopes.update(game.state, reinHands);
+  } // ==== WORLD ==== WQ3 H5a lead ropes + mounted reins
   boatView.update(game.state, game.waterLevel, 1 / 60); boatUi.update(game); // ==== WORLD ==== WQ3 B1
   roadsideView.update(game); roadsideUi.update(game); // ==== WORLD ==== WQ4 A2 roadside sights
   findsView.update(game); findsUi.update(game); // ==== WORLD ==== T-33 T33a region finds

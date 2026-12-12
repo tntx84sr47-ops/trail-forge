@@ -1654,8 +1654,10 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (p.mounted) {
         const h = state.horses.find((x) => x.mounted) ?? state.horses[0];
         if (h) {
-          h.x = p.position.x;
-          h.z = p.position.z;
+          // Seat the rider slightly forward of the horse origin (toward the withers/saddle, not the rump)
+          const back = 0.35;
+          h.x = p.position.x - Math.sin(p.yaw) * back;
+          h.z = p.position.z - Math.cos(p.yaw) * back;
           h.y = ground;
           h.yaw = p.yaw;
         }

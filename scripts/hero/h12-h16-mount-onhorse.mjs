@@ -1,4 +1,4 @@
-/** H16: Mount clip mid frames while actually mounted on a horse (contact review). */
+/** H16: Mount clip mid frames while actually mounted on a horse (seat + rein contact review). */
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'fs/promises';
 
@@ -31,6 +31,11 @@ const mounted = await page.evaluate(() => {
   const tf = window.__tf;
   const st = tf.state;
   const p = st.player.position;
+  // Clear of tent/fire so side/front read seat + reins without camp clutter
+  p.x += 10;
+  p.z += 8;
+  p.y = tf.game.heightAt(p.x, p.z) + 1;
+  st.player.yaw = 0; // face +Z for predictable yaw-relative cameras
   let h = st.horses.find((x) => x.tamed) ?? st.horses[0];
   if (!h) {
     st.horses.push({
@@ -40,10 +45,12 @@ const mounted = await page.evaluate(() => {
   }
   h.tamed = true;
   h.summoned = true;
-  h.x = p.x + 0.35;
-  h.z = p.z + 0.15;
+  const yaw = st.player.yaw ?? 0;
+  const back = 0.35;
+  h.yaw = yaw;
+  h.x = p.x - Math.sin(yaw) * back;
+  h.z = p.z - Math.cos(yaw) * back;
   h.y = tf.game.heightAt(h.x, h.z);
-  h.yaw = st.player.yaw ?? 0;
   h.mounted = true;
   st.player.mounted = true;
   window.__tfHeroV2.forceH12 = '';
@@ -56,12 +63,11 @@ const mounted = await page.evaluate(() => {
     const o = root?.getObjectByName(n);
     if (o) o.visible = false;
   }
-  // No axe while reviewing Mount-on-horse seat/rein contact
   for (const n of ['hero-held-tool', 'tool:axe']) {
     const o = root?.getObjectByName(n);
     if (o) o.visible = false;
   }
-  return { playerMounted: !!st.player.mounted, horseMounted: !!h.mounted };
+  return { playerMounted: !!st.player.mounted, horseMounted: !!h.mounted, yaw };
 });
 
 await page.waitForFunction(
@@ -81,43 +87,68 @@ await page.evaluate(() => {
     h.mixer.update(0);
   }
 });
-await page.waitForTimeout(250);
+await page.waitForTimeout(450);
+const ropeStats = await page.evaluate(() => window.__tfRopes ?? null);
 const pCam = async (eye, look, file) => {
   await page.evaluate(({ eye, look }) => {
     window.__tf.camAt(eye, look);
   }, { eye, look });
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(220);
   await page.screenshot({ path: `${out}/${file}` });
 };
 const pos = await page.evaluate(() => {
   const p = window.__tf.state.player.position;
-  return { x: p.x, y: p.y, z: p.z };
+  const h = window.__tf.state.horses.find((x) => x.mounted) ?? window.__tf.state.horses[0];
+  return { x: p.x, y: p.y, z: p.z, hx: h?.x, hz: h?.z, hyaw: h?.yaw, pyaw: window.__tf.state.player.yaw };
 });
-// Rear 3/4 (opaque horse — camera not through torso)
-await pCam([pos.x + 3.8, pos.y + 1.7, pos.z - 1.1], [pos.x, pos.y + 0.85, pos.z], 'mount-onhorse-mid-956x440.png');
-// Close rear
-await pCam([pos.x + 2.2, pos.y + 1.35, pos.z - 0.55], [pos.x, pos.y + 0.95, pos.z], 'mount-onhorse-close-956x440.png');
-// Side — seat/leg contact vs horse flank (camera on +X of player facing)
-await pCam([pos.x + 3.6, pos.y + 1.3, pos.z + 0.15], [pos.x, pos.y + 0.95, pos.z], 'mount-onhorse-side-956x440.png');
-// Front 3/4 — rein / torso
-await pCam([pos.x - 2.4, pos.y + 1.5, pos.z - 2.6], [pos.x, pos.y + 1.05, pos.z], 'mount-onhorse-front-956x440.png');
+const yaw = pos.pyaw ?? 0;
+const fx = Math.sin(yaw), fz = Math.cos(yaw);
+const rx = Math.cos(yaw), rz = -Math.sin(yaw);
+// Keep eye ≥ ~3.2m from body so fadeNearBodies stays opaque
+const look = [pos.x, pos.y + 0.95, pos.z];
+await pCam(
+  [pos.x - fx * 3.6 + rx * 1.2, pos.y + 1.65, pos.z - fz * 3.6 + rz * 1.2],
+  look,
+  'mount-onhorse-mid-956x440.png',
+);
+await pCam(
+  [pos.x - fx * 2.8 + rx * 0.6, pos.y + 1.4, pos.z - fz * 2.8 + rz * 0.6],
+  [pos.x, pos.y + 1.0, pos.z],
+  'mount-onhorse-close-956x440.png',
+);
+// True side (+right of facing)
+await pCam(
+  [pos.x + rx * 3.8, pos.y + 1.35, pos.z + rz * 3.8],
+  look,
+  'mount-onhorse-side-956x440.png',
+);
+// Front 3/4 — rein hands → bit
+await pCam(
+  [pos.x + fx * 3.2 + rx * 1.4, pos.y + 1.45, pos.z + fz * 3.2 + rz * 1.4],
+  [pos.x, pos.y + 1.05, pos.z],
+  'mount-onhorse-front-956x440.png',
+);
 const stats = await page.evaluate(() => ({
   clip: window.__tfHeroV2.h12Clip,
   playing: window.__tfHeroV2.h12Playing,
   time: window.__tfHeroV2.h12Time,
   dur: window.__tfHeroV2.h12Duration,
   playerMounted: window.__tf.state.player.mounted,
+  ropes: window.__tfRopes ?? null,
 }));
 await writeFile(
   `${out}/mount-onhorse-receipt.json`,
   JSON.stringify({
     utc: new Date().toISOString(),
     mounted,
+    pos,
+    ropeStats,
     stats,
     shots: ['mid', 'close', 'side', 'front'],
-    seat: 'horseback astride + riderLift 1.50',
+    seat: 'astride + riderLift 1.38; horse back-offset 0.35 toward rump',
+    reins: 'HorseRopes cylinder tubes L/R hand → bit (thick leather)',
     pages_dispatch: false,
   }, null, 2) + '\n',
 );
-console.log(JSON.stringify({ mounted, stats }));
+console.log(JSON.stringify({ mounted, ropeStats, stats, pos }));
 await browser.close();

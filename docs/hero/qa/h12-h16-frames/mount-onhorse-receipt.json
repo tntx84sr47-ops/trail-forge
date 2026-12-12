@@ -1,15 +1,35 @@
 {
-  "utc": "2026-12-12T19:39:23.360Z",
+  "utc": "2026-12-12T20:07:59.946Z",
   "mounted": {
     "playerMounted": true,
-    "horseMounted": true
+    "horseMounted": true,
+    "yaw": 0
+  },
+  "pos": {
+    "x": 13.4,
+    "y": 16.0881237880648,
+    "z": 11.2,
+    "hx": 13.4,
+    "hz": 10.85,
+    "hyaw": 0,
+    "pyaw": 0
+  },
+  "ropeStats": {
+    "segments": 2,
+    "rails": 5,
+    "reins": 2
   },
   "stats": {
     "clip": "mount",
     "playing": 1,
-    "time": 10.006,
+    "time": 10.056,
     "dur": 15.375,
-    "playerMounted": true
+    "playerMounted": true,
+    "ropes": {
+      "segments": 2,
+      "rails": 5,
+      "reins": 2
+    }
   },
   "shots": [
     "mid",
@@ -17,6 +37,7 @@
     "side",
     "front"
   ],
-  "seat": "horseback astride + riderLift 1.50",
+  "seat": "astride + riderLift 1.38; horse back-offset 0.35 toward rump",
+  "reins": "HorseRopes cylinder tubes L/R hand → bit (thick leather)",
   "pages_dispatch": false
 }

@@ -13,9 +13,15 @@ import { HITCH, railHorses, rails, railSlot } from '@shared/world/horse-hitch.ts
 const PTS = 10;
 const SAG = 0.45;
 
+/** Optional L/R hand world points for mounted rein segments (H16 contact). */
+export type ReinHands = {
+  l: { x: number; y: number; z: number };
+  r: { x: number; y: number; z: number };
+};
+
 export class HorseRopes {
   readonly group = new THREE.Group();
-  readonly stats = { segments: 0, rails: 0 };
+  readonly stats = { segments: 0, rails: 0, reins: 0 };
   private railIds = new Set<string>();
   private wood = new THREE.MeshStandardMaterial({ color: 0x6e4a2a, roughness: 0.95 });
   private water = new THREE.MeshStandardMaterial({ color: 0x3f6f86, roughness: 0.2, metalness: 0.1 });
@@ -74,6 +80,15 @@ export class HorseRopes {
   }
   private lines: THREE.Line[] = [];
   private mat = new THREE.LineBasicMaterial({ color: 0xc8a46a });
+  /** H16: mounted reins as thin dark cylinders (LineBasic is 1px and vanishes in review frames). */
+  private reinMat = new THREE.MeshBasicMaterial({ color: 0x8b5a2b, depthTest: false, depthWrite: false });
+  private reinSegGeo = new THREE.CylinderGeometry(0.032, 0.032, 1, 6);
+  private reinMeshes: THREE.Mesh[] = [];
+  private reinSegCount = 0;
+  private readonly _reinUp = new THREE.Vector3(0, 1, 0);
+  private readonly _reinDir = new THREE.Vector3();
+  private readonly _reinMid = new THREE.Vector3();
+  private readonly _reinQuat = new THREE.Quaternion();
 
   private line(i: number): THREE.Line {
     let l = this.lines[i];
@@ -89,7 +104,53 @@ export class HorseRopes {
     return l;
   }
 
-  update(state: GameState): void {
+  private reinSeg(i: number): THREE.Mesh {
+    let m = this.reinMeshes[i];
+    if (!m) {
+      m = new THREE.Mesh(this.reinSegGeo, this.reinMat);
+      m.frustumCulled = false;
+      m.renderOrder = 10; // draw above horse neck so H16 frames can read the rein
+      this.reinMeshes.push(m);
+      this.group.add(m);
+    }
+    m.visible = true;
+    return m;
+  }
+
+  /** Sagging polyline from (ax,ay,az) → (bx,by,bz). */
+  private drawSag(i: number, ax: number, ay: number, az: number, bx: number, by: number, bz: number, sag = SAG): void {
+    const arr = this.line(i).geometry.getAttribute('position') as THREE.BufferAttribute;
+    for (let k = 0; k < PTS; k++) {
+      const t = k / (PTS - 1);
+      arr.setXYZ(k, ax + (bx - ax) * t, ay + (by - ay) * t - sag * 4 * t * (1 - t), az + (bz - az) * t);
+    }
+    arr.needsUpdate = true;
+  }
+
+  /** Visible sagging rein: short cylinders along the same sag curve as lead ropes. */
+  private drawReinTube(ax: number, ay: number, az: number, bx: number, by: number, bz: number, sag = 0.1): void {
+    const segs = 6;
+    let px = ax, py = ay, pz = az;
+    for (let k = 1; k <= segs; k++) {
+      const t = k / segs;
+      const qx = ax + (bx - ax) * t;
+      const qy = ay + (by - ay) * t - sag * 4 * t * (1 - t);
+      const qz = az + (bz - az) * t;
+      this._reinDir.set(qx - px, qy - py, qz - pz);
+      const len = this._reinDir.length();
+      if (len > 1e-4) {
+        const mesh = this.reinSeg(this.reinSegCount++);
+        this._reinMid.set((px + qx) * 0.5, (py + qy) * 0.5, (pz + qz) * 0.5);
+        mesh.position.copy(this._reinMid);
+        this._reinQuat.setFromUnitVectors(this._reinUp, this._reinDir.normalize());
+        mesh.quaternion.copy(this._reinQuat);
+        mesh.scale.set(1, len, 1);
+      }
+      px = qx; py = qy; pz = qz;
+    }
+  }
+
+  update(state: GameState, reinHands?: ReinHands | null): void {
     const lead = state.horseLife?.lead;
     let n = 0;
     if (lead) {
@@ -103,12 +164,7 @@ export class HorseRopes {
           const h = state.horses.find((q) => q.id === hid);
           if (!h) continue;
           const bx = h.x + Math.sin(h.yaw) * 1.1, by = h.y + 1.45, bz = h.z + Math.cos(h.yaw) * 1.1; // the halter
-          const arr = (this.line(n++).geometry.getAttribute('position') as THREE.BufferAttribute);
-          for (let k = 0; k < PTS; k++) {
-            const t = k / (PTS - 1);
-            arr.setXYZ(k, ax + (bx - ax) * t, ay + (by - ay) * t - SAG * 4 * t * (1 - t), az + (bz - az) * t);
-          }
-          arr.needsUpdate = true;
+          this.drawSag(n++, ax, ay, az, bx, by, bz);
           ax = h.x - Math.sin(h.yaw) * 0.9; // the next horse is tied to this one's saddle
           ay = h.y + 1.2;
           az = h.z - Math.cos(h.yaw) * 0.9;
@@ -123,15 +179,40 @@ export class HorseRopes {
         // the bar point right in front of this slot
         const ax = slot.x - f.x * 1.3, ay = (r.y ?? h.y) + 1.15, az = slot.z - f.z * 1.3;
         const bx = h.x + Math.sin(h.yaw) * 1.1, by = h.y + 1.45, bz = h.z + Math.cos(h.yaw) * 1.1;
-        const arr = (this.line(n++).geometry.getAttribute('position') as THREE.BufferAttribute);
-        for (let k = 0; k < PTS; k++) {
-          const t = k / (PTS - 1);
-          arr.setXYZ(k, ax + (bx - ax) * t, ay + (by - ay) * t - 0.15 * 4 * t * (1 - t), az + (bz - az) * t);
-        }
-        arr.needsUpdate = true;
+        this.drawSag(n++, ax, ay, az, bx, by, bz, 0.15);
       });
     }
-    for (let i = n; i < this.lines.length; i++) this.lines[i]!.visible = false;
+    // H16: mounted reins — L/R hands → horse bit (riding contact; lead ropes stay for on-foot strings)
+    this.stats.reins = 0;
+    this.reinSegCount = 0;
+    if (state.player.mounted) {
+      const h = state.horses.find((q) => q.mounted) ?? state.horses.find((q) => q.tamed && q.summoned !== false);
+      if (h) {
+        const yaw = state.player.yaw;
+        const rx = Math.cos(yaw), rz = -Math.sin(yaw); // right vector on XZ
+        const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
+        // Bit slightly ahead/above the poll so tubes clear the neck mesh in side/front frames
+        const bitX = h.x + hy * 1.25;
+        const bitY = h.y + 1.62;
+        const bitZ = h.z + hz * 1.25;
+        let left = reinHands?.l;
+        let right = reinHands?.r;
+        if (!left || !right) {
+          const p = state.player.position;
+          const fx = Math.sin(yaw), fz = Math.cos(yaw);
+          const handY = p.y + 0.05;
+          left = { x: p.x + fx * 0.35 - rx * 0.28, y: handY, z: p.z + fz * 0.35 - rz * 0.28 };
+          right = { x: p.x + fx * 0.35 + rx * 0.28, y: handY, z: p.z + fz * 0.35 + rz * 0.28 };
+        }
+        // Nudge hand ends slightly outward so reins read outside the barrel
+        this.drawReinTube(left.x - rx * 0.06, left.y + 0.02, left.z - rz * 0.06, bitX - rx * 0.12, bitY, bitZ - rz * 0.12, 0.08);
+        this.drawReinTube(right.x + rx * 0.06, right.y + 0.02, right.z + rz * 0.06, bitX + rx * 0.12, bitY, bitZ + rz * 0.12, 0.08);
+        this.stats.reins = 2;
+        n += 2; // count toward segments so QA receipts stay comparable
+      }
+    }
+    for (let i = this.reinSegCount; i < this.reinMeshes.length; i++) this.reinMeshes[i]!.visible = false;
+    for (let i = n - this.stats.reins; i < this.lines.length; i++) this.lines[i]!.visible = false;
     this.stats.segments = n;
   }
 }
