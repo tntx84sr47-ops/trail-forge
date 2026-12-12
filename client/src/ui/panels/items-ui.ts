@@ -57,6 +57,10 @@ const CSS = `
 /* I-C1b: the right-hand craft sheet (z 8) ran under the top action buttons (z 9): its ✕ sat under the language chip, a tap
    on ✕ switched the language. The sheet now starts below the top actions (44 px tall at safe-top + 6). */
 #hud .panel[data-craft="1"] { top: calc(max(6px, env(safe-area-inset-top)) + 50px); height: auto; border-radius: 18px 0 0 0; }
+/* I-H9: the pack-steal sheet and the crate window open outside the panel system (no #hud.panel-open), so the Ride / Call
+   horse button (#tf-mount, z 120) stayed on top of them: «Steal» or «Put» under it summoned the horse instead. Hide it
+   while either is open, as it already is under every panel. */
+body:has(#tf-steal:not([hidden])) #tf-mount, body:has(#w1-crate:not([hidden])) #tf-mount { display: none !important; }
 /* I-C1b: while the horse bar (horse-aa, bottom safe + 78 px, ~72 px tall) is up, item toasts sat behind it: lift them above it. */
 #hud:has(#tf-horse-aa:not([hidden])) .toast-stack { top: auto !important; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 160px) !important; z-index: 61 !important; }
 .ix-sheet { margin-top: 6px; font-size: 13px; line-height: 1.35; opacity: .92; }
