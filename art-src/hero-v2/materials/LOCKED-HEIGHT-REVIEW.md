@@ -90,3 +90,63 @@ clothed scene first. H14/LEAD own actual camera framing.
 Local Python 3.13.5 py_compile and 10/10 standard-library mock visibility
 cases passed; committed helper and test match local Git blob hashes exactly.
 Blender itself is unavailable in this host; no actual scene/render test.
+
+## G1.18 — exact H04 staging in the retained LEAD worktree
+
+After H02's existing e9cda8b2 source runner and H03/H05/H06/H08 assembly,
+use the actual visible, clothed post-rest source, not source-authoring.blend.
+The H04 runner is not included in H02's archived inputs. Stage the exact
+following files in a new directory without changing the assembled source,
+existing worktree or chosen materials. Run in that retained Git worktree.
+Set SOURCE to the actual assembled .blend, METADATA to the assembler's
+explicit real bindings and approval references, and BLENDER_PY to the
+executor's verified Python with bpy. Do not create placeholder metadata.
+
+```bash
+set -euo pipefail
+: "${SOURCE:?actual visible clothed post-rest blend}"
+: "${METADATA:?actual assembler metadata JSON}"
+: "${BLENDER_PY:?verified Blender Python}"
+test -f "$SOURCE" && test -f "$METADATA"
+h04=8d8911ac6789f05b6766ca5e5890eba03361f4e9
+h14=b568ca6c3bb21b820ce64bc396a56d1c89efd0e4
+git cat-file -e "$h04^{commit}" || git fetch --no-tags origin "$h04"
+git cat-file -e "$h14^{commit}" || git fetch --no-tags origin "$h14"
+stage=$(mktemp -d "${TMPDIR:-/tmp}/hero-h04.XXXXXXXX")
+area=art-src/hero-v2/materials
+git archive "$h04" "$area/apply_skin.py" "$area/prepare_locked_review.py" \
+    "$area/starter_uv.py" "$area/review_visibility.py" \
+    "$area/starter-review/baseColor.png" "$area/starter-review/orm.png" \
+    "$area/starter-review/height-detail.png" | tar -xf - -C "$stage"
+maps="$stage/$area/starter-review"
+git cat-file blob d26635e9326e3cca30778fd7b9c00062b03cce09 > "$stage/base.obj"
+test "$(git hash-object "$stage/base.obj")" = d26635e9326e3cca30778fd7b9c00062b03cce09
+test "$(git hash-object "$maps/baseColor.png")" = 41c3e4b96336b51d07f4cb971294f7ddd9f3713f
+test "$(git hash-object "$maps/orm.png")" = 379c5e60bbd469237e37f5e25a7a1f061eb690d6
+test "$(git hash-object "$maps/height-detail.png")" = 6a489307565a8886d7569c34aeb640de93fcec64
+test "$(git hash-object "$stage/$area/apply_skin.py")" = 956744747e14844b7f07b27d7eb9454053d81feb
+printf 'H04 stage: %s\n' "$stage"
+"$BLENDER_PY" "$stage/$area/prepare_locked_review.py" -- \
+    "$SOURCE" "$stage/base.obj" "$maps" "$METADATA" "$stage/manifest.json"
+"$BLENDER_PY" "$stage/$area/apply_skin.py" -- \
+    "$SOURCE" "$stage/manifest.json" "$stage/review"
+```
+
+H04 G1.17 adds four hand closeups for a total of nine paired views. The
+same camera locations, Euler angles and lens values are recorded for both
+materials. H14/LEAD must verify actual full-body framing (including hair
+and footwear), hand visibility and matched studio exposure. The nominal
+full-body camera distance is NOT proof of full-body coverage; inspect the
+actual frames and correct the shared review camera if needed, not the skin.
+Record actual source/render/manifest SHA256 and the full review receipt.
+Do not export the height-review blend as final art. Keep the pristine cage
+read-only; after master sculpt/retopo changes, H04 rebakes to the actual
+new UV rather than bypassing the locked-baseline guard.
+
+All three map paths and exact Git blobs were retrieved from the pinned
+H04 commit; the CC0 base blob was fetched directly (1,749,303 bytes).
+A copied shot-plan helper was exercised in Python 3.13.5 with mock
+vectors/bones: 9/5 view counts, repeatability, opposite directions,
+finite JSON and missing-bone rejection passed. Not Blender geometry,
+camera rotation, image coverage or actual rendering proof. The shell
+sequence above is a handoff, not an executed Blender build here.
