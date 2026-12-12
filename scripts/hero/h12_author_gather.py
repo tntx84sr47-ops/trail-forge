@@ -63,43 +63,46 @@ def polish_gather(arm) -> dict:
     meta = polish_window(
         action,
         center=mid,
-        half_width=0.22,
+        half_width=0.32,
         deltas=(
             ("spine_02", (8.0, 0.0, 0.0)),
             ("spine_03", (12.0, 0.0, -6.0)),
             ("clavicle_r", (0.0, 0.0, -10.0)),
             ("upperarm_r", (-35.0, 15.0, 0.0)),
             ("lowerarm_r", (-55.0, 0.0, 0.0)),
-            ("hand_r", (-30.0, 8.0, 14.0)),
-            ("upperarm_l", (-12.0, -8.0, 0.0)),
-            ("lowerarm_l", (-22.0, 0.0, 0.0)),
-            ("hand_l", (-18.0, -8.0, -10.0)),
-            # Right-hand axe wrap (stronger mid-window curl; MH local +X)
-            ("index_01_r", (72.0, 0.0, 0.0)),
-            ("index_02_r", (62.0, 0.0, 0.0)),
-            ("index_03_r", (48.0, 0.0, 0.0)),
-            ("middle_01_r", (75.0, 0.0, 0.0)),
-            ("middle_02_r", (65.0, 0.0, 0.0)),
-            ("middle_03_r", (48.0, 0.0, 0.0)),
-            ("ring_01_r", (70.0, 0.0, 0.0)),
-            ("ring_02_r", (60.0, 0.0, 0.0)),
-            ("ring_03_r", (45.0, 0.0, 0.0)),
-            ("pinky_01_r", (65.0, 0.0, 0.0)),
-            ("pinky_02_r", (55.0, 0.0, 0.0)),
-            ("pinky_03_r", (40.0, 0.0, 0.0)),
-            ("thumb_01_r", (35.0, 48.0, 0.0)),
-            ("thumb_02_r", (42.0, 0.0, 0.0)),
-            ("thumb_03_r", (35.0, 0.0, 0.0)),
-            # Left support hand light curl on shaft
-            ("index_01_l", (40.0, 0.0, 0.0)),
-            ("middle_01_l", (42.0, 0.0, 0.0)),
-            ("ring_01_l", (38.0, 0.0, 0.0)),
-            ("thumb_01_l", (20.0, 30.0, 0.0)),
+            ("hand_r", (-34.0, 10.0, 16.0)),
+            ("upperarm_l", (-14.0, -10.0, 0.0)),
+            ("lowerarm_l", (-26.0, 0.0, 0.0)),
+            ("hand_l", (-20.0, -10.0, -12.0)),
+            # Right-hand axe wrap — close the last ~1–2cm finger gap
+            ("index_01_r", (82.0, 0.0, 0.0)),
+            ("index_02_r", (72.0, 0.0, 0.0)),
+            ("index_03_r", (55.0, 0.0, 0.0)),
+            ("middle_01_r", (85.0, 0.0, 0.0)),
+            ("middle_02_r", (75.0, 0.0, 0.0)),
+            ("middle_03_r", (55.0, 0.0, 0.0)),
+            ("ring_01_r", (80.0, 0.0, 0.0)),
+            ("ring_02_r", (70.0, 0.0, 0.0)),
+            ("ring_03_r", (52.0, 0.0, 0.0)),
+            ("pinky_01_r", (74.0, 0.0, 0.0)),
+            ("pinky_02_r", (64.0, 0.0, 0.0)),
+            ("pinky_03_r", (48.0, 0.0, 0.0)),
+            ("thumb_01_r", (42.0, 58.0, 14.0)),
+            ("thumb_02_r", (50.0, 8.0, 0.0)),
+            ("thumb_03_r", (42.0, 0.0, 0.0)),
+            # Left support hand on shaft
+            ("index_01_l", (48.0, 0.0, 0.0)),
+            ("index_02_l", (38.0, 0.0, 0.0)),
+            ("middle_01_l", (50.0, 0.0, 0.0)),
+            ("middle_02_l", (40.0, 0.0, 0.0)),
+            ("ring_01_l", (46.0, 0.0, 0.0)),
+            ("thumb_01_l", (26.0, 36.0, 0.0)),
+            ("thumb_02_l", (28.0, 0.0, 0.0)),
         ),
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "chop reach + stronger two-hand axe wrap (quaternion, pristine base)"
+    meta["intent"] = "chop reach + tight two-hand axe wrap (pristine; toward wrap PASS)"
     return meta
 
 

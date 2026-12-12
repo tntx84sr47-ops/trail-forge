@@ -1,7 +1,13 @@
 {
-  "utc": "2026-12-12T20:49:52.581Z",
-  "gapPalmSocketM": 0.072,
-  "grip": "rightPalmContact + handle z=0 (axe through palm origin)",
-  "pages_dispatch": false,
-  "note": "visual finger gap ~1\u20132cm after tool-mesh z=0"
+  "utc": "2026-12-12T20:51:02.999Z",
+  "gapPalmSocketM": 0.073,
+  "fingerGapsM": {
+    "hand_r": 0.073,
+    "middle_01_r": 0.046,
+    "thumb_01_r": 0.034,
+    "index_03_r": 0.053,
+    "middle_03_r": 0.056
+  },
+  "grip": "rightPalmContact + handle z=0 + tight gather wrap from pristine",
+  "pages_dispatch": false
 }

@@ -59,14 +59,22 @@ await page.evaluate(() => {
   }
 });
 await page.waitForTimeout(450);
-const gap = await page.evaluate(() => {
+const grip = await page.evaluate(() => {
   const root = window.__tf.scene.getObjectByName('char-hero-adult');
-  const hand = root.getObjectByName('hand_r');
   const sock = root.getObjectByName('hero-held-tool');
-  const palm = { x: hand.matrixWorld.elements[12], y: hand.matrixWorld.elements[13], z: hand.matrixWorld.elements[14] };
-  const sp = { x: sock.matrixWorld.elements[12], y: sock.matrixWorld.elements[13], z: sock.matrixWorld.elements[14] };
-  return Math.round(Math.hypot(palm.x - sp.x, palm.y - sp.y, palm.z - sp.z) * 1000) / 1000;
+  const dist = (a) => {
+    if (!a || !sock) return null;
+    const ax = a.matrixWorld.elements[12], ay = a.matrixWorld.elements[13], az = a.matrixWorld.elements[14];
+    const bx = sock.matrixWorld.elements[12], by = sock.matrixWorld.elements[13], bz = sock.matrixWorld.elements[14];
+    return Math.round(Math.hypot(ax - bx, ay - by, az - bz) * 1000) / 1000;
+  };
+  const fingerGapsM = {};
+  for (const n of ['hand_r', 'middle_01_r', 'thumb_01_r', 'index_03_r', 'middle_03_r']) {
+    fingerGapsM[n] = dist(root.getObjectByName(n));
+  }
+  return { gapPalmSocketM: fingerGapsM.hand_r, fingerGapsM };
 });
+const gap = grip.gapPalmSocketM;
 await page.evaluate(() => {
   const tf = window.__tf;
   const p = tf.state.player.position;
@@ -90,8 +98,9 @@ await page.screenshot({ path: `${out}/gather-close-956x440.png` });
 await writeFile(`${out}/gather-grip-receipt.json`, JSON.stringify({
   utc: new Date().toISOString(),
   gapPalmSocketM: gap,
-  grip: 'H12_PALM_GRIP + stronger two-hand wrap from pristine',
+  fingerGapsM: grip.fingerGapsM,
+  grip: 'rightPalmContact + handle z=0 + tight gather wrap from pristine',
   pages_dispatch: false,
 }, null, 2) + '\n');
-console.log(JSON.stringify({ gap, ok: true }));
+console.log(JSON.stringify({ ...grip, ok: true }));
 await browser.close();
