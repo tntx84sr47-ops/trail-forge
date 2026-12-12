@@ -1,0 +1,110 @@
+{
+  "status": "SOURCE_INTAKE_ONLY_NOT_RETARGETED",
+  "upstream": "https://github.com/una-dinosauria/cmu-mocap",
+  "upstreamCommit": "09a07f54f3bbb58797325f009282d0b2048a2871",
+  "rights": "CMU original permits commercial/research use worldwide; Bruce Hahne imposes no additional restrictions per READMEFIRST.txt. Not labeled CC0.",
+  "rightsBlob": "99201529aa794a4fcb2a58696bebe9a5418dddd1",
+  "acknowledgment": "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
+  "frameTimeSeconds": 0.0083333,
+  "channels": 96,
+  "frame0": "Converter-added T-pose; do not play as animation. Not exact capture calibration.",
+  "clips": [
+    {
+      "id": "walk",
+      "upstreamPath": "data/069/69_02.bvh",
+      "file": "walk.bvh",
+      "gitBlob": "bf2d8ff47b338d7b0a9a74fed26020fd4e1d07cd",
+      "bytes": 260300,
+      "framesIncludingReference": 344,
+      "capturedFrames": 343
+    },
+    {
+      "id": "run",
+      "upstreamPath": "data/127/127_07.bvh",
+      "file": "run.bvh",
+      "gitBlob": "d5946f78e3f8877e5bd9a1c74c57647d5afe14e9",
+      "bytes": 115238,
+      "framesIncludingReference": 146,
+      "capturedFrames": 145
+    },
+    {
+      "id": "walk-to-run",
+      "upstreamPath": "data/127/127_04.bvh",
+      "file": "walk-to-run.bvh",
+      "gitBlob": "a9de3016307c1303c7b5a92b3e2eafd4f068f28f",
+      "bytes": 341180,
+      "framesIncludingReference": 447,
+      "capturedFrames": 446
+    },
+    {
+      "id": "run-stop",
+      "upstreamPath": "data/127/127_05.bvh",
+      "file": "run-stop.bvh",
+      "gitBlob": "a840db01c7cb300556fdd9ea3e654b504ea3f63e",
+      "bytes": 296071,
+      "framesIncludingReference": 388,
+      "capturedFrames": 387
+    },
+    {
+      "id": "stop-restart",
+      "upstreamPath": "data/127/127_20.bvh",
+      "file": "stop-restart.bvh",
+      "gitBlob": "51b6a03c607e443c284eb7e89bcf7626d74ddc25",
+      "bytes": 277331,
+      "framesIncludingReference": 361,
+      "capturedFrames": 360
+    },
+    {
+      "id": "turn-right",
+      "upstreamPath": "data/069/69_30.bvh",
+      "file": "turn-right.bvh",
+      "gitBlob": "524afd77e26574b888abc14b156afd97baa60b11",
+      "bytes": 295607,
+      "framesIncludingReference": 390,
+      "capturedFrames": 389
+    },
+    {
+      "id": "turn-left",
+      "upstreamPath": "data/069/69_31.bvh",
+      "file": "turn-left.bvh",
+      "gitBlob": "511af79fe97bf23b57a1e8e04321c23973a3c8ca",
+      "bytes": 281515,
+      "framesIncludingReference": 373,
+      "capturedFrames": 372
+    },
+    {
+      "id": "stairs-up",
+      "upstreamPath": "data/083/83_28.bvh",
+      "file": "stairs-up.bvh",
+      "gitBlob": "63fe704766775cf6928311f43248fc4991ebf20c",
+      "bytes": 711374,
+      "framesIncludingReference": 932,
+      "capturedFrames": 931
+    },
+    {
+      "id": "idle",
+      "upstreamPath": "data/141/141_20.bvh",
+      "file": "idle.bvh",
+      "gitBlob": "4d8bcce75c32561e3761976b92e2283886a03ff2",
+      "bytes": 584838,
+      "framesIncludingReference": 764,
+      "capturedFrames": 763
+    },
+    {
+      "id": "step-down",
+      "upstreamPath": "data/083/83_09.bvh",
+      "file": "step-down.bvh",
+      "gitBlob": "ed51ec6f761eca50807a070651875f9456d54548",
+      "bytes": 345992,
+      "framesIncludingReference": 452,
+      "capturedFrames": 451
+    }
+  ],
+  "limits": [
+    "No Blender import, retarget, render, contact validation, loop trimming or in-game integration performed.",
+    "Step-down is a single short forward step down, not a complete stair descent. Run is not verified sprint.",
+    "Raw source translations not meters; measure source and target proportions, retain original data. Do not copy root motion into authoritative simulation.",
+    "Exclude synthetic finger/thumb motion; use H07/H12 grip ownership. Preserve existing H10 physical-side mapping and bone rest frames.",
+    "Use existing #1414 integration and named LEAD Blender executor. No parallel controller."
+  ]
+}
