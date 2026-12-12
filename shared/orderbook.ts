@@ -641,7 +641,7 @@ export function tickNpc(state: GameState): void {
   if (b.carT === undefined || state.simTime - b.carT >= NPC_PERIOD) {
     b.carT = state.simTime;
     tickCaravan(state, b);
-  }
+  } else if (caravanStale(state, b)) tickCaravan(state, b); // I-H10: a counter good moved under a resting quote
   if (!b.live) return;
   if (b.npcT !== undefined && state.simTime - b.npcT < NPC_PERIOD) return;
   b.npcT = state.simTime;
@@ -782,6 +782,32 @@ export function craftCost(asks: Record<string, number>): Record<string, number> 
     if (!changed) break;
   }
   return cost;
+}
+
+/** Book goods whose caravan reference IS the village counter mid (refRaw): the counter trades them (wood / stone quote from
+ *  the village's own book plan, which re-quotes on the same period, so they are not checked here). */
+const COUNTER_GOODS = new Set<string>(['fiber', 'hide']);
+/**
+ * I-H10: the village counter trades fiber / hide too, and a village's stock of them swings fast (10 → 51 fiber in 40 s, the
+ * counter mid 5.6 → 1.0), while the caravan re-quotes once per NPC_PERIOD. A bid posted at the old price then sat above the
+ * counter's sell price (buy at the counter, sell to the caravan: a loop; 7 of 14 room seeds). True when a resting caravan
+ * quote of a counter good is on the loop side of today's price: a bid above floor(ref × bidMul) or an ask under
+ * ceil(ref × askMul). Only that direction: a quote that merely became less attractive waits for the regular re-quote.
+ */
+function caravanStale(state: GameState, b: Book): boolean {
+  if (!b.car) return false;
+  const refs = new Map<string, number | null>();
+  for (const v of exchangeHubs(state)) {
+    for (const o of b.orders) {
+      if (o.pid !== CAR_PREFIX + v || !COUNTER_GOODS.has(o.item)) continue;
+      const key = `${v}|${o.item}`;
+      if (!refs.has(key)) refs.set(key, caravanRef(state, v, o.item));
+      const ref = refs.get(key);
+      if (!ref) continue;
+      if (o.side === 'buy' ? o.price > Math.max(1, Math.floor(ref * CARAVAN.bidMul)) : o.price < Math.max(2, Math.ceil(ref * CARAVAN.askMul))) return true;
+    }
+  }
+  return false;
 }
 
 /** Arrivals (refill up to the cap, minted explicitly) and the caravan's asks / bids at every hub. */
