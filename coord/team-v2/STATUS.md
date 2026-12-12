@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 13:42 America/New_York (18:42Z). Exact tip: `origin/main` = `e8892c260` (H12 runtime play + real gather auto).
+Refresh 2026-12-12 13:47 America/New_York (18:47Z). Exact tip: `origin/main` = `462eb949a` (H12 authored Gather Action).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -7,14 +7,14 @@ Refresh 2026-12-12 13:42 America/New_York (18:42Z). Exact tip: `origin/main` = `
 ## Landed (main)
 | Commit | What |
 |---|---|
-| `3f14862da` | H12 source capture + Blender `*-h12.glb` |
-| `e8892c260` | **H12 clips play on live herov2 mount** |
+| `e8892c260` | H12 runtime play + real gather auto |
+| `462eb949a` | **H12 Blender-authored Gather Action polish** |
 
 ## HERO wave result
 | Card | State | Evidence |
 |---|---|---|
-| H12 | **RUNTIME INTEGRATED** | Mixer on same mount; `docs/hero/qa/h12-play-integrate-20261212.json` |
-| H16 | REVIEW / HOLD art+final contact | source+play PASS; final contact HOLD |
+| H12 | **GATHER AUTHORED** | `.blend` + `H12_Gather`; runtime GLB updated; QA JSON |
+| H16 | REVIEW / HOLD final contact | runtime play PASS; authored visual HOLD |
 | H01 | WAITING | owner A/B/C |
 | H09 | WAITING | no cloth pivots |
 
