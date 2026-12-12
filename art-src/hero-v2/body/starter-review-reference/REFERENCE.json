@@ -1,0 +1,26 @@
+{
+  "status": "EXISTING_SHARED_REVIEW_COORDINATES_PIN_ONLY_NOT_AUTHORITATIVE",
+  "purpose": "Keep the exact existing H05 coordinate replay reachable for H04/H05/H06/H08 fit comparison. No new coordinates, new sculpt, second model, runtime asset or Blender result. This is not a substitute for LEAD's actual Python/Blender source stage.",
+  "recipe_commit": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+  "recipe_blob": "ce8db1f7635551092a14bcd14404cb9c3cb3428f",
+  "production_base": "06342635368f21eeda9442bb04366e0d4742ae15",
+  "canonical_base": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "coordinate_replay_blob": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "coordinate_count": 19158,
+  "source_basis": "raw hm08 zero-based source order, decimetres; body IDs 0..13379; helpers retained",
+  "source_file": "coordinate-replay.json",
+  "consumers": [
+    {
+      "agent": "H05",
+      "commit": "eac7a0a25ba2347c5b36dc5ba5e02e54ada2da0c",
+      "receipt_blob": "4e141c178e3fde049a098f5f3f2bedb17a5efd54"
+    },
+    {
+      "agent": "H04",
+      "commit": "314ae710971989c176e3b9dc2b1ecbb226c0a1ab",
+      "receipt_blob": "b4ef5bb2d1d30163f74cee37be9bc89fa3f2d009"
+    }
+  ],
+  "verified": "All 19158 position triples finite; exact recipe commit, base and production base, all 8 ordered macro input records, 5 body input records and H03 layer record match H01 recipe. Existing H05 data pinned without changing bytes.",
+  "required_before_production": "LEAD execute approved recipe using exact production reader, compare actual source order/positions with this reference, record actual coordinate and OBJ SHA256 separately, rerun fit on authoritative staged source, review actual geometry/rig and clothed result. Do not substitute reference JSON for actual staged OBJ or use any source as release approval."
+}
