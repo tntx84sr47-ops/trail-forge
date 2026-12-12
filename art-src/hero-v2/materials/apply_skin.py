@@ -1,0 +1,170 @@
+"""H04 production material application to a clothed, already rigged G1 source.
+
+Run with LEAD's Blender Python:
+  $BLENDER_PY apply_skin.py -- SOURCE.blend MAP_MANIFEST.json NEW_OUTPUT_DIR
+
+This does not create or approve texture art, retopologize, alter weights,
+export a final GLB, or change the game. Author supplies actual reviewed
+maps for the exact source UV; H10 owns export and H16 acceptance.
+"""
+import hashlib
+import json
+import math
+import struct
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+def require(ok, message):
+    if not ok:
+        raise RuntimeError(message)
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def uv_digest(mesh, slot, uv):
+    h = hashlib.sha256()
+    count = 0
+    for p in mesh.polygons:
+        if p.material_index != slot:
+            continue
+        count += 1
+        h.update(struct.pack("<I", len(p.loop_indices)))
+        for li in p.loop_indices:
+            x, y = uv.data[li].uv
+            require(math.isfinite(x) and math.isfinite(y), "nonfinite UV")
+            h.update(struct.pack("<Iff", mesh.loops[li].vertex_index, x, y))
+    require(count > 0, "empty skin slot")
+    return h.hexdigest(), count
+
+def load_map(root, spec, role, dimensions):
+    p = (root / spec["path"]).resolve()
+    require(p.is_relative_to(root) and p.is_file(), "map path outside manifest folder")
+    require(digest(p) == spec["sha256"], "map hash mismatch: " + role)
+    require(spec["colorSpace"] == ("sRGB" if role == "baseColor" else "Non-Color"),
+            "wrong declared color space: " + role)
+    img = bpy.data.images.load(str(p), check_existing=False)
+    require(tuple(img.size) == tuple(dimensions), "map dimensions: " + role)
+    img.colorspace_settings.name = spec["colorSpace"]
+    img.pack()
+    return img
+
+def make_skin(images, uv_name):
+    mat = bpy.data.materials.new("H04_Skin_PBR")
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    nodes.clear()
+    output = nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nodes.new("ShaderNodeBsdfPrincipled")
+    links.new(bsdf.outputs["BSDF"], output.inputs["Surface"])
+    bsdf.inputs["Metallic"].default_value = 0.0
+    bsdf.inputs["Roughness"].default_value = 0.55
+    # Use an export-compatible opaque dielectric graph; no baked lighting,
+    # extra SSS/coat, alpha blend, or color factor tint in the review material.
+    uv = nodes.new("ShaderNodeUVMap")
+    uv.uv_map = uv_name
+    tex = {}
+    for role, image in images.items():
+        n = nodes.new("ShaderNodeTexImage")
+        n.label, n.image, n.extension = role, image, "EXTEND"
+        links.new(uv.outputs["UV"], n.inputs["Vector"])
+        tex[role] = n
+    links.new(tex["baseColor"].outputs["Color"], bsdf.inputs["Base Color"])
+    normal = nodes.new("ShaderNodeNormalMap")
+    normal.space = "TANGENT"
+    normal.uv_map = uv_name
+    normal.inputs["Strength"].default_value = 1.0
+    links.new(tex["normal"].outputs["Color"], normal.inputs["Color"])
+    links.new(normal.outputs["Normal"], bsdf.inputs["Normal"])
+    channels = nodes.new("ShaderNodeSeparateColor")
+    channels.mode = "RGB"
+    links.new(tex["orm"].outputs["Color"], channels.inputs["Color"])
+    links.new(channels.outputs["Green"], bsdf.inputs["Roughness"])
+    links.new(channels.outputs["Blue"], bsdf.inputs["Metallic"])
+    # Blender's glTF exporter recognizes this custom group and Occlusion input.
+    # AO is deliberately not multiplied into Cycles base color.
+    name = "glTF Material Output"
+    group = bpy.data.node_groups.get(name)
+    if group is None:
+        group = bpy.data.node_groups.new(name, "ShaderNodeTree")
+        group.interface.new_socket(name="Occlusion", in_out="INPUT", socket_type="NodeSocketFloat")
+        group.nodes.new("NodeGroupInput")
+    ao = nodes.new("ShaderNodeGroup")
+    ao.node_tree = group
+    require(ao.inputs.get("Occlusion") is not None, "existing glTF group has no Occlusion")
+    links.new(channels.outputs["Red"], ao.inputs["Occlusion"])
+    return mat
+
+def capture(scene, camera, arm, height, out, prefix):
+    mid = Vector((0, 0, height * 0.52))
+    camera.data.lens = 85
+    views = {"front": (0, -1, 0), "side": (1, 0, 0), "back": (0, 1, 0),
+             "three-quarter": (0.7, -0.7, 0)}
+    for name, direction in views.items():
+        camera.location = mid + Vector(direction).normalized() * height * 2.3
+        camera.rotation_euler = (mid - camera.location).to_track_quat("-Z", "Y").to_euler()
+        scene.render.filepath = str(out / f"{prefix}-{name}.png")
+        bpy.ops.render.render(write_still=True)
+    head = arm.matrix_world @ arm.data.bones["head"].head_local
+    camera.data.lens = 120
+    camera.location = head + Vector((0.5, -1.1, 0.05))
+    camera.rotation_euler = (head + Vector((0, 0, 0.07)) - camera.location).to_track_quat("-Z", "Y").to_euler()
+    scene.render.filepath = str(out / f"{prefix}-head.png")
+    bpy.ops.render.render(write_still=True)
+
+def main():
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    require(len(args) == 3, "usage: apply_skin.py -- SOURCE.blend MAP_MANIFEST.json NEW_OUTPUT_DIR")
+    source, manifest, out = [Path(x).expanduser().resolve() for x in args]
+    m = json.loads(manifest.read_text(encoding="utf-8"))
+    require(m["status"] == "AUTHORED_FOR_REVIEW", "only authored review maps")
+    require(all(isinstance(m[k], str) and m[k].strip() for k in
+                ("identity", "provenance", "styleApprovalRef", "sourceApprovalRef", "author")),
+            "missing identity or provenance")
+    require(digest(source) == m["sourceBlendSha256"], "wrong source .blend")
+    require(m["normalConvention"] == "MikkTSpace,+Y", "normal convention")
+    require(m["ormChannels"] == {"R":"occlusion","G":"roughness","B":"metallic-zero"}, "ORM convention")
+    require(set(m["maps"]) == {"baseColor", "normal", "orm"}, "exactly three maps")
+    dims = {"high": ((2048,2048),(2048,2048),(1024,1024)),
+            "medium": ((1024,1024),)*3, "low": ((512,512),)*3}
+    require(m["tier"] in dims, "unknown tier")
+    require(not out.exists(), "output folder must be new")
+    bpy.ops.wm.open_mainfile(filepath=str(source))
+    body, arm = bpy.data.objects.get("H_Body"), bpy.data.objects.get("H_Rig")
+    require(body is not None and body.type == "MESH" and arm is not None and arm.type == "ARMATURE", "expected G1 body and rig")
+    slots = [i for i, mat in enumerate(body.data.materials) if mat and mat.name == "H_Skin"]
+    require(len(slots) == 1, "one H_Skin slot required")
+    slot = slots[0]
+    uv = body.data.uv_layers.get("UVMap")
+    require(uv is not None, "missing UVMap")
+    pin, faces = uv_digest(body.data, slot, uv)
+    require(pin == m["skinUvSha256"], "skin UV/layout mismatch: " + pin)
+    require(bpy.context.scene.camera is not None, "missing saved studio camera")
+    require(all(s in [x.name for x in body.data.materials if x] for s in ("H_Tee", "H_Trunks")),
+            "G1 clothed source required")
+    images = {}
+    for role, size in zip(("baseColor", "normal", "orm"), dims[m["tier"]]):
+        images[role] = load_map(manifest.parent, m["maps"][role], role, size)
+    height = float(m["heightMetres"])
+    require(math.isfinite(height) and height > 0, "invalid height")
+    scene = bpy.context.scene
+    require(scene.render.engine == "CYCLES", "expected saved Cycles studio")
+    camera = scene.camera
+    mat = make_skin(images, uv.name)
+    out.mkdir(parents=True, exist_ok=False)
+    capture(scene, camera, arm, height, out, "baseline")
+    body.data.materials[slot] = mat
+    require(uv_digest(body.data, slot, uv) == (pin, faces), "skin layout changed")
+    capture(scene, camera, arm, height, out, "candidate")
+    blend = out / "hero-h04-review.blend"
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
+    receipt = {"status":"MATERIAL_REVIEW_NOT_FINAL_ART", "sourceBlendSha256":m["sourceBlendSha256"],
+               "skinUvSha256":pin, "skinFaces":faces, "tier":m["tier"], "identity":m["identity"],
+               "mapManifestSha256":digest(manifest), "blender":bpy.app.version_string,
+               "files":{p.name:{"sha256":digest(p),"bytes":p.stat().st_size} for p in sorted(out.iterdir()) if p.is_file()}}
+    (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
+
+if __name__ == "__main__":
+    main()
