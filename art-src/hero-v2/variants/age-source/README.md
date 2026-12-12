@@ -1,0 +1,9 @@
+# H14 anatomical ageing source intake
+
+Eight exact CC0 MPFB2 mature macro inputs from production pin 3dd4b202ab5c2f1ac47e391d89302e0258ca3803. This fills the missing old-phase inputs without duplicating child/young/base data already on main. The older 163-bone MakeHuman escrow is not used. Source license is the same CC0 data provenance as main art-src/hero-v2/mh-cc0/PROVENANCE.md. No upstream application code imported.
+
+stage_age.py reads pinned original gzip files (CRC checked by gzip, Git blob identity verified independently), preserves all 19,158 source IDs including helpers, and reconstructs macro-only source coordinates before retopology, joint fitting or arms-down rest bake. It requires explicit mature coefficient and does not authorize a second art variant. H01 starter at macro .2708333333333333 remains the only authorized integrated review; 14/25/42 labels are proposed visual age anchors, not biological calibration. At 25 macro .5; 42 uses explicit chosen coefficient (example .65 only). Reverse uses same age input, not inverse accumulated deformation. Use H01-approved starter details/head layer only after H02/H03 review; do not blindly apply them across ages.
+
+Run from combined checkout with H14 files and pinned main inputs:
+`python art-src/hero-v2/variants/age-source/stage_age.py --gender male --age 42 --mature-macro 0.65 --out /tmp/h14-age42.json`
+The output is internal coordinates, not a renderable character. H10 must rebuild rest joints from morphed helpers, rebind per anchor, H05/H06/H08 refit face/hair/clothes, H16 review clothed images and contact. No runtime morph, no gameplay age/level cap changes, no extra style approval loop. Keep existing H01 integrated starter first. Suggestions #363: do not reuse a fixed adult bind or stretch children, preserve identity and exact source order, age-specific art only after current candidate and LEAD sequence.
