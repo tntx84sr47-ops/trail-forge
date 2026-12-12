@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T21:56:56.674Z",
-  "tip": "eebce0699",
+  "utc": "2026-12-12T22:11:49.113Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -8,27 +8,29 @@
   },
   "clips": {
     "gather": {
-      "gapPalmSocketM": 0.054,
+      "gapPalmSocketM": 0.043,
       "fingerGapsM": {
-        "hand_r": 0.054,
-        "middle_01_r": 0.063,
-        "thumb_01_r": 0.026,
-        "index_03_r": 0.065,
-        "middle_03_r": 0.063
-      }
+        "hand_r": 0.043,
+        "middle_01_r": 0.074,
+        "thumb_01_r": 0.024,
+        "index_03_r": 0.074,
+        "middle_03_r": 0.07
+      },
+      "orient": "MH hand_r sync"
     },
     "craft": {
-      "gapPalmSocketM": 0.054,
+      "gapPalmSocketM": 0.043,
       "fingerGapsM": {
-        "hand_r": 0.054,
-        "middle_01_r": 0.063,
-        "thumb_01_r": 0.026,
-        "index_03_r": 0.052,
-        "middle_03_r": 0.046
+        "hand_r": 0.043,
+        "middle_01_r": 0.075,
+        "thumb_01_r": 0.024,
+        "index_03_r": 0.06,
+        "middle_03_r": 0.053
       }
     },
     "carry": {
-      "carried": true
+      "carried": true,
+      "gapHandAdam": 0.863
     },
     "mount": {
       "seat": "astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap",
@@ -44,5 +46,5 @@
     }
   },
   "pages_dispatch": false,
-  "note": "riderLift 1.55 + wide thigh wrap; palm seat lerp 0.42 (gap~5.4cm); short reins \u22640.38m."
+  "note": "Held-tool socket follows MH hand_r orientation; palm gap~4.3cm; seat lift 1.55."
 }

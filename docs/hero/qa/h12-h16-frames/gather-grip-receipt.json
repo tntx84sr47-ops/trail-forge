@@ -1,13 +1,13 @@
 {
-  "utc": "2026-12-12T21:55:57.291Z",
-  "gapPalmSocketM": 0.054,
+  "utc": "2026-12-12T22:11:49.112Z",
+  "gapPalmSocketM": 0.043,
   "fingerGapsM": {
-    "hand_r": 0.054,
-    "middle_01_r": 0.063,
-    "thumb_01_r": 0.026,
-    "index_03_r": 0.065,
-    "middle_03_r": 0.063
+    "hand_r": 0.043,
+    "middle_01_r": 0.074,
+    "thumb_01_r": 0.024,
+    "index_03_r": 0.074,
+    "middle_03_r": 0.07
   },
-  "grip": "rightPalmContact + handle z=0 + tight gather wrap from pristine",
+  "grip": "rightPalmContact + MH hand orient sync + handle z=0 + gather wrap",
   "pages_dispatch": false
 }

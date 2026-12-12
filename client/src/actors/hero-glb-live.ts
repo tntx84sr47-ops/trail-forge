@@ -406,6 +406,10 @@ const H12_PALM_GRIP = new THREE.Vector3(0.008, -0.11, 0.028);
 const _gripA = new THREE.Vector3();
 const _gripB = new THREE.Vector3();
 const _gripC = new THREE.Vector3();
+const _qHand = new THREE.Quaternion();
+const _qParent = new THREE.Quaternion();
+/** MH hand → tool: handle runs along -Y in tool space; mild pitch so chop reads upright. */
+const _qToolCorr = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0, 'XYZ'));
 
 /**
  * World point inside the right-hand curl (middle proximal ↔ thumb), then
@@ -420,12 +424,12 @@ function rightPalmContact(model: THREE.Object3D | undefined): THREE.Vector3 | nu
   mid.getWorldPosition(_gripA);
   th.getWorldPosition(_gripB);
   // Bias toward middle proximal (finger curl) so the handle seats inside the fist.
-  wristWorld.copy(_gripA).lerp(_gripB, 0.32);
+  wristWorld.copy(_gripA).lerp(_gripB, 0.3);
   const hand = model.getObjectByName('hand_r');
   if (hand) {
-    // Stronger palm seat — 0.28 left ~6cm float; pull handle into hand_r.
+    // Palm seat — pull into hand_r; orientation sync finishes the wrap read.
     hand.getWorldPosition(_gripC);
-    wristWorld.lerp(_gripC, 0.42);
+    wristWorld.lerp(_gripC, 0.55);
   }
   return wristWorld;
 }
@@ -439,6 +443,14 @@ function driveSockets(v: V2): void {
       if (contact) {
         socket.parent.worldToLocal(contact);
         socket.position.copy(contact);
+        // Socket lives under the old elbow — sync orientation to MH hand_r so the
+        // handle follows the fist instead of resting at identity under armRe.
+        const hand = v.model?.getObjectByName('hand_r');
+        if (hand) {
+          hand.getWorldQuaternion(_qHand);
+          socket.parent.getWorldQuaternion(_qParent);
+          socket.quaternion.copy(_qParent).invert().multiply(_qHand).multiply(_qToolCorr);
+        }
         continue;
       }
       wristWorld.copy(H12_PALM_GRIP);
