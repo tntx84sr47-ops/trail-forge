@@ -18,7 +18,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from h12_author_lib import frame_span, polish_window  # noqa: E402
 
-SRC = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-gather-h12.glb"
+# Prefer a pristine clip (no stacked polish). Fallback to the live reference.
+PRISTINE = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-gather-h12.pristine.glb"
+SRC = PRISTINE if PRISTINE.is_file() else ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-gather-h12.glb"
 BLEND = ROOT / "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-gather.blend"
 OUT_GLB = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-gather-h12.glb"
 PUBLIC = ROOT / "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-gather-h12.glb"
@@ -68,30 +70,36 @@ def polish_gather(arm) -> dict:
             ("clavicle_r", (0.0, 0.0, -10.0)),
             ("upperarm_r", (-35.0, 15.0, 0.0)),
             ("lowerarm_r", (-55.0, 0.0, 0.0)),
-            ("hand_r", (-25.0, 0.0, 10.0)),
+            ("hand_r", (-30.0, 8.0, 14.0)),
             ("upperarm_l", (-12.0, -8.0, 0.0)),
-            ("lowerarm_l", (-18.0, 0.0, 0.0)),
-            # Right-hand axe grip curl (MH local +X)
-            ("index_01_r", (55.0, 0.0, 0.0)),
-            ("index_02_r", (45.0, 0.0, 0.0)),
-            ("index_03_r", (35.0, 0.0, 0.0)),
-            ("middle_01_r", (58.0, 0.0, 0.0)),
-            ("middle_02_r", (48.0, 0.0, 0.0)),
-            ("middle_03_r", (35.0, 0.0, 0.0)),
-            ("ring_01_r", (55.0, 0.0, 0.0)),
-            ("ring_02_r", (45.0, 0.0, 0.0)),
-            ("ring_03_r", (32.0, 0.0, 0.0)),
-            ("pinky_01_r", (50.0, 0.0, 0.0)),
-            ("pinky_02_r", (40.0, 0.0, 0.0)),
-            ("pinky_03_r", (28.0, 0.0, 0.0)),
-            ("thumb_01_r", (25.0, 35.0, 0.0)),
-            ("thumb_02_r", (30.0, 0.0, 0.0)),
-            ("thumb_03_r", (25.0, 0.0, 0.0)),
+            ("lowerarm_l", (-22.0, 0.0, 0.0)),
+            ("hand_l", (-18.0, -8.0, -10.0)),
+            # Right-hand axe wrap (stronger mid-window curl; MH local +X)
+            ("index_01_r", (72.0, 0.0, 0.0)),
+            ("index_02_r", (62.0, 0.0, 0.0)),
+            ("index_03_r", (48.0, 0.0, 0.0)),
+            ("middle_01_r", (75.0, 0.0, 0.0)),
+            ("middle_02_r", (65.0, 0.0, 0.0)),
+            ("middle_03_r", (48.0, 0.0, 0.0)),
+            ("ring_01_r", (70.0, 0.0, 0.0)),
+            ("ring_02_r", (60.0, 0.0, 0.0)),
+            ("ring_03_r", (45.0, 0.0, 0.0)),
+            ("pinky_01_r", (65.0, 0.0, 0.0)),
+            ("pinky_02_r", (55.0, 0.0, 0.0)),
+            ("pinky_03_r", (40.0, 0.0, 0.0)),
+            ("thumb_01_r", (35.0, 48.0, 0.0)),
+            ("thumb_02_r", (42.0, 0.0, 0.0)),
+            ("thumb_03_r", (35.0, 0.0, 0.0)),
+            # Left support hand light curl on shaft
+            ("index_01_l", (40.0, 0.0, 0.0)),
+            ("middle_01_l", (42.0, 0.0, 0.0)),
+            ("ring_01_l", (38.0, 0.0, 0.0)),
+            ("thumb_01_l", (20.0, 30.0, 0.0)),
         ),
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "chop reach + axe grip curl (quaternion)"
+    meta["intent"] = "chop reach + stronger two-hand axe wrap (quaternion, pristine base)"
     return meta
 
 
@@ -157,7 +165,7 @@ def main() -> int:
         "role": "H12",
         "utc": "2026-12-12T18:50Z",
         "action": ACTION_NAME,
-        "source_ref": str(SRC.relative_to(ROOT)),
+        "source_ref": str(SRC.relative_to(ROOT)) if SRC.is_relative_to(ROOT) else str(SRC),
         "blend": str(BLEND.relative_to(ROOT)),
         "glb": str(OUT_GLB.relative_to(ROOT)),
         "public": str(PUBLIC.relative_to(ROOT)),

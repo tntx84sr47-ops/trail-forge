@@ -78,15 +78,19 @@ await page.evaluate(() => {
   const tf = window.__tf;
   const root = tf.scene.getObjectByName('char-hero-adult');
   const hand = root.getObjectByName('hand_r');
-  const v = { x: hand.matrixWorld.elements[12], y: hand.matrixWorld.elements[13], z: hand.matrixWorld.elements[14] };
-  tf.camAt([v.x + 0.55, v.y + 0.12, v.z - 0.35], [v.x, v.y, v.z]);
+  const sock = root.getObjectByName('hero-held-tool');
+  const hx = hand.matrixWorld.elements[12], hy = hand.matrixWorld.elements[13], hz = hand.matrixWorld.elements[14];
+  const sx = sock.matrixWorld.elements[12], sy = sock.matrixWorld.elements[13], sz = sock.matrixWorld.elements[14];
+  const lx = (hx + sx) * 0.5, ly = (hy + sy) * 0.5, lz = (hz + sz) * 0.5;
+  // Side-on grip read: right of facing, slightly above the palm/socket mid
+  tf.camAt([lx + 0.75, ly + 0.18, lz + 0.15], [lx, ly, lz]);
 });
 await page.waitForTimeout(220);
 await page.screenshot({ path: `${out}/gather-close-956x440.png` });
 await writeFile(`${out}/gather-grip-receipt.json`, JSON.stringify({
   utc: new Date().toISOString(),
   gapPalmSocketM: gap,
-  grip: 'H12_PALM_GRIP wrist-local replace',
+  grip: 'H12_PALM_GRIP + stronger two-hand wrap from pristine',
   pages_dispatch: false,
 }, null, 2) + '\n');
 console.log(JSON.stringify({ gap, ok: true }));

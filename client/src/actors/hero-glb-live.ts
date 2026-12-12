@@ -401,18 +401,37 @@ const e = new THREE.Quaternion();
 const ident = new THREE.Quaternion();
 const wristWorld = new THREE.Vector3();
 
-/**
- * Gather/craft: place the held-tool socket in the palm (wrist local), not beside it.
- * Prior additive H12_GRIP_NUDGE pushed the axe ~18 cm off the hand_r origin.
- */
+/** Fallback wrist-local palm point if finger bones are missing. */
 const H12_PALM_GRIP = new THREE.Vector3(0.01, -0.095, 0.035);
+const _gripA = new THREE.Vector3();
+const _gripB = new THREE.Vector3();
+
+/** World point inside the right-hand curl (middle proximal ↔ thumb). */
+function rightPalmContact(model: THREE.Object3D | undefined): THREE.Vector3 | null {
+  if (!model) return null;
+  const mid = model.getObjectByName('middle_01_r');
+  const th = model.getObjectByName('thumb_01_r') ?? model.getObjectByName('thumb_02_r');
+  if (!mid || !th) return null;
+  mid.getWorldPosition(_gripA);
+  th.getWorldPosition(_gripB);
+  return wristWorld.copy(_gripA).lerp(_gripB, 0.45);
+}
 
 function driveSockets(v: V2): void {
   const grip = v.h12?.current === 'gather' || v.h12?.current === 'craft';
   for (const { socket, wrist, offset } of v.handAnchors) {
     if (!socket.parent) continue;
-    if (grip && socket.name === 'hero-held-tool') wristWorld.copy(H12_PALM_GRIP);
-    else wristWorld.copy(offset);
+    if (grip && socket.name === 'hero-held-tool') {
+      const contact = rightPalmContact(v.model);
+      if (contact) {
+        socket.parent.worldToLocal(contact);
+        socket.position.copy(contact);
+        continue;
+      }
+      wristWorld.copy(H12_PALM_GRIP);
+    } else {
+      wristWorld.copy(offset);
+    }
     wrist.localToWorld(wristWorld);
     socket.parent.worldToLocal(wristWorld);
     socket.position.copy(wristWorld);
