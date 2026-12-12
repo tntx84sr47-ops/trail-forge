@@ -1,0 +1,30 @@
+"""I01 read-only run of the H04 fail-closed source-ID / UV guard (pinned starter_uv.py, blob from 620f99a1) on one .blend. Usage: bpy python guard_run.py -- STAGE_DIR SOURCE.blend base.obj"""
+import json, sys, hashlib
+from pathlib import Path
+import bpy
+args = sys.argv[sys.argv.index("--") + 1:]
+stage, source, base = Path(args[0]), Path(args[1]), Path(args[2])
+sys.path.insert(0, str(stage / "art-src/hero-v2/materials"))
+from starter_uv import verify_source_uv
+from apply_skin import uv_digest
+bpy.ops.wm.open_mainfile(filepath=str(source))
+scene = bpy.context.scene
+body, rig = scene.objects.get("H_Body"), scene.objects.get("H_Rig")
+out = {"source": str(source), "source_sha256_16": hashlib.sha256(source.read_bytes()).hexdigest()[:16], "blender": bpy.app.version_string,
+       "H_Body": body is not None, "H_Rig": rig is not None, "camera": scene.camera is not None, "engine": scene.render.engine, "scale_length": scene.unit_settings.scale_length}
+slots = [i for i, m in enumerate(body.data.materials) if m and m.name == "H_Skin"]
+uv = body.data.uv_layers.get("UVMap")
+out["skin_slots"], out["UVMap"] = slots, uv is not None
+out["attributes"] = sorted(a.name for a in body.data.attributes)
+out["source_id_present"] = "source_id" in body.data.attributes
+if len(slots) == 1 and uv is not None:
+    out["skin_polys"] = sum(1 for p in body.data.polygons if p.material_index == slots[0])
+    out["skin_poly_sides"] = sorted({len(p.vertices) for p in body.data.polygons if p.material_index == slots[0]})
+    pin, count = uv_digest(body.data, slots[0], uv)
+    out["uv_digest"], out["uv_count"] = pin, count
+    try:
+        n = verify_source_uv(base.read_bytes(), body.data, slots[0], uv)
+        out["verdict"], out["verified_faces"] = "PASS", n
+    except Exception as e:
+        out["verdict"], out["reason"] = "FAIL_CLOSED", str(e)
+print("I01_GUARD", json.dumps(out))

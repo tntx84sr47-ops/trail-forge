@@ -89,6 +89,10 @@ def build(preset):
     me = bpy.data.meshes.new("H_Body")
     me.from_pydata([tuple(Vb[i]) for i in range(nv)], [], [[i for i, _ in f] for f in faces])
     me.update()
+    # I01 (H04 provenance guard): the GENUINE original CC0 base.obj vertex index of every vertex, written at mesh creation (mesh vertex i IS obj vertex i here),
+    # before any rest / topology edit; new geometry added later is marked -1 (add_underlayer_and_eyes). Never assigned after the fact.
+    sid = me.attributes.new("source_id", "INT", "POINT")
+    sid.data.foreach_set("value", list(range(nv)))
     uv = me.uv_layers.new(name="UVMap")
     li = 0
     for f in faces:
@@ -338,6 +342,7 @@ def smooth_boundary(verts, passes=6, factor=0.6):
 
 wardrobe_report = {}
 hair_report = {}
+source_report = {}
 
 
 def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
@@ -381,6 +386,9 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
         bm.verts.ensure_lookup_table()
         bm.faces.ensure_lookup_table()
     deform = bm.verts.layers.deform.verify()
+    src_layer = bm.verts.layers.int.get("source_id")
+    require(src_layer is not None, "source_id attribute lost before the shells (I01 guard)")
+    original_verts = set(bm.verts)  # everything that exists now came from the CC0 base mesh; everything added below is new geometry
     nude_polys = [f for f in bm.faces if f.material_index == 0]
     bvh = BVHTree.FromPolygons([tuple(v.co) for v in bm.verts], [tuple(v.index for v in f.verts) for f in nude_polys])  # the nude body only
     nude = set(nude_polys)  # only nude body faces may seed a shell (never another shell)
@@ -524,6 +532,10 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
     for f in bm.faces:
         f.smooth = True
     bm.normal_update()
+    for v in bm.verts:
+        if v not in original_verts:
+            v[src_layer] = -1  # shells, hair cards, brows, eyes, buckle: not source vertices
+    source_report["originals"] = len(original_verts)
     bm.to_mesh(body.data)
     bm.free()
     if fspec:
@@ -655,6 +667,8 @@ def main():
         "materials": [m.name for m in body.data.materials],
         "files": {p.name: sha(p) for p in [blend, glb, *sorted((out / "renders").glob("*.png"))]},
         "hair": hair_report,
+        "source_ids": {"attribute": "source_id (POINT INT)", "originals": source_report.get("originals"), "new_geometry_marker": -1,
+                       "skin_polys": sum(1 for p in body.data.polygons if p.material_index == 0)},
         "outfit": outfit,
         "outfit_report": {k: v for k, v in wardrobe_report.items()},
         "is_final_art": False,
