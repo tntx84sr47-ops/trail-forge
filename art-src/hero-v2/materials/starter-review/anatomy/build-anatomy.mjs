@@ -1,8 +1,8 @@
-// H04 review-only anatomical material refinement; support masks are not exact anatomical borders.
+// H04 unified facial and hand material review; distal guide is NOT a nail mask.
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
-function build(obj,raw,support,expression,N=1024){
+function build(obj,raw,support,expression,handFit,N=1024){
  const source=JSON.parse(raw),P=source.positions;
  if(source.recipeCommit!=="c627aa4e1985f0dc46a69ebfc733bb2e22e24491"||source.base!=="d26635e9326e3cca30778fd7b9c00062b03cce09"||P.length!==19158||!P.every(v=>v.length===3&&v.every(Number.isFinite)))throw Error("wrong source");
  const uv=[],faces=[];let group="";
@@ -18,10 +18,23 @@ function build(obj,raw,support,expression,N=1024){
  for(const row of sup.records){const field=row.path.includes("mouth-")?0:row.path.includes("nose-")?2:3;accumulate(row.rows,field)}
  for(const rec of expr.records.filter(x=>x.name==="eye-left-closure"||x.name==="eye-right-closure"))accumulate(rec.rows,1,.12);
  for(let i=0;i<13380;i++){const [x,y,z]=P[i];W[0][i]*=clamp((z-1.36)/.075,0,1)*clamp((.195-Math.abs(x))/.035,0,1)*clamp((y-4.54)/.055,0,1);}
- const palettes=[[],[],[]];for(let k=0;k<256;k++){let m=((k>>5)-3.5)*2.7,f=((k>>3&3)-1.5)*4.2,l=(k&7)/7;palettes[0].push([Math.round(207+m+f-10*l),Math.round(169+m-.55*f-31*l),Math.round(148+m-.45*f-21*l)])}
+ const fit=JSON.parse(handFit);if(fit.source.coordinateReplayBlob!=="2b578282e8cc616a4884a297d392d73d4f90669b"||fit.source.base!==source.base||!Number.isFinite(fit.groundRawDm))throw Error("H07 source mismatch");
+ const handW=Array.from({length:3},()=>new Float32Array(13380)),handSide=[0,0],perDigit={};
+ const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),len=a=>Math.hypot(...a),smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+ for(let i=0;i<13380;i++){const [x,y,z]=P[i],p=[x*.1,(y-fit.groundRawDm)*.1,z*.1],side=x>=0?"l":"r",h=fit.sides[side].hand;
+ if(Math.abs(p[0])<.31||p[1]<.74||p[1]>.94||p[2]<.14||p[2]>.34)continue;
+ let best=null;for(const [name,d] of Object.entries(h.digits)){const chain=[...d.jointHeads,d.tip];for(let j=0;j<3;j++){const q=chain[j],v=sub(chain[j+1],q),t=clamp(dot(sub(p,q),v)/dot(v,v),0,1),dist=len(sub(p,q.map((x,k)=>x+t*v[k])));if(best===null||dist<best.dist)best={name,d,j,t,dist};}}
+ if(!best||best.dist>.018)continue;const b=best,near=smooth((.018-b.dist)/.009);let joint=0;for(const q of b.d.jointHeads.slice(1))joint=Math.max(joint,gauss(len(sub(p,q)),.008));
+ const distal=b.j===2?smooth((b.t-.20)/.45)*near:0;
+ const field=near*joint;handW[0][i]=field;handW[1][i]=distal;handW[2][i]=near;
+ if(near>.05){handSide[side==="l"?0:1]++;const key=side+"-"+b.name;perDigit[key]=(perDigit[key]||0)+1;}
+ }
+
+ const palettes=[[],[],[],[]];for(let k=0;k<256;k++){let m=((k>>5)-3.5)*2.7,f=((k>>3&3)-1.5)*4.2,l=(k&7)/7;palettes[0].push([Math.round(207+m+f-10*l),Math.round(169+m-.55*f-31*l),Math.round(148+m-.45*f-21*l)])}
  for(let i=0;i<32;i++)palettes[1].push([255,Math.round(255*(.36+.011*i)),0]);
  for(let k=0;k<64;k++)palettes[2].push([(k>>4)*85,(k>>2&3)*85,(k&3)*85]);
- const F=[new Uint8Array(N*N).fill(112),new Uint8Array(N*N).fill(17),new Uint8Array(N*N)],mask=new Uint8Array(N*N);let covered=0,overlap=0,deg=0;const regionCounts=[0,0,0,0],strongCounts=[0,0,0,0];
+ for(let k=0;k<64;k++)palettes[3].push([(k>>4)*85,(k>>2&3)*85,(k&3)*85]);
+ const F=[new Uint8Array(N*N).fill(112),new Uint8Array(N*N).fill(17),new Uint8Array(N*N),new Uint8Array(N*N)],mask=new Uint8Array(N*N);let covered=0,overlap=0,deg=0;const regionCounts=[0,0,0,0],strongCounts=[0,0,0,0],handPixels=[0,0,0];
  for(const f of faces){const [A,B,C]=f.map(v=>[uv[v[1]][0]*N,(1-uv[v[1]][1])*N]),pp=f.map(v=>P[v[0]]),den=(B[1]-C[1])*(A[0]-C[0])+(C[0]-B[0])*(A[1]-C[1]);if(Math.abs(den)<1e-12){deg++;continue}
  const xx=[A[0],B[0],C[0]],yy=[A[1],B[1],C[1]];
  for(let y=clamp(Math.ceil(Math.min(...yy)-.5),0,N-1);y<=clamp(Math.floor(Math.max(...yy)-.5),0,N-1);y++)for(let x=clamp(Math.ceil(Math.min(...xx)-.5),0,N-1);x<=clamp(Math.floor(Math.max(...xx)-.5),0,N-1);x++){
@@ -34,17 +47,20 @@ function build(obj,raw,support,expression,N=1024){
  const extrem=clamp((Math.abs(px)-.30)/.13,0,1);
  const masks=W.map(arr=>a*arr[f[0][0]]+b*arr[f[1][0]]+c*arr[f[2][0]]);
  const [lip,lid,nose,earMask]=masks;for(let i=0;i<4;i++){if(masks[i]>.05)regionCounts[i]++;if(masks[i]>.5)strongCounts[i]++}
- const m=clamp(Math.round(3.5+1.25*n1+.7*n2+.25*n3),0,7),w=clamp(Math.round(1.4+.65*cheek+.6*earMask+.5*nose+.35*lid+.3*extrem+.4*n1+.25*n2),0,3),l=clamp(Math.round(lip*7),0,7);
+ const hm=handW.map(arr=>a*arr[f[0][0]]+b*arr[f[1][0]]+c*arr[f[2][0]]),[joint,distal,hand]=hm;
+ for(let i=0;i<3;i++)if(hm[i]>.05)handPixels[i]++;
+ const m=clamp(Math.round(3.5+1.25*n1+.7*n2+.25*n3),0,7),w=clamp(Math.round(1.4+.65*cheek+.6*earMask+.5*nose+.35*lid+.3*extrem+.4*n1+.25*n2),0,3),l=clamp(Math.round(lip*7+joint*.85),0,7);
  F[0][k]=m*32+w*8+l;
- F[1][k]=clamp(Math.round((.55+.022*n1+.017*n2+.009*n3+.018*extrem-.018*cheek-.10*lip-.04*nose-.025*lid-.015*earMask-.36)/.011),0,31);
+ F[1][k]=clamp(Math.round((.55+.022*n1+.017*n2+.009*n3+.018*extrem-.018*cheek-.10*lip-.04*nose-.025*lid-.015*earMask+.035*joint+.012*hand-.36)/.011),0,31);
  F[2][k]=Math.round(lip*3)*16+Math.round(lid*3)*4+Math.round(Math.max(nose,earMask)*3);
+ F[3][k]=Math.round(joint*3)*16+Math.round(distal*3)*4+Math.round(hand*3);
  mask[k]=1;covered++;
  }}
  if(deg||overlap)throw Error("UV degeneracy/overlap "+deg+"/"+overlap);
  let frontier=[];for(let k=0;k<mask.length;k++)if(mask[k]){const x=k%N,y=k/N|0;if((x>0&&!mask[k-1])||(x+1<N&&!mask[k+1])||(y>0&&!mask[k-N])||(y+1<N&&!mask[k+N]))frontier.push(k)}
  let padded=0;for(let r=0;r<16;r++){let next=[];for(const k of frontier){let x=k%N,y=k/N|0;for(const j of [x>0?k-1:-1,x+1<N?k+1:-1,y>0?k-N:-1,y+1<N?k+N:-1])if(j>=0&&!mask[j]){for(const f of F)f[j]=f[k];mask[j]=2;next.push(j);padded++}}frontier=next}
  const stats=F.map((f,i)=>{const h=new Uint32Array(256);for(let k=0;k<f.length;k++)if(mask[k]===1)h[f[k]]++;const used=Array.from(h).map((v,j)=>v?j:-1).filter(j=>j>=0);return {used:used.length,min:used[0],max:used.at(-1)}});
- return {F,palettes,stats,covered,padded,deg,overlap,N,regionCounts,strongCounts,vertexCounts:W.map(w=>Array.from(w).filter(x=>x>.05).length)};
+ return {F,palettes,stats,covered,padded,deg,overlap,N,regionCounts,strongCounts,vertexCounts:W.map(w=>Array.from(w).filter(x=>x>.05).length),handPixels,handSide,perDigit,handVertexCounts:handW.map(w=>Array.from(w).filter(x=>x>.05).length)};
 }
 function png(field,palette,N){const be=n=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255,n&255];const crcTable=Array.from({length:256},(_,x)=>{for(let k=0;k<8;k++)x=x&1?(x>>>1)^0xedb88320:x>>>1;return x>>>0});function chunk(name,data){const type=Array.from(name,x=>x.charCodeAt(0));let c=0xffffffff;for(const v of type)c=(c>>>8)^crcTable[(c^v)&255];for(const v of data)c=(c>>>8)^crcTable[(c^v)&255];return [...be(data.length),...type,...data,...be((c^0xffffffff)>>>0)]}
  // Fixed-Huffman DEFLATE, with exact repeated-byte runs at distance 1.
@@ -54,6 +70,6 @@ function png(field,palette,N){const be=n=>[(n>>>24)&255,(n>>>16)&255,(n>>>8)&255
  put(1,1);put(1,2);for(let i=0;i<raw.length;){let run=0;if(i&&raw[i]===raw[i-1])while(run<258&&i+run<raw.length&&raw[i+run]===raw[i-1])run++;if(run>=3){let q=lb.length-1;while(lb[q]>run)q--;sym(257+q);put(run-lb[q],le[q]);put(0,5);i+=run}else{sym(raw[i]);i++}}sym(256);if(nb)z.push(bits&255);let a=1,b=0;for(const v of raw){a=(a+v)%65521;b=(b+a)%65521}z.push(...be((b<<16)|a));
  const out=[137,80,78,71,13,10,26,10];out.push(...chunk("IHDR",[...be(N),...be(N),8,3,0,0,0]));out.push(...chunk("PLTE",palette.flat()));for(let i=0;i<z.length;i+=32000)out.push(...chunk("IDAT",z.slice(i,i+32000)));out.push(...chunk("IEND",[]));return Uint8Array.from(out)
 }
-const [base,coords,support,expression,out]=process.argv.slice(2);if(!base||!coords||!support||!expression||!out)throw Error('usage: node build-anatomy.mjs base.obj replay.json support.json expression.json NEW_OUTPUT');
+const [base,coords,support,expression,fit,out]=process.argv.slice(2);if(!base||!coords||!support||!expression||!fit||!out)throw Error('usage: node build-anatomy.mjs base.obj replay.json support.json expression.json hand-fit.json NEW_OUTPUT');
 const pin=(p,sha)=>{const b=fs.readFileSync(p);if(crypto.createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')!==sha)throw Error('wrong input pin: '+p);return b.toString('utf8')};
-const g=build(pin(base,'d26635e9326e3cca30778fd7b9c00062b03cce09'),pin(coords,'2b578282e8cc616a4884a297d392d73d4f90669b'),pin(support,'6dd83ded2e2b063a5a185ba2ed3229f10bf91535'),pin(expression,'86ed7746303f442db8c726260dd5473ba583944f'));if(g.covered!==654441||g.padded!==128764)throw Error('wrong UV coverage');fs.mkdirSync(out,{recursive:false});for(const [i,n] of ["baseColor-anatomy.png","orm-anatomy.png","anatomy-guide.png"].entries())fs.writeFileSync(path.join(out,n),png(g.F[i],g.palettes[i],g.N));
+const g=build(pin(base,'d26635e9326e3cca30778fd7b9c00062b03cce09'),pin(coords,'2b578282e8cc616a4884a297d392d73d4f90669b'),pin(support,'6dd83ded2e2b063a5a185ba2ed3229f10bf91535'),pin(expression,'86ed7746303f442db8c726260dd5473ba583944f'),pin(fit,'aead3aadc2203b33d116ce5f812fd10022390467'));if(g.covered!==654441||g.padded!==128764||Object.keys(g.perDigit).length!==10)throw Error('wrong UV coverage');fs.mkdirSync(out,{recursive:false});for(const [i,n] of ["baseColor-anatomy.png","orm-anatomy.png","anatomy-guide.png","hands-guide.png"].entries())fs.writeFileSync(path.join(out,n),png(g.F[i],g.palettes[i],g.N));
