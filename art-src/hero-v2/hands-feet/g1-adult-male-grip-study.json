@@ -1,6 +1,6 @@
 {
   "schema": "trail-frontier/hero-h07-grip-study/1",
-  "status": "UNAPPROVED_AUTHORING_STUDY_NOT_CONTACT_OR_RUNTIME",
+  "status": "HOLD_SURFACE_INTERSECTIONS_NOT_FOR_RUNTIME",
   "source": {
     "main": "06342635368f21eeda9442bb04366e0d4742ae15",
     "glb": "client/public/assets/hero-v2/hero-g1-adult-male.glb",
@@ -780,6 +780,58 @@
         "finite": true
       }
     },
-    "limitations": "CPU LBS using actual inverse bind and weights; near-unit exported scales treated as unit (max error checked <1e-5). No Blender, no game, no collision or tool contact."
+    "limitations": "CPU LBS using actual inverse bind and weights; near-unit exported scales treated as unit (max error checked <1e-5). No Blender, no game, no collision or tool contact.",
+    "surfaceScreen": {
+      "method": "CPU LBS exact exported 5046fe7c mesh and saved deltas; unit-scale approximation <1e-5; 25mm spatial hash broadphase, triangle AABB, strict segment/triangle interior intersection, shared neutral position (1 micrometre rounded) excluded, unique nonadjacent triangle pairs. At least one triangle digit-weighted; all five mesh material primitives included. New pairs compared against same rest baseline. Not exhaustive: tangencies, coplanar overlap, clearance and tool contact not tested. Counts are intersecting pairs, not distinct defects.",
+      "vertices": 18044,
+      "triangles": 33340,
+      "digitTriangles": 6126,
+      "rest": {
+        "crossingPairs": 522,
+        "newPairs": 0,
+        "checks": 7694
+      },
+      "relaxed": {
+        "crossingPairs": 688,
+        "newPairs": 568,
+        "skinSkin": 344,
+        "skinTrunks": 224,
+        "checks": 8930
+      },
+      "curlStudy": {
+        "crossingPairs": 1458,
+        "newPairs": 1430,
+        "skinSkin": 964,
+        "skinTrunks": 466,
+        "checks": 13046
+      },
+      "relaxedScaleTrials": [
+        {
+          "scale": 0.5,
+          "crossingPairs": 565,
+          "newPairs": 395
+        },
+        {
+          "scale": 0.25,
+          "crossingPairs": 562,
+          "newPairs": 332
+        },
+        {
+          "scale": 0.125,
+          "crossingPairs": 538,
+          "newPairs": 232
+        }
+      ],
+      "controls": {
+        "knownNoncoplanarCrossing": true,
+        "knownSeparated": false
+      },
+      "disposition": "Do not drive these deltas at runtime. Coupled upper/lower arm/wrist pose and digit contact must be authored in actual Blender scene with final outfit and real item geometry by H10/H12/H08/H07. Neither simply reducing curl nor baseline subtraction establishes collision-free pose."
+    }
+  },
+  "poseAcceptance": {
+    "rest": "BASELINE_ONLY_PREEXISTING_INTERSECTIONS",
+    "relaxed": "HOLD_NEW_SURFACE_CROSSINGS",
+    "curlStudy": "HOLD_NEW_SURFACE_CROSSINGS"
   }
 }
