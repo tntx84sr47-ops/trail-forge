@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 14:14 America/New_York (19:14Z). Exact tip: `origin/main` = `eeb097187` (Gather axe grip curl).
+Refresh 2026-12-12 14:14 America/New_York (19:14Z). Exact tip: `origin/main` = `8b8cf2813` (Gather+Craft grip curls).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -8,7 +8,7 @@ Refresh 2026-12-12 14:14 America/New_York (19:14Z). Exact tip: `origin/main` = `
 | Commit | What |
 |---|---|
 | `f1a22e9df` | H12 Gather/Craft/Carry quaternion mid polish |
-| `eeb097187` | **H12 Gather axe grip finger curl** |
+| `8b8cf2813` | **H12 Gather axe grip finger curl** |
 
 ## HERO wave result
 | Card | State | Evidence |
