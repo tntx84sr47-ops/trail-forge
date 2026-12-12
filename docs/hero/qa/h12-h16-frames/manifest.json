@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T21:16:14.444Z",
-  "tip": "38b65590c",
+  "utc": "2026-12-12T21:32:45.902Z",
+  "tip": "6dd64c19f",
   "results": [
     {
       "clip": "gather",
@@ -28,5 +28,5 @@
     "close",
     "station"
   ],
-  "note": "H16 seek; opaque ridden horse; tight wraps; contact HOLD (device open)"
+  "note": "H16 seek; mid-barrel mount 0.18/1.40; tight wraps; opaque horse; contact HOLD (device open)"
 }
