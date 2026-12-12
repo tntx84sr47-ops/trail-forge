@@ -39,6 +39,7 @@ def make_manifest(source, base, maps_dir, out, metadata, uv_hash, height):
         maps[role] = {"path": relative_file(root, p), "sha256": sha256(p),
                       "colorSpace": "sRGB" if role == "baseColor" else "Non-Color"}
     return {**{k: metadata[k] for k in fields}, "wardrobeBindings": metadata["wardrobeBindings"],
+            **({"reviewFrameObjects": metadata["reviewFrameObjects"]} if "reviewFrameObjects" in metadata else {}),
             "status": "LOCKED_STARTER_HEIGHT_REVIEW", "reviewKind": "starter-review",
             "recipeCommit": RECIPE, "inputLock": "a914ff6b", "tier": "medium",
             "heightEncoding": "linear:-0.08mm:+0.08mm", "heightMetres": height,
@@ -50,7 +51,7 @@ def make_manifest(source, base, maps_dir, out, metadata, uv_hash, height):
 def main():
     import bpy
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from apply_skin import uv_digest, validate_wardrobe
+    from apply_skin import uv_digest, validate_wardrobe, review_frame_objects
     from starter_uv import validate_height_review, verify_source_uv
     from review_visibility import require_render_visible
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -77,6 +78,7 @@ def main():
     z = [(body.matrix_world @ body.data.vertices[v].co).z for v in ids]
     manifest = make_manifest(source, base, maps_dir, out, metadata, pin, max(z)-min(z))
     _, wardrobe = validate_wardrobe(scene, body, manifest)
+    review_frame_objects(scene, body, wardrobe, manifest)
     require_render_visible(body, bpy.context.view_layer, "H_Body")
     for binding in wardrobe:
         require_render_visible(scene.objects.get(binding["object"]), bpy.context.view_layer, binding["object"])
