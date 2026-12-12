@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:41:17.513Z",
-  "tip": "pending",
+  "utc": "2026-12-12T22:41:17.918Z",
+  "tip": "995ee2980",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
