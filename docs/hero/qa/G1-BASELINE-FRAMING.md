@@ -66,3 +66,27 @@ Actual public father A GLB 213400bab6875dff3e11a3b4f117d18af0497822 (1,789,248 b
 G1.24 existing rebuild spec extended by one browser scenario in commit 58b31b9f: while walking, hold the actual father A GLB HTTP response, select the dummy on the same rig, check the old candidate is released/detached, complete the delayed response, verify the exact same dummy UUID and mount count survive, then change active dummy to real father and release. Preserve screenshots and receipt. Targets H10 latest f29a2848 (G1.12), which is not in main's adapter 556f1389. No extra CI, no art/runtime write. Test has NOT been executed here; the HTTP completion and bounded extra frames do not prove parser completion or atomic first rendered frame. Existing rebuild and framing gates retained.
 
 NG06 checkpoint43 reports planar stance errors 148→0 in its actual-geometry CPU harness, but stairs still 534/542 stance errors and 199.241mm max penetration. These are NG06 reported results (not independently replayed by H16), not live game performance. No stair waiver, no gait acceptance. See checkpoint43 receipt and H10 G1.13 exact father barefoot calibration; rerun after real shoes and integration. Suggestions #363: LEAD run existing QA suite on combined adapter/grounding, capture first actual frame and continuous stair/flat gait; no duplicate asset/solver.
+
+
+## G1.25 — independent H06 fringe and H04 transfer visual review
+
+No new integrated starter or H16 browser receipt at read. Main adapter still 556f1389. Review actual delivered source evidence rather than start another test suite.
+
+### H06 geometry comparison
+
+Actual SVG 8a77c65fc3e9013c2bd9a7d9c40fc6f0ff408e10 at 95a6e5fd (H06 #1413). Independently decoded all four 256x264 panels' exact scanline paths; reproduced the raster of their colored geometry and personally inspected it. Collapsed both highlight and ordinary hair colors into the same mask to avoid counting the gold changed-face marking as a silhouette change. The numeric comparison below is a pixel classification of the published solid-card diagnostic, not 3D intersection or actual alpha-blended appearance.
+
+| View | Old visible hair pixels | New visible hair pixels | Pixels added to hair | Pixels removed from hair | Changed / union hair |
+|---|---:|---:|---:|---:|---:|
+| Front | 7134 | 7464 | 330 | 0 | 330/7464 = 4.42% |
+| Profile | 19518 | 19645 | 129 | 2 | 131/19647 = 0.67% |
+
+Front total head+hair pixels unchanged (26,729), so the visible change is on the forehead rather than an improved outer contour. Profile total occupied pixels rises by 126 (33,919 to 34,045). The frontal fringe now has a low asymmetric scallop; hairline still rises high at temples, temples form narrow dark uniform strips, crown reads as a dense cap, nape forms a broad continuous mass, profile front has a small protruding tip. No true strand separation, varied opacity, shadowing, texture, brow/ear clearance or motion can be inferred from solid geometry. Modest geometric progress, artistic HOLD. H01 locked original ef931508 remains input to first shared assembly; refinement 0d75576e is review-only until explicitly selected. No further tiny central tip iterations requested; H06 prioritize softer irregular temple/forehead transition, actual textured locks and nape, review matched front/profile/3-4 in the assembled starter.
+
+### H04 material-transfer comparison
+
+Personally inspected actual PNG 7c381e65b8326014aa1b1ad73cadc27105981f7f at 128bda44 (#1407). Original vertex tint versus texture transfer appear visually equivalent: broad blurred brows, unnaturally uniform flat cheeks/forehead, lips more colored than adjacent skin but diffuse boundary, empty eye apertures due to deliberate skin-only diagnostic. No visible realism gain from transfer itself. H04 reported 0.44176/255 RMSE in own matched CPU render; H16 did not independently reproduce that metric. Accept transfer as baseline technical equivalence only, NOT skin quality, final eye appearance or PBR acceptance. Real material detail must be assessed with H05 eyes, H06 hair, H08 clothing, same neutral light and gameplay view. Do not substitute adult transfer for locked adolescent starter maps.
+
+H08 #1398 G1.11/G1.12 has editable upper/lower pattern geometry; reported seam and clearance checks do not constitute fitted garment or sole contact evidence. No independent drape verdict without actual clothed pose. H02 source stage and H10 integration still need executor results. H16 requests one shared assembly, not more separate variants or artificial source reports. No new asset/render, browser test execution, runtime/default/main/merge/deploy by H16.
+
+Suggestions #363: preserve locked input, review refined groom with real alpha/texture only after the integrated first pass, use H04 baseline for matched comparison but require actual detail improvement, record full body and close-up on the same candidate.
