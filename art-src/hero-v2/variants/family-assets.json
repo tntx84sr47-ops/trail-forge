@@ -1,0 +1,39 @@
+{
+  "base": "06342635368f21eeda9442bb04366e0d4742ae15",
+  "rig": "mpfb-game-engine-53-v1",
+  "candidateRuntimeTree": "2805c46b8900409d0c307452e9af97d540cfddb5",
+  "assets": [
+    {
+      "id": "adult-male",
+      "gitBlob": "5046fe7cd3d18b9c0b287f7457fefe8bfee4521f",
+      "bytes": 1164476,
+      "publicAtBase": true,
+      "source": "art-src/hero-v2/exports/hero-g1-adult-male.glb",
+      "target": "client/public/assets/hero-v2/hero-g1-adult-male.glb"
+    },
+    {
+      "id": "adult-female",
+      "gitBlob": "8ef5ad08bd3a2cd3c64e6fe2d05d0e21d628c097",
+      "bytes": 1156616,
+      "publicAtBase": false,
+      "source": "art-src/hero-v2/exports/hero-g1-adult-female.glb",
+      "target": "client/public/assets/hero-v2/hero-g1-adult-female.glb"
+    },
+    {
+      "id": "child",
+      "gitBlob": "e94cfa910090f6cc910f4e591c27702681ee5d29",
+      "bytes": 1157860,
+      "publicAtBase": false,
+      "source": "art-src/hero-v2/exports/hero-g1-child.glb",
+      "target": "client/public/assets/hero-v2/hero-g1-child.glb"
+    },
+    {
+      "id": "toddler",
+      "gitBlob": "e4f23e98bf0bff9a57103f9aaa1ac6eede6638b4",
+      "bytes": 1161124,
+      "publicAtBase": false,
+      "source": "art-src/hero-v2/exports/hero-g1-toddler.glb",
+      "target": "client/public/assets/hero-v2/hero-g1-toddler.glb"
+    }
+  ]
+}
