@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:16:14.695Z",
-  "tip": "7500b872c",
+  "utc": "2026-12-12T22:21:15.272Z",
+  "tip": "7649730c7",
   "results": [
     {
       "clip": "gather",
@@ -28,5 +28,5 @@
     "close",
     "station"
   ],
-  "note": "H16: tip curl + mid-nudge; tip~3-5cm; MH orient; contact HOLD (device open)"
+  "note": "H16: carry cradle + tip curl; contact HOLD (device open)"
 }
