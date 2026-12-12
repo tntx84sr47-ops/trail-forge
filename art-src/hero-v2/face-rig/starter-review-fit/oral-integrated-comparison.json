@@ -1,0 +1,131 @@
+{
+  "status": "Integrated source-space mouth closeup, technical CPU raster, not art/Blender/contact approval",
+  "pins": {
+    "body": "2b578282e8cc616a4884a297d392d73d4f90669b",
+    "topology": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "expression": "86ed7746303f442db8c726260dd5473ba583944f",
+    "components": "b3e7ef10a011316c3931a5c26c6370574b8c2de2",
+    "teeth": "bebf1f2119bb3ff53d853a6cfb63f8700e5587ab",
+    "tongue": "c0e00ac1968fc30a337636a074a747330f7b608d",
+    "oral": "ca9458b6182db4b8688a7cc6170e7846d17e6e1a",
+    "lip": "98a526a3b102569642415a662650bed4e8966aaa",
+    "cavity": "d14828d7da4291d5008a922e04055fd9cbae3d99"
+  },
+  "comparison": "Same head, jaw, weights, camera and illustrative colors; baseline = uncorrected lip and tissue LBS, corrected = H05 lip local correction plus oral pre-skin keys. Rows .25 and .5, columns front baseline/corrected, 30deg baseline/corrected",
+  "triangleCounts": {
+    "body": 26756,
+    "teethAndGums": 7120,
+    "tongue": 448
+  },
+  "results": [
+    {
+      "u": 0.25,
+      "corrected": false,
+      "view": "front",
+      "counts": {
+        "skin": 62282,
+        "deepWall": 0,
+        "lowerTeeth": 500,
+        "gum": 0,
+        "tongue": 740,
+        "upperTeeth": 0
+      }
+    },
+    {
+      "u": 0.25,
+      "corrected": true,
+      "view": "front",
+      "counts": {
+        "skin": 62282,
+        "deepWall": 0,
+        "lowerTeeth": 500,
+        "gum": 0,
+        "tongue": 740,
+        "upperTeeth": 0
+      }
+    },
+    {
+      "u": 0.25,
+      "corrected": false,
+      "view": "30deg",
+      "counts": {
+        "skin": 48876,
+        "deepWall": 0,
+        "lowerTeeth": 380,
+        "gum": 32,
+        "tongue": 455,
+        "upperTeeth": 0
+      }
+    },
+    {
+      "u": 0.25,
+      "corrected": true,
+      "view": "30deg",
+      "counts": {
+        "skin": 48876,
+        "deepWall": 0,
+        "lowerTeeth": 380,
+        "gum": 27,
+        "tongue": 460,
+        "upperTeeth": 0
+      }
+    },
+    {
+      "u": 0.5,
+      "corrected": false,
+      "view": "front",
+      "counts": {
+        "skin": 61170,
+        "deepWall": 8,
+        "lowerTeeth": 574,
+        "gum": 52,
+        "tongue": 1732,
+        "upperTeeth": 0
+      }
+    },
+    {
+      "u": 0.5,
+      "corrected": true,
+      "view": "front",
+      "counts": {
+        "skin": 61170,
+        "deepWall": 14,
+        "lowerTeeth": 574,
+        "gum": 16,
+        "tongue": 1762,
+        "upperTeeth": 0
+      }
+    },
+    {
+      "u": 0.5,
+      "corrected": false,
+      "view": "30deg",
+      "counts": {
+        "skin": 48288,
+        "deepWall": 0,
+        "lowerTeeth": 568,
+        "gum": 509,
+        "tongue": 520,
+        "upperTeeth": 0
+      }
+    },
+    {
+      "u": 0.5,
+      "corrected": true,
+      "view": "30deg",
+      "counts": {
+        "skin": 48291,
+        "deepWall": 0,
+        "lowerTeeth": 564,
+        "gum": 472,
+        "tongue": 558,
+        "upperTeeth": 0
+      }
+    }
+  ],
+  "limitations": [
+    "No textured PBR or actual skin, lip pigment, hair or lashes; diagnostic colors including H03 deep wall.",
+    "Only two exact opening knots, not continuous collision or speech acceptance.",
+    "No renderer culling, shadows, contact or actual Blender rig; visible pixel counts are first-hit diagnostic raster counts."
+  ]
+}
