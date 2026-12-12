@@ -419,18 +419,24 @@ const _qToolCorr = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI 
 function rightPalmContact(model: THREE.Object3D | undefined): THREE.Vector3 | null {
   if (!model) return null;
   const mid = model.getObjectByName('middle_01_r');
+  const tip = model.getObjectByName('middle_03_r') ?? model.getObjectByName('middle_02_r');
   const th = model.getObjectByName('thumb_01_r') ?? model.getObjectByName('thumb_02_r');
   if (!mid || !th) return null;
   mid.getWorldPosition(_gripA);
   th.getWorldPosition(_gripB);
   // Bias toward middle proximal (finger curl) so the handle seats inside the fist.
-  wristWorld.copy(_gripA).lerp(_gripB, 0.22);
+  wristWorld.copy(_gripA).lerp(_gripB, 0.20);
   const hand = model.getObjectByName('hand_r');
   if (hand) {
-    // Palm seat, then mid-nudge so distal tips close the last cm of tip air.
+    // Palm seat, then mid/tip nudge so distal tips close residual tip air.
     hand.getWorldPosition(_gripC);
-    wristWorld.lerp(_gripC, 0.40);
-    wristWorld.lerp(_gripA, 0.34);
+    wristWorld.lerp(_gripC, 0.36);
+    wristWorld.lerp(_gripA, 0.30);
+    if (tip) {
+      tip.getWorldPosition(_gripC);
+      // Soft pull toward curled tip — closes gather tip cm without yanking off palm.
+      wristWorld.lerp(_gripC, 0.18);
+    }
   }
   return wristWorld;
 }

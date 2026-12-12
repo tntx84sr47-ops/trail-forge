@@ -90,14 +90,17 @@ def polish_gather(arm) -> dict:
             ("thumb_01_r", (60.0, 78.0, 24.0)),
             ("thumb_02_r", (70.0, 18.0, 0.0)),
             ("thumb_03_r", (62.0, 0.0, 0.0)),
-            # Left support hand on shaft
-            ("index_01_l", (48.0, 0.0, 0.0)),
-            ("index_02_l", (38.0, 0.0, 0.0)),
-            ("middle_01_l", (50.0, 0.0, 0.0)),
-            ("middle_02_l", (40.0, 0.0, 0.0)),
-            ("ring_01_l", (46.0, 0.0, 0.0)),
-            ("thumb_01_l", (26.0, 36.0, 0.0)),
-            ("thumb_02_l", (28.0, 0.0, 0.0)),
+            # Left support hand on shaft — tighter wrap to match right tip curl
+            ("index_01_l", (58.0, 0.0, 0.0)),
+            ("index_02_l", (48.0, 0.0, 0.0)),
+            ("index_03_l", (36.0, 0.0, 0.0)),
+            ("middle_01_l", (60.0, 0.0, 0.0)),
+            ("middle_02_l", (50.0, 0.0, 0.0)),
+            ("middle_03_l", (36.0, 0.0, 0.0)),
+            ("ring_01_l", (56.0, 0.0, 0.0)),
+            ("ring_02_l", (46.0, 0.0, 0.0)),
+            ("thumb_01_l", (32.0, 42.0, 0.0)),
+            ("thumb_02_l", (36.0, 0.0, 0.0)),
         ),
     )
     meta["action"] = ACTION_NAME

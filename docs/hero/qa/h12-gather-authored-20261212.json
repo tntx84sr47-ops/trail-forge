@@ -6,8 +6,8 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-gather.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-gather-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-gather-h12.glb",
-  "sha256": "2bafd555c68cc6ad0feaa1ccd90eb967e4226f013a7fa7325347ea296f27afc4",
-  "bytes": 3921856,
+  "sha256": "89fff326f6fbe6fa85d687dcf14d54ca46d9660eac056044890f296a1e6d69c7",
+  "bytes": 3955472,
   "authoring": {
     "frame0": 0.0,
     "frame1": 701.1719970703125,
@@ -258,7 +258,7 @@
       {
         "bone": "index_01_l",
         "delta_deg": [
-          48.0,
+          58.0,
           0.0,
           0.0
         ],
@@ -268,7 +268,17 @@
       {
         "bone": "index_02_l",
         "delta_deg": [
-          38.0,
+          48.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 35
+      },
+      {
+        "bone": "index_03_l",
+        "delta_deg": [
+          36.0,
           0.0,
           0.0
         ],
@@ -278,7 +288,7 @@
       {
         "bone": "middle_01_l",
         "delta_deg": [
-          50.0,
+          60.0,
           0.0,
           0.0
         ],
@@ -288,7 +298,17 @@
       {
         "bone": "middle_02_l",
         "delta_deg": [
-          40.0,
+          50.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 35
+      },
+      {
+        "bone": "middle_03_l",
+        "delta_deg": [
+          36.0,
           0.0,
           0.0
         ],
@@ -297,6 +317,16 @@
       },
       {
         "bone": "ring_01_l",
+        "delta_deg": [
+          56.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 35
+      },
+      {
+        "bone": "ring_02_l",
         "delta_deg": [
           46.0,
           0.0,
@@ -308,8 +338,8 @@
       {
         "bone": "thumb_01_l",
         "delta_deg": [
-          26.0,
-          36.0,
+          32.0,
+          42.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -318,7 +348,7 @@
       {
         "bone": "thumb_02_l",
         "delta_deg": [
-          28.0,
+          36.0,
           0.0,
           0.0
         ],

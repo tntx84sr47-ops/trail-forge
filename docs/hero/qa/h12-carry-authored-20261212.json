@@ -6,7 +6,7 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-carry.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-carry-h12.glb",
-  "sha256": "d14298e353a30e2fc621b7540b504dfcb889daa18e15ff01fec982b32f0552b9",
+  "sha256": "c2ccd0829b315666575de10e50fb95c21b18017d7155a27bac1ce5ea0e1b031e",
   "bytes": 3700776,
   "authoring": {
     "frame0": 0.0,
@@ -38,8 +38,8 @@
       {
         "bone": "upperarm_l",
         "delta_deg": [
-          -6.0,
-          -98.0,
+          -8.0,
+          -104.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -48,8 +48,8 @@
       {
         "bone": "upperarm_r",
         "delta_deg": [
-          -6.0,
-          98.0,
+          -8.0,
+          104.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -58,8 +58,8 @@
       {
         "bone": "lowerarm_l",
         "delta_deg": [
-          -10.0,
-          -70.0,
+          -8.0,
+          -76.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -68,8 +68,8 @@
       {
         "bone": "lowerarm_r",
         "delta_deg": [
-          -10.0,
-          70.0,
+          -8.0,
+          76.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -78,8 +78,8 @@
       {
         "bone": "hand_l",
         "delta_deg": [
-          -2.0,
-          -44.0,
+          0.0,
+          -48.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -88,8 +88,8 @@
       {
         "bone": "hand_r",
         "delta_deg": [
-          -2.0,
-          44.0,
+          0.0,
+          48.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -354,9 +354,9 @@
         0.1047
       ],
       "hand_r": [
-        -0.2009,
-        -0.0359,
-        0.9356
+        -0.1838,
+        -0.0374,
+        0.936
       ],
       "sole_y": -0.012
     },
