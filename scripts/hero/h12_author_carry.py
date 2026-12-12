@@ -67,7 +67,7 @@ def polish_carry(arm) -> dict:
         deltas=(
             ("spine_01", (-6.0, 0.0, 0.0)),
             ("spine_02", (-4.0, 0.0, 0.0)),
-            # Adduct past pristine (~0.56→~0.28) — close residual lateral air on legs.
+            # Adduct past pristine (~0.56→~0.28) — held; further Y overshot Z air.
             ("upperarm_l", (-20.0, -140.0, 0.0)),
             ("upperarm_r", (-20.0, 140.0, 0.0)),
             ("lowerarm_l", (4.0, -112.0, 0.0)),

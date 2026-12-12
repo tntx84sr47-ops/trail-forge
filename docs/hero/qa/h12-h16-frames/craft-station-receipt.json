@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T23:41:28.958Z",
+  "utc": "2026-12-12T23:42:50.695Z",
   "setup": {
     "player": {
       "x": 28,
@@ -31,10 +31,10 @@
     "gapPalmSocketM": 0.083,
     "fingerGapsM": {
       "hand_r": 0.083,
-      "middle_01_r": 0.038,
+      "middle_01_r": 0.039,
       "thumb_01_r": 0.046,
-      "index_03_r": 0.015,
-      "middle_03_r": 0.013,
+      "index_03_r": 0.014,
+      "middle_03_r": 0.012,
       "hand_l": 1.043,
       "middle_01_l": 1.098
     }

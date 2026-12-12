@@ -34,8 +34,8 @@ const BUILD: Record<string, () => THREE.Object3D> = {
   axe: () => {
     const g = new THREE.Group();
     // Handle through local origin (z=0); slim grip so MH tip curl wraps clean
-    g.add(cyl(0.008, 0.011, 0.58, wood(WOOD), 0, -0.2, 0));
-    g.add(cyl(0.013, 0.013, 0.06, wood(DARK_WOOD), 0, 0.06, 0));
+    g.add(cyl(0.007, 0.010, 0.58, wood(WOOD), 0, -0.2, 0));
+    g.add(cyl(0.012, 0.012, 0.06, wood(DARK_WOOD), 0, 0.06, 0));
     const blade = box(0.055, 0.2, 0.26, iron(IRON), 0.04, -0.48, 0.04);
     blade.rotation.z = 0.18;
     g.add(blade);

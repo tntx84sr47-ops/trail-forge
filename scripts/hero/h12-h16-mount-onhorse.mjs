@@ -172,7 +172,7 @@ const reinProbe = await page.evaluate(() => {
     const full = Math.hypot(dx, dy, dz);
     return {
       fullM: Math.round(full * 1000) / 1000,
-      tubeM: Math.round(Math.min(full, 0.29) * 1000) / 1000,
+      tubeM: Math.round(Math.min(full, 0.28) * 1000) / 1000,
     };
   };
   const l = handLen('hand_l');
@@ -182,7 +182,7 @@ const reinProbe = await page.evaluate(() => {
     gapHandRWithersM: r?.fullM ?? null,
     reinTubeLM: l?.tubeM ?? null,
     reinTubeRM: r?.tubeM ?? null,
-    maxTubeM: 0.29,
+    maxTubeM: 0.28,
   };
 });
 await writeFile(
@@ -196,7 +196,7 @@ await writeFile(
     reinProbe,
     shots: ['mid', 'close', 'side', 'front', 'thigh'],
     seat: 'astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap',
-    reins: 'short palm→withers tubes clamped to 0.29m (held-grip read)',
+    reins: 'short palm→withers tubes clamped to 0.28m (held-grip read)',
     fade: 'ridden horse skipped in fadeNearBodies (opaque seat read)',
     pages_dispatch: false,
   }, null, 2) + '\n',
