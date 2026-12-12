@@ -52,7 +52,7 @@ const GEAR_HIDES: { socket: string; materials: string[] }[] = [
 
 type Joints = { body: THREE.Object3D } & Partial<Record<JointKey, THREE.Object3D>>;
 
-export const heroV2Stats = { requested: 0, mounted: 0, active: 0, skeleton: '', bones: 0, meshes: 0, vertices: 0, hiddenOld: 0, frames: 0, maxBoneDeg: 0, ms: 0, url: '', error: '', heightM: 0, handAnchors: 0 };
+export const heroV2Stats = { requested: 0, mounted: 0, active: 0, skeleton: '', bones: 0, meshes: 0, vertices: 0, hiddenOld: 0, frames: 0, maxBoneDeg: 0, ms: 0, url: '', error: '', heightM: 0, handAnchors: 0, soleLiftMm: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroV2?: unknown }).__tfHeroV2 = heroV2Stats;
 
 interface Link { bones: { bone: THREE.Object3D; frac: number; restLocal: THREE.Quaternion; rest: THREE.Quaternion; restInv: THREE.Quaternion }[]; joint: THREE.Object3D }
@@ -208,6 +208,38 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
   v.model = model;
   v.name = name;
   drive(v); // first visible frame is posed, not bind-pose
+  // H11: after first posed frame, lift so mesh soles meet the ground under the ankle.
+  // Whole-model translate cannot change sole↔foot gap (skinned); use ankle height (~80 mm) as the
+  // expected foot_l clearance so soles land near terrain instead of sinking ~cm.
+  if (mh && model) {
+    model.updateWorldMatrix(true, true);
+    const foot = model.getObjectByName('foot_l') as THREE.Bone | undefined;
+    if (foot?.isBone) {
+      const footWorld = new THREE.Vector3();
+      foot.getWorldPosition(footWorld);
+      let minY = Infinity;
+      model.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (!m.isMesh || !m.geometry?.getAttribute('position')) return;
+        m.updateWorldMatrix(true, false);
+        const pos = m.geometry.getAttribute('position');
+        const v3 = new THREE.Vector3();
+        for (let i = 0; i < pos.count; i++) {
+          v3.fromBufferAttribute(pos, i);
+          m.localToWorld(v3);
+          if (v3.y < minY) minY = v3.y;
+        }
+      });
+      if (Number.isFinite(minY)) {
+        const ankleM = 0.08; // boot ankle ≈ 80 mm above sole (idle plant)
+        const lift = footWorld.y - ankleM - minY;
+        if (Number.isFinite(lift) && Math.abs(lift) < 0.08) {
+          model.position.y += lift;
+          heroV2Stats.soleLiftMm = Math.round(lift * 1000);
+        }
+      }
+    }
+  }
   v.state = 'active';
   heroV2Stats.mounted++;
   heroV2Stats.active++;

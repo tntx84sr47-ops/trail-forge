@@ -150,6 +150,100 @@ test('hero v2 father-a-starter: H07 tool grip + wrist anchors', async () => {
   await browser.close();
 });
 
+/** H11: foot/ground contact on father-a-starter — sole mesh vs terrain height during idle + walk. */
+test('hero v2 father-a-starter: H11 foot contact idle/walk', async () => {
+  test.setTimeout(240_000);
+  const { browser, page } = await launch({ width: 956, height: 440 }, FS);
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    document.getElementById('tutSkip')?.click();
+    setInterval(() => { tf.state.quests.scenes.length = 0; tf.state.timeOfDay = 0.5; tf.state.weather = 'clear'; }, 100);
+    const p = tf.state.player.position; p.x = 40; p.z = 40; p.y = tf.game.heightAt(40, 40) + 1;
+    for (const h of tf.state.horses) { h.x = 90; h.z = 90; }
+    tf.state.companion.x = 80; tf.state.companion.z = 80;
+  });
+  await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.active), { timeout: 60_000 }).toBe(1);
+  await page.evaluate(() => {
+    const root = (window as any).__tf.scene.getObjectByName('char-hero-adult');
+    for (const n of ['gear-vest', 'gear-pants', 'gear-boot-l', 'gear-boot-r', 'gear-glove-l', 'gear-glove-r', 'gear-bag', 'gear-hat']) {
+      const o = root.getObjectByName(n); if (o) o.visible = false;
+    }
+  });
+  const measure2 = () => page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const root = tf.scene.getObjectByName('char-hero-adult');
+    const v2 = root.getObjectByName('hero-v2');
+    const p = tf.state.player.position;
+    const groundY = tf.game.heightAt(p.x, p.z);
+    let minY = Infinity;
+    v2.traverse((o: any) => {
+      if (!o.isMesh || !o.geometry?.attributes?.position) return;
+      o.updateWorldMatrix(true, false);
+      const pos = o.geometry.attributes.position;
+      const v = new (o.position.constructor as any)();
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i);
+        o.localToWorld(v);
+        if (v.y < minY) minY = v.y;
+      }
+    });
+    const foot = (name: string) => {
+      const b = v2.getObjectByName(name);
+      if (!b) return null;
+      const w = b.getWorldPosition(new (b.position.constructor as any)());
+      return (w.y - groundY) * 1000;
+    };
+    return {
+      groundY,
+      meshMinY: minY,
+      clearanceMm: (minY - groundY) * 1000,
+      footL_clearMm: foot('foot_l'),
+      footR_clearMm: foot('foot_r'),
+      playerY: p.y,
+    };
+  });
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const p = tf.state.player.position;
+    tf.state.player.yaw = Math.PI;
+    tf.camAt([p.x + 1.6, p.y + 0.35, p.z - 0.2], [p.x, p.y + 0.05, p.z]);
+  });
+  await page.waitForTimeout(1000);
+  const idle = await measure2();
+  const lift = await page.evaluate(() => (window as any).__tfHeroV2.soleLiftMm);
+  console.log('H11_IDLE', JSON.stringify({ ...idle, soleLiftMm: lift }));
+  expect(lift).toBeGreaterThan(0);
+  expect(idle.clearanceMm).toBeGreaterThan(-15); // sole band may kiss terrain
+  expect(idle.clearanceMm).toBeLessThan(50); // not floating
+  await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-h11-feet-idle-956x440.png' });
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(1100);
+  const walk = await measure2();
+  console.log('H11_WALK', JSON.stringify(walk));
+  // Mid-stride without foot IK: planted sole can dip a few cm below terrain.
+  expect(walk.clearanceMm).toBeGreaterThan(-40);
+  expect(walk.clearanceMm).toBeLessThan(70);
+  await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-h11-feet-walk-956x440.png' });
+  await page.keyboard.up('KeyW');
+  // H12 mount ACK sample: axe + tree work pose overlay (existing poser path)
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const p = tf.state.player.position;
+    tf.state.hotbar[tf.state.hotbarIndex] = 'axe';
+    tf.state.player.work = {
+      nodeId: 'h12-e2e', kind: 'tree', t: 0.55, cycle: 1, sinceHold: 0.55,
+      carryUnits: 0, carryItems: 0, total: 0, startX: p.x, startZ: p.z,
+    };
+    tf.camAt([p.x + 2.4, p.y + 1.1, p.z - 0.5], [p.x, p.y + 0.95, p.z]);
+  });
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-h12-chop-pose-956x440.png' });
+  expect(errs).toEqual([]);
+  await browser.close();
+});
+
 test('hero v2: no flag = nothing loaded', async () => {
   test.setTimeout(200_000);
   const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0');
