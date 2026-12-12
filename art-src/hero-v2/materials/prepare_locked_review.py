@@ -52,6 +52,7 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     from apply_skin import uv_digest, validate_wardrobe
     from starter_uv import validate_height_review, verify_source_uv
+    from review_visibility import require_render_visible
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if len(args) != 5:
         raise ValueError("usage: prepare_locked_review.py -- SOURCE.blend base.obj MAPS_DIR METADATA.json NEW_MANIFEST.json")
@@ -75,7 +76,10 @@ def main():
     ids = {v for p in body.data.polygons if p.material_index == slot for v in p.vertices}
     z = [(body.matrix_world @ body.data.vertices[v].co).z for v in ids]
     manifest = make_manifest(source, base, maps_dir, out, metadata, pin, max(z)-min(z))
-    validate_wardrobe(scene, body, manifest)
+    _, wardrobe = validate_wardrobe(scene, body, manifest)
+    require_render_visible(body, bpy.context.view_layer, "H_Body")
+    for binding in wardrobe:
+        require_render_visible(scene.objects.get(binding["object"]), bpy.context.view_layer, binding["object"])
     validate_height_review(manifest, {role: (out.parent / spec["path"]).read_bytes()
                                      for role, spec in manifest["maps"].items()})
     with out.open("x", encoding="utf-8") as f:

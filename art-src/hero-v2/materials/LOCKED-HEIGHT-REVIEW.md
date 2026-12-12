@@ -70,3 +70,23 @@ Tests cover hashes/color spaces, required references, wardrobe metadata, existin
 output, invalid height and UV digest, external input and missing texture.
 No bpy/blender on this host; the Blender-dependent main path, actual wardrobe
 and source mesh, renders and final tangent bake are still unexecuted here.
+
+## G1.15 — reject hidden source-stage scenes
+
+H02 a5f0d460 now durably includes the source-stage patch against main
+8390e05e; H05 stage helper d1c94df6 is a **blob**, available in H05 draft
+#1405 head b6f1a6c3. It assigns source_id before rest/topology edits.
+H02 intentionally saves source-authoring.blend with body.hide_render=True;
+that file is an A-pose fitting source, not a clothed beauty-review scene.
+Both prepare and apply now reject body or bound wardrobe invisible in the
+active view layer, including object render-hide, camera visibility,
+excluded/render-hidden ancestor collections and holdout/indirect-only paths.
+Viewport-only flags are not used to infer render visibility. A visible
+alternative collection path is allowed. This does not prove actual camera
+framing, surface coverage, occlusion, garment fit or final pose. Do not
+unhide the intermediate source merely to pass the gate: assemble the real
+clothed scene first. H14/LEAD own actual camera framing.
+
+Local Python 3.13.5 py_compile and 10/10 standard-library mock visibility
+cases passed; committed helper and test match local Git blob hashes exactly.
+Blender itself is unavailable in this host; no actual scene/render test.

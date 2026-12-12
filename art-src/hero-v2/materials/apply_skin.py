@@ -19,6 +19,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from starter_uv import validate_height_review, verify_source_uv
+from review_visibility import require_render_visible
 
 def require(ok, message):
     if not ok:
@@ -198,6 +199,9 @@ def main():
         require(verify_source_uv(base_obj.read_bytes(), body.data, slot, uv) == faces, "source UV face count mismatch")
     require(bpy.context.scene.camera is not None, "missing saved studio camera")
     review_kind, wardrobe = validate_wardrobe(bpy.context.scene, body, m)
+    require_render_visible(body, bpy.context.view_layer, "H_Body")
+    for binding in wardrobe:
+        require_render_visible(bpy.context.scene.objects.get(binding["object"]), bpy.context.view_layer, binding["object"])
     images = {}
     roles = ("baseColor", "height" if height_review else "normal", "orm")
     for role, size in zip(roles, dims[m["tier"]]):
