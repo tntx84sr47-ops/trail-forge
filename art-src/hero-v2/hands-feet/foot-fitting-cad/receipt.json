@@ -1,0 +1,50 @@
+{
+  "sourceBlob": "5b5e95995500340aaefe84391f19e320c6dd04fa",
+  "sourceCommit": "cf40ab262c08ed1b2308dbf446ad65704e37e191",
+  "sourceMain": "06342635368f21eeda9442bb04366e0d4742ae15",
+  "format": "ASCII DXF AC1015, metres, 3D POLYLINE with flags 8/9. X lateral, Y negative glTF front, Z up. All four variants separate files, both feet at original rest positions. T_01..10 transverse stations heel-to-toe 5..95%; H_01..04 horizontal at .65/.85/1/1.1 ankle height. No caps, no extrapolation, no thickness or clearance. Open curves intentionally stay open.",
+  "status": "FIT_REFERENCE_ONLY",
+  "checks": "Every unique nonzero 1um-quantized source edge reconstructed exactly; duplicate and zero-length segments counted; reject branching; DXF round-trip positions <=0.501um, closure and layer preserved. No external CAD/Blender import executed.",
+  "variants": [
+    {
+      "variant": "adult-male",
+      "sections": 28,
+      "paths": 40,
+      "open": 10,
+      "closed": 30,
+      "edges": 1758,
+      "degenerate": 2,
+      "duplicates": 0
+    },
+    {
+      "variant": "adult-female",
+      "sections": 28,
+      "paths": 40,
+      "open": 8,
+      "closed": 32,
+      "edges": 1730,
+      "degenerate": 0,
+      "duplicates": 0
+    },
+    {
+      "variant": "child",
+      "sections": 28,
+      "paths": 38,
+      "open": 10,
+      "closed": 28,
+      "edges": 1706,
+      "degenerate": 0,
+      "duplicates": 0
+    },
+    {
+      "variant": "toddler",
+      "sections": 28,
+      "paths": 40,
+      "open": 10,
+      "closed": 30,
+      "edges": 1768,
+      "degenerate": 0,
+      "duplicates": 0
+    }
+  ]
+}
