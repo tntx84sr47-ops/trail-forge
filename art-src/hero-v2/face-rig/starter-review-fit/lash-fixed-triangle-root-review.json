@@ -1,5 +1,5 @@
 {
-  "status": "REVIEW ONLY; fixed barycentric lash root candidate; not anatomical margin approval or final groom",
+  "status": "REJECTED — diagnostic only; do not attach, import, activate or export",
   "pins": {
     "lash": "c0a8dab7802d8b7d47a7419a8c59b611c4758b37",
     "source": "2b578282e8cc616a4884a297d392d73d4f90669b",
@@ -10399,5 +10399,16 @@
   "limitations": [
     "No visual inspection, eye or skin penetration test, Blender, actual groom or export. Nonpositive guide-normal count and width variation must be reviewed; never use if candidate fails.",
     "No new source identity; needs artist-selected true upper/lower rim correspondence, no production activation."
-  ]
+  ],
+  "rejection": {
+    "reason": "Restricting the projection to closure-active triangles excludes valid anatomical margin surfaces and moves roots excessively; fixed triangles alone do not guarantee correct eyelid correspondence.",
+    "neutralRootShiftMedianMm": 2.991915228498114,
+    "neutralRootShiftMaxMm": 11.377736876146868,
+    "fullBlinkNonpositiveGuideNormals": 47,
+    "fullBlinkWidthRatioRange": [
+      0.2909124249898905,
+      3.595837520842912
+    ],
+    "next": "Use artist-identified upper/lower eyelid rim edges with stable source IDs on the actual shared mesh; do not treat nonzero closure weight as a margin selector."
+  }
 }
