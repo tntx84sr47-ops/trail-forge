@@ -7,6 +7,9 @@ import { sampleHeroMotion } from './hero-motion-continuity.mjs';
  * Bounds are authored/validated by wardrobe/groom + rig owners, NOT inferred
  * collision detection. Missing bounds fail closed to authored neutral. */
 export type SecondaryRig = 'legacy-dummy-12-v1' | 'mpfb-game-engine-53-v1';
+/** Explicit, reviewed non-secondary deform additions, in parent-first order.
+ * These are pose inputs only; H09 never writes their transforms. */
+export type SecondaryDeformSpec = { name: string; parentName: string; restScale: readonly [number,number,number] };
 export type SecondaryTier = 'high' | 'mid' | 'lite';
 export type SecondaryChannel = 'hairPitch' | 'hairRoll' | 'clothPitch' | 'clothRoll' | 'bagPitch' | 'bagRoll';
 export type CorePose = Readonly<Record<string, readonly [number,number,number,number]>>;
@@ -42,7 +45,19 @@ for (const side of ['l','r']) {
   }
 }
 const MH_CORE = new Set(MH_PARENTS.keys());
-function coreNames(rig: SecondaryRig): ReadonlySet<string> {
+function deformParents(rig: SecondaryRig, additions: readonly SecondaryDeformSpec[]): Map<string,string> {
+  if (rig!=='mpfb-game-engine-53-v1') throw new Error('deform extensions require the MPFB rig');
+  const graph=new Map(MH_PARENTS);
+  for (const b of additions) {
+    if (!/^[a-zA-Z0-9_]+$/.test(b.name) || b.name==='H_Rig' || /^H_sec_/.test(b.name) ||
+        graph.has(b.name) || !graph.has(b.parentName) || !b.restScale || b.restScale.length!==3 ||
+        !b.restScale.every(v=>Number.isFinite(v)&&v>0)) throw new Error('invalid deform extension: '+b.name);
+    graph.set(b.name,b.parentName);
+  }
+  return graph;
+}
+function coreNames(rig: SecondaryRig, additions: readonly SecondaryDeformSpec[]=[]): ReadonlySet<string> {
+  if (additions.length) return new Set(deformParents(rig,additions).keys());
   if (rig==='legacy-dummy-12-v1') return CORE;
   if (rig==='mpfb-game-engine-53-v1') return MH_CORE;
   throw new Error('unknown secondary rig');
@@ -51,8 +66,10 @@ const validRange = (r: SecondaryRange | null): r is SecondaryRange => !!r && r.l
 /** Snapshot of all measured core bone local quaternions. Missing, extra or
  * non-unit data is invalid. The asset envelope must use the same coordinate
  * convention as its pose evidence. */
-export function snapshotSecondaryCorePose(pose: CorePose | undefined, rig: SecondaryRig='legacy-dummy-12-v1'): CorePose | null {
-  const names=coreNames(rig);
+export function snapshotSecondaryCorePose(pose: CorePose | undefined, rig: SecondaryRig='legacy-dummy-12-v1', additions: readonly SecondaryDeformSpec[]=[]): CorePose | null {
+  return snapshotPose(pose,coreNames(rig,additions));
+}
+function snapshotPose(pose: CorePose | undefined, names: ReadonlySet<string>): CorePose | null {
   if (!pose || Object.keys(pose).length !== names.size) return null;
   const result: Record<string, readonly [number,number,number,number]> = Object.create(null);
   for (const name of names) {
@@ -65,8 +82,10 @@ export function snapshotSecondaryCorePose(pose: CorePose | undefined, rig: Secon
 }
 /** Current parent-local origins in the same metre space as the fitted asset.
  * Rotations alone cannot describe the independently translated torso. */
-export function snapshotSecondaryCoreTranslations(pose: CoreTranslations | undefined, rig: SecondaryRig='legacy-dummy-12-v1'): CoreTranslations | null {
-  const names=coreNames(rig);
+export function snapshotSecondaryCoreTranslations(pose: CoreTranslations | undefined, rig: SecondaryRig='legacy-dummy-12-v1', additions: readonly SecondaryDeformSpec[]=[]): CoreTranslations | null {
+  return snapshotTranslations(pose,coreNames(rig,additions));
+}
+function snapshotTranslations(pose: CoreTranslations | undefined, names: ReadonlySet<string>): CoreTranslations | null {
   if (!pose || Object.keys(pose).length !== names.size) return null;
   const result: Record<string, readonly [number,number,number]> = Object.create(null);
   for (const name of names) {
@@ -106,9 +125,10 @@ export class HeroV2Secondary {
   private released = false;
   private readonly envelope: SecondaryEnvelope | undefined;
   private readonly rig: SecondaryRig;
-  constructor(bindings: readonly SecondaryBinding[], envelope?: SecondaryEnvelope, rig: SecondaryRig='legacy-dummy-12-v1') {
+  private readonly core: ReadonlySet<string>;
+  constructor(bindings: readonly SecondaryBinding[], envelope?: SecondaryEnvelope, rig: SecondaryRig='legacy-dummy-12-v1', additions: readonly SecondaryDeformSpec[]=[]) {
     this.envelope=envelope; this.rig=rig;
-    const core=coreNames(rig);
+    const core=coreNames(rig,additions); this.core=core;
     if (bindings.length > LIMIT.high) throw new Error('secondary binding budget');
     const seen = new Set<Pivot>(), names = new Set<string>();
     for (const b of bindings) {
@@ -142,8 +162,8 @@ export class HeroV2Secondary {
     if (!limit) return;
     // Scalar limits do not establish safety of a combined chain. Require
     // the complete current pose and an asset-specific whole-vector verdict.
-    const corePose=snapshotSecondaryCorePose(p.corePose,this.rig);
-    const coreTranslations=snapshotSecondaryCoreTranslations(p.coreTranslations,this.rig);
+    const corePose=snapshotPose(p.corePose,this.core);
+    const coreTranslations=snapshotTranslations(p.coreTranslations,this.core);
     if (!corePose || !coreTranslations || !this.envelope) { this.reset(); return; }
     const frame=Object.freeze({...p,rig:this.rig,corePose,coreTranslations});
     const targets = secondaryTargets(p.speed,p.accel,p.turn,p.wind,p.phase);
@@ -174,8 +194,8 @@ export class HeroV2Secondary {
  * names in the GLB are errors, and a dedicated subtree cannot contain a
  * contract joint. All validation completes before any quaternion is changed.
  * The owner must still validate the combined pose envelope across all axes. */
-export function bindHeroV2Secondary(model: ModelNode, specs: readonly SecondaryBoneSpec[], envelope?: SecondaryEnvelope, rig: SecondaryRig='legacy-dummy-12-v1'): HeroV2Secondary {
-  const core=coreNames(rig);
+export function bindHeroV2Secondary(model: ModelNode, specs: readonly SecondaryBoneSpec[], envelope?: SecondaryEnvelope, rig: SecondaryRig='legacy-dummy-12-v1', additions: readonly SecondaryDeformSpec[]=[]): HeroV2Secondary {
+  const core=coreNames(rig,additions);
   if (specs.length > LIMIT.high) throw new Error('secondary binding budget');
   const names = new Set(specs.map(s => s.name));
   if (names.size !== specs.length) throw new Error('duplicate secondary spec');
@@ -195,7 +215,7 @@ export function bindHeroV2Secondary(model: ModelNode, specs: readonly SecondaryB
     if (!bone) throw new Error('missing exported secondary bone: '+s.name);
     return { ...s, bone };
   });
-  return new HeroV2Secondary(bindings,envelope,rig);
+  return new HeroV2Secondary(bindings,envelope,rig,additions);
 }
 
 /** One clock/trajectory per mounted presentation. H10 calls after its pose
@@ -231,18 +251,22 @@ export type SecondaryAssetBoneSpec = SecondaryBoneSpec & {
   restQuaternion: readonly [number,number,number,number];
 };
 export type SecondaryAssetFrame = Omit<SecondaryFrame,'corePose'|'coreTranslations'>;
-export function prepareHeroV2Secondary(model: ModelNode, specs: readonly SecondaryAssetBoneSpec[], envelope?: SecondaryEnvelope, rig: SecondaryRig='legacy-dummy-12-v1'): {
+export function prepareHeroV2Secondary(model: ModelNode, specs: readonly SecondaryAssetBoneSpec[], envelope?: SecondaryEnvelope, rig: SecondaryRig='legacy-dummy-12-v1', additions: readonly SecondaryDeformSpec[]=[]): {
   update(frame: SecondaryAssetFrame): void;
   reset(): void;
   release(): void;
 } {
-  const names=coreNames(rig);
+  const names=coreNames(rig,additions);
+  const expectedParents=rig==='mpfb-game-engine-53-v1'?deformParents(rig,additions):null;
+  const reviewedScales=new Map(additions.map(b=>[b.name,b.restScale]));
   const core = new Map<string,Pivot>();
   const scales = new Map<Pivot,readonly [number,number,number]>();
   const parents = new Map<Pivot,Pivot|null>();
   function pin(node: Pivot): void {
     const p=node.scale;
     if (!p || ![p.x,p.y,p.z].every(v=>Number.isFinite(v)&&v>0)) throw new Error('invalid secondary rig scale: '+node.name);
+    const reviewed=reviewedScales.get(node.name);
+    if (reviewed && ![p.x,p.y,p.z].every((v,i)=>Math.abs(v-reviewed[i])<=1e-6*Math.max(1,Math.abs(reviewed[i])))) throw new Error('deform rest scale mismatch: '+node.name);
     scales.set(node,[p.x,p.y,p.z]); parents.set(node,node.parent);
   }
   const requested = new Map(specs.map(s=>[s.name,s]));
@@ -253,12 +277,12 @@ export function prepareHeroV2Secondary(model: ModelNode, specs: readonly Seconda
     if (names.has(node.name)) {
       if (!node.isBone || core.has(node.name)) throw new Error('invalid core pose bone: '+node.name);
       if (rig==='mpfb-game-engine-53-v1') {
-        if (node.parent?.name!==MH_PARENTS.get(node.name)) throw new Error('base rig parent mismatch: '+node.name);
+        if (node.parent?.name!==expectedParents?.get(node.name)) throw new Error('base rig parent mismatch: '+node.name);
         pin(node);
       }
       core.set(node.name,node);
     } else if (rig==='mpfb-game-engine-53-v1' && node.isBone && !/^H_sec_[a-zA-Z0-9_]+$/.test(node.name)) {
-      // A future facial/deform extension requires a reviewed new pose domain.
+      // Unlisted facial/deform bones cannot enter the reviewed pose domain.
       throw new Error('unlisted base/deform bone: '+node.name);
     }
     const spec=requested.get(node.name);
@@ -274,7 +298,10 @@ export function prepareHeroV2Secondary(model: ModelNode, specs: readonly Seconda
     found.add(node.name);
   });
   if (core.size!==names.size || found.size!==requested.size) throw new Error('incomplete secondary asset contract');
-  const driver=new HeroV2SecondaryDriver(bindHeroV2Secondary(model,specs,envelope,rig));
+  if (expectedParents) for (const [name,parent] of expectedParents) {
+    if (name!=='Root' && core.get(name)?.parent!==core.get(parent)) throw new Error('base rig parent identity mismatch: '+name);
+  }
+  const driver=new HeroV2SecondaryDriver(bindHeroV2Secondary(model,specs,envelope,rig,additions));
   // Resolve the node references once; capture their live local rotations only
   // after H10 drives the core pose. Never use caller-supplied stale rotations.
   return {
