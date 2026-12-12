@@ -1,0 +1,303 @@
+{
+  "status": "PROVISIONAL_THUMB_DORSAL_GUIDE_NOT_NAIL_PLATE",
+  "source": {
+    "fit": "aead3aadc2203b33d116ce5f812fd10022390467",
+    "sourceMap": "8eed10ceb9e9e9e120b4b6f9d24f02f8cfbfc03b",
+    "nonThumbGuide": "764236fef74ee71360019b30610614ec0b527d9f",
+    "handL": "e945deb2a65e8601d4d1004c4f10b36ba5d8f7ed",
+    "handR": "70a5f1a9bef2e133b0e2f10b72d301701ba570f8",
+    "coordinateReplay": "2b578282e8cc616a4884a297d392d73d4f90669b"
+  },
+  "method": "Separate thumb distal flexion plane derived from proximal-to-distal bone bend, tested against independent direction toward index distal base. Dorsal is opposite inferred flexion; select actual distal weights, radial and outward normal direction, soft longitudinal gate. Two geometric proxies agree in sign but not exact angle; no anatomical nail border inferred. No changes to H01 lock or H04 textures. Actual source projections not Blender renders.",
+  "sides": {
+    "l": {
+      "distalAxis": [
+        -0.19705,
+        -0.596322,
+        0.778185
+      ],
+      "flexionCandidate": [
+        0.51923,
+        -0.736764,
+        -0.433103
+      ],
+      "oppositionTowardIndex": [
+        0.971906,
+        -0.223037,
+        0.075191
+      ],
+      "agreementCos": 0.636403,
+      "bendDegrees": 17.392115,
+      "dorsalCandidate": [
+        -0.51923,
+        0.736764,
+        0.433103
+      ],
+      "distalLengthM": 0.024166,
+      "vertices": [
+        {
+          "sourceId": 9341,
+          "strength": 0.056964,
+          "axialFraction": 0.524156,
+          "radialDorsalCos": 0.487354,
+          "normalDorsalCos": 0.970507,
+          "alternateOppositionDorsalCos": 0.983706
+        },
+        {
+          "sourceId": 9347,
+          "strength": 0.340698,
+          "axialFraction": 0.467637,
+          "radialDorsalCos": 0.938084,
+          "normalDorsalCos": 0.991369,
+          "alternateOppositionDorsalCos": 0.329796
+        },
+        {
+          "sourceId": 9349,
+          "strength": 0.547738,
+          "axialFraction": 0.509561,
+          "radialDorsalCos": 0.949704,
+          "normalDorsalCos": 0.980499,
+          "alternateOppositionDorsalCos": 0.362844
+        },
+        {
+          "sourceId": 9356,
+          "strength": 0.156089,
+          "axialFraction": 0.558991,
+          "radialDorsalCos": 0.523423,
+          "normalDorsalCos": 0.993864,
+          "alternateOppositionDorsalCos": 0.99036
+        },
+        {
+          "sourceId": 9358,
+          "strength": 0.022365,
+          "axialFraction": 0.467526,
+          "radialDorsalCos": 0.47631,
+          "normalDorsalCos": 0.986373,
+          "alternateOppositionDorsalCos": 0.981362
+        },
+        {
+          "sourceId": 9364,
+          "strength": 0.155212,
+          "axialFraction": 0.424723,
+          "radialDorsalCos": 0.933182,
+          "normalDorsalCos": 0.987839,
+          "alternateOppositionDorsalCos": 0.31665
+        },
+        {
+          "sourceId": 9411,
+          "strength": 0.020901,
+          "axialFraction": 0.375791,
+          "radialDorsalCos": 0.90467,
+          "normalDorsalCos": 0.974418,
+          "alternateOppositionDorsalCos": 0.24705
+        },
+        {
+          "sourceId": 9434,
+          "strength": 0.693918,
+          "axialFraction": 0.539711,
+          "radialDorsalCos": 0.941854,
+          "normalDorsalCos": 0.988436,
+          "alternateOppositionDorsalCos": 0.340204
+        },
+        {
+          "sourceId": 9435,
+          "strength": 1,
+          "axialFraction": 0.996364,
+          "radialDorsalCos": 0.975039,
+          "normalDorsalCos": 0.840486,
+          "alternateOppositionDorsalCos": 0.449249
+        },
+        {
+          "sourceId": 9436,
+          "strength": 0.185167,
+          "axialFraction": 0.93526,
+          "radialDorsalCos": 0.518966,
+          "normalDorsalCos": 0.992693,
+          "alternateOppositionDorsalCos": 0.989623
+        },
+        {
+          "sourceId": 9441,
+          "strength": 0.030838,
+          "axialFraction": 0.572135,
+          "radialDorsalCos": 0.461631,
+          "normalDorsalCos": 0.993525,
+          "alternateOppositionDorsalCos": 0.978032
+        },
+        {
+          "sourceId": 9442,
+          "strength": 0.942609,
+          "axialFraction": 0.994604,
+          "radialDorsalCos": 0.7276,
+          "normalDorsalCos": 0.95665,
+          "alternateOppositionDorsalCos": 0.992199
+        },
+        {
+          "sourceId": 9444,
+          "strength": 1,
+          "axialFraction": 0.769281,
+          "radialDorsalCos": 0.985415,
+          "normalDorsalCos": 0.991455,
+          "alternateOppositionDorsalCos": 0.495862
+        },
+        {
+          "sourceId": 9445,
+          "strength": 1,
+          "axialFraction": 0.920105,
+          "radialDorsalCos": 0.982629,
+          "normalDorsalCos": 0.989842,
+          "alternateOppositionDorsalCos": 0.482198
+        }
+      ],
+      "stats": {
+        "vertices": 14,
+        "high": 6,
+        "alternateAgreementVertices": 9
+      }
+    },
+    "r": {
+      "distalAxis": [
+        0.19701,
+        -0.596326,
+        0.778191
+      ],
+      "flexionCandidate": [
+        -0.519326,
+        -0.736717,
+        -0.43307
+      ],
+      "oppositionTowardIndex": [
+        -0.971913,
+        -0.223015,
+        0.075157
+      ],
+      "agreementCos": 0.63649,
+      "bendDegrees": 17.393346,
+      "dorsalCandidate": [
+        0.519326,
+        0.736717,
+        0.43307
+      ],
+      "distalLengthM": 0.024166,
+      "vertices": [
+        {
+          "sourceId": 2673,
+          "strength": 0.057122,
+          "axialFraction": 0.524154,
+          "radialDorsalCos": 0.487456,
+          "normalDorsalCos": 0.97053,
+          "alternateOppositionDorsalCos": 0.983706
+        },
+        {
+          "sourceId": 2679,
+          "strength": 0.340713,
+          "axialFraction": 0.467641,
+          "radialDorsalCos": 0.938115,
+          "normalDorsalCos": 0.991356,
+          "alternateOppositionDorsalCos": 0.329987
+        },
+        {
+          "sourceId": 2681,
+          "strength": 0.547755,
+          "axialFraction": 0.509564,
+          "radialDorsalCos": 0.949749,
+          "normalDorsalCos": 0.980492,
+          "alternateOppositionDorsalCos": 0.363083
+        },
+        {
+          "sourceId": 2688,
+          "strength": 0.156339,
+          "axialFraction": 0.558989,
+          "radialDorsalCos": 0.523518,
+          "normalDorsalCos": 0.993861,
+          "alternateOppositionDorsalCos": 0.99036
+        },
+        {
+          "sourceId": 2690,
+          "strength": 0.022441,
+          "axialFraction": 0.467524,
+          "radialDorsalCos": 0.476413,
+          "normalDorsalCos": 0.986392,
+          "alternateOppositionDorsalCos": 0.981363
+        },
+        {
+          "sourceId": 2696,
+          "strength": 0.155222,
+          "axialFraction": 0.424726,
+          "radialDorsalCos": 0.933206,
+          "normalDorsalCos": 0.987822,
+          "alternateOppositionDorsalCos": 0.31682
+        },
+        {
+          "sourceId": 2743,
+          "strength": 0.020905,
+          "axialFraction": 0.375793,
+          "radialDorsalCos": 0.904684,
+          "normalDorsalCos": 0.974397,
+          "alternateOppositionDorsalCos": 0.247191
+        },
+        {
+          "sourceId": 2766,
+          "strength": 0.693935,
+          "axialFraction": 0.539715,
+          "radialDorsalCos": 0.941918,
+          "normalDorsalCos": 0.988437,
+          "alternateOppositionDorsalCos": 0.340492
+        },
+        {
+          "sourceId": 2767,
+          "strength": 1,
+          "axialFraction": 0.996371,
+          "radialDorsalCos": 0.975099,
+          "normalDorsalCos": 0.84048,
+          "alternateOppositionDorsalCos": 0.449594
+        },
+        {
+          "sourceId": 2768,
+          "strength": 0.185486,
+          "axialFraction": 0.935259,
+          "radialDorsalCos": 0.519062,
+          "normalDorsalCos": 0.992705,
+          "alternateOppositionDorsalCos": 0.989623
+        },
+        {
+          "sourceId": 2773,
+          "strength": 0.030991,
+          "axialFraction": 0.572133,
+          "radialDorsalCos": 0.461739,
+          "normalDorsalCos": 0.993514,
+          "alternateOppositionDorsalCos": 0.978034
+        },
+        {
+          "sourceId": 2774,
+          "strength": 0.942668,
+          "axialFraction": 0.994607,
+          "radialDorsalCos": 0.727629,
+          "normalDorsalCos": 0.956661,
+          "alternateOppositionDorsalCos": 0.992208
+        },
+        {
+          "sourceId": 2776,
+          "strength": 1,
+          "axialFraction": 0.769286,
+          "radialDorsalCos": 0.985436,
+          "normalDorsalCos": 0.99145,
+          "alternateOppositionDorsalCos": 0.496066
+        },
+        {
+          "sourceId": 2777,
+          "strength": 1,
+          "axialFraction": 0.920111,
+          "radialDorsalCos": 0.982659,
+          "normalDorsalCos": 0.989829,
+          "alternateOppositionDorsalCos": 0.482438
+        }
+      ],
+      "stats": {
+        "vertices": 14,
+        "high": 6,
+        "alternateAgreementVertices": 9
+      }
+    }
+  },
+  "totalUniqueGuideIds": 264
+}

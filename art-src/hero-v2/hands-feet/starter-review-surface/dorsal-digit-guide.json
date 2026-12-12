@@ -1,0 +1,1902 @@
+{
+  "status": "PROVISIONAL_DORSAL_GUIDE_NOT_NAIL_PLATE",
+  "source": {
+    "fit": "aead3aadc2203b33d116ce5f812fd10022390467",
+    "sourceMap": "8eed10ceb9e9e9e120b4b6f9d24f02f8cfbfc03b",
+    "handL": "e945deb2a65e8601d4d1004c4f10b36ba5d8f7ed",
+    "handR": "70a5f1a9bef2e133b0e2f10b72d301701ba570f8",
+    "coordinateReplay": "2b578282e8cc616a4884a297d392d73d4f90669b"
+  },
+  "method": "Infer palmar direction from consistent proximal-to-middle flexion of four non-thumb digit chains. Project opposite direction perpendicular to distal axis. On original hand surface use exact original weights, radial direction and area-weighted surface normal, axial gate; retain zero-based source IDs. Smooth gates are authoring choices, not measured anatomical nail borders. Thumb excluded intentionally; no automatic nail geometry or material. No material changes, pose, Blender or UV raster executed.",
+  "sides": {
+    "l": {
+      "palmarCandidate": [
+        -0.743727,
+        -0.66837,
+        0.012296
+      ],
+      "dorsalCandidate": [
+        0.743727,
+        0.66837,
+        -0.012296
+      ],
+      "proximalBendEvidence": [
+        0.195606,
+        0.112396,
+        0.127897,
+        0.168102
+      ],
+      "digits": {
+        "index": {
+          "distalAxis": [
+            -0.14229,
+            -0.724642,
+            0.674276
+          ],
+          "dorsalAxisCandidate": [
+            0.822022,
+            0.292964,
+            0.488315
+          ],
+          "distalLengthM": 0.023269,
+          "vertices": [
+            {
+              "sourceId": 8593,
+              "strength": 0.035807,
+              "axialFraction": 0.645727,
+              "radialDorsalCos": 0.460923,
+              "normalDorsalCos": 0.6759
+            },
+            {
+              "sourceId": 8598,
+              "strength": 0.811844,
+              "axialFraction": 0.978013,
+              "radialDorsalCos": 0.998988,
+              "normalDorsalCos": 0.539041
+            },
+            {
+              "sourceId": 8599,
+              "strength": 0.059046,
+              "axialFraction": 0.394328,
+              "radialDorsalCos": 0.936308,
+              "normalDorsalCos": 0.768435
+            },
+            {
+              "sourceId": 8601,
+              "strength": 0.522255,
+              "axialFraction": 0.833979,
+              "radialDorsalCos": 0.605343,
+              "normalDorsalCos": 0.998804
+            },
+            {
+              "sourceId": 8602,
+              "strength": 0.169834,
+              "axialFraction": 0.428567,
+              "radialDorsalCos": 0.836883,
+              "normalDorsalCos": 0.828333
+            },
+            {
+              "sourceId": 8603,
+              "strength": 0.44942,
+              "axialFraction": 0.686603,
+              "radialDorsalCos": 0.587842,
+              "normalDorsalCos": 0.991278
+            },
+            {
+              "sourceId": 8707,
+              "strength": 0.096308,
+              "axialFraction": 0.964359,
+              "radialDorsalCos": 0.509641,
+              "normalDorsalCos": 0.482506
+            },
+            {
+              "sourceId": 8726,
+              "strength": 0.841481,
+              "axialFraction": 0.945847,
+              "radialDorsalCos": 0.689276,
+              "normalDorsalCos": 0.67014
+            },
+            {
+              "sourceId": 8736,
+              "strength": 0.093719,
+              "axialFraction": 0.406719,
+              "radialDorsalCos": 0.864307,
+              "normalDorsalCos": 0.969597
+            },
+            {
+              "sourceId": 8737,
+              "strength": 1,
+              "axialFraction": 0.949817,
+              "radialDorsalCos": 0.998773,
+              "normalDorsalCos": 0.937842
+            },
+            {
+              "sourceId": 8739,
+              "strength": 0.627902,
+              "axialFraction": 0.841324,
+              "radialDorsalCos": 0.631003,
+              "normalDorsalCos": 0.991018
+            },
+            {
+              "sourceId": 8740,
+              "strength": 0.258813,
+              "axialFraction": 0.4499,
+              "radialDorsalCos": 0.820926,
+              "normalDorsalCos": 0.999563
+            },
+            {
+              "sourceId": 8741,
+              "strength": 0.416749,
+              "axialFraction": 0.711758,
+              "radialDorsalCos": 0.579937,
+              "normalDorsalCos": 0.996252
+            },
+            {
+              "sourceId": 8744,
+              "strength": 0.670376,
+              "axialFraction": 0.926597,
+              "radialDorsalCos": 0.641633,
+              "normalDorsalCos": 0.92971
+            },
+            {
+              "sourceId": 8745,
+              "strength": 1,
+              "axialFraction": 0.910061,
+              "radialDorsalCos": 0.788842,
+              "normalDorsalCos": 0.96607
+            },
+            {
+              "sourceId": 8746,
+              "strength": 1,
+              "axialFraction": 0.728035,
+              "radialDorsalCos": 0.986701,
+              "normalDorsalCos": 0.984323
+            },
+            {
+              "sourceId": 8747,
+              "strength": 1,
+              "axialFraction": 0.859129,
+              "radialDorsalCos": 0.994533,
+              "normalDorsalCos": 0.995038
+            },
+            {
+              "sourceId": 9465,
+              "strength": 0.188507,
+              "axialFraction": 0.499068,
+              "radialDorsalCos": 0.571085,
+              "normalDorsalCos": 0.930557
+            },
+            {
+              "sourceId": 9467,
+              "strength": 0.42024,
+              "axialFraction": 0.548234,
+              "radialDorsalCos": 0.617679,
+              "normalDorsalCos": 0.94233
+            },
+            {
+              "sourceId": 9490,
+              "strength": 0.253587,
+              "axialFraction": 0.558363,
+              "radialDorsalCos": 0.557531,
+              "normalDorsalCos": 0.996116
+            },
+            {
+              "sourceId": 9492,
+              "strength": 0.972329,
+              "axialFraction": 0.620183,
+              "radialDorsalCos": 0.97252,
+              "normalDorsalCos": 0.970927
+            },
+            {
+              "sourceId": 9640,
+              "strength": 0.346196,
+              "axialFraction": 0.889783,
+              "radialDorsalCos": 0.562547,
+              "normalDorsalCos": 0.874303
+            },
+            {
+              "sourceId": 9646,
+              "strength": 0.137894,
+              "axialFraction": 0.905426,
+              "radialDorsalCos": 0.503989,
+              "normalDorsalCos": 0.926548
+            },
+            {
+              "sourceId": 9647,
+              "strength": 0.789479,
+              "axialFraction": 0.878306,
+              "radialDorsalCos": 0.673572,
+              "normalDorsalCos": 0.993027
+            },
+            {
+              "sourceId": 9648,
+              "strength": 1,
+              "axialFraction": 0.898289,
+              "radialDorsalCos": 0.999021,
+              "normalDorsalCos": 0.974282
+            }
+          ]
+        },
+        "middle": {
+          "distalAxis": [
+            -0.012035,
+            -0.816525,
+            0.577184
+          ],
+          "dorsalAxisCandidate": [
+            0.89083,
+            0.253427,
+            0.377091
+          ],
+          "distalLengthM": 0.023431,
+          "vertices": [
+            {
+              "sourceId": 8785,
+              "strength": 0.190553,
+              "axialFraction": 0.558055,
+              "radialDorsalCos": 0.53629,
+              "normalDorsalCos": 0.743684
+            },
+            {
+              "sourceId": 8786,
+              "strength": 0.07706,
+              "axialFraction": 0.740974,
+              "radialDorsalCos": 0.493284,
+              "normalDorsalCos": 0.509689
+            },
+            {
+              "sourceId": 8790,
+              "strength": 1,
+              "axialFraction": 0.913469,
+              "radialDorsalCos": 0.991579,
+              "normalDorsalCos": 0.795932
+            },
+            {
+              "sourceId": 8791,
+              "strength": 0.032981,
+              "axialFraction": 0.382663,
+              "radialDorsalCos": 0.912184,
+              "normalDorsalCos": 0.899468
+            },
+            {
+              "sourceId": 8792,
+              "strength": 0.085142,
+              "axialFraction": 0.758364,
+              "radialDorsalCos": 0.48464,
+              "normalDorsalCos": 0.913084
+            },
+            {
+              "sourceId": 8793,
+              "strength": 0.867749,
+              "axialFraction": 0.752904,
+              "radialDorsalCos": 0.697919,
+              "normalDorsalCos": 0.931266
+            },
+            {
+              "sourceId": 8794,
+              "strength": 0.093144,
+              "axialFraction": 0.406531,
+              "radialDorsalCos": 0.893013,
+              "normalDorsalCos": 0.921013
+            },
+            {
+              "sourceId": 8795,
+              "strength": 0.658781,
+              "axialFraction": 0.601869,
+              "radialDorsalCos": 0.651199,
+              "normalDorsalCos": 0.967218
+            },
+            {
+              "sourceId": 8899,
+              "strength": 0.959504,
+              "axialFraction": 0.89682,
+              "radialDorsalCos": 0.736375,
+              "normalDorsalCos": 0.815357
+            },
+            {
+              "sourceId": 8918,
+              "strength": 1,
+              "axialFraction": 0.873526,
+              "radialDorsalCos": 0.869412,
+              "normalDorsalCos": 0.771756
+            },
+            {
+              "sourceId": 8928,
+              "strength": 0.094652,
+              "axialFraction": 0.407023,
+              "radialDorsalCos": 0.87055,
+              "normalDorsalCos": 0.985779
+            },
+            {
+              "sourceId": 8929,
+              "strength": 1,
+              "axialFraction": 0.874481,
+              "radialDorsalCos": 0.989436,
+              "normalDorsalCos": 0.993168
+            },
+            {
+              "sourceId": 8930,
+              "strength": 0.303712,
+              "axialFraction": 0.78159,
+              "radialDorsalCos": 0.551734,
+              "normalDorsalCos": 0.965929
+            },
+            {
+              "sourceId": 8931,
+              "strength": 0.995932,
+              "axialFraction": 0.760474,
+              "radialDorsalCos": 0.766575,
+              "normalDorsalCos": 0.990862
+            },
+            {
+              "sourceId": 8932,
+              "strength": 0.116206,
+              "axialFraction": 0.413729,
+              "radialDorsalCos": 0.895631,
+              "normalDorsalCos": 0.996746
+            },
+            {
+              "sourceId": 8933,
+              "strength": 0.951506,
+              "axialFraction": 0.627588,
+              "radialDorsalCos": 0.740724,
+              "normalDorsalCos": 0.98707
+            },
+            {
+              "sourceId": 8936,
+              "strength": 1,
+              "axialFraction": 0.870537,
+              "radialDorsalCos": 0.825721,
+              "normalDorsalCos": 0.983265
+            },
+            {
+              "sourceId": 8937,
+              "strength": 1,
+              "axialFraction": 0.860825,
+              "radialDorsalCos": 0.926242,
+              "normalDorsalCos": 0.990123
+            },
+            {
+              "sourceId": 8938,
+              "strength": 0.995376,
+              "axialFraction": 0.638062,
+              "radialDorsalCos": 0.956872,
+              "normalDorsalCos": 0.981922
+            },
+            {
+              "sourceId": 8939,
+              "strength": 1,
+              "axialFraction": 0.771508,
+              "radialDorsalCos": 0.97266,
+              "normalDorsalCos": 0.988111
+            },
+            {
+              "sourceId": 9504,
+              "strength": 0.107878,
+              "axialFraction": 0.447505,
+              "radialDorsalCos": 0.584257,
+              "normalDorsalCos": 0.967869
+            },
+            {
+              "sourceId": 9506,
+              "strength": 0.273672,
+              "axialFraction": 0.46701,
+              "radialDorsalCos": 0.679698,
+              "normalDorsalCos": 0.99893
+            },
+            {
+              "sourceId": 9529,
+              "strength": 0.406018,
+              "axialFraction": 0.489571,
+              "radialDorsalCos": 0.711991,
+              "normalDorsalCos": 0.989752
+            },
+            {
+              "sourceId": 9531,
+              "strength": 0.615152,
+              "axialFraction": 0.523216,
+              "radialDorsalCos": 0.931344,
+              "normalDorsalCos": 0.978293
+            },
+            {
+              "sourceId": 9656,
+              "strength": 0.306946,
+              "axialFraction": 0.853949,
+              "radialDorsalCos": 0.552569,
+              "normalDorsalCos": 0.810443
+            },
+            {
+              "sourceId": 9679,
+              "strength": 0.998196,
+              "axialFraction": 0.827829,
+              "radialDorsalCos": 0.771099,
+              "normalDorsalCos": 0.837436
+            },
+            {
+              "sourceId": 9685,
+              "strength": 0.740225,
+              "axialFraction": 0.838009,
+              "radialDorsalCos": 0.659861,
+              "normalDorsalCos": 0.984121
+            },
+            {
+              "sourceId": 9686,
+              "strength": 1,
+              "axialFraction": 0.825553,
+              "radialDorsalCos": 0.845428,
+              "normalDorsalCos": 0.994242
+            },
+            {
+              "sourceId": 9687,
+              "strength": 1,
+              "axialFraction": 0.83484,
+              "radialDorsalCos": 0.986926,
+              "normalDorsalCos": 0.999889
+            }
+          ]
+        },
+        "ring": {
+          "distalAxis": [
+            0.079837,
+            -0.890559,
+            0.447806
+          ],
+          "dorsalAxisCandidate": [
+            0.935955,
+            0.221533,
+            0.273699
+          ],
+          "distalLengthM": 0.02316,
+          "vertices": [
+            {
+              "sourceId": 8975,
+              "strength": 0.170002,
+              "axialFraction": 0.443664,
+              "radialDorsalCos": 0.658228,
+              "normalDorsalCos": 0.986738
+            },
+            {
+              "sourceId": 8980,
+              "strength": 0.201922,
+              "axialFraction": 0.452949,
+              "radialDorsalCos": 0.660097,
+              "normalDorsalCos": 0.986236
+            },
+            {
+              "sourceId": 8981,
+              "strength": 0.097391,
+              "axialFraction": 0.407907,
+              "radialDorsalCos": 0.998845,
+              "normalDorsalCos": 0.974523
+            },
+            {
+              "sourceId": 8982,
+              "strength": 0.221836,
+              "axialFraction": 1.016015,
+              "radialDorsalCos": 0.980881,
+              "normalDorsalCos": 0.371845
+            },
+            {
+              "sourceId": 8983,
+              "strength": 0.245291,
+              "axialFraction": 0.446831,
+              "radialDorsalCos": 0.999983,
+              "normalDorsalCos": 0.867075
+            },
+            {
+              "sourceId": 8984,
+              "strength": 0.109169,
+              "axialFraction": 0.899113,
+              "radialDorsalCos": 0.493919,
+              "normalDorsalCos": 0.749189
+            },
+            {
+              "sourceId": 8985,
+              "strength": 0.774929,
+              "axialFraction": 0.877676,
+              "radialDorsalCos": 0.669426,
+              "normalDorsalCos": 0.79452
+            },
+            {
+              "sourceId": 8986,
+              "strength": 0.420465,
+              "axialFraction": 0.494738,
+              "radialDorsalCos": 0.704907,
+              "normalDorsalCos": 0.976621
+            },
+            {
+              "sourceId": 8987,
+              "strength": 0.557228,
+              "axialFraction": 0.769636,
+              "radialDorsalCos": 0.613761,
+              "normalDorsalCos": 0.813403
+            },
+            {
+              "sourceId": 8988,
+              "strength": 0.064907,
+              "axialFraction": 0.763087,
+              "radialDorsalCos": 0.475928,
+              "normalDorsalCos": 0.96185
+            },
+            {
+              "sourceId": 8993,
+              "strength": 0.252741,
+              "axialFraction": 0.489098,
+              "radialDorsalCos": 0.616174,
+              "normalDorsalCos": 0.954416
+            },
+            {
+              "sourceId": 8998,
+              "strength": 0.029675,
+              "axialFraction": 0.387043,
+              "radialDorsalCos": 0.651043,
+              "normalDorsalCos": 0.934426
+            },
+            {
+              "sourceId": 9001,
+              "strength": 0.066421,
+              "axialFraction": 0.407079,
+              "radialDorsalCos": 0.649347,
+              "normalDorsalCos": 0.959801
+            },
+            {
+              "sourceId": 9091,
+              "strength": 0.391687,
+              "axialFraction": 1.005861,
+              "radialDorsalCos": 0.678388,
+              "normalDorsalCos": 0.446262
+            },
+            {
+              "sourceId": 9110,
+              "strength": 0.376594,
+              "axialFraction": 1.0086,
+              "radialDorsalCos": 0.913571,
+              "normalDorsalCos": 0.416786
+            },
+            {
+              "sourceId": 9120,
+              "strength": 0.393579,
+              "axialFraction": 0.47857,
+              "radialDorsalCos": 0.999825,
+              "normalDorsalCos": 0.991532
+            },
+            {
+              "sourceId": 9121,
+              "strength": 1,
+              "axialFraction": 0.972551,
+              "radialDorsalCos": 0.980789,
+              "normalDorsalCos": 0.913029
+            },
+            {
+              "sourceId": 9122,
+              "strength": 0.367481,
+              "axialFraction": 0.862268,
+              "radialDorsalCos": 0.567854,
+              "normalDorsalCos": 0.970518
+            },
+            {
+              "sourceId": 9123,
+              "strength": 1,
+              "axialFraction": 0.871983,
+              "radialDorsalCos": 0.799087,
+              "normalDorsalCos": 0.993985
+            },
+            {
+              "sourceId": 9124,
+              "strength": 0.476221,
+              "axialFraction": 0.515049,
+              "radialDorsalCos": 0.685118,
+              "normalDorsalCos": 0.974135
+            },
+            {
+              "sourceId": 9125,
+              "strength": 0.889282,
+              "axialFraction": 0.771693,
+              "radialDorsalCos": 0.705513,
+              "normalDorsalCos": 0.991411
+            },
+            {
+              "sourceId": 9126,
+              "strength": 0.187363,
+              "axialFraction": 0.760495,
+              "radialDorsalCos": 0.519625,
+              "normalDorsalCos": 0.97438
+            },
+            {
+              "sourceId": 9127,
+              "strength": 0.209562,
+              "axialFraction": 0.508392,
+              "radialDorsalCos": 0.572598,
+              "normalDorsalCos": 0.979394
+            },
+            {
+              "sourceId": 9128,
+              "strength": 0.996034,
+              "axialFraction": 0.962629,
+              "radialDorsalCos": 0.766747,
+              "normalDorsalCos": 0.919089
+            },
+            {
+              "sourceId": 9129,
+              "strength": 1,
+              "axialFraction": 0.966203,
+              "radialDorsalCos": 0.951075,
+              "normalDorsalCos": 0.930978
+            },
+            {
+              "sourceId": 9130,
+              "strength": 1,
+              "axialFraction": 0.775658,
+              "radialDorsalCos": 0.991496,
+              "normalDorsalCos": 0.98097
+            },
+            {
+              "sourceId": 9131,
+              "strength": 1,
+              "axialFraction": 0.857992,
+              "radialDorsalCos": 0.989198,
+              "normalDorsalCos": 0.994572
+            },
+            {
+              "sourceId": 9543,
+              "strength": 0.098351,
+              "axialFraction": 0.589328,
+              "radialDorsalCos": 0.494236,
+              "normalDorsalCos": 0.810964
+            },
+            {
+              "sourceId": 9544,
+              "strength": 0.027738,
+              "axialFraction": 0.605881,
+              "radialDorsalCos": 0.456963,
+              "normalDorsalCos": 0.997969
+            },
+            {
+              "sourceId": 9545,
+              "strength": 0.513354,
+              "axialFraction": 0.614908,
+              "radialDorsalCos": 0.608057,
+              "normalDorsalCos": 0.898538
+            },
+            {
+              "sourceId": 9568,
+              "strength": 0.740614,
+              "axialFraction": 0.626295,
+              "radialDorsalCos": 0.663606,
+              "normalDorsalCos": 0.978275
+            },
+            {
+              "sourceId": 9569,
+              "strength": 0.243721,
+              "axialFraction": 0.615477,
+              "radialDorsalCos": 0.538304,
+              "normalDorsalCos": 0.976498
+            },
+            {
+              "sourceId": 9570,
+              "strength": 0.999305,
+              "axialFraction": 0.645409,
+              "radialDorsalCos": 0.995875,
+              "normalDorsalCos": 0.964887
+            },
+            {
+              "sourceId": 9695,
+              "strength": 0.251415,
+              "axialFraction": 0.977726,
+              "radialDorsalCos": 0.548834,
+              "normalDorsalCos": 0.555671
+            },
+            {
+              "sourceId": 9718,
+              "strength": 1,
+              "axialFraction": 0.97405,
+              "radialDorsalCos": 0.794241,
+              "normalDorsalCos": 0.700902
+            },
+            {
+              "sourceId": 9724,
+              "strength": 0.764945,
+              "axialFraction": 0.926954,
+              "radialDorsalCos": 0.66663,
+              "normalDorsalCos": 0.944062
+            },
+            {
+              "sourceId": 9725,
+              "strength": 1,
+              "axialFraction": 0.942917,
+              "radialDorsalCos": 0.895012,
+              "normalDorsalCos": 0.983033
+            },
+            {
+              "sourceId": 9726,
+              "strength": 1,
+              "axialFraction": 0.920923,
+              "radialDorsalCos": 0.986186,
+              "normalDorsalCos": 0.92728
+            }
+          ]
+        },
+        "pinky": {
+          "distalAxis": [
+            0.117061,
+            -0.919594,
+            0.375024
+          ],
+          "dorsalAxisCandidate": [
+            0.952037,
+            0.211404,
+            0.221211
+          ],
+          "distalLengthM": 0.017282,
+          "vertices": [
+            {
+              "sourceId": 9167,
+              "strength": 0.53264,
+              "axialFraction": 0.534724,
+              "radialDorsalCos": 0.674987,
+              "normalDorsalCos": 0.987137
+            },
+            {
+              "sourceId": 9172,
+              "strength": 0.20868,
+              "axialFraction": 0.585747,
+              "radialDorsalCos": 0.533796,
+              "normalDorsalCos": 0.962787
+            },
+            {
+              "sourceId": 9173,
+              "strength": 0.658079,
+              "axialFraction": 0.532106,
+              "radialDorsalCos": 0.977035,
+              "normalDorsalCos": 0.993358
+            },
+            {
+              "sourceId": 9174,
+              "strength": 0.895346,
+              "axialFraction": 1.012973,
+              "radialDorsalCos": 0.992421,
+              "normalDorsalCos": 0.569728
+            },
+            {
+              "sourceId": 9175,
+              "strength": 0.811631,
+              "axialFraction": 0.566728,
+              "radialDorsalCos": 0.989259,
+              "normalDorsalCos": 0.980395
+            },
+            {
+              "sourceId": 9178,
+              "strength": 0.2669,
+              "axialFraction": 0.6029,
+              "radialDorsalCos": 0.547072,
+              "normalDorsalCos": 0.981062
+            },
+            {
+              "sourceId": 9185,
+              "strength": 0.700276,
+              "axialFraction": 0.570958,
+              "radialDorsalCos": 0.690533,
+              "normalDorsalCos": 0.978599
+            },
+            {
+              "sourceId": 9190,
+              "strength": 0.276117,
+              "axialFraction": 0.465913,
+              "radialDorsalCos": 0.685803,
+              "normalDorsalCos": 0.947131
+            },
+            {
+              "sourceId": 9193,
+              "strength": 0.057402,
+              "axialFraction": 0.517425,
+              "radialDorsalCos": 0.489659,
+              "normalDorsalCos": 0.945121
+            },
+            {
+              "sourceId": 9196,
+              "strength": 0.368045,
+              "axialFraction": 0.473328,
+              "radialDorsalCos": 0.970918,
+              "normalDorsalCos": 0.962335
+            },
+            {
+              "sourceId": 9272,
+              "strength": 0.032252,
+              "axialFraction": 0.415744,
+              "radialDorsalCos": 0.540779,
+              "normalDorsalCos": 0.910375
+            },
+            {
+              "sourceId": 9275,
+              "strength": 0.029619,
+              "axialFraction": 0.380888,
+              "radialDorsalCos": 0.969605,
+              "normalDorsalCos": 0.971067
+            },
+            {
+              "sourceId": 9302,
+              "strength": 0.465149,
+              "axialFraction": 0.992024,
+              "radialDorsalCos": 0.601276,
+              "normalDorsalCos": 0.580771
+            },
+            {
+              "sourceId": 9312,
+              "strength": 0.916108,
+              "axialFraction": 0.596559,
+              "radialDorsalCos": 0.983926,
+              "normalDorsalCos": 0.988009
+            },
+            {
+              "sourceId": 9313,
+              "strength": 1,
+              "axialFraction": 0.968943,
+              "radialDorsalCos": 0.996117,
+              "normalDorsalCos": 0.956428
+            },
+            {
+              "sourceId": 9315,
+              "strength": 0.027745,
+              "axialFraction": 0.865189,
+              "radialDorsalCos": 0.45583,
+              "normalDorsalCos": 0.978745
+            },
+            {
+              "sourceId": 9316,
+              "strength": 0.21174,
+              "axialFraction": 0.631471,
+              "radialDorsalCos": 0.527453,
+              "normalDorsalCos": 0.993499
+            },
+            {
+              "sourceId": 9319,
+              "strength": 0.626692,
+              "axialFraction": 0.595633,
+              "radialDorsalCos": 0.645649,
+              "normalDorsalCos": 0.952136
+            },
+            {
+              "sourceId": 9320,
+              "strength": 0.566261,
+              "axialFraction": 0.94456,
+              "radialDorsalCos": 0.615944,
+              "normalDorsalCos": 0.934364
+            },
+            {
+              "sourceId": 9321,
+              "strength": 0.959223,
+              "axialFraction": 0.957937,
+              "radialDorsalCos": 0.736217,
+              "normalDorsalCos": 0.964538
+            },
+            {
+              "sourceId": 9322,
+              "strength": 1,
+              "axialFraction": 0.773402,
+              "radialDorsalCos": 0.997483,
+              "normalDorsalCos": 0.996841
+            },
+            {
+              "sourceId": 9323,
+              "strength": 1,
+              "axialFraction": 0.848807,
+              "radialDorsalCos": 0.999204,
+              "normalDorsalCos": 0.997207
+            },
+            {
+              "sourceId": 9609,
+              "strength": 1,
+              "axialFraction": 0.673234,
+              "radialDorsalCos": 0.999571,
+              "normalDorsalCos": 0.998799
+            },
+            {
+              "sourceId": 9763,
+              "strength": 0.118563,
+              "axialFraction": 0.902327,
+              "radialDorsalCos": 0.497316,
+              "normalDorsalCos": 0.958328
+            },
+            {
+              "sourceId": 9764,
+              "strength": 0.268474,
+              "axialFraction": 0.914591,
+              "radialDorsalCos": 0.542475,
+              "normalDorsalCos": 0.966762
+            },
+            {
+              "sourceId": 9765,
+              "strength": 1,
+              "axialFraction": 0.891917,
+              "radialDorsalCos": 0.999991,
+              "normalDorsalCos": 0.99751
+            }
+          ]
+        }
+      },
+      "thumb": "WITHHELD: orientation differs from other digits, no automatic dorsal mask",
+      "stats": {
+        "index": {
+          "vertices": 25,
+          "high": 12
+        },
+        "middle": {
+          "vertices": 29,
+          "high": 17
+        },
+        "ring": {
+          "vertices": 38,
+          "high": 16
+        },
+        "pinky": {
+          "vertices": 26,
+          "high": 14
+        }
+      }
+    },
+    "r": {
+      "palmarCandidate": [
+        0.743727,
+        -0.66837,
+        0.012296
+      ],
+      "dorsalCandidate": [
+        -0.743727,
+        0.66837,
+        -0.012296
+      ],
+      "proximalBendEvidence": [
+        -0.195606,
+        -0.112396,
+        -0.127897,
+        -0.168102
+      ],
+      "digits": {
+        "index": {
+          "distalAxis": [
+            0.14229,
+            -0.724642,
+            0.674276
+          ],
+          "dorsalAxisCandidate": [
+            -0.822022,
+            0.292964,
+            0.488315
+          ],
+          "distalLengthM": 0.023269,
+          "vertices": [
+            {
+              "sourceId": 1925,
+              "strength": 0.035807,
+              "axialFraction": 0.645727,
+              "radialDorsalCos": 0.460923,
+              "normalDorsalCos": 0.6759
+            },
+            {
+              "sourceId": 1930,
+              "strength": 0.811844,
+              "axialFraction": 0.978013,
+              "radialDorsalCos": 0.998988,
+              "normalDorsalCos": 0.539041
+            },
+            {
+              "sourceId": 1931,
+              "strength": 0.059046,
+              "axialFraction": 0.394328,
+              "radialDorsalCos": 0.936308,
+              "normalDorsalCos": 0.768435
+            },
+            {
+              "sourceId": 1933,
+              "strength": 0.522255,
+              "axialFraction": 0.833979,
+              "radialDorsalCos": 0.605343,
+              "normalDorsalCos": 0.998804
+            },
+            {
+              "sourceId": 1934,
+              "strength": 0.169834,
+              "axialFraction": 0.428567,
+              "radialDorsalCos": 0.836883,
+              "normalDorsalCos": 0.828333
+            },
+            {
+              "sourceId": 1935,
+              "strength": 0.44942,
+              "axialFraction": 0.686603,
+              "radialDorsalCos": 0.587842,
+              "normalDorsalCos": 0.991278
+            },
+            {
+              "sourceId": 2039,
+              "strength": 0.096308,
+              "axialFraction": 0.964359,
+              "radialDorsalCos": 0.509641,
+              "normalDorsalCos": 0.482506
+            },
+            {
+              "sourceId": 2058,
+              "strength": 0.841481,
+              "axialFraction": 0.945847,
+              "radialDorsalCos": 0.689276,
+              "normalDorsalCos": 0.67014
+            },
+            {
+              "sourceId": 2068,
+              "strength": 0.093719,
+              "axialFraction": 0.406719,
+              "radialDorsalCos": 0.864307,
+              "normalDorsalCos": 0.969597
+            },
+            {
+              "sourceId": 2069,
+              "strength": 1,
+              "axialFraction": 0.949817,
+              "radialDorsalCos": 0.998773,
+              "normalDorsalCos": 0.937842
+            },
+            {
+              "sourceId": 2071,
+              "strength": 0.627902,
+              "axialFraction": 0.841324,
+              "radialDorsalCos": 0.631003,
+              "normalDorsalCos": 0.991018
+            },
+            {
+              "sourceId": 2072,
+              "strength": 0.258813,
+              "axialFraction": 0.4499,
+              "radialDorsalCos": 0.820926,
+              "normalDorsalCos": 0.999563
+            },
+            {
+              "sourceId": 2073,
+              "strength": 0.416749,
+              "axialFraction": 0.711758,
+              "radialDorsalCos": 0.579937,
+              "normalDorsalCos": 0.996252
+            },
+            {
+              "sourceId": 2076,
+              "strength": 0.670376,
+              "axialFraction": 0.926597,
+              "radialDorsalCos": 0.641633,
+              "normalDorsalCos": 0.92971
+            },
+            {
+              "sourceId": 2077,
+              "strength": 1,
+              "axialFraction": 0.910061,
+              "radialDorsalCos": 0.788842,
+              "normalDorsalCos": 0.96607
+            },
+            {
+              "sourceId": 2078,
+              "strength": 1,
+              "axialFraction": 0.728035,
+              "radialDorsalCos": 0.986701,
+              "normalDorsalCos": 0.984323
+            },
+            {
+              "sourceId": 2079,
+              "strength": 1,
+              "axialFraction": 0.859129,
+              "radialDorsalCos": 0.994533,
+              "normalDorsalCos": 0.995038
+            },
+            {
+              "sourceId": 2797,
+              "strength": 0.188507,
+              "axialFraction": 0.499068,
+              "radialDorsalCos": 0.571085,
+              "normalDorsalCos": 0.930557
+            },
+            {
+              "sourceId": 2799,
+              "strength": 0.42024,
+              "axialFraction": 0.548234,
+              "radialDorsalCos": 0.617679,
+              "normalDorsalCos": 0.94233
+            },
+            {
+              "sourceId": 2822,
+              "strength": 0.253587,
+              "axialFraction": 0.558363,
+              "radialDorsalCos": 0.557531,
+              "normalDorsalCos": 0.996116
+            },
+            {
+              "sourceId": 2824,
+              "strength": 0.972329,
+              "axialFraction": 0.620183,
+              "radialDorsalCos": 0.97252,
+              "normalDorsalCos": 0.970927
+            },
+            {
+              "sourceId": 2972,
+              "strength": 0.346196,
+              "axialFraction": 0.889783,
+              "radialDorsalCos": 0.562547,
+              "normalDorsalCos": 0.874303
+            },
+            {
+              "sourceId": 2978,
+              "strength": 0.137894,
+              "axialFraction": 0.905426,
+              "radialDorsalCos": 0.503989,
+              "normalDorsalCos": 0.926548
+            },
+            {
+              "sourceId": 2979,
+              "strength": 0.789479,
+              "axialFraction": 0.878306,
+              "radialDorsalCos": 0.673572,
+              "normalDorsalCos": 0.993027
+            },
+            {
+              "sourceId": 2980,
+              "strength": 1,
+              "axialFraction": 0.898289,
+              "radialDorsalCos": 0.999021,
+              "normalDorsalCos": 0.974282
+            }
+          ]
+        },
+        "middle": {
+          "distalAxis": [
+            0.012035,
+            -0.816525,
+            0.577184
+          ],
+          "dorsalAxisCandidate": [
+            -0.89083,
+            0.253427,
+            0.377091
+          ],
+          "distalLengthM": 0.023431,
+          "vertices": [
+            {
+              "sourceId": 2117,
+              "strength": 0.190553,
+              "axialFraction": 0.558055,
+              "radialDorsalCos": 0.53629,
+              "normalDorsalCos": 0.743684
+            },
+            {
+              "sourceId": 2118,
+              "strength": 0.07706,
+              "axialFraction": 0.740974,
+              "radialDorsalCos": 0.493284,
+              "normalDorsalCos": 0.509689
+            },
+            {
+              "sourceId": 2122,
+              "strength": 1,
+              "axialFraction": 0.913469,
+              "radialDorsalCos": 0.991579,
+              "normalDorsalCos": 0.795932
+            },
+            {
+              "sourceId": 2123,
+              "strength": 0.032981,
+              "axialFraction": 0.382663,
+              "radialDorsalCos": 0.912184,
+              "normalDorsalCos": 0.899468
+            },
+            {
+              "sourceId": 2124,
+              "strength": 0.085142,
+              "axialFraction": 0.758364,
+              "radialDorsalCos": 0.48464,
+              "normalDorsalCos": 0.913084
+            },
+            {
+              "sourceId": 2125,
+              "strength": 0.867749,
+              "axialFraction": 0.752904,
+              "radialDorsalCos": 0.697919,
+              "normalDorsalCos": 0.931266
+            },
+            {
+              "sourceId": 2126,
+              "strength": 0.093144,
+              "axialFraction": 0.406531,
+              "radialDorsalCos": 0.893013,
+              "normalDorsalCos": 0.921013
+            },
+            {
+              "sourceId": 2127,
+              "strength": 0.658781,
+              "axialFraction": 0.601869,
+              "radialDorsalCos": 0.651199,
+              "normalDorsalCos": 0.967218
+            },
+            {
+              "sourceId": 2231,
+              "strength": 0.959504,
+              "axialFraction": 0.89682,
+              "radialDorsalCos": 0.736375,
+              "normalDorsalCos": 0.815357
+            },
+            {
+              "sourceId": 2250,
+              "strength": 1,
+              "axialFraction": 0.873526,
+              "radialDorsalCos": 0.869412,
+              "normalDorsalCos": 0.771756
+            },
+            {
+              "sourceId": 2260,
+              "strength": 0.094652,
+              "axialFraction": 0.407023,
+              "radialDorsalCos": 0.87055,
+              "normalDorsalCos": 0.985779
+            },
+            {
+              "sourceId": 2261,
+              "strength": 1,
+              "axialFraction": 0.874481,
+              "radialDorsalCos": 0.989436,
+              "normalDorsalCos": 0.993168
+            },
+            {
+              "sourceId": 2262,
+              "strength": 0.303712,
+              "axialFraction": 0.78159,
+              "radialDorsalCos": 0.551734,
+              "normalDorsalCos": 0.965929
+            },
+            {
+              "sourceId": 2263,
+              "strength": 0.995932,
+              "axialFraction": 0.760474,
+              "radialDorsalCos": 0.766575,
+              "normalDorsalCos": 0.990862
+            },
+            {
+              "sourceId": 2264,
+              "strength": 0.116206,
+              "axialFraction": 0.413729,
+              "radialDorsalCos": 0.895631,
+              "normalDorsalCos": 0.996746
+            },
+            {
+              "sourceId": 2265,
+              "strength": 0.951506,
+              "axialFraction": 0.627588,
+              "radialDorsalCos": 0.740724,
+              "normalDorsalCos": 0.98707
+            },
+            {
+              "sourceId": 2268,
+              "strength": 1,
+              "axialFraction": 0.870537,
+              "radialDorsalCos": 0.825721,
+              "normalDorsalCos": 0.983265
+            },
+            {
+              "sourceId": 2269,
+              "strength": 1,
+              "axialFraction": 0.860825,
+              "radialDorsalCos": 0.926242,
+              "normalDorsalCos": 0.990123
+            },
+            {
+              "sourceId": 2270,
+              "strength": 0.995376,
+              "axialFraction": 0.638062,
+              "radialDorsalCos": 0.956872,
+              "normalDorsalCos": 0.981922
+            },
+            {
+              "sourceId": 2271,
+              "strength": 1,
+              "axialFraction": 0.771508,
+              "radialDorsalCos": 0.97266,
+              "normalDorsalCos": 0.988111
+            },
+            {
+              "sourceId": 2836,
+              "strength": 0.107878,
+              "axialFraction": 0.447505,
+              "radialDorsalCos": 0.584257,
+              "normalDorsalCos": 0.967869
+            },
+            {
+              "sourceId": 2838,
+              "strength": 0.273672,
+              "axialFraction": 0.46701,
+              "radialDorsalCos": 0.679698,
+              "normalDorsalCos": 0.99893
+            },
+            {
+              "sourceId": 2861,
+              "strength": 0.406018,
+              "axialFraction": 0.489571,
+              "radialDorsalCos": 0.711991,
+              "normalDorsalCos": 0.989752
+            },
+            {
+              "sourceId": 2863,
+              "strength": 0.615152,
+              "axialFraction": 0.523216,
+              "radialDorsalCos": 0.931344,
+              "normalDorsalCos": 0.978293
+            },
+            {
+              "sourceId": 2988,
+              "strength": 0.306946,
+              "axialFraction": 0.853949,
+              "radialDorsalCos": 0.552569,
+              "normalDorsalCos": 0.810443
+            },
+            {
+              "sourceId": 3011,
+              "strength": 0.998196,
+              "axialFraction": 0.827829,
+              "radialDorsalCos": 0.771099,
+              "normalDorsalCos": 0.837436
+            },
+            {
+              "sourceId": 3017,
+              "strength": 0.740225,
+              "axialFraction": 0.838009,
+              "radialDorsalCos": 0.659861,
+              "normalDorsalCos": 0.984121
+            },
+            {
+              "sourceId": 3018,
+              "strength": 1,
+              "axialFraction": 0.825553,
+              "radialDorsalCos": 0.845428,
+              "normalDorsalCos": 0.994242
+            },
+            {
+              "sourceId": 3019,
+              "strength": 1,
+              "axialFraction": 0.83484,
+              "radialDorsalCos": 0.986926,
+              "normalDorsalCos": 0.999889
+            }
+          ]
+        },
+        "ring": {
+          "distalAxis": [
+            -0.079837,
+            -0.890559,
+            0.447806
+          ],
+          "dorsalAxisCandidate": [
+            -0.935955,
+            0.221533,
+            0.273699
+          ],
+          "distalLengthM": 0.02316,
+          "vertices": [
+            {
+              "sourceId": 2307,
+              "strength": 0.170002,
+              "axialFraction": 0.443664,
+              "radialDorsalCos": 0.658228,
+              "normalDorsalCos": 0.986738
+            },
+            {
+              "sourceId": 2312,
+              "strength": 0.201922,
+              "axialFraction": 0.452949,
+              "radialDorsalCos": 0.660097,
+              "normalDorsalCos": 0.986236
+            },
+            {
+              "sourceId": 2313,
+              "strength": 0.097391,
+              "axialFraction": 0.407907,
+              "radialDorsalCos": 0.998845,
+              "normalDorsalCos": 0.974523
+            },
+            {
+              "sourceId": 2314,
+              "strength": 0.221836,
+              "axialFraction": 1.016015,
+              "radialDorsalCos": 0.980881,
+              "normalDorsalCos": 0.371845
+            },
+            {
+              "sourceId": 2315,
+              "strength": 0.245291,
+              "axialFraction": 0.446831,
+              "radialDorsalCos": 0.999983,
+              "normalDorsalCos": 0.867075
+            },
+            {
+              "sourceId": 2316,
+              "strength": 0.109169,
+              "axialFraction": 0.899113,
+              "radialDorsalCos": 0.493919,
+              "normalDorsalCos": 0.749189
+            },
+            {
+              "sourceId": 2317,
+              "strength": 0.774929,
+              "axialFraction": 0.877676,
+              "radialDorsalCos": 0.669426,
+              "normalDorsalCos": 0.79452
+            },
+            {
+              "sourceId": 2318,
+              "strength": 0.420465,
+              "axialFraction": 0.494738,
+              "radialDorsalCos": 0.704907,
+              "normalDorsalCos": 0.976621
+            },
+            {
+              "sourceId": 2319,
+              "strength": 0.557228,
+              "axialFraction": 0.769636,
+              "radialDorsalCos": 0.613761,
+              "normalDorsalCos": 0.813403
+            },
+            {
+              "sourceId": 2320,
+              "strength": 0.064907,
+              "axialFraction": 0.763087,
+              "radialDorsalCos": 0.475928,
+              "normalDorsalCos": 0.96185
+            },
+            {
+              "sourceId": 2325,
+              "strength": 0.252741,
+              "axialFraction": 0.489098,
+              "radialDorsalCos": 0.616174,
+              "normalDorsalCos": 0.954416
+            },
+            {
+              "sourceId": 2330,
+              "strength": 0.029675,
+              "axialFraction": 0.387043,
+              "radialDorsalCos": 0.651043,
+              "normalDorsalCos": 0.934426
+            },
+            {
+              "sourceId": 2333,
+              "strength": 0.066421,
+              "axialFraction": 0.407079,
+              "radialDorsalCos": 0.649347,
+              "normalDorsalCos": 0.959801
+            },
+            {
+              "sourceId": 2423,
+              "strength": 0.391687,
+              "axialFraction": 1.005861,
+              "radialDorsalCos": 0.678388,
+              "normalDorsalCos": 0.446262
+            },
+            {
+              "sourceId": 2442,
+              "strength": 0.376594,
+              "axialFraction": 1.0086,
+              "radialDorsalCos": 0.913571,
+              "normalDorsalCos": 0.416786
+            },
+            {
+              "sourceId": 2452,
+              "strength": 0.393579,
+              "axialFraction": 0.47857,
+              "radialDorsalCos": 0.999825,
+              "normalDorsalCos": 0.991532
+            },
+            {
+              "sourceId": 2453,
+              "strength": 1,
+              "axialFraction": 0.972551,
+              "radialDorsalCos": 0.980789,
+              "normalDorsalCos": 0.913029
+            },
+            {
+              "sourceId": 2454,
+              "strength": 0.367481,
+              "axialFraction": 0.862268,
+              "radialDorsalCos": 0.567854,
+              "normalDorsalCos": 0.970518
+            },
+            {
+              "sourceId": 2455,
+              "strength": 1,
+              "axialFraction": 0.871983,
+              "radialDorsalCos": 0.799087,
+              "normalDorsalCos": 0.993985
+            },
+            {
+              "sourceId": 2456,
+              "strength": 0.476221,
+              "axialFraction": 0.515049,
+              "radialDorsalCos": 0.685118,
+              "normalDorsalCos": 0.974135
+            },
+            {
+              "sourceId": 2457,
+              "strength": 0.889282,
+              "axialFraction": 0.771693,
+              "radialDorsalCos": 0.705513,
+              "normalDorsalCos": 0.991411
+            },
+            {
+              "sourceId": 2458,
+              "strength": 0.187363,
+              "axialFraction": 0.760495,
+              "radialDorsalCos": 0.519625,
+              "normalDorsalCos": 0.97438
+            },
+            {
+              "sourceId": 2459,
+              "strength": 0.209562,
+              "axialFraction": 0.508392,
+              "radialDorsalCos": 0.572598,
+              "normalDorsalCos": 0.979394
+            },
+            {
+              "sourceId": 2460,
+              "strength": 0.996034,
+              "axialFraction": 0.962629,
+              "radialDorsalCos": 0.766747,
+              "normalDorsalCos": 0.919089
+            },
+            {
+              "sourceId": 2461,
+              "strength": 1,
+              "axialFraction": 0.966203,
+              "radialDorsalCos": 0.951075,
+              "normalDorsalCos": 0.930978
+            },
+            {
+              "sourceId": 2462,
+              "strength": 1,
+              "axialFraction": 0.775658,
+              "radialDorsalCos": 0.991496,
+              "normalDorsalCos": 0.98097
+            },
+            {
+              "sourceId": 2463,
+              "strength": 1,
+              "axialFraction": 0.857992,
+              "radialDorsalCos": 0.989198,
+              "normalDorsalCos": 0.994572
+            },
+            {
+              "sourceId": 2875,
+              "strength": 0.098351,
+              "axialFraction": 0.589328,
+              "radialDorsalCos": 0.494236,
+              "normalDorsalCos": 0.810964
+            },
+            {
+              "sourceId": 2876,
+              "strength": 0.027738,
+              "axialFraction": 0.605881,
+              "radialDorsalCos": 0.456963,
+              "normalDorsalCos": 0.997969
+            },
+            {
+              "sourceId": 2877,
+              "strength": 0.513354,
+              "axialFraction": 0.614908,
+              "radialDorsalCos": 0.608057,
+              "normalDorsalCos": 0.898538
+            },
+            {
+              "sourceId": 2900,
+              "strength": 0.740614,
+              "axialFraction": 0.626295,
+              "radialDorsalCos": 0.663606,
+              "normalDorsalCos": 0.978275
+            },
+            {
+              "sourceId": 2901,
+              "strength": 0.243721,
+              "axialFraction": 0.615477,
+              "radialDorsalCos": 0.538304,
+              "normalDorsalCos": 0.976498
+            },
+            {
+              "sourceId": 2902,
+              "strength": 0.999305,
+              "axialFraction": 0.645409,
+              "radialDorsalCos": 0.995875,
+              "normalDorsalCos": 0.964887
+            },
+            {
+              "sourceId": 3027,
+              "strength": 0.251415,
+              "axialFraction": 0.977726,
+              "radialDorsalCos": 0.548834,
+              "normalDorsalCos": 0.555671
+            },
+            {
+              "sourceId": 3050,
+              "strength": 1,
+              "axialFraction": 0.97405,
+              "radialDorsalCos": 0.794241,
+              "normalDorsalCos": 0.700902
+            },
+            {
+              "sourceId": 3056,
+              "strength": 0.764945,
+              "axialFraction": 0.926954,
+              "radialDorsalCos": 0.66663,
+              "normalDorsalCos": 0.944062
+            },
+            {
+              "sourceId": 3057,
+              "strength": 1,
+              "axialFraction": 0.942917,
+              "radialDorsalCos": 0.895012,
+              "normalDorsalCos": 0.983033
+            },
+            {
+              "sourceId": 3058,
+              "strength": 1,
+              "axialFraction": 0.920923,
+              "radialDorsalCos": 0.986186,
+              "normalDorsalCos": 0.92728
+            }
+          ]
+        },
+        "pinky": {
+          "distalAxis": [
+            -0.117061,
+            -0.919594,
+            0.375024
+          ],
+          "dorsalAxisCandidate": [
+            -0.952037,
+            0.211404,
+            0.221211
+          ],
+          "distalLengthM": 0.017282,
+          "vertices": [
+            {
+              "sourceId": 2499,
+              "strength": 0.53264,
+              "axialFraction": 0.534724,
+              "radialDorsalCos": 0.674987,
+              "normalDorsalCos": 0.987137
+            },
+            {
+              "sourceId": 2504,
+              "strength": 0.20868,
+              "axialFraction": 0.585747,
+              "radialDorsalCos": 0.533796,
+              "normalDorsalCos": 0.962787
+            },
+            {
+              "sourceId": 2505,
+              "strength": 0.658079,
+              "axialFraction": 0.532106,
+              "radialDorsalCos": 0.977035,
+              "normalDorsalCos": 0.993358
+            },
+            {
+              "sourceId": 2506,
+              "strength": 0.895346,
+              "axialFraction": 1.012973,
+              "radialDorsalCos": 0.992421,
+              "normalDorsalCos": 0.569728
+            },
+            {
+              "sourceId": 2507,
+              "strength": 0.811631,
+              "axialFraction": 0.566728,
+              "radialDorsalCos": 0.989259,
+              "normalDorsalCos": 0.980395
+            },
+            {
+              "sourceId": 2510,
+              "strength": 0.2669,
+              "axialFraction": 0.6029,
+              "radialDorsalCos": 0.547072,
+              "normalDorsalCos": 0.981062
+            },
+            {
+              "sourceId": 2517,
+              "strength": 0.700276,
+              "axialFraction": 0.570958,
+              "radialDorsalCos": 0.690533,
+              "normalDorsalCos": 0.978599
+            },
+            {
+              "sourceId": 2522,
+              "strength": 0.276117,
+              "axialFraction": 0.465913,
+              "radialDorsalCos": 0.685803,
+              "normalDorsalCos": 0.947131
+            },
+            {
+              "sourceId": 2525,
+              "strength": 0.057402,
+              "axialFraction": 0.517425,
+              "radialDorsalCos": 0.489659,
+              "normalDorsalCos": 0.945121
+            },
+            {
+              "sourceId": 2528,
+              "strength": 0.368045,
+              "axialFraction": 0.473328,
+              "radialDorsalCos": 0.970918,
+              "normalDorsalCos": 0.962335
+            },
+            {
+              "sourceId": 2604,
+              "strength": 0.032252,
+              "axialFraction": 0.415744,
+              "radialDorsalCos": 0.540779,
+              "normalDorsalCos": 0.910375
+            },
+            {
+              "sourceId": 2607,
+              "strength": 0.029619,
+              "axialFraction": 0.380888,
+              "radialDorsalCos": 0.969605,
+              "normalDorsalCos": 0.971067
+            },
+            {
+              "sourceId": 2634,
+              "strength": 0.465149,
+              "axialFraction": 0.992024,
+              "radialDorsalCos": 0.601276,
+              "normalDorsalCos": 0.580771
+            },
+            {
+              "sourceId": 2644,
+              "strength": 0.916108,
+              "axialFraction": 0.596559,
+              "radialDorsalCos": 0.983926,
+              "normalDorsalCos": 0.988009
+            },
+            {
+              "sourceId": 2645,
+              "strength": 1,
+              "axialFraction": 0.968943,
+              "radialDorsalCos": 0.996117,
+              "normalDorsalCos": 0.956428
+            },
+            {
+              "sourceId": 2647,
+              "strength": 0.027745,
+              "axialFraction": 0.865189,
+              "radialDorsalCos": 0.45583,
+              "normalDorsalCos": 0.978745
+            },
+            {
+              "sourceId": 2648,
+              "strength": 0.21174,
+              "axialFraction": 0.631471,
+              "radialDorsalCos": 0.527453,
+              "normalDorsalCos": 0.993499
+            },
+            {
+              "sourceId": 2651,
+              "strength": 0.626692,
+              "axialFraction": 0.595633,
+              "radialDorsalCos": 0.645649,
+              "normalDorsalCos": 0.952136
+            },
+            {
+              "sourceId": 2652,
+              "strength": 0.566261,
+              "axialFraction": 0.94456,
+              "radialDorsalCos": 0.615944,
+              "normalDorsalCos": 0.934364
+            },
+            {
+              "sourceId": 2653,
+              "strength": 0.959223,
+              "axialFraction": 0.957937,
+              "radialDorsalCos": 0.736217,
+              "normalDorsalCos": 0.964538
+            },
+            {
+              "sourceId": 2654,
+              "strength": 1,
+              "axialFraction": 0.773402,
+              "radialDorsalCos": 0.997483,
+              "normalDorsalCos": 0.996841
+            },
+            {
+              "sourceId": 2655,
+              "strength": 1,
+              "axialFraction": 0.848807,
+              "radialDorsalCos": 0.999204,
+              "normalDorsalCos": 0.997207
+            },
+            {
+              "sourceId": 2941,
+              "strength": 1,
+              "axialFraction": 0.673234,
+              "radialDorsalCos": 0.999571,
+              "normalDorsalCos": 0.998799
+            },
+            {
+              "sourceId": 3095,
+              "strength": 0.118563,
+              "axialFraction": 0.902327,
+              "radialDorsalCos": 0.497316,
+              "normalDorsalCos": 0.958328
+            },
+            {
+              "sourceId": 3096,
+              "strength": 0.268474,
+              "axialFraction": 0.914591,
+              "radialDorsalCos": 0.542475,
+              "normalDorsalCos": 0.966762
+            },
+            {
+              "sourceId": 3097,
+              "strength": 1,
+              "axialFraction": 0.891917,
+              "radialDorsalCos": 0.999991,
+              "normalDorsalCos": 0.99751
+            }
+          ]
+        }
+      },
+      "thumb": "WITHHELD: orientation differs from other digits, no automatic dorsal mask",
+      "stats": {
+        "index": {
+          "vertices": 25,
+          "high": 12
+        },
+        "middle": {
+          "vertices": 29,
+          "high": 17
+        },
+        "ring": {
+          "vertices": 38,
+          "high": 16
+        },
+        "pinky": {
+          "vertices": 26,
+          "high": 14
+        }
+      }
+    }
+  },
+  "summary": {
+    "l": {
+      "index": {
+        "vertices": 25,
+        "high": 12
+      },
+      "middle": {
+        "vertices": 29,
+        "high": 17
+      },
+      "ring": {
+        "vertices": 38,
+        "high": 16
+      },
+      "pinky": {
+        "vertices": 26,
+        "high": 14
+      }
+    },
+    "r": {
+      "index": {
+        "vertices": 25,
+        "high": 12
+      },
+      "middle": {
+        "vertices": 29,
+        "high": 17
+      },
+      "ring": {
+        "vertices": 38,
+        "high": 16
+      },
+      "pinky": {
+        "vertices": 26,
+        "high": 14
+      }
+    }
+  },
+  "uniqueSourceIds": 236
+}

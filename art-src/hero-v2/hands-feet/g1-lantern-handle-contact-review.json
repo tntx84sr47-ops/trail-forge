@@ -1,0 +1,315 @@
+{
+  "schema": "trail-frontier/h07-lantern-handle-contact-review/1",
+  "status": "HOLD_NO_VERIFIED_GRIP",
+  "source": {
+    "main": "06342635368f21eeda9442bb04366e0d4742ae15",
+    "glb": "5046fe7cd3d18b9c0b287f7457fefe8bfee4521f",
+    "pose": "715793907fbb54d09669fdd3fe0db51a27ee04f2",
+    "toolBuilder": "0bc72d7f489bd83eb23d844d74b81c267435e182"
+  },
+  "scope": "Only exact procedural lantern handle, not cage or other meshes. Physical left hand in game maps to GLB hand_r under corrected side mapping; current main mapping is not corrected. Static counterfactual authoring placements, not captured runtime. No item dimensions changed.",
+  "method": "CPU skin actual 14517 H_Skin render vertices, inverse bind matrices and weights; neutral residual checked. Reconstruct eight-sided tapered handle from exact pinned builder; maximum signed half-space violation for solid convex frustum, not Euclidean clearance; sample dominant bone groups, duplicate seam vertices retained. Negative below -1um = inside; 0..2mm outside approximate near. Tool follows shoulder rotation only in study, no actual gameplay transform. Compare original adapter wrist-relative Z offset model with preserved old wrist-relative offset. No surface intersection test, between-vertex penetration, cage, hand-held rotation, real rendered contact or animation. Near-unit scale approximated.",
+  "neutralBindResidualM": 4.014400158691281e-7,
+  "results": [
+    {
+      "pose": "neutral",
+      "placement": "legacy-adapter-rest-offset",
+      "centerWorldM": [
+        -0.2195864116285106,
+        0.8413660862794022,
+        0.08783417576897448
+      ],
+      "byGroup": {
+        "hand": {
+          "n": 257,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.004104921509856699
+        },
+        "thumb": {
+          "n": 239,
+          "inside": 1,
+          "nearOutside": 5,
+          "minPlaneViolationM": -0.0008562446543922024
+        },
+        "index": {
+          "n": 335,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.016011636465566068
+        },
+        "middle": {
+          "n": 333,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.037092420874004106
+        },
+        "ring": {
+          "n": 333,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.061004490369016
+        },
+        "pinky": {
+          "n": 314,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.08044228367776458
+        }
+      },
+      "otherInside": 0,
+      "inside": 1,
+      "nearOutside": 5
+    },
+    {
+      "pose": "neutral",
+      "placement": "preserved-legacy-wrist-offset",
+      "centerWorldM": [
+        -0.2195864116285106,
+        0.8213660862794022,
+        0.09318024494452587
+      ],
+      "byGroup": {
+        "hand": {
+          "n": 257,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.00950454508788664
+        },
+        "thumb": {
+          "n": 239,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.0036152829891935496
+        },
+        "index": {
+          "n": 335,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.017599487678522537
+        },
+        "middle": {
+          "n": 333,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.04249204445203403
+        },
+        "ring": {
+          "n": 333,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.06640411394704593
+        },
+        "pinky": {
+          "n": 314,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.0858419072557945
+        }
+      },
+      "otherInside": 0,
+      "inside": 0,
+      "nearOutside": 0
+    },
+    {
+      "pose": "relaxed",
+      "placement": "legacy-adapter-rest-offset",
+      "centerWorldM": [
+        -0.257038896012374,
+        0.8449853382124081,
+        0.08783417576897448
+      ],
+      "byGroup": {
+        "hand": {
+          "n": 257,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.0037055430843576788
+        },
+        "thumb": {
+          "n": 239,
+          "inside": 0,
+          "nearOutside": 4,
+          "minPlaneViolationM": 0.000995489685441102
+        },
+        "index": {
+          "n": 335,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.014762578291058528
+        },
+        "middle": {
+          "n": 333,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.037065398787045775
+        },
+        "ring": {
+          "n": 333,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.06028720636043738
+        },
+        "pinky": {
+          "n": 314,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.08011851455970283
+        }
+      },
+      "otherInside": 0,
+      "inside": 0,
+      "nearOutside": 4
+    },
+    {
+      "pose": "relaxed",
+      "placement": "preserved-legacy-wrist-offset",
+      "centerWorldM": [
+        -0.2584340254872565,
+        0.8250340572072116,
+        0.09318024494452587
+      ],
+      "byGroup": {
+        "hand": {
+          "n": 257,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.009105166662387618
+        },
+        "thumb": {
+          "n": 239,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.004662475256636876
+        },
+        "index": {
+          "n": 335,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.018095590648717522
+        },
+        "middle": {
+          "n": 333,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.042465022365075725
+        },
+        "ring": {
+          "n": 333,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.0656868299384673
+        },
+        "pinky": {
+          "n": 314,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.08551813813773279
+        }
+      },
+      "otherInside": 0,
+      "inside": 0,
+      "nearOutside": 0
+    },
+    {
+      "pose": "partialCurl",
+      "placement": "legacy-adapter-rest-offset",
+      "centerWorldM": [
+        -0.257038896012374,
+        0.8449853382124081,
+        0.08783417576897448
+      ],
+      "byGroup": {
+        "hand": {
+          "n": 257,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.003514040809232391
+        },
+        "thumb": {
+          "n": 239,
+          "inside": 0,
+          "nearOutside": 1,
+          "minPlaneViolationM": 0.0013328427625220619
+        },
+        "index": {
+          "n": 335,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.014791994273716812
+        },
+        "middle": {
+          "n": 333,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.03695645822762874
+        },
+        "ring": {
+          "n": 333,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.05987263250504473
+        },
+        "pinky": {
+          "n": 314,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.07985075767644793
+        }
+      },
+      "otherInside": 0,
+      "inside": 0,
+      "nearOutside": 1
+    },
+    {
+      "pose": "partialCurl",
+      "placement": "preserved-legacy-wrist-offset",
+      "centerWorldM": [
+        -0.2584340254872565,
+        0.8250340572072116,
+        0.09318024494452587
+      ],
+      "byGroup": {
+        "hand": {
+          "n": 257,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.008913664387262326
+        },
+        "thumb": {
+          "n": 239,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.005681377139447352
+        },
+        "index": {
+          "n": 335,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.01819033159325712
+        },
+        "middle": {
+          "n": 333,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.04235608180565869
+        },
+        "ring": {
+          "n": 333,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.06527225608307466
+        },
+        "pinky": {
+          "n": 314,
+          "inside": 0,
+          "nearOutside": 0,
+          "minPlaneViolationM": 0.08525038125447788
+        }
+      },
+      "otherInside": 0,
+      "inside": 0,
+      "nearOutside": 0
+    }
+  ]
+}
