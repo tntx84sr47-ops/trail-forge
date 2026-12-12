@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "status": "OWNER_APPROVED_STYLE_AND_CC0_BASE_EXECUTOR_PENDING",
+  "status": "OWNER_APPROVED_G1_BASE_BUILT_FINAL_ART_PENDING",
   "direction": "Grounded Naturalism",
   "base_commit": "f25d5eb43c4ac152d59d8167ab5ee80015ddfcab",
   "original": {
@@ -43,9 +43,25 @@
     "original not in GitHub"
   ],
   "production_dispatch": {
-    "status": "OWNER_AUTHORIZED_LEAD_ASSIGNMENT_PENDING",
+    "status": "REAL_BASE_BUILT_SPECIALIST_ART_EXECUTION_PENDING",
     "issue": 1402,
-    "first_milestone": "One real clothed individual candidate; LEAD distinguishes adolescent starter from adult contract calibration; preserve rig and saves.",
+    "first_milestone": "One individually authored clothed starter candidate using actual MPFB2 source and shared rig; adult calibration remains distinct.",
     "release_approval": false
+  },
+  "production_source": {
+    "status": "LEAD_BUILT_REAL_G1_BASE",
+    "main_commit": "06342635368f21eeda9442bb04366e0d4742ae15",
+    "upstream": "makehumancommunity/mpfb2",
+    "upstream_commit": "3dd4b202ab5c2f1ac47e391d89302e0258ca3803",
+    "path": "art-src/hero-v2/mh-cc0/",
+    "provenance_git_blob": "10c0419da6b0fd72bc3070640255851cd9c30094",
+    "base_obj_git_blob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "rig": "MPFB2 game_engine 53-bone (final runtime mapping pending H10/LEAD)",
+    "builder_git_blob": "106915f20039acd6bddf9da8dcc9f421e554f8cf",
+    "adult_calibration_glb": "5046fe7cd3d18b9c0b287f7457fefe8bfee4521f",
+    "base_executor": "LEAD Claude session 01AHmGPYZZ9UPPPRXpTJPmfH",
+    "art_acceptance": "HOLD",
+    "first_art_target": "Approved adolescent identity; actual age-specific starter recipe and execution sequence to be coordinated with LEAD/H02/H14",
+    "supersedes": "Earlier MakeHuman default 163-bone escrow as active production rig; retain as reference only. H02 a1254e6e superseded by H02 #1402 7640317045."
   }
 }
