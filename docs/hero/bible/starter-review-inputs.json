@@ -331,6 +331,11 @@
       },
       "limitations": "Reported exact topology receipts; no actual placement, simulation, pose or rendered outfit yet. H01 did not execute Blender.",
       "sash_fit_note": "Existing H08 local folded sash detail allowed for actual fit, not an automatic mesh append; connect to actual soft waist band, left-side knot, natural tails. Retain original locked cuts; do not stall first assembly on final detailing."
+    },
+    "h01_freeze": {
+      "status": "H01_FIRST_ASSEMBLY_ART_DIRECTION_FROZEN_PENDING_ACTUAL_EXECUTION",
+      "scope": "No more disconnected optional asset variants or review-only diagnostics as substitute for actual source stage and clothed render. Existing provisional parts may be omitted only when optional trim/fit fails, recorded as incomplete art, not silently accepted.",
+      "next": "LEAD designated Blender executor runs existing H02 runner and returns source-stage log + five actual outputs; H08 actual post-rest lower and tunic drape, H10 rig, H04 materials, H16 independent review. H01 resumes corrections from actual integrated images; H08/H15 fix demonstrated UV/LOD defects in their lanes, do not block source stage."
     }
   },
   "hair_refinement_review": {
@@ -848,7 +853,54 @@
         "wrap_fraction_of_subtotal": 0.3379380133198409,
         "scope": "Illustrative source subtotal, not an exported or measured runtime triangle count, excludes band/teeth/lashes/extra layers. H15/H08 coordinate actual gameplay budget; prioritize reduction of invisible overlapping/back surfaces after fit, preserve silhouette and seam ridges, compare actual matched normal-camera render before approving. Do not claim a fixed reduction target is validated."
       },
-      "fit_limits": "H08 reported sampled right shoe clearance 0.0524mm and minimum interlayer gap 0.0054mm; these are not continuous clearance or flex proof. Refit against authoritative posed body/garment; do not force larger offset that destroys natural overlap. H10/H07 check ankle flex and contact; H16 independent review."
+      "fit_limits": "H08 reported sampled right shoe clearance 0.0524mm and minimum interlayer gap 0.0054mm; these are not continuous clearance or flex proof. Refit against authoritative posed body/garment; do not force larger offset that destroys natural overlap. H10/H07 check ankle flex and contact; H16 independent review.",
+      "uv_followup": {
+        "status": "HOLD_TEXTURED_WRAP_UNTIL_H08_EDGE_UV_NORMAL_FIX_OR_SUITABLE_UNTEXTURED_EDGE",
+        "source": "https://github.com/tntx84sr47-ops/trail-forge/pull/1393#issuecomment-7643391650",
+        "reported_by_H16": {
+          "collapsed_uv_triangles": 2096,
+          "total_triangles": 28720,
+          "normal_disagreement_faces_L_R": [
+            23,
+            28
+          ]
+        },
+        "decision": "Master geometry fit only; H16 found UV and normal issues, not independently reproduced by H01. Require edge/cap noncollapsed UV for mapped normal or explicit appropriate untextured edge and actual shading check. Preserve physical repeat UV outside 0..1."
+      }
+    },
+    "sleeve_roll_review": {
+      "status": "OPTIONAL_EXISTING_TRIM_AFTER_SEWN_FIT_NOT_NEW_GATE",
+      "obj": {
+        "commit": "591826b14695e9f15fd5491dabc91d9dff9e468e",
+        "path": "art-src/hero-v2/wardrobe/starter-sleeve-roll-review/roll-nominal.obj",
+        "blob": "fcbab107798a528560b2b89a35240ba699515591"
+      },
+      "fit": {
+        "commit": "591826b14695e9f15fd5491dabc91d9dff9e468e",
+        "path": "art-src/hero-v2/wardrobe/starter-sleeve-roll-review/fit.mjs",
+        "blob": "ed8bcd4283f1656c76f108ede2c774dd00661871"
+      },
+      "mtl": {
+        "commit": "591826b14695e9f15fd5491dabc91d9dff9e468e",
+        "path": "art-src/hero-v2/wardrobe/starter-sleeve-roll-review/roll.mtl",
+        "blob": "a010e0fec272ff06d521732dc8e971ba516f65ad"
+      },
+      "receipt": {
+        "commit": "591826b14695e9f15fd5491dabc91d9dff9e468e",
+        "path": "art-src/hero-v2/wardrobe/starter-sleeve-roll-review/receipt.json",
+        "blob": "eb47a1147caae8e0442cf7c0c89f696652bc409b"
+      },
+      "independent_check": {
+        "vertices": 350,
+        "triangles": 576,
+        "min_3d_triangle_area_m2": 0.0000065841390883385215,
+        "min_uv_triangle_area": 0.0012172200390624978,
+        "coincident_seam_position_error_m": 0,
+        "nominal_u_repeat_at_seam": 3.739299965,
+        "nominal_fractional_repeat_discontinuity": 0.260700035,
+        "scope": "Parsed actual nominal OBJ and recomputed areas, all 14 seam pairs coincide exactly. Noninteger repeat across seam is not inherently invalid; place UV seam at inconspicuous inner sleeve or align phase with actual fabric seam and review under real normal map. Actual sewn cuff and UV continuity with it unmeasured."
+      },
+      "decision": "Fit existing light trim only on actual canonical 3934-vertex sewn tunic, verify actual OBJ and receipt hashes and index ordering; not a new required asset before first body/clothing render. Preserve rounded rolled sleeve from concept, avoid rigid bracelet look, open overlay z-fight or double edge; omit if fit fails and review actual tunic first. No final clothing or runtime approval. No further trim variants."
     }
   }
 }
