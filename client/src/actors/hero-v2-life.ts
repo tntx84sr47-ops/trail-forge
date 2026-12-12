@@ -64,3 +64,59 @@ export function stepLife(s: LifeState, input: LifeInput): LifeSignals {
     yaw: s.yaw * fade, pitch: s.pitch * fade, blink, speech: s.speech * fade,
   };
 }
+
+/** LEAD/H10 supplies the actual approved targets. Capture must be read-only;
+ * returned restore must restore the complete affected pose, not subtract deltas.
+ * Apply must not touch anything outside that captured pose (including sockets/root/feet).
+ * Missing or unapproved morphs are omitted by the port; no guessed names here.
+ */
+export interface LifePosePort {
+  capture(): () => void;
+  apply(signals: Readonly<LifeSignals>): void;
+}
+
+/** One layer per mounted model. The integration owner calls beforePose before any
+ * owner pose write, afterPose after the owner pose, and dispose before release.
+ * Other additive layers must restore in reverse application order.
+ */
+export class LifeFrameLayer {
+  private readonly state: LifeState;
+  private restore: (() => void) | undefined;
+  private prepared = false;
+  private disposed = false;
+  private readonly port: LifePosePort;
+  constructor(seed: number, port: LifePosePort) {
+    this.port = port;
+    this.state = createLifeState(seed);
+  }
+  private clear(): void {
+    if (this.restore) {
+      this.restore(); // retain the receipt if restore throws, so release can retry
+      this.restore = undefined;
+    }
+  }
+  beforePose(): void {
+    if (this.disposed) throw new Error('H13 layer disposed');
+    this.clear();
+    this.prepared = true;
+  }
+  afterPose(input: LifeInput): LifeSignals {
+    if (this.disposed || !this.prepared) throw new Error('H13 requires beforePose before owner pose');
+    this.prepared = false;
+    const signals = stepLife(this.state, input);
+    if (!input.idle || Object.values(signals).every(x => x === 0)) return signals;
+    this.restore = this.port.capture();
+    try {
+      this.port.apply(signals);
+    } catch (error) {
+      this.clear();
+      throw error;
+    }
+    return signals;
+  }
+  dispose(): void {
+    this.prepared = false;
+    this.clear();
+    this.disposed = true;
+  }
+}
