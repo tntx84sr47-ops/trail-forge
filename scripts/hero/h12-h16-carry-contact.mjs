@@ -95,26 +95,42 @@ const probe = await page.evaluate(() => {
   const adam = tf.scene.getObjectByName('char-adam');
   const hero = tf.scene.getObjectByName('char-hero-adult');
   const hand = hero?.getObjectByName('hand_r');
-  let adamPos = null;
-  let handPos = null;
-  if (adam) adamPos = { x: adam.position.x, y: adam.position.y, z: adam.position.z, visible: adam.visible };
-  if (hand) {
-    handPos = {
-      x: hand.matrixWorld.elements[12],
-      y: hand.matrixWorld.elements[13],
-      z: hand.matrixWorld.elements[14],
-    };
+  const el = (o) => (o ? {
+    x: o.matrixWorld.elements[12],
+    y: o.matrixWorld.elements[13],
+    z: o.matrixWorld.elements[14],
+  } : null);
+  const handPos = el(hand);
+  let adamRoot = el(adam);
+  let adamTorso = null;
+  if (adam) {
+    adam.updateWorldMatrix(true, true);
+    adamRoot = el(adam);
+    // Mid-height of Adam mesh bbox ≈ torso for cradle gap (root is at feet)
+    let minY = Infinity, maxY = -Infinity, sx = 0, sz = 0, n = 0;
+    adam.traverse((o) => {
+      if (!o.isMesh) return;
+      const e = o.matrixWorld.elements;
+      minY = Math.min(minY, e[13]);
+      maxY = Math.max(maxY, e[13]);
+      sx += e[12];
+      sz += e[14];
+      n++;
+    });
+    if (n) adamTorso = { x: sx / n, y: (minY + maxY) * 0.5, z: sz / n };
   }
-  let gap = null;
-  if (adamPos && handPos) {
-    gap = Math.round(Math.hypot(adamPos.x - handPos.x, adamPos.y - handPos.y, adamPos.z - handPos.z) * 1000) / 1000;
-  }
+  const gapTo = (a) => {
+    if (!a || !handPos) return null;
+    return Math.round(Math.hypot(a.x - handPos.x, a.y - handPos.y, a.z - handPos.z) * 1000) / 1000;
+  };
   return {
     carried: !!tf.state.companion.carried,
     anim: tf.state.player.anim,
-    adam: adamPos,
+    adam: adamRoot ? { ...adamRoot, visible: !!adam?.visible } : null,
+    adamTorso,
     hand: handPos,
-    gapHandAdam: gap,
+    gapHandAdam: gapTo(adamRoot),
+    gapHandAdamTorso: gapTo(adamTorso),
   };
 });
 
@@ -134,10 +150,19 @@ await pCam(
   [pos.x, pos.y + 0.95, pos.z],
   'carry-with-companion-mid-956x440.png',
 );
-// Keep ≥ ~3.0m so fadeNearBodies stays opaque on Adam
+// Side-on cradle read at Adam torso / father hands (opaque via adamCarried fade skip)
+const cradle = await page.evaluate(() => {
+  const adam = window.__tf.scene.getObjectByName('char-adam');
+  const hand = window.__tf.scene.getObjectByName('char-hero-adult')?.getObjectByName('hand_r');
+  if (!adam || !hand) return null;
+  const ax = adam.matrixWorld.elements[12], ay = adam.matrixWorld.elements[13], az = adam.matrixWorld.elements[14];
+  const hx = hand.matrixWorld.elements[12], hy = hand.matrixWorld.elements[13], hz = hand.matrixWorld.elements[14];
+  return { x: (ax + hx) * 0.5, y: (ay + hy) * 0.5 + 0.25, z: (az + hz) * 0.5 };
+});
+const look = cradle ?? { x: pos.x, y: pos.y + 1.25, z: pos.z };
 await pCam(
-  [pos.x + 2.6, pos.y + 1.55, pos.z - 0.55],
-  [pos.x, pos.y + 1.25, pos.z],
+  [look.x + 2.1, look.y + 0.25, look.z + 0.35],
+  [look.x, look.y, look.z],
   'carry-close-956x440.png',
 );
 await pCam(

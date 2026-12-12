@@ -67,13 +67,13 @@ def polish_carry(arm) -> dict:
         deltas=(
             ("spine_01", (-8.0, 0.0, 0.0)),
             ("spine_02", (-6.0, 0.0, 0.0)),
-            # Arms raise + wrap inward around shoulder-carried Adam
-            ("upperarm_l", (-82.0, 46.0, 10.0)),
-            ("upperarm_r", (-82.0, -46.0, -10.0)),
-            ("lowerarm_l", (-98.0, 16.0, 0.0)),
-            ("lowerarm_r", (-98.0, -16.0, 0.0)),
-            ("hand_l", (-24.0, 14.0, -16.0)),
-            ("hand_r", (-24.0, -14.0, 16.0)),
+            # Cradle wrap: hug Adam lower on the back (carryFit SHOULDER 0.70)
+            ("upperarm_l", (-62.0, 64.0, 16.0)),
+            ("upperarm_r", (-62.0, -64.0, -16.0)),
+            ("lowerarm_l", (-112.0, 36.0, 0.0)),
+            ("lowerarm_r", (-112.0, -36.0, 0.0)),
+            ("hand_l", (-36.0, 26.0, -28.0)),
+            ("hand_r", (-36.0, -26.0, 28.0)),
             # Tight two-hand cradle curl
             ("index_01_r", (78.0, 0.0, 0.0)),
             ("index_02_r", (65.0, 0.0, 0.0)),

@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:16:14.696Z",
-  "tip": "7500b872c",
+  "utc": "2026-12-12T22:21:14.337Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -18,21 +18,15 @@
       }
     },
     "craft": {
-      "gapPalmSocketM": 0.063,
-      "fingerGapsM": {
-        "hand_r": 0.063,
-        "middle_01_r": 0.054,
-        "thumb_01_r": 0.032,
-        "index_03_r": 0.041,
-        "middle_03_r": 0.035
-      }
+      "gapPalmSocketM": 0.063
     },
     "carry": {
-      "carried": true
+      "carried": true,
+      "gapHandAdamTorso": 0.659,
+      "gapHandAdam": 0.957
     },
     "mount": {
       "seat": "astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap",
-      "reins": "short palm\u2192withers tubes clamped to 0.38m (held-grip read)",
       "reinProbe": {
         "gapHandLWithersM": 0.353,
         "gapHandRWithersM": 0.353,
@@ -43,5 +37,5 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Tip curl + mid-nudge; tip gaps ~3\u20135cm; MH orient; craft cam; contact HOLD."
+  "note": "Carry cradle wrap + lower Adam seat; tip curl; MH orient; short reins; contact HOLD."
 }
