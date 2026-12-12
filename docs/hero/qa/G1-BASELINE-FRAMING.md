@@ -184,3 +184,18 @@ G1.34 independent source comparison: H08 successor e7939235 / 251eded0 adds TEXT
 G1.35 independently read H01 lock 5b9a65d512488a63e30ea8771cf7e403daa025c0 at 19e645e39e24a5aa8e36a03f860316bbb0681977 and fetched all five sewing pins: runner 251eded0, instructions 0edd7395, lower map 6cb75ce1, tunic map caaaef0e, topology receipt f1c6ef78; 5/5 exact. Compared to prior lock 6e84ec33: recipe, initial inputs and repaired wrap configuration exactly unchanged. Previous stale sewing runner discrepancy is CLOSED at source level. No new prerequisite for executing H02 source stage. Preserve packed review blend materials or rebind exact maps when assembling geometry-only OBJ; do not infer shader transfer from OBJ alone.
 
 No integrated source-stage, clothed render or H16 browser results in reviewed threads; main adapter still 556f1389. Existing source and browser execution owners remain LEAD/H10. No additional isolated diagnostics or new test suites requested. Suggestions #363: execute existing source stage, fitted lower/tunic and shared render, return exact artifact hashes and run existing six-spec H16 suite on actual integrated runtime. No art/runtime/main/default/merge/deploy.
+
+
+## G1.37 — independent H11 captured cycle identity and direct-loop seam review
+
+New real H11 source trim assets at 49145625cdd74c7aa05da1306dd64afd934b8d79, manifest 3e1f2ea2. Independently fetched all three outputs and corresponding full original captures from 2cd1a652. Exact source/output blob matches 6/6; all three hierarchy texts and frame times unchanged. Compared 382 rows x96 channels =36672 numerical values against original inclusive frame ranges: zero differences. These are authentic captured source trims, not synthetic or final target clips.
+
+For each nonroot body joint (excluding finger/index/thumb, HipJoint and Shoulder helper nodes), converted actual declared Z/Y/X Euler rotations to local quaternion qZ*qY*qX. Measured shortest unsigned angle between last and first sample vs adjacent in-clip angle at original 120Hz. This is a raw direct-repeat discontinuity diagnostic, not target rig retargeting, approved motion threshold or observed in-game jerk.
+
+| Trim | Largest local joint seam | In-clip max for that joint | Additional notable seam |
+|---|---|---|---|
+| Walk | right thigh 5.8844° | 1.7164° | left forearm 3.9782° vs .5252° max |
+| Jog | left forearm 8.7530° | 1.8160° | left foot 8.5655° vs 5.7087° max |
+| Crouch | left calf 4.2778° | 2.3944° | lower back 1.5875° vs .4239° max |
+
+12/8/14 inspected joints respectively have last→first angular step above their own adjacent maximum. A small heading-relative position RMS alone does not make a raw cyclic seam safe. H11 already labels these review trims; accept authenticity for retarget input only, keep loop/game HOLD. Do not directly repeat the raw rows, omit endpoint handling, use raw root translation, or reclassify jog as sprint. Existing H11/LEAD owner should inspect phase-aligned target motion and closure including velocities/feet; do not add parallel motion solver. Fast-run and idle remain held per H11. H03 pre-bake capture timing correction and H01 latest rejected arched groom noted; no independent execution or new groom review. No integrated source-stage/clothed/game receipt seen. Suggestions #363: prioritize actual shared assembly and use these existing real motion sources, record continuous target seams/contact before gameplay acceptance. No runtime/main/default/merge/deploy.
