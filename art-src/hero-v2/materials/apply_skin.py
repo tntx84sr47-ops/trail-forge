@@ -17,6 +17,9 @@ from pathlib import Path
 import bpy
 from mathutils import Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from starter_uv import validate_height_review, verify_source_uv
+
 def require(ok, message):
     if not ok:
         raise RuntimeError(message)
@@ -52,7 +55,8 @@ def load_map(root, spec, role, dimensions):
     return img
 
 def make_skin(images, uv_name):
-    mat = bpy.data.materials.new("H04_Skin_PBR")
+    height_review = "height" in images
+    mat = bpy.data.materials.new("H04_Skin_HEIGHT_REVIEW_NOT_EXPORT" if height_review else "H04_Skin_PBR")
     mat.use_nodes = True
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     nodes.clear()
@@ -72,12 +76,22 @@ def make_skin(images, uv_name):
         links.new(uv.outputs["UV"], n.inputs["Vector"])
         tex[role] = n
     links.new(tex["baseColor"].outputs["Color"], bsdf.inputs["Base Color"])
-    normal = nodes.new("ShaderNodeNormalMap")
-    normal.space = "TANGENT"
-    normal.uv_map = uv_name
-    normal.inputs["Strength"].default_value = 1.0
-    links.new(tex["normal"].outputs["Color"], normal.inputs["Color"])
-    links.new(normal.outputs["Normal"], bsdf.inputs["Normal"])
+    if height_review:
+        # Height is authoring-only, not a tangent normal or displacement.
+        # G1.7 encoding has a 0.16 mm full range in scene metres.
+        bump = nodes.new("ShaderNodeBump")
+        bump.label = "Review height only - bake final tangent normal separately"
+        bump.inputs["Strength"].default_value = 1.0
+        bump.inputs["Distance"].default_value = 0.00016
+        links.new(tex["height"].outputs["Color"], bump.inputs["Height"])
+        links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    else:
+        normal = nodes.new("ShaderNodeNormalMap")
+        normal.space = "TANGENT"
+        normal.uv_map = uv_name
+        normal.inputs["Strength"].default_value = 1.0
+        links.new(tex["normal"].outputs["Color"], normal.inputs["Color"])
+        links.new(normal.outputs["Normal"], bsdf.inputs["Normal"])
     channels = nodes.new("ShaderNodeSeparateColor")
     channels.mode = "RGB"
     links.new(tex["orm"].outputs["Color"], channels.inputs["Color"])
@@ -147,14 +161,23 @@ def main():
     require(len(args) == 3, "usage: apply_skin.py -- SOURCE.blend MAP_MANIFEST.json NEW_OUTPUT_DIR")
     source, manifest, out = [Path(x).expanduser().resolve() for x in args]
     m = json.loads(manifest.read_text(encoding="utf-8"))
-    require(m["status"] == "AUTHORED_FOR_REVIEW", "only authored review maps")
+    height_review = m["status"] == "LOCKED_STARTER_HEIGHT_REVIEW"
+    require(height_review or m["status"] == "AUTHORED_FOR_REVIEW", "unknown review status")
     require(all(isinstance(m[k], str) and m[k].strip() for k in
                 ("identity", "provenance", "styleApprovalRef", "sourceApprovalRef", "author")),
             "missing identity or provenance")
     require(digest(source) == m["sourceBlendSha256"], "wrong source .blend")
-    require(m["normalConvention"] == "MikkTSpace,+Y", "normal convention")
     require(m["ormChannels"] == {"R":"occlusion","G":"roughness","B":"metallic-zero"}, "ORM convention")
-    require(set(m["maps"]) == {"baseColor", "normal", "orm"}, "exactly three maps")
+    if height_review:
+        raw_maps = {}
+        for role, spec in m["maps"].items():
+            p = (manifest.parent / spec["path"]).resolve()
+            require(p.is_relative_to(manifest.parent) and p.is_file(), "map path outside manifest folder")
+            raw_maps[role] = p.read_bytes()
+        validate_height_review(m, raw_maps)
+    else:
+        require(m["normalConvention"] == "MikkTSpace,+Y", "normal convention")
+        require(set(m["maps"]) == {"baseColor", "normal", "orm"}, "exactly three maps")
     dims = {"high": ((2048,2048),(2048,2048),(1024,1024)),
             "medium": ((1024,1024),)*3, "low": ((512,512),)*3}
     require(m["tier"] in dims, "unknown tier")
@@ -169,28 +192,39 @@ def main():
     require(uv is not None, "missing UVMap")
     pin, faces = uv_digest(body.data, slot, uv)
     require(pin == m["skinUvSha256"], "skin UV/layout mismatch: " + pin)
+    if height_review:
+        base_obj = (manifest.parent / m["sourceUvObj"]).resolve()
+        require(base_obj.is_relative_to(manifest.parent) and base_obj.is_file(), "source UV OBJ outside manifest folder")
+        require(verify_source_uv(base_obj.read_bytes(), body.data, slot, uv) == faces, "source UV face count mismatch")
     require(bpy.context.scene.camera is not None, "missing saved studio camera")
     review_kind, wardrobe = validate_wardrobe(bpy.context.scene, body, m)
     images = {}
-    for role, size in zip(("baseColor", "normal", "orm"), dims[m["tier"]]):
+    roles = ("baseColor", "height" if height_review else "normal", "orm")
+    for role, size in zip(roles, dims[m["tier"]]):
         images[role] = load_map(manifest.parent, m["maps"][role], role, size)
     height = float(m["heightMetres"])
     require(math.isfinite(height) and height > 0, "invalid height")
     scene = bpy.context.scene
     require(scene.render.engine == "CYCLES", "expected saved Cycles studio")
     camera = scene.camera
+    if height_review:
+        require(scene.unit_settings.scale_length == 1.0, "height review expects scene metres")
     mat = make_skin(images, uv.name)
     out.mkdir(parents=True, exist_ok=False)
     capture(scene, camera, arm, height, out, "baseline")
     body.data.materials[slot] = mat
     require(uv_digest(body.data, slot, uv) == (pin, faces), "skin layout changed")
     capture(scene, camera, arm, height, out, "candidate")
-    blend = out / "hero-h04-review.blend"
+    blend = out / ("hero-h04-height-review-NOT-EXPORT.blend" if height_review else "hero-h04-review.blend")
     bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     receipt = {"status":"MATERIAL_REVIEW_NOT_FINAL_ART", "sourceBlendSha256":m["sourceBlendSha256"],
                "skinUvSha256":pin, "skinFaces":faces, "tier":m["tier"], "identity":m["identity"],
                "mapManifestSha256":digest(manifest), "blender":bpy.app.version_string,
                "reviewKind":review_kind, "wardrobeBindings":wardrobe, "wardrobeReviewRef":m.get("wardrobeReviewRef"),
+               "detailMode":"LOCKED_HEIGHT_REVIEW_ONLY" if height_review else "SUPPLIED_MIKKTSPACE_NORMAL",
+               "heightEncoding":m.get("heightEncoding") if height_review else None,
+               "exportApproval":False, "sourceUvVerifiedAgainstCC0":height_review,
+               "recipeCommit":m.get("recipeCommit"), "inputLock":m.get("inputLock"),
                "files":{p.name:{"sha256":digest(p),"bytes":p.stat().st_size} for p in sorted(out.iterdir()) if p.is_file()}}
     (out / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 
