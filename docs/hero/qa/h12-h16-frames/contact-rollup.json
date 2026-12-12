@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:42:12.457Z",
-  "tip": "f00f5f066",
+  "utc": "2026-12-12T22:43:49.783Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -8,14 +8,20 @@
   },
   "clips": {
     "gather": {
-      "gapPalmSocketM": 0.071
+      "gapPalmSocketM": 0.071,
+      "fingerGapsM": {
+        "hand_r": 0.071,
+        "middle_01_r": 0.046,
+        "thumb_01_r": 0.038,
+        "index_03_r": 0.051,
+        "middle_03_r": 0.051
+      }
     },
     "craft": {
       "gapPalmSocketM": 0.071
     },
     "carry": {
-      "gapHandAdamLegs": 0.299,
-      "gapHandAdamTorso": 0.441
+      "gapHandAdamLegs": 0.299
     },
     "mount": {
       "reinProbe": {
@@ -28,5 +34,5 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs gap~0.30; gather/craft solid; contact HOLD (device)."
+  "note": "Slimmer axe grip; carry legs~0.30; contact HOLD (device)."
 }
