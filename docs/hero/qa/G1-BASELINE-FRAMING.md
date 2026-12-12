@@ -90,3 +90,21 @@ Personally inspected actual PNG 7c381e65b8326014aa1b1ad73cadc27105981f7f at 128b
 H08 #1398 G1.11/G1.12 has editable upper/lower pattern geometry; reported seam and clearance checks do not constitute fitted garment or sole contact evidence. No independent drape verdict without actual clothed pose. H02 source stage and H10 integration still need executor results. H16 requests one shared assembly, not more separate variants or artificial source reports. No new asset/render, browser test execution, runtime/default/main/merge/deploy by H16.
 
 Suggestions #363: preserve locked input, review refined groom with real alpha/texture only after the integrated first pass, use H04 baseline for matched comparison but require actual detail improvement, record full body and close-up on the same candidate.
+
+
+## G1.28 — corrected assembly pins and actual alpha groom comparison
+
+G1.26 discrepancy CLOSED at source-pin level: actual H01 lock 51347bcc at 2e7a69cae3df2800ca14feb05283d12346dd2372 now references all five H04 companion files at 128bda44. Independently fetched and verified 8/8 changed/added skin and lower-garment paths: prepare 93ebd5eb, apply 95e70ccb, visibility c74e03bf, UV 85450936, instructions f25ef14a; lower pattern 85e32393, receipt c6d869d4, cut sheet 5782d4d3. Recipe ce8db1f7 and three original maps unchanged. Actual Blender visibility remains untested. H01 approves lower cut for first review only, not final clothing/history. H08 G1.14 sewing runner still requires authored panel placement on actual post-rest source; no actual drape receipt.
+
+G1.27 static shoe join positive result (H16 #1393 comment 7642231246): actual upper 96bd1676 / sole 8da185b6, 128 unique ring points per foot against 64-edge sole top convex hull per foot, min margin -0.000000654mm (rounding), zero outside >0.1mm, shared plane Y=-.001m. This is a coplanar static fit, not a sewn or weighted shoe. Sole bottom -.006m requires new contact calibration.
+
+Independently decoded the eight original scanline SVG panels of H06 G1.5 e093612751a1f6cc4c67d4a5847cd01bfac71e80 at d998d89f, reconstructed exact RGB raster, personally viewed the actual original/refined pairs. Hair mask combines five grayscale values, excludes tan skin and background. This measures the supplied nearest-alpha CPU diagnostic, not an independent 3D render or Blender/mip behavior.
+
+| View | Visible hair old/new | Hair gained/lost pixels | Background-to-hair / hair-to-background pixels | 8-connected hair components old/new | Components 1–3 px old/new |
+|---|---:|---:|---:|---:|---:|
+| Front | 5459 / 5915 | 467 / 11 | 213 / 11 | 8 / 12 | 7 / 11 |
+| 3/4 | 10087 / 10494 | 416 / 9 | 259 / 9 | 5 / 13 | 4 / 12 |
+| Profile | 15409 / 15745 | 389 / 53 | 389 / 53 | 3 / 13 | 2 / 9 |
+| Rear | 17089 / 17291 | 213 / 11 | 213 / 11 | 7 / 10 | 6 / 9 |
+
+Compared to prior solid-card fringe-only review, actual alpha diagnostic shows visibly more irregular frontal hairline, some additional crown separation and projecting strands. Still dense almost black cap in profile/rear, abrupt temple wedge and uniform nape, with small disconnected-looking strands at crown and front. 8-connected pixel components are image-space fragmentation (not disconnected mesh or proof of shimmer); profile main component 15406→15704 pixels, non-main hair pixels 3→41. Check actual mip/AA stability and integrated warm-brown groom before accepting, do not remove natural strand breakup just to optimize a pixel statistic. First assembly retains original locked provisional ef931508; no silent replacement with 9186de29. No integrated Blender or browser receipt at check; no art acceptance or new model. Suggestions #363: execute actual assembly now; retain this comparative evidence for later groom revision; avoid further isolated tip changes or diagnostic loops. No main/runtime/default/merge/deploy.
