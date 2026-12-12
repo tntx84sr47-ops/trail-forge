@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T22:49:06.648Z",
+  "utc": "2026-12-12T22:50:55.723Z",
   "tip": "c1aed833a",
   "gates": {
     "framing": "PASS",
@@ -8,10 +8,14 @@
   },
   "clips": {
     "gather": {
-      "gapPalmSocketM": 0.071
+      "gapPalmSocketM": 0.08,
+      "tipIndex03": 0.043,
+      "tipMiddle03": 0.044
     },
     "craft": {
-      "gapPalmSocketM": 0.071
+      "gapPalmSocketM": 0.08,
+      "tipIndex03": 0.034,
+      "tipMiddle03": 0.033
     },
     "carry": {
       "gapHandAdamLegs": 0.259,
@@ -30,5 +34,5 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs gap~0.26; gather/craft solid; contact HOLD (device + final wrap)."
+  "note": "Carry legs~0.26; gather/craft tip curl tighter (~3–4cm tips); contact HOLD (device + final wrap)."
 }
