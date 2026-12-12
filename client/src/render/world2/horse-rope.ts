@@ -191,10 +191,10 @@ export class HorseRopes {
         const yaw = state.player.yaw;
         const rx = Math.cos(yaw), rz = -Math.sin(yaw); // right vector on XZ
         const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
-        // Rein attach at withers (not muzzle 1.25) so short tubes meet MH hands
-        const bitX = h.x + hy * 0.55;
-        const bitY = h.y + 1.5;
-        const bitZ = h.z + hz * 0.55;
+        // Withers target — tubes start at palms and run forward, clamped short so grip reads
+        const witX = h.x + hy * 0.55;
+        const witY = h.y + 1.5;
+        const witZ = h.z + hz * 0.55;
         let left = reinHands?.l;
         let right = reinHands?.r;
         if (!left || !right) {
@@ -205,9 +205,20 @@ export class HorseRopes {
           left = { x: p.x + fx * 0.25 - rx * 0.18, y: handY, z: p.z + fz * 0.25 - rz * 0.18 };
           right = { x: p.x + fx * 0.25 + rx * 0.18, y: handY, z: p.z + fz * 0.25 + rz * 0.18 };
         }
-        // Start exactly at MH hands (no outward nudge — that floated tubes off the grip)
-        this.drawReinTube(left.x, left.y, left.z, bitX - rx * 0.1, bitY, bitZ - rz * 0.1, 0.05);
-        this.drawReinTube(right.x, right.y, right.z, bitX + rx * 0.1, bitY, bitZ + rz * 0.1, 0.05);
+        const toward = (hand: { x: number; y: number; z: number }, side: number) => {
+          const tx = witX + rx * side * 0.08;
+          const ty = witY;
+          const tz = witZ + rz * side * 0.08;
+          const dx = tx - hand.x, dy = ty - hand.y, dz = tz - hand.z;
+          const len = Math.hypot(dx, dy, dz) || 1;
+          const maxLen = 0.38; // short held rein — never a long float to the muzzle
+          const s = Math.min(1, maxLen / len);
+          return { x: hand.x + dx * s, y: hand.y + dy * s, z: hand.z + dz * s };
+        };
+        const lEnd = toward(left, -1);
+        const rEnd = toward(right, 1);
+        this.drawReinTube(left.x, left.y, left.z, lEnd.x, lEnd.y, lEnd.z, 0.04);
+        this.drawReinTube(right.x, right.y, right.z, rEnd.x, rEnd.y, rEnd.z, 0.04);
         this.stats.reins = 2;
         n += 2; // count toward segments so QA receipts stay comparable
       }

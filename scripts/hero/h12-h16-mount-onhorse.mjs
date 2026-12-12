@@ -156,20 +156,27 @@ const reinProbe = await page.evaluate(() => {
   const root = tf.scene.getObjectByName('char-hero-adult');
   const h = st.horses.find((x) => x.mounted) ?? st.horses[0];
   if (!root || !h) return null;
-  const yaw = st.player.yaw ?? 0;
   const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
-  const bit = { x: h.x + hy * 0.55, y: h.y + 1.5, z: h.z + hz * 0.55 };
-  const dist = (bone) => {
+  const wit = { x: h.x + hy * 0.55, y: h.y + 1.5, z: h.z + hz * 0.55 };
+  const handLen = (bone) => {
     const o = root.getObjectByName(bone);
     if (!o) return null;
     const x = o.matrixWorld.elements[12], y = o.matrixWorld.elements[13], z = o.matrixWorld.elements[14];
-    return Math.round(Math.hypot(x - bit.x, y - bit.y, z - bit.z) * 1000) / 1000;
+    const dx = wit.x - x, dy = wit.y - y, dz = wit.z - z;
+    const full = Math.hypot(dx, dy, dz);
+    return {
+      fullM: Math.round(full * 1000) / 1000,
+      tubeM: Math.round(Math.min(full, 0.38) * 1000) / 1000,
+    };
   };
+  const l = handLen('hand_l');
+  const r = handLen('hand_r');
   return {
-    gapHandLBitM: dist('hand_l'),
-    gapHandRBitM: dist('hand_r'),
-    gapMiddleLBitM: dist('middle_01_l'),
-    gapMiddleRBitM: dist('middle_01_r'),
+    gapHandLWithersM: l?.fullM ?? null,
+    gapHandRWithersM: r?.fullM ?? null,
+    reinTubeLM: l?.tubeM ?? null,
+    reinTubeRM: r?.tubeM ?? null,
+    maxTubeM: 0.38,
   };
 });
 await writeFile(
@@ -182,8 +189,8 @@ await writeFile(
     stats,
     reinProbe,
     shots: ['mid', 'close', 'side', 'front'],
-    seat: 'astride + riderLift 1.40; horse back-offset 0.18 (mid-barrel) + moderated thigh wrap',
-    reins: 'forward arm reach + HorseRopes palm→bit tubes',
+    seat: 'astride + riderLift 1.45; horse back-offset 0.18 (mid-barrel) + moderated thigh wrap',
+    reins: 'short palm→withers tubes clamped to 0.38m (held-grip read)',
     fade: 'ridden horse skipped in fadeNearBodies (opaque seat read)',
     pages_dispatch: false,
   }, null, 2) + '\n',

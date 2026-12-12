@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T21:37:26.984Z",
-  "tip": "7f7a9c4e2",
+  "utc": "2026-12-12T21:41:06.529Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -15,8 +15,7 @@
         "thumb_01_r": 0.034,
         "index_03_r": 0.053,
         "middle_03_r": 0.056
-      },
-      "grip": "rightPalmContact + handle z=0 + tight gather wrap from pristine"
+      }
     },
     "craft": {
       "gapPalmSocketM": 0.073,
@@ -25,33 +24,25 @@
         "middle_01_r": 0.046,
         "thumb_01_r": 0.034,
         "index_03_r": 0.04,
-        "middle_03_r": 0.041,
-        "hand_l": 1.047,
-        "middle_01_l": 1.103
-      },
-      "grip": "tight craft wrap + handle z=0; seek 0.48 polish window; tipGaps ~4cm"
+        "middle_03_r": 0.041
+      }
     },
     "carry": {
-      "carried": true,
-      "gapHandAdam": 0.863
+      "carried": true
     },
     "mount": {
-      "seat": "astride + riderLift 1.40; horse back-offset 0.18 (mid-barrel) + moderated thigh wrap",
-      "reins": "forward arm reach + HorseRopes palm\u2192bit tubes",
+      "seat": "astride + riderLift 1.45; horse back-offset 0.18 (mid-barrel) + moderated thigh wrap",
+      "reins": "short palm\u2192withers tubes clamped to 0.38m (held-grip read)",
       "reinProbe": {
-        "gapHandLBitM": 0.564,
-        "gapHandRBitM": 0.564,
-        "gapMiddleLBitM": 0.66,
-        "gapMiddleRBitM": 0.66
+        "gapHandLWithersM": 0.341,
+        "gapHandRWithersM": 0.341,
+        "reinTubeLM": 0.341,
+        "reinTubeRM": 0.341,
+        "maxTubeM": 0.38
       },
-      "fade": "ridden horse skipped in fadeNearBodies (opaque seat read)",
-      "ropeStats": {
-        "segments": 2,
-        "rails": 5,
-        "reins": 2
-      }
+      "fade": "ridden horse skipped in fadeNearBodies (opaque seat read)"
     }
   },
   "pages_dispatch": false,
-  "note": "Lead contact rollup; mount rein attach at withers + forward reach; wrap suite prior."
+  "note": "Short held reins (\u22640.38m) from MH palms toward withers; mid-barrel seat."
 }
