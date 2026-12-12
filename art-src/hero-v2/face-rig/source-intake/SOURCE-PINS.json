@@ -1,0 +1,312 @@
+{
+  "status": "unapproved source escrow only; not a production rig",
+  "source_repo": "makehumancommunity/makehuman",
+  "source_commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+  "body_source_escrow": "b568ca6c3bb21b820ce64bc396a56d1c89efd0e4",
+  "license": "CC0-1.0 bundled graphical assets; no upstream program code",
+  "selection": "17 source facial channels across all three upstream expression target sets; folder names retained only for reproducibility; no identity selected. Both eye proxies and matching material/texture. No teeth/tongue included; absent in selected upstream tree.",
+  "files": [
+    {
+      "path": "LICENSE.ASSETS.md",
+      "sha": "f3ede1fc3318f8d794e2cb51924186c62f02f71a",
+      "size": 6962
+    },
+    {
+      "path": "LICENSE.md",
+      "sha": "5d1a49d31ebdaa46b06c52eae2c005c678a63ffa",
+      "size": 3598
+    },
+    {
+      "path": "makehuman/data/eyes/high-poly/high-poly.mhclo",
+      "sha": "22bc5f77f398c59088804f7f4c9bb0e39d38661d",
+      "size": 72490
+    },
+    {
+      "path": "makehuman/data/eyes/high-poly/high-poly.obj",
+      "sha": "01562a9caf4dca9ebb1fd5c24db083c17e724330",
+      "size": 100882
+    },
+    {
+      "path": "makehuman/data/eyes/low-poly/low-poly.mhclo",
+      "sha": "fdf7e4089fa66d7dcd6fc277d028884fbce1f410",
+      "size": 1344
+    },
+    {
+      "path": "makehuman/data/eyes/low-poly/low-poly.obj",
+      "sha": "ec35d14bd580ed9ec80ac57d48a4f01377b5f899",
+      "size": 6604
+    },
+    {
+      "path": "makehuman/data/eyes/materials/brown.mhmat",
+      "sha": "4935d95e41a628307ed01278908c0fe48220b031",
+      "size": 1247
+    },
+    {
+      "path": "makehuman/data/eyes/materials/brown_eye.png",
+      "sha": "bda1b4b0d94f4b7b34ca4f58063eab04f05cd2e7",
+      "size": 610817
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/eye-left-closure.target",
+      "sha": "bcf411d8f2fe82bec8e3fff710c1d02ab9550c2b",
+      "size": 3859
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/eye-left-opened-up.target",
+      "sha": "043487311dd8e1eae98cc8d335585f2185aaf7b6",
+      "size": 3967
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/eye-left-slit.target",
+      "sha": "94c8e27657c6a0f1d4e17d8c74c58267c15da97a",
+      "size": 5136
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/eye-right-closure.target",
+      "sha": "840e6ed7bbe2a866b5db48cea694305e2867503b",
+      "size": 3686
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/eye-right-opened-up.target",
+      "sha": "bfdefbf44ceaaf5fe929ac9d4803934737bc5cc7",
+      "size": 3801
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/eye-right-slit.target",
+      "sha": "06fd36a1a54532e74b5cd71bdeb0a7fb49e3c3da",
+      "size": 5118
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/eyebrows-left-down.target",
+      "sha": "f961f523304949b35cd46476ab7561989a9062f4",
+      "size": 1629
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/eyebrows-left-inner-up.target",
+      "sha": "4a53c7be25173be8e14692dacb6562340c5b8069",
+      "size": 1321
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/eyebrows-right-down.target",
+      "sha": "b8ae4adf116118711a10bb3e2ef9b3b582588c42",
+      "size": 1579
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/eyebrows-right-inner-up.target",
+      "sha": "e4824f320fced97f03f94e0b67e3f974cd323b7b",
+      "size": 1256
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/mouth-compression.target",
+      "sha": "8cd74a0db2dddc3201285fca8eb228be852020b6",
+      "size": 12995
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/mouth-corner-puller.target",
+      "sha": "cdb834d28857efa04e38f3c67d1cd1a69fd8712c",
+      "size": 14083
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/mouth-depression.target",
+      "sha": "917a1982a8a1ad0296a3e7a6abdf358bb0729cc8",
+      "size": 11714
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/mouth-elevation.target",
+      "sha": "e1563b7cb5e88fd301883ba5dff69dfe0d803405",
+      "size": 11080
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/mouth-open.target",
+      "sha": "3969ccf506d825c027c2f20c4cafa6996d754068",
+      "size": 26993
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/mouth-pursing.target",
+      "sha": "e03410512c52d7302100f85ad0de9ff625bfb118",
+      "size": 15125
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/african/neck-platysma.target",
+      "sha": "836d3b91cfa07fa75a358e008edf72780bcbd5c7",
+      "size": 16169
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/eye-left-closure.target",
+      "sha": "9d79b6be9dc69a69c065e608fcc6e13db5de7d36",
+      "size": 3926
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/eye-left-opened-up.target",
+      "sha": "043487311dd8e1eae98cc8d335585f2185aaf7b6",
+      "size": 3967
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/eye-left-slit.target",
+      "sha": "2c19b6486a878e91324fdbb6b58cb4007d36744a",
+      "size": 5263
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/eye-right-closure.target",
+      "sha": "1b15e49f9e441fdf4a81a6db652487432ef6884e",
+      "size": 3756
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/eye-right-opened-up.target",
+      "sha": "bfdefbf44ceaaf5fe929ac9d4803934737bc5cc7",
+      "size": 3801
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/eye-right-slit.target",
+      "sha": "2528231574ae468917097340cc89fbab9cb5cbc8",
+      "size": 2939
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/eyebrows-left-down.target",
+      "sha": "f961f523304949b35cd46476ab7561989a9062f4",
+      "size": 1629
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/eyebrows-left-inner-up.target",
+      "sha": "4a53c7be25173be8e14692dacb6562340c5b8069",
+      "size": 1321
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/eyebrows-right-down.target",
+      "sha": "b8ae4adf116118711a10bb3e2ef9b3b582588c42",
+      "size": 1579
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/eyebrows-right-inner-up.target",
+      "sha": "e4824f320fced97f03f94e0b67e3f974cd323b7b",
+      "size": 1256
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/mouth-compression.target",
+      "sha": "7bc80221c4f714c273924aad5616c8a710bf21f2",
+      "size": 13039
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/mouth-corner-puller.target",
+      "sha": "d68d7ad1f2b34d63e160a032704fe511279c7f0c",
+      "size": 15163
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/mouth-depression.target",
+      "sha": "acb7c49e8c299fd28063ac97701d3c5fd040707b",
+      "size": 12263
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/mouth-elevation.target",
+      "sha": "114367275833961c98dbb70a1f296744e5e76f62",
+      "size": 11716
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/mouth-open.target",
+      "sha": "9f390cbdb800a91c75a40fbe1e1d7dfe5771a132",
+      "size": 26859
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/mouth-pursing.target",
+      "sha": "27b17dc1321b0c5c6557031b46ab8b952ddd14fc",
+      "size": 17135
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/asian/neck-platysma.target",
+      "sha": "ee39512519b999915a52a80e74083d131cd2e64d",
+      "size": 17628
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/eye-left-closure.target",
+      "sha": "f2024832c3f1ba20dee602aa5c9b6f9837d4969e",
+      "size": 3946
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/eye-left-opened-up.target",
+      "sha": "043487311dd8e1eae98cc8d335585f2185aaf7b6",
+      "size": 3967
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/eye-left-slit.target",
+      "sha": "94c8e27657c6a0f1d4e17d8c74c58267c15da97a",
+      "size": 5136
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/eye-right-closure.target",
+      "sha": "ce1995bbca64c354d584a5a78bec31ca9bebabfa",
+      "size": 3776
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/eye-right-opened-up.target",
+      "sha": "bfdefbf44ceaaf5fe929ac9d4803934737bc5cc7",
+      "size": 3801
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/eye-right-slit.target",
+      "sha": "06fd36a1a54532e74b5cd71bdeb0a7fb49e3c3da",
+      "size": 5118
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/eyebrows-left-down.target",
+      "sha": "f961f523304949b35cd46476ab7561989a9062f4",
+      "size": 1629
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/eyebrows-left-inner-up.target",
+      "sha": "4a53c7be25173be8e14692dacb6562340c5b8069",
+      "size": 1321
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/eyebrows-right-down.target",
+      "sha": "b8ae4adf116118711a10bb3e2ef9b3b582588c42",
+      "size": 1579
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/eyebrows-right-inner-up.target",
+      "sha": "e4824f320fced97f03f94e0b67e3f974cd323b7b",
+      "size": 1256
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/mouth-compression.target",
+      "sha": "7bc80221c4f714c273924aad5616c8a710bf21f2",
+      "size": 13039
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/mouth-corner-puller.target",
+      "sha": "d68d7ad1f2b34d63e160a032704fe511279c7f0c",
+      "size": 15163
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/mouth-depression.target",
+      "sha": "acb7c49e8c299fd28063ac97701d3c5fd040707b",
+      "size": 12263
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/mouth-elevation.target",
+      "sha": "92cec43d12af5d0767b88cf8f039dcc6873cb894",
+      "size": 11104
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/mouth-open.target",
+      "sha": "b311ca53b5adc1e1494ab95aafb11b8d9ef76ec5",
+      "size": 26815
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/mouth-pursing.target",
+      "sha": "53e09085beb52202123b9994931ae5d3c5951d2a",
+      "size": 16023
+    },
+    {
+      "path": "makehuman/data/targets/expression/units/caucasian/neck-platysma.target",
+      "sha": "ee39512519b999915a52a80e74083d131cd2e64d",
+      "size": 17628
+    }
+  ],
+  "texture_transfer": "decoded existing pinned project texture JSON; exact upstream PNG blob verified",
+  "verification": {
+    "files": 59,
+    "exact_git_blob_and_size_matches": 59,
+    "total_bytes": 1230259
+  },
+  "suggestions": "Use after H01/H02/H03 approval; adapt on joined topology, verify visible closure/contact/gaze, H10 final export. No main merge."
+}
