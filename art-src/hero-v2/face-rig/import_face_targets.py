@@ -242,6 +242,88 @@ def rest_mapped_deltas(target, ids, raw_matrix, differential):
     return [transform(transform(target.get(i,(0.,0.,0.)),raw_matrix),differential[i]) for i in ids]
 
 
+# Exact source-space review shapes on the single starter recipe. This is
+# deliberately a static inspection mode, not a production expression bank.
+REVIEW_REF = '2b578282e8cc616a4884a297d392d73d4f90669b'
+REVIEW_FILES = {
+    'expressive-face-review.json': '626e30a71fa728b49e831b79ac9ba9230d571e7a',
+    'expression-review.json': '86ed7746303f442db8c726260dd5473ba583944f',
+    'articulation-review.json': '9655d2908674a1b534914e6163b2d7b4eac33681',
+    'mouth-local-correctives-review.json': '98a526a3b102569642415a662650bed4e8966aaa',
+}
+REVIEW_CHOICES = ('neutral','friendly','attentive','concern','effort',
+                  'mouth25-base','mouth25-lift','mouth50-base','mouth50-lift',
+                  'blink-left','blink-right','blink-both')
+
+
+def review_json(root, name):
+    data = (root/name).read_bytes()
+    if git_blob(data) != REVIEW_FILES[name]:
+        raise ValueError('exact review blob mismatch: '+name)
+    return json.loads(data)
+
+
+def exact_review_source(source, reference, digest):
+    if hashlib.sha256(source).hexdigest() != digest or git_blob(reference) != REVIEW_REF:
+        raise ValueError('review source/reference pin mismatch')
+    j = json.loads(reference)
+    if j['base'] != BASE_BLOB or j['recipeCommit'] != 'c627aa4e1985f0dc46a69ebfc733bb2e22e24491':
+        raise ValueError('wrong starter review recipe')
+    coords = [tuple(map(float,line.split()[1:])) for line in source.decode().splitlines()
+              if line.startswith('v ')]
+    ref = j['positions']
+    if len(coords) != 19158 or len(ref) != len(coords):
+        raise ValueError('full source-order stage required')
+    worst = 0.
+    for i,(p,q) in enumerate(zip(coords,ref)):
+        if len(p)!=3 or len(q)!=3 or not all(map(math.isfinite,(*p,*q))):
+            raise ValueError('invalid review coordinate')
+        e = math.dist(p,q)
+        if e > 2e-7:
+            raise ValueError('different review identity at source ID '+str(i))
+        worst = max(worst,e)
+    return worst
+
+
+def compose_review_pose(name, root):
+    """One exact static shape, with no implicit jaw motion or helper export."""
+    if name not in REVIEW_CHOICES:
+        raise ValueError('unknown review pose')
+    result = {}
+    def add(rows, scale=1.):
+        seen = set()
+        for i,x,y,z in rows:
+            if type(i) is not int or not 0 <= i < 19158 or i in seen or not all(map(math.isfinite,(x,y,z))):
+                raise ValueError('invalid/duplicate source review row')
+            seen.add(i)
+            old = result.get(i,(0.,0.,0.))
+            result[i] = tuple(a+scale*b for a,b in zip(old,(x,y,z)))
+    if name in REVIEW_CHOICES[:5]:
+        j = review_json(root,'expressive-face-review.json')
+        add(next(p['rows'] for p in j['poses'] if p['name']==name))
+        u = 0.
+    else:
+        j = review_json(root,'expression-review.json')
+        records = {p['name']:p['rows'] for p in j['records']}
+        u = 0.
+        if name.startswith('blink'):
+            if name in ('blink-left','blink-both'):
+                add(records['eye-left-closure'])
+            if name in ('blink-right','blink-both'):
+                add(records['eye-right-closure'])
+        else:
+            u = .25 if name.startswith('mouth25') else .5
+            lift = name.endswith('-lift')
+            # Existing upper-lip shape already contains mouth-open .1.
+            add(records['mouth-open'],u-(.1 if lift else 0.))
+            if lift:
+                j = review_json(root,'articulation-review.json')
+                add(next(p['rows'] for p in j['poses'] if p['name']=='upper-lip'))
+            j = review_json(root,'mouth-local-correctives-review.json')
+            add(next(p['rows'] for p in j['keys'] if p['u']==u))
+    return {i:d for i,d in result.items() if any(d)},u
+
+
 def source_bank(root, count):
     manifest = json.loads((root/'SOURCE-PINS.json').read_text())
     if manifest['source_commit'] != 'a8bc2d54ff0ac92e78ff71431b1023eda42bf482':
@@ -354,6 +436,9 @@ def main(argv):
     p.add_argument('--matrix', nargs=9, type=float, help='Raw hm08 delta to mesh-local 3x3, row major; approved by H02/H10')
     p.add_argument('--rest-bake-receipt', type=pathlib.Path)
     p.add_argument('--rest-bake-sha256')
+    p.add_argument('--review-pose', choices=REVIEW_CHOICES)
+    p.add_argument('--review-source-obj', type=pathlib.Path)
+    p.add_argument('--review-reference-json', type=pathlib.Path)
     p.add_argument('--output-blend', type=pathlib.Path)
     a = p.parse_args(argv)
     if a.self_test:
@@ -369,7 +454,24 @@ def main(argv):
     if git_blob(base) != BASE_BLOB:
         p.error('base mesh pin mismatch')
     count, body = source_body(base)
-    bank, names = source_bank(a.source_intake, count)
+    if a.review_pose:
+        if a.review_source_obj is None or a.review_reference_json is None:
+            p.error('exact review mode requires source OBJ and pinned reference JSON')
+        if any(abs(w-1/3)>1e-8 for w in a.weights):
+            p.error('exact review mode uses the pinned equal-third source blend only')
+        try:
+            review_error = exact_review_source(a.review_source_obj.read_bytes(),
+                                               a.review_reference_json.read_bytes(),
+                                               a.approved_source_sha256.lower())
+            review_rows, review_jaw = compose_review_pose(a.review_pose,
+                        pathlib.Path(__file__).resolve().parent/'starter-review-fit')
+        except ValueError as exc:
+            p.error(str(exc))
+        names = ['H05_REVIEW_'+a.review_pose]
+    else:
+        if a.review_source_obj is not None or a.review_reference_json is not None:
+            p.error('review source inputs require --review-pose')
+        bank, names = source_bank(a.source_intake, count)
     m = [a.matrix[i:i+3] for i in (0,3,6)]
     det = m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0])
     if not all(map(math.isfinite,a.matrix)) or not math.isfinite(det) or abs(det)<1e-12:
@@ -396,7 +498,7 @@ def main(argv):
     omitted_nonbody = {}
     present = set(ids)
     for name in names:
-        raw = blend_targets([bank[g][name] for g in GROUPS], a.weights)
+        raw = review_rows if a.review_pose else blend_targets([bank[g][name] for g in GROUPS], a.weights)
         prepared[name] = rest_mapped_deltas(raw, ids, m, differential)
         omitted_nonbody[name] = sorted(set(raw).difference(present).difference(body))
     basis = obj.shape_key_add(name='Basis', from_mix=False)
@@ -407,8 +509,14 @@ def main(argv):
         key.value = 0.
         for i, v in enumerate(delta):
             key.data[i].co = tuple(basis.data[i].co[j]+v[j] for j in range(3))
+    if a.review_pose:
+        # Deliberately leave value zero; H10 must choose one static pose and
+        # review body/jaw double-skinning before coupling the oral adapter.
+        obj['h05_static_review_only'] = True
+        obj['h05_review_pose'] = a.review_pose
+        obj['h05_review_jaw_candidate'] = review_jaw
     bpy.ops.wm.save_as_mainfile(filepath=str(a.output_blend.resolve()), compress=True)
-    print(json.dumps({'status':'candidate shapes only; artist/contact/export review required', 'keys':names, 'vertices':len(ids), 'input_sha256':a.input_sha256, 'output_sha256':hashlib.sha256(a.output_blend.read_bytes()).hexdigest(), 'weights':a.weights, 'matrix':m, 'source_id_attribute':a.source_id_attribute, 'approved_source_sha256':a.approved_source_sha256, 'rest_bake_sha256':a.rest_bake_sha256,'omitted_nonbody_source_ids':omitted_nonbody}, indent=2))
+    print(json.dumps({'status':'candidate shapes only; artist/contact/export review required', 'keys':names, 'vertices':len(ids), 'input_sha256':a.input_sha256, 'output_sha256':hashlib.sha256(a.output_blend.read_bytes()).hexdigest(), 'weights':a.weights, 'matrix':m, 'source_id_attribute':a.source_id_attribute, 'approved_source_sha256':a.approved_source_sha256, 'rest_bake_sha256':a.rest_bake_sha256,'review_pose':a.review_pose,'review_jaw_candidate':review_jaw if a.review_pose else None,'review_source_max_error_dm':review_error if a.review_pose else None,'omitted_nonbody_source_ids':omitted_nonbody}, indent=2))
 
 
 if __name__ == '__main__':
