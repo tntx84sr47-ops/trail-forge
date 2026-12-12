@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T23:05:57.120Z",
+  "utc": "2026-12-12T23:06:50.321Z",
   "tip": "de97d1210",
   "gates": {
     "framing": "PASS",
@@ -14,9 +14,8 @@
     },
     "craft": {
       "gapPalmSocketM": 0.08,
-      "tipIndex03": 0.03,
-      "tipMiddle03": 0.026,
-      "knifeGrip": "0.028x0.026"
+      "tipIndex03": 0.027,
+      "tipMiddle03": 0.022
     },
     "carry": {
       "gapHandAdamLegs": 0.248,
@@ -36,7 +35,7 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs~0.25; gather tips~3.6cm; craft~2.6cm; reins clamp 0.35; wrap cams added; contact HOLD (device + final wrap).",
+  "note": "Carry legs~0.25; gather tips~3.6cm; craft tips~2.2–2.7cm; reins 0.35; wrap cams; contact HOLD (device + final wrap).",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
