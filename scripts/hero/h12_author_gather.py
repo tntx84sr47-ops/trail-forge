@@ -71,11 +71,27 @@ def polish_gather(arm) -> dict:
             ("hand_r", (-25.0, 0.0, 10.0)),
             ("upperarm_l", (-12.0, -8.0, 0.0)),
             ("lowerarm_l", (-18.0, 0.0, 0.0)),
+            # Right-hand axe grip curl (MH local +X)
+            ("index_01_r", (55.0, 0.0, 0.0)),
+            ("index_02_r", (45.0, 0.0, 0.0)),
+            ("index_03_r", (35.0, 0.0, 0.0)),
+            ("middle_01_r", (58.0, 0.0, 0.0)),
+            ("middle_02_r", (48.0, 0.0, 0.0)),
+            ("middle_03_r", (35.0, 0.0, 0.0)),
+            ("ring_01_r", (55.0, 0.0, 0.0)),
+            ("ring_02_r", (45.0, 0.0, 0.0)),
+            ("ring_03_r", (32.0, 0.0, 0.0)),
+            ("pinky_01_r", (50.0, 0.0, 0.0)),
+            ("pinky_02_r", (40.0, 0.0, 0.0)),
+            ("pinky_03_r", (28.0, 0.0, 0.0)),
+            ("thumb_01_r", (25.0, 35.0, 0.0)),
+            ("thumb_02_r", (30.0, 0.0, 0.0)),
+            ("thumb_03_r", (25.0, 0.0, 0.0)),
         ),
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "chop reach + wrist flex (quaternion)"
+    meta["intent"] = "chop reach + axe grip curl (quaternion)"
     return meta
 
 

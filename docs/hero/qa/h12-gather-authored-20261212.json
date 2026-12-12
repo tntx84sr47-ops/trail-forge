@@ -6,8 +6,8 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-gather.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-gather-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-gather-h12.glb",
-  "sha256": "aba179b37444a3ab6d79d6bb7751e9987bebff14c94ed67e8cd8c9cac2687160",
-  "bytes": 3664144,
+  "sha256": "f4b2490a11b921cb310aebca7e7278b38aff67cbe07f97154eb8796006db6b41",
+  "bytes": 3832216,
   "authoring": {
     "frame0": 0.0,
     "frame1": 701.1719970703125,
@@ -94,12 +94,162 @@
         ],
         "mode": "quaternion_fcurve",
         "keys": 24
+      },
+      {
+        "bone": "index_01_r",
+        "delta_deg": [
+          55.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "index_02_r",
+        "delta_deg": [
+          45.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "index_03_r",
+        "delta_deg": [
+          35.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "middle_01_r",
+        "delta_deg": [
+          58.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "middle_02_r",
+        "delta_deg": [
+          48.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "middle_03_r",
+        "delta_deg": [
+          35.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "ring_01_r",
+        "delta_deg": [
+          55.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "ring_02_r",
+        "delta_deg": [
+          45.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "ring_03_r",
+        "delta_deg": [
+          32.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "pinky_01_r",
+        "delta_deg": [
+          50.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "pinky_02_r",
+        "delta_deg": [
+          40.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "pinky_03_r",
+        "delta_deg": [
+          28.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "thumb_01_r",
+        "delta_deg": [
+          25.0,
+          35.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "thumb_02_r",
+        "delta_deg": [
+          30.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "thumb_03_r",
+        "delta_deg": [
+          25.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
       }
     ],
     "layered": true,
     "action": "H12_Gather",
     "mid": 315.52739868164065,
-    "intent": "chop reach + wrist flex (quaternion)"
+    "intent": "chop reach + axe grip curl (quaternion)"
   },
   "samples": {
     "start": {
