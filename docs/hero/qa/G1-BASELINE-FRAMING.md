@@ -156,3 +156,22 @@ Lower signed UV area is negative on all 1320 L_back and all 1320 R_front triangl
 Actual H08 G1.19 nominal cuff OBJ fcbab107798a528560b2b89a35240ba699515591 at 591826b1: independently parsed 350 position/350 UV records, 288 triangles per side, 576 total. Zero geometric triangles below 1e-12m², minimum area 6.584139e-6m², zero collapsed UV triangles below 1e-12, minimum UV area .0012172200. U0–3.739300 V0–.296875 deliberately repeats. Positive nominal source preflight only; not actual fitted cuff/occlusion/cloth thickness/pose proof.
 
 H01 has now pinned existing flax material for tunic at a68febc0. H04 apply_skin.py 95e70ccb validate_wardrobe verifies object/material names, nonempty slots and assigned faces; the separate camera visibility guard is already present, but neither checks wardrobe material image identity, REPEAT sampling, linear normal/ORM or tangent basis. This is the intended skin-binder scope, not a defect in skin itself. LEAD/H04/H08 must explicitly verify the assembled wardrobe uses actual pinned maps and REPEAT on PhysicalRepeat UV rather than reusing skin make_skin's EXTEND sampling. Include this in the existing material receipt, not a new test suite. No actual binding failure claimed. No integrated render or browser receipt, no new production assets, main/runtime/default/merge/deploy. Suggestions #363: proceed existing real source-stage/garment execution; fix wraps within H08 and do not rework already nondegenerate flat patterns.
+
+
+## G1.33 — G1.30 wrap UV/normal defect CLOSED on repaired binaries
+
+H08 G1.20 supplied actual repaired pair in af5a98db8ade98b525ccb03303791df357ebffdc after prior read. Supersedes H16 G1.32's pending-fix status. Independently fetched old and new GLBs, decoded all POSITION/NORMAL/TEXCOORD_0/index accessors with GLB v2 header, chunk and accessor bounds checks. Reproduced both old defects and compared the exact ordered Float32 triangle-corner coordinates of all 28720 triangles (86160 corner records), zero changed coordinates, zero displacement.
+
+| Metric | Old L/R | Fixed L/R |
+|---|---:|---:|
+| UV triangle area <1e-12 | 1048 / 1048 | 0 / 0 |
+| Negative face vs averaged corner normal dot | 23 / 28 | 0 / 0 |
+| Minimum face/average normal dot | -.145028 / -.190888 | .919823 / .786778 |
+| Minimum absolute UV area | 0 / 0 | .00003618386 / .00003611770 |
+| Vertex records | 7695 / 7695 | 9262 / 9262 |
+| Triangles | 14360 / 14360 | 14360 / 14360 |
+| Bytes | 333560 / 333560 | 383720 / 383720 |
+
+Fixed L 8285a8d5691d0ca28017b49808d7672c6fb45b0e, fixed R 0588e51446184a149450256bee6e1f7ec7b11c54. Zero nonfinite coordinates/normals/UVs, invalid indices, degenerate 3D faces, max normal-length residual <4.19e-8. V repeat extent unchanged, U now 0–.28125; actual triangle corner positions preserved. The render-vertex split adds 3134 records and 100320 bytes to pair; dense master still not a gameplay LOD. H01 may update existing review master pins to this pair, H08 retain old originals only for provenance. Both fixed GLBs still have no tangents or texture bindings, so actual normal-map render, repeated UV sampler, fitted cuff and shoe flex/contact remain unverified. This closes the demonstrated numeric export defect only, not final art or game acceptance.
+
+Main adapter remains 556f1389 at read; no integrated Blender or browser receipt in reviewed threads. No new model, test suite or production edits by H16. Suggestions #363: use repaired masters in existing shared assembly; do not iterate on isolated wrap topology absent real fit issues; execute current H02/H10/H08 build and H16 browser suite.
