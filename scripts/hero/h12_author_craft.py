@@ -13,9 +13,10 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Euler, Vector
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from h12_author_lib import frame_span, polish_window  # noqa: E402
 SRC = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-craft-h12.glb"
 BLEND = ROOT / "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-craft.blend"
 OUT_GLB = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-craft-h12.glb"
@@ -39,27 +40,9 @@ def find_armature():
     raise RuntimeError("no armature in craft reference")
 
 
-def action_fcurves(action):
-    """Blender 5 layered Actions: fcurves live on the slot channelbag."""
-    if not action.layers:
-        return []
-    strip = action.layers[0].strips[0]
-    slot = action.slots[0] if action.slots else None
-    if slot is None:
-        return []
-    bag = strip.channelbag(slot)
-    return list(bag.fcurves)
-
-
-def frame_span(action) -> tuple[float, float]:
-    frames = sorted({kp.co.x for fc in action_fcurves(action) for kp in fc.keyframe_points})
-    if len(frames) < 5:
-        raise RuntimeError("too few keyframes")
-    return frames[0], frames[-1]
-
 
 def polish_craft(arm) -> dict:
-    """Subtle authored polish: deepen forward reach + wrist flex in mid Action."""
+    """Action polish via quaternion fcurves on the mid window."""
     action = arm.animation_data.action if arm.animation_data else None
     if action is None:
         for a in bpy.data.actions:
@@ -75,29 +58,26 @@ def polish_craft(arm) -> dict:
 
     f0, f1 = frame_span(action)
     mid = f0 + 0.45 * (f1 - f0)
-    span = max(1.0, f1 - f0)
+    meta = polish_window(
+        action,
+        center=mid,
+        half_width=0.22,
+        deltas=(
+            ("spine_02", (6.0, 0.0, 0.0)),
+            ("spine_03", (10.0, 0.0, 0.0)),
+            ("upperarm_r", (-28.0, 20.0, 0.0)),
+            ("lowerarm_r", (-48.0, 0.0, 0.0)),
+            ("hand_r", (-20.0, 0.0, 8.0)),
+            ("upperarm_l", (-22.0, -18.0, 0.0)),
+            ("lowerarm_l", (-40.0, 0.0, 0.0)),
+            ("hand_l", (-15.0, 0.0, -6.0)),
+        ),
+    )
+    meta["action"] = ACTION_NAME
+    meta["mid"] = mid
+    meta["intent"] = "two-hand craft work (quaternion)"
+    return meta
 
-    bpy.context.view_layer.objects.active = arm
-    bpy.ops.object.mode_set(mode="POSE")
-    polished = []
-    for bname, axis, delta, window in (
-        ("lowerarm_r", 0, math.radians(-6), 0.18),
-        ("hand_r", 0, math.radians(-8), 0.18),
-        ("spine_03", 0, math.radians(3), 0.22),
-    ):
-        pb = arm.pose.bones.get(bname)
-        if not pb:
-            continue
-        pb.rotation_mode = "XYZ"
-        for t in (mid - window * span, mid, mid + window * span):
-            fr = int(round(t))
-            bpy.context.scene.frame_set(fr)
-            weight = 1.0 if abs(t - mid) < 0.01 else 0.45
-            arm.pose.bones[bname].rotation_euler[axis] += delta * weight
-            arm.pose.bones[bname].keyframe_insert(data_path="rotation_euler", index=axis, frame=fr)
-        polished.append({"bone": bname, "axis": axis, "delta_deg": round(math.degrees(delta), 2)})
-    bpy.ops.object.mode_set(mode="OBJECT")
-    return {"action": ACTION_NAME, "frame0": f0, "frame1": f1, "mid": mid, "polish": polished, "layered": True}
 
 
 def measure(arm) -> dict:

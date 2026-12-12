@@ -1,36 +1,105 @@
 {
   "role": "H12",
-  "utc": "2026-12-12T18:46Z",
+  "utc": "2026-12-12T18:50Z",
   "action": "H12_Gather",
   "source_ref": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-gather-h12.glb",
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-gather.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-gather-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-gather-h12.glb",
-  "sha256": "537982116555c81ff65ddec12fb8198e2bd3337a54bcc7e5611bf6e667491bc7",
-  "bytes": 3652832,
+  "sha256": "aba179b37444a3ab6d79d6bb7751e9987bebff14c94ed67e8cd8c9cac2687160",
+  "bytes": 3664144,
   "authoring": {
-    "action": "H12_Gather",
     "frame0": 0.0,
     "frame1": 701.1719970703125,
-    "mid": 315.52739868164065,
+    "center": 315.52739868164065,
+    "window_keys": 24,
+    "dropped_euler": 0,
     "polish": [
       {
-        "bone": "lowerarm_r",
-        "axis": 0,
-        "delta_deg": -6.0
-      },
-      {
-        "bone": "hand_r",
-        "axis": 0,
-        "delta_deg": -8.0
+        "bone": "spine_02",
+        "delta_deg": [
+          8.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
       },
       {
         "bone": "spine_03",
-        "axis": 0,
-        "delta_deg": 3.0
+        "delta_deg": [
+          12.0,
+          0.0,
+          -6.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "clavicle_r",
+        "delta_deg": [
+          0.0,
+          0.0,
+          -10.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "upperarm_r",
+        "delta_deg": [
+          -35.0,
+          15.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "lowerarm_r",
+        "delta_deg": [
+          -55.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "hand_r",
+        "delta_deg": [
+          -25.0,
+          0.0,
+          10.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "upperarm_l",
+        "delta_deg": [
+          -12.0,
+          -8.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
+      },
+      {
+        "bone": "lowerarm_l",
+        "delta_deg": [
+          -18.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 24
       }
     ],
-    "layered": true
+    "layered": true,
+    "action": "H12_Gather",
+    "mid": 315.52739868164065,
+    "intent": "chop reach + wrist flex (quaternion)"
   },
   "samples": {
     "start": {
@@ -46,9 +115,9 @@
         0.1068
       ],
       "hand_r": [
-        -0.2843,
-        0.0065,
-        0.9283
+        -0.2792,
+        -0.0584,
+        0.934
       ],
       "sole_y": -0.012
     },
@@ -65,9 +134,9 @@
         0.1338
       ],
       "hand_r": [
-        -0.2671,
-        -0.5117,
-        1.7506
+        -0.3876,
+        -0.5839,
+        1.406
       ],
       "sole_y": -0.1092
     },
@@ -84,9 +153,9 @@
         0.1068
       ],
       "hand_r": [
-        -0.2982,
-        0.0137,
-        0.9094
+        -0.306,
+        -0.264,
+        0.9725
       ],
       "sole_y": -0.012
     }
