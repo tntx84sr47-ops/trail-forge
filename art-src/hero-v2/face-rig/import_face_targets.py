@@ -1,0 +1,188 @@
+"""Build candidate facial shape keys on an approved joined hm08-derived Blender mesh.
+Run only after H01/H02/H03/H05 approval. No scene or source files are overwritten.
+"""
+import argparse
+import hashlib
+import json
+import math
+import pathlib
+import sys
+
+GROUPS = ('african', 'asian', 'caucasian')  # upstream directory labels only
+BASE_BLOB = 'd26635e9326e3cca30778fd7b9c00062b03cce09'
+
+
+def git_blob(data):
+    return hashlib.sha1(('blob %d\0' % len(data)).encode() + data).hexdigest()
+
+
+def read_target(data, count):
+    result = {}
+    for line in data.decode('utf-8').splitlines():
+        line = line.split('#', 1)[0].strip()
+        if not line:
+            continue
+        i, x, y, z = line.split()
+        i = int(i)
+        v = tuple(map(float, (x, y, z)))
+        if i in result or not 0 <= i < count or not all(map(math.isfinite, v)):
+            raise ValueError('invalid or duplicate target index: %s' % i)
+        result[i] = v
+    if not result:
+        raise ValueError('empty target')
+    return result
+
+
+def source_body(data):
+    count = 0
+    group = ''
+    ids = set()
+    for line in data.decode('utf-8').splitlines():
+        parts = line.split()
+        if not parts:
+            continue
+        if parts[0] == 'v':
+            count += 1
+        elif parts[0] == 'g':
+            group = ' '.join(parts[1:])
+        elif parts[0] == 'f' and group == 'body':
+            ids.update(int(p.split('/')[0]) - 1 for p in parts[1:])
+    if not ids or min(ids) < 0 or max(ids) >= count:
+        raise ValueError('invalid body source')
+    return count, ids
+
+
+def blend_targets(targets, weights):
+    if len(targets) != 3 or len(weights) != 3 or not all(math.isfinite(w) and w >= 0 for w in weights) or abs(sum(weights)-1) > 1e-8:
+        raise ValueError('explicit normalized three-source weights required')
+    result = {}
+    for target, weight in zip(targets, weights):
+        if weight == 0:
+            continue
+        for i, v in target.items():
+            old = result.get(i, (0., 0., 0.))
+            result[i] = tuple(a + weight*b for a, b in zip(old, v))
+    return {i: v for i, v in result.items() if any(v)}
+
+
+def transform(v, matrix):
+    return tuple(sum(matrix[k][j]*v[j] for j in range(3)) for k in range(3))
+
+
+def mapped_deltas(target, source_ids, body_ids, matrix):
+    missing = set(target).intersection(body_ids).difference(source_ids)
+    if missing:
+        raise ValueError('unmapped affected body IDs: %s' % sorted(missing)[:12])
+    return [transform(target.get(i, (0., 0., 0.)), matrix) for i in source_ids]
+
+
+def source_bank(root, count):
+    manifest = json.loads((root/'SOURCE-PINS.json').read_text())
+    if manifest['source_commit'] != 'a8bc2d54ff0ac92e78ff71431b1023eda42bf482':
+        raise ValueError('unexpected source commit')
+    bank = {g: {} for g in GROUPS}
+    for entry in manifest['files']:
+        p = entry['path']
+        if '/expression/units/' not in p or not p.endswith('.target'):
+            continue
+        g, name = p.split('/')[-2:]
+        data = (root/p).read_bytes()
+        if git_blob(data) != entry['sha'] or len(data) != entry['size']:
+            raise ValueError('source pin mismatch: '+p)
+        bank[g][name[:-7]] = read_target(data, count)
+    names = sorted(bank[GROUPS[0]])
+    if len(names) != 17 or any(sorted(bank[g]) != names for g in GROUPS):
+        raise ValueError('incomplete target bank')
+    return bank, names
+
+
+def self_test():
+    assert read_target(b'# comment\n0 1 2 3\n', 1) == {0: (1., 2., 3.)}
+    for data in (b'0 1 2 3\n0 1 2 3', b'2 1 2 3', b'0 nan 0 0', b''):
+        try:
+            read_target(data, 1)
+        except ValueError:
+            continue
+        raise AssertionError('invalid target accepted')
+    count, ids = source_body(b'v 0 0 0\nv 1 0 0\nv 0 1 0\ng body\nf 1/1 2/2 3/3\n')
+    assert (count, ids) == (3, {0, 1, 2})
+    d = blend_targets([{0:(1.,0.,0.)}, {0:(3.,0.,0.)}, {}], [.5,.5,0.])
+    assert d == {0:(2.,0.,0.)}
+    matrix = [[0.,-2.,0.],[2.,0.,0.],[0.,0.,2.]]
+    assert mapped_deltas(d,[0,0,1],ids,matrix) == [(0.,4.,0.),(0.,4.,0.),(0.,0.,0.)]
+    try:
+        mapped_deltas(d,[1,2],ids,matrix)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('missing body ID accepted')
+    try:
+        blend_targets([{}, {}, {}], [.5,.5,.5])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('bad weights accepted')
+    print('PASS: target parser, invalid controls, source grouping, blend, transform, UV copies, missing-body gate, weight gate')
+
+
+def main(argv):
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--self-test', action='store_true')
+    p.add_argument('--source-intake', type=pathlib.Path)
+    p.add_argument('--base-obj', type=pathlib.Path)
+    p.add_argument('--input-blend', type=pathlib.Path)
+    p.add_argument('--input-sha256')
+    p.add_argument('--object')
+    p.add_argument('--weights', nargs=3, type=float)
+    p.add_argument('--matrix', nargs=9, type=float, help='Raw hm08 delta to mesh-local 3x3, row major; approved by H02/H10')
+    p.add_argument('--output-blend', type=pathlib.Path)
+    a = p.parse_args(argv)
+    if a.self_test:
+        self_test()
+        return
+    if any(v is None for v in (a.source_intake,a.base_obj,a.input_blend,a.input_sha256,a.object,a.weights,a.matrix,a.output_blend)):
+        p.error('all production arguments are required; no default identity or transform')
+    if a.output_blend.suffix != '.blend' or a.output_blend.exists() or not a.output_blend.parent.is_dir():
+        p.error('output must be a fresh .blend in an existing directory')
+    if hashlib.sha256(a.input_blend.read_bytes()).hexdigest() != a.input_sha256.lower():
+        p.error('input blend pin mismatch')
+    base = a.base_obj.read_bytes()
+    if git_blob(base) != BASE_BLOB:
+        p.error('base mesh pin mismatch')
+    count, body = source_body(base)
+    bank, names = source_bank(a.source_intake, count)
+    m = [a.matrix[i:i+3] for i in (0,3,6)]
+    det = m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0])
+    if not all(map(math.isfinite,a.matrix)) or not math.isfinite(det) or abs(det)<1e-12:
+        p.error('invalid source-to-mesh transform')
+    import bpy
+    bpy.ops.wm.open_mainfile(filepath=str(a.input_blend.resolve()))
+    obj = bpy.data.objects.get(a.object)
+    if obj is None or obj.type != 'MESH' or obj.data.shape_keys is not None or obj.data.users != 1:
+        p.error('requires uniquely owned mesh without shape keys; never overwrite existing rig')
+    attr = obj.data.attributes.get('mh_source_id')
+    if attr is None or attr.domain != 'POINT' or attr.data_type != 'INT':
+        p.error('POINT/INT mh_source_id required; no inferred nearest-neighbor mapping')
+    ids = [x.value for x in attr.data]
+    if len(ids) != len(obj.data.vertices) or any(not 0 <= i < count for i in ids):
+        p.error('invalid source ID attribute')
+    if not body.issubset(ids):
+        p.error('joined body source IDs must be complete; retopology needs separate correspondence')
+    prepared = {}
+    for name in names:
+        raw = blend_targets([bank[g][name] for g in GROUPS], a.weights)
+        prepared[name] = mapped_deltas(raw, ids, body, m)
+    basis = obj.shape_key_add(name='Basis', from_mix=False)
+    obj.data.shape_keys.use_relative = True
+    for name, delta in prepared.items():
+        key = obj.shape_key_add(name=name, from_mix=False)
+        key.relative_key = basis
+        key.value = 0.
+        for i, v in enumerate(delta):
+            key.data[i].co = tuple(basis.data[i].co[j]+v[j] for j in range(3))
+    bpy.ops.wm.save_as_mainfile(filepath=str(a.output_blend.resolve()), compress=True)
+    print(json.dumps({'status':'candidate shapes only; artist/contact/export review required', 'keys':names, 'vertices':len(ids), 'input_sha256':a.input_sha256, 'output_sha256':hashlib.sha256(a.output_blend.read_bytes()).hexdigest(), 'weights':a.weights, 'matrix':m}, indent=2))
+
+
+if __name__ == '__main__':
+    main(sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else sys.argv[1:])
