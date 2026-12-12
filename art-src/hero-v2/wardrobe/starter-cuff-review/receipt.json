@@ -1,0 +1,42 @@
+{
+  "status": "PROVISIONAL_CUFF_INTERFACE_NOT_APPROVED",
+  "source_replay": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "shoe_blob": "96bd167633805c93d5049b19dd1d59b3ccf43150",
+  "vertices": 4404,
+  "triangles": 6656,
+  "welded_vertices": 3328,
+  "bad_welded_edges": 0,
+  "min_triangle_area_m2": 6.080674728308739e-7,
+  "radial_thickness_m": 0.00055,
+  "height_m": [
+    0.083,
+    0.14
+  ],
+  "nominal_boot_overlap_m": 0.011999999999999997,
+  "nominal_trouser_overlap_m": 0.020000000000000018,
+  "feet": [
+    {
+      "side": "L",
+      "body_triangles": 139,
+      "shoe_triangles": 640,
+      "samples": 9216,
+      "shoe_overlap_samples": 2304,
+      "min_body_radial_gap_m": 0.0002501939118536439,
+      "min_shoe_radial_gap_m": 0.001467188644032738,
+      "negative_body_samples": 0,
+      "negative_shoe_samples": 0
+    },
+    {
+      "side": "R",
+      "body_triangles": 138,
+      "shoe_triangles": 640,
+      "samples": 9216,
+      "shoe_overlap_samples": 2304,
+      "min_body_radial_gap_m": 0.0002505665905457623,
+      "min_shoe_radial_gap_m": 0.0010520588099536751,
+      "negative_body_samples": 0,
+      "negative_shoe_samples": 0
+    }
+  ],
+  "limitations": "Static independent cuff fitting insert, not sewn into locked lower pattern, no actual trouser geometry, physical drape, exact collision, rig, posed proof, Blender or art approval."
+}
