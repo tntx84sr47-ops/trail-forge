@@ -1,0 +1,148 @@
+{
+  "status": "BUILT_G1_PROTOTYPE",
+  "preset": "toddler",
+  "macro": {
+    "gender": 0.5,
+    "age": 0.06,
+    "muscle": 0.5,
+    "weight": 0.5,
+    "height": 0.5,
+    "proportions": 0.5
+  },
+  "height_m": 0.828,
+  "blender": "5.0.1",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "renderer": "Cycles CPU",
+  "source": "MakeHuman/MPFB2 CC0 data (github.com/makehumancommunity/mpfb2), read by scripts/hero/mh_data.py without any of their code",
+  "targets_used": [
+    {
+      "target": "macrodetails/african-female-baby.target.gz",
+      "weight": 0.1133,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/asian-female-baby.target.gz",
+      "weight": 0.1133,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/caucasian-female-baby.target.gz",
+      "weight": 0.1133,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/universal-female-baby-averagemuscle-averageweight.target.gz",
+      "weight": 0.34,
+      "entries": 0
+    },
+    {
+      "target": "macrodetails/african-female-child.target.gz",
+      "weight": 0.0533,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/asian-female-child.target.gz",
+      "weight": 0.0533,
+      "entries": 19158
+    },
+    {
+      "target": "macrodetails/caucasian-female-child.target.gz",
+      "weight": 0.0533,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/universal-female-child-averagemuscle-averageweight.target.gz",
+      "weight": 0.16,
+      "entries": 0
+    },
+    {
+      "target": "macrodetails/african-male-baby.target.gz",
+      "weight": 0.1133,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/asian-male-baby.target.gz",
+      "weight": 0.1133,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/caucasian-male-baby.target.gz",
+      "weight": 0.1133,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/universal-male-baby-averagemuscle-averageweight.target.gz",
+      "weight": 0.34,
+      "entries": 0
+    },
+    {
+      "target": "macrodetails/african-male-child.target.gz",
+      "weight": 0.0533,
+      "entries": 19158
+    },
+    {
+      "target": "macrodetails/asian-male-child.target.gz",
+      "weight": 0.0533,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/caucasian-male-child.target.gz",
+      "weight": 0.0533,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/universal-male-child-averagemuscle-averageweight.target.gz",
+      "weight": 0.16,
+      "entries": 0
+    }
+  ],
+  "bones": 53,
+  "vertices": 16759,
+  "polygons": 16702,
+  "materials": [
+    "H_Skin",
+    "H_Tee",
+    "H_Trunks",
+    "H_EyeWhite",
+    "H_Iris"
+  ],
+  "files": {
+    "hero-g1-toddler.blend": {
+      "bytes": 1006155,
+      "sha256": "1145a490b456b5a31f2d2cae2fdb635947c82c68a19888ff8af66992c7e2233c"
+    },
+    "hero-g1-toddler.glb": {
+      "bytes": 1161124,
+      "sha256": "f7dd92f265984ee5bfbdda7e4149ccfb3c7c159e378fc8dd05a50d771f3e3d90"
+    },
+    "hero-g1-toddler-back.png": {
+      "bytes": 773886,
+      "sha256": "60f4b350843ebe5daf2a8a4fb095a75b8b47ec030c6dd0e6d11c98adafedcc8d"
+    },
+    "hero-g1-toddler-front.png": {
+      "bytes": 756115,
+      "sha256": "7037b9a87aae8b4d3124e486c8894ce523d0946d25277e697138b8fce1afc920"
+    },
+    "hero-g1-toddler-head.png": {
+      "bytes": 739441,
+      "sha256": "e7992e947fbcd4dc5a4530cb65fde34195a9a4b20e34ce3269a6f44c7354b0bd"
+    },
+    "hero-g1-toddler-side.png": {
+      "bytes": 760604,
+      "sha256": "bf2ca623ef1f152c342afba59330d7a1e4829cc4882baebec4e59aad8b0e4c50"
+    },
+    "hero-g1-toddler-three-quarter.png": {
+      "bytes": 775791,
+      "sha256": "5995e8b8ae8e6889514fb0716bc07f5ff0f591511d1118724b32f029b78b12cd"
+    }
+  },
+  "is_final_art": false,
+  "missing_for_art": [
+    "hair",
+    "face detail targets (H03)",
+    "skin textures (H04)",
+    "real eyes (H05)",
+    "wardrobe (H08)",
+    "hands/feet detail (H07)"
+  ]
+}

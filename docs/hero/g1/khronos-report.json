@@ -1,0 +1,50 @@
+{
+ "adult-male": {
+  "errors": 0,
+  "warnings": 1,
+  "generator": "Khronos glTF Blender I/O v5.0.21",
+  "drawCalls": 5,
+  "triangles": 33340,
+  "vertices": 18044,
+  "materials": 5,
+  "messages": [
+   "NODE_SKINNED_MESH_NON_ROOT"
+  ]
+ },
+ "adult-female": {
+  "errors": 0,
+  "warnings": 1,
+  "generator": "Khronos glTF Blender I/O v5.0.21",
+  "drawCalls": 5,
+  "triangles": 33116,
+  "vertices": 17927,
+  "materials": 5,
+  "messages": [
+   "NODE_SKINNED_MESH_NON_ROOT"
+  ]
+ },
+ "child": {
+  "errors": 0,
+  "warnings": 1,
+  "generator": "Khronos glTF Blender I/O v5.0.21",
+  "drawCalls": 5,
+  "triangles": 33148,
+  "vertices": 17944,
+  "materials": 5,
+  "messages": [
+   "NODE_SKINNED_MESH_NON_ROOT"
+  ]
+ },
+ "toddler": {
+  "errors": 0,
+  "warnings": 1,
+  "generator": "Khronos glTF Blender I/O v5.0.21",
+  "drawCalls": 5,
+  "triangles": 33260,
+  "vertices": 17999,
+  "materials": 5,
+  "messages": [
+   "NODE_SKINNED_MESH_NON_ROOT"
+  ]
+ }
+}

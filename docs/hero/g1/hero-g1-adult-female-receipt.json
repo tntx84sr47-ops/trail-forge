@@ -1,0 +1,88 @@
+{
+  "status": "BUILT_G1_PROTOTYPE",
+  "preset": "adult-female",
+  "macro": {
+    "gender": 0.0,
+    "age": 0.5,
+    "muscle": 0.5,
+    "weight": 0.5,
+    "height": 0.5,
+    "proportions": 0.5
+  },
+  "height_m": 1.59,
+  "blender": "5.0.1",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "renderer": "Cycles CPU",
+  "source": "MakeHuman/MPFB2 CC0 data (github.com/makehumancommunity/mpfb2), read by scripts/hero/mh_data.py without any of their code",
+  "targets_used": [
+    {
+      "target": "macrodetails/african-female-young.target.gz",
+      "weight": 0.3333,
+      "entries": 19158
+    },
+    {
+      "target": "macrodetails/asian-female-young.target.gz",
+      "weight": 0.3333,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/caucasian-female-young.target.gz",
+      "weight": 0.3333,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/universal-female-young-averagemuscle-averageweight.target.gz",
+      "weight": 1.0,
+      "entries": 0
+    }
+  ],
+  "bones": 53,
+  "vertices": 16687,
+  "polygons": 16630,
+  "materials": [
+    "H_Skin",
+    "H_Tee",
+    "H_Trunks",
+    "H_EyeWhite",
+    "H_Iris"
+  ],
+  "files": {
+    "hero-g1-adult-female.blend": {
+      "bytes": 988401,
+      "sha256": "0cd388f8addba839baa8b11cbd6ccfc58a879d646301e429f8a2bc4e7fa87c57"
+    },
+    "hero-g1-adult-female.glb": {
+      "bytes": 1156616,
+      "sha256": "db66bd361ded6547dd1c820efac9338c5d01021ddfd63329687ded901c04718c"
+    },
+    "hero-g1-adult-female-back.png": {
+      "bytes": 767877,
+      "sha256": "5ef37cf918948be96c50d33e0e0b61b4803e840474937fb0d32c971917d8135c"
+    },
+    "hero-g1-adult-female-front.png": {
+      "bytes": 767953,
+      "sha256": "aa549fcf9a285b786fa70c9718c035cdf931165dd6e11869893e185cf5db86fe"
+    },
+    "hero-g1-adult-female-head.png": {
+      "bytes": 767957,
+      "sha256": "f896e6079da87d6382967f5c2d0306d46a6d6cdba95e125053b8c15bdacdf113"
+    },
+    "hero-g1-adult-female-side.png": {
+      "bytes": 745043,
+      "sha256": "4750c057a4b33559730de8a4a5ee26d7d55d043b958bae0bc4c718c77c651c7e"
+    },
+    "hero-g1-adult-female-three-quarter.png": {
+      "bytes": 769801,
+      "sha256": "ffe9afe9a4e201aee93dbfe5285d280621bcecff36fb358a8d3a9f091f4e5f4e"
+    }
+  },
+  "is_final_art": false,
+  "missing_for_art": [
+    "hair",
+    "face detail targets (H03)",
+    "skin textures (H04)",
+    "real eyes (H05)",
+    "wardrobe (H08)",
+    "hands/feet detail (H07)"
+  ]
+}
