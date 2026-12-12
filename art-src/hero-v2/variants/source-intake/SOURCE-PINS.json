@@ -109,8 +109,19 @@
       "path": "makehuman/data/targets/macrodetails/caucasian-female-baby.target",
       "git_blob": "8812b2774f0424d1b9de3fd4269456da779b2fff",
       "bytes": 463014
+    },
+    {
+      "path": "makehuman/data/rigs/default.mhskel",
+      "git_blob": "b02cbecae00143856410d7561adf006d83bf9b3e",
+      "bytes": 117790
+    },
+    {
+      "path": "makehuman/data/rigs/default_weights.mhw",
+      "git_blob": "66185806afacf87749be8e5cf6dbf66496b2a6b0",
+      "bytes": 897521
     }
   ],
-  "owner_gate": "H01 style and H02 source choice still require approval. H02 joined source/H10 rig first. H14 variants consume the same source. No naked character rendering or runtime asset promotion.",
-  "integration": "Isolated source escrow branch; no main merge without Lead. Use as Blender build inputs only; no AGPL code included."
+  "owner_gate": "H01 recorded explicit Grounded Naturalism and CC0 MakeHuman source approval in #1380 comment 7640175869; final identity, age/era details, rig and game acceptance remain LEAD/H01/H02/H10 gates.",
+  "integration": "Isolated source escrow branch; no main merge without Lead. Use as Blender build inputs only; no AGPL code included.",
+  "rig_scope": "Original MakeHuman default skeleton/weights supplied for H10/H02 authoring and source-ID reference per #1380 comment 7639823732. Not the 53-bone MPFB2 game_engine production prototype now on main 06342635368f21eeda9442bb04366e0d4742ae15 (#1406). Do not replace that rig or mix weights between rig schemas. Use main's vendored MPFB2 subset for existing G1 production; this escrow is archival authoring input only."
 }
