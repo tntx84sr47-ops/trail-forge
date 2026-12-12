@@ -202,46 +202,54 @@
     }
   ],
   "bones": 53,
-  "vertices": 17611,
-  "polygons": 17512,
+  "vertices": 26559,
+  "polygons": 21094,
   "materials": [
     "H_Skin",
     "H_Tee",
     "H_Trunks",
     "H_Eye",
     "H_Lashes",
-    "H_Hair"
+    "H_Hair",
+    "H_HairCards",
+    "H_Brows"
   ],
   "files": {
     "hero-g1-father-c.blend": {
-      "bytes": 1379878,
-      "sha256": "a8ef46fd14294da92586d4ddbd16234d2601fb4d81e7fafe7acb291ccf472e0a"
+      "bytes": 1462394,
+      "sha256": "f2081d389a819707c93e63d2bab6c498a27a8b078b84cd77b5304f8b5750aec8"
     },
     "hero-g1-father-c.glb": {
-      "bytes": 1820224,
-      "sha256": "3ce939a4d26f93f4dca6bc3e23a66befd50ed5ae6fd37da709cc0ebf4e0fc628"
-    },
-    "hero-g1-father-c-portrait-front.png": {
-      "bytes": 812330,
-      "sha256": "f0f1c184b869b6d51f305762fc2d6082d64094286ec00115fb89164cd6fb2216"
-    },
-    "hero-g1-father-c-portrait-side.png": {
-      "bytes": 829767,
-      "sha256": "ddcbdbd74006a2efd01d6e3197e95fa76a1141148911ddd70c9c9def0cd1b5be"
-    },
-    "hero-g1-father-c-portrait-three-quarter.png": {
-      "bytes": 829674,
-      "sha256": "1809c132ba006e7523736ec20350be90984b9726f068829b54b6e1d683020eee"
+      "bytes": 2288564,
+      "sha256": "a204275a50d5dd4cbf63c90794a1bb96ac64adcac24eaaeda13b5854519be18f"
     },
     "hero-g1-father-c-front.png": {
-      "bytes": 781307,
-      "sha256": "959cfe3406c5207714e43169883e0b588b0a9b212285e2eb56003eb2c8d9d5cb"
+      "bytes": 785191,
+      "sha256": "e3c99efc100bc5447a3f5a67c4bdd6974e92732b9201a0bb43685acc6da6f00a"
+    },
+    "hero-g1-father-c-portrait-front.png": {
+      "bytes": 891424,
+      "sha256": "aa9d1cf9f7fe9a31e1f57abc9418d8ed39f072ebf46651b3d86cc4c4d96b8afc"
+    },
+    "hero-g1-father-c-portrait-side.png": {
+      "bytes": 948790,
+      "sha256": "023946378790248eb5a0db52d5df3eab8acefb2c098e1bb503ff898e7b016696"
+    },
+    "hero-g1-father-c-portrait-three-quarter.png": {
+      "bytes": 933076,
+      "sha256": "74e0ec30ec001017d0327751edec7ee9a89d9589ffbfc2f31010bf60aa7a2536"
     },
     "hero-g1-father-c-three-quarter.png": {
-      "bytes": 779505,
-      "sha256": "75ebcf6a77ef4e541493275b9ce2f694955eca19c9f7e546f1c900b9d41d42d4"
+      "bytes": 783670,
+      "sha256": "288fb18edd28639c116d5523018b4e795263a0cc3f8376e521ffc5ac38d2b26d"
     }
   },
+  "hair": {
+    "cards": 890,
+    "brows": 2
+  },
+  "outfit": null,
+  "outfit_report": {},
   "is_final_art": false,
   "missing_for_art": [
     "hair",

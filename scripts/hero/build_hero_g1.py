@@ -23,6 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mh_data as mh  # noqa: E402
 import hero_face as hf  # noqa: E402
 import hero_wardrobe as hw  # noqa: E402
+import hero_hair as hh  # noqa: E402
+import glb_patch  # noqa: E402
 import numpy as np  # noqa: E402
 
 PRESETS = {
@@ -198,10 +200,10 @@ def arms_down_rest(body, arm):
     m.object = arm
 
 
-def pixels_image(name, arr):
+def pixels_image(name, arr, alpha=False):
     if arr.shape[2] == 3:
         arr = np.concatenate([arr, np.ones(arr.shape[:2] + (1,))], axis=2)
-    img = bpy.data.images.new(name, arr.shape[1], arr.shape[0], alpha=False)
+    img = bpy.data.images.new(name, arr.shape[1], arr.shape[0], alpha=alpha)
     img.pixels = arr.astype("float32").flatten().tolist()
     img.pack()
     return img
@@ -240,6 +242,27 @@ def detail_material(name, img, factor, rough, metallic=0.0):
         b.inputs["Base Color"].default_value = (*factor, 1.0)
     b.inputs["Roughness"].default_value = rough
     b.inputs["Metallic"].default_value = metallic
+    return m
+
+
+def cutout_material(name, img, rough=0.5):
+    """Alpha-cut card material (hair, brows): texture colour + texture alpha, double sided; exports as alphaMode MASK/BLEND + doubleSided."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    n = m.node_tree.nodes
+    b = n.get("Principled BSDF")
+    t = n.new("ShaderNodeTexImage")
+    t.image = img
+    m.node_tree.links.new(t.outputs["Color"], b.inputs["Base Color"])
+    m.node_tree.links.new(t.outputs["Alpha"], b.inputs["Alpha"])
+    b.inputs["Roughness"].default_value = rough
+    if "Specular IOR Level" in b.inputs:
+        b.inputs["Specular IOR Level"].default_value = 0.25
+    m.use_backface_culling = False
+    try:
+        m.surface_render_method = "DITHERED"
+    except Exception:
+        pass
     return m
 
 
@@ -314,6 +337,7 @@ def smooth_boundary(verts, passes=6, factor=0.6):
 
 
 wardrobe_report = {}
+hair_report = {}
 
 
 def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
@@ -321,7 +345,7 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
         skin = skin_vertex_material("H_Skin", fspec["skin"])
         eyem = textured_material("H_Eye", None, 0.12)
         lash = material("H_Lashes", (0.04, 0.03, 0.025, 1), 0.7)
-        hairm = textured_material("H_Hair", pixels_image("H_HairTex", hf.hair_texture(512, fspec["hair"])), 0.55)
+        hairm = textured_material("H_Hair", pixels_image("H_HairTex", hh.flat_strands(fspec["hair"])), 0.8)
     else:
         skin = material("H_Skin", SKIN, 0.55, 0.12)
     tee = material("H_Tee", (0.52, 0.60, 0.70, 1), 0.92)
@@ -341,6 +365,12 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
         eyew = material("H_EyeWhite", (0.92, 0.92, 0.9, 1), 0.25)
         iris = material("H_Iris", (0.16, 0.10, 0.06, 1), 0.2)
         mats = (skin, tee, trunks, eyew, iris)
+    card_idx = brow_idx = None
+    if fspec:  # hair cards + brow ribbons (alpha-cut strand textures), appended after every other material
+        cards = cutout_material("H_HairCards", pixels_image("H_HairCardTex", hh.strand_card(fspec["hair"]), alpha=True), 0.75)
+        brows = cutout_material("H_Brows", pixels_image("H_BrowTex", hh.brow_card(tuple(min(1.0, c * 1.25 + 0.02) for c in fspec["hair"])), alpha=True), 0.7)
+        card_idx, brow_idx = len(mats), len(mats) + 1
+        mats = (*mats, cards, brows)
     for m in mats:
         body.data.materials.append(m)
     bm = bmesh.new()
@@ -448,12 +478,18 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
                 v.co = loc + nrm * 0.011
         bm.normal_update()
         uvl = bm.loops.layers.uv.active
-        z_lo, z_hi = ec.z - 0.095, max(v.co.z for v in newv)
+        # polar UV around the crown: strands run radially from the whorl (V = distance from the crown), like real growth
+        top = max(newv, key=lambda v: v.co.z).co
+        crown = Vector((0.0, top.y + 0.020, top.z))
+        rmax = max((v.co - crown).length for v in newv)
         for f in newf:
             f.material_index = 5
             for lp in f.loops:
                 co = lp.vert.co
-                lp[uvl].uv = (math.atan2(co.x - ec.x, -(co.y - ec.y - 0.09)) / (2 * math.pi) + 0.5, (co.z - z_lo) / (z_hi - z_lo))
+                lp[uvl].uv = (4 * (math.atan2(co.x - crown.x, -(co.y - crown.y)) / (2 * math.pi) + 0.5), (co - crown).length / rmax * 1.4)
+        ncards = hh.add_hair_cards(bm, bvh, newf, deform, body.vertex_groups["head"].index, card_idx, ec, seed=5)
+        hair_report["cards"] = ncards
+        hair_report["brows"] = hh.add_brows(bm, bvh, deform, body.vertex_groups["head"].index, brow_idx, eyes, ec.y)
         bm.verts.ensure_lookup_table()
         bm.faces.ensure_lookup_table()
     # eyes, weighted to the head bone: face presets = one textured UV sphere per eye (iris baked below); old presets = white sphere + dark iris cap
@@ -565,6 +601,8 @@ def main():
     res = bpy.ops.export_scene.gltf(filepath=str(glb), export_format="GLB", use_selection=True, export_skins=True, export_animations=False,
                                     export_yup=True, export_image_format="AUTO")
     require("FINISHED" in res and glb.is_file(), "GLB export failed")
+    if fspec:  # hair cards and brows: alpha test (MASK), not blended
+        require(glb_patch.set_alpha_mask(glb, {"H_HairCards", "H_Brows"}, 0.4) == 2, "alpha-mask patch: hair card / brow material missing")
     cam, mid = studio(scene, height)
     views = {"front": (0, -1, 0.0), "side": (1, 0, 0.0), "back": (0, 1, 0.0), "three-quarter": (0.7, -0.7, 0.0)}
     if fspec:
@@ -603,6 +641,7 @@ def main():
         "polygons": len(body.data.polygons),
         "materials": [m.name for m in body.data.materials],
         "files": {p.name: sha(p) for p in [blend, glb, *sorted((out / "renders").glob("*.png"))]},
+        "hair": hair_report,
         "outfit": outfit,
         "outfit_report": {k: v for k, v in wardrobe_report.items()},
         "is_final_art": False,

@@ -47,6 +47,31 @@ for (const [flag, tag, bones] of [[FLAG, 'dummy', 12], [G1, 'g1', 15], [FA, 'fat
   await browser.close();
 });
 
+/** H06 / H08 in the game: a face close-up frame (956x440) and the DEFAULT state (the game's own worn gear NOT hidden) so the overlap with the baked clothes is visible. */
+test('hero v2 father-a-starter: face close-up + default gear state', async () => {
+  test.setTimeout(240_000);
+  const { browser, page } = await launch({ width: 956, height: 440 }, FS);
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.evaluate(() => { const tf = (window as any).__tf; document.getElementById('tutSkip')?.click(); setInterval(() => { tf.state.quests.scenes.length = 0; tf.state.timeOfDay = 0.5; tf.state.weather = 'clear'; }, 100); const p = tf.state.player.position; p.x = 40; p.z = 40; p.y = tf.game.heightAt(40, 40) + 1; for (const h of tf.state.horses) { h.x = 90; h.z = 90; } tf.state.companion.x = 80; tf.state.companion.z = 80; });
+  await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.active), { timeout: 60_000 }).toBe(1);
+  await page.waitForTimeout(1500);
+  const gear = await page.evaluate(() => { const r = (window as any).__tf.scene.getObjectByName('char-hero-adult'); return ['gear-vest', 'gear-pants', 'gear-boot-l', 'gear-hat'].map((n) => [n, r.getObjectByName(n)?.children.filter((c: any) => c.visible).length ?? -1]); });
+  console.log('GEAR', JSON.stringify(gear));
+  // default state: a side view of the whole hero, nothing hidden
+  await page.evaluate(() => { const tf = (window as any).__tf; const p = tf.state.player.position; tf.state.player.yaw = Math.PI; const y = p.y; tf.camAt([p.x + 3.0, y + 0.9, p.z - 0.6], [p.x, y + 0.9, p.z]); });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-default-gear-956x440.png' });
+  // face: camera 0.75 m in front of the head (the hero faces -z), a little above the eyes
+  const head = await page.evaluate(() => { const r = (window as any).__tf.scene.getObjectByName('char-hero-adult'); const h = r.getObjectByName('head'); const v = h.getWorldPosition(new (h.position.constructor as any)()); return { x: v.x, y: v.y, z: v.z }; });
+  await page.evaluate((h) => { (window as any).__tf.camAt([h.x + 0.12, h.y + 0.14, h.z - 0.85], [h.x, h.y + 0.1, h.z]); }, head);
+  await page.evaluate(() => { for (const el of Array.from(document.body.querySelectorAll<HTMLElement>('*'))) { if (el.tagName === 'CANVAS' || el.querySelector('canvas')) continue; const pos = getComputedStyle(el).position; if (pos === 'fixed' || pos === 'absolute') el.style.display = 'none'; } }); // HUD and name plates off: the face alone
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-closeup-956x440.png' });
+  expect(errs).toEqual([]);
+  await browser.close();
+});
+
 test('hero v2: no flag = nothing loaded', async () => {
   test.setTimeout(200_000);
   const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0');
