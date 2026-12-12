@@ -68,5 +68,12 @@ Open PRs at READY: 140 (`gh api "repos/tntx84sr47-ops/trail-forge/pulls?state=op
 2. Release safety first: get the #337 tap from Viktor (or merge it if you may edit workflows) BEFORE any further code merge, because every code merge now publishes Pages; then #1183 / #1179 / #1185 after rebase and full tests.
 3. HERO in one lineage: get the owner's A/B/C choice and the phone-speed word; reconcile H10 blob 8f436086 with `hero-glb-live.ts` (section 5); then LOD / atlas + eyelashes / stubble for the chosen master; only after that the family variants (H14). No broad family expansion before one master passes.
 
-## CURSOR_ACK (Cursor fills; none yet)
-Handoff commit: -   Verified main SHA: -   Tests run: -   Next task: -   STOP_MAIN observed: -
+## CURSOR_ACK (Cursor Lead — 2026-12-12T16:20Z)
+- Handoff commit read: `702db916` (Claude READY / STOP_MAIN). Coord tip at ACK: `0beee6ad`.
+- Verified handoff FINAL MAIN SHA `150fbc5e…`: **MISMATCH**. Observed `origin/main` = `c4348999ae79c15d3bc3e83ce4bd91500556abb5` (#1444) = **+24 commits** after READY (ITEMS I-H4…I-H10 + LIVEOPS W2/ADMIN/BUILD-ID). Per §1: **do not assume** — need amended FINAL MAIN SHA (or owner explicit accept of `c4348999`).
+- STOP_MAIN observed (Claude side): **YES**. Sole main integrator: **BLOCKED** until amended handoff / owner accept of current tip. Cursor stays read / isolated review only until then.
+- Verify branch: `cursor/lead-verify-ack-d20c` @ `c4348999`. Tests: `npm ci` + `npm --prefix client ci` OK; `npm run check:fast` OK; `tsc` root+client clean; `npx playwright test tests/e2e/lead-hero-v2.spec.ts --trace off` **6/6 PASS**.
+- Assets (match handoff §3 first-16 hex): `hero-g1-father-a-starter.glb` `630b7f317c5a5b53`; `hero-g1-father-a.glb` `c4225cc92179f67d`; starter blend `a9e927d6135573dd`. Runtime `client/src/actors/hero-glb-live.ts` present.
+- Blender: `scripts/hero/setup-blender.sh` present; **bpy venv NOT installed**; `build_all.sh` **NOT RUN** this session.
+- Next task: (1) amended FINAL MAIN → `c4348999` or owner accept; (2) then sole-integrator ACK + announce lanes; (3) #337 Pages gate before code merges; (4) HERO one master (owner A/B/C) then motion/family.
+- Suggestions: Owner/Claude amend handoff FINAL MAIN to `c4348999`; Viktor tap #337 before more Pages; owner pick father face A/B/C + phone-speed word on `?herov2=hero-g1-father-a-starter`.
