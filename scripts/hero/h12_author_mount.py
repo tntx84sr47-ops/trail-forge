@@ -132,24 +132,24 @@ def polish_mount(arm) -> dict:
     all_frames = sorted({kp.co.x for fc in bag.fcurves for kp in fc.keyframe_points})
     seat_frames = [f for f in all_frames if f >= seat0 - 0.01]
 
-    # Mid-barrel astride: stronger thigh hug + calf wrap; lighter pelvis tuck
+    # Mid-barrel astride: wider thigh hug + calf wrap; light pelvis tuck
     # so riderLift can clear the barrel top. Pristine base only.
     seat_deltas = (
-        ("thigh_l", (42.0, 34.0, 0.0)),
-        ("thigh_r", (42.0, -34.0, 0.0)),
-        ("calf_l", (-52.0, 14.0, 0.0)),
-        ("calf_r", (-52.0, -14.0, 0.0)),
-        ("pelvis", (-6.0, 0.0, 0.0)),
+        ("thigh_l", (46.0, 40.0, 0.0)),
+        ("thigh_r", (46.0, -40.0, 0.0)),
+        ("calf_l", (-56.0, 18.0, 0.0)),
+        ("calf_r", (-56.0, -18.0, 0.0)),
+        ("pelvis", (-5.0, 0.0, 0.0)),
         ("spine_01", (4.0, 0.0, 0.0)),
         ("spine_02", (3.0, 0.0, 0.0)),
         ("spine_03", (2.0, 0.0, 0.0)),
         # Moderate rein pose (stronger reach sank the seat on this clip)
-        ("upperarm_l", (-38.0, 18.0, 0.0)),
-        ("upperarm_r", (-38.0, -18.0, 0.0)),
-        ("lowerarm_l", (-32.0, 0.0, 0.0)),
-        ("lowerarm_r", (-32.0, 0.0, 0.0)),
-        ("hand_l", (-12.0, 0.0, 0.0)),
-        ("hand_r", (-12.0, 0.0, 0.0)),
+        ("upperarm_l", (-36.0, 16.0, 0.0)),
+        ("upperarm_r", (-36.0, -16.0, 0.0)),
+        ("lowerarm_l", (-30.0, 0.0, 0.0)),
+        ("lowerarm_r", (-30.0, 0.0, 0.0)),
+        ("hand_l", (-10.0, 0.0, 0.0)),
+        ("hand_r", (-10.0, 0.0, 0.0)),
         # Rein grip curl (both hands)
         ("index_01_l", (60.0, 0.0, 0.0)),
         ("index_02_l", (48.0, 0.0, 0.0)),

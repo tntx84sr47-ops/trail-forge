@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T22:50:58.545Z",
+  "utc": "2026-12-12T22:52:44.440Z",
   "tip": "cd2f2b4c2",
   "gates": {
     "framing": "PASS",
@@ -25,14 +25,15 @@
     },
     "mount": {
       "reinProbe": {
-        "gapHandLWithersM": 0.353,
-        "gapHandRWithersM": 0.353,
-        "reinTubeLM": 0.353,
-        "reinTubeRM": 0.353,
+        "gapHandLWithersM": 0.33,
+        "gapHandRWithersM": 0.33,
+        "reinTubeLM": 0.33,
+        "reinTubeRM": 0.33,
         "maxTubeM": 0.38
-      }
+      },
+      "note": "wider thigh/calf wrap from pristine"
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs~0.26; gather/craft tip curl tighter (~3–4cm tips); contact HOLD (device + final wrap)."
+  "note": "Carry legs~0.26; gather/craft tip~3–4cm; mount reins~0.33 + wider thigh; contact HOLD (device + final wrap)."
 }
