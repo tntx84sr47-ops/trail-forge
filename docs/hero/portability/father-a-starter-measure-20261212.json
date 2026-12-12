@@ -1,0 +1,17 @@
+{
+  "path": "client/public/assets/hero-v2/hero-g1-father-a-starter.glb",
+  "bytes": 3223576,
+  "sha256_16": "630b7f317c5a5b53",
+  "sha256": "630b7f317c5a5b536f8e55dc796fd4a3e2db0a4ff6773522d0d9e3cbc2b8530c",
+  "magic": "glTF",
+  "version": 2,
+  "length": 3223576,
+  "meshes": 1,
+  "materials": 11,
+  "images": 6,
+  "textures": 9,
+  "skinJointSlots": 53,
+  "trianglesApprox": 51054,
+  "nodes": 65,
+  "scenes": 1
+}

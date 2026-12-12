@@ -5,7 +5,11 @@
 set -euo pipefail
 VENV="${1:-${TMPDIR:-/tmp}/tf-blender-venv}"
 PY="$(command -v python3.11 || true)"
-[ -n "$PY" ] || { echo "need python3.11 (bpy 5.0.x wheels are cp311)"; exit 1; }
+[ -n "$PY" ] || {
+  echo "need python3.11 (bpy 5.0.x wheels are cp311)"
+  echo "Ubuntu 24.04 tip: sudo add-apt-repository -y ppa:deadsnakes/ppa && sudo apt-get install -y python3.11 python3.11-venv python3.11-dev"
+  exit 1
+}
 [ -x "$VENV/bin/python" ] || "$PY" -m venv "$VENV"
 "$VENV/bin/pip" install --quiet "bpy==5.0.1" numpy
 "$VENV/bin/python" - <<'PY'

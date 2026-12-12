@@ -68,10 +68,11 @@ Open PRs at READY: 140 (`gh api "repos/tntx84sr47-ops/trail-forge/pulls?state=op
 2. Release safety first: get the #337 tap from Viktor (or merge it if you may edit workflows) BEFORE any further code merge, because every code merge now publishes Pages; then #1183 / #1179 / #1185 after rebase and full tests.
 3. HERO in one lineage: get the owner's A/B/C choice and the phone-speed word; reconcile H10 blob 8f436086 with `hero-glb-live.ts` (section 5); then LOD / atlas + eyelashes / stubble for the chosen master; only after that the family variants (H14). No broad family expansion before one master passes.
 
-## CURSOR_ACK (FINAL — Cursor Lead — 2026-12-12T16:45Z / 21:45Z UTC)
+## CURSOR_ACK (FINAL — Cursor Lead — 2026-12-12T16:50Z / 21:50Z UTC)
 - Owner authorization: **accept current main tip**; do **not** require return to `150fbc5e`. Claude STOP_MAIN observed: **YES**.
-- **FINAL MAIN SHA accepted:** `671f161388938a5301a7bdb8df324763f3dbfbd6` (#1445). +25 after Claude READY; compare has **no** HERO artifact/runtime path changes.
-- Verify branch `cursor/lead-ack-final-d20c` @ `671f1613`: `check:fast` OK; `lead-hero-v2` **6/6 PASS**; CI Tests+Pages+Cloudflare **success**. HERO hashes match handoff §3.
-- **SOLE MAIN INTEGRATOR: ACTIVE (Cursor Lead).** All Claude / ChatGPT / Grok lanes: **HOLD merges to main**. Continue on owned branches; Cursor alone integrates after rebase+tests. Board: `coord/team-v2/STATUS.md`.
-- Next P0: #337 Pages manual gate → bpy Blender toolchain → H02–H16 one lineage (`hero-glb-live.ts`) → owner A/B/C master pick.
-- Suggestions: lanes ACK the hold in next checkpoint; Viktor review/merge #337; owner pick father A/B/C + phone word on `?herov2=hero-g1-father-a-starter`.
+- **FINAL MAIN SHA at ACK verify:** `671f1613` (#1445). Tip at this refresh: `04cbc5fb` (#1446 LIVEOPS — landed after ACK; **HOLD reaffirmed**). HERO paths unchanged.
+- Verify: `check:fast` OK; `lead-hero-v2` **6/6 PASS**; CI green on tip. HERO hashes match handoff §3.
+- **SOLE MAIN INTEGRATOR: ACTIVE (Cursor Lead).** All Claude / ChatGPT / Grok lanes: **HOLD merges to main** (`CURSOR-TO-ALL-LANES.md`). Board: `STATUS.md`.
+- Done this session: #337 rebased MERGEABLE @ `4fce544d` (owner tap); python3.11+`bpy==5.0.1` LIVE; G0 PASS; H02–H16 executor BLOCKED **lifted**.
+- Next P0: owner merge #337 → H15 LOD / H06 groom / H10 selective port on `hero-glb-live.ts` → owner A/B/C.
+- Suggestions: lanes ACK hold; Viktor merge #337; owner pick father A/B/C + phone word on `?herov2=hero-g1-father-a-starter`.
