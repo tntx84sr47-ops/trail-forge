@@ -6,11 +6,12 @@ import { launch } from './helpers/touch';
 // H16: keep the existing LEAD contract test; this is an independent capture gate.
 // Projection of the actual posed skinned vertices proves framing, NOT occlusion,
 // contact, visual quality or native GPU/device performance.
-test('hero v2: full posed model remains in the capture during idle, walk and sprint', async () => {
+for (const asset of ['hero-contract-dummy', 'hero-g1-adult-male'] as const) {
+test(`hero v2 ${asset}: full posed model remains in the capture during idle, walk and sprint`, async () => {
   test.setTimeout(360_000);
-  const dir = 'test-results/hero-v2-h16-framing';
+  const dir = 'test-results/hero-v2-h16-framing/' + asset;
   mkdirSync(dir, { recursive: true });
-  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0&herov2=hero-contract-dummy');
+  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0&herov2=' + asset);
   const errors: string[] = [];
   const samples: unknown[] = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -51,7 +52,10 @@ test('hero v2: full posed model remains in the capture during idle, walk and spr
       const bounds = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity };
       let vertices = 0, meshes = 0, outsideDepth = 0, nonFinite = 0, hiddenMeshes = 0;
       if (model) {
-        model.updateWorldMatrix(true, true);
+        // SkinnedMesh.updateMatrixWorld refreshes attached bindMatrixInverse;
+        // updateWorldMatrix alone does not invoke that override.
+        root.updateWorldMatrix(true, false);
+        root.updateMatrixWorld(true);
         model.traverse((m: any) => {
           if (!m.isSkinnedMesh) return;
           let visible = true;
@@ -83,12 +87,13 @@ test('hero v2: full posed model remains in the capture during idle, walk and spr
       return { good, bounds, width, height, vertices, meshes, hiddenMeshes, outsideDepth, nonFinite,
         position: { x: p.x, y: p.y, z: p.z }, yaw: tf.state.player.yaw, anim: tf.state.player.anim,
         pose: tf.joints('hero').anim, frames: stats.frames, active: stats.active, error: stats.error,
-        asset: stats.url, rigId: tf.rigInfo().heroId };
+        asset: stats.url, skeleton: stats.skeleton, rigId: tf.rigInfo().heroId };
     });
+    const expectedSkeleton = asset === 'hero-contract-dummy' ? 'contract-dummy' : 'makehuman-game-engine';
     const capture = async (label: string, expected: string[]) => {
       await expect.poll(async () => {
         const s = await read();
-        return s.good && s.active === 1 && !s.error && expected.includes(s.anim) && s.pose === s.anim;
+        return s.good && s.active === 1 && !s.error && s.skeleton === expectedSkeleton && s.asset.endsWith('/' + asset + '.glb') && expected.includes(s.anim) && s.pose === s.anim;
       }, { timeout: 40_000 }).toBe(true);
       const before = await read();
       await page.screenshot({ path: dir + '/' + label + '.png', scale: 'css', timeout: 60_000 });
@@ -97,6 +102,8 @@ test('hero v2: full posed model remains in the capture during idle, walk and spr
       for (const s of [before, after]) {
         expect(s.good, label + ' full posed mesh inside viewport').toBe(true);
         expect(s.active).toBe(1);
+        expect(s.skeleton).toBe(expectedSkeleton);
+        expect(s.asset.endsWith('/' + asset + '.glb')).toBe(true);
         expect(s.error).toBe('');
         expect(s.width).toBe(956);
         expect(s.height).toBe(440);
@@ -122,9 +129,10 @@ test('hero v2: full posed model remains in the capture during idle, walk and spr
     expect(errors).toEqual([]);
   } finally {
     writeFileSync(dir + '/receipt.json', JSON.stringify({
-      samples, errors,
+      asset, samples, errors,
       limitations: 'Before/after actual posed vertex projection brackets the screenshot, not atomic render-frame identity. No depth/occlusion mask, physical contact, artistic acceptance, Metal or device evidence.'
     }, null, 2));
     await browser.close();
   }
 });
+}
