@@ -248,7 +248,9 @@ function toolHolder(state: GameState, tool: string): { h: WearHolder; max: numbe
   return { h, max: 100, g: 0, commit: () => (state.toolDurability[tool as ItemId] = h.dur) };
 }
 
-const brokeToastAt = new WeakMap<GameState, number>();
+/** I-H6: per member (state.activeId) — in a room every member ticks on the same state, so one shared time let one member's
+ *  "tool broken" toast silence the other's for 8 s. */
+const brokeToastAt = new WeakMap<GameState, Map<string, number>>();
 /**
  * One gather cycle with a tool. Returns speed / yield multipliers for this cycle:
  * broken → {0,0} (Classic/Hardcore: the tool does not work) or {1,1} in Family (basic by-hand fallback: no grade bonus, no wear).
@@ -258,9 +260,11 @@ export function toolCycle(state: GameState, tool: string | null | undefined, eve
   const t = toolHolder(state, tool);
   if (!t) return { speed: 1, yield: 1 };
   if (t.h.dur <= 0) {
-    const last = brokeToastAt.get(state) ?? -1e9;
+    let told = brokeToastAt.get(state);
+    if (!told) brokeToastAt.set(state, (told = new Map()));
+    const last = told.get(state.activeId ?? '') ?? -1e9;
     if (state.simTime - last >= 8) {
-      brokeToastAt.set(state, state.simTime);
+      told.set(state.activeId ?? '', state.simTime);
       events.push({ type: 'toast', key: state.familyMode ? 'toast.tool_broken_family' : 'toast.tool_broken', args: { item: tool } });
     }
     return state.familyMode ? { speed: 1, yield: 1 } : { speed: 0, yield: 0 };
