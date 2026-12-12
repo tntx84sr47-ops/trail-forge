@@ -1,29 +1,23 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 17:20 America/New_York (22:20Z). Exact tip: `origin/main` = `023d30e8e` (H06 A/B/C fringe).
+Refresh 2026-12-12 17:25 America/New_York (22:25Z). Exact tip: `origin/main` = `58005469a` (H02/H06/H16 wave).
 
 ## Integration — P0
-**Cursor Lead = sole main integrator.** HOLD other lanes on main merges.
+**Cursor Lead = sole main integrator.** HOLD other lanes. **#337 on main** — do **not** dispatch public Pages unless owner asks.
 
-## Landed this session (main)
+## Landed (main)
 | Commit | What |
 |---|---|
-| `4fc949298` | **#337 MERGED** — Pages deploy only on manual `workflow_dispatch` to main |
-| `446985bca` | **H15** budget gate + high/med/low LOD set (opt-in `?herov2=…-{high,medium,low}`) |
-| `5b988f942` | **H10** selective wrist handAnchors on `hero-glb-live` (no L/R swap) |
-| `004ccda77` | **H06** less bowl-cap fringe; father-a + starter rebuilt; LOD refreshed PASS |
-| `023d30e8e` | **H06** same fringe on father-b/c; A/B/C sheet consistent |
+| `4fc949298` | #337 Pages manual deploy |
+| `446985bca` / `5b988f942` | H15 LOD + H10 wrist anchors |
+| `004ccda77` / `023d30e8e` | H06 fringe A/B/C |
+| `58005469a` | **H02 body + H06 stubble/brows + H16 QA receipt** on father-a starter |
 
-Public Pages no longer auto-publishes on every code push. Manual release when owner wants.
-
-## HERO
-| Card | State | Next |
+## HERO wave result
+| Card | State | Evidence |
 |---|---|---|
-| H01 | WAITING | owner A/B/C face pick |
-| H06 | **fringe revision on main** | owner look at closeup / sheet |
-| H10 | **on main** | H16 visual on tool-in-hand |
-| H15 | **LOD on main** | device frames Mac/iPhone |
-| H02–H08 / H16 | UNBLOCKED | continue on owned paths; Cursor integrates |
+| H02 | **DONE this wave** | firmer macros; measure `docs/hero/body/h02-…json`; .blend in `art-src/hero-v2/body/` |
+| H06 | **DONE this wave** | denser brows + jaw stubble; `docs/hero/wardrobe/h06-stubble-brows-…json` |
+| H16 | **REVIEW / HOLD** | export+motion PASS; art HOLD (A/B/C); `docs/hero/qa/h16-wave-20261212.json` |
+| H01 | WAITING | owner A/B/C |
 
-Starter sha16 `bea582935c14afa5`. Board evidence: `docs/hero/wardrobe/h06-fringe-revision-20261212.json`, closeup `docs/hero/game/hero-v2-father-a-starter-closeup-956x440.png`.
-
-Owner open: father A/B/C; phone-speed word; when to dispatch Pages.
+Starter sha16 `72b82cfe0836ba7b`. Portrait/side/full/game frames under `docs/hero/body/` + `docs/hero/game/`. LOD set PASS. Public release **not** dispatched.
