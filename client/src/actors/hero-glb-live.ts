@@ -55,12 +55,16 @@ export const heroV2Stats = { requested: 0, mounted: 0, active: 0, skeleton: '', 
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroV2?: unknown }).__tfHeroV2 = heroV2Stats;
 
 interface Link { bones: { bone: THREE.Object3D; frac: number; restLocal: THREE.Quaternion; rest: THREE.Quaternion; restInv: THREE.Quaternion }[]; joint: THREE.Object3D }
+interface HandAnchor { socket: THREE.Object3D; wrist: THREE.Bone; offset: THREE.Vector3 }
 interface V2 {
   state: 'loading' | 'active' | 'failed' | 'released';
+  name?: string;
   model?: THREE.Object3D;
   links: Link[];
   hidden: THREE.Object3D[];
   moved: { o: THREE.Object3D; p: THREE.Vector3 }[];
+  handAnchors: HandAnchor[];
+  torsoRest?: { joint: THREE.Object3D; y: number };
   gear?: { mesh: THREE.Mesh; socks: THREE.Object3D[] }[];
   gearAt?: number;
 }
@@ -91,6 +95,7 @@ const loader = new GLTFLoader();
 const assetUrl = (name: string) => `${(import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? './'}assets/hero-v2/${name}.glb`;
 
 function release(rig: CharacterRig, v: V2): void {
+  if (v.state === 'released') return;
   if (v.state === 'active') heroV2Stats.active--;
   v.state = 'released';
   if (v.model) {
@@ -103,9 +108,18 @@ function release(rig: CharacterRig, v: V2): void {
   }
   for (const o of v.hidden) o.visible = true;
   v.hidden.length = 0;
-  for (const m of v.moved) m.o.position.copy(m.p);
+  for (const m of v.moved) {
+    if (m.o === v.torsoRest?.joint) {
+      m.o.position.x = m.p.x;
+      m.o.position.z = m.p.z;
+    } else m.o.position.copy(m.p);
+  }
+  if (v.torsoRest) rig.poser?.setTorsoRestY(v.torsoRest.y);
+  v.torsoRest = undefined;
   v.moved.length = 0;
-  void rig;
+  v.links.length = 0;
+  v.handAnchors.length = 0;
+  v.gear = undefined;
 }
 
 async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
@@ -117,12 +131,18 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
   const model = gltf.scene;
   model.name = 'hero-v2';
   j.body.add(model);
-  model.updateMatrixWorld(true);
+  j.body.updateWorldMatrix(true, true);
   const mh = !!model.getObjectByName('spine_01');
   const spec = mh ? SPEC_MH : SPEC_DUMMY;
   heroV2Stats.skeleton = mh ? 'makehuman-game-engine' : 'contract-dummy';
-  const modelInv = new THREE.Quaternion().copy(model.getWorldQuaternion(new THREE.Quaternion())).invert();
-  const tmpQ = new THREE.Quaternion();
+  // Compose local rest rotations without decomposing nonuniform world scale (H10 selective).
+  const restInBody = (b: THREE.Object3D) => {
+    const rest = new THREE.Quaternion();
+    let p: THREE.Object3D | null = b;
+    for (; p && p !== j.body; p = p.parent) rest.premultiply(p.quaternion);
+    if (p !== j.body) throw new Error('bone outside hero body');
+    return rest.normalize();
+  };
   const bodyInv = new THREE.Matrix4().copy(j.body.matrixWorld).invert();
   const restPos = (b: THREE.Object3D) => new THREE.Vector3().setFromMatrixPosition(b.matrixWorld).applyMatrix4(bodyInv); // hero-body local
   for (const s of spec) {
@@ -130,8 +150,8 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
     if (!jo) throw new Error(`game joint ${s.joint} is missing`);
     const bones = s.bones.map(({ name: bn, frac }) => {
       const b = model.getObjectByName(bn);
-      if (!b) throw new Error(`bone ${bn} is missing in the GLB`);
-      const rest = new THREE.Quaternion().multiplyQuaternions(modelInv, b.getWorldQuaternion(tmpQ));
+      if (!b || !(b as THREE.Bone).isBone) throw new Error(`bone ${bn} is missing in the GLB`);
+      const rest = restInBody(b);
       return { bone: b, frac, restLocal: b.quaternion.clone(), rest, restInv: rest.clone().invert() };
     });
     v.links.push({ bones, joint: jo });
@@ -143,15 +163,23 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
     for (const [jo, p] of place) {
       const parentPos = jo.parent && place.has(jo.parent) ? place.get(jo.parent)! : new THREE.Vector3();
       v.moved.push({ o: jo, p: jo.position.clone() });
-      jo.position.copy(p.clone().sub(parentPos));
+      const local = p.clone().sub(parentPos);
+      if (jo === j.torso && rig.poser) {
+        v.torsoRest = { joint: jo, y: rig.poser.setTorsoRestY(local.y) };
+        jo.position.x = local.x;
+        jo.position.z = local.z;
+      } else jo.position.copy(local);
     }
     for (const hs of HAND_SOCKETS) {
       const sock = rig.root.getObjectByName(hs.name);
-      const elbow = model.getObjectByName(`lowerarm_${hs.side}`), hand = model.getObjectByName(`hand_${hs.side}`);
-      if (!sock || !elbow || !hand) continue;
+      const parent = hs.side === 'l' ? j.armLe : j.armRe;
+      const hand = model.getObjectByName(`hand_${hs.side}`) as THREE.Bone | undefined;
+      if (!sock || !parent || sock.parent !== parent || !hand?.isBone) continue;
       v.moved.push({ o: sock, p: sock.position.clone() });
-      const d = restPos(hand).sub(restPos(elbow));
-      sock.position.set(d.x, d.y, sock.position.z); // keep the socket's own forward offset (z)
+      // Follow the live MH wrist each frame (H10 handAnchors); keep L/R mapping from main.
+      const offset = new THREE.Vector3(sock.position.x, -0.02, sock.position.z)
+        .applyQuaternion(restInBody(hand).invert());
+      v.handAnchors.push({ socket: sock, wrist: hand, offset });
     }
     const box = new THREE.Box3().setFromObject(model);
     heroV2Stats.heightM = Math.round((box.max.y - box.min.y) * 1000) / 1000;
@@ -177,6 +205,8 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
   }
   v.gear = [...byMesh].map(([mesh, socks]) => ({ mesh, socks }));
   v.model = model;
+  v.name = name;
+  drive(v); // first visible frame is posed, not bind-pose
   v.state = 'active';
   heroV2Stats.mounted++;
   heroV2Stats.active++;
@@ -190,6 +220,7 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
 const q = new THREE.Quaternion();
 const e = new THREE.Quaternion();
 const ident = new THREE.Quaternion();
+const wristWorld = new THREE.Vector3();
 function drive(v: V2): void {
   let maxDeg = 0;
   for (const l of v.links) {
@@ -201,6 +232,12 @@ function drive(v: V2): void {
     const w = Math.min(1, Math.abs(l.joint.quaternion.w));
     const deg = 2 * Math.acos(w) * (180 / Math.PI);
     if (deg > maxDeg) maxDeg = deg;
+  }
+  for (const { socket, wrist, offset } of v.handAnchors) {
+    if (!socket.parent) continue;
+    wrist.localToWorld(wristWorld.copy(offset));
+    socket.parent.worldToLocal(wristWorld);
+    socket.position.copy(wristWorld);
   }
   const now = performance.now();
   if (v.gear && now - (v.gearAt ?? 0) > 200) {  // 5 Hz is plenty for equip / unequip
@@ -221,11 +258,17 @@ export function syncHeroV2(rig: CharacterRig): void {
     if (v) { release(rig, v); delete ud.heroV2; }
     return;
   }
+  if (v && v.name && v.name !== name && v.state !== 'loading') {
+    release(rig, v);
+    delete ud.heroV2;
+    v = undefined;
+  }
   if (!v) {
-    v = { state: 'loading', links: [], hidden: [], moved: [] };
+    v = { state: 'loading', links: [], hidden: [], moved: [], handAnchors: [], name };
     ud.heroV2 = v;
     heroV2Stats.requested++;
     heroV2Stats.url = assetUrl(name);
+    heroV2Stats.error = '';
     mount(rig, v, name).catch((error: unknown) => { v!.state = 'failed'; heroV2Stats.error = String(error); });
     return;
   }
