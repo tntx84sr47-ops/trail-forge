@@ -8,12 +8,15 @@ import { sampleHeroMotion } from './hero-motion-continuity.mjs';
  * collision detection. Missing bounds fail closed to authored neutral. */
 export type SecondaryTier = 'high' | 'mid' | 'lite';
 export type SecondaryChannel = 'hairPitch' | 'hairRoll' | 'clothPitch' | 'clothRoll' | 'bagPitch' | 'bagRoll';
-export type SecondaryPose = { dt: number; speed: number; accel: number; turn: number; wind: number; phase: number; rebase?: boolean; tier: SecondaryTier };
+export type CorePose = Readonly<Record<string, readonly [number,number,number,number]>>;
+export type SecondaryAngles = Readonly<Record<string, number>>;
+export type SecondaryEnvelope = (pose: SecondaryPose, angles: SecondaryAngles) => boolean;
+export type SecondaryPose = { corePose?: CorePose; dt: number; speed: number; accel: number; turn: number; wind: number; phase: number; rebase?: boolean; tier: SecondaryTier };
 type Q = { x: number; y: number; z: number; w: number; set(x: number, y: number, z: number, w: number): unknown };
 type Pivot = { name: string; isBone?: boolean; parent: Pivot | null; quaternion: Q };
 type ModelNode = Pivot & { traverse(callback: (node: Pivot) => void): void };
 export type SecondaryBoneSpec = Omit<SecondaryBinding, 'bone'> & { name: string };
-export type SecondaryFrame = { x: number; z: number; yaw: number; dt: number; wind: number; phase: number; tier: SecondaryTier; rebase?: boolean };
+export type SecondaryFrame = { corePose?: CorePose; x: number; z: number; yaw: number; dt: number; wind: number; phase: number; tier: SecondaryTier; rebase?: boolean };
 const owners = new WeakMap<Pivot, object>();
 export type SecondaryRange = readonly [number, number];
 export type SecondaryBinding = { bone: Pivot; channel: SecondaryChannel; axis: readonly [number, number, number]; gain: number; range: SecondaryRange; clearance: (pose: SecondaryPose) => SecondaryRange | null };
@@ -22,6 +25,20 @@ const RATE: Record<SecondaryChannel, number> = { hairPitch: 2.1, hairRoll: 2.1, 
 const LIMIT: Record<SecondaryTier, number> = { high: 24, mid: 8, lite: 0 };
 const CORE = new Set(['H_torso','H_head','H_armL_shoulder','H_armL_elbow','H_armR_shoulder','H_armR_elbow','H_legL_hip','H_legL_knee','H_legL_foot','H_legR_hip','H_legR_knee','H_legR_foot']);
 const validRange = (r: SecondaryRange | null): r is SecondaryRange => !!r && r.length === 2 && Number.isFinite(r[0]) && Number.isFinite(r[1]) && r[0] <= 0 && r[1] >= 0;
+/** Snapshot of all measured core bone local quaternions. Missing, extra or
+ * non-unit data is invalid. The asset envelope must use the same coordinate
+ * convention as its pose evidence. */
+export function snapshotSecondaryCorePose(pose: CorePose | undefined): CorePose | null {
+  if (!pose || Object.keys(pose).length !== CORE.size) return null;
+  const result: Record<string, readonly [number,number,number,number]> = Object.create(null);
+  for (const name of CORE) {
+    if (!Object.hasOwn(pose,name)) return null;
+    const q=pose[name];
+    if (!q || q.length!==4 || !q.every(Number.isFinite) || Math.abs(Math.hypot(...q)-1)>1e-5) return null;
+    result[name]=Object.freeze([q[0],q[1],q[2],q[3]] as const);
+  }
+  return Object.freeze(result);
+}
 const clamp = (x: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, x));
 function dedicated(b: Pivot): boolean {
   if (!b.isBone || !/^H_sec_[a-zA-Z0-9_]+$/.test(b.name)) return false;
@@ -49,7 +66,9 @@ export class HeroV2Secondary {
   private states: State[] = [];
   private tier: SecondaryTier | null = null;
   private released = false;
-  constructor(bindings: readonly SecondaryBinding[]) {
+  private readonly envelope: SecondaryEnvelope | undefined;
+  constructor(bindings: readonly SecondaryBinding[], envelope?: SecondaryEnvelope) {
+    this.envelope=envelope;
     if (bindings.length > LIMIT.high) throw new Error('secondary binding budget');
     const seen = new Set<Pivot>(), names = new Set<string>();
     for (const b of bindings) {
@@ -81,20 +100,30 @@ export class HeroV2Secondary {
     if (this.tier !== p.tier) { this.reset(); this.tier=p.tier; }
     const limit = LIMIT[p.tier];
     if (!limit) return;
+    // Scalar limits do not establish safety of a combined chain. Require
+    // the complete current pose and an asset-specific whole-vector verdict.
+    const corePose=snapshotSecondaryCorePose(p.corePose);
+    if (!corePose || !this.envelope) { this.reset(); return; }
+    const frame=Object.freeze({...p,corePose});
     const targets = secondaryTargets(p.speed,p.accel,p.turn,p.wind,p.phase);
     const dt = Math.min(.1,p.dt);
     for (let i=0;i<Math.min(limit,this.states.length);i++) {
       const s=this.states[i], b=s.binding;
       let live: SecondaryRange | null;
-      try { live=b.clearance(p); } catch { neutral(s); continue; }
-      if (!validRange(live)) { neutral(s); continue; }
+      try { live=b.clearance(frame); } catch { this.reset(); return; }
+      if (!validRange(live)) { this.reset(); return; }
       const lo=Math.max(b.range[0],live[0]), hi=Math.min(b.range[1],live[1]);
       const goal=clamp(targets[b.channel]*b.gain,lo,hi);
       const [x,v]=springStep(s.x,s.v,goal,RATE[b.channel],dt);
       s.x=clamp(x,lo,hi);
       s.v=(x!==s.x || (s.x<=lo && v<0) || (s.x>=hi && v>0)) ? 0 : v;
-      write(s,s.x);
     }
+    const angles: Record<string,number> = Object.create(null);
+    for (const s of this.states) angles[s.binding.bone.name]=s.x;
+    let accepted=false;
+    try { accepted=this.envelope(frame,Object.freeze(angles))===true; } catch { /* fail closed */ }
+    if (!accepted) { this.reset(); return; }
+    for (const s of this.states) write(s,s.x);
   }
   release(): void { if (this.released) return; this.reset(); this.released=true; for (const s of this.states) owners.delete(s.binding.bone); this.states.length=0; }
 }
@@ -104,7 +133,7 @@ export class HeroV2Secondary {
  * names in the GLB are errors, and a dedicated subtree cannot contain a
  * contract joint. All validation completes before any quaternion is changed.
  * The owner must still validate the combined pose envelope across all axes. */
-export function bindHeroV2Secondary(model: ModelNode, specs: readonly SecondaryBoneSpec[]): HeroV2Secondary {
+export function bindHeroV2Secondary(model: ModelNode, specs: readonly SecondaryBoneSpec[], envelope?: SecondaryEnvelope): HeroV2Secondary {
   if (specs.length > LIMIT.high) throw new Error('secondary binding budget');
   const names = new Set(specs.map(s => s.name));
   if (names.size !== specs.length) throw new Error('duplicate secondary spec');
@@ -124,7 +153,7 @@ export function bindHeroV2Secondary(model: ModelNode, specs: readonly SecondaryB
     if (!bone) throw new Error('missing exported secondary bone: '+s.name);
     return { ...s, bone };
   });
-  return new HeroV2Secondary(bindings);
+  return new HeroV2Secondary(bindings,envelope);
 }
 
 /** One clock/trajectory per mounted presentation. H10 calls after its pose
@@ -146,7 +175,7 @@ export class HeroV2SecondaryDriver {
     const rebase=!motion || !motion.valid || motion.rebase;
     const speed=rebase ? 0 : motion.speed;
     this.prev={px:f.x,pz:f.z,yaw:f.yaw,speed};
-    this.controller.update({dt:f.dt,speed,accel:rebase?0:motion.accel,turn:rebase?0:motion.turn,wind:f.wind,phase:f.phase,tier:f.tier,rebase});
+    this.controller.update({corePose:f.corePose,dt:f.dt,speed,accel:rebase?0:motion.accel,turn:rebase?0:motion.turn,wind:f.wind,phase:f.phase,tier:f.tier,rebase});
   }
   reset(): void { this.prev=null; this.controller.reset(); }
   release(): void { if (this.released) return; this.reset(); this.controller.release(); this.released=true; }
