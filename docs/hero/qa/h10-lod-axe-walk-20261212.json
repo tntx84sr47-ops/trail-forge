@@ -1,6 +1,6 @@
 {
   "role": "H10",
-  "utc": "2026-12-12T18:20Z",
+  "utc": "2026-12-12T18:14Z",
   "main_base": "1a95f8584",
   "suite": "tests/e2e/lead-hero-v2.spec.ts H10 LOD axe walk",
   "result": "3/3 PASS (high/medium/low)",
