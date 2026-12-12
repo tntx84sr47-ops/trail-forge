@@ -1,0 +1,254 @@
+{
+  "status": "BUILT_G1_PROTOTYPE",
+  "preset": "father-c",
+  "macro": {
+    "gender": 0.95,
+    "age": 0.56,
+    "muscle": 0.5,
+    "weight": 0.62,
+    "height": 0.5,
+    "proportions": 0.55,
+    "race": [
+      0.05,
+      0.1,
+      0.85
+    ]
+  },
+  "height_m": 1.726,
+  "blender": "5.0.1",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "renderer": "Cycles CPU",
+  "source": "MakeHuman/MPFB2 CC0 data (github.com/makehumancommunity/mpfb2), read by scripts/hero/mh_data.py without any of their code",
+  "targets_used": [
+    {
+      "target": "macrodetails/african-female-young.target.gz",
+      "weight": 0.0022,
+      "entries": 19158
+    },
+    {
+      "target": "macrodetails/asian-female-young.target.gz",
+      "weight": 0.0044,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/caucasian-female-young.target.gz",
+      "weight": 0.0374,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/universal-female-young-averagemuscle-averageweight.target.gz",
+      "weight": 0.0334,
+      "entries": 0
+    },
+    {
+      "target": "macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions.target.gz",
+      "weight": 0.0033,
+      "entries": 19058
+    },
+    {
+      "target": "macrodetails/universal-female-young-averagemuscle-maxweight.target.gz",
+      "weight": 0.0106,
+      "entries": 6027
+    },
+    {
+      "target": "macrodetails/proportions/female-young-averagemuscle-maxweight-idealproportions.target.gz",
+      "weight": 0.0011,
+      "entries": 19058
+    },
+    {
+      "target": "macrodetails/african-female-old.target.gz",
+      "weight": 0.0003,
+      "entries": 19158
+    },
+    {
+      "target": "macrodetails/asian-female-old.target.gz",
+      "weight": 0.0006,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/caucasian-female-old.target.gz",
+      "weight": 0.0051,
+      "entries": 19156
+    },
+    {
+      "target": "macrodetails/universal-female-old-averagemuscle-averageweight.target.gz",
+      "weight": 0.0046,
+      "entries": 0
+    },
+    {
+      "target": "macrodetails/proportions/female-old-averagemuscle-averageweight-idealproportions.target.gz",
+      "weight": 0.0005,
+      "entries": 19058
+    },
+    {
+      "target": "macrodetails/universal-female-old-averagemuscle-maxweight.target.gz",
+      "weight": 0.0014,
+      "entries": 7453
+    },
+    {
+      "target": "macrodetails/proportions/female-old-averagemuscle-maxweight-idealproportions.target.gz",
+      "weight": 0.0001,
+      "entries": 19064
+    },
+    {
+      "target": "macrodetails/african-male-young.target.gz",
+      "weight": 0.0418,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/asian-male-young.target.gz",
+      "weight": 0.0836,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/caucasian-male-young.target.gz",
+      "weight": 0.7106,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/universal-male-young-averagemuscle-averageweight.target.gz",
+      "weight": 0.6354,
+      "entries": 0
+    },
+    {
+      "target": "macrodetails/proportions/male-young-averagemuscle-averageweight-idealproportions.target.gz",
+      "weight": 0.0635,
+      "entries": 9378
+    },
+    {
+      "target": "macrodetails/universal-male-young-averagemuscle-maxweight.target.gz",
+      "weight": 0.2006,
+      "entries": 7354
+    },
+    {
+      "target": "macrodetails/proportions/male-young-averagemuscle-maxweight-idealproportions.target.gz",
+      "weight": 0.0201,
+      "entries": 9288
+    },
+    {
+      "target": "macrodetails/african-male-old.target.gz",
+      "weight": 0.0057,
+      "entries": 19158
+    },
+    {
+      "target": "macrodetails/asian-male-old.target.gz",
+      "weight": 0.0114,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/caucasian-male-old.target.gz",
+      "weight": 0.0969,
+      "entries": 19158
+    },
+    {
+      "target": "macrodetails/universal-male-old-averagemuscle-averageweight.target.gz",
+      "weight": 0.0866,
+      "entries": 0
+    },
+    {
+      "target": "macrodetails/proportions/male-old-averagemuscle-averageweight-idealproportions.target.gz",
+      "weight": 0.0087,
+      "entries": 9229
+    },
+    {
+      "target": "macrodetails/universal-male-old-averagemuscle-maxweight.target.gz",
+      "weight": 0.0274,
+      "entries": 7299
+    },
+    {
+      "target": "macrodetails/proportions/male-old-averagemuscle-maxweight-idealproportions.target.gz",
+      "weight": 0.0027,
+      "entries": 9229
+    },
+    {
+      "target": "head/head-round.target.gz",
+      "weight": 0.5,
+      "entries": 1974
+    },
+    {
+      "target": "cheek/l-cheek-volume-incr.target.gz",
+      "weight": 0.45,
+      "entries": 229
+    },
+    {
+      "target": "cheek/r-cheek-volume-incr.target.gz",
+      "weight": 0.45,
+      "entries": 229
+    },
+    {
+      "target": "mouth/mouth-angles-up.target.gz",
+      "weight": 0.65,
+      "entries": 428
+    },
+    {
+      "target": "eyes/l-eye-height1-incr.target.gz",
+      "weight": 0.15,
+      "entries": 235
+    },
+    {
+      "target": "eyes/r-eye-height1-incr.target.gz",
+      "weight": 0.15,
+      "entries": 215
+    },
+    {
+      "target": "nose/nose-scale-vert-decr.target.gz",
+      "weight": 0.1,
+      "entries": 349
+    },
+    {
+      "target": "chin/chin-height-decr.target.gz",
+      "weight": 0.15,
+      "entries": 279
+    }
+  ],
+  "bones": 53,
+  "vertices": 17611,
+  "polygons": 17512,
+  "materials": [
+    "H_Skin",
+    "H_Tee",
+    "H_Trunks",
+    "H_Eye",
+    "H_Lashes",
+    "H_Hair"
+  ],
+  "files": {
+    "hero-g1-father-c.blend": {
+      "bytes": 1379878,
+      "sha256": "a8ef46fd14294da92586d4ddbd16234d2601fb4d81e7fafe7acb291ccf472e0a"
+    },
+    "hero-g1-father-c.glb": {
+      "bytes": 1820224,
+      "sha256": "3ce939a4d26f93f4dca6bc3e23a66befd50ed5ae6fd37da709cc0ebf4e0fc628"
+    },
+    "hero-g1-father-c-face-front.png": {
+      "bytes": 812330,
+      "sha256": "f0f1c184b869b6d51f305762fc2d6082d64094286ec00115fb89164cd6fb2216"
+    },
+    "hero-g1-father-c-face-side.png": {
+      "bytes": 829767,
+      "sha256": "ddcbdbd74006a2efd01d6e3197e95fa76a1141148911ddd70c9c9def0cd1b5be"
+    },
+    "hero-g1-father-c-face-three-quarter.png": {
+      "bytes": 829674,
+      "sha256": "1809c132ba006e7523736ec20350be90984b9726f068829b54b6e1d683020eee"
+    },
+    "hero-g1-father-c-front.png": {
+      "bytes": 781307,
+      "sha256": "959cfe3406c5207714e43169883e0b588b0a9b212285e2eb56003eb2c8d9d5cb"
+    },
+    "hero-g1-father-c-three-quarter.png": {
+      "bytes": 779505,
+      "sha256": "75ebcf6a77ef4e541493275b9ce2f694955eca19c9f7e546f1c900b9d41d42d4"
+    }
+  },
+  "is_final_art": false,
+  "missing_for_art": [
+    "hair",
+    "face detail targets (H03)",
+    "skin textures (H04)",
+    "real eyes (H05)",
+    "wardrobe (H08)",
+    "hands/feet detail (H07)"
+  ]
+}
