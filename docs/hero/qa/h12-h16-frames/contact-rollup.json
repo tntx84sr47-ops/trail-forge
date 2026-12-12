@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T22:54:36.631Z",
+  "utc": "2026-12-12T22:56:09.765Z",
   "tip": "46fab0d4b",
   "gates": {
     "framing": "PASS",
@@ -9,8 +9,9 @@
   "clips": {
     "gather": {
       "gapPalmSocketM": 0.08,
-      "tipIndex03": 0.043,
-      "tipMiddle03": 0.044
+      "tipIndex03": 0.039,
+      "tipMiddle03": 0.04,
+      "axeGripR": 0.018
     },
     "craft": {
       "gapPalmSocketM": 0.08,
@@ -35,5 +36,5 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs~0.26; craft tips~2.6–3cm; gather tips~4cm; mount reins~0.33; contact HOLD (device + final wrap)."
+  "note": "Carry legs~0.26; craft tips~2.6cm; gather tips~3.9cm + slim axe; mount reins~0.33; contact HOLD (device + final wrap)."
 }

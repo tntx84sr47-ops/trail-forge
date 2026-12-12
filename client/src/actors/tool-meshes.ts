@@ -33,9 +33,9 @@ const BUILD: Record<string, () => THREE.Object3D> = {
   // Hotbar tools — chunky readable silhouettes (play-cam distance), never a brown stick.
   axe: () => {
     const g = new THREE.Group();
-    // Handle through local origin (z=0); slim grip so MH tip curl wraps clean
-    g.add(cyl(0.022, 0.028, 0.58, wood(WOOD), 0, -0.2, 0));
-    g.add(cyl(0.030, 0.030, 0.06, wood(DARK_WOOD), 0, 0.06, 0));
+    // Handle through local origin (z=0); slimmer grip so MH tip curl wraps clean
+    g.add(cyl(0.018, 0.024, 0.58, wood(WOOD), 0, -0.2, 0));
+    g.add(cyl(0.026, 0.026, 0.06, wood(DARK_WOOD), 0, 0.06, 0));
     const blade = box(0.055, 0.2, 0.26, iron(IRON), 0.04, -0.48, 0.04);
     blade.rotation.z = 0.18;
     g.add(blade);
