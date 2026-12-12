@@ -1,0 +1,44 @@
+{
+  "status": "PROVISIONAL_ART_REVIEW_ONLY",
+  "layer_blob": "16e135352df304bd4bc40f48f583f5e8a82a5ac8",
+  "image_blob": "86c81cb58152546a43c6e59a90d06a25002ba862",
+  "source_obj_blob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "source_main": "06342635368f21eeda9442bb04366e0d4742ae15",
+  "preset": {
+    "gender": 1,
+    "age": 0.2708333333333333,
+    "muscle": 0.5,
+    "weight": 0.5,
+    "height": 0.5,
+    "proportions": 0.5
+  },
+  "macro_note": "Exact main MPFB2 targets, age child 11/15 young 4/15, each ancestry equally weighted; both universal targets empty. Proposed review calibration, not canonical height or exact biological age.",
+  "macro_blobs": [
+    "99c27a03254f5ff2b24e5dde039f07506ffa0477",
+    "c60c929032298fb12e3254b0bf14cd32aee03d3c",
+    "2e2d044806fe6200cd94995a58ae559b1cf68250",
+    "5dc1292e32c74fc5ca4817eb0c88bb87ea3e3a0f",
+    "9766ea5744d25cbe5fac564ec5c2a67c2020d78e",
+    "bdf5b7e7c91df84ef277e312d9809ee62475f2c4",
+    "a422546d7026c93e17f04679249f5c7e2d3b7800",
+    "4cc4b83c564a121719ce45f0389e50b01932f358"
+  ],
+  "full_source_count": 19158,
+  "body_vertex_count": 13380,
+  "layer_rows": 3018,
+  "body_rows": 2752,
+  "helper_rows": 266,
+  "max_displacement_mm": 4.443891987886294,
+  "body_height_m": 1.456866666666667,
+  "body_triangles": 26756,
+  "affected_triangles": 5804,
+  "degenerate_triangles": 0,
+  "nonpositive_normal_dot_vs_macro": 0,
+  "affected_area_ratio": [
+    0.737982082919617,
+    1.1992448099943358
+  ],
+  "render": "Actual CPU z-buffer clay with area-weighted normals on same connected body source. 480x480, left baseline/right layer, upper front/lower 65deg. Cropping only for visualization; jagged lower edge is crop. No eye geometry, hair, textures, Blender, skin, game or contact proof.",
+  "visual_review": "Subtle softer lower face, somewhat narrower chin and changed lip/nose shape; still generic, insufficient for final art. Do not promote as final identity. Artist must further sculpt on approved shared source; evaluate age-specific likeness and expression fit.",
+  "integration": "LEAD/H02 only: after existing mh.deformed_vertices() on approved preset, add each [id,dx,dy,dz] row exactly once to Vd[id] in original raw dm basis before B(), joint/helper calculation and arms-down rest bake. H05 stage full source and source_id before topology changes. Alternatively apply recipe targets, NEVER both. Keep source recipe/actual authoring hash. No old head transplant, no default/merge/deploy."
+}
