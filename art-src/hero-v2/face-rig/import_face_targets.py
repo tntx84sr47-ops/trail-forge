@@ -77,24 +77,25 @@ def mapped_deltas(target, source_ids, body_ids, matrix):
 
 
 def resolve_source_ids(obj, name, count, body, approved_source_sha256):
-    """Explicit source-ID interchange; no automatic alias or nearest-neighbour fallback."""
-    attr = obj.data.attributes.get(name)
+    """Canonical H02/H10 source-ID interchange, no inferred correspondence."""
+    if name != 'source_id':
+        raise ValueError('canonical source_id required; legacy alias alone is not accepted')
+    attr = obj.data.attributes.get('source_id')
     if attr is None or attr.domain != 'POINT' or attr.data_type != 'INT':
-        raise ValueError('POINT/INT source ID attribute required: ' + name)
+        raise ValueError('POINT/INT source_id required')
     ids = [x.value for x in attr.data]
     if len(ids) != len(obj.data.vertices) or any(not 0 <= i < count for i in ids):
         raise ValueError('invalid source ID attribute')
-    if not body.issubset(ids):
-        raise ValueError('joined body source IDs must be complete; retopology needs separate correspondence')
-    other = obj.data.attributes.get('mh_source_id' if name == 'source_id' else 'source_id')
+    if set(ids) != body:
+        raise ValueError('exact body source ID coverage required; helpers and retopology need separate correspondence')
+    other = obj.data.attributes.get('mh_source_id')
     if other is not None and (other.domain != 'POINT' or other.data_type != 'INT' or [x.value for x in other.data] != ids):
         raise ValueError('conflicting source ID attributes')
-    if name == 'source_id':
-        if (not approved_source_sha256 or len(approved_source_sha256) != 64
-                or any(c not in '0123456789abcdef' for c in approved_source_sha256.lower())
-                or obj.get('source_id_base') != 0
-                or obj.get('source_sha256') != approved_source_sha256.lower()):
-            raise ValueError('H02 source_id requires zero-based metadata and exact approved source SHA256')
+    if (not approved_source_sha256 or len(approved_source_sha256) != 64
+            or any(c not in '0123456789abcdef' for c in approved_source_sha256.lower())
+            or obj.get('source_id_base') != 0
+            or obj.get('source_sha256') != approved_source_sha256.lower()):
+        raise ValueError('H02 source_id requires zero-based metadata and exact approved source SHA256')
     return ids
 
 
@@ -155,8 +156,8 @@ def main(argv):
     p.add_argument('--input-blend', type=pathlib.Path)
     p.add_argument('--input-sha256')
     p.add_argument('--object')
-    p.add_argument('--source-id-attribute', choices=('mh_source_id', 'source_id'), default='mh_source_id')
-    p.add_argument('--approved-source-sha256', help='Exact H02 full morphed source OBJ SHA256; required with source_id')
+    p.add_argument('--source-id-attribute', choices=('source_id',), default='source_id')
+    p.add_argument('--approved-source-sha256', help='Exact approved H02 full morphed source OBJ SHA256')
     p.add_argument('--weights', nargs=3, type=float)
     p.add_argument('--matrix', nargs=9, type=float, help='Raw hm08 delta to mesh-local 3x3, row major; approved by H02/H10')
     p.add_argument('--output-blend', type=pathlib.Path)
@@ -164,7 +165,7 @@ def main(argv):
     if a.self_test:
         self_test()
         return
-    if any(v is None for v in (a.source_intake,a.base_obj,a.input_blend,a.input_sha256,a.object,a.weights,a.matrix,a.output_blend)):
+    if any(v is None for v in (a.source_intake,a.base_obj,a.input_blend,a.input_sha256,a.object,a.approved_source_sha256,a.weights,a.matrix,a.output_blend)):
         p.error('all production arguments are required; no default identity or transform')
     if a.output_blend.suffix != '.blend' or a.output_blend.exists() or not a.output_blend.parent.is_dir():
         p.error('output must be a fresh .blend in an existing directory')
