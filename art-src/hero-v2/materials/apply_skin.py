@@ -199,8 +199,8 @@ def capture(scene, camera, shots, out, prefix):
             camera.data.lens = shot["lensMm"]
             if "perspectiveCamera" in shot:
                 settings = shot["perspectiveCamera"]
-                for name, value in settings.items():
-                    setattr(camera.data, name, value)
+                for property_name, value in settings.items():
+                    setattr(camera.data, property_name, value)
         camera.location = shot["location"]
         camera.rotation_mode = "XYZ"
         camera.rotation_euler = shot["rotationEuler"]
