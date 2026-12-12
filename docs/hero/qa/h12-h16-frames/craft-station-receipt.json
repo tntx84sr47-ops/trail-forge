@@ -1,15 +1,51 @@
 {
-  "utc": "2026-12-12T19:41:29.254Z",
+  "utc": "2026-12-12T20:23:13.323Z",
   "setup": {
+    "player": {
+      "x": 28,
+      "y": 14.509850894335365,
+      "z": 22
+    },
+    "bench": {
+      "x": 28,
+      "z": 23.6
+    },
     "queue": 1,
+    "recipe": "craft_plank"
+  },
+  "probe": {
     "anim": "craft",
-    "bench": false
+    "queue": 1,
+    "recipe": "craft_plank",
+    "progress": 5.499999999999999,
+    "duration": 10,
+    "toolChildren": 1,
+    "toolVisible": true,
+    "workpiece": 1,
+    "workshop": {
+      "piece": 1,
+      "candidates": 1,
+      "active": 1
+    },
+    "bench": true
   },
   "stats": {
     "clip": "craft",
     "playing": 1,
+    "time": 12.177,
+    "anim": "craft",
     "queue": 1,
-    "tool": true
+    "workshop": {
+      "piece": 1,
+      "candidates": 1,
+      "active": 1
+    }
   },
+  "shots": [
+    "mid",
+    "close",
+    "side"
+  ],
+  "intent": "workbench + craft_plank mid-job workpiece + H12 craft + knife",
   "pages_dispatch": false
 }
