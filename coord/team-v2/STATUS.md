@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 18:14 America/New_York (2026-12-12T23:14Z). Exact tip: `origin/main` = `c528c434a` (carry legs~0.21; docs tip `e5256e8ca`).
+Refresh 2026-12-12 18:16 America/New_York (2026-12-12T23:16Z). Exact tip: `origin/main` = `7bd6c0609` (legs~0.19 dual-tip; docs tip `c255fd19b`).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -7,14 +7,14 @@ Refresh 2026-12-12 18:14 America/New_York (2026-12-12T23:14Z). Exact tip: `origi
 ## Landed (main)
 | Commit | What |
 |---|---|
-| `ee7b9ce80` | tip-nudge + mount thigh cam |
-| `c528c434a` | **carry legs ~0.21 + tip-nudge 0.26** |
-| `e5256e8ca` | H16 tip sha |
+| `c528c434a` | carry legs ~0.21 + tip-nudge 0.26 |
+| `7bd6c0609` | **carry legs ~0.19 + dual-tip palm + wider thighs** |
+| `c255fd19b` | H16 tip sha |
 
 ## HERO wave result
 | Card | State | Evidence |
 |---|---|---|
-| H12 | tip/cradle advancing | legs~0.21; gather~2.7cm; craft~1.7cm |
+| H12 | tip/cradle/seat advancing | legs~0.19; gather~2.6cm; craft~1.8cm; wider thighs |
 | H16 | framing PASS / contact HOLD | wrap + thigh cams; device open |
 | H01 | WAITING | owner A/B/C |
 
