@@ -1,0 +1,55 @@
+{
+  "utc": "2026-12-12T21:33:03.963Z",
+  "tip": "6dd64c19f",
+  "docs_tip": "bd5fda232",
+  "gates": {
+    "framing": "PASS",
+    "contact_wrap": "HOLD",
+    "device": "UNKNOWN"
+  },
+  "clips": {
+    "gather": {
+      "gapPalmSocketM": 0.073,
+      "fingerGapsM": {
+        "hand_r": 0.073,
+        "middle_01_r": 0.046,
+        "thumb_01_r": 0.034,
+        "index_03_r": 0.053,
+        "middle_03_r": 0.056
+      },
+      "grip": "rightPalmContact + handle z=0 + tight gather wrap from pristine"
+    },
+    "craft": {
+      "gapPalmSocketM": 0.073,
+      "fingerGapsM": {
+        "hand_r": 0.073,
+        "middle_01_r": 0.046,
+        "thumb_01_r": 0.034,
+        "index_03_r": 0.04,
+        "middle_03_r": 0.041,
+        "hand_l": 1.047,
+        "middle_01_l": 1.103
+      },
+      "workpiece": 1,
+      "bench": true,
+      "grip": "tight craft wrap + handle z=0; seek 0.48 polish window; tipGaps ~4cm"
+    },
+    "carry": {
+      "carried": true,
+      "gapHandAdam": 0.863,
+      "intent": "Adam carried + H12 carry mid; axe hidden"
+    },
+    "mount": {
+      "seat": "astride + riderLift 1.40; horse back-offset 0.18 (mid-barrel) + moderated thigh wrap",
+      "reins": "HorseRopes tubes from MH palm (middle\u2194thumb) \u2192 bit; no outward nudge",
+      "fade": "ridden horse skipped in fadeNearBodies (opaque seat read)",
+      "ropeStats": {
+        "segments": 2,
+        "rails": 5,
+        "reins": 2
+      }
+    }
+  },
+  "pages_dispatch": false,
+  "note": "Lead contact rollup for independent H16 re-review; final wrap PASS + device still open."
+}
