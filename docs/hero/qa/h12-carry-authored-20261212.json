@@ -6,7 +6,7 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-carry.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-carry-h12.glb",
-  "sha256": "674038672db4ca3e4a27fa5376c67347b165d0c98e8de40eb1244a4d0b2b1e03",
+  "sha256": "bd1892b0e930ed00538be2d7792d7b553e8d17fc05d038d15a4726505fa82070",
   "bytes": 3700776,
   "authoring": {
     "frame0": 0.0,
@@ -18,7 +18,7 @@
       {
         "bone": "spine_01",
         "delta_deg": [
-          -8.0,
+          -6.0,
           0.0,
           0.0
         ],
@@ -28,7 +28,7 @@
       {
         "bone": "spine_02",
         "delta_deg": [
-          -6.0,
+          -4.0,
           0.0,
           0.0
         ],
@@ -38,9 +38,9 @@
       {
         "bone": "upperarm_l",
         "delta_deg": [
-          -62.0,
-          64.0,
-          16.0
+          12.0,
+          -28.0,
+          8.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 23
@@ -48,9 +48,9 @@
       {
         "bone": "upperarm_r",
         "delta_deg": [
-          -62.0,
-          -64.0,
-          -16.0
+          12.0,
+          28.0,
+          -8.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 23
@@ -58,8 +58,8 @@
       {
         "bone": "lowerarm_l",
         "delta_deg": [
-          -112.0,
-          36.0,
+          -30.0,
+          -18.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -68,8 +68,8 @@
       {
         "bone": "lowerarm_r",
         "delta_deg": [
-          -112.0,
-          -36.0,
+          -30.0,
+          18.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -78,9 +78,9 @@
       {
         "bone": "hand_l",
         "delta_deg": [
-          -36.0,
-          26.0,
-          -28.0
+          -18.0,
+          -12.0,
+          -10.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 23
@@ -88,9 +88,9 @@
       {
         "bone": "hand_r",
         "delta_deg": [
-          -36.0,
-          -26.0,
-          28.0
+          -18.0,
+          12.0,
+          10.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 23
@@ -354,9 +354,9 @@
         0.1047
       ],
       "hand_r": [
-        -0.4993,
-        0.0645,
-        1.6585
+        -0.3397,
+        -0.0549,
+        0.9643
       ],
       "sole_y": -0.012
     },

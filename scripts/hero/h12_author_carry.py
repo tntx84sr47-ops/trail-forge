@@ -65,15 +65,16 @@ def polish_carry(arm) -> dict:
         center=mid,
         half_width=0.35,
         deltas=(
-            ("spine_01", (-8.0, 0.0, 0.0)),
-            ("spine_02", (-6.0, 0.0, 0.0)),
-            # Cradle wrap: hug Adam lower on the back (carryFit SHOULDER 0.70)
-            ("upperarm_l", (-62.0, 64.0, 16.0)),
-            ("upperarm_r", (-62.0, -64.0, -16.0)),
-            ("lowerarm_l", (-112.0, 36.0, 0.0)),
-            ("lowerarm_r", (-112.0, -36.0, 0.0)),
-            ("hand_l", (-36.0, 26.0, -28.0)),
-            ("hand_r", (-36.0, -26.0, 28.0)),
+            ("spine_01", (-6.0, 0.0, 0.0)),
+            ("spine_02", (-4.0, 0.0, 0.0)),
+            # Prior raise/abduct deltas SPREAD hands (1.16m vs pristine 0.56m).
+            # Mild inward + slight lower from pristine cradle.
+            ("upperarm_l", (12.0, -28.0, 8.0)),
+            ("upperarm_r", (12.0, 28.0, -8.0)),
+            ("lowerarm_l", (-30.0, -18.0, 0.0)),
+            ("lowerarm_r", (-30.0, 18.0, 0.0)),
+            ("hand_l", (-18.0, -12.0, -10.0)),
+            ("hand_r", (-18.0, 12.0, 10.0)),
             # Tight two-hand cradle curl
             ("index_01_r", (78.0, 0.0, 0.0)),
             ("index_02_r", (65.0, 0.0, 0.0)),
