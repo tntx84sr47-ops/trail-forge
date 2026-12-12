@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 13:42 America/New_York (18:42Z). Exact tip: `origin/main` = `4f1d767d4` (H12 runtime clip play on mount).
+Refresh 2026-12-12 13:42 America/New_York (18:42Z). Exact tip: `origin/main` = `e8892c260` (H12 runtime play + real gather auto).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -8,7 +8,7 @@ Refresh 2026-12-12 13:42 America/New_York (18:42Z). Exact tip: `origin/main` = `
 | Commit | What |
 |---|---|
 | `3f14862da` | H12 source capture + Blender `*-h12.glb` |
-| `4f1d767d4` | **H12 clips play on live herov2 mount** |
+| `e8892c260` | **H12 clips play on live herov2 mount** |
 
 ## HERO wave result
 | Card | State | Evidence |
