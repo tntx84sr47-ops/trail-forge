@@ -180,3 +180,55 @@ export class HeroV2SecondaryDriver {
   reset(): void { this.prev=null; this.controller.reset(); }
   release(): void { if (this.released) return; this.reset(); this.controller.release(); this.released=true; }
 }
+
+/** Production asset binding: the exporter supplies the expected direct parent
+ * and GLB-local rest quaternion for every moving bone. The quaternion sign
+ * is immaterial; an incompatible asset must not silently acquire motion. */
+export type SecondaryAssetBoneSpec = SecondaryBoneSpec & {
+  parentName: string;
+  restQuaternion: readonly [number,number,number,number];
+};
+export type SecondaryAssetFrame = Omit<SecondaryFrame,'corePose'>;
+export function prepareHeroV2Secondary(model: ModelNode, specs: readonly SecondaryAssetBoneSpec[], envelope?: SecondaryEnvelope): {
+  update(frame: SecondaryAssetFrame): void;
+  reset(): void;
+  release(): void;
+} {
+  const core = new Map<string,Pivot>();
+  const requested = new Map(specs.map(s=>[s.name,s]));
+  const found = new Set<string>();
+  if (specs.length>LIMIT.high || requested.size!==specs.length) throw new Error('invalid secondary asset spec count');
+  if (specs.length && typeof envelope!=='function') throw new Error('missing secondary asset envelope');
+  model.traverse(node=>{
+    if (CORE.has(node.name)) {
+      if (!node.isBone || core.has(node.name)) throw new Error('invalid core pose bone: '+node.name);
+      core.set(node.name,node);
+    }
+    const spec=requested.get(node.name);
+    if (!spec) return;
+    const q=node.quaternion, r=spec.restQuaternion;
+    if (found.has(node.name) || !dedicated(node) || node.parent?.name!==spec.parentName ||
+        !r || r.length!==4 || !r.every(Number.isFinite) || Math.abs(Math.hypot(...r)-1)>1e-5 ||
+        ![q.x,q.y,q.z,q.w].every(Number.isFinite) || Math.abs(Math.hypot(q.x,q.y,q.z,q.w)-1)>1e-5 ||
+        Math.min(Math.hypot(q.x-r[0],q.y-r[1],q.z-r[2],q.w-r[3]),Math.hypot(q.x+r[0],q.y+r[1],q.z+r[2],q.w+r[3]))>1e-5) {
+      throw new Error('secondary asset rest/parent mismatch: '+node.name);
+    }
+    found.add(node.name);
+  });
+  if (core.size!==CORE.size || found.size!==requested.size) throw new Error('incomplete secondary asset contract');
+  const driver=new HeroV2SecondaryDriver(bindHeroV2Secondary(model,specs,envelope));
+  // Resolve the node references once; capture their live local rotations only
+  // after H10 drives the core pose. Never use caller-supplied stale rotations.
+  return {
+    update(frame: SecondaryAssetFrame): void {
+      const pose: Record<string,readonly [number,number,number,number]> = Object.create(null);
+      for (const [name,bone] of core) {
+        const q=bone.quaternion;
+        pose[name]=[q.x,q.y,q.z,q.w];
+      }
+      driver.update({...frame,corePose:pose});
+    },
+    reset(): void { driver.reset(); },
+    release(): void { driver.release(); core.clear(); },
+  };
+}
