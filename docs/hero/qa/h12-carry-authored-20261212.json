@@ -6,7 +6,7 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-carry.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-carry-h12.glb",
-  "sha256": "8681decebef3940cdfeba8e28c5244f7299f4bf884df78e2e7eef236973261ef",
+  "sha256": "03c6202332f90baf38d63e2f97d9efc9d6a28e4f8f83a2ceaf839c6d8f144489",
   "bytes": 3700776,
   "authoring": {
     "frame0": 0.0,
@@ -38,9 +38,9 @@
       {
         "bone": "upperarm_l",
         "delta_deg": [
-          4.0,
-          -62.0,
-          2.0
+          0.0,
+          -78.0,
+          0.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 23
@@ -48,9 +48,9 @@
       {
         "bone": "upperarm_r",
         "delta_deg": [
-          4.0,
-          62.0,
-          -2.0
+          0.0,
+          78.0,
+          0.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 23
@@ -58,8 +58,8 @@
       {
         "bone": "lowerarm_l",
         "delta_deg": [
-          -20.0,
-          -40.0,
+          -16.0,
+          -52.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -68,8 +68,8 @@
       {
         "bone": "lowerarm_r",
         "delta_deg": [
-          -20.0,
-          40.0,
+          -16.0,
+          52.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -78,9 +78,9 @@
       {
         "bone": "hand_l",
         "delta_deg": [
-          -12.0,
-          -24.0,
-          -4.0
+          -8.0,
+          -32.0,
+          0.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 23
@@ -88,9 +88,9 @@
       {
         "bone": "hand_r",
         "delta_deg": [
-          -12.0,
-          24.0,
-          4.0
+          -8.0,
+          32.0,
+          0.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 23
@@ -354,9 +354,9 @@
         0.1047
       ],
       "hand_r": [
-        -0.2712,
-        -0.0478,
-        0.9442
+        -0.2382,
+        -0.0419,
+        0.9388
       ],
       "sole_y": -0.012
     },

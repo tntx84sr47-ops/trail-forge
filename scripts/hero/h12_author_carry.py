@@ -67,13 +67,13 @@ def polish_carry(arm) -> dict:
         deltas=(
             ("spine_01", (-6.0, 0.0, 0.0)),
             ("spine_02", (-4.0, 0.0, 0.0)),
-            # Adduct toward pristine spread (~0.56) so palms meet Adam's dangling legs.
-            ("upperarm_l", (4.0, -62.0, 2.0)),
-            ("upperarm_r", (4.0, 62.0, -2.0)),
-            ("lowerarm_l", (-20.0, -40.0, 0.0)),
-            ("lowerarm_r", (-20.0, 40.0, 0.0)),
-            ("hand_l", (-12.0, -24.0, -4.0)),
-            ("hand_r", (-12.0, 24.0, 4.0)),
+            # Adduct past pristine (~0.56→~0.48) — close residual lateral air on legs.
+            ("upperarm_l", (0.0, -78.0, 0.0)),
+            ("upperarm_r", (0.0, 78.0, 0.0)),
+            ("lowerarm_l", (-16.0, -52.0, 0.0)),
+            ("lowerarm_r", (-16.0, 52.0, 0.0)),
+            ("hand_l", (-8.0, -32.0, 0.0)),
+            ("hand_r", (-8.0, 32.0, 0.0)),
             # Tight two-hand cradle curl
             ("index_01_r", (78.0, 0.0, 0.0)),
             ("index_02_r", (65.0, 0.0, 0.0)),

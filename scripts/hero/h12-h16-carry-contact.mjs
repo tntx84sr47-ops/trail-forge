@@ -176,14 +176,15 @@ const cradle = await page.evaluate(() => {
   return { x: (ax + hx) * 0.5, y: (ay + hy) * 0.5 + 0.25, z: (az + hz) * 0.5 };
 });
 const look = cradle ?? { x: pos.x, y: pos.y + 1.25, z: pos.z };
+// Character faces +Z at yaw=0 → right is -X. Shoot from right-rear for arm wrap.
 await pCam(
-  [look.x + 2.1, look.y + 0.25, look.z + 0.35],
-  [look.x, look.y, look.z],
+  [look.x - 1.7, look.y + 0.4, look.z - 1.25],
+  [look.x, look.y + 0.05, look.z],
   'carry-close-956x440.png',
 );
 await pCam(
-  [pos.x + 3.6, pos.y + 1.25, pos.z + 0.25],
-  [pos.x, pos.y + 1.05, pos.z],
+  [pos.x - 2.6, pos.y + 1.5, pos.z - 1.8],
+  [pos.x, pos.y + 1.15, pos.z],
   'carry-mid-956x440.png',
 );
 
