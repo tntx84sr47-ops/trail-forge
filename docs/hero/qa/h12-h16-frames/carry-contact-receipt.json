@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T22:29:29.929Z",
+  "utc": "2026-12-12T22:41:17.513Z",
   "setup": {
     "carried": true,
     "adamVisible": true
@@ -10,21 +10,32 @@
     "adam": {
       "x": 36,
       "y": 15.028615724901613,
-      "z": 29.95420156981998,
+      "z": 29.942751962274972,
       "visible": true
     },
     "adamTorso": {
       "x": 36,
       "y": 15.515093736049408,
-      "z": 29.95420156981998
+      "z": 29.942751962274976
+    },
+    "adamLegs": {
+      "x": 36,
+      "y": 15.18498365705626,
+      "z": 29.942751962274972
     },
     "hand": {
-      "x": 35.65066109488614,
-      "y": 15.212009849536631,
-      "z": 30.05412094216475
+      "x": 35.713534461974845,
+      "y": 15.190446470907348,
+      "z": 30.040409762888938
     },
-    "gapHandAdam": 0.407,
-    "gapHandAdamTorso": 0.473
+    "gapHandAdam": 0.343,
+    "gapHandAdamTorso": 0.444,
+    "gapHandAdamLegs": 0.303,
+    "carryFit": {
+      "scale": 0.6949685873539942,
+      "lift": -0.23726072816014965,
+      "back": 0.057248037725027914
+    }
   },
   "stats": {
     "clip": "carry",
@@ -39,5 +50,5 @@
   ],
   "intent": "Adam carried + H12 carry mid; axe hidden",
   "pages_dispatch": false,
-  "grip": "inward cradle + SHOULDER 0.68 + back 0.02"
+  "grip": "adduct toward pristine spread + BACK_FRAC 0.025; legs gap metric"
 }

@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:34:16.195Z",
-  "tip": "77de5fb67",
+  "utc": "2026-12-12T22:41:17.513Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -9,21 +9,20 @@
   "clips": {
     "gather": {
       "gapPalmSocketM": 0.071,
-      "fingerGapsM": {
-        "hand_r": 0.071,
-        "middle_01_r": 0.046,
-        "thumb_01_r": 0.038,
-        "index_03_r": 0.051,
-        "middle_03_r": 0.051
-      },
-      "visual": "solid palm seat on close"
+      "visual": "solid palm seat"
     },
     "craft": {
       "gapPalmSocketM": 0.071,
-      "visual": "flush palm on close"
+      "visual": "flush palm"
     },
     "carry": {
-      "gapHandAdamTorso": 0.473
+      "gapHandAdamLegs": 0.303,
+      "gapHandAdamTorso": 0.444,
+      "carryFit": {
+        "scale": 0.6949685873539942,
+        "lift": -0.23726072816014965,
+        "back": 0.057248037725027914
+      }
     },
     "mount": {
       "seat": "astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap",
@@ -37,5 +36,5 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Gather/craft wrap strong on close; carry torso~0.47; short reins; seat 1.55; contact HOLD (device)."
+  "note": "Carry adduct cradle legs gap~0.30; gather/craft solid; contact HOLD (device)."
 }

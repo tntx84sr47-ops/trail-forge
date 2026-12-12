@@ -103,21 +103,34 @@ const probe = await page.evaluate(() => {
   const handPos = el(hand);
   let adamRoot = el(adam);
   let adamTorso = null;
+  let adamLegs = null;
   if (adam) {
     adam.updateWorldMatrix(true, true);
     adamRoot = el(adam);
-    // Mid-height of Adam mesh bbox ≈ torso for cradle gap (root is at feet)
-    let minY = Infinity, maxY = -Infinity, sx = 0, sz = 0, n = 0;
+    // Mid-height ≈ torso; lower third ≈ dangling legs the cradle holds
+    let minY = Infinity, maxY = -Infinity, sx = 0, sy = 0, sz = 0, n = 0;
+    const pts = [];
     adam.traverse((o) => {
       if (!o.isMesh) return;
       const e = o.matrixWorld.elements;
-      minY = Math.min(minY, e[13]);
-      maxY = Math.max(maxY, e[13]);
-      sx += e[12];
-      sz += e[14];
+      const p = { x: e[12], y: e[13], z: e[14] };
+      pts.push(p);
+      minY = Math.min(minY, p.y);
+      maxY = Math.max(maxY, p.y);
+      sx += p.x; sy += p.y; sz += p.z;
       n++;
     });
-    if (n) adamTorso = { x: sx / n, y: (minY + maxY) * 0.5, z: sz / n };
+    if (n) {
+      adamTorso = { x: sx / n, y: (minY + maxY) * 0.5, z: sz / n };
+      const legCut = minY + (maxY - minY) * 0.34;
+      const legs = pts.filter((p) => p.y <= legCut);
+      if (legs.length) {
+        const lx = legs.reduce((s, p) => s + p.x, 0) / legs.length;
+        const ly = legs.reduce((s, p) => s + p.y, 0) / legs.length;
+        const lz = legs.reduce((s, p) => s + p.z, 0) / legs.length;
+        adamLegs = { x: lx, y: ly, z: lz };
+      }
+    }
   }
   const gapTo = (a) => {
     if (!a || !handPos) return null;
@@ -128,9 +141,12 @@ const probe = await page.evaluate(() => {
     anim: tf.state.player.anim,
     adam: adamRoot ? { ...adamRoot, visible: !!adam?.visible } : null,
     adamTorso,
+    adamLegs,
     hand: handPos,
     gapHandAdam: gapTo(adamRoot),
     gapHandAdamTorso: gapTo(adamTorso),
+    gapHandAdamLegs: gapTo(adamLegs),
+    carryFit: window.__tfCarry?.fit ?? null,
   };
 });
 

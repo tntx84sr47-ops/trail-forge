@@ -17,6 +17,9 @@ export interface CarryFit {
 export const CHILD_TO_CARRIER = 0.5; // a toddler is about half of an adult
 export const SHOULDER_FRAC = 0.68; // nest into inward cradle (0.70 torso gap still ~0.51m)
 const LEGS_HANG = 0.4; // bent knees: feet hang this fraction of the child's height below his hips
+/** Metres behind facing as a fraction of carrier height — seats Adam on the
+ * mid-torso cradle (0.02 too far forward; 0.08 overshot behind the hands). */
+const BACK_FRAC = 0.025;
 
 
 
@@ -34,6 +37,6 @@ export function carryFit(carrierH: number, childPerScale: number, childFeetPerSc
     scale: childH / childPerScale,
     // lift is for the child's ROOT: where his feet should be, minus how far his feet are below his root (rig origin)
     lift: carrierBase + carrierH * SHOULDER_FRAC - childH * LEGS_HANG - childFeetPerScale * (childH / childPerScale),
-    back: carrierH * 0.02,
+    back: carrierH * BACK_FRAC,
   };
 }
