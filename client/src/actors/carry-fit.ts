@@ -34,6 +34,6 @@ export function carryFit(carrierH: number, childPerScale: number, childFeetPerSc
     scale: childH / childPerScale,
     // lift is for the child's ROOT: where his feet should be, minus how far his feet are below his root (rig origin)
     lift: carrierBase + carrierH * SHOULDER_FRAC - childH * LEGS_HANG - childFeetPerScale * (childH / childPerScale),
-    back: carrierH * 0.03,
+    back: carrierH * 0.02,
   };
 }

@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:27:44.198Z",
-  "tip": "8a461725f",
+  "utc": "2026-12-12T22:29:30.048Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -18,27 +18,22 @@
       }
     },
     "craft": {
-      "gapPalmSocketM": 0.071,
-      "fingerGapsM": {
-        "hand_r": 0.071,
-        "thumb_01_r": 0.038,
-        "index_03_r": 0.037
-      }
+      "gapPalmSocketM": 0.071
     },
     "carry": {
-      "gapHandAdamTorso": 0.479
+      "gapHandAdamTorso": 0.473
     },
     "mount": {
-      "seat": "astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap",
       "reinProbe": {
         "gapHandLWithersM": 0.353,
         "gapHandRWithersM": 0.353,
         "reinTubeLM": 0.353,
         "reinTubeRM": 0.353,
         "maxTubeM": 0.38
-      }
+      },
+      "seat": "astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap"
     }
   },
   "pages_dispatch": false,
-  "note": "Stronger mid-nudge; craft tip~3.3cm; carry torso~0.48; contact HOLD."
+  "note": "Carry back 0.02; torso gap; mid-nudge tips; contact HOLD."
 }
