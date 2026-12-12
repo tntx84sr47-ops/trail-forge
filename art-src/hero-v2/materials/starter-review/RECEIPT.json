@@ -50,8 +50,12 @@
     "Exact H05 coordinate replay not authoritative Lead .blend; verify staged source UV before use",
     "Procedural pigment and broad cheek/ear/extremity warmth only; no precise lip/nail/ear masks or approved identity",
     "No tangent normal, Blender render, game capture or Node CLI execution; rasterizer executed in V8",
-    "Adult maps not reused",
-    "Generator executed but not included in this commit; source transfer pending"
+    "Adult maps not reused"
   ],
-  "suggestions": "One approved clothed starter; inspect and author anatomical detail, bake normal, matched Blender/game images."
+  "suggestions": "One approved clothed starter; inspect and author anatomical detail, bake normal, matched Blender/game images.",
+  "verification": {
+    "reproduction": "3/3 exact PNG byte comparison using V8 generation core; Node CLI not run",
+    "readback": "3/3 full fixed-DEFLATE decode, 50 PNG chunk CRCs, Adler32, all 3,145,728 pixel indices validated; exact committed blob IDs",
+    "generator": "build-starter-atlas.mjs"
+  }
 }
