@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T21:41:07.369Z",
-  "tip": "b7fd29a70",
+  "utc": "2026-12-12T21:56:56.674Z",
+  "tip": "eebce0699",
   "results": [
     {
       "clip": "gather",
@@ -28,5 +28,5 @@
     "close",
     "station"
   ],
-  "note": "H16 seek; short held reins \u22640.38m; mid-barrel; wraps; contact HOLD (device open)"
+  "note": "H16: lift 1.55 + wide wrap; palm~5.4cm; short reins; contact HOLD (device open)"
 }
