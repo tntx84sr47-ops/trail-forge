@@ -70,13 +70,13 @@
       "requires": "Actual eye children under head, H10 reviewed pivots and explicit rig manifest"
     },
     "hair": {
-      "status": "FIT_PENDING",
+      "status": "FITTED_REFERENCE_AVAILABLE_AUTHORITATIVE_FIT_PENDING",
       "source_reference": "2b578282e8cc616a4884a297d392d73d4f90669b",
       "reference_script_commit": "e5b5190b05d7b0edc0712228c36222d6efc0bfd6",
       "owner": "H06"
     },
     "wardrobe": {
-      "status": "ADOLESCENT_DRAPE_PENDING",
+      "status": "STARTER_PATTERN_AND_SOLE_AVAILABLE_ACTUAL_DRAPE_PENDING",
       "owner": "H08",
       "adult_pattern_commit": "6755cd78bebe1314515ae2a18725c0d7cc93c0b9",
       "adult_sewing_stage_commit": "d4733d46eee3cfd2cb6fbc3965c202021ffa53a4",
@@ -96,5 +96,58 @@
     "release_approval": false
   },
   "next": "LEAD execute single existing builder, compare authoritative source against reference, rerun fitted geometry, fit hair and sewn wardrobe, render full clothed starter and independent H16 evidence. No second mesh, no changed recipe, no default/deploy.",
-  "suggestions": "Use exact shared input receipts, do not confuse procedural atlas or CPU gaze mask with finished art; prioritize one complete clothed render."
+  "suggestions": "Use exact shared input receipts, do not confuse procedural atlas or CPU gaze mask with finished art; prioritize one complete clothed render.",
+  "review_update": {
+    "production_base_observed": "8390e05e73a3ef867ece4f1baec9dc28e972edb4",
+    "starter_recipe_unchanged": true,
+    "reference_pins": {
+      "hair": {
+        "commit": "640815dfe16902d9b33c6708e74ca2e2e5360b20",
+        "path": "art-src/hero-v2/hair/starter-review/short01-fitted-reference.obj",
+        "blob": "ef93150864a1c0e9af202da3215791af6a31078e"
+      },
+      "pattern": {
+        "commit": "bf6df80ddeed635af987babc8ef8a10815df2183",
+        "path": "art-src/hero-v2/wardrobe/starter-pattern-review/pattern.json",
+        "blob": "c95849bed37d38feffa618059965972346326d44"
+      },
+      "sole": {
+        "commit": "4377d703ac1cf275cf3a5503f7e606a19bb4e445",
+        "path": "art-src/hero-v2/wardrobe/starter-sole-review/soles.obj",
+        "blob": "8da185b65c50f66a035f5de4e2ae69d477d23d8d"
+      },
+      "stitch": {
+        "commit": "436d726f0646a54e847df5387e357fad201105af",
+        "path": "art-src/hero-v2/wardrobe/starter-pattern-review/stitch-map.mjs",
+        "blob": "72fcbac44467a6430140e8f0eaf4f201328ca83c"
+      },
+      "extremities": {
+        "commit": "df795f10a5b7a5010dd10fc19069f74dc9c5957e",
+        "path": "art-src/hero-v2/hands-feet/starter-review-surface/source-map.json",
+        "blob": "8eed10ceb9e9e9e120b4b6f9d24f02f8cfbfc03b"
+      },
+      "skin": {
+        "commit": "a3a0afadfedc93c7a90be961c1f2a7967b87ea0b",
+        "path": "art-src/hero-v2/materials/LOCKED-HEIGHT-REVIEW.md",
+        "blob": "90441b5c5177043393057e9fbae769187b75d0fa"
+      }
+    },
+    "hair_independent_numeric": {
+      "vertices": 2984,
+      "uv": 3177,
+      "faces": 1839,
+      "triangles": 3678,
+      "min_triangle_area_m2": 2.3019145529680258e-7,
+      "method": "H01 V8 OBJ parse, fan triangulation area and index checks; not rendered or collision-tested"
+    },
+    "hair_gate": "Fit reference available; rerun on authoritative source, actual alpha atlas, head-only weights on MPFB bone head (not legacy H_head); no secondary. Verify irregular curl silhouette and visible ears, reject rigid cap or dark temple gaps.",
+    "wardrobe_gate": "Starter flat pattern, soles and stitch topology available. Actual evaluated drape and shoe upper/closure still pending. No adult size reuse; H08 seam-map only after actual stage, H07 surface patches are fitting references.",
+    "skin_gate": "Keep original three pinned maps for first integrated review; use locked height-review instructions, no double tint or runtime normal acceptance.",
+    "father_candidates": {
+      "sheet_blob": "b61fc5923c91d80d7a200a43c828ea90e76c3896",
+      "status": "SEPARATE_ADULT_REVIEW_NOT_SELECTED",
+      "visual_note": "H01 inspected actual A/B/C front and 3/4 sheet: rigid blunt hair rim and side gaps; blurred brows, waxy skin, weak lid and lip definition. B strongest structure as advisory only, no identity approval. Do not reuse adult assets on starter."
+    },
+    "next": "One LEAD Blender assembly from immutable recipe: source IDs, fitted eyes/skin/hair, actual sewn clothes and shoes, full unclipped front/side/back/3-4, head and 956x440 gameplay. H16 independent acceptance, then family/age expansion."
+  }
 }
