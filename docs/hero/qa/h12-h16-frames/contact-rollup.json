@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:11:49.313Z",
-  "tip": "5d4025e20",
+  "utc": "2026-12-12T22:14:18.113Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -15,8 +15,7 @@
         "thumb_01_r": 0.024,
         "index_03_r": 0.074,
         "middle_03_r": 0.07
-      },
-      "orient": "MH hand_r sync"
+      }
     },
     "craft": {
       "gapPalmSocketM": 0.043,
@@ -26,11 +25,11 @@
         "thumb_01_r": 0.024,
         "index_03_r": 0.06,
         "middle_03_r": 0.053
-      }
+      },
+      "cam": "close stand-off + knife"
     },
     "carry": {
-      "carried": true,
-      "gapHandAdam": 0.863
+      "carried": true
     },
     "mount": {
       "seat": "astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap",
@@ -41,10 +40,9 @@
         "reinTubeLM": 0.353,
         "reinTubeRM": 0.353,
         "maxTubeM": 0.38
-      },
-      "fade": "ridden horse skipped in fadeNearBodies (opaque seat read)"
+      }
     }
   },
   "pages_dispatch": false,
-  "note": "Held-tool socket follows MH hand_r orientation; palm gap~4.3cm; seat lift 1.55."
+  "note": "Craft close cam stand-off + knife; MH hand orient; palm~4.3cm; contact HOLD."
 }

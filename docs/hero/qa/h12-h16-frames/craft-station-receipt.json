@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T22:10:47.805Z",
+  "utc": "2026-12-12T22:14:18.112Z",
   "setup": {
     "player": {
       "x": 28,
@@ -57,6 +57,6 @@
     "side"
   ],
   "intent": "workbench + craft_plank mid-job + stronger two-hand wrap from pristine",
-  "grip": "H12 craft wrap (pristine base) + knife/blank station",
+  "grip": "knife hotbar + MH hand orient + tighter close cam stand-off",
   "pages_dispatch": false
 }

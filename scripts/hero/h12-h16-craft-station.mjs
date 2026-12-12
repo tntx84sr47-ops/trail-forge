@@ -73,6 +73,8 @@ const setup = await page.evaluate(() => {
   st.craftQueue = [{ recipeId: 'craft_plank', qty: 1, progress: 5.2, duration: 10 }];
   st.player.anim = 'craft';
   st.player.mounted = false;
+  // Knife for carve grip (not the default axe hotbar slot)
+  st.hotbar[st.hotbarIndex] = 'knife';
   window.__tfHeroV2.forceH12 = 'craft';
   return {
     player: { x: p.x, y: p.y, z: p.z },
@@ -164,12 +166,12 @@ await pCam(
   [bx, pos.y + 0.9, (pos.z + bz) * 0.5],
   'craft-station-mid-956x440.png',
 );
-// Close: low side-on at the right hand / knife (metrics already probe fingerGaps)
+// Close: side-on fist/knife — kneel pose needs more stand-off than gather (0.72 clipped tunic)
 const lookGrip = handAim?.mid
   ? [handAim.mid[0], handAim.mid[1], handAim.mid[2]]
   : [pos.x + 0.15, pos.y + 0.7, pos.z + 1.05];
 await pCam(
-  [pos.x + 1.55, lookGrip[1] + 0.28, lookGrip[2] - 0.35],
+  [lookGrip[0] + 1.05, lookGrip[1] + 0.32, lookGrip[2] - 0.55],
   lookGrip,
   'craft-station-close-956x440.png',
 );
