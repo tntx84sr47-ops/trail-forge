@@ -466,9 +466,9 @@
         "blob": "34937db54b4c8cc342c8f5ba8b402fcdb677a752"
       },
       "face_importer": {
-        "commit": "a9104997e4e1e9dbdbd881ad92fbd8e9448f9c35",
+        "commit": "ef8989ba360f71eb3f6d4a172423ecd3122bfa5e",
         "path": "art-src/hero-v2/face-rig/import_face_targets.py",
-        "blob": "fdd4f989ceed4439cab96d03ab12c0c36763d647"
+        "blob": "a37c97f8b2fc8cb17a3c6064c1d7e505bbb09e79"
       },
       "required_evidence": "Actual fresh measured differential receipt + returned SHA256, authoritative staged source and preserved 13380 IDs, evaluated baked positions and verified preattached groom. No relaxation or replacement with synthetic test results.",
       "scope": "No new builder or face sculpt; no optional expression/lash gate before first neutral assembled render."
