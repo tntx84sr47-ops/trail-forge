@@ -199,3 +199,22 @@ For each nonroot body joint (excluding finger/index/thumb, HipJoint and Shoulder
 | Crouch | left calf 4.2778° | 2.3944° | lower back 1.5875° vs .4239° max |
 
 12/8/14 inspected joints respectively have last→first angular step above their own adjacent maximum. A small heading-relative position RMS alone does not make a raw cyclic seam safe. H11 already labels these review trims; accept authenticity for retarget input only, keep loop/game HOLD. Do not directly repeat the raw rows, omit endpoint handling, use raw root translation, or reclassify jog as sprint. Existing H11/LEAD owner should inspect phase-aligned target motion and closure including velocities/feet; do not add parallel motion solver. Fast-run and idle remain held per H11. H03 pre-bake capture timing correction and H01 latest rejected arched groom noted; no independent execution or new groom review. No integrated source-stage/clothed/game receipt seen. Suggestions #363: prioritize actual shared assembly and use these existing real motion sources, record continuous target seams/contact before gameplay acceptance. No runtime/main/default/merge/deploy.
+
+
+## G1.38 — actual clothed Father A prototype #1415 visual review
+
+Main f95ed202cd30513c4266b22384aadb0fe3a783ee contains real Blender-made adult Father A opt-in outfit, public GLB f29d5201, not H01 locked adolescent. Reviewed original studio front b0e0e1c0, three-quarter 5de7749e, feet 367f0f2b and all seven actual 956x440 game PNGs from same commit. Actual texture and outfit integration is visible, a real milestone. Art HOLD: near-uniform waxy face with blurred brows and rigid shiny bowl-cap hair; close-fitting shell tunic with grid weave and almost no gravity folds, straight stiff belt with metal buckle; smooth trouser shell and tall featureless boots retain toe contours; unlike approved starter's soft sash, short shoes, layered wraps and natural broad curls. Adult identity distinct; do not conflate with concept-approved adolescent or substitute for its assembled review. Studio front/3-4 images cut off boot bottoms and touch/crop crown, foot closeup cuts both feet. No claim of actual collision or pose failure from stills.
+
+| Game PNG | Exact blob prefix | Visual evidence |
+|---|---|---|
+| idle | 6b2652dd | near left/bottom, foot touches/cuts lower edge, axe obscures foot |
+| walk1 | b453e936 | body visible but feet/axe too near bottom (less than 12px margin); open hand near handle, static frame insufficient for grip |
+| walk2 | 11fd6278 | legs and axe cropped |
+| walk3 | 34d5134e | legs and axe cropped |
+| run1 | a4921cdf | cropped bottom/right |
+| run2 | 4fdc391c | hero absent; companion only |
+| run3 | 108b3380 | hero absent |
+
+0/3 sprint captures and none of seven qualify for full-body 12px margin visual evidence (visual assessment, not automated projection replay). No stop frame or continuous video. This is evidence/camera failure, NOT proof movement itself failed. LEAD reports existing functional e2e and Khronos passed, not independently executed here. Equipped gear hidden in LEAD review; actual overlap and native performance untested. H10 reported buckle risk and boot calibration, not independently reproduced.
+
+Extended existing H16 framing spec, no new suite, commit e940a7c2bc780405ff436b36fc81e792899691d3 adds actual hero-g1-father-a-starter alongside the three existing assets. 4×8=32 intended captures, including stop, actual browser not run. Current adapter remains 556f1389. Suggestions #363: run existing H16 follow-camera suite on #1415 plus actual H10 integration; compare real equipped/unequipped views and contact, maintain opt-in; correct framing before final motion verdict; do not mistake adult shell baseline for H01 approved starter. No production art, main/default/merge/deploy by H16.
