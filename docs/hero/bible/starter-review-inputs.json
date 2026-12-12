@@ -76,7 +76,7 @@
       "owner": "H06"
     },
     "wardrobe": {
-      "status": "STARTER_PATTERN_SOLE_AND_STATIC_UPPER_AVAILABLE_ACTUAL_DRAPE_AND_CLOSURE_PENDING",
+      "status": "STARTER_TUNIC_AND_LOWER_FLAT_PATTERNS_SOLES_AND_STATIC_UPPER_AVAILABLE_SEW_AND_FIT_PENDING",
       "owner": "H08",
       "adult_pattern_commit": "6755cd78bebe1314515ae2a18725c0d7cc93c0b9",
       "adult_sewing_stage_commit": "d4733d46eee3cfd2cb6fbc3965c202021ffa53a4",
@@ -141,7 +141,7 @@
       "method": "H01 V8 OBJ parse, fan triangulation area and index checks; not rendered or collision-tested"
     },
     "hair_gate": "Provisional fitted short01 allowed only for first clothed review; final groom HOLD (high abrupt hairline, close crop, uniform nape, missing asymmetric swept curls). Refit on authoritative source, actual alpha atlas, head-only weights on MPFB head; no secondary. Do not block first assembled render on final groom.",
-    "wardrobe_gate": "Starter pattern, soles, stitch topology and static leather upper available. Refit to authoritative post-bake source; actual sewn drape, shoe closure, sole flex and clearance still pending. No adult size reuse. H08/H07/H10 own fit and contact.",
+    "wardrobe_gate": "Starter tunic and lower patterns, soles, stitch topology and static leather upper available. H01 accepts one existing lower cut for internal first clothed art review only. Actual sewn drape, gathering, cuff/footwear interface, closure, sole flex and clearance pending; no historical or dynamic approval.",
     "skin_gate": "Keep original three pinned maps for first integrated review; use locked height-review instructions, no double tint or runtime normal acceptance.",
     "father_candidates": {
       "sheet_blob": "b61fc5923c91d80d7a200a43c828ea90e76c3896",
@@ -193,6 +193,21 @@
         "commit": "ffe50c055d6cdd7d49398d979a0104d03b065060",
         "path": "art-src/hero-v2/hair/starter-review/attach_provisional_groom.py",
         "blob": "567f3d01d08f3f706218914233d09cd6f4305888"
+      },
+      "lower_pattern": {
+        "commit": "8bd267cf747f9a8bbab0d995791d73a24fd06b8c",
+        "path": "art-src/hero-v2/wardrobe/starter-lower-pattern-review/pattern.json",
+        "blob": "85e32393324d1a6ed3fbcd8b81cc3536c216c783"
+      },
+      "lower_receipt": {
+        "commit": "8bd267cf747f9a8bbab0d995791d73a24fd06b8c",
+        "path": "art-src/hero-v2/wardrobe/starter-lower-pattern-review/receipt.json",
+        "blob": "c6d869d44c806d050fc4bdab992291d03c8285f3"
+      },
+      "lower_cut_sheet": {
+        "commit": "8bd267cf747f9a8bbab0d995791d73a24fd06b8c",
+        "path": "art-src/hero-v2/wardrobe/starter-lower-pattern-review/pattern-sheet.svg",
+        "blob": "5782d4d3d13221ec105282093b770084bcba5456"
       }
     },
     "source_stage": {
@@ -250,5 +265,74 @@
       "iou": 0.9933323153662137
     },
     "art_note": "Visible localized fringe dip; front silhouette unchanged, profile narrow projecting lock, overall cap and abrupt temple/nape remain. Do not promote based on geometric pixel changes. Next authored irregular dark-brown swept curls and softer temple/nape on same scalp, actual textured matched render; no repeated tiny tip-only variants. First clothed review still uses original provisional helper."
+  },
+  "wardrobe_art_direction": {
+    "status": "H01_APPROVES_EXISTING_LOWER_PATTERN_FOR_FIRST_CLOTHED_ART_REVIEW_ONLY",
+    "concept_preview": "f22bca7b586c2b48fe8d8048f6b696668915b460",
+    "source_replay": "2b578282e8cc616a4884a297d392d73d4f90669b",
+    "concept_note": "The approved preview shows a belted earthy tunic, distinct dark tapered roomy lower garment, gathered cuff into ankle footwear. This supports one existing provisional trouser cut for review, not historical approval. No modern tee/trunks, exposed underlayer or new alternative outfit. Keep modest functional silhouette and distinct linen/leather response.",
+    "lower_pattern": {
+      "commit": "8bd267cf747f9a8bbab0d995791d73a24fd06b8c",
+      "path": "art-src/hero-v2/wardrobe/starter-lower-pattern-review/pattern.json",
+      "blob": "85e32393324d1a6ed3fbcd8b81cc3536c216c783"
+    },
+    "independent_flat_cut_checks": {
+      "method": "Recomputed polygon areas and all six paired seam path lengths from actual pattern JSON positions/indices in V8; ease recomputed from 23 provided body-section records (body section geometry not independently remeasured).",
+      "stitch_area_m2": [
+        0.16348664562293772,
+        0.17454664562293792,
+        0.16348664562293744,
+        0.1745466456229378
+      ],
+      "cut_area_m2": [
+        0.18732271341378964,
+        0.19871871341378977,
+        0.1873227134137897,
+        0.1987187134137896
+      ],
+      "seam_lengths_m": [
+        [
+          "L_inseam",
+          0.5200000000000001,
+          0.5200000000000001
+        ],
+        [
+          "L_outer",
+          0.8106219118963512,
+          0.8106219118963512
+        ],
+        [
+          "R_inseam",
+          0.5200000000000001,
+          0.5200000000000001
+        ],
+        [
+          "R_outer",
+          0.8106219118963512,
+          0.8106219118963515
+        ],
+        [
+          "front_rise",
+          0.27610188425972304,
+          0.27610188425972304
+        ],
+        [
+          "back_rise",
+          0.27610188425972304,
+          0.27610188425972304
+        ]
+      ],
+      "waist_body_m": 0.6372255002950166,
+      "waist_cut_stitch_circumference_m": 0.86,
+      "waist_gather_to_body_ratio": 0.7409598840639727,
+      "hem_nominal_ease_m": 0.0738519890332012,
+      "min_nominal_ease_m": 0.06263080533076093,
+      "hem_height_m": 0.12,
+      "shoe_upper_max_sample_height_m": 0.095,
+      "nominal_hem_minus_upper_m": 0.025
+    },
+    "fit_decision": "Proceed with one provisional cut and actual sewn fit, not a replacement geometry. Waist 223mm excess vs body is a deliberate gathering candidate, not stretch; gather beneath tunic/belt, keep cloth volumes and avoid balloon hips. Nominal trouser hem at 120mm and upper sampled top at 95mm imply a 25mm height difference before drape, sole and rest changes, not an observed exposed skin gap. H08/H07 fit a coherent cuff/footwear junction on actual post-bake source; retain modest ankle coverage and concept silhouette; no claim a particular high boot/wrap is historically approved. Inspect closure, sole, toe clearance and ankle bend. H09/H10/H11 verify full crouch/stride after static fit; no dynamic acceptance based on perimeter ease.",
+    "historical_status": "PROVISIONAL; HIST/LEAD reconcile era separately without blocking internal first static review; no final historical acceptance.",
+    "acceptance": "One complete fitted tunic + belt + lower garment + footwear, unclipped four views, closeups of waist/cuff/sole, actual 956x440 normal camera. Preserve adolescent identity; separate adult father review. H16 independent; no main/default/deploy."
   }
 }
