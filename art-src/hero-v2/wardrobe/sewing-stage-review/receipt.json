@@ -1,0 +1,21 @@
+{
+  "status": "PREPOSITIONED_SEWING_INPUT_NOT_DRAPED",
+  "pattern_blob": "c6294bfc4e7585104c2a432b6bd1cce283c75205",
+  "source_body_blob": "5046fe7cd3d18b9c0b287f7457fefe8bfee4521f",
+  "vertices": 4090,
+  "triangles": 7696,
+  "sewing_edges": 160,
+  "structural_edges": 11782,
+  "min_triangle_area_m2": 0.0000032333198016091443,
+  "min_initial_sewing_gap_m": 0.010000000000000009,
+  "max_initial_sewing_gap_m": 0.026000000000000013,
+  "edge_stretch_ratio": {
+    "min": 0.05470558277969394,
+    "p50": 1,
+    "p95": 1.3138321213993833,
+    "max": 2.2339198552055017
+  },
+  "max_structural_edge_m": 0.0494450333710536,
+  "coordinate_system": "glTF metres Y up; Blender converts to (x,-z,y)",
+  "limitations": "analytical preposition; not sewn, physically draped, collision-free, rigged, historical, or adolescent fit"
+}
