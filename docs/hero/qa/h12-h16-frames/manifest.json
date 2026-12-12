@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:43:50.546Z",
-  "tip": "f5994a9f6",
+  "utc": "2026-12-12T22:47:38.128Z",
+  "tip": "de0ca280b",
   "results": [
     {
       "clip": "gather",
@@ -28,5 +28,5 @@
     "close",
     "station"
   ],
-  "note": "H16: slim axe; carry legs~0.30; contact HOLD (device open)"
+  "note": "H16: carry legs~0.27; gather/craft solid; contact HOLD (device open)"
 }
