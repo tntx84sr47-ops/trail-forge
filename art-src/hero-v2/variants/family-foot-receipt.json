@@ -1,5 +1,5 @@
 {
-  "status": "Actual G1 GLB rest coordinate calibration, bare skin only; not animated contact or runtime approval",
+  "status": "Actual G1 and father A GLB rest coordinate calibration, bare skin only; not animated contact or runtime approval",
   "base": "06342635368f21eeda9442bb04366e0d4742ae15",
   "axis": "glTF model X/Y-up/+Z forward, rest ankle translated only (legacy axes), MH l maps game right",
   "footMask": "H_Skin sum of foot/ball weights >=0.5; raw POSITION at bind, independent H16 bind proof",
@@ -483,6 +483,134 @@
           ]
         }
       }
+    },
+    {
+      "id": "father-a",
+      "blob": "213400bab6875dff3e11a3b4f117d18af0497822",
+      "bytes": 1789248,
+      "skinVertexRecords": 14517,
+      "maxScaleResidual": 0.00000286102294921875,
+      "sides": {
+        "l": {
+          "physicalGameSide": "right",
+          "hip": [
+            0.11386910825967789,
+            0.9733294703301663,
+            -0.004833272950902412
+          ],
+          "knee": [
+            0.1549646907662852,
+            0.5286544893300333,
+            0.029898644800198104
+          ],
+          "ankle": [
+            0.19862358351076664,
+            0.07432093956885752,
+            0.012652844909116057
+          ],
+          "ball": [
+            0.20175228574656612,
+            0.00863269331974012,
+            0.14550070763031778
+          ],
+          "upperVector": [
+            0.0410955825066073,
+            -0.4446749810001329,
+            0.034731917751100516
+          ],
+          "lowerVector": [
+            0.04365889274448145,
+            -0.4543335497611758,
+            -0.017245799891082048
+          ],
+          "upperLengthM": 0.44791851015524586,
+          "lowerLengthM": 0.4567521110713646,
+          "legLengthM": 0.9046706212266105,
+          "verticalOnlyM": 0.8990085307613087,
+          "footMaskCount": 1216,
+          "footBoundsRestAnkleAxesM": [
+            [
+              -0.04492640574301304,
+              -0.07432093444129825,
+              -0.06395583671657684
+            ],
+            [
+              0.05655957679425655,
+              0.027220259221215876,
+              0.20766875075967667
+            ]
+          ],
+          "soleBoxRestAnkleAxesM": [
+            0.05655957679425655,
+            -0.07432093444129825,
+            -0.06395583671657684,
+            0.20766875075967667
+          ]
+        },
+        "r": {
+          "physicalGameSide": "left",
+          "hip": [
+            -0.11386910825967789,
+            0.9733294703301663,
+            -0.004833272950902412
+          ],
+          "knee": [
+            -0.1549646907662852,
+            0.5286544893300333,
+            0.029898644800198104
+          ],
+          "ankle": [
+            -0.19862358351076664,
+            0.07432093956885752,
+            0.012652844909116057
+          ],
+          "ball": [
+            -0.20175228574656612,
+            0.00863269331974012,
+            0.14550070763031778
+          ],
+          "upperVector": [
+            -0.0410955825066073,
+            -0.4446749810001329,
+            0.034731917751100516
+          ],
+          "lowerVector": [
+            -0.04365889274448145,
+            -0.4543335497611758,
+            -0.017245799891082048
+          ],
+          "upperLengthM": 0.44791851015524586,
+          "lowerLengthM": 0.4567521110713646,
+          "legLengthM": 0.9046706212266105,
+          "verticalOnlyM": 0.8990085307613087,
+          "footMaskCount": 1214,
+          "footBoundsRestAnkleAxesM": [
+            [
+              -0.05655957679425655,
+              -0.07432093444129825,
+              -0.06395583671657684
+            ],
+            [
+              0.04492640574301304,
+              0.0252394627648789,
+              0.20766875075967667
+            ]
+          ],
+          "soleBoxRestAnkleAxesM": [
+            0.05655957679425655,
+            -0.07432093444129825,
+            -0.06395583671657684,
+            0.20766875075967667
+          ]
+        }
+      }
     }
-  ]
+  ],
+  "recordSources": {
+    "father-a": {
+      "base": "8390e05e73a3ef867ece4f1baec9dc28e972edb4",
+      "receiptBlob": "fec6b6f1c055599dd1fa5696bfda161c1fdb39ec",
+      "handoff": "https://github.com/tntx84sr47-ops/trail-forge/pull/1411#issuecomment-7641695421"
+    }
+  }
 }
