@@ -1,0 +1,93 @@
+/** H16: gather mid + hand close for axe grip contact. */
+import { chromium } from '@playwright/test';
+import { mkdir, writeFile } from 'fs/promises';
+
+const out = 'docs/hero/qa/h12-h16-frames';
+await mkdir(out, { recursive: true });
+const browser = await chromium.launch({
+  headless: true,
+  args: ['--use-gl=angle', '--use-angle=swiftshader-webgl', '--ignore-gpu-blocklist'],
+});
+const page = await (await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true })).newPage();
+await page.goto('http://127.0.0.1:4851/?jac=0&herov2=hero-g1-father-a-starter', { waitUntil: 'domcontentloaded' });
+await page.waitForFunction(() => !!window.__tf?.goCamp, null, { timeout: 90000 });
+await page.evaluate(() => {
+  const tf = window.__tf;
+  document.getElementById('tutSkip')?.click();
+  document.getElementById('tutSkipAll')?.click();
+  tf.command({ type: 'setQuality', q: 'low' });
+  tf.goCamp();
+  const p = tf.state.player.position;
+  p.x = 40; p.z = 40; p.y = tf.game.heightAt(40, 40) + 1;
+  for (const h of tf.state.horses) { h.x = 90; h.z = 90; }
+  tf.state.companion.x = 200; tf.state.companion.z = 200;
+  setInterval(() => {
+    tf.state.quests.scenes.length = 0;
+    tf.state.timeOfDay = 0.5;
+    tf.state.weather = 'clear';
+  }, 100);
+  document.getElementById('hud')?.classList.add('tf-cutscene');
+  document.body.classList.add('tf-cutscene');
+});
+await page.waitForFunction(() => window.__tfHeroV2?.active === 1 && window.__tfHeroV2?.h12Ready === 4, null, { timeout: 90000 });
+await page.evaluate(() => {
+  const tf = window.__tf;
+  for (const n of ['char-adam', 'char-jacqueline-ai']) {
+    const o = tf.scene.getObjectByName(n);
+    if (o) o.visible = false;
+  }
+  const root = tf.scene.getObjectByName('char-hero-adult');
+  for (const n of ['gear-vest', 'gear-pants', 'gear-boot-l', 'gear-boot-r', 'gear-glove-l', 'gear-glove-r', 'gear-bag', 'gear-hat']) {
+    const o = root?.getObjectByName(n);
+    if (o) o.visible = false;
+  }
+  // Ensure axe is held for gather contact
+  tf.state.hotbar[tf.state.hotbarIndex] = 'axe';
+  window.__tfHeroV2.forceH12 = 'gather';
+  for (const n of ['hero-held-tool', 'tool:axe']) {
+    const o = root?.getObjectByName(n);
+    if (o) o.visible = true;
+  }
+});
+await page.waitForFunction(() => window.__tfHeroV2.h12Clip === 'gather' && window.__tfHeroV2.h12Playing === 1, null, { timeout: 10000 });
+await page.evaluate(() => {
+  const h = window.__tf.scene.getObjectByName('char-hero-adult')?.userData?.heroV2?.h12;
+  const act = h?.action;
+  if (act) {
+    act.time = (act.getClip()?.duration || 1) * 0.55;
+    h.mixer.update(0);
+  }
+});
+await page.waitForTimeout(450);
+const gap = await page.evaluate(() => {
+  const root = window.__tf.scene.getObjectByName('char-hero-adult');
+  const hand = root.getObjectByName('hand_r');
+  const sock = root.getObjectByName('hero-held-tool');
+  const palm = { x: hand.matrixWorld.elements[12], y: hand.matrixWorld.elements[13], z: hand.matrixWorld.elements[14] };
+  const sp = { x: sock.matrixWorld.elements[12], y: sock.matrixWorld.elements[13], z: sock.matrixWorld.elements[14] };
+  return Math.round(Math.hypot(palm.x - sp.x, palm.y - sp.y, palm.z - sp.z) * 1000) / 1000;
+});
+await page.evaluate(() => {
+  const tf = window.__tf;
+  const p = tf.state.player.position;
+  tf.camAt([p.x + 3.5, p.y + 1.55, p.z - 0.85], [p.x, p.y + 0.72, p.z]);
+});
+await page.waitForTimeout(220);
+await page.screenshot({ path: `${out}/gather-mid-956x440.png` });
+await page.evaluate(() => {
+  const tf = window.__tf;
+  const root = tf.scene.getObjectByName('char-hero-adult');
+  const hand = root.getObjectByName('hand_r');
+  const v = { x: hand.matrixWorld.elements[12], y: hand.matrixWorld.elements[13], z: hand.matrixWorld.elements[14] };
+  tf.camAt([v.x + 0.55, v.y + 0.12, v.z - 0.35], [v.x, v.y, v.z]);
+});
+await page.waitForTimeout(220);
+await page.screenshot({ path: `${out}/gather-close-956x440.png` });
+await writeFile(`${out}/gather-grip-receipt.json`, JSON.stringify({
+  utc: new Date().toISOString(),
+  gapPalmSocketM: gap,
+  grip: 'H12_PALM_GRIP wrist-local replace',
+  pages_dispatch: false,
+}, null, 2) + '\n');
+console.log(JSON.stringify({ gap, ok: true }));
+await browser.close();

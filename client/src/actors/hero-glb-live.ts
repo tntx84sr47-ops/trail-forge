@@ -401,15 +401,18 @@ const e = new THREE.Quaternion();
 const ident = new THREE.Quaternion();
 const wristWorld = new THREE.Vector3();
 
-/** Palm-ward nudge (wrist local) so gather/craft axe sits in the curled fingers, not beside them. */
-const H12_GRIP_NUDGE = new THREE.Vector3(0.055, -0.022, 0.07);
+/**
+ * Gather/craft: place the held-tool socket in the palm (wrist local), not beside it.
+ * Prior additive H12_GRIP_NUDGE pushed the axe ~18 cm off the hand_r origin.
+ */
+const H12_PALM_GRIP = new THREE.Vector3(0.01, -0.095, 0.035);
 
 function driveSockets(v: V2): void {
   const grip = v.h12?.current === 'gather' || v.h12?.current === 'craft';
   for (const { socket, wrist, offset } of v.handAnchors) {
     if (!socket.parent) continue;
-    wristWorld.copy(offset);
-    if (grip && socket.name === 'hero-held-tool') wristWorld.add(H12_GRIP_NUDGE);
+    if (grip && socket.name === 'hero-held-tool') wristWorld.copy(H12_PALM_GRIP);
+    else wristWorld.copy(offset);
     wrist.localToWorld(wristWorld);
     socket.parent.worldToLocal(wristWorld);
     socket.position.copy(wristWorld);
