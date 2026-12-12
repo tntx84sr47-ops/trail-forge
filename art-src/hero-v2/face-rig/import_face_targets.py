@@ -247,11 +247,15 @@ def rest_mapped_deltas(target, ids, raw_matrix, differential):
 REVIEW_REF = '2b578282e8cc616a4884a297d392d73d4f90669b'
 REVIEW_FILES = {
     'expressive-face-review.json': '626e30a71fa728b49e831b79ac9ba9230d571e7a',
+    'asymmetric-expression-review.json': '5ef45f5550994ecdaf345d50a3f1175452a5736f',
     'expression-review.json': '86ed7746303f442db8c726260dd5473ba583944f',
     'articulation-review.json': '9655d2908674a1b534914e6163b2d7b4eac33681',
     'mouth-local-correctives-review.json': '98a526a3b102569642415a662650bed4e8966aaa',
 }
-REVIEW_CHOICES = ('neutral','friendly','attentive','concern','effort',
+EXPRESSIVE_REVIEW_CHOICES = ('neutral','friendly','attentive','concern','effort')
+ASYMMETRIC_REVIEW_CHOICES = ('left-brow','right-brow','left-smirk','right-smirk',
+                             'left-squint','right-squint')
+REVIEW_CHOICES = EXPRESSIVE_REVIEW_CHOICES + ASYMMETRIC_REVIEW_CHOICES + (
                   'mouth25-base','mouth25-lift','mouth50-base','mouth50-lift',
                   'blink-left','blink-right','blink-both')
 
@@ -298,9 +302,14 @@ def compose_review_pose(name, root):
             seen.add(i)
             old = result.get(i,(0.,0.,0.))
             result[i] = tuple(a+scale*b for a,b in zip(old,(x,y,z)))
-    if name in REVIEW_CHOICES[:5]:
-        j = review_json(root,'expressive-face-review.json')
-        add(next(p['rows'] for p in j['poses'] if p['name']==name))
+    if name in EXPRESSIVE_REVIEW_CHOICES or name in ASYMMETRIC_REVIEW_CHOICES:
+        filename = ('asymmetric-expression-review.json' if name in ASYMMETRIC_REVIEW_CHOICES
+                    else 'expressive-face-review.json')
+        j = review_json(root,filename)
+        matches = [p for p in j['poses'] if p['name']==name]
+        if len(matches) != 1:
+            raise ValueError('expected exactly one pinned review pose: '+name)
+        add(matches[0]['rows'])
         u = 0.
     else:
         j = review_json(root,'expression-review.json')
@@ -419,7 +428,25 @@ def self_test():
         pass
     else:
         raise AssertionError('different baked geometry accepted')
-    print('PASS: target/parser, source IDs, measured rest differential, holdout and post-bake controls')
+    assert len(REVIEW_CHOICES) == len(set(REVIEW_CHOICES)) == 18
+    root = pathlib.Path(__file__).resolve().parent/'starter-review-fit'
+    j = review_json(root,'asymmetric-expression-review.json')
+    for name in ASYMMETRIC_REVIEW_CHOICES:
+        d,u = compose_review_pose(name,root)
+        rows = next(p['rows'] for p in j['poses'] if p['name']==name)
+        assert d == {i:(x,y,z) for i,x,y,z in rows if any((x,y,z))}
+        assert d and u == 0.
+    assert compose_review_pose('neutral',root) == ({},0.)
+    for name in ('mouth25-lift','mouth50-lift'):
+        d,u = compose_review_pose(name,root)
+        assert d and u == (.25 if name.startswith('mouth25') else .5)
+    try:
+        compose_review_pose('left-smirk-unapproved',root)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError('unknown review pose accepted')
+    print('PASS: target/parser, source IDs, measured rest differential, holdout, post-bake and pinned asymmetric pose controls')
 
 
 def main(argv):
