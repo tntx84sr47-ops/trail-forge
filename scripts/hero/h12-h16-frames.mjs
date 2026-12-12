@@ -15,14 +15,18 @@ await page.evaluate(() => {
   setInterval(() => { tf.state.quests.scenes.length = 0; tf.state.timeOfDay = 0.5; tf.state.weather = 'clear'; }, 100);
   const p = tf.state.player.position; p.x = 40; p.z = 40; p.y = tf.game.heightAt(40, 40) + 1;
   for (const h of tf.state.horses) { h.x = 90; h.z = 90; }
-  // Park companion off-frame so H16 contact review is not occluded
   tf.state.companion.x = 200; tf.state.companion.z = 200;
   document.getElementById('hud')?.classList.add('tf-cutscene');
   document.body.classList.add('tf-cutscene');
 });
 await page.waitForFunction(() => window.__tfHeroV2?.active === 1 && window.__tfHeroV2?.h12Ready === 4, null, { timeout: 90000 });
 await page.evaluate(() => {
-  const root = window.__tf.scene.getObjectByName('char-hero-adult');
+  const scene = window.__tf.scene;
+  // Hide cast companions so H16 contact review is not occluded
+  for (const n of ['char-adam', 'char-jacqueline-ai']) {
+    const o = scene.getObjectByName(n); if (o) o.visible = false;
+  }
+  const root = scene.getObjectByName('char-hero-adult');
   for (const n of ['gear-vest','gear-pants','gear-boot-l','gear-boot-r','gear-glove-l','gear-glove-r','gear-bag','gear-hat']) {
     const o = root.getObjectByName(n); if (o) o.visible = false;
   }

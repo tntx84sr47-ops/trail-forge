@@ -1,22 +1,48 @@
 {
   "role": "H16",
-  "utc": "2026-12-12T18:52Z",
-  "main_base": "cfd4a970e",
+  "utc": "2026-12-12T19:22Z",
+  "main_base": "1fd2d8dc3",
   "candidate": "hero-g1-father-a-starter",
   "frames_dir": "docs/hero/qa/h12-h16-frames",
-  "per_action": ["start", "mid", "end", "close"],
-  "actions": ["gather", "craft", "carry", "mount"],
+  "per_action": [
+    "start",
+    "mid",
+    "full",
+    "end",
+    "feet",
+    "close"
+  ],
+  "actions": [
+    "gather",
+    "craft",
+    "carry",
+    "mount"
+  ],
   "setup": {
     "flag": "?jac=0&herov2=hero-g1-father-a-starter",
     "hud": "tf-cutscene",
     "gear_sockets_hidden": true,
-    "forceH12": true
+    "companions_hidden": [
+      "char-adam",
+      "char-jacqueline-ai"
+    ],
+    "forceH12": true,
+    "seek_fractions": [
+      0.04,
+      0.55,
+      0.92
+    ],
+    "qa_stats": [
+      "h12Time",
+      "h12Duration"
+    ]
   },
   "gates": {
     "frames_captured": true,
+    "uncropped_full_and_feet": true,
     "final_contact": "HOLD",
     "art": "HOLD",
-    "note": "Technical playback frames for review; occlusion/seat/rein still not a visual PASS"
+    "note": "Playback + silhouette frames for review; object contact still not a visual PASS"
   },
   "pages_dispatch": false
 }

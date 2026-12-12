@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T19:18:23.826Z",
-  "tip": "512bf4f45",
+  "utc": "2026-12-12T19:22:14.701Z",
+  "tip": "1fd2d8dc3",
   "results": [
     {
       "clip": "gather",
@@ -27,5 +27,5 @@
     "feet",
     "close"
   ],
-  "note": "H16 seek; full+feet uncropped; Mount rein grip; h12Time/Duration; contact HOLD"
+  "note": "H16 seek; full+feet; companions hidden; Mount rein grip; contact HOLD"
 }
