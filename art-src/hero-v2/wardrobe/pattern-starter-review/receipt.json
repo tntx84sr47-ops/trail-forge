@@ -1,0 +1,29 @@
+{
+  "status": "ADULT_FLAT_PATTERN_REVIEW_NOT_FITTED",
+  "source": "5046fe7cd3d18b9c0b287f7457fefe8bfee4521f",
+  "panel_count": 4,
+  "vertices": 4090,
+  "triangles": 7696,
+  "seam_pairs": 10,
+  "stitch_connections": 160,
+  "maximum_segment_mismatch_m": 1.6653345369377348e-16,
+  "unassigned_boundary_edges": 0,
+  "stitched_boundary_loops": 4,
+  "min_triangle_area_m2": 0.000053215026855468795,
+  "cut_self_crossings": 0,
+  "panel_width_m": 0.55,
+  "panel_length_m": 0.64,
+  "nominal_body_circumference_m": 1.1,
+  "armhole_circumference_m": 0.36,
+  "cuff_circumference_m": 0.32,
+  "sleeve_length_m": 0.23,
+  "neck_opening_perimeter_m": 0.6628259052053067,
+  "seam_allowance_m": 0.01,
+  "measurement_basis": {
+    "torso_y_086_perimeter_m": 0.9924002044,
+    "chest_y_130_perimeter_m": 0.9541453501,
+    "upper_arm_y_130_perimeter_m": 0.3176528743,
+    "arm_y_115_perimeter_m": 0.2600884592
+  },
+  "limitations": "flat sewn-edge topology only; no body drape, clearance, cloth simulation, head passage, historical/adolescent approval or skin weights"
+}
