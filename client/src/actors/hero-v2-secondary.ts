@@ -268,6 +268,9 @@ export function prepareHeroV2Secondary(model: ModelNode, specs: readonly Seconda
   const core = new Map<string,Pivot>();
   const scales = new Map<Pivot,readonly [number,number,number]>();
   const parents = new Map<Pivot,Pivot|null>();
+  // Secondary pivots are rotation-only; their mounted local origins must
+  // stay fixed for the asset-specific clearance envelope to remain valid.
+  const secondaryPositions = new Map<Pivot,readonly [number,number,number]>();
   function pin(node: Pivot): void {
     const p=node.scale;
     if (!p || ![p.x,p.y,p.z].every(v=>Number.isFinite(v)&&v>0)) throw new Error('invalid secondary rig scale: '+node.name);
@@ -301,6 +304,9 @@ export function prepareHeroV2Secondary(model: ModelNode, specs: readonly Seconda
       throw new Error('secondary asset rest/parent mismatch: '+node.name);
     }
     if (rig==='mpfb-game-engine-53-v1') pin(node);
+    const p=node.position;
+    if (!p || ![p.x,p.y,p.z].every(Number.isFinite)) throw new Error('invalid secondary pivot position: '+node.name);
+    secondaryPositions.set(node,[p.x,p.y,p.z]);
     found.add(node.name);
   });
   if (core.size!==names.size || found.size!==requested.size) throw new Error('incomplete secondary asset contract');
@@ -320,6 +326,10 @@ export function prepareHeroV2Secondary(model: ModelNode, specs: readonly Seconda
         const p=node.scale;
         if (node.parent!==parents.get(node) || !p || ![p.x,p.y,p.z].every((v,i)=>Number.isFinite(v)&&Math.abs(v-rest[i])<=1e-6*Math.max(1,Math.abs(rest[i])))) { driver.reset(); return; }
       }
+      for (const [node,rest] of secondaryPositions) {
+        const p=node.position;
+        if (!p || ![p.x,p.y,p.z].every((v,i)=>Number.isFinite(v)&&Math.abs(v-rest[i])<=1e-6)) { driver.reset(); return; }
+      }
       const pose: Record<string,readonly [number,number,number,number]> = Object.create(null);
       const translations: Record<string,readonly [number,number,number]> = Object.create(null);
       for (const [name,bone] of core) {
@@ -331,6 +341,6 @@ export function prepareHeroV2Secondary(model: ModelNode, specs: readonly Seconda
       driver.update({...frame,corePose:pose,coreTranslations:translations});
     },
     reset(): void { driver.reset(); },
-    release(): void { driver.release(); core.clear(); scales.clear(); parents.clear(); },
+    release(): void { driver.release(); core.clear(); scales.clear(); parents.clear(); secondaryPositions.clear(); },
   };
 }
