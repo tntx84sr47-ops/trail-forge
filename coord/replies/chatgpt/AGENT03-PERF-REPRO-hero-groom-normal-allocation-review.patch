@@ -1,0 +1,40 @@
+diff --git a/client/src/render/gfx/hero-hair-groom.ts b/client/src/render/gfx/hero-hair-groom.ts
+--- a/client/src/render/gfx/hero-hair-groom.ts
++++ b/client/src/render/gfx/hero-hair-groom.ts
+@@ -16,6 +16,7 @@
+  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const positions:number[]=[],colors:number[]=[],indices:number[]=[];
+  const base=new THREE.Color(hair),root=new THREE.Vector3(),normal=new THREE.Vector3(),flow=new THREE.Vector3(),side=new THREE.Vector3();
++ const center=new THREE.Vector3(),q=new THREE.Vector3(),gray=new THREE.Color('#aaa29a'),pigmentScratch=new THREE.Color();
+  for(let i=0;i<count&&total>0;i++){
+   const pick=rand()*total;let lo=0,hi=areas.length-1;
+   while(lo<hi){const mid=(lo+hi)>>>1;if(areas[mid]!<pick)lo=mid+1;else hi=mid;}
+@@ -33,11 +34,11 @@
+   if(profile){flow.fromArray(profile.tangent);side.fromArray(profile.side);}
+   const taper=regional&&distance?hairlineTaper(tri.reduce((sum,id,j)=>sum+distance.getX(id)*w[j]!,0)):null;
+   const strandLength=(profile?.length??len)*(taper?.length??1),strandWidth=(profile?.width??width)*(taper?.width??1);
+-  const pigment=profile?base.clone().lerp(new THREE.Color('#aaa29a'),profile.gray):base;
++  const pigment=profile?pigmentScratch.copy(base).lerp(gray,profile.gray):base;
+   for(let j=0;j<4;j++){
+-   const t=j/3,center=root.clone().addScaledVector(normal,.0005+strandLength*(profile?.lift??.42)*(taper?.lift??1)*Math.sin(t*Math.PI*.76)).addScaledVector(flow,strandLength*t*.86);
++   const t=j/3;center.copy(root).addScaledVector(normal,.0005+strandLength*(profile?.lift??.42)*(taper?.lift??1)*Math.sin(t*Math.PI*.76)).addScaledVector(flow,strandLength*t*.86);
+    const half=strandWidth*(1-t*.94),k=(profile?.shade??shade)*(.72+.37*t);
+-   for(const sign of [-1,1]){const q=center.clone().addScaledVector(side,half*sign);positions.push(q.x,q.y,q.z);colors.push(pigment.r*k,pigment.g*k,pigment.b*k);}
++   for(const sign of [-1,1]){q.copy(center).addScaledVector(side,half*sign);positions.push(q.x,q.y,q.z);colors.push(pigment.r*k,pigment.g*k,pigment.b*k);}
+    if(j<3){const q=start+j*2;indices.push(q,q+2,q+1,q+1,q+2,q+3);}
+   }
+  }
+diff --git a/client/src/render/gfx/hero-facial-performance.ts b/client/src/render/gfx/hero-facial-performance.ts
+--- a/client/src/render/gfx/hero-facial-performance.ts
++++ b/client/src/render/gfx/hero-facial-performance.ts
+@@ -38,7 +38,9 @@
+ export function weldFaceNormals(g:THREE.BufferGeometry,sourceMap:readonly number[]){
+  const n=g.getAttribute('normal'),sum=new Map<number,THREE.Vector3>();
+  for(let i=0;i<n.count;i++){const id=sourceMap[i]!;let v=sum.get(id);if(!v){v=new THREE.Vector3();sum.set(id,v);}v.x+=n.getX(i);v.y+=n.getY(i);v.z+=n.getZ(i);}
+- for(let i=0;i<n.count;i++){const v=sum.get(sourceMap[i]!)!.clone().normalize();n.setXYZ(i,v.x,v.y,v.z);}
++ // Each seam group has the same accumulated vector. Normalize it once.
++ for(const v of sum.values())v.normalize();
++ for(let i=0;i<n.count;i++){const v=sum.get(sourceMap[i]!)!;n.setXYZ(i,v.x,v.y,v.z);}
+ }
+ export function installAuthoredFaceTargets(g:THREE.BufferGeometry,sourceMap:readonly number[]){
+  const p=g.getAttribute('position'),n=g.getAttribute('normal');
