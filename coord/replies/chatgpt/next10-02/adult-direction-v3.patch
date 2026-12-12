@@ -1,0 +1,36 @@
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -27,6 +27,8 @@
+   private readonly previous=new THREE.Vector3();private have=false;
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
++  private directionWidth=0;
++  private readonly directionPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultdirection')==='1';
+   private readonly pivotPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultpivot')==='1';
+   private pivotActive=false;private pivotSide=-1;private pivotT=0;private pivotNext=0;private pivotTurn=0;private pivotRootX=0;private pivotRootZ=0;
+   private readonly pivotFeet=[{x:0,z:0,yaw:0,startX:0,startZ:0,startYaw:0},{x:0,z:0,yaw:0,startX:0,startZ:0,startYaw:0}];
+@@ -69,6 +71,16 @@
+     this.moving+=(Number(active)-this.moving)*Math.min(1,dt*10);
+     const leg=this.legLength()*Math.abs(this.j.body.scale.y*this.root.scale.y);
+     this.length=stepLength(speed,leg,anim==='crouch');
++    this.directionWidth=0;
++    if(this.directionPilot&&this.adultReview&&anim==='walk'&&active&&dist>1e-5&&this.root.name==='char-hero-adult'&&ground?.focus&&Math.hypot(p.x-ground.focus.x,p.z-ground.focus.z)<8&&this.j.legL.soleBox&&this.j.legR.soleBox){
++      const l=this.j.legL.foot?.getObjectByName('gear-boot-l'),r=this.j.legR.foot?.getObjectByName('gear-boot-r');
++      if(l&&r&&!l.children.length&&!r.children.length){
++        const lateral=Math.abs(dx*Math.cos(yaw)-dz*Math.sin(yaw))/dist;
++        const width=Math.abs(this.j.legR.hip.position.x-this.j.legL.hip.position.x)*Math.abs(this.j.body.scale.x*this.root.scale.x);
++        this.length=Math.min(this.length,Math.max(.10,width*.90)/Math.max(.15,lateral));
++        this.directionWidth=.085*smooth((lateral-.20)/.50)*Math.abs(this.j.body.scale.x*this.root.scale.x);
++      }
++    }
+     if(!active){this.L.planted=this.R.planted=this.L.wasSwing=this.R.wasSwing=false;return phase;}
+     return advancePhase(phase,dist,this.length);
+   }
+@@ -146,6 +158,7 @@
+     const settling=anim==='idle'||speed<=.20||this.moving<.12;
+     if(settling){s.forward=0;s.lift=0;s.stance=true;}
+     leg.hip.getWorldPosition(this.world);
++    if(this.directionWidth>0&&!settling){const side=leg===this.j.legL?-1:1,yaw=this.root.rotation.y;this.world.x+=side*this.directionWidth*Math.cos(yaw);this.world.z-=side*this.directionWidth*Math.sin(yaw);}
+     const x=this.world.x+this.forward.x*s.forward,z=this.world.z+this.forward.z*s.forward;
+     const beat=Math.floor(phase/(2*Math.PI));
+     if(settling){
