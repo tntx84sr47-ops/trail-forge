@@ -1,0 +1,100 @@
+{
+  "status": "ADDITIONAL_SOURCE_CANDIDATES_ONLY",
+  "sourceCommit": "09a07f54f3bbb58797325f009282d0b2048a2871",
+  "rightsFile": "../READMEFIRST.txt",
+  "frameTimeSeconds": 0.0083333,
+  "channels": 96,
+  "referenceFrame": 0,
+  "units": "speed normalized by each capture's mean upper+lower leg length; no m/s claim",
+  "selection": "12 candidate BVHs evaluated with same source FK core as G1.5 (351936 grouped checks); six retained. Original files unchanged. Windows are provisional for Blender review, not playback trim or verified contacts.",
+  "clips": [
+    {
+      "id": "idle-stationary-candidate",
+      "upstreamPath": "data/140/140_07.bvh",
+      "file": "idle-stationary-candidate.bvh",
+      "gitBlob": "83e973b43b5b264f336e5e34116f141640f341dc",
+      "bytes": 933574,
+      "framesIncludingReference": 1236,
+      "capturedFrames": 1235,
+      "medianRootSpeedLegLengthsPerSecond": 0.155345,
+      "reviewWindowInclusiveOriginalFrame": {
+        "first": 631,
+        "last": 751,
+        "reason": "1.0s window with max raw root displacement 0.03255 mean leg lengths; not validated loop, foot or body stability"
+      }
+    },
+    {
+      "id": "stairs-up-down-candidate",
+      "upstreamPath": "data/113/113_19.bvh",
+      "file": "stairs-up-down-candidate.bvh",
+      "gitBlob": "cbba313b4af424f9052fe0eeba6e2dd2ca9e0138",
+      "bytes": 613131,
+      "framesIncludingReference": 804,
+      "capturedFrames": 803,
+      "medianRootSpeedLegLengthsPerSecond": 0.593494,
+      "reviewWindowInclusiveOriginalFrame": {
+        "first": 551,
+        "last": 611,
+        "reason": "0.5s descending root window, vertical delta -0.159013 mean leg lengths; full descent event boundaries need visual annotation"
+      }
+    },
+    {
+      "id": "crouch-walk-candidate",
+      "upstreamPath": "data/136/136_09.bvh",
+      "file": "crouch-walk-candidate.bvh",
+      "gitBlob": "da8401a35739fdda93f15c3ef48390f496a9369e",
+      "bytes": 858754,
+      "framesIncludingReference": 1131,
+      "capturedFrames": 1130,
+      "medianRootSpeedLegLengthsPerSecond": 0.987471,
+      "reviewWindowInclusiveOriginalFrame": null
+    },
+    {
+      "id": "jog-candidate",
+      "upstreamPath": "data/035/35_26.bvh",
+      "file": "jog-candidate.bvh",
+      "gitBlob": "18affdfb0e2680a1c53b9f09e414f783a1131d06",
+      "bytes": 108356,
+      "framesIncludingReference": 139,
+      "capturedFrames": 138,
+      "medianRootSpeedLegLengthsPerSecond": 4.065829,
+      "reviewWindowInclusiveOriginalFrame": null
+    },
+    {
+      "id": "fast-run-short-candidate",
+      "upstreamPath": "data/141/141_01.bvh",
+      "file": "fast-run-short-candidate.bvh",
+      "gitBlob": "0aa85569ed7ce8c7cca2749198b188c0acb3d49d",
+      "bytes": 60982,
+      "framesIncludingReference": 75,
+      "capturedFrames": 74,
+      "medianRootSpeedLegLengthsPerSecond": 7.902252,
+      "reviewWindowInclusiveOriginalFrame": {
+        "first": 1,
+        "last": 61,
+        "reason": "0.5s mean speed 7.834743 leg lengths/s; clip only .608s, loop not established"
+      }
+    },
+    {
+      "id": "fast-run-candidate",
+      "upstreamPath": "data/141/141_02.bvh",
+      "file": "fast-run-candidate.bvh",
+      "gitBlob": "29f29782fcdaea2e1ae42a001f888e30b22793d4",
+      "bytes": 89790,
+      "framesIncludingReference": 113,
+      "capturedFrames": 112,
+      "medianRootSpeedLegLengthsPerSecond": 5.914245,
+      "reviewWindowInclusiveOriginalFrame": {
+        "first": 1,
+        "last": 61,
+        "reason": "0.5s mean speed 6.831091 leg lengths/s; not proven sprint cycle"
+      }
+    }
+  ],
+  "limitations": [
+    "No exact sprint label in examined CMU index; fastest run candidate requires loop and flight/contact review.",
+    "Stair up/down candidate is source motion only; use actual game stairs for retarget and IK.",
+    "Do not mix root translation into simulation. Do not assume source leg ratios or style transfer directly to father rig.",
+    "No actual Blender import, retarget, playback or native evidence."
+  ]
+}
