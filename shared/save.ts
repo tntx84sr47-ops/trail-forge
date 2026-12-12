@@ -8,6 +8,7 @@ import { ensureMarket } from './market.ts';
 import { applyItemsSave } from './migrate/items-save.ts'; // ==== ITEMS ====
 import { restoreHorseGear } from './horse-gear-play.ts'; // ==== LEAD ====
 import { grantStartCapital } from './start-capital.ts'; // ==== LEAD ==== starting capital
+import { clearNodesUnderBuilds } from './resource-clear.ts'; // ==== LIVEOPS ==== W2-02
 import { guardSaveBlob } from './migrate/items-save-guard.ts'; // ==== ITEMS ==== I10
 import { loadDungeons, saveDungeons } from './combat/dungeons.ts'; // ==== COMBAT ====
 import { sanitizeDelta } from './world/terrain-delta.ts'; // ==== WORLD ==== T-36 WE10b
@@ -271,4 +272,5 @@ export function applySaveBlob(state: GameState, blob: SaveBlob): void {
   applyItemsSave(state, partial, clone); // ==== ITEMS ==== T-18 worn grade/uid, tool wear, migration
   restoreHorseGear(state, partial.horses); // ==== LEAD ==== HORSE-2 gear on the horse survives a reload
   grantStartCapital(state, { fromSave: true }); // ==== LEAD ==== starting capital once for worlds saved before it existed
+  clearNodesUnderBuilds(state); // ==== LIVEOPS ==== W2-02: regenerated nodes never stand inside a player's build
 }

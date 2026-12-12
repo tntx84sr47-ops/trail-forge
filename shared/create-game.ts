@@ -400,7 +400,22 @@ export function createGame(opts: CreateGameOpts = {}): Game {
     state.animals.push(...spawnWorld2Animals(ctx));
   }
 
+  // ==== LIVEOPS begin ==== W2-02: low-lying v1 seeds (dry land 2-4 m above water ~1.7) had no ground above 5.2 m near camp:
+  // 0-20 trees in 26 % of room seeds, none in 7.5 %. Such a world is generated again with the floor at water + 1 m; every other
+  // world is byte-identical (same floor, same rng draws: the state is restored).
   function spawnResources(): ResourceNode[] {
+    const r0 = rng.getState();
+    const out = spawnResourcesAt(5.2);
+    const n = (k: string) => out.filter((x) => x.kind === k).length;
+    if ((n('tree') >= 20 && n('stone') >= 20) || waterLevel + 1 >= 5.2) return out;
+    const end = rng.getState();
+    rng.setState(r0);
+    const low = spawnResourcesAt(Math.min(5.2, waterLevel + 1));
+    rng.setState(end);
+    return low;
+  }
+  // ==== LIVEOPS end ====
+  function spawnResourcesAt(groundMin: number): ResourceNode[] { // ==== LIVEOPS ==== W2-02: was spawnResources()
     const out: ResourceNode[] = [];
     let id = 0;
     const padR = 14; // keep spawn pad clear of stone / fiber / scrap piles
@@ -423,7 +438,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (Math.hypot(x - lake.x, z - lake.z) < lakeR) return false;
       if (!allowNearCamp && Math.hypot(x - camp.x, z - camp.z) < padR) return false;
       const y = heightAt(x, z);
-      return y > 5.2 && y < 22;
+      return y > groundMin && y < 22; // ==== LIVEOPS ==== W2-02: groundMin (was the literal 5.2)
     };
     /** Small scatter patch — like usual survival resource nodes, not one mountain. */
     const patch = (
