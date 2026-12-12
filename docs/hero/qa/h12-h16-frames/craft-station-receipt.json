@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-12T19:41:29.254Z",
+  "setup": {
+    "queue": 1,
+    "anim": "craft",
+    "bench": false
+  },
+  "stats": {
+    "clip": "craft",
+    "playing": 1,
+    "queue": 1,
+    "tool": true
+  },
+  "pages_dispatch": false
+}
