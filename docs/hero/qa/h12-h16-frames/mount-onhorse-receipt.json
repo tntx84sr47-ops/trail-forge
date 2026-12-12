@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-12T19:24:48.691Z",
+  "mounted": {
+    "playerMounted": true,
+    "horseMounted": true
+  },
+  "stats": {
+    "clip": "mount",
+    "playing": 1,
+    "time": 9.256,
+    "dur": 15.375,
+    "playerMounted": true
+  },
+  "pages_dispatch": false
+}
