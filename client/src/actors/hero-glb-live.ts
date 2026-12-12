@@ -435,7 +435,7 @@ function rightPalmContact(model: THREE.Object3D | undefined): THREE.Vector3 | nu
     if (tip) {
       tip.getWorldPosition(_gripC);
       // Soft pull toward curled tip — closes gather tip cm without yanking off palm.
-      wristWorld.lerp(_gripC, 0.18);
+      wristWorld.lerp(_gripC, 0.22);
     }
   }
   return wristWorld;

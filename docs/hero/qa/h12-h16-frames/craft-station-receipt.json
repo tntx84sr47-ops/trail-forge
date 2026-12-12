@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T23:09:22.778Z",
+  "utc": "2026-12-12T23:11:40.164Z",
   "setup": {
     "player": {
       "x": 28,
@@ -28,15 +28,15 @@
       "active": 1
     },
     "bench": true,
-    "gapPalmSocketM": 0.08,
+    "gapPalmSocketM": 0.079,
     "fingerGapsM": {
-      "hand_r": 0.08,
+      "hand_r": 0.079,
       "middle_01_r": 0.038,
       "thumb_01_r": 0.045,
       "index_03_r": 0.024,
-      "middle_03_r": 0.018,
+      "middle_03_r": 0.017,
       "hand_l": 1.044,
-      "middle_01_l": 1.1
+      "middle_01_l": 1.099
     }
   },
   "stats": {

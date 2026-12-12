@@ -142,6 +142,12 @@ await pCam(
   [pos.x, pos.y + 1.1, pos.z],
   'mount-onhorse-front-956x440.png',
 );
+// Low side — thigh wrap / seat on barrel (fade-safe standoff)
+await pCam(
+  [pos.x + rx * 3.5 - fx * 0.4, pos.y + 0.95, pos.z + rz * 3.5 - fz * 0.4],
+  [pos.x, pos.y + 0.95, pos.z],
+  'mount-onhorse-thigh-956x440.png',
+);
 const stats = await page.evaluate(() => ({
   clip: window.__tfHeroV2.h12Clip,
   playing: window.__tfHeroV2.h12Playing,
@@ -188,7 +194,7 @@ await writeFile(
     ropeStats,
     stats,
     reinProbe,
-    shots: ['mid', 'close', 'side', 'front'],
+    shots: ['mid', 'close', 'side', 'front', 'thigh'],
     seat: 'astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap',
     reins: 'short palm→withers tubes clamped to 0.35m (held-grip read)',
     fade: 'ridden horse skipped in fadeNearBodies (opaque seat read)',
