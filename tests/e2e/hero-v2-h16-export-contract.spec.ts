@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import { audit } from './hero-v2-h16-export-contract-core.mjs';
+import { audit } from '../../docs/hero/qa/export-contract-core.mjs';
 const dummy='client/public/assets/hero-v2/hero-contract-dummy.glb';
 const load=(path:string)=>{
   const b=readFileSync(path);
