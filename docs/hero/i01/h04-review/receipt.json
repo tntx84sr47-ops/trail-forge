@@ -1,0 +1,337 @@
+{
+  "status": "MATERIAL_REVIEW_NOT_FINAL_ART",
+  "sourceBlendSha256": "d48bc1ca06f702fcca370c4a1703379d84a19c53f56eca9799e8f0d9b9a362b8",
+  "skinUvSha256": "034814ad2a8b91b02340338b2244916147b4f476ece884988cc9fb6e6bebbf40",
+  "skinFaces": 13378,
+  "tier": "medium",
+  "identity": "father-a (warm / oval, hazel) \u2014 chosen by I01 under the owner's delegation \u00ab\u0422\u044b \u0441\u0430\u043c \u0440\u0435\u0448\u0430\u0439\u00bb (chat, 2026-12-12); NOT an H01 identity lock",
+  "mapManifestSha256": "8523ab8e9ea082038cd2827c4ca7c40a416b82377f3daa6b35236815330ef7c0",
+  "blender": "5.0.1",
+  "reviewKind": "starter-review",
+  "matchedCameraPlan": {
+    "front": {
+      "location": [
+        -1.341104507446289e-07,
+        -4.469513893127441,
+        0.9276043176651001
+      ],
+      "rotationEuler": [
+        1.5707963705062866,
+        -0.0,
+        0.0
+      ],
+      "type": "ORTHO",
+      "orthoScale": 2.208581734648079,
+      "clipStart": 0.01,
+      "clipEnd": 6.7767431963498,
+      "marginX": 0.3743643131218668,
+      "marginY": 0.08000000000000002,
+      "projectedBounds": [
+        -0.27747681736946106,
+        0.27747654914855957,
+        -2.1774186009793084e-08,
+        1.8552086353302002,
+        -0.12743961811065674,
+        0.23214010894298553
+      ]
+    },
+    "side": {
+      "location": [
+        4.417163372039795,
+        -0.0523502454161644,
+        0.9276043176651001
+      ],
+      "rotationEuler": [
+        1.570796251296997,
+        -0.0,
+        1.570796251296997
+      ],
+      "type": "ORTHO",
+      "orthoScale": 2.208581734648079,
+      "clipStart": 0.01,
+      "clipEnd": 6.9721168358141785,
+      "marginX": 0.41859487891876945,
+      "marginY": 0.08000000000000002,
+      "projectedBounds": [
+        -0.23214010894298553,
+        0.12743961811065674,
+        -2.1774186009793084e-08,
+        1.8552086353302002,
+        -0.27747681736946106,
+        0.27747654914855957
+      ]
+    },
+    "back": {
+      "location": [
+        -1.341104507446289e-07,
+        4.364813327789307,
+        0.9276043176651001
+      ],
+      "rotationEuler": [
+        1.5707963705062866,
+        8.74227694680485e-08,
+        3.1415927410125732
+      ],
+      "type": "ORTHO",
+      "orthoScale": 2.208581734648079,
+      "clipStart": 0.01,
+      "clipEnd": 6.7767431963498,
+      "marginX": 0.3743643131218668,
+      "marginY": 0.08000000000000002,
+      "projectedBounds": [
+        -0.27747654914855957,
+        0.27747681736946106,
+        -2.1774186009793084e-08,
+        1.8552086353302002,
+        -0.23214010894298553,
+        0.12743961811065674
+      ]
+    },
+    "three-quarter": {
+      "location": [
+        3.123406171798706,
+        -3.20188570022583,
+        0.9276043176651001
+      ],
+      "rotationEuler": [
+        1.5707963705062866,
+        -0.0,
+        0.7853982448577881
+      ],
+      "type": "ORTHO",
+      "orthoScale": 2.208581734648079,
+      "clipStart": 0.01,
+      "clipEnd": 6.941192506503281,
+      "marginX": 0.3813652599719609,
+      "marginY": 0.08000000000000002,
+      "projectedBounds": [
+        -0.31750779362980164,
+        0.20652124621149925,
+        -2.1774186009793084e-08,
+        1.8552086353302002,
+        -0.2065212330406091,
+        0.3175078041665138
+      ]
+    },
+    "head": {
+      "location": [
+        0.5,
+        -1.1456397771835327,
+        1.7212703227996826
+      ],
+      "rotationEuler": [
+        1.5873469114303589,
+        -2.9182203320488043e-08,
+        0.426627516746521
+      ],
+      "lensMm": 120,
+      "perspectiveCamera": {
+        "sensor_fit": "AUTO",
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "clip_start": 0.10000000149011612,
+        "clip_end": 1000.0
+      }
+    },
+    "hand-l-front": {
+      "location": [
+        0.6709888577461243,
+        -0.5640166997909546,
+        0.9938579797744751
+      ],
+      "rotationEuler": [
+        1.4541972875595093,
+        8.474181356632471e-09,
+        0.6747409105300903
+      ],
+      "lensMm": 65,
+      "perspectiveCamera": {
+        "sensor_fit": "AUTO",
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "clip_start": 0.10000000149011612,
+        "clip_end": 1000.0
+      }
+    },
+    "hand-l-rear": {
+      "location": [
+        0.6709888577461243,
+        0.5144342184066772,
+        0.9938579797744751
+      ],
+      "rotationEuler": [
+        1.4541975259780884,
+        -6.767007931784974e-08,
+        2.4668517112731934
+      ],
+      "lensMm": 65,
+      "perspectiveCamera": {
+        "sensor_fit": "AUTO",
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "clip_start": 0.10000000149011612,
+        "clip_end": 1000.0
+      }
+    },
+    "hand-r-front": {
+      "location": [
+        -0.6709888577461243,
+        -0.5640166997909546,
+        0.9938579797744751
+      ],
+      "rotationEuler": [
+        1.4541972875595093,
+        -8.474181356632471e-09,
+        -0.6747409105300903
+      ],
+      "lensMm": 65,
+      "perspectiveCamera": {
+        "sensor_fit": "AUTO",
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "clip_start": 0.10000000149011612,
+        "clip_end": 1000.0
+      }
+    },
+    "hand-r-rear": {
+      "location": [
+        -0.6709888577461243,
+        0.5144342184066772,
+        0.9938579797744751
+      ],
+      "rotationEuler": [
+        1.4541975259780884,
+        6.767007931784974e-08,
+        -2.4668517112731934
+      ],
+      "lensMm": 65,
+      "perspectiveCamera": {
+        "sensor_fit": "AUTO",
+        "shift_x": 0.0,
+        "shift_y": 0.0,
+        "clip_start": 0.10000000149011612,
+        "clip_end": 1000.0
+      }
+    }
+  },
+  "reviewFrameObjects": [
+    "H_Body"
+  ],
+  "wardrobeBindings": [
+    {
+      "object": "H_Body",
+      "material": "H_Shirt",
+      "faces": 2968
+    },
+    {
+      "object": "H_Body",
+      "material": "H_Trousers",
+      "faces": 1598
+    },
+    {
+      "object": "H_Body",
+      "material": "H_Belt",
+      "faces": 346
+    },
+    {
+      "object": "H_Body",
+      "material": "H_Boots",
+      "faces": 1738
+    },
+    {
+      "object": "H_Body",
+      "material": "H_Sole",
+      "faces": 1002
+    },
+    {
+      "object": "H_Body",
+      "material": "H_Metal",
+      "faces": 30
+    }
+  ],
+  "wardrobeReviewRef": "PR #1415 (starter outfit) / docs/hero/wardrobe/",
+  "detailMode": "LOCKED_HEIGHT_REVIEW_ONLY",
+  "heightEncoding": "linear:-0.08mm:+0.08mm",
+  "exportApproval": false,
+  "sourceUvVerifiedAgainstCC0": true,
+  "recipeCommit": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+  "inputLock": "a914ff6b",
+  "files": {
+    "baseline-back.png": {
+      "sha256": "3cdfb18aaf0ea475cce73edd183cbe7c5b0cd26401f94032e23acf2eeb577187",
+      "bytes": 798615
+    },
+    "baseline-front.png": {
+      "sha256": "ddff54cb81936cf5ee4fc8efa2856679800fae3ceccae5868401fbaeecfad290",
+      "bytes": 799838
+    },
+    "baseline-hand-l-front.png": {
+      "sha256": "5214731490c195c469d847abb40d3a0a4b039cc158c462e685d87b040915b9f3",
+      "bytes": 1178237
+    },
+    "baseline-hand-l-rear.png": {
+      "sha256": "381d3adba52cbb464f5de0ad08e2feb30f2133ff0c379d42aaecac46a642fedc",
+      "bytes": 1173385
+    },
+    "baseline-hand-r-front.png": {
+      "sha256": "efd1dd19367bd4fcef2c6650374f55a8a5639f61767f717d65159c6bb6aac207",
+      "bytes": 1154923
+    },
+    "baseline-hand-r-rear.png": {
+      "sha256": "fb8fea8a5b4dc660caa8aff489380f0f8b0b0d365bf13c2af56cb1304ee0add0",
+      "bytes": 1146819
+    },
+    "baseline-head.png": {
+      "sha256": "591bccdb543480a703e6a7a8d121982300bd74e9dbaf6f2fc458327ca3790f1d",
+      "bytes": 973976
+    },
+    "baseline-side.png": {
+      "sha256": "7f5eaa8d7d9b5c4ee87730ba1c9176521cb54ee731fba14f70785e8128014165",
+      "bytes": 750870
+    },
+    "baseline-three-quarter.png": {
+      "sha256": "e4f80da49d094aa1bbb1767348c1ae8f653bd5e04d20ef6641ad89b4a8e24755",
+      "bytes": 787305
+    },
+    "candidate-back.png": {
+      "sha256": "8739d304b8d0d8beb6e286881aedef5ba770c2792235ee3fa4e7967ebdb231bf",
+      "bytes": 797181
+    },
+    "candidate-front.png": {
+      "sha256": "17a63fecefd3e63600482539038468a443aedde684e14f7d0c7b52322d194974",
+      "bytes": 798327
+    },
+    "candidate-hand-l-front.png": {
+      "sha256": "e414baacd380e94465cbe457fbedc54b1ef470ac76556395230f4397d49c03e0",
+      "bytes": 1175466
+    },
+    "candidate-hand-l-rear.png": {
+      "sha256": "ba2ceb9871f124411e6b5d7788a6c0d9c7f3144605995d31f328e128630607f9",
+      "bytes": 1171096
+    },
+    "candidate-hand-r-front.png": {
+      "sha256": "90f9bfcf9a793a65dade69cb209779970739c02096c701a8dd1f599126214f46",
+      "bytes": 1152562
+    },
+    "candidate-hand-r-rear.png": {
+      "sha256": "3ce1c09661ce1477e84d67a16aebeec51b4d755b4ec227b2e28909929bfd0ba8",
+      "bytes": 1144356
+    },
+    "candidate-head.png": {
+      "sha256": "ec525b85f6b2d80824a4ed1625f407ad06a88da0957dcb73a6db0cfc0c6e98af",
+      "bytes": 965702
+    },
+    "candidate-side.png": {
+      "sha256": "f131170f222ffd1d133ae1f5c7201835709b552b71983d133cc25aeeb60f57d3",
+      "bytes": 749629
+    },
+    "candidate-three-quarter.png": {
+      "sha256": "f0d025d064bdd9ee912d8d8b5d128ff9eef9542d08371067403792b1174b83c1",
+      "bytes": 785818
+    },
+    "hero-h04-height-review-NOT-EXPORT.blend": {
+      "sha256": "8b328fb4d43be6798e1f55a68ea676051d9961f58b9c141a12be2f721ff1020c",
+      "bytes": 3294058
+    }
+  }
+}

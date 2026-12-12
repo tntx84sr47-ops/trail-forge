@@ -1,0 +1,13 @@
+{
+  "identity": "father-a (warm / oval, hazel) — chosen by I01 under the owner's delegation «Ты сам решай» (chat, 2026-12-12); NOT an H01 identity lock",
+  "provenance": "scripts/hero/build_hero_g1.py -- OUT father-a starter @ main fcf0ed58 + I01 source_id patch (PR #1447); CC0 MakeHuman/MPFB2 base.obj blob d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "styleApprovalRef": "owner decision «Реалистичный!» 2026-12-12 (coord/HERO-NEXTGEN-LEAD.md §5 q1); father A choice delegated by the owner to I01, review-only",
+  "sourceApprovalRef": "docs/hero/i01/RECEIPT.json (H04 guard PASS, 13,378 faces) + art-src/hero-v2/mh-cc0/PROVENANCE.md",
+  "author": "Claude I01 (session 01AHmGPYZZ9UPPPRXpTJPmfH)",
+  "wardrobeReviewRef": "PR #1415 (starter outfit) / docs/hero/wardrobe/",
+  "wardrobeBindings": [
+    {"object": "H_Body", "material": "H_Shirt"}, {"object": "H_Body", "material": "H_Trousers"}, {"object": "H_Body", "material": "H_Belt"},
+    {"object": "H_Body", "material": "H_Boots"}, {"object": "H_Body", "material": "H_Sole"}, {"object": "H_Body", "material": "H_Metal"}
+  ],
+  "reviewFrameObjects": ["H_Body"]
+}
