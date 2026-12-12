@@ -36,3 +36,37 @@ Local Python 3.13.5: 8 mock/source-guard unittest cases and py_compile passed.
 Tested helper and test blobs match local git hash-object exactly.
 No actual Blender integration, render, full source OBJ verification against a real
 blend, or visual acceptance here (bpy and blender absent).
+
+## G1.14 — measure and prepare manifest directly from the staged blend
+
+H01 input update ebd57b19 / 5fcb5037 still pins the original three G1.7 skin maps.
+Use the new prepare_locked_review.py with the same Blender Python launcher before
+apply_skin.py. This eliminates manual copying of source and texture SHA256,
+UV digest, and body height. The canonical base.obj and three maps must be under
+the new manifest directory. METADATA.json must explicitly provide identity,
+provenance, styleApprovalRef, sourceApprovalRef, author, wardrobeReviewRef and
+wardrobeBindings for the actual assembled scene; do not infer or fabricate them.
+
+    "$BLENDER_PY" prepare_locked_review.py -- SOURCE.blend base.obj MAPS_DIR METADATA.json NEW_MANIFEST.json
+    "$BLENDER_PY" apply_skin.py -- SOURCE.blend NEW_MANIFEST.json NEW_OUTPUT_DIR
+
+The first command opens the staged blend, requires H_Body / H_Rig and a saved
+metre-scale Cycles studio, verifies exact original source_id and UV corner
+multiset on H_Skin, measures unmodified skin rest-world Z extent, checks actual
+wardrobe object/material assignments and exact locked Git map blobs, and writes
+a new manifest exclusively. It does not edit or save the blend. The second
+command repeats material guards before actual rendering.
+
+Current main 8390e05e builder creates body mesh and UV but no explicit
+POINT INT source_id attribute in its current source. LEAD must stage that
+attribute at original construction before rest/mesh edits and preserve original
+skin quads; this tool will fail closed without it. Do not assign IDs after
+topology changes or bypass the guard. No authoritative assembled starter blend
+was supplied to H04 yet. No change to the chosen maps, father identity, or runtime.
+
+Local Python 3.13.5: 8/8 new standard-library synthetic manifest tests plus
+py_compile passed. Exact source/test blob IDs match local git hash-object.
+Tests cover hashes/color spaces, required references, wardrobe metadata, existing
+output, invalid height and UV digest, external input and missing texture.
+No bpy/blender on this host; the Blender-dependent main path, actual wardrobe
+and source mesh, renders and final tangent bake are still unexecuted here.
