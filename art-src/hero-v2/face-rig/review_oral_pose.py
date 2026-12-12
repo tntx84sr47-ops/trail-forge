@@ -111,12 +111,48 @@ def tongue_arch_rows(u):
     return samples[u]
 
 
-def apply_static(arm, body, stage, u, *, explicit_review=False, review_tongue_arch=False):
+def body_snapshot(body, deps):
+    """Read the evaluated joined skin, preserving exact source correspondence."""
+    obj = body.evaluated_get(deps)
+    mesh = obj.to_mesh()
+    try:
+        attr = mesh.attributes.get('source_id')
+        if (attr is None or attr.domain != 'POINT' or attr.data_type != 'INT'
+                or len(mesh.vertices) != 13380):
+            raise ValueError('integrated review requires intact source skin')
+        ids = [v.value for v in attr.data]
+        if len(ids) != len(mesh.vertices) or set(ids) != set(range(13380)):
+            raise ValueError('evaluated skin source IDs not bijective')
+        return {i:tuple(v.co) for i,v in zip(ids,mesh.vertices)}
+    finally:
+        obj.to_mesh_clear()
+
+
+def check_skin_unchanged(before, after, tolerance=TOL):
+    """The exact imported static mouth shape already includes jaw opening."""
+    if set(before) != set(after) or not before:
+        raise ValueError('body review correspondence changed')
+    worst = 0.
+    worst_id = None
+    for i,p in before.items():
+        q = after[i]
+        if len(p)!=3 or len(q)!=3 or not all(map(math.isfinite,(*p,*q))):
+            raise ValueError('nonfinite evaluated skin coordinate')
+        error = math.dist(p,q)
+        if error > worst:
+            worst, worst_id = error,i
+    if worst > tolerance:
+        raise ValueError('jaw double-deforms imported body: source ID %s, %.6g m'%(worst_id,worst))
+    return {'vertices':len(before),'maxExtraSkinMotionM':worst,'worstSourceId':worst_id}
+
+
+def apply_static(arm, body, stage, u, *, explicit_review=False, review_tongue_arch=False,
+                 integrated_body_review=False):
     """Apply a single static oral pose and verify actual evaluated vertices.
 
     stage is authoritative H05 stage receipt. Existing attached oral objects
     must have the pinned neutral geometry and exact candidate weights.
-    On failure the newly created review keys and jaw pose are rolled back.
+    For imported H05 static mouth shapes, integrated_body_review=True checks\n    the selected skin shape and verifies that jaw motion adds no unintended\n    skin deformation. This mode never changes or clears body weights.\n    On failure the newly created oral keys and jaw pose are rolled back.
     Call on a fresh copy for each pose, not in the gameplay build.
     """
     if explicit_review is not True:
@@ -141,6 +177,29 @@ def apply_static(arm, body, stage, u, *, explicit_review=False, review_tongue_ar
             or any(b.constraints or not b.matrix_basis.is_identity for b in arm.pose.bones)
             or arm.data.pose_position != 'POSE'):
         raise ValueError('requires unconstrained unanimated rest rig, jaw under head')
+    body_before = None
+    shape_keys = body.data.shape_keys
+    active = [] if shape_keys is None else [k for k in list(shape_keys.key_blocks)[1:]
+                                               if abs(k.value)>1e-8]
+    if integrated_body_review:
+        expected_names = {0.: {'neutral'}, .25: {'mouth25-base','mouth25-lift'},
+                          .5: {'mouth50-base','mouth50-lift'}}
+        name = body.get('h05_review_pose')
+        if (body.get('h05_static_review_only') is not True
+                or name not in expected_names.get(u,set())
+                or body.get('h05_review_jaw_candidate') != u
+                or shape_keys is None or not shape_keys.use_relative
+                or shape_keys.animation_data is not None or body.animation_data is not None
+                or len(shape_keys.key_blocks) != 2 or len(active) != 1
+                or active[0].name != 'H05_REVIEW_'+name
+                or abs(active[0].value-1.)>1e-8
+                or active[0].mute or active[0].vertex_group
+                or active[0].relative_key != shape_keys.reference_key):
+            raise ValueError('select exactly one matching H05 imported static mouth key at 1')
+        bpy.context.view_layer.update()
+        body_before = body_snapshot(body,bpy.context.evaluated_depsgraph_get())
+    elif active or body.get('h05_static_review_only'):
+        raise ValueError('imported or active body shapes require integrated_body_review')
     # x_mesh = C*x_raw; A_mesh = C*A_raw*C^-1, including translated origin.
     C = Matrix(((s,0,0,-s*origin[0]),(0,0,-s,s*origin[2]),
                 (0,s,0,-s*origin[1]),(0,0,0,1)))
@@ -213,11 +272,14 @@ def apply_static(arm, body, stage, u, *, explicit_review=False, review_tongue_ar
                 result[name] = {'vertices':len(mesh.vertices),'maxErrorM':worst}
             finally:
                 ev.to_mesh_clear()
+        body_check = None
+        if body_before is not None:
+            body_check = check_skin_unchanged(body_before,body_snapshot(body,deps))
         return {'status':'static review only; not aesthetic or contact approval',
                 'u':u,'rawJawAngleDeg':angle,'rawJawTranslationDm':shift,
                 'correctiveBlob':PIN,
                 'tongueArchBlob':ARCH_PIN if review_tongue_arch else None,
-                'tongueArchRows':len(arch),'evaluated':result}
+                'tongueArchRows':len(arch),'integratedBodyCheck':body_check,'evaluated':result}
     except Exception:
         jaw.matrix_basis = before
         for obj in changed:
