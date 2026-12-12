@@ -1,0 +1,92 @@
+{
+  "status": "actual source textured CPU raster review, not Blender/PBR art or runtime acceptance",
+  "recipeCommit": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+  "coordinateReplayBlob": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "expressionBlob": "86ed7746303f442db8c726260dd5473ba583944f",
+  "baseBlob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "lowEyesBlob": "22c32699faa206062f4f335121a397a5863d828b",
+  "eyeTextureBlob": "bda1b4b0d94f4b7b34ca4f58063eab04f05cd2e7",
+  "skinTextureBlob": "41c3e4b96336b51d07f4cb971294f7ddd9f3713f",
+  "skinReviewCommit": "314ae710971989c176e3b9dc2b1ecbb226c0a1ab",
+  "pngBlob": "b00bb925f88b1a98fd010b07ca99439a43c2e151",
+  "pngBytes": 1538335,
+  "dimensions": [
+    832,
+    616
+  ],
+  "method": "original UV per face corner, PNG chunk CRC and zlib Adler/length checks, bilinear texture lookup (OBJ v flipped to PNG rows), sRGB-linear lighting, simple illustrative specular, z-buffer, rigid eye gaze, raw bilateral closure. No invented iris cap. No high shell, no alpha compositing (opaque candidate).",
+  "textureDecodes": {
+    "skin": {
+      "w": 1024,
+      "h": 1024,
+      "colorType": 3,
+      "chunks": 10
+    },
+    "eye": {
+      "w": 1024,
+      "h": 1024,
+      "colorType": 6,
+      "chunks": 80
+    }
+  },
+  "stats": [
+    {
+      "cam": 0,
+      "yaw": 0,
+      "pitch": 0,
+      "w": 0,
+      "visibleLeft": 276,
+      "visibleRight": 276,
+      "total": 552
+    },
+    {
+      "cam": 0,
+      "yaw": 20,
+      "pitch": -8,
+      "w": 0,
+      "visibleLeft": 276,
+      "visibleRight": 275,
+      "total": 551
+    },
+    {
+      "cam": 0,
+      "yaw": 0,
+      "pitch": 0,
+      "w": 1,
+      "visibleLeft": 0,
+      "visibleRight": 0,
+      "total": 0
+    },
+    {
+      "cam": 30,
+      "yaw": -20,
+      "pitch": 8,
+      "w": 0,
+      "visibleLeft": 255,
+      "visibleRight": 212,
+      "total": 467
+    },
+    {
+      "cam": 30,
+      "yaw": 0,
+      "pitch": 0,
+      "w": 0.5,
+      "visibleLeft": 100,
+      "visibleRight": 90,
+      "total": 190
+    },
+    {
+      "cam": 30,
+      "yaw": 20,
+      "pitch": -8,
+      "w": 1,
+      "visibleLeft": 0,
+      "visibleRight": 0,
+      "total": 0
+    }
+  ],
+  "limitations": [
+    "H04 procedural color only, no final roughness/normal/hair/lashes/cornea or actual PBR render. Eye alpha intentionally ignored as H01 opaque low-eye review.",
+    "No Blender, actual rig skinning, continuous motion, 3D contact or art/identity approval. Angles are samples, not approved limits."
+  ]
+}
