@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:41:17.918Z",
-  "tip": "995ee2980",
+  "utc": "2026-12-12T22:42:12.456Z",
+  "tip": "f00f5f066",
   "results": [
     {
       "clip": "gather",
@@ -28,5 +28,5 @@
     "close",
     "station"
   ],
-  "note": "H16: carry legs gap~0.30; gather/craft solid; contact HOLD (device open)"
+  "note": "H16: carry legs~0.30; gather/craft solid; contact HOLD (device open)"
 }
