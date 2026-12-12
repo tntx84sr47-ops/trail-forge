@@ -1,0 +1,36 @@
+{
+  "utc": "2026-12-12T20:26:26.027Z",
+  "setup": {
+    "carried": true,
+    "adamVisible": true
+  },
+  "probe": {
+    "carried": true,
+    "anim": "idle",
+    "adam": {
+      "x": 36,
+      "y": 15.303406305981747,
+      "z": 29.862604709459934,
+      "visible": true
+    },
+    "hand": {
+      "x": 35.59794086031317,
+      "y": 15.424235279360651,
+      "z": 29.609271102126375
+    },
+    "gapHandAdam": 0.49
+  },
+  "stats": {
+    "clip": "carry",
+    "playing": 1,
+    "time": 11.223,
+    "carried": true
+  },
+  "shots": [
+    "with-companion-mid",
+    "close",
+    "mid"
+  ],
+  "intent": "Adam carried + H12 carry mid; axe hidden",
+  "pages_dispatch": false
+}
