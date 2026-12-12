@@ -93,7 +93,8 @@ await page.evaluate(() => {
   const h = window.__tf.scene.getObjectByName('char-hero-adult')?.userData?.heroV2?.h12;
   const act = h?.action;
   if (act) {
-    act.time = (act.getClip()?.duration || 1) * 0.55;
+    // Author polish centers ~0.45 of the clip; stay in that grip window
+    act.time = (act.getClip()?.duration || 1) * 0.48;
     h.mixer.update(0);
   }
 });
@@ -163,21 +164,15 @@ await pCam(
   [bx, pos.y + 0.9, (pos.z + bz) * 0.5],
   'craft-station-mid-956x440.png',
 );
-// Close: side-on grip read at palm/tool mid (same idea as gather-close)
-if (handAim?.mid) {
-  const [lx, ly, lz] = handAim.mid;
-  await pCam(
-    [lx + 0.85, ly + 0.22, lz + 0.2],
-    [lx, ly, lz],
-    'craft-station-close-956x440.png',
-  );
-} else {
-  await pCam(
-    [bx + 1.2, pos.y + 1.05, bz - 0.55],
-    [bx, pos.y + 0.85, bz - 0.15],
-    'craft-station-close-956x440.png',
-  );
-}
+// Close: low side-on at the right hand / knife (metrics already probe fingerGaps)
+const lookGrip = handAim?.mid
+  ? [handAim.mid[0], handAim.mid[1], handAim.mid[2]]
+  : [pos.x + 0.15, pos.y + 0.7, pos.z + 1.05];
+await pCam(
+  [pos.x + 1.55, lookGrip[1] + 0.28, lookGrip[2] - 0.35],
+  lookGrip,
+  'craft-station-close-956x440.png',
+);
 // Side: foot support vs kneeling carve pose
 await pCam(
   [pos.x + 3.2, pos.y + 1.05, pos.z + 0.85],

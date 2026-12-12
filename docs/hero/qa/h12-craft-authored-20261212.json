@@ -6,7 +6,7 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-craft.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-craft-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-craft-h12.glb",
-  "sha256": "2b109cdd25453a8743f0615a44715fb50e56dd846235487dd73e5e018abf9a58",
+  "sha256": "c6205b2c304cd091a2ed20bccb63bc6f1d974ca578d54305d8c032c3aa543e99",
   "bytes": 3778792,
   "authoring": {
     "frame0": 0.0,
@@ -58,9 +58,9 @@
       {
         "bone": "hand_r",
         "delta_deg": [
-          -32.0,
-          12.0,
-          16.0
+          -36.0,
+          14.0,
+          18.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 24
@@ -68,8 +68,8 @@
       {
         "bone": "upperarm_l",
         "delta_deg": [
-          -32.0,
-          -24.0,
+          -34.0,
+          -26.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -78,7 +78,7 @@
       {
         "bone": "lowerarm_l",
         "delta_deg": [
-          -55.0,
+          -58.0,
           0.0,
           0.0
         ],
@@ -88,9 +88,9 @@
       {
         "bone": "hand_l",
         "delta_deg": [
-          -22.0,
-          -8.0,
-          -10.0
+          -26.0,
+          -10.0,
+          -12.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 24
@@ -98,7 +98,7 @@
       {
         "bone": "index_01_r",
         "delta_deg": [
-          78.0,
+          84.0,
           0.0,
           0.0
         ],
@@ -108,7 +108,7 @@
       {
         "bone": "index_02_r",
         "delta_deg": [
-          65.0,
+          72.0,
           0.0,
           0.0
         ],
@@ -118,7 +118,7 @@
       {
         "bone": "index_03_r",
         "delta_deg": [
-          48.0,
+          55.0,
           0.0,
           0.0
         ],
@@ -128,7 +128,7 @@
       {
         "bone": "middle_01_r",
         "delta_deg": [
-          80.0,
+          86.0,
           0.0,
           0.0
         ],
@@ -138,7 +138,7 @@
       {
         "bone": "middle_02_r",
         "delta_deg": [
-          68.0,
+          75.0,
           0.0,
           0.0
         ],
@@ -148,7 +148,7 @@
       {
         "bone": "middle_03_r",
         "delta_deg": [
-          48.0,
+          55.0,
           0.0,
           0.0
         ],
@@ -158,7 +158,7 @@
       {
         "bone": "ring_01_r",
         "delta_deg": [
-          76.0,
+          82.0,
           0.0,
           0.0
         ],
@@ -168,7 +168,7 @@
       {
         "bone": "ring_02_r",
         "delta_deg": [
-          62.0,
+          70.0,
           0.0,
           0.0
         ],
@@ -178,7 +178,7 @@
       {
         "bone": "ring_03_r",
         "delta_deg": [
-          45.0,
+          52.0,
           0.0,
           0.0
         ],
@@ -188,7 +188,7 @@
       {
         "bone": "pinky_01_r",
         "delta_deg": [
-          70.0,
+          76.0,
           0.0,
           0.0
         ],
@@ -198,7 +198,7 @@
       {
         "bone": "pinky_02_r",
         "delta_deg": [
-          56.0,
+          64.0,
           0.0,
           0.0
         ],
@@ -208,7 +208,7 @@
       {
         "bone": "pinky_03_r",
         "delta_deg": [
-          42.0,
+          48.0,
           0.0,
           0.0
         ],
@@ -218,9 +218,9 @@
       {
         "bone": "thumb_01_r",
         "delta_deg": [
-          42.0,
-          58.0,
-          18.0
+          46.0,
+          62.0,
+          20.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 24
@@ -228,8 +228,8 @@
       {
         "bone": "thumb_02_r",
         "delta_deg": [
-          48.0,
-          10.0,
+          52.0,
+          12.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -238,7 +238,7 @@
       {
         "bone": "thumb_03_r",
         "delta_deg": [
-          40.0,
+          44.0,
           0.0,
           0.0
         ],
@@ -248,7 +248,7 @@
       {
         "bone": "index_01_l",
         "delta_deg": [
-          58.0,
+          64.0,
           0.0,
           0.0
         ],
@@ -258,7 +258,7 @@
       {
         "bone": "index_02_l",
         "delta_deg": [
-          48.0,
+          54.0,
           0.0,
           0.0
         ],
@@ -268,7 +268,7 @@
       {
         "bone": "index_03_l",
         "delta_deg": [
-          35.0,
+          40.0,
           0.0,
           0.0
         ],
@@ -278,7 +278,7 @@
       {
         "bone": "middle_01_l",
         "delta_deg": [
-          60.0,
+          66.0,
           0.0,
           0.0
         ],
@@ -288,7 +288,7 @@
       {
         "bone": "middle_02_l",
         "delta_deg": [
-          50.0,
+          56.0,
           0.0,
           0.0
         ],
@@ -298,7 +298,7 @@
       {
         "bone": "middle_03_l",
         "delta_deg": [
-          35.0,
+          40.0,
           0.0,
           0.0
         ],
@@ -308,8 +308,8 @@
       {
         "bone": "thumb_01_l",
         "delta_deg": [
-          28.0,
-          -38.0,
+          32.0,
+          -42.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -318,7 +318,7 @@
       {
         "bone": "thumb_02_l",
         "delta_deg": [
-          32.0,
+          36.0,
           0.0,
           0.0
         ],
@@ -329,7 +329,7 @@
     "layered": true,
     "action": "H12_Craft",
     "mid": 215.63172454833986,
-    "intent": "two-hand craft wrap + thumb opposition on knife (pristine base)"
+    "intent": "tight craft knife wrap after handle z=0 (pristine; toward wrap PASS)"
   },
   "samples": {
     "start": {

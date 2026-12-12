@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T20:49:31.610Z",
+  "utc": "2026-12-12T21:11:55.813Z",
   "setup": {
     "player": {
       "x": 28,
@@ -33,16 +33,16 @@
       "hand_r": 0.073,
       "middle_01_r": 0.046,
       "thumb_01_r": 0.034,
-      "index_03_r": 0.058,
-      "middle_03_r": 0.062,
-      "hand_l": 1.04,
-      "middle_01_l": 1.109
+      "index_03_r": 0.04,
+      "middle_03_r": 0.041,
+      "hand_l": 1.047,
+      "middle_01_l": 1.103
     }
   },
   "stats": {
     "clip": "craft",
     "playing": 1,
-    "time": 12.227,
+    "time": 10.83,
     "anim": "craft",
     "queue": 1,
     "workshop": {
@@ -56,7 +56,7 @@
     "close",
     "side"
   ],
-  "intent": "workbench + craft_plank mid-job + stronger two-hand wrap from pristine",
-  "grip": "rightPalmContact + knife/handle z=0 through palm origin",
+  "intent": "workbench + craft_plank mid-job + tight H12 craft wrap toward PASS",
+  "grip": "tight craft wrap + handle z=0; seek 0.48 polish window; tipGaps ~4cm",
   "pages_dispatch": false
 }
