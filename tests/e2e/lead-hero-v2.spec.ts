@@ -68,6 +68,17 @@ test('hero v2 father-a-starter: face close-up + default gear state', async () =>
   await page.evaluate(() => { for (const el of Array.from(document.body.querySelectorAll<HTMLElement>('*'))) { if (el.tagName === 'CANVAS' || el.querySelector('canvas')) continue; const pos = getComputedStyle(el).position; if (pos === 'fixed' || pos === 'absolute') el.style.display = 'none'; } }); // HUD and name plates off: the face alone
   await page.waitForTimeout(800);
   await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-closeup-956x440.png' });
+  // a worn hat hides the baked hair, worn boots hide the baked boots (a dummy visible child on the socket stands for the equipped item)
+  const vis = () => page.evaluate(() => { const r = (window as any).__tf.scene.getObjectByName('char-hero-adult'); const out: Record<string, number> = {}; r.getObjectByName('hero-v2').traverse((o: any) => { if (o.isMesh && o.material?.name) out[o.material.name] = (out[o.material.name] ?? 0) + (o.visible ? 1 : 0); }); return out; });
+  const before = await vis();
+  expect(before.H_HairCards).toBeGreaterThan(0);
+  expect(before.H_Boots).toBeGreaterThan(0);
+  await page.evaluate(() => { const r = (window as any).__tf.scene.getObjectByName('char-hero-adult'); for (const n of ['gear-hat', 'gear-boot-l']) { const sock = r.getObjectByName(n); const o = sock.clone(false); o.name = 'test-worn'; sock.add(o); } });
+  await page.waitForTimeout(600);
+  const worn = await vis();
+  expect(worn.H_HairCards).toBe(0);
+  expect(worn.H_Boots).toBe(0);
+  expect(worn.H_Shirt).toBeGreaterThan(0); // a vest would go over the shirt: the shirt stays
   expect(errs).toEqual([]);
   await browser.close();
 });

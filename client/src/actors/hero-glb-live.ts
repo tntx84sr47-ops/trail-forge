@@ -41,6 +41,14 @@ const HAND_SOCKETS: { name: string; side: 'l' | 'r' }[] = [
   { name: 'offhand', side: 'l' }, { name: 'gear-glove-l', side: 'l' }, { name: 'hero-held-tool', side: 'r' }, { name: 'gear-glove-r', side: 'r' },
 ];
 
+/** Baked clothes / hair give way to what the player actually WEARS: a worn item on a gear socket hides the baked part it replaces (a vest goes over the baked shirt, so the shirt stays). */
+const GEAR_HIDES: { socket: string; materials: string[] }[] = [
+  { socket: 'gear-hat', materials: ['H_Hair', 'H_HairCards'] },
+  { socket: 'gear-pants', materials: ['H_Trousers'] },
+  { socket: 'gear-boot-l', materials: ['H_Boots', 'H_Sole'] },
+  { socket: 'gear-boot-r', materials: ['H_Boots', 'H_Sole'] },
+];
+
 type Joints = { body: THREE.Object3D } & Partial<Record<JointKey, THREE.Object3D>>;
 
 export const heroV2Stats = { requested: 0, mounted: 0, active: 0, skeleton: '', bones: 0, meshes: 0, vertices: 0, hiddenOld: 0, frames: 0, maxBoneDeg: 0, ms: 0, url: '', error: '', heightM: 0 };
@@ -53,6 +61,8 @@ interface V2 {
   links: Link[];
   hidden: THREE.Object3D[];
   moved: { o: THREE.Object3D; p: THREE.Vector3 }[];
+  gear?: { mesh: THREE.Mesh; socks: THREE.Object3D[] }[];
+  gearAt?: number;
 }
 
 /** `?herov2=name` -> `name`, or null. */
@@ -159,6 +169,13 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
   }
   const hair = rig.root.getObjectByName('hero-hair');
   if (hair) hide(hair);
+  const byMesh = new Map<THREE.Mesh, THREE.Object3D[]>();
+  for (const g of GEAR_HIDES) {
+    const sock = rig.root.getObjectByName(g.socket);
+    if (!sock) continue;
+    model.traverse((o) => { const m = o as THREE.Mesh; const mat = m.material as THREE.Material | undefined; if (m.isMesh && mat && g.materials.includes(mat.name)) byMesh.set(m, [...(byMesh.get(m) ?? []), sock]); });
+  }
+  v.gear = [...byMesh].map(([mesh, socks]) => ({ mesh, socks }));
   v.model = model;
   v.state = 'active';
   heroV2Stats.mounted++;
@@ -184,6 +201,11 @@ function drive(v: V2): void {
     const w = Math.min(1, Math.abs(l.joint.quaternion.w));
     const deg = 2 * Math.acos(w) * (180 / Math.PI);
     if (deg > maxDeg) maxDeg = deg;
+  }
+  const now = performance.now();
+  if (v.gear && now - (v.gearAt ?? 0) > 200) {  // 5 Hz is plenty for equip / unequip
+    v.gearAt = now;
+    for (const g of v.gear) g.mesh.visible = !g.socks.some((sk) => sk.children.some((c) => c.visible));
   }
   heroV2Stats.frames++;
   if (maxDeg > heroV2Stats.maxBoneDeg) heroV2Stats.maxBoneDeg = maxDeg;
