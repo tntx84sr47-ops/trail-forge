@@ -86,8 +86,8 @@ def resolve_source_ids(obj, name, count, body, approved_source_sha256):
     ids = [x.value for x in attr.data]
     if len(ids) != len(obj.data.vertices) or any(not 0 <= i < count for i in ids):
         raise ValueError('invalid source ID attribute')
-    if set(ids) != body:
-        raise ValueError('exact body source ID coverage required; helpers and retopology need separate correspondence')
+    if len(ids) != len(body) or len(set(ids)) != len(ids) or set(ids) != body:
+        raise ValueError('bijective body source ID coverage required; duplicates, helpers and retopology need separate correspondence')
     other = obj.data.attributes.get('mh_source_id')
     if other is not None and (other.domain != 'POINT' or other.data_type != 'INT' or [x.value for x in other.data] != ids):
         raise ValueError('conflicting source ID attributes')
@@ -145,7 +145,27 @@ def self_test():
         pass
     else:
         raise AssertionError('bad weights accepted')
-    print('PASS: target parser, invalid controls, source grouping, blend, transform, UV copies, missing-body gate, weight gate')
+    # Source-space delta mapping can deliberately duplicate vertices, but the
+    # production pre-retopology Blender source must be bijective.
+    from types import SimpleNamespace as NS
+    class MockObject(dict):
+        pass
+    digest = 'a'*64
+    def mock(values):
+        obj = MockObject(source_id_base=0, source_sha256=digest)
+        attr = NS(domain='POINT', data_type='INT',
+                  data=[NS(value=i) for i in values])
+        obj.data = NS(attributes={'source_id':attr}, vertices=[None]*len(values))
+        return obj
+    for values in ([0,1,2], [2,0,1]):
+        assert resolve_source_ids(mock(values),'source_id',4,ids,digest) == values
+    for values in ([0,1,2,0], [0,1,1], [0,1], [0,1,2,3]):
+        try:
+            resolve_source_ids(mock(values),'source_id',4,ids,digest)
+        except ValueError:
+            continue
+        raise AssertionError('nonbijective production source IDs accepted: '+str(values))
+    print('PASS: target parser, invalid controls, source grouping, blend, transform, UV copies, missing-body gate, weight gate, six source-ID controls')
 
 
 def main(argv):
