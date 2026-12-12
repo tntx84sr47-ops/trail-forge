@@ -1,0 +1,29 @@
+{
+  "role": "H11",
+  "utc": "2026-12-12T17:55Z",
+  "main_base": "a395946b5",
+  "candidate": "hero-g1-father-a-starter",
+  "starter_sha16": "d178a4cf1b1e0d49",
+  "soleLiftMm": 26,
+  "ankle_target_m": 0.08,
+  "idle": {
+    "clearanceMm": -3.45,
+    "footL_clearMm": 122.47,
+    "footR_clearMm": 99.68,
+    "band": "(-15, 50]"
+  },
+  "walk": {
+    "clearanceMm": -24.57,
+    "band": "(-40, 70]",
+    "note": "mid-stride without foot IK; planted sole may dip a few cm"
+  },
+  "suite": "tests/e2e/lead-hero-v2.spec.ts",
+  "result": "8/8 PASS (new H11 foot contact + H12 chop sample)",
+  "evidence": {
+    "feet_idle": "docs/hero/game/hero-v2-father-a-starter-h11-feet-idle-956x440.png",
+    "feet_walk": "docs/hero/game/hero-v2-father-a-starter-h11-feet-walk-956x440.png",
+    "h12_chop": "docs/hero/game/hero-v2-father-a-starter-h12-chop-pose-956x440.png"
+  },
+  "h12_mount_ack": "axe work pose overlay sampled on same mount (no parallel grip system)",
+  "pages_dispatch": false
+}
