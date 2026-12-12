@@ -7,8 +7,9 @@ import { launch } from './helpers/touch';
 const FLAG = '?jac=0&herov2=hero-contract-dummy';
 const G1 = '?jac=0&herov2=hero-g1-adult-male';
 const FA = '?jac=0&herov2=hero-g1-father-a';
+const FS = '?jac=0&herov2=hero-g1-father-a-starter';  // H08: the same father in the starter outfit (shirt, trousers, belt, boots)
 
-for (const [flag, tag, bones] of [[FLAG, 'dummy', 12], [G1, 'g1', 15], [FA, 'father-a', 15]] as const) test(`hero v2 ${tag}: follows the hero joints (idle, walk, run)`, async () => {
+for (const [flag, tag, bones] of [[FLAG, 'dummy', 12], [G1, 'g1', 15], [FA, 'father-a', 15], [FS, 'father-a-starter', 15]] as const) test(`hero v2 ${tag}: follows the hero joints (idle, walk, run)`, async () => {
   test.setTimeout(300_000);
   const { browser, page } = await launch({ width: 956, height: 440 }, flag);
   const errs: string[] = [];

@@ -11,3 +11,10 @@ node scripts/hero/validate-glb.mjs file.glb                       # Khronos vali
 - Source data: `art-src/hero-v2/mh-cc0/` (CC0 subset of MakeHuman/MPFB2 data, PROVENANCE.md). `scripts/hero/mh_data.py` reads the data files itself; none of their GPL code is used.
 - Game: `?herov2=hero-g1-adult-male` (or `hero-contract-dummy`) loads `assets/hero-v2/<name>.glb`, driven by the hero's own joints (`client/src/actors/hero-glb-live.ts`); `window.__tfHeroV2` has the counters.
 - Contract / decisions / owners: `data/hero-v2/rig-contract.json`, `coord/HERO-NEXTGEN-LEAD.md`.
+
+## Starter outfit (H08, LEAD executor)
+`$BLENDER_PY scripts/hero/build_hero_g1.py -- OUT_DIR father-a starter` builds the father candidate A WITH the historic starter outfit instead of the underlayer
+(linen shirt with long sleeves, wool trousers, leather belt + buckle, leather boots with a dark sole; `scripts/hero/hero_wardrobe.py`): shells grown from the body faces,
+exact-plane hems, 11-21 mm loose, >= 5 mm clear of the skin, procedural greyscale weave / grain x colour factor (real-world tile size via per-face triplanar UV).
+`render_views.py -- FILE.blend OUT_DIR back,side,feet,hands,torso,head-back` renders extra review views with the same studio light.
+Game: `?herov2=hero-g1-father-a-starter`. Delivery paths: `art-src/hero-v2/wardrobe/`, `docs/hero/wardrobe/`.
