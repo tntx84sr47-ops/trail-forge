@@ -6,8 +6,8 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-carry.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-carry-h12.glb",
-  "sha256": "479ee7504602575bcdebe0f194e3a79d1199263fec742d6a5bfefb1981308f4a",
-  "bytes": 3548624,
+  "sha256": "04c3fbff0780ce81cd27fbaaf77302c2cc7e2873cf30af2343dd7ca29b20c3bf",
+  "bytes": 3659280,
   "authoring": {
     "frame0": 0.0,
     "frame1": 433.58160400390625,
@@ -94,12 +94,172 @@
         ],
         "mode": "quaternion_fcurve",
         "keys": 15
+      },
+      {
+        "bone": "index_01_r",
+        "delta_deg": [
+          48.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "index_02_r",
+        "delta_deg": [
+          38.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "middle_01_r",
+        "delta_deg": [
+          50.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "middle_02_r",
+        "delta_deg": [
+          40.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "ring_01_r",
+        "delta_deg": [
+          48.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "ring_02_r",
+        "delta_deg": [
+          36.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "thumb_01_r",
+        "delta_deg": [
+          20.0,
+          28.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "thumb_02_r",
+        "delta_deg": [
+          25.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "index_01_l",
+        "delta_deg": [
+          48.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "index_02_l",
+        "delta_deg": [
+          38.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "middle_01_l",
+        "delta_deg": [
+          50.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "middle_02_l",
+        "delta_deg": [
+          40.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "ring_01_l",
+        "delta_deg": [
+          48.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "ring_02_l",
+        "delta_deg": [
+          36.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "thumb_01_l",
+        "delta_deg": [
+          20.0,
+          -28.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
+      },
+      {
+        "bone": "thumb_02_l",
+        "delta_deg": [
+          25.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 15
       }
     ],
     "layered": true,
     "action": "H12_Carry",
     "mid": 195.11172180175782,
-    "intent": "two-arm carry lift (quaternion)"
+    "intent": "two-arm carry lift + grip curl (quaternion)"
   },
   "samples": {
     "start": {

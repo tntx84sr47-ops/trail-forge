@@ -71,11 +71,27 @@ def polish_carry(arm) -> dict:
             ("lowerarm_r", (-70.0, 0.0, 0.0)),
             ("hand_l", (-10.0, 0.0, 0.0)),
             ("hand_r", (-10.0, 0.0, 0.0)),
+            ("index_01_r", (48.0, 0.0, 0.0)),
+            ("index_02_r", (38.0, 0.0, 0.0)),
+            ("middle_01_r", (50.0, 0.0, 0.0)),
+            ("middle_02_r", (40.0, 0.0, 0.0)),
+            ("ring_01_r", (48.0, 0.0, 0.0)),
+            ("ring_02_r", (36.0, 0.0, 0.0)),
+            ("thumb_01_r", (20.0, 28.0, 0.0)),
+            ("thumb_02_r", (25.0, 0.0, 0.0)),
+            ("index_01_l", (48.0, 0.0, 0.0)),
+            ("index_02_l", (38.0, 0.0, 0.0)),
+            ("middle_01_l", (50.0, 0.0, 0.0)),
+            ("middle_02_l", (40.0, 0.0, 0.0)),
+            ("ring_01_l", (48.0, 0.0, 0.0)),
+            ("ring_02_l", (36.0, 0.0, 0.0)),
+            ("thumb_01_l", (20.0, -28.0, 0.0)),
+            ("thumb_02_l", (25.0, 0.0, 0.0)),
         ),
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "two-arm carry lift (quaternion)"
+    meta["intent"] = "two-arm carry lift + grip curl (quaternion)"
     return meta
 
 
