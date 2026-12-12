@@ -36,3 +36,24 @@ Suggestions #363: (1) use the framing gate for later real clothed candidate, (2)
 ## G1 real human candidate extension (2026-12-11)
 
 Main `06342635368f21eeda9442bb04366e0d4742ae15` introduces actual `hero-g1-adult-male.glb` (5046fe7cd3d18b9c0b287f7457fefe8bfee4521f, 1,164,476 bytes, 53 joints, 18,044 export vertices). Independent visual review #1380 comment 7640269496: walk2, walk3 and run1 crop the feet/legs; full-frame motion acceptance remains HOLD. Existing framing spec now runs BOTH the original dummy and actual G1 adult, with separate output directories under `test-results/hero-v2-h16-framing/<asset>/`, exact asset/skeleton assertions matching adapter 556f1389, and root matrix update invoking SkinnedMesh.updateMatrixWorld for current bind matrices. Same thresholds and eight requested frames for each, not relaxed. Run against main 06342635 or later combined with this QA branch (the older QA base lacks the G1 GLB). No new test suite, no static rig parity claim for MakeHuman; the existing rest/joint contract tests remain dummy-only pending explicit new contract. Browser execution not available here; no pass or fresh capture claimed. Suggestions #363: run both assets, preserve failing receipts, retain full-body framing separately from gameplay camera, independent review before art acceptance.
+
+
+## G1.23 — independent father A and fitted eye evidence
+
+Main 8390e05e73a3ef867ece4f1baec9dc28e972edb4 (#1412); personally inspected original seven 956x440 PNGs under docs/hero/game/hero-v2-father-a-*. Father A is an adult review asset, not the selected adolescent starter identity.
+
+| Frame | Exact Git blob prefix | Visual evidence |
+|---|---|---|
+| idle | 88909dab | subject left, feet nearly touch bottom; axe beside foot |
+| walk1 | c4a95bf0 | subject visible, near lower margin; hand appears open by handle, no secure grip proof |
+| walk2 | 2cfda47e | axe head cut by bottom; feet near edge; legacy companion visible |
+| walk3 | 46cd43c0 | lower limbs cropped; log occludes part of silhouette |
+| run1 | 2fcd4c7f | father partially outside bottom/right; feet absent |
+| run2 | 1440643d | father absent; companion is not hero |
+| run3 | b91e92e3 | father absent |
+
+VQ-15 remains HOLD: zero of three sprint frames can serve as full-body evidence. This is a camera/evidence failure, not proof the avatar stopped moving. No stop frame or motion video in this set. The existing gate now includes hero-g1-father-a (commit 76269fd9), requiring 24 total captures across three assets and unchanged thresholds. Actual predicate replay in V8: 24/24 controlled positive/negative cases, NOT Playwright. Run with latest main and current H10 integrated adapter; return original PNGs, receipts and uncut side/front motion. Do not waive dummy/base cases.
+
+Personally inspected the actual six-panel H05 textured-gaze-review.png (b00bb925f88b1a98fd010b07ca99439a43c2e151, #1405 commit b6f1a6c3): directional gaze and visible full lid closure in the tested front/oblique views are a real improvement over collapsed UV placeholders. White of eye appears gray, reddish-dark irises, upper/lower lid seam raised/irregular especially full closure, eyebrows/lashes absent, flat skin/lips. No claim of actual three-dimensional lid contact, natural blink timing, PBR lighting or game integration; this CPU raster is not the adult father asset. Actual father sheet b61fc592 shows all three stiff helmet-like hair caps with dark scalp-side voids and blurred brows; skin reads waxy and identity differentiation limited. No independent aesthetic acceptance of A/B/C. H01 owns aesthetic identity, owner retains approval. H05/H04/H06 integrate on one pinned starter source; H08 fitted historical clothing and H10/NG06 foot/grip correction before motion review. No new image, runtime, default, merge or deployment.
+
+Suggestions #363: one clothed textured starter, proper light and eye closure across views, actual hand/foot contact and continuous uncut motion, run existing browser package rather than more standalone diagnostics.
