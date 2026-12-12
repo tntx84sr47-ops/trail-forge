@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:29:30.188Z",
-  "tip": "77c487f7f",
+  "utc": "2026-12-12T22:31:11.377Z",
+  "tip": "4998279a9",
   "results": [
     {
       "clip": "gather",
@@ -28,5 +28,5 @@
     "close",
     "station"
   ],
-  "note": "H16: carry back 0.02; tips; contact HOLD (device open)"
+  "note": "H16: slimmer grips; carry~0.47; contact HOLD (device open)"
 }
