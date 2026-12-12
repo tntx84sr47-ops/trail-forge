@@ -342,6 +342,13 @@ test('hero v2 father-a-starter: H12 clip playback on gather/craft', async () => 
   console.log('H12_PLAY_CRAFT', JSON.stringify({ clip: craft.h12Clip, playing: craft.h12Playing }));
   expect(craft.h12Playing).toBe(1);
   await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-h12-play-craft-956x440.png' });
+  for (const clip of ['carry', 'mount'] as const) {
+    await page.evaluate((c) => { (window as any).__tfHeroV2.forceH12 = c; }, clip);
+    await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.h12Clip), { timeout: 8_000 }).toBe(clip);
+    await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.h12Playing), { timeout: 5_000 }).toBe(1);
+    console.log(`H12_PLAY_${clip.toUpperCase()}`, JSON.stringify(await page.evaluate(() => ({ clip: (window as any).__tfHeroV2.h12Clip, playing: (window as any).__tfHeroV2.h12Playing }))));
+    await page.screenshot({ path: `docs/hero/game/hero-v2-father-a-starter-h12-play-${clip}-956x440.png` });
+  }
   await page.evaluate(() => { (window as any).__tfHeroV2.forceH12 = ''; });
   await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.h12Playing), { timeout: 8_000 }).toBe(0);
   expect(errs).toEqual([]);
