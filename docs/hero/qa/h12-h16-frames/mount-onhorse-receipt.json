@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T23:16:31.373Z",
+  "utc": "2026-12-12T23:19:01.521Z",
   "mounted": {
     "playerMounted": true,
     "horseMounted": true,
@@ -36,7 +36,7 @@
     "gapHandRWithersM": 0.326,
     "reinTubeLM": 0.326,
     "reinTubeRM": 0.326,
-    "maxTubeM": 0.35
+    "maxTubeM": 0.33
   },
   "shots": [
     "mid",
@@ -46,7 +46,7 @@
     "thigh"
   ],
   "seat": "astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap",
-  "reins": "short palm→withers tubes clamped to 0.35m (held-grip read)",
+  "reins": "short palm→withers tubes clamped to 0.33m (held-grip read)",
   "fade": "ridden horse skipped in fadeNearBodies (opaque seat read)",
   "pages_dispatch": false
 }
