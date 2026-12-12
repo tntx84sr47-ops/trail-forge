@@ -37,6 +37,7 @@
     "bench:mac": "node scripts/bench-mac.mjs",
     "qa:smoke": "node scripts/qa-inbox-smoke.mjs",
     "restore:dry-run": "node scripts/restore-world-dry-run.mjs",
+    "build-id:proof": "node scripts/build-id-proof.mjs",
     "restore:dry-run:node": "node scripts/restore-world-dry-run.mjs --node --port 8796",
     "check:i18n": "node scripts/i18n-audit.mjs"
   },
