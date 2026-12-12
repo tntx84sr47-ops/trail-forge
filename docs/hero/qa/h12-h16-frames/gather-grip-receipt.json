@@ -1,13 +1,13 @@
 {
-  "utc": "2026-12-12T22:15:15.712Z",
-  "gapPalmSocketM": 0.063,
+  "utc": "2026-12-12T22:26:32.959Z",
+  "gapPalmSocketM": 0.071,
   "fingerGapsM": {
-    "hand_r": 0.063,
-    "middle_01_r": 0.054,
-    "thumb_01_r": 0.032,
-    "index_03_r": 0.055,
-    "middle_03_r": 0.053
+    "hand_r": 0.071,
+    "middle_01_r": 0.046,
+    "thumb_01_r": 0.038,
+    "index_03_r": 0.051,
+    "middle_03_r": 0.051
   },
-  "grip": "tighter tip curl from pristine + mid-nudge palm + MH hand orient",
+  "grip": "stronger mid-nudge palm + MH orient + tip curl",
   "pages_dispatch": false
 }

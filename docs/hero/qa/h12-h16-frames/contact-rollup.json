@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:25:42.717Z",
-  "tip": "2809c648c",
+  "utc": "2026-12-12T22:27:43.383Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -8,21 +8,25 @@
   },
   "clips": {
     "gather": {
-      "gapPalmSocketM": 0.063,
+      "gapPalmSocketM": 0.071,
       "fingerGapsM": {
-        "hand_r": 0.063,
-        "middle_01_r": 0.054,
-        "thumb_01_r": 0.032,
-        "index_03_r": 0.055,
-        "middle_03_r": 0.053
+        "hand_r": 0.071,
+        "middle_01_r": 0.046,
+        "thumb_01_r": 0.038,
+        "index_03_r": 0.051,
+        "middle_03_r": 0.051
       }
     },
     "craft": {
-      "gapPalmSocketM": 0.063
+      "gapPalmSocketM": 0.071,
+      "fingerGapsM": {
+        "hand_r": 0.071,
+        "thumb_01_r": 0.038,
+        "index_03_r": 0.037
+      }
     },
     "carry": {
-      "gapHandAdamTorso": 0.479,
-      "gapHandAdam": 0.413
+      "gapHandAdamTorso": 0.479
     },
     "mount": {
       "seat": "astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap",
@@ -36,5 +40,5 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry torso gap~0.48; tip curl; MH orient; short reins; seat 1.55; contact HOLD."
+  "note": "Stronger mid-nudge; craft tip~3.3cm; carry torso~0.48; contact HOLD."
 }

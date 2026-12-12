@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T22:15:48.499Z",
+  "utc": "2026-12-12T22:27:06.442Z",
   "setup": {
     "player": {
       "x": 28,
@@ -28,15 +28,15 @@
       "active": 1
     },
     "bench": true,
-    "gapPalmSocketM": 0.063,
+    "gapPalmSocketM": 0.071,
     "fingerGapsM": {
-      "hand_r": 0.063,
-      "middle_01_r": 0.054,
-      "thumb_01_r": 0.032,
-      "index_03_r": 0.041,
-      "middle_03_r": 0.035,
-      "hand_l": 1.038,
-      "middle_01_l": 1.095
+      "hand_r": 0.071,
+      "middle_01_r": 0.046,
+      "thumb_01_r": 0.038,
+      "index_03_r": 0.037,
+      "middle_03_r": 0.033,
+      "hand_l": 1.042,
+      "middle_01_l": 1.098
     }
   },
   "stats": {
