@@ -119,3 +119,22 @@ Actual H08 sash OBJ 163bc692 at 9c0dd0b0 independently parsed: 2231 vertices, 42
 Early geometry budgeting warning (not an exported asset or approved tier): additive source counts for skin 26756 + lower/tunic 12976 + leather upper 7916 + sole 512 + sash 4256 + original groom 3678 + low eyes 172 = 56266 triangles, excluding sash band, wraps, teeth/lashes and any additional layers. Some counts are from owner receipts and some from independently read assets. This is a subtotal assuming no hidden-surface removal/LOD and not a prediction of final export or a measured performance failure. The sash alone is 4256 triangles, about 12.2% of the existing father A's entire 34976-triangle export; H15 should measure the eventual combined tier and review simplified gameplay sash/footwear if needed, not blindly ship every reference mesh or decimate the master source. No new budget threshold asserted.
 
 Actual shared assembly/render still not received at read. H09 latest G2.12 controlled CPU pose audit reports worsening temporary shell signed nearest-normal distances (tee -10.555mm at isolated arm rotation); not independently replayed, not a new gameplay clip or final garment. Do not polish temporary tee/trunks; first real fitted historical-style neutral assembly remains priority. Suggestions #363: one real clothed build, compare head/sash/ankle closeups and normal game distance; actual LOD measured after export, not separate variant generation. No Blender/game execution or new art/main/runtime/default/merge/deploy.
+
+
+## G1.30 — independent exported woven wrap UV/normal gate
+
+Actual H08 G1.18 GLBs from 0092b235872acc1387478b0ee84d56db08f5b0f0: left 0cf945e8966bb472d495375b6d30fb88557727d8, right 98a3cd46423237f59a55b2709729c80268c9ae8b. Independently decoded both binary POSITION/NORMAL/TEXCOORD_0/index accessors with header and buffer bounds checks, actual 333560 bytes each.
+
+| Metric | L | R |
+|---|---:|---:|
+| Vertex records | 7695 | 7695 |
+| Triangles | 14360 | 14360 |
+| Invalid index / zero geometric area | 0 / 0 | 0 / 0 |
+| Minimum 3D triangle area m² | 1.506172e-7 | 1.491172e-7 |
+| UV triangle area <1e-12 | 1048 | 1048 |
+| UV V range | -11.074224 to 1 | -11.076457 to 1 |
+| Max normal length error | 4.04e-8 | 4.09e-8 |
+| Geometric face normal dot normalized sum of corner normals <0 | 23 | 28 |
+| Min normal dot | -.1450 | -.1909 |
+
+Actual generator rows use same U for inner/outer thickness transitions at each strip edge and same V at each end cap; these are the collapsed parameterizations. Tiling coordinates outside [0,1] are expected for 64mm repeat, not an error by themselves. Zero UV area on 2096/28720 triangles (7.30%) is a concrete texture/tangent handoff defect, particularly for the requested normal map. Unit normals are not sufficient: the negative face/average-corner normal dot samples flag edge/cap smoothing for review, not proof of reversed winding or a rendered artifact. No tangents or texture bindings in these review GLBs; no skin, only constant brown preview material. H08/H04: retain actual continuous strip/master; give thickness edges and end caps noncollapsed physical UVs or an explicit suitable untextured material, verify actual tangent generation and intentional edge normals on gameplay LOD before binding pale weave normal. Do not normalize away physical repeat or apply double tint. H15: these are explicitly dense static review assets, NOT runtime. Additive G1.29 subtotal plus wrap pair is 84986 triangles (before band and other missing components); wraps are 33.8% of that illustrative sum. No final export count or performance test. H08 reported smallest layer gaps ~5.4um and shoe gap ~52um (not independently reproduced), require actual flex on fitted ankle and cuff; no blanket collision approval. Actual integrated assembly still absent at read; no new Blender/game/asset/runtime/default/main/merge/deploy. Suggestions #363: fix the actual export issue within H08 ownership, use simplified visible wrap layers for eventual gameplay review, retain one high-detail master and prioritize integrated assembly.
