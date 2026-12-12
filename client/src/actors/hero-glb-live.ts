@@ -5,43 +5,54 @@ import type { CharacterRig } from './character';
 /**
  * HERO v2 (H10 contract, data/hero-v2/rig-contract.json): a character authored in Blender and exported as GLB is mounted on the adult
  * hero and DRIVEN BY THE GAME'S OWN JOINTS. Poser, Grounding (foot IK), the gear sockets and the held tool keep working unchanged: every
- * frame the rotation of each old joint (identity at rest, parent-frame Euler) is copied onto the matching bone of the new skeleton:
- *   boneLocal = restLocal * (R^-1 * e * R)      e = old joint rotation, R = the bone's rest rotation in the model frame
+ * frame the rotation of each old joint (identity at rest, parent-frame Euler) is copied onto the matching bone(s) of the new skeleton:
+ *   boneLocal = restLocal * (R^-1 * e * R)      e = old joint rotation (a fraction of it for chains), R = the bone's rest rotation in the model frame
  * (a bone exported from Blender has a non-identity rest rotation, e is expressed in the game's identity-rest frame).
  *
+ * Two skeletons are understood, detected by bone names:
+ *  - the contract dummy (`H_*` bones, positions already equal to the old joints), and
+ *  - the real character built from the CC0 MakeHuman data (`game_engine` rig: spine_01..03, neck_01, head, upperarm_l, ...): the old joints
+ *    ADOPT the rest positions of the new bones (so Grounding / Poser use the real leg and arm lengths) and give them back on release.
  * Opt-in: `?herov2=<name>` loads assets/hero-v2/<name>.glb ([a-z0-9-] only). No flag = nothing is loaded and nothing changes.
  * The old hero meshes are hidden (not removed) while it is mounted and restored when it is released.
  */
-const BONES: { bone: string; joint: (r: Joints) => THREE.Object3D | undefined }[] = [
-  { bone: 'H_torso', joint: (r) => r.torso },
-  { bone: 'H_head', joint: (r) => r.head },
-  { bone: 'H_armL_shoulder', joint: (r) => r.armLs },
-  { bone: 'H_armL_elbow', joint: (r) => r.armLe },
-  { bone: 'H_armR_shoulder', joint: (r) => r.armRs },
-  { bone: 'H_armR_elbow', joint: (r) => r.armRe },
-  { bone: 'H_legL_hip', joint: (r) => r.legLh },
-  { bone: 'H_legL_knee', joint: (r) => r.legLk },
-  { bone: 'H_legL_foot', joint: (r) => r.legLf },
-  { bone: 'H_legR_hip', joint: (r) => r.legRh },
-  { bone: 'H_legR_knee', joint: (r) => r.legRk },
-  { bone: 'H_legR_foot', joint: (r) => r.legRf },
+type JointKey = 'torso' | 'head' | 'armLs' | 'armLe' | 'armRs' | 'armRe' | 'legLh' | 'legLk' | 'legLf' | 'legRh' | 'legRk' | 'legRf';
+interface Spec { joint: JointKey; bones: { name: string; frac: number }[]; place?: string }
+
+const SPEC_DUMMY: Spec[] = [
+  { joint: 'torso', bones: [{ name: 'H_torso', frac: 1 }] },
+  { joint: 'head', bones: [{ name: 'H_head', frac: 1 }] },
+  { joint: 'armLs', bones: [{ name: 'H_armL_shoulder', frac: 1 }] }, { joint: 'armLe', bones: [{ name: 'H_armL_elbow', frac: 1 }] },
+  { joint: 'armRs', bones: [{ name: 'H_armR_shoulder', frac: 1 }] }, { joint: 'armRe', bones: [{ name: 'H_armR_elbow', frac: 1 }] },
+  { joint: 'legLh', bones: [{ name: 'H_legL_hip', frac: 1 }] }, { joint: 'legLk', bones: [{ name: 'H_legL_knee', frac: 1 }] }, { joint: 'legLf', bones: [{ name: 'H_legL_foot', frac: 1 }] },
+  { joint: 'legRh', bones: [{ name: 'H_legR_hip', frac: 1 }] }, { joint: 'legRk', bones: [{ name: 'H_legR_knee', frac: 1 }] }, { joint: 'legRf', bones: [{ name: 'H_legR_foot', frac: 1 }] },
+];
+/** MakeHuman `game_engine` rig: the torso bend is shared by the three spine bones, the head turn by neck and head. */
+const SPEC_MH: Spec[] = [
+  { joint: 'torso', place: 'spine_01', bones: [{ name: 'spine_01', frac: 0.4 }, { name: 'spine_02', frac: 0.3 }, { name: 'spine_03', frac: 0.3 }] },
+  { joint: 'head', place: 'neck_01', bones: [{ name: 'neck_01', frac: 0.35 }, { name: 'head', frac: 0.65 }] },
+  { joint: 'armLs', place: 'upperarm_l', bones: [{ name: 'upperarm_l', frac: 1 }] }, { joint: 'armLe', place: 'lowerarm_l', bones: [{ name: 'lowerarm_l', frac: 1 }] },
+  { joint: 'armRs', place: 'upperarm_r', bones: [{ name: 'upperarm_r', frac: 1 }] }, { joint: 'armRe', place: 'lowerarm_r', bones: [{ name: 'lowerarm_r', frac: 1 }] },
+  { joint: 'legLh', place: 'thigh_l', bones: [{ name: 'thigh_l', frac: 1 }] }, { joint: 'legLk', place: 'calf_l', bones: [{ name: 'calf_l', frac: 1 }] }, { joint: 'legLf', place: 'foot_l', bones: [{ name: 'foot_l', frac: 1 }] },
+  { joint: 'legRh', place: 'thigh_r', bones: [{ name: 'thigh_r', frac: 1 }] }, { joint: 'legRk', place: 'calf_r', bones: [{ name: 'calf_r', frac: 1 }] }, { joint: 'legRf', place: 'foot_r', bones: [{ name: 'foot_r', frac: 1 }] },
+];
+/** hand-held sockets hang under the elbow joints: they follow the wrist of the new arm */
+const HAND_SOCKETS: { name: string; side: 'l' | 'r' }[] = [
+  { name: 'offhand', side: 'l' }, { name: 'gear-glove-l', side: 'l' }, { name: 'hero-held-tool', side: 'r' }, { name: 'gear-glove-r', side: 'r' },
 ];
 
-interface Joints {
-  body: THREE.Object3D;
-  torso?: THREE.Object3D; head?: THREE.Object3D;
-  armLs?: THREE.Object3D; armLe?: THREE.Object3D; armRs?: THREE.Object3D; armRe?: THREE.Object3D;
-  legLh?: THREE.Object3D; legLk?: THREE.Object3D; legLf?: THREE.Object3D; legRh?: THREE.Object3D; legRk?: THREE.Object3D; legRf?: THREE.Object3D;
-}
+type Joints = { body: THREE.Object3D } & Partial<Record<JointKey, THREE.Object3D>>;
 
-export const heroV2Stats = { requested: 0, mounted: 0, active: 0, bones: 0, meshes: 0, vertices: 0, hiddenOld: 0, frames: 0, maxBoneDeg: 0, ms: 0, url: '', error: '' };
+export const heroV2Stats = { requested: 0, mounted: 0, active: 0, skeleton: '', bones: 0, meshes: 0, vertices: 0, hiddenOld: 0, frames: 0, maxBoneDeg: 0, ms: 0, url: '', error: '', heightM: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroV2?: unknown }).__tfHeroV2 = heroV2Stats;
 
+interface Link { bones: { bone: THREE.Object3D; frac: number; restLocal: THREE.Quaternion; rest: THREE.Quaternion; restInv: THREE.Quaternion }[]; joint: THREE.Object3D }
 interface V2 {
   state: 'loading' | 'active' | 'failed' | 'released';
   model?: THREE.Object3D;
-  links: { bone: THREE.Object3D; joint: THREE.Object3D; restLocal: THREE.Quaternion; restInv: THREE.Quaternion; rest: THREE.Quaternion }[];
+  links: Link[];
   hidden: THREE.Object3D[];
+  moved: { o: THREE.Object3D; p: THREE.Vector3 }[];
 }
 
 /** `?herov2=name` -> `name`, or null. */
@@ -77,11 +88,13 @@ function release(rig: CharacterRig, v: V2): void {
     v.model.traverse((o) => {
       const m = o as THREE.SkinnedMesh;
       if (m.isMesh) { m.geometry.dispose(); const mat = m.material as THREE.Material | THREE.Material[]; (Array.isArray(mat) ? mat : [mat]).forEach((x) => x.dispose()); }
-      if ((o as THREE.SkinnedMesh).isSkinnedMesh) (o as THREE.SkinnedMesh).skeleton.dispose();
+      if (m.isSkinnedMesh) m.skeleton.dispose();
     });
   }
   for (const o of v.hidden) o.visible = true;
   v.hidden.length = 0;
+  for (const m of v.moved) m.o.position.copy(m.p);
+  v.moved.length = 0;
   void rig;
 }
 
@@ -95,14 +108,43 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
   model.name = 'hero-v2';
   j.body.add(model);
   model.updateMatrixWorld(true);
+  const mh = !!model.getObjectByName('spine_01');
+  const spec = mh ? SPEC_MH : SPEC_DUMMY;
+  heroV2Stats.skeleton = mh ? 'makehuman-game-engine' : 'contract-dummy';
   const modelInv = new THREE.Quaternion().copy(model.getWorldQuaternion(new THREE.Quaternion())).invert();
-  const tmp = new THREE.Quaternion();
-  for (const { bone, joint } of BONES) {
-    const b = model.getObjectByName(bone);
-    const jo = joint(j);
-    if (!b || !jo) throw new Error(`contract bone ${bone} ${b ? 'has no matching game joint' : 'is missing in the GLB'}`);
-    const rest = new THREE.Quaternion().multiplyQuaternions(modelInv, b.getWorldQuaternion(tmp));
-    v.links.push({ bone: b, joint: jo, restLocal: b.quaternion.clone(), rest, restInv: rest.clone().invert() });
+  const tmpQ = new THREE.Quaternion();
+  const bodyInv = new THREE.Matrix4().copy(j.body.matrixWorld).invert();
+  const restPos = (b: THREE.Object3D) => new THREE.Vector3().setFromMatrixPosition(b.matrixWorld).applyMatrix4(bodyInv); // hero-body local
+  for (const s of spec) {
+    const jo = j[s.joint];
+    if (!jo) throw new Error(`game joint ${s.joint} is missing`);
+    const bones = s.bones.map(({ name: bn, frac }) => {
+      const b = model.getObjectByName(bn);
+      if (!b) throw new Error(`bone ${bn} is missing in the GLB`);
+      const rest = new THREE.Quaternion().multiplyQuaternions(modelInv, b.getWorldQuaternion(tmpQ));
+      return { bone: b, frac, restLocal: b.quaternion.clone(), rest, restInv: rest.clone().invert() };
+    });
+    v.links.push({ bones, joint: jo });
+  }
+  if (mh) {
+    // the old joints adopt the new bones' rest positions (offsets relative to their old parent joint, identity rotations at rest)
+    const place = new Map<THREE.Object3D, THREE.Vector3>();
+    for (const s of spec) place.set(j[s.joint]!, restPos(model.getObjectByName(s.place!)!));
+    for (const [jo, p] of place) {
+      const parentPos = jo.parent && place.has(jo.parent) ? place.get(jo.parent)! : new THREE.Vector3();
+      v.moved.push({ o: jo, p: jo.position.clone() });
+      jo.position.copy(p.clone().sub(parentPos));
+    }
+    for (const hs of HAND_SOCKETS) {
+      const sock = rig.root.getObjectByName(hs.name);
+      const elbow = model.getObjectByName(`lowerarm_${hs.side}`), hand = model.getObjectByName(`hand_${hs.side}`);
+      if (!sock || !elbow || !hand) continue;
+      v.moved.push({ o: sock, p: sock.position.clone() });
+      const d = restPos(hand).sub(restPos(elbow));
+      sock.position.set(d.x, d.y, sock.position.z); // keep the socket's own forward offset (z)
+    }
+    const box = new THREE.Box3().setFromObject(model);
+    heroV2Stats.heightM = Math.round((box.max.y - box.min.y) * 1000) / 1000;
   }
   let meshes = 0, verts = 0;
   model.traverse((o) => {
@@ -112,8 +154,7 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
   });
   // hide the old art of the adult hero (meshes directly under the joints and the hair group); sockets, gear and the held tool stay
   const hide = (o: THREE.Object3D) => { if (o.visible) { o.visible = false; v.hidden.push(o); } };
-  for (const jo of new Set([j.torso, j.head, j.armLs, j.armLe, j.armRs, j.armRe, j.legLh, j.legLk, j.legLf, j.legRh, j.legRk, j.legRf])) {
-    if (!jo) continue;
+  for (const jo of new Set(Object.entries(j).filter(([k]) => k !== 'body').map(([, o]) => o as THREE.Object3D))) {
     for (const c of jo.children) if ((c as THREE.Mesh).isMesh && !c.name.startsWith('art-')) hide(c);
   }
   const hair = rig.root.getObjectByName('hero-hair');
@@ -122,7 +163,7 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
   v.state = 'active';
   heroV2Stats.mounted++;
   heroV2Stats.active++;
-  heroV2Stats.bones = v.links.length;
+  heroV2Stats.bones = v.links.reduce((n, l) => n + l.bones.length, 0);
   heroV2Stats.meshes = meshes;
   heroV2Stats.vertices = verts;
   heroV2Stats.hiddenOld = v.hidden.length;
@@ -131,13 +172,17 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
 
 const q = new THREE.Quaternion();
 const e = new THREE.Quaternion();
+const ident = new THREE.Quaternion();
 function drive(v: V2): void {
   let maxDeg = 0;
   for (const l of v.links) {
-    e.copy(l.joint.quaternion);
-    q.copy(l.restInv).multiply(e).multiply(l.rest); // R^-1 * e * R
-    l.bone.quaternion.copy(l.restLocal).multiply(q);
-    const deg = 2 * Math.acos(Math.min(1, Math.abs(e.w))) * (180 / Math.PI);
+    for (const b of l.bones) {
+      e.copy(ident).slerp(l.joint.quaternion, b.frac);
+      q.copy(b.restInv).multiply(e).multiply(b.rest); // R^-1 * e * R
+      b.bone.quaternion.copy(b.restLocal).multiply(q);
+    }
+    const w = Math.min(1, Math.abs(l.joint.quaternion.w));
+    const deg = 2 * Math.acos(w) * (180 / Math.PI);
     if (deg > maxDeg) maxDeg = deg;
   }
   heroV2Stats.frames++;
@@ -155,7 +200,7 @@ export function syncHeroV2(rig: CharacterRig): void {
     return;
   }
   if (!v) {
-    v = { state: 'loading', links: [], hidden: [] };
+    v = { state: 'loading', links: [], hidden: [], moved: [] };
     ud.heroV2 = v;
     heroV2Stats.requested++;
     heroV2Stats.url = assetUrl(name);

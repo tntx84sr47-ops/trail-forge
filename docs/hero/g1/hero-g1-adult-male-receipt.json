@@ -1,0 +1,88 @@
+{
+  "status": "BUILT_G1_PROTOTYPE",
+  "preset": "adult-male",
+  "macro": {
+    "gender": 1.0,
+    "age": 0.5,
+    "muscle": 0.5,
+    "weight": 0.5,
+    "height": 0.5,
+    "proportions": 0.5
+  },
+  "height_m": 1.73,
+  "blender": "5.0.1",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "renderer": "Cycles CPU",
+  "source": "MakeHuman/MPFB2 CC0 data (github.com/makehumancommunity/mpfb2), read by scripts/hero/mh_data.py without any of their code",
+  "targets_used": [
+    {
+      "target": "macrodetails/african-male-young.target.gz",
+      "weight": 0.3333,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/asian-male-young.target.gz",
+      "weight": 0.3333,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/caucasian-male-young.target.gz",
+      "weight": 0.3333,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/universal-male-young-averagemuscle-averageweight.target.gz",
+      "weight": 1.0,
+      "entries": 0
+    }
+  ],
+  "bones": 53,
+  "vertices": 16801,
+  "polygons": 16742,
+  "materials": [
+    "H_Skin",
+    "H_Tee",
+    "H_Trunks",
+    "H_EyeWhite",
+    "H_Iris"
+  ],
+  "files": {
+    "hero-g1-adult-male.blend": {
+      "bytes": 988295,
+      "sha256": "812ea9a54d75e337b8d54c54d826003d238c7c59496f9fcc18abfb8887b03e78"
+    },
+    "hero-g1-adult-male.glb": {
+      "bytes": 1164476,
+      "sha256": "d88b02511591ea4d79cd28ce8512f0ac9691e42fa1fb55c4640d3f50ff247faa"
+    },
+    "hero-g1-adult-male-back.png": {
+      "bytes": 771103,
+      "sha256": "8aca0c4a09561dce6e87b7c6b929a0ff9ced5fa86f1956af1bc4c8b88c04739c"
+    },
+    "hero-g1-adult-male-front.png": {
+      "bytes": 776324,
+      "sha256": "4157a3ae2389b1271f17cdd0851b75260d3098090b225b1d887d5404ac4983b4"
+    },
+    "hero-g1-adult-male-head.png": {
+      "bytes": 779309,
+      "sha256": "71f2383094c969a6b288a45c62f0dc6a29c33180755c5d46ef34c628e47b2848"
+    },
+    "hero-g1-adult-male-side.png": {
+      "bytes": 743256,
+      "sha256": "c291dee289cfcce8cf3932c1f3b77604b2c8d3417c74672393eba479355b69a6"
+    },
+    "hero-g1-adult-male-three-quarter.png": {
+      "bytes": 772436,
+      "sha256": "4beca82b9a6bbf9f0e693dbfa7f42ea73ae532e1eafe144196a50e6d13680548"
+    }
+  },
+  "is_final_art": false,
+  "missing_for_art": [
+    "hair",
+    "face detail targets (H03)",
+    "skin textures (H04)",
+    "real eyes (H05)",
+    "wardrobe (H08)",
+    "hands/feet detail (H07)"
+  ]
+}

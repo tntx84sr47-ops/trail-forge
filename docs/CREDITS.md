@@ -17,6 +17,7 @@ Every shipped art asset used by graphics pass **G**. Prefer CC0; fonts are OFL.
 | Ambience WAV | `client/public/assets/audio/` | Procedural synthesis | CC0 via project |
 | Outfit + Source Serif 4 | `client/public/fonts/` | Google Fonts | OFL |
 | Style reference plate | `docs/shots/G-style-ref-land.png` | Project palette mood board (own render) | CC0 via project |
+| Hero v2 base human mesh, macro targets, game_engine rig and weights (family bodies) | `art-src/hero-v2/mh-cc0/`, `client/public/assets/hero-v2/` | MakeHuman / MPFB2 data (Data Collection AB, Joel Palmius, Jonas Hauquier), github.com/makehumancommunity/mpfb2 @ 3dd4b202 | CC0 1.0 (2026-12-12; code is GPL and not used) |
 
 Do not add Quaternius Asset License (QAL) packs. Upstream Quaternius pages historically CC0.
 | G5 procedural mob geometry, shaders, telegraphs | `client/src/mobs/` | Original project code and mesh recipes | CC0 via project |
@@ -53,4 +54,3 @@ Original code, SVGs and procedural audio composed/generated for Trail Frontier. 
 
 # G6 credits
 Original code, SVGs and procedural audio composed/generated for Trail Frontier. No external sound samples or third-party art copied into these stages. Existing G4/G5/W1 assets referenced by path or supplied host adapters; preserve their original credits and licenses. Procedural audio is an approximation, not a recording.
-

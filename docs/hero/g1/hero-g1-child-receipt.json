@@ -1,0 +1,148 @@
+{
+  "status": "BUILT_G1_PROTOTYPE",
+  "preset": "child",
+  "macro": {
+    "gender": 0.5,
+    "age": 0.17,
+    "muscle": 0.5,
+    "weight": 0.5,
+    "height": 0.5,
+    "proportions": 0.5
+  },
+  "height_m": 1.243,
+  "blender": "5.0.1",
+  "platform": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+  "renderer": "Cycles CPU",
+  "source": "MakeHuman/MPFB2 CC0 data (github.com/makehumancommunity/mpfb2), read by scripts/hero/mh_data.py without any of their code",
+  "targets_used": [
+    {
+      "target": "macrodetails/african-female-baby.target.gz",
+      "weight": 0.0156,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/asian-female-baby.target.gz",
+      "weight": 0.0156,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/caucasian-female-baby.target.gz",
+      "weight": 0.0156,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/universal-female-baby-averagemuscle-averageweight.target.gz",
+      "weight": 0.0467,
+      "entries": 0
+    },
+    {
+      "target": "macrodetails/african-female-child.target.gz",
+      "weight": 0.1511,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/asian-female-child.target.gz",
+      "weight": 0.1511,
+      "entries": 19158
+    },
+    {
+      "target": "macrodetails/caucasian-female-child.target.gz",
+      "weight": 0.1511,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/universal-female-child-averagemuscle-averageweight.target.gz",
+      "weight": 0.4533,
+      "entries": 0
+    },
+    {
+      "target": "macrodetails/african-male-baby.target.gz",
+      "weight": 0.0156,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/asian-male-baby.target.gz",
+      "weight": 0.0156,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/caucasian-male-baby.target.gz",
+      "weight": 0.0156,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/universal-male-baby-averagemuscle-averageweight.target.gz",
+      "weight": 0.0467,
+      "entries": 0
+    },
+    {
+      "target": "macrodetails/african-male-child.target.gz",
+      "weight": 0.1511,
+      "entries": 19158
+    },
+    {
+      "target": "macrodetails/asian-male-child.target.gz",
+      "weight": 0.1511,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/caucasian-male-child.target.gz",
+      "weight": 0.1511,
+      "entries": 19150
+    },
+    {
+      "target": "macrodetails/universal-male-child-averagemuscle-averageweight.target.gz",
+      "weight": 0.4533,
+      "entries": 0
+    }
+  ],
+  "bones": 53,
+  "vertices": 16704,
+  "polygons": 16646,
+  "materials": [
+    "H_Skin",
+    "H_Tee",
+    "H_Trunks",
+    "H_EyeWhite",
+    "H_Iris"
+  ],
+  "files": {
+    "hero-g1-child.blend": {
+      "bytes": 981479,
+      "sha256": "c9649c915bfa43d4cc8c20b772aa6e02113edf8ba6ddd1a64fa3f9fb94eccc39"
+    },
+    "hero-g1-child.glb": {
+      "bytes": 1157860,
+      "sha256": "77fa27b6e26bfa0f57b31b3895c0e928cd96a52f00a59b86b1eba38cc47c2157"
+    },
+    "hero-g1-child-back.png": {
+      "bytes": 769054,
+      "sha256": "8f8b512abc7bf58e9010ba64f3f7f1809e0259284d873101edc30ff3b5fbb89f"
+    },
+    "hero-g1-child-front.png": {
+      "bytes": 774590,
+      "sha256": "9e3de681ab4e45622e5c3da17a60e3b2753a282354df08823059f789e3c78459"
+    },
+    "hero-g1-child-head.png": {
+      "bytes": 762245,
+      "sha256": "d13a8174fa658e8b86a410e035a7e06f653a726b2b2c3d9a438e35433a9dee10"
+    },
+    "hero-g1-child-side.png": {
+      "bytes": 749273,
+      "sha256": "2373ffe767fae75eb88046814c9a69bdaf05a6e10dbee4e2cd1c5c73d5a976a9"
+    },
+    "hero-g1-child-three-quarter.png": {
+      "bytes": 771100,
+      "sha256": "3b8ad29e7df09f0e03f51a135c5af69cc54766b82cc9447f43820fb97dd1c5bb"
+    }
+  },
+  "is_final_art": false,
+  "missing_for_art": [
+    "hair",
+    "face detail targets (H03)",
+    "skin textures (H04)",
+    "real eyes (H05)",
+    "wardrobe (H08)",
+    "hands/feet detail (H07)"
+  ]
+}
