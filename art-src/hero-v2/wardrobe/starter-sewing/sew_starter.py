@@ -62,6 +62,102 @@ def collision(name, verts, faces):
 def vec3(p):
     return isinstance(p, (list, tuple)) and len(p)==3 and all(math.isfinite(v) for v in p)
 
+# H01 first-review flax approval a68febc0; H08 dark wool G1.16.
+# Resolve exact existing maps, not preview pixels or generic skin texture settings.
+TEXTILE_PINS = {
+    "tunic": [
+        [
+            "flax-weave-review/basecolor.png",
+            "87fac04ba5843595296ac80b02fdddac981f55eb"
+        ],
+        [
+            "flax-weave-review/normal-gl.png",
+            "ccdc1fe78b4c1931e367c36800965f8c6e95e155"
+        ],
+        [
+            "flax-weave-review/flax-orm.png",
+            "27663cadc1f8c567682013dc4d5a6820310d73ee"
+        ]
+    ],
+    "lower": [
+        [
+            "starter-textiles-review/dark-wool-basecolor.png",
+            "f120cad58da6f313c436e2d4c2e51685e6bba8e5"
+        ],
+        [
+            "starter-textiles-review/dark-wool-normal-gl.png",
+            "f5f2936baa9864767b780ca5fceddfde6644b2f3"
+        ],
+        [
+            "starter-textiles-review/dark-wool-orm.png",
+            "314fc6a20b3e8ae9516ede61cbf0e6f857ca5596"
+        ]
+    ]
+}
+def bind_textile(kind, material_root, mesh, report):
+    uv = mesh.uv_layers.get("PhysicalRepeat")
+    require(uv is not None, "missing PhysicalRepeat UV")
+    require(all(math.isfinite(c) for loop in uv.data for c in loop.uv), "nonfinite physical repeat UV")
+    paths = []
+    for rel, expected in TEXTILE_PINS[kind]:
+        p = (material_root / rel).resolve()
+        require(p.is_file() and blob(p)==expected, "textile map missing or pin mismatch: "+rel)
+        paths.append(p)
+    mat = bpy.data.materials.new("H08_FlaxReview" if kind=="tunic" else "H08_DarkClothReview")
+    mat.diffuse_color=(.31,.20,.125,1) if kind=="tunic" else (.15,.10,.075,1)
+    mat.use_nodes=True
+    tree=mat.node_tree
+    tree.nodes.clear()
+    uv_node=tree.nodes.new("ShaderNodeUVMap")
+    uv_node.uv_map="PhysicalRepeat"
+    bsdf=tree.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Metallic"].default_value=0.0
+    bsdf.inputs["Roughness"].default_value=.84
+    out=tree.nodes.new("ShaderNodeOutputMaterial")
+    tree.links.new(bsdf.outputs["BSDF"],out.inputs["Surface"])
+    images=[]
+    roles=("basecolor","normal-gl","orm")
+    for i,(role,path) in enumerate(zip(roles,paths)):
+        im=bpy.data.images.load(str(path),check_existing=False)
+        im.colorspace_settings.name="sRGB" if i==0 else "Non-Color"
+        expected_size=512 if kind=="tunic" else 256
+        require(tuple(im.size)==(expected_size,expected_size), "textile dimensions: "+role)
+        im.pack()
+        require(im.packed_file is not None, "textile image not packed: "+role)
+        node=tree.nodes.new("ShaderNodeTexImage")
+        node.label="H08 "+role
+        node.image=im
+        node.extension="REPEAT"
+        node.interpolation="Linear"
+        tree.links.new(uv_node.outputs["UV"],node.inputs["Vector"])
+        images.append(node)
+    tree.links.new(images[0].outputs["Color"],bsdf.inputs["Base Color"])
+    normal=tree.nodes.new("ShaderNodeNormalMap")
+    normal.space="TANGENT"
+    normal.uv_map="PhysicalRepeat"
+    normal.inputs["Strength"].default_value=1.0
+    tree.links.new(images[1].outputs["Color"],normal.inputs["Color"])
+    tree.links.new(normal.outputs["Normal"],bsdf.inputs["Normal"])
+    separate=tree.nodes.new("ShaderNodeSeparateColor")
+    separate.mode="RGB"
+    tree.links.new(images[2].outputs["Color"],separate.inputs["Color"])
+    tree.links.new(separate.outputs["Green"],bsdf.inputs["Roughness"])
+    tree.links.new(separate.outputs["Blue"],bsdf.inputs["Metallic"])
+    # AO R=1 is intentionally not multiplied into albedo in this Blender review.
+    require(all(n.extension=="REPEAT" and n.inputs["Vector"].is_linked for n in images), "textile repeat wiring")
+    require(all(bsdf.inputs[k].is_linked for k in ("Base Color","Normal","Roughness","Metallic")), "textile shader wiring")
+    report["textile_binding"]={
+        "material":mat.name,"uv_map":"PhysicalRepeat","tile_m":.064,
+        "normal_convention":"OpenGL +Y tangent, no flip",
+        "orm":"R=1 unused in Blender review; G roughness; B metallic",
+        "maps":[{"role":role,"path":rel,"blob":sha,"size":list(node.image.size),
+                 "colorspace":node.image.colorspace_settings.name,"extension":node.extension,
+                 "packed":node.image.packed_file is not None}
+                for role,(rel,sha),node in zip(roles,TEXTILE_PINS[kind],images)],
+    }
+    return mat
+
+
 def main():
     args = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     require(len(args)==4, "usage: POST_REST.blend MAP.json PLACEMENT.json OUT")
@@ -144,8 +240,8 @@ def main():
         for loop in m.loops:
             a=d["positions_m"][loop.vertex_index]
             uv.data[loop.index].uv=(a[0]/.064,a[1]/.064)
-        mat=bpy.data.materials.new("H08_FlaxReview" if kind=="tunic" else "H08_DarkClothReview")
-        mat.diffuse_color=(.31,.20,.125,1) if kind=="tunic" else (.15,.10,.075,1)
+        material_root=Path(c.get("material_root", str(Path(__file__).resolve().parent.parent/"materials")))
+        mat=bind_textile(kind,material_root,m,report)
         m.materials.append(mat)
         mod=cloth.modifiers.new("H08_SewAndDrape","CLOTH")
         s=mod.settings
