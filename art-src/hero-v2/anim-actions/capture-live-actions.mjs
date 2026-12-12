@@ -1,9 +1,10 @@
 /**
  * H12 source-motion acquisition, not a runtime controller or final animation.
  * Run on a disposable local dev world, with the actual HERO v2 candidate loaded:
- * TF_APP=http://127.0.0.1:4851/ node art-src/hero-v2/anim-actions/capture-live-actions.mjs
+ * H12_APPROVED_ADAPTER_BLOB=<sha> TF_APP=http://127.0.0.1:4851/ node art-src/hero-v2/anim-actions/capture-live-actions.mjs
  * Optional: H12_ACTION=gather|craft|carry|mount, H12_MODEL=hero-g1-father-a-starter,
  * H12_OUT=/absolute/output/directory. Chromium/SwiftShader is not device QA.
+ * H12_APPROVED_ADAPTER_BLOB=<LEAD-approved local git blob SHA> is required.
  * Run after LEAD/H10 contact-map integration; never use old mirrored contact
  * traces as the authoring baseline. Captures are reference material for Blender.
  */
@@ -11,6 +12,7 @@ import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 const url = new URL(process.env.TF_APP || 'http://127.0.0.1:4851/');
 if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
@@ -27,7 +29,12 @@ const out = resolve(process.env.H12_OUT || 'test-results/hero-h12-actions');
 await mkdir(out, { recursive: true });
 const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
 const status = execFileSync('git', ['status', '--porcelain'], { encoding: 'utf8' }).trim();
-const source = { git: sha, dirty: !!status, model, url: url.toString(), viewport: [956, 440] };
+const adapterBlob = execFileSync('git', ['hash-object', 'client/src/actors/hero-glb-live.ts'], { encoding: 'utf8' }).trim();
+const approvedAdapter = process.env.H12_APPROVED_ADAPTER_BLOB;
+if (!/^[0-9a-f]{40}$/.test(approvedAdapter || '') || adapterBlob !== approvedAdapter) {
+  throw new Error('Supply H12_APPROVED_ADAPTER_BLOB from LEAD-approved integrated H10 adapter; local file must match');
+}
+const source = { git: sha, dirty: !!status, adapterBlob, model, url: url.toString(), viewport: [956, 440] };
 const browser = await chromium.launch({
   headless: true,
   args: ['--use-gl=angle', '--use-angle=swiftshader-webgl', '--ignore-gpu-blocklist'],
@@ -272,10 +279,19 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
     const page = await ctx.newPage();
     const errors = [];
+    const assets = [];
+    page.on('response', response => {
+      if (response.ok() && new URL(response.url()).pathname.endsWith('/assets/hero-v2/' + model + '.glb')) {
+        assets.push(response.body().then(bytes => ({ sha256: createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length, url: response.url() })).catch(e => ({ error: String(e) })));
+      }
+    });
     page.on('pageerror', e => errors.push(String(e)));
-    let data = null, result = null, failure = null;
+    let data = null, result = null, failure = null, asset = null;
     try {
       await waitReady(page);
+      const loaded = await Promise.all(assets);
+      if (!loaded.length || loaded.some(a => a.error || !a.bytes || a.sha256 !== loaded[0].sha256)) throw new Error('Missing or inconsistent actual served GLB response');
+      asset = loaded[0];
       await impl[action](page, await ctx.newCDPSession(page));
       data = await stopCapture(page);
       result = validate(data, action);
@@ -286,12 +302,12 @@ try {
     } finally {
       await writeFile(join(out, action + '.json'), JSON.stringify({
         schema: 'trail-frontier-h12-source-motion/1',
-        source, action, result, failure, errors, data,
+        source: { ...source, asset }, action, result, failure, errors, data,
         conventions: { worldMatrix: 'Three.js column-major, +Y up, metres; quaternion: xyzw',
           timing: 'observed requestAnimationFrame timestamps and state transitions, not exact sim event timestamps',
           acceptance: 'source acquisition only; no visual, contact, native or production approval' }
       }));
-      results.push({ action, result, failure, errors });
+      results.push({ action, result, failure, errors, asset });
       await ctx.close();
     }
   }
