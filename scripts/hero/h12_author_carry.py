@@ -67,13 +67,13 @@ def polish_carry(arm) -> dict:
         deltas=(
             ("spine_01", (-6.0, 0.0, 0.0)),
             ("spine_02", (-4.0, 0.0, 0.0)),
-            # Adduct past pristine (~0.56→~0.40) — close residual lateral air on legs.
-            ("upperarm_l", (-8.0, -104.0, 0.0)),
-            ("upperarm_r", (-8.0, 104.0, 0.0)),
-            ("lowerarm_l", (-8.0, -76.0, 0.0)),
-            ("lowerarm_r", (-8.0, 76.0, 0.0)),
-            ("hand_l", (0.0, -48.0, 0.0)),
-            ("hand_r", (0.0, 48.0, 0.0)),
+            # Adduct past pristine (~0.56→~0.38) — close residual lateral air on legs.
+            ("upperarm_l", (-10.0, -110.0, 0.0)),
+            ("upperarm_r", (-10.0, 110.0, 0.0)),
+            ("lowerarm_l", (-6.0, -82.0, 0.0)),
+            ("lowerarm_r", (-6.0, 82.0, 0.0)),
+            ("hand_l", (2.0, -52.0, 0.0)),
+            ("hand_r", (2.0, 52.0, 0.0)),
             # Tight two-hand cradle curl
             ("index_01_r", (78.0, 0.0, 0.0)),
             ("index_02_r", (65.0, 0.0, 0.0)),
