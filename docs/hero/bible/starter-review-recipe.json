@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "status": "H01_AUTHORIZED_FOR_ONE_ART_REVIEW_BUILD_ONLY",
+  "owner_style_approval": "51bb08a1b06fe607944cdafd718094250e6eee31",
+  "production_base": "06342635368f21eeda9442bb04366e0d4742ae15",
+  "base_obj_blob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "rig": "MPFB2 game_engine 53-bone",
+  "target": "starter-review adolescent, not final identity or gameplay height",
+  "preset": {
+    "gender": 1,
+    "age": 0.2708333333333333,
+    "muscle": 0.5,
+    "weight": 0.5,
+    "height": 0.5,
+    "proportions": 0.5
+  },
+  "macro_inputs": [
+    {
+      "name": "african-male-child.target.gz",
+      "w": 0.24444444444444444,
+      "blob": "99c27a03254f5ff2b24e5dde039f07506ffa0477",
+      "rows": 19158
+    },
+    {
+      "name": "asian-male-child.target.gz",
+      "w": 0.24444444444444444,
+      "blob": "c60c929032298fb12e3254b0bf14cd32aee03d3c",
+      "rows": 19150
+    },
+    {
+      "name": "caucasian-male-child.target.gz",
+      "w": 0.24444444444444444,
+      "blob": "2e2d044806fe6200cd94995a58ae559b1cf68250",
+      "rows": 19150
+    },
+    {
+      "name": "universal-male-child-averagemuscle-averageweight.target.gz",
+      "w": 0.7333333333333333,
+      "blob": "5dc1292e32c74fc5ca4817eb0c88bb87ea3e3a0f",
+      "rows": 0
+    },
+    {
+      "name": "african-male-young.target.gz",
+      "w": 0.08888888888888889,
+      "blob": "9766ea5744d25cbe5fac564ec5c2a67c2020d78e",
+      "rows": 19150
+    },
+    {
+      "name": "asian-male-young.target.gz",
+      "w": 0.08888888888888889,
+      "blob": "bdf5b7e7c91df84ef277e312d9809ee62475f2c4",
+      "rows": 19150
+    },
+    {
+      "name": "caucasian-male-young.target.gz",
+      "w": 0.08888888888888889,
+      "blob": "a422546d7026c93e17f04679249f5c7e2d3b7800",
+      "rows": 19150
+    },
+    {
+      "name": "universal-male-young-averagemuscle-averageweight.target.gz",
+      "w": 0.26666666666666666,
+      "blob": "4cc4b83c564a121719ce45f0389e50b01932f358",
+      "rows": 0
+    }
+  ],
+  "body_details": {
+    "proposal_ref": "https://github.com/tntx84sr47-ops/trail-forge/issues/1402#issuecomment-7640558732",
+    "module_commit": "044fcfbe64a7a52387c4f47e87ce81b98d02efde",
+    "signed_weights": {
+      "torso/torso-vshape": -0.15,
+      "torso/torso-muscle-dorsi": -0.1,
+      "torso/torso-muscle-pectoral": -0.1,
+      "armslegs/l-upperarm-shoulder-muscle": -0.1,
+      "armslegs/r-upperarm-shoulder-muscle": -0.1
+    },
+    "inputs": [
+      {
+        "n": "torso/torso-vshape-decr",
+        "w": 0.15,
+        "blob": "7c3704e8d44ad64f9fc18b7fa2e1b76ac642a64b",
+        "rows": 6420
+      },
+      {
+        "n": "torso/torso-muscle-dorsi-decr",
+        "w": 0.1,
+        "blob": "c0f21430035c5ae4305b167260bd6cb950dedb79",
+        "rows": 868
+      },
+      {
+        "n": "torso/torso-muscle-pectoral-decr",
+        "w": 0.1,
+        "blob": "2954b9182e385df0d25c5810dcaa3b3c6a3a1a20",
+        "rows": 470
+      },
+      {
+        "n": "armslegs/l-upperarm-shoulder-muscle-decr",
+        "w": 0.1,
+        "blob": "bb5321a24056065705c761485b9c38e187e65cee",
+        "rows": 62
+      },
+      {
+        "n": "armslegs/r-upperarm-shoulder-muscle-decr",
+        "w": 0.1,
+        "blob": "f8023b211fb60db7521fa10b013513857e197d69",
+        "rows": 62
+      }
+    ],
+    "reported_js_checks": {
+      "sourcePositions": 19158,
+      "bodyTriangles": 26756,
+      "changedBody": 5306,
+      "changedHelpers": 1431,
+      "checkedTriangles": 10734,
+      "degenerate": 0,
+      "nonpositiveNormalDot": 0,
+      "areaRatio": [
+        0.9136703005403907,
+        1.1258957423864895
+      ],
+      "minCos": 0.9962028963729267,
+      "maxBodyShiftMm": 5.849788457713678,
+      "maxHelperShiftMm": 5.531276977335345
+    },
+    "approval_scope": "H01 art-review run only; LEAD owns shared builder and actual recipe execution",
+    "inputCoordinatesSha256": null,
+    "compute_digest_at_execution": true
+  },
+  "head_layer": {
+    "commit": "7e416da9de64b303dca2a609d9f428b732152836",
+    "blob": "16e135352df304bd4bc40f48f583f5e8a82a5ac8",
+    "review_png": "86c81cb58152546a43c6e59a90d06a25002ba862",
+    "rows": 3018,
+    "scope": "Apply once for review, not final identity; no double application of targets"
+  },
+  "execution_order": [
+    "Use exact current MPFB2 macro inputs and canonical body order.",
+    "Apply H02 signed detail controls using real input coordinates digest and this H01 review authorization; preserve all source/helper IDs.",
+    "Apply H03 layer exactly once, after verifying source compatibility; independently validate combined geometry and helper movement before fitting rig.",
+    "Run H05 source-stage before pose bake and separate skin, eyes, clothing; LEAD review H02 shared-builder proposal 26cf7921 and H05 stage d1c94df6.",
+    "Fit eyes/hair/real garment to same source; H08 adult tunic shell d1190c0f is a dimensional reference only, not adolescent fit.",
+    "Save actual editable blend, full source and receipt, GLB and matched clothed front/profile/back/3-4, face and gameplay frames; H16 independently review."
+  ],
+  "final_art_approval": false,
+  "release_approval": false,
+  "limitations": [
+    "No combined recipe or Blender execution by H01",
+    "No numerical gameplay height or biological age calibration approved",
+    "Body detail and head layer checks were independent, not combined",
+    "Do not use old 163-bone weights or apply head deltas to merged prototype",
+    "Historical costume pending; no profile/default/deploy changes"
+  ]
+}

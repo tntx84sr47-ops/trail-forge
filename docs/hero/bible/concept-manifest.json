@@ -63,5 +63,12 @@
     "art_acceptance": "HOLD",
     "first_art_target": "Approved adolescent identity; actual age-specific starter recipe and execution sequence to be coordinated with LEAD/H02/H14",
     "supersedes": "Earlier MakeHuman default 163-bone escrow as active production rig; retain as reference only. H02 a1254e6e superseded by H02 #1402 7640317045."
+  },
+  "first_art_review": {
+    "status": "H01_AUTHORIZED_FOR_ONE_ART_REVIEW_BUILD_ONLY",
+    "path": "starter-review-recipe.json",
+    "body_proposal": "https://github.com/tntx84sr47-ops/trail-forge/issues/1402#issuecomment-7640558732",
+    "head_layer": "16e135352df304bd4bc40f48f583f5e8a82a5ac8",
+    "combined_execution": false
   }
 }
