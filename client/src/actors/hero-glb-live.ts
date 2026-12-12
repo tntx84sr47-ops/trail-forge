@@ -402,7 +402,7 @@ const ident = new THREE.Quaternion();
 const wristWorld = new THREE.Vector3();
 
 /** Palm-ward nudge (wrist local) so gather/craft axe sits in the curled fingers, not beside them. */
-const H12_GRIP_NUDGE = new THREE.Vector3(0.028, -0.012, 0.035);
+const H12_GRIP_NUDGE = new THREE.Vector3(0.055, -0.022, 0.07);
 
 function driveSockets(v: V2): void {
   const grip = v.h12?.current === 'gather' || v.h12?.current === 'craft';

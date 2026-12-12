@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T19:34:16.828Z",
+  "utc": "2026-12-12T19:39:23.360Z",
   "mounted": {
     "playerMounted": true,
     "horseMounted": true
@@ -7,11 +7,16 @@
   "stats": {
     "clip": "mount",
     "playing": 1,
-    "time": 9.256,
+    "time": 10.006,
     "dur": 15.375,
     "playerMounted": true
   },
-  "pages_dispatch": false,
-  "seat": "horseback astride deltas + riderLift 1.50",
-  "note": "H16 seat-height response; legs hang toward stirrups; minor horse clip possible"
+  "shots": [
+    "mid",
+    "close",
+    "side",
+    "front"
+  ],
+  "seat": "horseback astride + riderLift 1.50",
+  "pages_dispatch": false
 }

@@ -82,20 +82,25 @@ await page.evaluate(() => {
   }
 });
 await page.waitForTimeout(250);
-await page.evaluate(() => {
-  const tf = window.__tf;
-  const p = tf.state.player.position;
-  tf.camAt([p.x + 3.8, p.y + 1.7, p.z - 1.1], [p.x, p.y + 0.85, p.z]);
+const pCam = async (eye, look, file) => {
+  await page.evaluate(({ eye, look }) => {
+    window.__tf.camAt(eye, look);
+  }, { eye, look });
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: `${out}/${file}` });
+};
+const pos = await page.evaluate(() => {
+  const p = window.__tf.state.player.position;
+  return { x: p.x, y: p.y, z: p.z };
 });
-await page.waitForTimeout(200);
-await page.screenshot({ path: `${out}/mount-onhorse-mid-956x440.png` });
-await page.evaluate(() => {
-  const tf = window.__tf;
-  const p = tf.state.player.position;
-  tf.camAt([p.x + 2.2, p.y + 1.35, p.z - 0.55], [p.x, p.y + 0.95, p.z]);
-});
-await page.waitForTimeout(200);
-await page.screenshot({ path: `${out}/mount-onhorse-close-956x440.png` });
+// Rear 3/4 (opaque horse — camera not through torso)
+await pCam([pos.x + 3.8, pos.y + 1.7, pos.z - 1.1], [pos.x, pos.y + 0.85, pos.z], 'mount-onhorse-mid-956x440.png');
+// Close rear
+await pCam([pos.x + 2.2, pos.y + 1.35, pos.z - 0.55], [pos.x, pos.y + 0.95, pos.z], 'mount-onhorse-close-956x440.png');
+// Side — seat/leg contact vs horse flank (camera on +X of player facing)
+await pCam([pos.x + 3.6, pos.y + 1.3, pos.z + 0.15], [pos.x, pos.y + 0.95, pos.z], 'mount-onhorse-side-956x440.png');
+// Front 3/4 — rein / torso
+await pCam([pos.x - 2.4, pos.y + 1.5, pos.z - 2.6], [pos.x, pos.y + 1.05, pos.z], 'mount-onhorse-front-956x440.png');
 const stats = await page.evaluate(() => ({
   clip: window.__tfHeroV2.h12Clip,
   playing: window.__tfHeroV2.h12Playing,
@@ -105,7 +110,14 @@ const stats = await page.evaluate(() => ({
 }));
 await writeFile(
   `${out}/mount-onhorse-receipt.json`,
-  JSON.stringify({ utc: new Date().toISOString(), mounted, stats, pages_dispatch: false }, null, 2) + '\n',
+  JSON.stringify({
+    utc: new Date().toISOString(),
+    mounted,
+    stats,
+    shots: ['mid', 'close', 'side', 'front'],
+    seat: 'horseback astride + riderLift 1.50',
+    pages_dispatch: false,
+  }, null, 2) + '\n',
 );
 console.log(JSON.stringify({ mounted, stats }));
 await browser.close();
