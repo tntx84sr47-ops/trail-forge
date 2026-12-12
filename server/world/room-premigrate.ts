@@ -15,6 +15,23 @@ export const PRE_SLOTS = 2;
 export const preKey = (code: string, i: number): string => `simpre:${code}:${i}`;
 export const preInfoKey = (code: string): string => `simpre:${code}:info`;
 export const verKey = (code: string): string => `simver:${code}`;
+export const pendingInfoKey = (code: string): string => `simpre:${code}:info:pending`; // ==== LIVEOPS ==== W2-05 stage 2
+
+/** ==== LIVEOPS ==== W2-05 stage 2: the other writer of the same slots (room-daily keepPreMigration: a load rewrote the world)
+ *  shifts the menu records with the copies, so «World before update» never names the wrong copy. */
+export async function shiftPreInfo(store: Store, code: string, at: number): Promise<void> {
+  let infos: PreInfo[] = [];
+  try {
+    const raw = await store.get(preInfoKey(code));
+    const v = raw ? (JSON.parse(raw) as PreInfo[]) : [];
+    infos = Array.isArray(v) ? v.filter((x) => x && Number.isInteger(x.slot) && x.slot >= 0 && x.slot + 1 < PRE_SLOTS).map((x) => ({ ...x, slot: x.slot + 1 })) : [];
+  } catch {
+    infos = [];
+  }
+  const build = (await store.get(verKey(code))) ?? 'unknown';
+  infos.unshift({ slot: 0, from: build, to: build, at });
+  await store.put(preInfoKey(code), JSON.stringify(infos));
+}
 
 export interface PreInfo {
   slot: number;
@@ -40,24 +57,42 @@ export class PreMigrate {
     readonly build: string = serverBuildId(), // ==== LIVEOPS ==== BUILD-ID: readable for /health (saveBuild)
   ) {}
 
-  /** Call before a room is built from `saved`. Copies it when this build is not the one that last opened the room. True when it did. */
+  /** Call before a room is built from `saved`. Copies it when this build is not the one that last opened the room. True when it did.
+   *  ==== LIVEOPS ==== W2-05 stage 2 (Agent05 #1036 PREMIGRATE patch): crash-safe. The new slot 0, its menu record and the
+   *  build stamp are first written as ONE pending record (`simpre:<code>:info:pending`), then applied; a crash anywhere is
+   *  finished on the next open, so the ring is never rotated twice and a copy is never lost or mislabelled. */
   async beforeOpen(code: string, saved: string | undefined): Promise<boolean> {
-    const last = await this.store.get(verKey(code));
-    if (last === this.build) return false;
-    let copied = false;
-    if (saved !== undefined) {
-      for (let i = PRE_SLOTS - 1; i > 0; i--) {
-        const older = await this.store.get(preKey(code, i - 1));
-        if (older !== undefined) await this.store.put(preKey(code, i), older);
-      }
-      await this.store.put(preKey(code, 0), saved);
-      const infos = (await this.info(code)).filter((x) => x.slot + 1 < PRE_SLOTS).map((x) => ({ ...x, slot: x.slot + 1 }));
-      infos.unshift({ slot: 0, from: last ?? 'unknown', to: this.build, at: this.now() });
-      await this.store.put(preInfoKey(code), JSON.stringify(infos));
-      copied = true;
+    const pendingKey = pendingInfoKey(code);
+    const finish = async (p: { saved: string; infos: PreInfo[]; build: string }) => {
+      await this.store.put(preKey(code, 0), p.saved);
+      await this.store.put(preInfoKey(code), JSON.stringify(p.infos));
+      await this.store.put(verKey(code), p.build);
+      if (this.store.del) await this.store.del(pendingKey);
+      else await this.store.put(pendingKey, '');
+    };
+    const raw = await this.store.get(pendingKey);
+    if (raw) {
+      const p = JSON.parse(raw) as { saved: string; infos: PreInfo[]; build: string };
+      if (!p || typeof p.saved !== 'string' || typeof p.build !== 'string' || !Array.isArray(p.infos)) throw new Error('Invalid pre-migration pending record');
+      await finish(p);
     }
-    await this.store.put(verKey(code), this.build);
-    return copied;
+    const last = await this.store.get(verKey(code));
+    if (last === this.build) return !!raw;
+    if (saved === undefined) {
+      await this.store.put(verKey(code), this.build);
+      return !!raw;
+    }
+    const infos = (await this.info(code)).filter((x) => x.slot + 1 < PRE_SLOTS).map((x) => ({ ...x, slot: x.slot + 1 }));
+    infos.unshift({ slot: 0, from: last ?? 'unknown', to: this.build, at: this.now() });
+    // slot 1 is written before the pending record: if that write fails, slot 0 is untouched and repeating is harmless
+    for (let i = PRE_SLOTS - 1; i > 0; i--) {
+      const older = await this.store.get(preKey(code, i - 1));
+      if (older !== undefined) await this.store.put(preKey(code, i), older);
+    }
+    const pending = { saved, infos, build: this.build };
+    await this.store.put(pendingKey, JSON.stringify(pending));
+    await finish(pending);
+    return true;
   }
 
   /** The kept copies, newest first. */
@@ -86,6 +121,7 @@ export class PreMigrate {
   async drop(code: string): Promise<void> {
     for (let i = 0; i < PRE_SLOTS; i++) await this.store.del?.(preKey(code, i));
     await this.store.del?.(preInfoKey(code));
+    await this.store.del?.(pendingInfoKey(code)); // ==== LIVEOPS ==== W2-05 stage 2
     await this.store.del?.(verKey(code));
   }
 }
