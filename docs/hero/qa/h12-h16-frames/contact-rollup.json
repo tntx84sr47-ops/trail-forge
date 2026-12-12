@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T22:56:10.514Z",
+  "utc": "2026-12-12T22:58:12.612Z",
   "tip": "be740746d",
   "gates": {
     "framing": "PASS",
@@ -16,13 +16,14 @@
     "craft": {
       "gapPalmSocketM": 0.08,
       "tipIndex03": 0.03,
-      "tipMiddle03": 0.026
+      "tipMiddle03": 0.026,
+      "knifeGrip": "0.028x0.026"
     },
     "carry": {
-      "gapHandAdamLegs": 0.259,
-      "gapHandAdamTorso": 0.42,
-      "gapHandAdam": 0.302,
-      "spreadNote": "adduct past pristine ~0.49; legs gap ~0.26"
+      "gapHandAdamLegs": 0.248,
+      "gapHandAdamTorso": 0.414,
+      "gapHandAdam": 0.292,
+      "spreadNote": "adduct past pristine ~0.47; legs gap ~0.25"
     },
     "mount": {
       "reinProbe": {
@@ -36,5 +37,5 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs~0.26; craft tips~2.6cm; gather tips~3.9cm + slim axe; mount reins~0.33; contact HOLD (device + final wrap)."
+  "note": "Carry legs~0.25; craft tips~2.6cm + slim knife; gather~3.9cm; mount reins~0.33; contact HOLD (device + final wrap)."
 }
