@@ -127,9 +127,9 @@
         "blob": "8eed10ceb9e9e9e120b4b6f9d24f02f8cfbfc03b"
       },
       "skin": {
-        "commit": "a3a0afadfedc93c7a90be961c1f2a7967b87ea0b",
+        "commit": "128bda44c966201a0c66459c0f4240b2671898f0",
         "path": "art-src/hero-v2/materials/LOCKED-HEIGHT-REVIEW.md",
-        "blob": "90441b5c5177043393057e9fbae769187b75d0fa"
+        "blob": "f25ef14a44ef14e9487ad3e6e60564641df957ef"
       }
     },
     "hair_independent_numeric": {
@@ -165,9 +165,9 @@
         "blob": "0f104ceae68498e6bda2edae4608f7926a2b04e4"
       },
       "skin_manifest": {
-        "commit": "1b1cd52c712061f1a5fe9c90fed8c464bd6c87e5",
+        "commit": "128bda44c966201a0c66459c0f4240b2671898f0",
         "path": "art-src/hero-v2/materials/prepare_locked_review.py",
-        "blob": "11d16d94d0b329c9b720929f9518522c7ba7e6d8"
+        "blob": "93ebd5eb62d0497b6985e382dbe07dd32a5502df"
       },
       "shoe_upper": {
         "commit": "de5edac5cede3320ddd7cecc6fa732c10db90a30",
@@ -208,6 +208,26 @@
         "commit": "8bd267cf747f9a8bbab0d995791d73a24fd06b8c",
         "path": "art-src/hero-v2/wardrobe/starter-lower-pattern-review/pattern-sheet.svg",
         "blob": "5782d4d3d13221ec105282093b770084bcba5456"
+      },
+      "skin_binder": {
+        "commit": "128bda44c966201a0c66459c0f4240b2671898f0",
+        "path": "art-src/hero-v2/materials/apply_skin.py",
+        "blob": "95e70ccb9c154120c309d7e8f7ae0e4931093c06"
+      },
+      "skin_visibility": {
+        "commit": "128bda44c966201a0c66459c0f4240b2671898f0",
+        "path": "art-src/hero-v2/materials/review_visibility.py",
+        "blob": "c74e03bfab0f7ee2bcb5b769190a3311d40b12f9"
+      },
+      "skin_uv_guard": {
+        "commit": "128bda44c966201a0c66459c0f4240b2671898f0",
+        "path": "art-src/hero-v2/materials/starter_uv.py",
+        "blob": "8545093632a70638b864db131942654585978ae8"
+      },
+      "skin_instructions": {
+        "commit": "128bda44c966201a0c66459c0f4240b2671898f0",
+        "path": "art-src/hero-v2/materials/LOCKED-HEIGHT-REVIEW.md",
+        "blob": "f25ef14a44ef14e9487ad3e6e60564641df957ef"
       }
     },
     "source_stage": {
@@ -236,7 +256,20 @@
       "LEAD/H10 own rest bake: existing arms_down_rest applies H_Skin modifier only on body, not every separately weighted component. Attach wardrobe after rest bake on evaluated body, or explicitly bake all affected preattached meshes before changing rest; check preserved head-only groom and source IDs. No legacy add_underlayer_and_eyes (duplicates skin faces into garments). H05 face extension/fit must respect same source and evaluated transforms; verify actual head/eye rest positions before export.",
       "Fit separate H08 sewn wardrobe and footwear, H04 locked material prep on real clothed blend, no topology changes to source skin. Return actual unclipped front/profile/back/3-4, face and hands/shoes closeups, and full-body 956x440 review. H16 separate static acceptance from gait/sprint/stairs defects.",
       "Keep father A/B/C separate; no adult identity selection, final art approval, default or deploy."
-    ]
+    ],
+    "skin_toolchain": {
+      "status": "PIN_CORRECTED_H16_G1_26",
+      "source": "https://github.com/tntx84sr47-ops/trail-forge/issues/1402#issuecomment-7642178530",
+      "required_same_directory": [
+        "prepare_locked_review.py",
+        "apply_skin.py",
+        "review_visibility.py",
+        "starter_uv.py",
+        "LOCKED-HEIGHT-REVIEW.md"
+      ],
+      "visibility": "H02 deliberately hides source body in intermediate blend. Do not unhide merely to pass guard. Assemble actual separate fitted clothing first; set body and all bound garments camera-render-visible in active view layer, including collection paths and holdout/indirect-only exclusions. Run updated prepare and apply with same adjacent helpers. H16 still verifies framing, coverage and appearance independently; guard alone is not proof.",
+      "height_review_only": true
+    }
   },
   "hair_refinement_review": {
     "status": "HOLD_NOT_REPLACEMENT_FOR_LOCKED_PROVISIONAL_GROOM",
@@ -264,7 +297,41 @@
       "removed_silhouette": 2,
       "iou": 0.9933323153662137
     },
-    "art_note": "Visible localized fringe dip; front silhouette unchanged, profile narrow projecting lock, overall cap and abrupt temple/nape remain. Do not promote based on geometric pixel changes. Next authored irregular dark-brown swept curls and softer temple/nape on same scalp, actual textured matched render; no repeated tiny tip-only variants. First clothed review still uses original provisional helper."
+    "art_note": "Visible localized fringe dip; front silhouette unchanged, profile narrow projecting lock, overall cap and abrupt temple/nape remain. Do not promote based on geometric pixel changes. Next authored irregular dark-brown swept curls and softer temple/nape on same scalp, actual textured matched render; no repeated tiny tip-only variants. First clothed review still uses original provisional helper.",
+    "swept_alpha_followup": {
+      "status": "IMPROVED_LOCAL_DETAIL_FINAL_GROOM_HOLD",
+      "comparison": {
+        "commit": "d998d89f90c548af891d2d39dd116eaf389d24fc",
+        "path": "art-src/hero-v2/hair/starter-review/short01-swept-alpha-ab.svg",
+        "blob": "e093612751a1f6cc4c67d4a5847cd01bfac71e80"
+      },
+      "geometry": {
+        "commit": "2a202f16ad8dbc929b97602be8f682c65750cc72",
+        "path": "art-src/hero-v2/hair/starter-review/short01-swept-groom-refinement.obj",
+        "blob": "9186de291810a4d9f5906bb27021330a8a548ce3"
+      },
+      "independent_pixel_counts": {
+        "method": "Decoded exact 8 SVG scanline panels 240x250; count five grayscale hair palette values, excluding tan head and background; independently viewed image.",
+        "front": [
+          5459,
+          5915
+        ],
+        "three_quarter": [
+          10087,
+          10494
+        ],
+        "profile": [
+          15409,
+          15745
+        ],
+        "rear": [
+          17089,
+          17291
+        ]
+      },
+      "art_note": "Local frontal fringe now irregular, crown wisps and nape edge more varied. Profile and rear still form large dense dark mass; temples sharply cut, detached-looking thin crown wisps and sparse outlined tips, little broad curl layering. Near-black grayscale atlas lacks approved warm brown variation. Do not brighten uniformly or alter alpha to hide shape defects. Next same-source textured refinement with broader shaped overlapping locks, softer temple/nape and controlled warm brown highlights, matched lighting and game-scale alpha/mip check. Keep original provisional assembly lock to avoid changing target before first build.",
+      "limitations": "Existing CPU nearest-alpha image only; no new render/mesh, no actual face, Blender, animation, PBR or hair collision proof."
+    }
   },
   "wardrobe_art_direction": {
     "status": "H01_APPROVES_EXISTING_LOWER_PATTERN_FOR_FIRST_CLOTHED_ART_REVIEW_ONLY",
