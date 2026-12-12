@@ -96,21 +96,28 @@ describe('IQ4a catalog-driven exchange goods', () => {
 
   it('fiber / hide: the caravan never quotes inside the village counter (no loop between them)', async () => {
     const { villageMarket, midAt, SPREAD, MAX_MARKET_BONUS } = await import('../shared/market.ts');
-    const r = room(9);
-    const s = r.game.state;
-    for (let i = 0; i < 60 * 20; i++) r.advance(0.05 * 30);
-    for (const v of exchangeHubs(s)) {
-      const m = villageMarket(s, v)!;
-      const vil = s.villages.find((x) => x.id === v)!;
-      for (const k of ['fiber', 'hide'] as const) {
-        const mid = midAt(m, k, vil.stock[k]);
-        const q = quotes(s, v, k);
-        // counter sells at ≥ mid × (1 + spread − bonus) at the very best, buys at ≤ mid × (1 − spread + bonus)
-        expect(q.ask!, `${v} ${k} ask`).toBeGreaterThanOrEqual(Math.floor(mid * (1 + SPREAD - MAX_MARKET_BONUS)));
-        expect(q.bid!, `${v} ${k} bid`).toBeLessThanOrEqual(Math.ceil(mid * (1 - SPREAD + MAX_MARKET_BONUS)));
+    // I-H10: one poor world (seed 9) hid it — the village's fiber stock swings fast and a caravan quote from a minute ago sat
+    // inside the counter on 7 of 14 seeds. Several worlds, checked all along the run (advance() takes at most 0.5 s a call).
+    for (const seed of [3, 6, 9, 10, 12]) {
+      const r = room(seed);
+      const s = r.game.state;
+      for (let i = 0; i < 60 * 20; i++) {
+        r.advance(0.5);
+        if (i % 100 !== 99) continue;
+        for (const v of exchangeHubs(s)) {
+          const m = villageMarket(s, v)!;
+          const vil = s.villages.find((x) => x.id === v)!;
+          for (const k of ['fiber', 'hide'] as const) {
+            const mid = midAt(m, k, vil.stock[k]);
+            const q = quotes(s, v, k);
+            // counter sells at ≥ mid × (1 + spread − bonus) at the very best, buys at ≤ mid × (1 − spread + bonus)
+            if (q.ask !== null) expect(q.ask, `seed ${seed} t${Math.round(s.simTime)} ${v} ${k} ask`).toBeGreaterThanOrEqual(Math.floor(mid * (1 + SPREAD - MAX_MARKET_BONUS)));
+            if (q.bid !== null) expect(q.bid, `seed ${seed} t${Math.round(s.simTime)} ${v} ${k} bid`).toBeLessThanOrEqual(Math.ceil(mid * (1 - SPREAD + MAX_MARKET_BONUS)));
+          }
+        }
       }
     }
-  });
+  }, 120_000);
 
   it('conservation: caravan goods on hand + on the book never exceed what was minted', () => {
     const r = room(5);
