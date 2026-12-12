@@ -1,0 +1,71 @@
+{
+  "status": "REVIEW_ONLY",
+  "source": "Original H08 mathematical weave, no third-party assets",
+  "style": "Grounded Naturalism decision 51bb08a1; exact costume/era pending",
+  "normal": "OpenGL +Y, linear",
+  "basecolor": "sRGB, no directional shading",
+  "roughness": "linear",
+  "stats": {
+    "resolution": 512,
+    "tile_m": 0.064,
+    "yarns_per_axis": 64,
+    "height_min_m": 0.000006809213218643141,
+    "height_max_m": 0.0001951757371813664,
+    "min_normal_z": 0.928762085041102,
+    "max_slope": 0.39910801743908525,
+    "mean_roughness": 0.8404107785717946,
+    "period_error": 0
+  },
+  "files": {
+    "basecolor.png": {
+      "width": 512,
+      "height": 512,
+      "channels": 3,
+      "bytes": 787085,
+      "chunks": [
+        "IHDR",
+        "sRGB",
+        "IDAT",
+        "IEND"
+      ],
+      "git_blob": "87fac04ba5843595296ac80b02fdddac981f55eb"
+    },
+    "normal-gl.png": {
+      "width": 512,
+      "height": 512,
+      "channels": 3,
+      "bytes": 787072,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "git_blob": "ccdc1fe78b4c1931e367c36800965f8c6e95e155"
+    },
+    "roughness.png": {
+      "width": 512,
+      "height": 512,
+      "channels": 1,
+      "bytes": 262744,
+      "chunks": [
+        "IHDR",
+        "IDAT",
+        "IEND"
+      ],
+      "git_blob": "ed41bc60191c662b563f11de7ff3bc0fcdf678dd"
+    },
+    "preview.png": {
+      "width": 512,
+      "height": 512,
+      "channels": 3,
+      "bytes": 787085,
+      "chunks": [
+        "IHDR",
+        "sRGB",
+        "IDAT",
+        "IEND"
+      ],
+      "git_blob": "46c3843ba4405a38b1787c9a6eb5633aef8c9f94"
+    }
+  }
+}
