@@ -74,7 +74,14 @@ test('I-C1b: craft ✕ reachable, horse bar vs toasts, repair window (956x440)',
   const bar = await box(page, '#tf-horse-aa');
   // I-D7: read every toast box in ONE in-page pass — the stack re-renders, so separate Playwright calls could see a detached
   // node (null box) and fail although nothing overlaps
-  const toasts = await page.evaluate(() => [...document.querySelectorAll('.toast-stack > *')].map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }).filter((r) => r.width > 0 && r.height > 0));
+  // I-H4: craft toasts are short and replace each other; poll (and re-queue a rope) until one is caught on screen
+  const readToasts = () => page.evaluate(() => [...document.querySelectorAll('.toast-stack > *')].map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }).filter((r) => r.width > 0 && r.height > 0));
+  let toasts = await readToasts();
+  for (let i = 0; i < 20 && !toasts.length; i++) {
+    if (i % 5 === 4) await page.evaluate(() => (window as unknown as { __tf: TF }).__tf.command({ type: 'craftQueue', recipeId: 'craft_rope', qty: 1 }));
+    await page.waitForTimeout(100);
+    toasts = await readToasts();
+  }
   expect(toasts.length, 'at least one toast on screen').toBeGreaterThan(0);
   for (const tb of toasts) expect(hit(tb, bar), 'toast vs horse bar').toBe(false);
   await page.screenshot({ path: 'docs/shots/items-ic1b-horse-toast-956x440.png' });

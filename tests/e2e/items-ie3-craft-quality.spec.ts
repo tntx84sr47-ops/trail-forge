@@ -32,6 +32,7 @@ test('I-E3: craft window shows likely grade + bench condition', async () => {
       },
       [sdur, rid] as const,
     );
+    await page.locator('.craft-sheet [data-ctab="all"]').click({ timeout: 10_000 }); // LEAD #958 opens on "Can make"
     await page.locator(`.craft-sheet [data-rid="${rid}"]`).first().click({ timeout: 10_000 });
   };
   await open(20, 'craft_plank');

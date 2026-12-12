@@ -36,7 +36,10 @@ test('I-E2: the touch item card names the melee role in Hardcore only', async ()
   await expect(sheet).toContainText(/Knocks out a wind-up/);
   await sheet.evaluate((e) => e.scrollIntoView({ block: 'end' }));
   await page.screenshot({ path: 'docs/shots/items-ie2-melee-role-en-956x440.png' });
-  await page.locator('[data-act="lang"]').click({ force: true }).catch(() => undefined);
+  // the language chip is hidden in this setup (open window / Hardcore chrome): fire the same button's handler directly —
+  // this spec checks the card text, the chip itself is covered by the HUD specs
+  await page.evaluate(() => (document.querySelector('[data-act="lang"]') as HTMLButtonElement).click());
+  await expect(page.locator('[data-act="lang"]')).toHaveText('RU');
   sheet = await open(true);
   await expect(sheet).toContainText(/Удар: оглушающий/);
   await sheet.evaluate((e) => e.scrollIntoView({ block: 'end' }));

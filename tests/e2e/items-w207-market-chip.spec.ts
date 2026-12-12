@@ -98,7 +98,11 @@ for (const run of [
     const row = page.locator('[data-k="wood"]').first();
     await expect(row).toBeVisible({ timeout: 15_000 });
     const a = await read(page, vid);
-    await tapSel(page, cdp, '[data-mq="5"]');
+    // the window may redraw once right after it opens; a real player taps ×5 again if it did not take
+    for (let i = 0; i < 4 && !(await page.locator('[data-mq="5"].on').count()); i++) {
+      await tapSel(page, cdp, '[data-mq="5"]');
+      await page.waitForTimeout(300);
+    }
     await expect(page.locator('[data-k="wood"] [data-ms="wood"]').first()).toHaveAttribute('data-n', '5');
     await tapSel(page, cdp, '[data-k="wood"] [data-ms="wood"]');
     await expect.poll(async () => (await read(page, vid)).wood).toBe(a.wood - 5);

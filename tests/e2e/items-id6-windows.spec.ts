@@ -99,7 +99,7 @@ test('I-D6: ITEMS sheets at 956x440 — inside, topmost, ≥ 40 px, no sideways 
     await tapSel(page, cdp, '#tf-shop-chip');
     found.push(...(await audit(page, '#tf-workshop')).map((x) => `${lang} workshop: ${x}`));
     if (lang === 'en') await page.screenshot({ path: 'docs/shots/items-id6-workshop-en-956x440.png' });
-    await page.evaluate(() => (document.querySelector('#tf-workshop [data-ws="x"], #tf-workshop .tf-site-x:not([data-items-storage])') as HTMLElement | null)?.click());
+    await page.evaluate(() => (document.querySelector('#tf-workshop [data-ws="x"]') as HTMLElement | null)?.click() /* its ✕ only: the first .tf-site-x is 📋 Production (I-F2) */);
     await page.waitForTimeout(300);
     // the Exchange book opens at a hub: walk to the first hub village, then back
     const home = await page.evaluate(() => {
@@ -121,7 +121,7 @@ test('I-D6: ITEMS sheets at 956x440 — inside, topmost, ≥ 40 px, no sideways 
       await tapSel(page, cdp, '#tf-book-chip');
       found.push(...(await audit(page, '#tf-book')).map((x) => `${lang} book: ${x}`));
       if (lang === 'en') await page.screenshot({ path: 'docs/shots/items-id6-book-en-956x440.png' });
-      await page.evaluate(() => (document.querySelector('#tf-book [data-bk="x"], #tf-book .tf-book-x:not([data-items-storage])') as HTMLElement | null)?.click());
+      await page.evaluate(() => (document.querySelector('#tf-book [data-bk="x"]') as HTMLElement | null)?.click());
       await page.waitForTimeout(300);
     } else found.push(`${lang}: book chip not shown in any village`);
     await page.evaluate((h) => {
