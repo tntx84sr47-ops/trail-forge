@@ -15,7 +15,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { stripTypeScriptTypes } from 'node:module';
+import { transformSync } from 'esbuild'; // CI runs Node 20: no node:module stripTypeScriptTypes there
 import { createGame } from '../shared/index.ts';
 import { serializeState, deserializeSave, applySaveBlob } from '../shared/save.ts';
 import { fairPrice } from '../shared/shops.ts';
@@ -72,10 +72,10 @@ describe('W2-05 save/restore acceptance (Agent05 #1036 cases on the real server 
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'w205-crash-'));
     try {
       const src = fs.readFileSync('server/world/room-premigrate.ts', 'utf8').replace("import { SAVE_VERSION } from '../../shared/save.ts';", 'const SAVE_VERSION = 4;');
-      const js = stripTypeScriptTypes(src, { mode: 'transform' } as unknown as { mode: 'strip' }); // the installed @types/node knows only 'strip'
+      const js = transformSync(src, { loader: 'ts', format: 'esm', target: 'node20' }).code;
       for (const m of ['baseline', 'candidate']) fs.writeFileSync(path.join(tmp, m + '.mjs'), js); // both = the module on this branch
       fs.copyFileSync('tests/qa05/AGENT05-NODE-CRASH-RUNNER.mjs', path.join(tmp, 'runner.mjs'));
-      const r = spawnSync(process.execPath, ['--no-warnings', path.join(tmp, 'runner.mjs')], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
+      const r = spawnSync(process.execPath, [path.join(tmp, 'runner.mjs')], { encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 });
       expect(r.status).toBe(0);
       const rows = (JSON.parse(r.stdout) as { rows: { pass: boolean; checks: { killed: boolean } }[] }).rows;
       expect(rows).toHaveLength(40);
