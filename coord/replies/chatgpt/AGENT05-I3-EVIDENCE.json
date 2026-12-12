@@ -1,0 +1,120 @@
+{
+  "schema": 1,
+  "scope": "exact module disk acceptance, NOT full Hub/CF or integration approval",
+  "mainInspected": "40b4340e5b93f55f07dd5156bcdccdb8644405f2",
+  "agent01BatchCheckpoint": "7e390a240d4b52a222e5d636039b2a33aee2c167",
+  "i3Tree": "14b1c2951ee44138f0def41709a517e4c6a22d72",
+  "i3Target": "server/world/room-premigrate.ts",
+  "baselineBlob": "94112c54a375e7df220ffa2b4a960cd2303a3722",
+  "testedCandidateBlob": "cc9c6148aba8bee159152027892ac60db430d420",
+  "equalityVerified": "actual local git hash-object both files; independently retrieved nontruncated I3 and current main trees",
+  "relatedUnchanged": {
+    "hub": "1d597a372993ca98438821aa3e3e911c48b3c33d",
+    "daily": "aec5f2a1f50ad0f3d18838e3a780d1ca2d46fdce",
+    "createGame": "cb6322515b3e1e87460d89fe5955268b3de8d762",
+    "market": "ebf96dd695c940a754b7ab4b944c65991214a39f",
+    "save": "b9cf11e80c6045b27a4669d0592633932f463505"
+  },
+  "priorLocalReceipts": {
+    "node": "v22.16.0",
+    "crashSha256": "0445447ab7f9cfcc4c3da2b2b4c9a3ab0fe92bc603022de82168c5a6ccd4bf57",
+    "undoSha256": "d508b10616222dfce759bfa67e32cb609a0a9fc090907c1f774b91fa921b683b",
+    "verifiedThisPass": true,
+    "crashCounts": [
+      {
+        "bytes": 127,
+        "baseline": {
+          "pass": 4,
+          "total": 8
+        },
+        "candidate": {
+          "pass": 12,
+          "total": 12
+        }
+      },
+      {
+        "bytes": 2000027,
+        "baseline": {
+          "pass": 4,
+          "total": 8
+        },
+        "candidate": {
+          "pass": 12,
+          "total": 12
+        }
+      }
+    ],
+    "baselineFailuresEachSize": [
+      {
+        "phase": "before",
+        "at": 3,
+        "failed": [
+          "previous"
+        ]
+      },
+      {
+        "phase": "before",
+        "at": 4,
+        "failed": [
+          "previous",
+          "provenance"
+        ]
+      },
+      {
+        "phase": "after",
+        "at": 2,
+        "failed": [
+          "previous"
+        ]
+      },
+      {
+        "phase": "after",
+        "at": 3,
+        "failed": [
+          "previous",
+          "provenance"
+        ]
+      }
+    ],
+    "undoCounts": {
+      "baseline": {
+        "pass": 0,
+        "total": 4
+      },
+      "candidate": {
+        "pass": 4,
+        "total": 4
+      }
+    },
+    "undoWrites": [
+      {
+        "scenario": "same-slot-repeat",
+        "baseline": 4,
+        "candidate": 2
+      },
+      {
+        "scenario": "different-slots-same-ms",
+        "baseline": 4,
+        "candidate": 4
+      },
+      {
+        "scenario": "preexisting-undo",
+        "baseline": 2,
+        "candidate": 2
+      },
+      {
+        "scenario": "already-at-copy",
+        "baseline": 2,
+        "candidate": 0
+      }
+    ]
+  },
+  "limitations": [
+    "I3 is a Git tree, not an approved commit or running game",
+    "No new crash test execution this pass; prior receipts re-read and hashed",
+    "Full private checkout unavailable: actual git ls-remote exit128 DNS",
+    "No full Hub, CF, concurrency, power-loss or actual family save test",
+    "Capital and shared writer are separate holds"
+  ],
+  "nextGate": "LEAD/LIVEOPS approved private integrated commit, full QA05-run-private.mjs 37 outcomes, resolve shared ring and preserve both disk/live undo before deployment"
+}

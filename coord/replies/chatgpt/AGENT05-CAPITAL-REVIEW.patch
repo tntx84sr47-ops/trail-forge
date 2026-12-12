@@ -1,0 +1,14 @@
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -3295,7 +3295,9 @@
+           state.journal = ['journal.start'];
+           {
+             state.story = initialStory(computeStorySites(camp, lake, heightAt, waterLevel));
+-            state.market = initialMarket();
++            const capital = (state.market as { capital?: unknown }).capital;
++            state.market = initialMarket();
++            if (capital) Object.assign(state.market, { capital });
+             delete state.quests;
+           }
+           pending.push({ type: 'toast', key: 'toast.new_game' });
