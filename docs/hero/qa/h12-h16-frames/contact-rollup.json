@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T23:06:50.752Z",
+  "utc": "2026-12-12T23:07:50.188Z",
   "tip": "b4802ebdb",
   "gates": {
     "framing": "PASS",
@@ -18,10 +18,10 @@
       "tipMiddle03": 0.022
     },
     "carry": {
-      "gapHandAdamLegs": 0.248,
-      "gapHandAdamTorso": 0.414,
-      "gapHandAdam": 0.292,
-      "spreadNote": "adduct past pristine ~0.47; legs gap ~0.25"
+      "gapHandAdamLegs": 0.236,
+      "gapHandAdamTorso": 0.408,
+      "gapHandAdam": 0.282,
+      "spreadNote": "adduct past pristine ~0.45; legs gap ~0.24"
     },
     "mount": {
       "reinProbe": {
@@ -35,7 +35,7 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs~0.25; gather tips~3.6cm; craft tips~2.2–2.7cm; reins 0.35; wrap cams; contact HOLD (device + final wrap).",
+  "note": "Carry legs~0.24; gather tips~3.6cm; craft tips~2.2cm; reins 0.35; wrap cams; contact HOLD (device + final wrap).",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
