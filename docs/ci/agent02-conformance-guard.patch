@@ -1,0 +1,36 @@
+diff --git a/tests/lead-conformance-pack.test.ts b/tests/lead-conformance-pack.test.ts
+--- a/tests/lead-conformance-pack.test.ts
++++ b/tests/lead-conformance-pack.test.ts
+@@ -12,8 +12,18 @@
+-if (process.env.UPDATE_CONFORMANCE) {
+-  mkdirSync(DIR, { recursive: true });
+-  for (const i of [0, 1, 2]) {
+-    const log = scriptedEconomy(i);
+-    const out = RoomSim.replay(log);
+-    writeFileSync(file(i), JSON.stringify({ format: 'trail-frontier-roomlog-1', session: i, finalHash: out.hash, log }) + '\n');
+-  }
+-}
++function replayDetails(i: number, log: RoomLog, out: ReturnType<typeof RoomSim.replay>): string {
++  return `session=${i} seed=${log.opts.seed} firstBad=${out.firstBad} checked=${out.checked}/${Object.keys(log.hashes).length} tick=${out.tick} final=${out.hash}`;
++}
++function replayComplete(log: RoomLog, out: ReturnType<typeof RoomSim.replay>): boolean {
++  const expected = Object.keys(log.hashes).length;
++  return out.ok && expected > 0 && out.checked === expected;
++}
++
++if (process.env.UPDATE_CONFORMANCE) {
++  const packs = [0, 1, 2].map((i) => {
++    const log = scriptedEconomy(i);
++    const out = RoomSim.replay(log);
++    if (!replayComplete(log, out)) throw new Error('Refusing to regenerate invalid conformance pack: ' + replayDetails(i, log, out));
++    return { format: 'trail-frontier-roomlog-1', session: i, finalHash: out.hash, log };
++  });
++  mkdirSync(DIR, { recursive: true });
++  for (const pack of packs) writeFileSync(file(pack.session), JSON.stringify(pack) + '\n');
++}
+@@ -28,2 +38,3 @@
+-    expect(out.ok, how).toBe(true);
+-    expect(out.hash, how).toBe(pack.finalHash);
++    const details = replayDetails(i, pack.log, out);
++    expect(replayComplete(pack.log, out), how + '\n' + details).toBe(true);
++    expect(out.hash, how + '\n' + details).toBe(pack.finalHash);

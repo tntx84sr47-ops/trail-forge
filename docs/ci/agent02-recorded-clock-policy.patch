@@ -1,0 +1,44 @@
+diff --git a/shared/parental.ts b/shared/parental.ts
+--- a/shared/parental.ts
++++ b/shared/parental.ts
+@@ -48,2 +48,2 @@
+-export function inQuietHours(state: ParentalState, now = new Date(Date.now())): boolean { // Date.now: the room clock (K2 replay stubs it)
+-  const h = now.getHours();
++export function inQuietHours(state: ParentalState, now = new Date(Date.now()), utc = false): boolean { // Date.now: the room clock (K2 replay stubs it)
++  const h = utc ? now.getUTCHours() : now.getHours();
+diff --git a/shared/types.ts b/shared/types.ts
+--- a/shared/types.ts
++++ b/shared/types.ts
+@@ -803,2 +803,4 @@
+-export interface CreateGameOpts {
+-  seed?: number;
++export interface CreateGameOpts {
++  seed?: number;
++  /** Explicit deterministic quiet-hours policy for new recorded rooms only. */
++  quietHoursUtc?: boolean;
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -1386,1 +1386,1 @@
+-      if (inQuietHours(state.parental) && state.audio.master > 0.45) {
++      if (inQuietHours(state.parental, undefined, opts.quietHoursUtc) && state.audio.master > 0.45) {
+diff --git a/server/world/room-sim.ts b/server/world/room-sim.ts
+--- a/server/world/room-sim.ts
++++ b/server/world/room-sim.ts
+@@ -55,1 +55,3 @@
+-  clock0?: number;
++  clock0?: number;
++  /** New recordings pin UTC quiet-hours behavior; omitted in legacy logs (local clock semantics). */
++  quietHoursUtc?: boolean;
+@@ -140,1 +142,2 @@
+-    this.clock0 = opts.clock0 ?? (opts.record ? Date.now() : null);
++    this.clock0 = opts.clock0 ?? (opts.record ? Date.now() : null);
++    const quietHoursUtc = opts.quietHoursUtc ?? !!opts.record;
+@@ -156,2 +159,2 @@
+-    this.log = opts.record ? { v: 1, opts: { ...opts, record: false, clock0: this.clock0! }, entries: [], hashes: {} } : null;
+-    this.game = this.timed(() => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail', worldV }));
++    this.log = opts.record ? { v: 1, opts: { ...opts, record: false, clock0: this.clock0!, quietHoursUtc }, entries: [], hashes: {} } : null;
++    this.game = this.timed(() => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail', worldV, quietHoursUtc }));
+@@ -160,1 +163,1 @@
+-      if (opts.save) this.load(opts.save, () => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail', worldV }));
++      if (opts.save) this.load(opts.save, () => createGame({ seed: opts.seed ?? 1, mapId: opts.mapId ?? 'moontrail', worldV, quietHoursUtc }));

@@ -1,0 +1,29 @@
+diff --git a/tests/m5-online-client.test.ts b/tests/m5-online-client.test.ts
+--- a/tests/m5-online-client.test.ts
++++ b/tests/m5-online-client.test.ts
+@@ -13,4 +13,7 @@
+-const rnd = (() => {
+-  let s = 777;
+-  return (n: number) => Uint8Array.from({ length: n }, () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) >> 16) & 255);
+-})();
++function makeRnd() {
++  let s = 777;
++  return (n: number) => Uint8Array.from({ length: n }, () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) >> 16) & 255);
++}
++const rnd = makeRnd();
++// Diagnostic A/B only: normal Nightly preserves the original shared stream.
++const isolateFixture = process.env.TF_M5_ISOLATE_FIXTURE === '1';
+@@ -80,2 +83,3 @@
+-async function setup() {
+-  const hub = new Hub(memStore(), { now: () => clock, random: rnd });
++async function setup() {
++  if (isolateFixture) clock = 5_000_000;
++  const hub = new Hub(memStore(), { now: () => clock, random: isolateFixture ? makeRnd() : rnd });
+@@ -186,1 +190,6 @@
+-    const tree = server.state.resources.find((x) => x.kind === 'tree' && x.hp > 0)!;
++    const tree = server.state.resources.find((x) => x.kind === 'tree' && x.hp > 0);
++    if (!tree) {
++      const code = a.net.room!.code;
++      const trees = server.state.resources.filter((x) => x.kind === 'tree');
++      throw new Error(`M5 fixture lacks live tree: room=${code} seed=${server.state.seed} map=${server.state.mapId} worldV=${server.state.worldV ?? 1} trees=${trees.length} resources=${server.state.resources.length} isolate=${isolateFixture}`);
++    }

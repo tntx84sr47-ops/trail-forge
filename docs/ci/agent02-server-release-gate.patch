@@ -1,0 +1,37 @@
+diff --git a/.github/workflows/deploy-server.yml b/.github/workflows/deploy-server.yml
+--- a/.github/workflows/deploy-server.yml
++++ b/.github/workflows/deploy-server.yml
+@@ -15,8 +15,21 @@
+   group: deploy-server
+   cancel-in-progress: false
+-jobs:
+-  deploy:
+-    runs-on: ubuntu-latest
+-    env:
++jobs:
++  verify:
++    runs-on: ubuntu-latest
++    steps:
++      - uses: actions/checkout@v4
++      - uses: actions/setup-node@v4
++        with:
++          node-version: 22
++          cache: npm
++      - run: npm ci
++      - name: Server tests
++        run: npx vitest run tests/hub-v2.test.ts tests/d1-hub-limits.test.ts tests/room-sim.test.ts
++  deploy:
++    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
++    needs: verify
++    runs-on: ubuntu-latest
++    env:
+       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+@@ -47,7 +60,4 @@
+       - if: steps.gate.outputs.have == 'true'
+         run: npm ci
+-      - if: steps.gate.outputs.have == 'true'
+-        name: Server tests
+-        run: npx vitest run tests/hub-v2.test.ts tests/d1-hub-limits.test.ts tests/room-sim.test.ts
+       - id: deploy
+         if: steps.gate.outputs.have == 'true'

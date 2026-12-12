@@ -1,0 +1,8 @@
+diff --git a/shared/companion-follow.ts b/shared/companion-follow.ts
+--- a/shared/companion-follow.ts
++++ b/shared/companion-follow.ts
+@@ -12,3 +12,3 @@
+ /** The speed lives ON the companion (state.companion.v), not in a side table: a restore, a rejoin or a replay must continue the same run bit for bit. */
+-export const adamSpeed = (c: FollowCompanion): number => (Number.isFinite(c.v) ? (c.v as number) : 0);
++export const adamSpeed = (c: FollowCompanion): number => (Number.isFinite(c.v) ? Math.max(0, Math.min(FOLLOW_MAX, c.v as number)) : 0);
+ 
