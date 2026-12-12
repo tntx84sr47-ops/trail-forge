@@ -155,9 +155,9 @@
     "status": "SOURCE_RUNNER_READY_UNEXECUTED_HERE",
     "pins": {
       "source_runner": {
-        "commit": "d0bb349a1bb162db5b12a08dad5c962bce25f184",
+        "commit": "e9cda8b23de39bbd3bb028d57a28feadd0dee855",
         "path": "art-src/hero-v2/body/run-locked-starter-source.sh",
-        "blob": "4a4fe6f851ab7bda39408ea9b3b2a25715a8a8c5"
+        "blob": "875dbbce38430f095d1d682508f936e46e802c86"
       },
       "source_patch": {
         "commit": "a5f0d4608864acffcba9162111540e0bba5f2e8c",
@@ -188,6 +188,11 @@
         "commit": "d1ed9b12001c589102310d740255dec625ea9174",
         "path": "docs/hero/bible/short01-review.md",
         "blob": "7227a5d8cca9266be37fe352cd4c5005270556a7"
+      },
+      "groom_attach": {
+        "commit": "ffe50c055d6cdd7d49398d979a0104d03b065060",
+        "path": "art-src/hero-v2/hair/starter-review/attach_provisional_groom.py",
+        "blob": "567f3d01d08f3f706218914233d09cd6f4305888"
       }
     },
     "source_stage": {
@@ -200,7 +205,8 @@
         "source-authoring.blend",
         "authoring-receipt.json"
       ],
-      "warning": "H02 runner only stages source using H02 patch. It does not install H10 final exporter correction or assemble clothing. LEAD owns combining the nonoverlapping H10 patch; see #1402 comment 7641730482. Do not modify runner hash guard or overwrite working checkout."
+      "warning": "Latest H02 runner applies H10 physical-side socket amendment and guards combined builder hash. It still only stages source, not full rig/export/clothing. Do not apply H10 amendment twice.",
+      "builder_after_h02_h10": "b13db65699384c0d74ba78dc95c57b03cfd92ec7"
     },
     "shoe_review": {
       "triangles": 7916,
@@ -210,10 +216,39 @@
       "scope": "Static radial envelope, not sewn leather, closed-volume collision, gait or historical acceptance. Use provisional for one clothed render after actual fit."
     },
     "order": [
-      "Run H02 pinned source stage once on designated Blender host; retain worktree/logs and verify five outputs and hashes.",
-      "Use same source IDs and shared recipe; fit eyes, skin, provisional hair, garment drape and fitted footwear. H04 manifest preparation requires actual clothed blend with original skin quads and POINT INT source_id.",
-      "Return actual unclipped front/profile/back/3-4, face and hands/shoes closeups, and full-body 956x440 review. H16 separate static acceptance from gait/sprint/stairs defects.",
-      "Keep father A/B/C separate, no adult identity selection, no final art approval or default/deploy."
+      "Run latest H02 e9cda8b2 source stage once, keep the isolated worktree and five actual outputs with hashes.",
+      "Load pristine source-authoring blend, validate original 13380 source IDs and 53 bone rig. Attach exact provisional H06 groom using pinned helper BEFORE arms-down rest and BEFORE adding face bones (helper requires 53 bones, identity pose/world matrices, <=2um source fit). Use original ef931508 and 20840dec atlas, not fringe refinement.",
+      "LEAD/H10 own rest bake: existing arms_down_rest applies H_Skin modifier only on body, not every separately weighted component. Attach wardrobe after rest bake on evaluated body, or explicitly bake all affected preattached meshes before changing rest; check preserved head-only groom and source IDs. No legacy add_underlayer_and_eyes (duplicates skin faces into garments). H05 face extension/fit must respect same source and evaluated transforms; verify actual head/eye rest positions before export.",
+      "Fit separate H08 sewn wardrobe and footwear, H04 locked material prep on real clothed blend, no topology changes to source skin. Return actual unclipped front/profile/back/3-4, face and hands/shoes closeups, and full-body 956x440 review. H16 separate static acceptance from gait/sprint/stairs defects.",
+      "Keep father A/B/C separate; no adult identity selection, final art approval, default or deploy."
     ]
+  },
+  "hair_refinement_review": {
+    "status": "HOLD_NOT_REPLACEMENT_FOR_LOCKED_PROVISIONAL_GROOM",
+    "comparison": {
+      "commit": "95a6e5fd3be0bfa20fbf82e836a0efe2c1de043e",
+      "path": "art-src/hero-v2/hair/starter-review/short01-fringe-geometry-comparison.svg",
+      "blob": "8a77c65fc3e9013c2bd9a7d9c40fc6f0ff408e10"
+    },
+    "method": "H01 decoded exact SVG scanline paths to four 256x264 pixel panels, inspected actual geometry image; compare hair mask combining solid hair and gold changed-face color. Not a new render, alpha texture or actual collision test.",
+    "front": {
+      "original_hair_pixels": 7134,
+      "refined_hair_pixels": 7464,
+      "added": 330,
+      "removed": 0,
+      "added_over_body": 330,
+      "added_silhouette": 0,
+      "iou": 0.9557877813504824
+    },
+    "profile": {
+      "original_hair_pixels": 19518,
+      "refined_hair_pixels": 19645,
+      "added": 129,
+      "removed": 2,
+      "added_silhouette": 128,
+      "removed_silhouette": 2,
+      "iou": 0.9933323153662137
+    },
+    "art_note": "Visible localized fringe dip; front silhouette unchanged, profile narrow projecting lock, overall cap and abrupt temple/nape remain. Do not promote based on geometric pixel changes. Next authored irregular dark-brown swept curls and softer temple/nape on same scalp, actual textured matched render; no repeated tiny tip-only variants. First clothed review still uses original provisional helper."
   }
 }
