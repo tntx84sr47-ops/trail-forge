@@ -130,9 +130,9 @@ const BUILD: Record<string, () => THREE.Object3D> = {
   knife: () => {
     const g = new THREE.Group();
     // Slim grip box so H12 tip curl seats without a fat-handle float
-    g.add(box(0.028, 0.14, 0.026, wood(DARK_WOOD), 0, -0.02, 0));
-    g.add(box(0.044, 0.016, 0.036, iron(IRON), 0, -0.08, 0));
-    g.add(box(0.014, 0.2, 0.040, iron(STEEL), 0, -0.2, 0));
+    g.add(box(0.024, 0.14, 0.022, wood(DARK_WOOD), 0, -0.02, 0));
+    g.add(box(0.040, 0.014, 0.032, iron(IRON), 0, -0.08, 0));
+    g.add(box(0.012, 0.2, 0.036, iron(STEEL), 0, -0.2, 0));
     return g;
   },
   spoon: () => {

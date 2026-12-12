@@ -143,7 +143,7 @@ def polish_mount(arm) -> dict:
         ("spine_01", (4.0, 0.0, 0.0)),
         ("spine_02", (3.0, 0.0, 0.0)),
         ("spine_03", (2.0, 0.0, 0.0)),
-        # Moderate rein pose (stronger reach sank the seat on this clip)
+        # Moderate rein pose (stronger reach lengthened palm→withers on this clip)
         ("upperarm_l", (-36.0, 16.0, 0.0)),
         ("upperarm_r", (-36.0, -16.0, 0.0)),
         ("lowerarm_l", (-30.0, 0.0, 0.0)),
