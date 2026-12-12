@@ -5,9 +5,9 @@
  "hints": 0,
  "generator": "Khronos glTF Blender I/O v5.0.21",
  "version": "2.0",
- "drawCalls": 9,
- "tris": 43942,
- "vertices": 26016,
+ "drawCalls": 11,
+ "tris": 51054,
+ "vertices": 34912,
  "animations": 0,
  "messages": [
   "UNUSED_OBJECT: This object may be unused.",

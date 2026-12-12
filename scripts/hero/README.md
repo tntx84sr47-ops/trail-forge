@@ -18,3 +18,9 @@ node scripts/hero/validate-glb.mjs file.glb                       # Khronos vali
 exact-plane hems, 11-21 mm loose, >= 5 mm clear of the skin, procedural greyscale weave / grain x colour factor (real-world tile size via per-face triplanar UV).
 `render_views.py -- FILE.blend OUT_DIR back,side,feet,hands,torso,head-back` renders extra review views with the same studio light.
 Game: `?herov2=hero-g1-father-a-starter`. Delivery paths: `art-src/hero-v2/wardrobe/`, `docs/hero/wardrobe/`.
+
+## Hair + brows (H06, LEAD executor)
+`hero_hair.py`: thin scalp shell + alpha-cut hair cards (flow radial from the crown with a side sweep, long on top / short at the sides and nape, fringe over the hairline) + brow ribbons;
+procedural strand textures. `glb_patch.py` sets alphaMode MASK on the card materials after export (the Blender exporter writes BLEND). `build_all.sh` rebuilds the three
+father candidates and the starter-outfit father, places files and regenerates `docs/hero/faces/fathers-candidates-sheet.png` (`contact_sheet.py`, Pillow).
+Do not name committed renders `*face*.png`: `.gitignore` drops them (use `portrait`, `closeup`).
