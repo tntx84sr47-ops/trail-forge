@@ -1,0 +1,757 @@
+{
+  "status": "sampled local high-eye anterior projection corrective candidates; not an approved blink or collision solver",
+  "recipeCommit": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+  "coordinateReplayBlob": "2b578282e8cc616a4884a297d392d73d4f90669b",
+  "expressionBlob": "86ed7746303f442db8c726260dd5473ba583944f",
+  "highEyeBlob": "a1c3e141a385f171ec65eef16054173d1070969c",
+  "baseBlob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "units": "raw dm, original source vertex ID",
+  "method": "For moved skin vertices initially in front of high eye mesh frontmost projected surface, measure same +Z ray at posed X/Y. Only newly behind surface vertices receive +Z corrective to front surface plus 0.05mm. No neutral corrections, no eye modification. 21 independently sampled states; do not interpolate as guaranteed clearance.",
+  "records": [
+    {
+      "name": "eye-left-closure",
+      "preexistingNeutralBehind": [
+        {
+          "id": 7747,
+          "neutralGapMm": -0.5456885550860546
+        },
+        {
+          "id": 7748,
+          "neutralGapMm": -0.8581664148334944
+        },
+        {
+          "id": 7749,
+          "neutralGapMm": -0.49250382260959125
+        },
+        {
+          "id": 7754,
+          "neutralGapMm": -0.32627986394777597
+        },
+        {
+          "id": 7765,
+          "neutralGapMm": -0.39832603095355523
+        },
+        {
+          "id": 7766,
+          "neutralGapMm": -0.1616599406046415
+        }
+      ],
+      "samples": [
+        {
+          "w": 0,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 0,
+          "correctedNonpositiveNormals": 0,
+          "rawMinCos": 0.9999999999999996,
+          "correctedMinCos": 0.9999999999999996,
+          "newFlags": []
+        },
+        {
+          "w": 0.05,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 0,
+          "correctedNonpositiveNormals": 0,
+          "rawMinCos": 0.9711435497874983,
+          "correctedMinCos": 0.9711435497874983,
+          "newFlags": []
+        },
+        {
+          "w": 0.1,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 0,
+          "correctedNonpositiveNormals": 0,
+          "rawMinCos": 0.8923615065275551,
+          "correctedMinCos": 0.8923615065275551,
+          "newFlags": []
+        },
+        {
+          "w": 0.15,
+          "rawCrossingCount": 1,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              13352,
+              0,
+              0,
+              0.001994361800245647
+            ]
+          ],
+          "maxCorrectionMm": 0.1994361800245647,
+          "rawNonpositiveNormals": 0,
+          "correctedNonpositiveNormals": 0,
+          "rawMinCos": 0.6824345248555607,
+          "correctedMinCos": 0.6824345248555607,
+          "newFlags": []
+        },
+        {
+          "w": 0.2,
+          "rawCrossingCount": 1,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              13352,
+              0,
+              0,
+              0.003125990138211076
+            ]
+          ],
+          "maxCorrectionMm": 0.3125990138211076,
+          "rawNonpositiveNormals": 0,
+          "correctedNonpositiveNormals": 0,
+          "rawMinCos": 0.39110804139908983,
+          "correctedMinCos": 0.39110804139908983,
+          "newFlags": []
+        },
+        {
+          "w": 0.25,
+          "rawCrossingCount": 2,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              13352,
+              0,
+              0,
+              0.00394624755318268
+            ],
+            [
+              13359,
+              0,
+              0,
+              0.000521728204967264
+            ]
+          ],
+          "maxCorrectionMm": 0.394624755318268,
+          "rawNonpositiveNormals": 0,
+          "correctedNonpositiveNormals": 0,
+          "rawMinCos": 0.129247064830971,
+          "correctedMinCos": 0.129247064830971,
+          "newFlags": []
+        },
+        {
+          "w": 0.3,
+          "rawCrossingCount": 2,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              13352,
+              0,
+              0,
+              0.004435458452669627
+            ],
+            [
+              13359,
+              0,
+              0,
+              0.0009475374876318217
+            ]
+          ],
+          "maxCorrectionMm": 0.4435458452669627,
+          "rawNonpositiveNormals": 1,
+          "correctedNonpositiveNormals": 1,
+          "rawMinCos": -0.05715603072832113,
+          "correctedMinCos": -0.05715603072832113,
+          "newFlags": []
+        },
+        {
+          "w": 0.35,
+          "rawCrossingCount": 2,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              13352,
+              0,
+              0,
+              0.004261650932010419
+            ],
+            [
+              13359,
+              0,
+              0,
+              0.001373685066439478
+            ]
+          ],
+          "maxCorrectionMm": 0.4261650932010419,
+          "rawNonpositiveNormals": 2,
+          "correctedNonpositiveNormals": 2,
+          "rawMinCos": -0.18071026116960065,
+          "correctedMinCos": -0.18071026116960065,
+          "newFlags": []
+        },
+        {
+          "w": 0.4,
+          "rawCrossingCount": 2,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              13352,
+              0,
+              0,
+              0.0037938390223102854
+            ],
+            [
+              13359,
+              0,
+              0,
+              0.0008619468875584175
+            ]
+          ],
+          "maxCorrectionMm": 0.3793839022310285,
+          "rawNonpositiveNormals": 2,
+          "correctedNonpositiveNormals": 2,
+          "rawMinCos": -0.4277428704854883,
+          "correctedMinCos": -0.4277428704854883,
+          "newFlags": []
+        },
+        {
+          "w": 0.45,
+          "rawCrossingCount": 1,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              13352,
+              0,
+              0,
+              0.0033257422912150165
+            ]
+          ],
+          "maxCorrectionMm": 0.33257422912150164,
+          "rawNonpositiveNormals": 2,
+          "correctedNonpositiveNormals": 2,
+          "rawMinCos": -0.647130384029524,
+          "correctedMinCos": -0.647130384029524,
+          "newFlags": []
+        },
+        {
+          "w": 0.5,
+          "rawCrossingCount": 1,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              13352,
+              0,
+              0,
+              0.0023812252214917002
+            ]
+          ],
+          "maxCorrectionMm": 0.23812252214917,
+          "rawNonpositiveNormals": 3,
+          "correctedNonpositiveNormals": 3,
+          "rawMinCos": -0.7607619601283395,
+          "correctedMinCos": -0.7607619601283395,
+          "newFlags": []
+        },
+        {
+          "w": 0.55,
+          "rawCrossingCount": 1,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              13352,
+              0,
+              0,
+              0.0009116180061319863
+            ]
+          ],
+          "maxCorrectionMm": 0.09116180061319863,
+          "rawNonpositiveNormals": 7,
+          "correctedNonpositiveNormals": 7,
+          "rawMinCos": -0.8219572227949059,
+          "correctedMinCos": -0.8219572227949059,
+          "newFlags": []
+        },
+        {
+          "w": 0.6,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 8,
+          "correctedNonpositiveNormals": 8,
+          "rawMinCos": -0.856725879101031,
+          "correctedMinCos": -0.856725879101031,
+          "newFlags": []
+        },
+        {
+          "w": 0.65,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 9,
+          "correctedNonpositiveNormals": 9,
+          "rawMinCos": -0.877187761114362,
+          "correctedMinCos": -0.877187761114362,
+          "newFlags": []
+        },
+        {
+          "w": 0.7,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 10,
+          "correctedNonpositiveNormals": 10,
+          "rawMinCos": -0.8893210402448775,
+          "correctedMinCos": -0.8893210402448775,
+          "newFlags": []
+        },
+        {
+          "w": 0.75,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 12,
+          "correctedNonpositiveNormals": 12,
+          "rawMinCos": -0.8962977918833471,
+          "correctedMinCos": -0.8962977918833471,
+          "newFlags": []
+        },
+        {
+          "w": 0.8,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 13,
+          "correctedNonpositiveNormals": 13,
+          "rawMinCos": -0.9063391006912135,
+          "correctedMinCos": -0.9063391006912135,
+          "newFlags": []
+        },
+        {
+          "w": 0.85,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 13,
+          "correctedNonpositiveNormals": 13,
+          "rawMinCos": -0.915359002227611,
+          "correctedMinCos": -0.915359002227611,
+          "newFlags": []
+        },
+        {
+          "w": 0.9,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 12,
+          "correctedNonpositiveNormals": 12,
+          "rawMinCos": -0.920984740529691,
+          "correctedMinCos": -0.920984740529691,
+          "newFlags": []
+        },
+        {
+          "w": 0.95,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 13,
+          "correctedNonpositiveNormals": 13,
+          "rawMinCos": -0.9243951501565327,
+          "correctedMinCos": -0.9243951501565327,
+          "newFlags": []
+        },
+        {
+          "w": 1,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 13,
+          "correctedNonpositiveNormals": 13,
+          "rawMinCos": -0.9262598859955187,
+          "correctedMinCos": -0.9262598859955187,
+          "newFlags": []
+        }
+      ]
+    },
+    {
+      "name": "eye-right-closure",
+      "preexistingNeutralBehind": [
+        {
+          "id": 1055,
+          "neutralGapMm": -0.5456885550860546
+        },
+        {
+          "id": 1056,
+          "neutralGapMm": -0.8613478378634687
+        },
+        {
+          "id": 1057,
+          "neutralGapMm": -0.49250382260959125
+        },
+        {
+          "id": 1062,
+          "neutralGapMm": -0.32627986394777597
+        },
+        {
+          "id": 1073,
+          "neutralGapMm": -0.39832603095355523
+        },
+        {
+          "id": 1074,
+          "neutralGapMm": -0.1616599406046415
+        }
+      ],
+      "samples": [
+        {
+          "w": 0,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 0,
+          "correctedNonpositiveNormals": 0,
+          "rawMinCos": 0.9999999999999996,
+          "correctedMinCos": 0.9999999999999996,
+          "newFlags": []
+        },
+        {
+          "w": 0.05,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 0,
+          "correctedNonpositiveNormals": 0,
+          "rawMinCos": 0.9711435497874983,
+          "correctedMinCos": 0.9711435497874983,
+          "newFlags": []
+        },
+        {
+          "w": 0.1,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 0,
+          "correctedNonpositiveNormals": 0,
+          "rawMinCos": 0.8923615065275551,
+          "correctedMinCos": 0.8923615065275551,
+          "newFlags": []
+        },
+        {
+          "w": 0.15,
+          "rawCrossingCount": 1,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              6756,
+              0,
+              0,
+              0.0022064477069232975
+            ]
+          ],
+          "maxCorrectionMm": 0.22064477069232974,
+          "rawNonpositiveNormals": 0,
+          "correctedNonpositiveNormals": 0,
+          "rawMinCos": 0.6824345248555607,
+          "correctedMinCos": 0.6824345248555607,
+          "newFlags": []
+        },
+        {
+          "w": 0.2,
+          "rawCrossingCount": 1,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              6756,
+              0,
+              0,
+              0.003203084711760617
+            ]
+          ],
+          "maxCorrectionMm": 0.3203084711760617,
+          "rawNonpositiveNormals": 0,
+          "correctedNonpositiveNormals": 0,
+          "rawMinCos": 0.39110804139908983,
+          "correctedMinCos": 0.39110804139908983,
+          "newFlags": []
+        },
+        {
+          "w": 0.25,
+          "rawCrossingCount": 2,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              6756,
+              0,
+              0,
+              0.00394624755318268
+            ],
+            [
+              6763,
+              0,
+              0,
+              0.000521728204967264
+            ]
+          ],
+          "maxCorrectionMm": 0.394624755318268,
+          "rawNonpositiveNormals": 0,
+          "correctedNonpositiveNormals": 0,
+          "rawMinCos": 0.129247064830971,
+          "correctedMinCos": 0.129247064830971,
+          "newFlags": []
+        },
+        {
+          "w": 0.3,
+          "rawCrossingCount": 2,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              6756,
+              0,
+              0,
+              0.004433221927043596
+            ],
+            [
+              6763,
+              0,
+              0,
+              0.0009475374876318217
+            ]
+          ],
+          "maxCorrectionMm": 0.4433221927043596,
+          "rawNonpositiveNormals": 1,
+          "correctedNonpositiveNormals": 1,
+          "rawMinCos": -0.05715603072832113,
+          "correctedMinCos": -0.05715603072832113,
+          "newFlags": []
+        },
+        {
+          "w": 0.35,
+          "rawCrossingCount": 2,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              6756,
+              0,
+              0,
+              0.004261650932010419
+            ],
+            [
+              6763,
+              0,
+              0,
+              0.001373685066439478
+            ]
+          ],
+          "maxCorrectionMm": 0.4261650932010419,
+          "rawNonpositiveNormals": 2,
+          "correctedNonpositiveNormals": 2,
+          "rawMinCos": -0.18071026116960065,
+          "correctedMinCos": -0.18071026116960065,
+          "newFlags": []
+        },
+        {
+          "w": 0.4,
+          "rawCrossingCount": 2,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              6756,
+              0,
+              0,
+              0.0037938390223102854
+            ],
+            [
+              6763,
+              0,
+              0,
+              0.0008619468875584175
+            ]
+          ],
+          "maxCorrectionMm": 0.3793839022310285,
+          "rawNonpositiveNormals": 2,
+          "correctedNonpositiveNormals": 2,
+          "rawMinCos": -0.4277428704854883,
+          "correctedMinCos": -0.4277428704854883,
+          "newFlags": []
+        },
+        {
+          "w": 0.45,
+          "rawCrossingCount": 1,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              6756,
+              0,
+              0,
+              0.0033257422912150165
+            ]
+          ],
+          "maxCorrectionMm": 0.33257422912150164,
+          "rawNonpositiveNormals": 2,
+          "correctedNonpositiveNormals": 2,
+          "rawMinCos": -0.647130384029524,
+          "correctedMinCos": -0.647130384029524,
+          "newFlags": []
+        },
+        {
+          "w": 0.5,
+          "rawCrossingCount": 1,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              6756,
+              0,
+              0,
+              0.0023812252214917002
+            ]
+          ],
+          "maxCorrectionMm": 0.23812252214917,
+          "rawNonpositiveNormals": 3,
+          "correctedNonpositiveNormals": 3,
+          "rawMinCos": -0.7607619601283395,
+          "correctedMinCos": -0.7607619601283395,
+          "newFlags": []
+        },
+        {
+          "w": 0.55,
+          "rawCrossingCount": 1,
+          "correctedCrossingCount": 0,
+          "correctionRows": [
+            [
+              6756,
+              0,
+              0,
+              0.0009116180061319863
+            ]
+          ],
+          "maxCorrectionMm": 0.09116180061319863,
+          "rawNonpositiveNormals": 7,
+          "correctedNonpositiveNormals": 7,
+          "rawMinCos": -0.8219572227949059,
+          "correctedMinCos": -0.8219572227949059,
+          "newFlags": []
+        },
+        {
+          "w": 0.6,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 8,
+          "correctedNonpositiveNormals": 8,
+          "rawMinCos": -0.856725879101031,
+          "correctedMinCos": -0.856725879101031,
+          "newFlags": []
+        },
+        {
+          "w": 0.65,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 9,
+          "correctedNonpositiveNormals": 9,
+          "rawMinCos": -0.877187761114362,
+          "correctedMinCos": -0.877187761114362,
+          "newFlags": []
+        },
+        {
+          "w": 0.7,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 10,
+          "correctedNonpositiveNormals": 10,
+          "rawMinCos": -0.8893210402448775,
+          "correctedMinCos": -0.8893210402448775,
+          "newFlags": []
+        },
+        {
+          "w": 0.75,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 12,
+          "correctedNonpositiveNormals": 12,
+          "rawMinCos": -0.8962977918833471,
+          "correctedMinCos": -0.8962977918833471,
+          "newFlags": []
+        },
+        {
+          "w": 0.8,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 13,
+          "correctedNonpositiveNormals": 13,
+          "rawMinCos": -0.9063391006912135,
+          "correctedMinCos": -0.9063391006912135,
+          "newFlags": []
+        },
+        {
+          "w": 0.85,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 13,
+          "correctedNonpositiveNormals": 13,
+          "rawMinCos": -0.915359002227611,
+          "correctedMinCos": -0.915359002227611,
+          "newFlags": []
+        },
+        {
+          "w": 0.9,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 12,
+          "correctedNonpositiveNormals": 12,
+          "rawMinCos": -0.920984740529691,
+          "correctedMinCos": -0.920984740529691,
+          "newFlags": []
+        },
+        {
+          "w": 0.95,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 13,
+          "correctedNonpositiveNormals": 13,
+          "rawMinCos": -0.9243951501565327,
+          "correctedMinCos": -0.9243951501565327,
+          "newFlags": []
+        },
+        {
+          "w": 1,
+          "rawCrossingCount": 0,
+          "correctedCrossingCount": 0,
+          "correctionRows": [],
+          "maxCorrectionMm": 0,
+          "rawNonpositiveNormals": 13,
+          "correctedNonpositiveNormals": 13,
+          "rawMinCos": -0.9262598859955187,
+          "correctedMinCos": -0.9262598859955187,
+          "newFlags": []
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Front projection is not a 3D collision, lid seal, or surface intersection test; pre-existing behind-surface points excluded from correction and require anatomical review. High source includes unapproved outer shell.",
+    "No automatic runtime application. Review the remaining normal changes and candidate correction smoothness in actual Blender. No low-eye correction inferred."
+  ],
+  "suggestions": "Inspect actual fitted high shell and eyelid thickness, use samples as optional local sculpt guidance only; confirm neutral, blink contact, gaze and real rendered closeups."
+}
