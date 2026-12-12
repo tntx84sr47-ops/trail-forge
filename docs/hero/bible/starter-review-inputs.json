@@ -263,6 +263,16 @@
         "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
         "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/receipt.json",
         "blob": "dc911fe0367010fa807550ad5a040e81f348c26d"
+      },
+      "head_integration": {
+        "commit": "fb6c10645348ea7ca7d2f31ca6082b1dfe793a53",
+        "path": "art-src/hero-v2/head/INTEGRATION.md",
+        "blob": "34937db54b4c8cc342c8f5ba8b402fcdb677a752"
+      },
+      "face_importer": {
+        "commit": "a9104997e4e1e9dbdbd881ad92fbd8e9448f9c35",
+        "path": "art-src/hero-v2/face-rig/import_face_targets.py",
+        "blob": "fdd4f989ceed4439cab96d03ab12c0c36763d647"
       }
     },
     "source_stage": {
@@ -288,7 +298,7 @@
     "order": [
       "Run latest H02 e9cda8b2 source stage once, keep the isolated worktree and five actual outputs with hashes.",
       "Load pristine source-authoring blend, validate original 13380 source IDs and 53 bone rig. Attach exact provisional H06 groom using pinned helper BEFORE arms-down rest and BEFORE adding face bones (helper requires 53 bones, identity pose/world matrices, <=2um source fit). Use original ef931508 and 20840dec atlas, not fringe refinement.",
-      "LEAD/H10 own rest bake: existing arms_down_rest applies H_Skin modifier only on body, not every separately weighted component. Attach wardrobe after rest bake on evaluated body, or explicitly bake all affected preattached meshes before changing rest; check preserved head-only groom and source IDs. No legacy add_underlayer_and_eyes (duplicates skin faces into garments). H05 face extension/fit must respect same source and evaluated transforms; verify actual head/eye rest positions before export.",
+      "LEAD/H10 own rest bake: inside existing arms_down_rest, after aim loop and OBJECT switch, BEFORE modifier_apply(H_Skin), capture actual H05 rest differential via pinned import_face_targets.capture_rest_bake(body, stage_dir, fresh_receipt); retain returned SHA256. Capture after function returns is too late. Preserve IDs and evaluate preattached meshes consistently; fit wardrobe after rest. Use exact H05 importer with actual source/receipt/SHA, no guessed transforms. No legacy add_underlayer_and_eyes. H03 layer already applied by H02 runner; do not apply twice. Neutral clothed review first, static expressions on separate disposable copies afterward.",
       "Fit separate H08 sewn wardrobe and footwear, H04 locked material prep on real clothed blend, no topology changes to source skin. Return actual unclipped front/profile/back/3-4, face and hands/shoes closeups, and full-body 956x440 review. H16 separate static acceptance from gait/sprint/stairs defects.",
       "Keep father A/B/C separate; no adult identity selection, final art approval, default or deploy."
     ],
@@ -357,6 +367,22 @@
       "status": "H01_FIRST_ASSEMBLY_ART_DIRECTION_FROZEN_PENDING_ACTUAL_EXECUTION",
       "scope": "No more disconnected optional asset variants or review-only diagnostics as substitute for actual source stage and clothed render. Existing provisional parts may be omitted only when optional trim/fit fails, recorded as incomplete art, not silently accepted.",
       "next": "LEAD designated Blender executor runs existing H02 runner and returns source-stage log + five actual outputs; H08 actual post-rest lower and tunic drape, H10 rig, H04 materials, H16 independent review. H01 resumes corrections from actual integrated images; H08/H15 fix demonstrated UV/LOD defects in their lanes, do not block source stage."
+    },
+    "rest_bake_capture": {
+      "status": "REQUIRED_CALL_SITE_RECONCILED_SOURCE_ONLY_NOT_EXECUTED",
+      "owner": "LEAD/H10",
+      "head_guide": {
+        "commit": "fb6c10645348ea7ca7d2f31ca6082b1dfe793a53",
+        "path": "art-src/hero-v2/head/INTEGRATION.md",
+        "blob": "34937db54b4c8cc342c8f5ba8b402fcdb677a752"
+      },
+      "face_importer": {
+        "commit": "a9104997e4e1e9dbdbd881ad92fbd8e9448f9c35",
+        "path": "art-src/hero-v2/face-rig/import_face_targets.py",
+        "blob": "fdd4f989ceed4439cab96d03ab12c0c36763d647"
+      },
+      "required_evidence": "Actual fresh measured differential receipt + returned SHA256, authoritative staged source and preserved 13380 IDs, evaluated baked positions and verified preattached groom. No relaxation or replacement with synthetic test results.",
+      "scope": "No new builder or face sculpt; no optional expression/lash gate before first neutral assembled render."
     }
   },
   "hair_refinement_review": {
