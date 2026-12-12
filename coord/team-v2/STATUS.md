@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 17:15 America/New_York (22:15Z). Exact tip: `origin/main` = `004ccda77` (H06 fringe).
+Refresh 2026-12-12 17:20 America/New_York (22:20Z). Exact tip: `origin/main` = `023d30e8e` (H06 A/B/C fringe).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes on main merges.
@@ -11,6 +11,7 @@ Refresh 2026-12-12 17:15 America/New_York (22:15Z). Exact tip: `origin/main` = `
 | `446985bca` | **H15** budget gate + high/med/low LOD set (opt-in `?herov2=…-{high,medium,low}`) |
 | `5b988f942` | **H10** selective wrist handAnchors on `hero-glb-live` (no L/R swap) |
 | `004ccda77` | **H06** less bowl-cap fringe; father-a + starter rebuilt; LOD refreshed PASS |
+| `023d30e8e` | **H06** same fringe on father-b/c; A/B/C sheet consistent |
 
 Public Pages no longer auto-publishes on every code push. Manual release when owner wants.
 
