@@ -44,9 +44,10 @@ const HAND_SOCKETS: { name: string; side: 'l' | 'r' }[] = [
 /** Baked clothes / hair give way to what the player actually WEARS: a worn item on a gear socket hides the baked part it replaces (a vest goes over the baked shirt, so the shirt stays). */
 const GEAR_HIDES: { socket: string; materials: string[] }[] = [
   { socket: 'gear-hat', materials: ['H_Hair', 'H_HairCards'] },
-  { socket: 'gear-pants', materials: ['H_Trousers'] },
-  { socket: 'gear-boot-l', materials: ['H_Boots', 'H_Sole'] },
-  { socket: 'gear-boot-r', materials: ['H_Boots', 'H_Sole'] },
+  // H15 LOD material merges: trousers→H_Cloth, boots+sole→H_Footwear (same hide rules).
+  { socket: 'gear-pants', materials: ['H_Trousers', 'H_Cloth'] },
+  { socket: 'gear-boot-l', materials: ['H_Boots', 'H_Sole', 'H_Footwear'] },
+  { socket: 'gear-boot-r', materials: ['H_Boots', 'H_Sole', 'H_Footwear'] },
 ];
 
 type Joints = { body: THREE.Object3D } & Partial<Record<JointKey, THREE.Object3D>>;
