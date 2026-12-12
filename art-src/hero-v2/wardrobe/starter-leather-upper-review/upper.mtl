@@ -1,0 +1,10 @@
+newmtl H08_WalnutLeatherReview
+Kd 0.335 0.224 0.155
+Ks 0.06 0.06 0.06
+Ns 12
+map_Kd ../materials/walnut-leather-review/basecolor.png
+
+newmtl H08_LinenStitchReview
+Kd 0.37 0.26 0.15
+Ks 0.02 0.02 0.02
+Ns 4
