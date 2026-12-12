@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 13:25 America/New_York (18:25Z). Exact tip: `origin/main` = `f7bfa21f2` (H03 face + H10/H15 low gear mats).
+Refresh 2026-12-12 13:45 America/New_York (18:45Z). Exact tip: `origin/main` = `a395946b5` (H07 grip + H04 UV preflight).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -7,16 +7,15 @@ Refresh 2026-12-12 13:25 America/New_York (18:25Z). Exact tip: `origin/main` = `
 ## Landed (main)
 | Commit | What |
 |---|---|
-| `a5d4b88cc` | H08 sash + H05 eyes |
-| `f7bfa21f2` | **H03 neutral face + H10/H15 low LOD Cloth/Footwear** |
+| `f7bfa21f2` | H03 face + H10/H15 low gear mats |
+| `a395946b5` | **H07 axe grip e2e + H04 UV preflight** |
 
 ## HERO wave result
 | Card | State | Evidence |
 |---|---|---|
-| H03 | **DONE this wave** (provisional) | `docs/hero/body/h03-father-a-neutral-20261212.json` |
-| H10/H15 | **DONE this wave** | low mats Cloth+Footwear; lod PASS |
-| H08/H05/H06 | DONE prior | sash/eyes/hairline |
-| H16 | REVIEW / HOLD art | export+motion PASS |
+| H07 | **DONE this wave** | tool-wrist ~55mm; `docs/hero/qa/h07-grip-20261212.json` |
+| H04 | **PREFLIGHT PASS** | UV present; no G1.7 bind yet |
+| H16 | REVIEW / HOLD art | motion 7/7; contact PASS_TOOL_WRIST |
 | H01 | WAITING | owner A/B/C |
 
 Starter sha16 `d178a4cf1b1e0d49`. Public release **not** dispatched.
