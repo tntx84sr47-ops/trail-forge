@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "status": "OWNER_APPROVED_G1_BASE_BUILT_FINAL_ART_PENDING",
+  "direction": "Grounded Naturalism",
+  "base_commit": "f25d5eb43c4ac152d59d8167ab5ee80015ddfcab",
+  "original": {
+    "filename": "a_highly_detailed_realistic_character_turnaround.png",
+    "width": 1536,
+    "height": 1024,
+    "sha256": "c68463b02a6b9a0c43a51b5a932f21f920292797716506c277c2ee723b159b51",
+    "storage": "H01 owner chat only"
+  },
+  "preview": {
+    "path": "starter-review-preview.jpg",
+    "width": 384,
+    "height": 256,
+    "bytes": 5219,
+    "sha256": "e64807c04f7650c1e70bed3e19210b4ad9162d65a75cf190b411a1ed926a1ee0",
+    "git_blob": "f22bca7b586c2b48fe8d8048f6b696668915b460",
+    "encoding": "JPEG quality 20"
+  },
+  "owner_approval": {
+    "status": "APPROVED",
+    "direction": "Grounded Naturalism",
+    "concept_review_commit": "36ad3571daf779ce0bda1785525da3c49a18a4cc",
+    "evidence": "Explicit project owner instruction in H01 chat",
+    "verbatim": "Утверждаю концепт Grounded Naturalism и CC0 MakeHuman как анатомическую основу. Передай решение Lead и запускай производство."
+  },
+  "legal_source_approval": {
+    "status": "APPROVED_AS_ANATOMICAL_BASE",
+    "source": "MakeHuman CC0",
+    "upstream_commit": "a8bc2d54ff0ac92e78ff71431b1023eda42bf482",
+    "escrow_commit": "b568ca6c3bb21b820ce64bc396a56d1c89efd0e4",
+    "base_obj_git_blob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "source_manifest_git_blob": "ce4185e4a779a58a72515d34c3a43ed82b8381a0",
+    "conditions": "Use legal CC0 assets as authoring input only; preserve source provenance, author individual joined anatomy; no approval of raw base as final art or unlicensed additions."
+  },
+  "executor": null,
+  "limitations": [
+    "not 3D or calibrated orthography",
+    "costume era provisional",
+    "preview not adequate for fine sculpt detail",
+    "original not in GitHub"
+  ],
+  "production_dispatch": {
+    "status": "REAL_BASE_BUILT_SPECIALIST_ART_EXECUTION_PENDING",
+    "issue": 1402,
+    "first_milestone": "One individually authored clothed starter candidate using actual MPFB2 source and shared rig; adult calibration remains distinct.",
+    "release_approval": false
+  },
+  "production_source": {
+    "status": "LEAD_BUILT_REAL_G1_BASE",
+    "main_commit": "06342635368f21eeda9442bb04366e0d4742ae15",
+    "upstream": "makehumancommunity/mpfb2",
+    "upstream_commit": "3dd4b202ab5c2f1ac47e391d89302e0258ca3803",
+    "path": "art-src/hero-v2/mh-cc0/",
+    "provenance_git_blob": "10c0419da6b0fd72bc3070640255851cd9c30094",
+    "base_obj_git_blob": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "rig": "MPFB2 game_engine 53-bone (final runtime mapping pending H10/LEAD)",
+    "builder_git_blob": "106915f20039acd6bddf9da8dcc9f421e554f8cf",
+    "adult_calibration_glb": "5046fe7cd3d18b9c0b287f7457fefe8bfee4521f",
+    "base_executor": "LEAD Claude session 01AHmGPYZZ9UPPPRXpTJPmfH",
+    "art_acceptance": "HOLD",
+    "first_art_target": "Approved adolescent identity; actual age-specific starter recipe and execution sequence to be coordinated with LEAD/H02/H14",
+    "supersedes": "Earlier MakeHuman default 163-bone escrow as active production rig; retain as reference only. H02 a1254e6e superseded by H02 #1402 7640317045."
+  },
+  "first_art_review": {
+    "status": "H01_AUTHORIZED_FOR_ONE_ART_REVIEW_BUILD_ONLY",
+    "path": "starter-review-recipe.json",
+    "body_proposal": "https://github.com/tntx84sr47-ops/trail-forge/issues/1402#issuecomment-7640558732",
+    "head_layer": "16e135352df304bd4bc40f48f583f5e8a82a5ac8",
+    "combined_execution": false
+  }
+}
