@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T23:20:50.160Z",
+  "utc": "2026-12-12T23:24:17.039Z",
   "setup": {
     "player": {
       "x": 28,
@@ -17,7 +17,7 @@
     "anim": "craft",
     "queue": 1,
     "recipe": "craft_plank",
-    "progress": 5.449999999999999,
+    "progress": 5.3999999999999995,
     "duration": 10,
     "toolChildren": 1,
     "toolVisible": true,
@@ -33,10 +33,10 @@
       "hand_r": 0.083,
       "middle_01_r": 0.036,
       "thumb_01_r": 0.046,
-      "index_03_r": 0.019,
+      "index_03_r": 0.018,
       "middle_03_r": 0.016,
-      "hand_l": 1.046,
-      "middle_01_l": 1.101
+      "hand_l": 1.045,
+      "middle_01_l": 1.1
     }
   },
   "stats": {
