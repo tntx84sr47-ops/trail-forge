@@ -1,0 +1,48 @@
+--- a/client/src/actors/grounding.ts
++++ b/client/src/actors/grounding.ts
+@@ -28,6 +28,8 @@
+   private prevYaw=0;private speed0=0;private dx=0;private dz=0;private length=.55;private moving=0;
+   private accel=0;private turn=0;private jumpT=0;private landT=1;private previousAnim='idle';
+   reviewStop: {x:number,z:number,safe:boolean}|null=null;
++  private readonly weightPilot=typeof location!=='undefined'&&new URLSearchParams(location.search).get('adultstopweight')==='1';
++  private weightLast=0;private weightOwned=false;private weightBaseX=0;reviewWeight=0;
+   reviewStopState='off';private stopElapsed=0;private stopLead=0;private stopFeet=[{x:0,z:0,lift:0,endX:0,endZ:0},{x:0,z:0,lift:0,endX:0,endZ:0}];
+   private stopJustReleased=false;
+   private directionWidth=0;private sideMix=0;private sideEntry=false;
+@@ -161,6 +163,7 @@
+     }
+   }
+   releaseAdultSole():void{
++    if(this.weightOwned){this.j.body.position.x=this.weightBaseX;this.weightOwned=false;}this.reviewWeight=0;
+     if(this.L.adultOwned){this.j.legL.foot?.quaternion.copy(this.L.adultBase);this.L.adultOwned=false;}
+     if(this.R.adultOwned){this.j.legR.foot?.quaternion.copy(this.R.adultBase);this.R.adultOwned=false;}
+   }
+@@ -184,8 +187,28 @@
+     this.appliedOnce=true;
+     j.body.position.y-=this.pelvis;
+     j.body.updateWorldMatrix(true,true);
++    this.applyReviewWeight(stiffLeft,dt);
+     if(!stiffLeft){this.solve(this.L,j.legL);this.adultContact(this.L,j.legL);this.lockAdultContact(this.L,j.legL);}this.solve(this.R,j.legR);this.adultContact(this.R,j.legR);this.lockAdultContact(this.R,j.legR);
+   }
++  /** Bounded lateral pelvis offset during explicit stop support; not physical COM. */
++  private applyReviewWeight(stiff:boolean,dt:number):void{
++    if(!this.weightPilot||stiff||!this.L.adultSole||!this.R.adultSole||this.reviewStopState==='off'||this.L.sample.stance===this.R.sample.stance||this.j.body.parent!==this.root){this.weightLast=0;return;}
++    const j=this.j,feet=[this.L,this.R],legs=[j.legL,j.legR],support=this.L.sample.stance?this.L:this.R;
++    const u=clamp(this.reviewStopState==='land'?this.stopElapsed/.20:(this.stopElapsed-.20)/.22,0,1);
++    this.local.copy(support.target);this.root.worldToLocal(this.local);
++    const base=j.body.position.x,raw=clamp((this.local.x-base)*.65,-.04,.04)*Math.sin(Math.PI*u)**2;
++    const remaining=(1-u)*(this.reviewStopState==='land'?.20:.22),cap=.35*remaining;
++    const desired=clamp(clamp(raw,this.weightLast-.35*dt,this.weightLast+.35*dt),-cap,cap);
++    if(Math.abs(desired)<1e-6){this.weightLast=0;return;}
++    // Do not worsen existing geometric distance/roll envelopes before IK.
++    const reach=(i:number)=>{const l=legs[i];this.local.copy(feet[i].target);j.body.worldToLocal(this.local);this.local.sub(l.hip.position);const down=Math.max(.015,-this.local.y);return [Math.hypot(this.local.x,this.local.y,this.local.z),Math.abs(Math.atan2(this.local.x,down))];};
++    const baseline=legs.map((_,i)=>reach(i));
++    let chosen=0;
++    for(let n=0;n<8;n++){const shift=desired*Math.pow(.5,n);j.body.position.x=base+shift;j.body.updateWorldMatrix(true,false);
++      if(legs.every((l,i)=>{const [d,r]=reach(i),max=Math.abs(l.knee!.position.y)+Math.abs(l.foot!.position.y)-.018;return d<=Math.max(max,baseline[i][0])+1e-6&&r<=Math.max(.45+.10*this.sideMix,baseline[i][1])+1e-6;})){chosen=shift;break;}}
++    this.weightLast=chosen;j.body.position.x=base+chosen;j.body.updateWorldMatrix(true,true);
++    if(chosen!==0){this.weightBaseX=base;this.weightOwned=true;this.reviewWeight=chosen;}
++  }
+   /** Idle-only alternating angular steps. No root or gameplay state writes. */
+   private updatePivot(anim:string,speed:number,dt:number,stiff:boolean):void{
+     if(!this.pivotPilot)return;
