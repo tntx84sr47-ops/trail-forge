@@ -1,0 +1,19 @@
+{
+  "status": "REFERENCE_ONLY",
+  "action": "H12_reference_craft",
+  "frames": 38,
+  "bones": 53,
+  "channels": 159,
+  "durationSec": 19.965900421142578,
+  "originalBytes": 3420064,
+  "outputBytes": 3536404,
+  "originalBufferPrefixBytes": 3387184,
+  "sourceAssetSHA256": "d178a4cf1b1e0d49569d03ef0388f1458c0fbf0866671e8cf2a5a556e8e319bf",
+  "limitations": [
+    "same exact asset only",
+    "no root motion",
+    "not authored contact or final animation",
+    "not visual or native validation"
+  ],
+  "outputSHA256": "28d59b0dcfd0510edfea503fc86b9f5d773598649a1993248b268f839556a545"
+}

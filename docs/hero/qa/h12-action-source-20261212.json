@@ -1,0 +1,34 @@
+{
+  "role": "H12",
+  "utc": "2026-12-12T18:19Z",
+  "main_base": "6724ce225",
+  "candidate": "hero-g1-father-a-starter",
+  "starter_sha256": "d178a4cf1b1e0d49569d03ef0388f1458c0fbf0866671e8cf2a5a556e8e319bf",
+  "adapterBlob": "e34a71ef053622334ca3cd5004a05037ec273478",
+  "schema": "trail-frontier-h12-source-motion/1",
+  "status": "SOURCE_ACQUIRED + REFERENCE_CLIPS",
+  "actions": {
+    "gather": { "frames": 56, "durationMs": 29215.5, "clip": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-gather-h12.glb" },
+    "craft": { "frames": 38, "durationMs": 19965.9, "clip": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-craft-h12.glb" },
+    "carry": { "frames": 34, "durationMs": 18065.9, "clip": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.glb" },
+    "mount": { "frames": 31, "durationMs": 15382.7, "clip": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.glb" }
+  },
+  "tooling": {
+    "capture": "art-src/hero-v2/anim-actions/capture-live-actions.mjs",
+    "build": "art-src/hero-v2/anim-actions/build-reference-clip.mjs",
+    "unit_tests": "11/11 PASS"
+  },
+  "evidence_shots": {
+    "gather_hit": "docs/hero/actions/gather-20261212/gather-after-hit-956x440.png",
+    "craft_working": "docs/hero/actions/craft-20261212/craft-working-956x440.png",
+    "carry_held": "docs/hero/actions/carry-20261212/carry-held-956x440.png",
+    "mount_seated": "docs/hero/actions/mount-20261212/mount-seated-956x440.png"
+  },
+  "limitations": [
+    "reference-only editable glTF Actions for Blender",
+    "no root motion",
+    "not authored contact or final animation",
+    "not visual/native/device approval"
+  ],
+  "pages_dispatch": false
+}

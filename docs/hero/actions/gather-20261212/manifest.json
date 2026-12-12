@@ -1,0 +1,30 @@
+{
+  "source": {
+    "git": "6724ce225ac947ee8607ab72c1801d8c171d6af2",
+    "dirty": true,
+    "adapterBlob": "e34a71ef053622334ca3cd5004a05037ec273478",
+    "model": "hero-g1-father-a-starter",
+    "url": "http://127.0.0.1:4851/?jac=0&herov2=hero-g1-father-a-starter",
+    "viewport": [
+      956,
+      440
+    ]
+  },
+  "results": [
+    {
+      "action": "gather",
+      "result": {
+        "frameCount": 56,
+        "durationMs": 29215.5,
+        "maxGapMs": 666.5999999999985
+      },
+      "failure": null,
+      "errors": [],
+      "asset": {
+        "sha256": "d178a4cf1b1e0d49569d03ef0388f1458c0fbf0866671e8cf2a5a556e8e319bf",
+        "bytes": 3420064,
+        "url": "http://127.0.0.1:4851/assets/hero-v2/hero-g1-father-a-starter.glb"
+      }
+    }
+  ]
+}
