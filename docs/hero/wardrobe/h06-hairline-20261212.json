@@ -1,0 +1,44 @@
+{
+  "role": "H06",
+  "utc": "2026-12-12T17:45Z",
+  "main_base_before": "4e1d860b7",
+  "candidate": "hero-g1-father-a-starter",
+  "executor": "Cursor Lead bpy + hero_hair/build_hero_g1",
+  "changes": [
+    "irregular scalp hairline (widow peak + asymmetric temples + jagged edge)",
+    "wilder layered fringe (gaps/long locks)",
+    "temple side-locks break bowl silhouette"
+  ],
+  "hair": {
+    "cards": 975,
+    "brows": 2,
+    "stubble": 220
+  },
+  "macro": {
+    "gender": 1.0,
+    "age": 0.58,
+    "muscle": 0.68,
+    "weight": 0.5,
+    "height": 0.56,
+    "proportions": 0.72,
+    "race": [
+      0.1,
+      0.1,
+      0.8
+    ]
+  },
+  "starter_sha16": "9a6b3313ad870075",
+  "blend": "art-src/hero-v2/wardrobe/hero-g1-father-a-starter.blend",
+  "glb": "client/public/assets/hero-v2/hero-g1-father-a-starter.glb",
+  "evidence": {
+    "portrait": "docs/hero/wardrobe/hero-g1-father-a-starter-portrait-front.png",
+    "portrait_side": "docs/hero/wardrobe/hero-g1-father-a-starter-portrait-side.png",
+    "side": "docs/hero/wardrobe/hero-g1-father-a-starter-side.png",
+    "head_back": "docs/hero/wardrobe/hero-g1-father-a-starter-head-back.png",
+    "game_closeup": "docs/hero/game/hero-v2-father-a-starter-closeup-956x440.png"
+  },
+  "lod": "docs/hero/portability/lod/hero-g1-father-a-starter-lod-receipt.json",
+  "motion": "lead-hero-v2 6/6",
+  "pages_dispatch": false,
+  "parallel_systems": false
+}

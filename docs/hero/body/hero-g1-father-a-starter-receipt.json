@@ -157,8 +157,8 @@
     }
   ],
   "bones": 53,
-  "vertices": 32604,
-  "polygons": 26208,
+  "vertices": 33271,
+  "polygons": 26476,
   "materials": [
     "H_Skin",
     "H_Shirt",
@@ -175,36 +175,36 @@
   ],
   "files": {
     "hero-g1-father-a-starter.blend": {
-      "bytes": 2249740,
-      "sha256": "61dc95a01c33484341e507c6f403879352f87bbd10573570f8a4950bd2e0335f"
+      "bytes": 2260440,
+      "sha256": "e5f7f07573c2f49cda7fa8b48028d182173191041547e9e9905e06c3a7b683ee"
     },
     "hero-g1-father-a-starter.glb": {
-      "bytes": 3332648,
-      "sha256": "6ebac241d65ea62474d2ad84574d9df28c7a76e9763d48c4e11edcfbc66c7178"
+      "bytes": 3378620,
+      "sha256": "9a6b3313ad870075c875d03ab8774308abe126b68dd2c6b3b5297fe67d0cfa9f"
     },
     "hero-g1-father-a-starter-front.png": {
-      "bytes": 897367,
-      "sha256": "c9e3ced0781df5eb41b8787c3f98a8bad4d79afeaa2f8adb66c172a5bc01a422"
+      "bytes": 898077,
+      "sha256": "8a056f8631a194541fc710f5cfcb19d8e10f2c49cd390674a4951f2d525264ff"
     },
     "hero-g1-father-a-starter-portrait-front.png": {
-      "bytes": 948545,
-      "sha256": "597be7d937dcdea1889991c8b4ae39f02c937d572ea0dd9507452f4743b8747c"
+      "bytes": 949342,
+      "sha256": "d3fb1a9805b0b9ddb46b89ab7671caa4ea8f54650632cb677a036d4024f51108"
     },
     "hero-g1-father-a-starter-portrait-side.png": {
-      "bytes": 958772,
-      "sha256": "bf7ad0f29afb8f25be11fbba9c752f48199633cb56a4443710d7404a21a45244"
+      "bytes": 962347,
+      "sha256": "040396424e41315385c04b00e11ff03a7a8368e584910f3148d86cf9ba92f5a3"
     },
     "hero-g1-father-a-starter-portrait-three-quarter.png": {
-      "bytes": 962604,
-      "sha256": "cbbb45beb376fa898af5366e17f599d439a39cc8252ae9f29d678081ee9f861b"
+      "bytes": 970407,
+      "sha256": "ea54e0a61c2a385ee7b04d7806a2123a0c35ab9b73344afa72b28512a49124af"
     },
     "hero-g1-father-a-starter-three-quarter.png": {
-      "bytes": 880038,
-      "sha256": "f3ee4c8dcb72f47b9d4cb5f3080e20b1e4d2c3883b3d3213c4bb1577afd95c81"
+      "bytes": 880778,
+      "sha256": "494580ed2205a5d8396e90ab1cfe42dddf8112892c7faa5fd4f5ae428e759c2f"
     }
   },
   "hair": {
-    "cards": 920,
+    "cards": 975,
     "brows": 2,
     "stubble": 220
   },

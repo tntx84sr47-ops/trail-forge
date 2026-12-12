@@ -446,7 +446,8 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
         # hair: a short cut grown from the scalp faces of the body above a hairline (eye line + forehead / temple / ear / nape), offset, relaxed,
         # kept clear of the skin; cylindrical UV so the strand texture runs top to bottom. The real groom is H06's job.
         ec = (eyes["l"] + eyes["r"]) / 2
-        hl_pts = [(-0.06, 0.064), (0.02, 0.060), (0.06, 0.042), (0.095, 0.022), (0.125, -0.005), (0.16, -0.05), (0.21, -0.085)]
+        # H06: irregular adult hairline — slight widow's peak, asymmetric temples, micro jagged edge (not a bowl rim).
+        hl_pts = [(-0.06, 0.066), (0.00, 0.058), (0.04, 0.052), (0.075, 0.038), (0.105, 0.018), (0.135, -0.008), (0.17, -0.048), (0.22, -0.088)]
         def hairline(dy):
             if dy <= hl_pts[0][0]:
                 return hl_pts[0][1]
@@ -456,7 +457,12 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
             return hl_pts[-1][1]
         def region_hair(f):
             c = f.calc_center_median()
-            return abs(c.x) < 0.11 and c.z > ec.z - 0.095 and c.z > ec.z + hairline(c.y - ec.y)
+            dy = c.y - ec.y
+            base = hairline(dy)
+            peak = 0.010 * smooth01((0.018 - abs(c.x)) / 0.018) * smooth01((-dy - 0.015) / 0.05)
+            temple = (0.014 if c.x > 0 else 0.009) * smooth01((abs(c.x) - 0.050) / 0.045)
+            jag = 0.0035 * math.sin(c.x * 92.0 + c.y * 47.0)
+            return abs(c.x) < 0.115 and c.z > ec.z - 0.095 and c.z > ec.z + base - peak + temple + jag
         before = {f for f in bm.faces}
         faces = [f for f in nude if region_hair(f)]
         require(len(faces) > 150, f"hair: too few faces {len(faces)}")
@@ -487,11 +493,11 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
             for lp in f.loops:
                 co = lp.vert.co
                 lp[uvl].uv = (4 * (math.atan2(co.x - crown.x, -(co.y - crown.y)) / (2 * math.pi) + 0.5), (co - crown).length / rmax * 1.4)
-        # Father/adult: slightly wilder fringe than the default (H06 — less bowl silhouette).
+        # Father/adult: wilder layered fringe (H06 — irregular hairline + side locks).
         ncards = hh.add_hair_cards(
             bm, bvh, newf, deform, body.vertex_groups["head"].index, card_idx, ec,
-            seed=5, fringe=110, low=260,
-            style=dict(top_len=0.064, side_len=0.016, front_len=0.034, sweep_deg=48.0, lift=0.095),
+            seed=7, fringe=130, low=280, count=600,
+            style=dict(top_len=0.070, side_len=0.015, front_len=0.038, sweep_deg=52.0, lift=0.088),
         )
         hair_report["cards"] = ncards
         hair_report["brows"] = hh.add_brows(bm, bvh, deform, body.vertex_groups["head"].index, brow_idx, eyes, ec.y)

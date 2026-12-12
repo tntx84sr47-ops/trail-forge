@@ -136,15 +136,19 @@ def add_hair_cards(bm, bvh, shell_faces, deform, head_idx, mat_index, eye_center
         length = (st["side_len"] + (st["top_len"] - st["side_len"]) * up) * (1 - front) + st["front_len"] * front
         length *= 0.85 + 0.3 * rng.random()
         if is_fringe:
-            # Irregular hairline: skip ~18% of fringe samples (gaps) and vary length hard.
-            if rng.random() < 0.18:
+            # Irregular hairline: skip ~28% (gaps / peaks), hard length scatter, occasional long lock.
+            if rng.random() < 0.28:
                 continue
-            length = st["front_len"] * (0.55 + 0.85 * rng.random())
+            length = st["front_len"] * (0.42 + 1.05 * rng.random())
+            if rng.random() < 0.12:
+                length *= 1.35  # layered lock over the brow
         if is_low:
-            length = 0.024 * (0.7 + 0.55 * rng.random())
+            length = 0.022 * (0.65 + 0.70 * rng.random())
+            if abs(p.x) > 0.055 and rng.random() < 0.15:
+                length *= 1.45  # temple side-lock, breaks the bowl silhouette
         if length < 0.012:
             continue
-        lift = st["lift"] * length * (0.55 + 0.7 * up) * (1.05 if front > 0.3 else 1.0)
+        lift = st["lift"] * length * (0.50 + 0.75 * up) * (1.0 if front > 0.3 else 1.0)
         # direction: radial from the crown along the head, a side sweep that grows toward the front
         t = (Vector((0, 0, -1)) * 0.06 + (p - crown).normalized() * 0.02) if is_low else p - crown  # low cards: gravity
         t = (t - nrm * t.dot(nrm))
