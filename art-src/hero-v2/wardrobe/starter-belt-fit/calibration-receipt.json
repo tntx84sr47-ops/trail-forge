@@ -1,0 +1,61 @@
+{
+  "status": "STATIC_FIT_CANDIDATE_NOT_APPROVED",
+  "mode": "adult-calibration-only",
+  "source_blob": "24c6836e8d408e3dd6db04847240fbd72591bfb0",
+  "source_vertices": 6035,
+  "source_triangles": 9616,
+  "belt_region_triangles": 546,
+  "center_xz_m": [
+    0,
+    0.025
+  ],
+  "center_height_m": 1.075,
+  "width_m": 0.036,
+  "thickness_radial_m": 0.0026,
+  "vertices": 2838,
+  "triangles": 4608,
+  "welded_bad_edges": 0,
+  "min_triangle_area_m2": 0.000006212737833043868,
+  "min_positive_uv_area": 0.0015183566201856123,
+  "inner_perimeters_m": [
+    0.8433797934996904,
+    0.8417662713786956,
+    0.8403969952161935,
+    0.8391919379635018,
+    0.838449313947473,
+    0.8384514511306513,
+    0.8388046712475239,
+    0.8396910950277601,
+    0.8410551998039977
+  ],
+  "sample_count": 15360,
+  "initial_gap_m": [
+    0.00037666622703036445,
+    0.0010155169746336734
+  ],
+  "final_gap_m": [
+    0.00037666622703036445,
+    0.0010155169746336734
+  ],
+  "negative_samples": 0,
+  "near_2mm_fraction": 1,
+  "limitations": "Actual garment radial outer surface only, discrete sample clearance, no physical compression, true contact, closed-volume collision, seam or fastening, cloth physics, weights, Blender/game or art acceptance.",
+  "negative_controls": [
+    {
+      "name": "bad basis",
+      "result": "PASS",
+      "rejection": "bad coordinate config"
+    },
+    {
+      "name": "wrong height",
+      "result": "PASS",
+      "rejection": "belt outside garment"
+    },
+    {
+      "name": "outside center",
+      "result": "PASS",
+      "rejection": "no cloth section ray"
+    }
+  ],
+  "execution": "Exact core function executed in V8 on existing adult tunic OBJ; Node CLI and Blender not executed; no adult output committed."
+}
