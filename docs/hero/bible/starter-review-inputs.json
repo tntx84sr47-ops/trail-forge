@@ -258,6 +258,11 @@
         "commit": "cd7b6521c4761dc261bf7d3cfa3e18ee425ca9a8",
         "path": "art-src/hero-v2/wardrobe/starter-belt-fit/fit.mjs",
         "blob": "cea0808152fedbd65a72ebe5f2571c461ee1c501"
+      },
+      "textile_receipt": {
+        "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+        "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/receipt.json",
+        "blob": "dc911fe0367010fa807550ad5a040e81f348c26d"
       }
     },
     "source_stage": {
@@ -575,6 +580,121 @@
         "min_sampled_shoe_clearance_m": 0.0010520588099536751
       },
       "fit_instruction": "Use only as preliminary dimensional/clearance guide when authoring fitted gathered hem and wrap layers on actual same post-rest body. Do not merge the 6656 triangle standalone tube automatically, do not change locked shoe or lower pattern, do not stretch it into final wraps. Existing OBJ is glTF Y-up: explicit basis conversion to Blender Z-up required. Re-measure actual lower drape and sole/ankle contact, then author light woven irregular layered wraps, preserve ankle flex, no visible skin gap in intended outfit. Actual overlap after simulation and motion not proved. H08/H07/H10 own geometry and skinning; H16 independent review."
+    },
+    "textile_review": {
+      "status": "H01_ACCEPTS_EXISTING_TEXTILE_PAIR_FOR_FIRST_FITTED_ART_REVIEW_ONLY",
+      "receipt": {
+        "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+        "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/receipt.json",
+        "blob": "dc911fe0367010fa807550ad5a040e81f348c26d"
+      },
+      "maps": {
+        "dark-wool-basecolor.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/dark-wool-basecolor.png",
+          "blob": "f120cad58da6f313c436e2d4c2e51685e6bba8e5",
+          "bytes": 196960,
+          "role": "PROVISIONAL_MATERIAL_INPUT"
+        },
+        "dark-wool-normal-gl.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/dark-wool-normal-gl.png",
+          "blob": "f5f2936baa9864767b780ca5fceddfde6644b2f3",
+          "bytes": 196947,
+          "role": "PROVISIONAL_MATERIAL_INPUT"
+        },
+        "dark-wool-orm.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/dark-wool-orm.png",
+          "blob": "314fc6a20b3e8ae9516ede61cbf0e6f857ca5596",
+          "bytes": 196947,
+          "role": "PROVISIONAL_MATERIAL_INPUT"
+        },
+        "dark-wool-preview.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/dark-wool-preview.png",
+          "blob": "0a2a78fa088d0dcfed5bff30cc876c8d057ae228",
+          "bytes": 196960,
+          "role": "REVIEW_SWATCH_NOT_RUNTIME"
+        },
+        "light-wrap-basecolor.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/light-wrap-basecolor.png",
+          "blob": "7cc3433dbdcd2978d0d640c7a361baa00bbc2d70",
+          "bytes": 196960,
+          "role": "PROVISIONAL_MATERIAL_INPUT"
+        },
+        "light-wrap-normal-gl.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/light-wrap-normal-gl.png",
+          "blob": "6d4590b08b552897299815ad970204d4350ea028",
+          "bytes": 196947,
+          "role": "PROVISIONAL_MATERIAL_INPUT"
+        },
+        "light-wrap-orm.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/light-wrap-orm.png",
+          "blob": "c8bcff7400c96d4ba35fe409c0ed3a5a0f7a037e",
+          "bytes": 196947,
+          "role": "PROVISIONAL_MATERIAL_INPUT"
+        },
+        "light-wrap-preview.png": {
+          "commit": "b88eaea2b9e5a20f55b78a49289b50c48f9522b2",
+          "path": "art-src/hero-v2/wardrobe/materials/starter-textiles-review/light-wrap-preview.png",
+          "blob": "509686c91d64b18b356284e3aa923bc6edfb5957",
+          "bytes": 196960,
+          "role": "REVIEW_SWATCH_NOT_RUNTIME"
+        }
+      },
+      "independent_check": {
+        "method": "Fetched all 8 actual PNG blobs in base64; independently decoded RGB8 stored DEFLATE scanlines and verified CRC, Adler32, dimensions, byte counts and color-space tags; direct visual inspection of both actual basecolor and both preview images.",
+        "result": "8/8 exact pins and PNG checks PASS",
+        "dark_base_mean_srgb": [
+          0.28197230918734684,
+          0.2124520694508272,
+          0.16417834712009804
+        ],
+        "light_base_mean_srgb": [
+          0.6437920663871017,
+          0.5792873008578432,
+          0.47203165690104165
+        ],
+        "dark_orm_byte_ranges": [
+          [
+            255,
+            255
+          ],
+          [
+            214,
+            233
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "light_orm_byte_ranges": [
+          [
+            255,
+            255
+          ],
+          [
+            202,
+            221
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "both_normal_blue_byte_range": [
+          251,
+          255
+        ]
+      },
+      "art_direction": "Dark muted warm brown swatch and pale neutral woven wrap swatch are sufficiently distinct, restrained, and consistent with first concept review; both still visually repetitive and almost flat at this scale. They are material bases, not weathered clothing. Use dark wool-like candidate on actual gathered trousers and soft sash; use pale candidate on distinct overlapping woven ankle wraps only; preserve existing shoe leather. Do not repurpose either as tunic merely to fill missing material. H08/H04 identify existing tunic material and pin or report missing; tunic should read as lighter earthy woven fabric. Local wear must follow folds, seams, contact and exposed edges, no global noise contrast or double tint.",
+      "binding": "256x256 tiles at 64mm physical repeat; set actual metre-based UV scale on fitted cloth (not one tile per garment). sRGB only basecolor; linear +Y normals and ORM R=1 G=roughness B=0; no second green flip or preview map as texture. Verify exporter handling, actual mip/AA, no moire, cloth/leather separation and matching studio/game lighting. Fine weave may disappear at game camera; preserve larger authored fold/silhouette and localized wear rather than exaggerating micrograin.",
+      "limitations": "No Blender shader binding or rendering, no UV fit, pose, sewn garment, historical or final art acceptance. This does not block first assembly; no alternate costume or texture variants requested."
     }
   }
 }
