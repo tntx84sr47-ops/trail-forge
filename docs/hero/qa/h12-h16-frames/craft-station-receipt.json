@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T22:14:18.112Z",
+  "utc": "2026-12-12T22:15:48.499Z",
   "setup": {
     "player": {
       "x": 28,
@@ -28,15 +28,15 @@
       "active": 1
     },
     "bench": true,
-    "gapPalmSocketM": 0.043,
+    "gapPalmSocketM": 0.063,
     "fingerGapsM": {
-      "hand_r": 0.043,
-      "middle_01_r": 0.075,
-      "thumb_01_r": 0.024,
-      "index_03_r": 0.06,
-      "middle_03_r": 0.053,
-      "hand_l": 1.027,
-      "middle_01_l": 1.085
+      "hand_r": 0.063,
+      "middle_01_r": 0.054,
+      "thumb_01_r": 0.032,
+      "index_03_r": 0.041,
+      "middle_03_r": 0.035,
+      "hand_l": 1.038,
+      "middle_01_l": 1.095
     }
   },
   "stats": {
@@ -57,6 +57,6 @@
     "side"
   ],
   "intent": "workbench + craft_plank mid-job + stronger two-hand wrap from pristine",
-  "grip": "knife hotbar + MH hand orient + tighter close cam stand-off",
+  "grip": "H12 craft wrap (pristine base) + knife/blank station",
   "pages_dispatch": false
 }

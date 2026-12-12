@@ -424,12 +424,13 @@ function rightPalmContact(model: THREE.Object3D | undefined): THREE.Vector3 | nu
   mid.getWorldPosition(_gripA);
   th.getWorldPosition(_gripB);
   // Bias toward middle proximal (finger curl) so the handle seats inside the fist.
-  wristWorld.copy(_gripA).lerp(_gripB, 0.3);
+  wristWorld.copy(_gripA).lerp(_gripB, 0.28);
   const hand = model.getObjectByName('hand_r');
   if (hand) {
-    // Palm seat — pull into hand_r; orientation sync finishes the wrap read.
+    // Palm seat, then nudge back toward mid so tips clear the last cm.
     hand.getWorldPosition(_gripC);
-    wristWorld.lerp(_gripC, 0.55);
+    wristWorld.lerp(_gripC, 0.5);
+    wristWorld.lerp(_gripA, 0.22);
   }
   return wristWorld;
 }

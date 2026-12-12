@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-12T22:14:18.838Z",
-  "tip": "2dd73aec2",
+  "utc": "2026-12-12T22:16:13.493Z",
+  "tip": "pending",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -8,25 +8,24 @@
   },
   "clips": {
     "gather": {
-      "gapPalmSocketM": 0.043,
+      "gapPalmSocketM": 0.063,
       "fingerGapsM": {
-        "hand_r": 0.043,
-        "middle_01_r": 0.074,
-        "thumb_01_r": 0.024,
-        "index_03_r": 0.074,
-        "middle_03_r": 0.07
+        "hand_r": 0.063,
+        "middle_01_r": 0.054,
+        "thumb_01_r": 0.032,
+        "index_03_r": 0.055,
+        "middle_03_r": 0.053
       }
     },
     "craft": {
-      "gapPalmSocketM": 0.043,
+      "gapPalmSocketM": 0.063,
       "fingerGapsM": {
-        "hand_r": 0.043,
-        "middle_01_r": 0.075,
-        "thumb_01_r": 0.024,
-        "index_03_r": 0.06,
-        "middle_03_r": 0.053
-      },
-      "cam": "close stand-off + knife"
+        "hand_r": 0.063,
+        "middle_01_r": 0.054,
+        "thumb_01_r": 0.032,
+        "index_03_r": 0.041,
+        "middle_03_r": 0.035
+      }
     },
     "carry": {
       "carried": true
@@ -44,5 +43,5 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Craft close cam stand-off + knife; MH hand orient; palm~4.3cm; contact HOLD."
+  "note": "Tip curl + mid-nudge; tip gaps ~3\u20135cm; MH orient; craft cam; contact HOLD."
 }
