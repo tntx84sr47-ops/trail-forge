@@ -359,9 +359,9 @@
         "blob": "34937db54b4c8cc342c8f5ba8b402fcdb677a752"
       },
       "face_importer": {
-        "commit": "a9104997e4e1e9dbdbd881ad92fbd8e9448f9c35",
+        "commit": "ef8989ba360f71eb3f6d4a172423ecd3122bfa5e",
         "path": "art-src/hero-v2/face-rig/import_face_targets.py",
-        "blob": "fdd4f989ceed4439cab96d03ab12c0c36763d647"
+        "blob": "a37c97f8b2fc8cb17a3c6064c1d7e505bbb09e79"
       }
     },
     "source_stage": {
@@ -472,6 +472,43 @@
       },
       "required_evidence": "Actual fresh measured differential receipt + returned SHA256, authoritative staged source and preserved 13380 IDs, evaluated baked positions and verified preattached groom. No relaxation or replacement with synthetic test results.",
       "scope": "No new builder or face sculpt; no optional expression/lash gate before first neutral assembled render."
+    },
+    "post_source_stage_dependencies": {
+      "status": "EXACT_POST_STAGE_SOURCE_PINS_VERIFIED_NOT_EXECUTED",
+      "source_runner_unchanged": true,
+      "source_runner_behavior": "Actual e9cda8b2 shell archives H02 body subtree only, then writes H05 stage_lead_face_source.py, H01 recipe and H03 head layer by exact blob. It fetches five commits but does not archive their full face/hair/skin/wardrobe trees. Do not assume those modules exist in the retained worktree.",
+      "executor": "Named LEAD only, retained isolated H02 worktree; no changes to main or original runner. Preserve five original outputs and log/hash receipt outside the working-copy blend.",
+      "dependencies": [
+        {
+          "role": "H05",
+          "commit": "ef8989ba360f71eb3f6d4a172423ecd3122bfa5e",
+          "subtree": "art-src/hero-v2/face-rig",
+          "files": {
+            "stage_lead_face_source.py": "d1c94df6606fbbec34faf21aeacdc4e02db32dfe",
+            "import_face_targets.py": "a37c97f8b2fc8cb17a3c6064c1d7e505bbb09e79",
+            "attach_fitted_eyes.py": "966fca6f18f2a503416840992ccfabefe82937b3",
+            "review_eye_pose.py": "32bebdbe041cef21155d04cb68d4cc684ca35f0e",
+            "review_oral_pose.py": "0d73360b3d06e52e8dd7d2b387ee433d0a27686a",
+            "prepare_oral_review_weights.py": "920a9bd2f330edbdac59e176f45c0cf35935b6a5"
+          },
+          "scope": "Post-stage rest capture and exact neutral eyes on first baseline. Optional static expressions/gaze/oral review on separate copies AFTER first clothed neutral master; rejected/HOLD lash candidates must not be attached. Stage module is byte-identical to original runner pin."
+        },
+        {
+          "role": "H06",
+          "commit": "99f1e2a4ed05e9082dcdfa90903c755e18a99995",
+          "subtree": "art-src/hero-v2/hair",
+          "files": {
+            "starter-review/attach_provisional_groom.py": "567f3d01d08f3f706218914233d09cd6f4305888",
+            "starter-review/short01-fitted-reference.obj": "ef93150864a1c0e9af202da3215791af6a31078e",
+            "source-intake/short01/short01_diffuse.png": "20840decbe0122de4a465599218443c5b5d8f5af"
+          },
+          "scope": "Original short01 calibration only; attach on working copy before rest bake, then measure head rest matrix and evaluated groom world coordinates before/after arms-only bake. If moved, stop and coordinate rebind; do not bake twice or change original master target."
+        }
+      ],
+      "extraction": "For each exact dependency in the retained worktree, git cat-file -e <commit>^{commit} || git fetch --no-tags origin <commit>; git archive <commit> <subtree> | tar -xf -. Check each listed path using git hash-object before invoking. H04/H08 still stage their existing pinned inputs and follow existing toolchain and material/drape instructions; not a new runner or an invitation to mix versions.",
+      "reviewed": "Nine exact file blob checks from GitHub at the two commits (6 H05 + 3 H06); no actual archive extraction, Python, Blender or render executed by H01.",
+      "master_rule": "Strict existing-source fit gates are for the first baseline, not the artistic ceiling. Retain original editable cage; version revised master and refit H05/H06/H04/H08 after real anatomical revisions. No gameplay simplification before H01/H16 art review.",
+      "suggestions_363": "Execute the existing source stage now, assemble one clothed neutral baseline, then refine one editable master against original concept. No new preflight, detached variants, rejected lashes, main/default/deploy."
     }
   },
   "hair_refinement_review": {
