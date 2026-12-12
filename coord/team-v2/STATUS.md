@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 17:14 America/New_York (22:14Z). Exact tip: `origin/main` = `2dd73aec2` (craft cam + knife; docs tip `99e372dc8`).
+Refresh 2026-12-12 17:16 America/New_York (22:16Z). Exact tip: `origin/main` = `7500b872c` (tip curl + mid-nudge; docs tip `fab3d614f`).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -7,14 +7,14 @@ Refresh 2026-12-12 17:14 America/New_York (22:14Z). Exact tip: `origin/main` = `
 ## Landed (main)
 | Commit | What |
 |---|---|
-| `5d4025e20` | MH hand_r orient sync for held tool; palm~4.3cm |
-| `2dd73aec2` | **craft close cam stand-off + knife hotbar for grip read** |
-| `99e372dc8` | H16 tip sha for craft cam + knife frames |
+| `2dd73aec2` | craft close cam stand-off + knife grip |
+| `7500b872c` | **tighter tip curl + mid-nudge palm (tip gaps ~3–5cm)** |
+| `fab3d614f` | H16 tip sha for tip-curl wrap frames |
 
 ## HERO wave result
 | Card | State | Evidence |
 |---|---|---|
-| H12 | MH orient + craft cam + seat/reins | gather/craft gapPalm 0.043; craft-close readable |
+| H12 | tip curl + MH orient + seat/reins | gather/craft tip~3–5cm; craft-close readable |
 | H16 | framing PASS / contact HOLD | contact-rollup; device open |
 | H01 | WAITING | owner A/B/C |
 
