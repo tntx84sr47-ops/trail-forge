@@ -1,0 +1,22 @@
+{
+  "role": "H12",
+  "utc": "2026-12-12T18:41Z",
+  "main_base": "3f14862da",
+  "integration": "hero-glb-live AnimationMixer on same mounted model",
+  "assets": "client/public/assets/hero-v2/actions/*-h12.glb",
+  "opt_out": "?h12play=0",
+  "resolve": "mount|carry|craft|gather from game state; forceH12 sticky for QA",
+  "e2e": {
+    "suite": "lead-hero-v2 H12 clip playback",
+    "h12Ready": 4,
+    "gather_frames_gt": 10,
+    "craft_switch": true,
+    "idle_stops": true
+  },
+  "evidence": {
+    "gather": "docs/hero/game/hero-v2-father-a-starter-h12-play-gather-956x440.png",
+    "craft": "docs/hero/game/hero-v2-father-a-starter-h12-play-craft-956x440.png"
+  },
+  "pages_dispatch": false,
+  "note": "Reference clips drive bones during matching actions; locomotion still uses H10 drive. Final contact/art HOLD."
+}

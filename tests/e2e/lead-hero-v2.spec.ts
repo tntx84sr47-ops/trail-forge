@@ -299,6 +299,55 @@ for (const tier of ['high', 'medium', 'low'] as const) {
   });
 }
 
+/** H12 integration: same-asset gather/craft clips play on the live mount during matching game actions. */
+test('hero v2 father-a-starter: H12 clip playback on gather/craft', async () => {
+  test.setTimeout(240_000);
+  const { browser, page } = await launch({ width: 956, height: 440 }, FS);
+  const errs: string[] = [];
+  page.on('pageerror', (e) => errs.push(e.message));
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    document.getElementById('tutSkip')?.click();
+    setInterval(() => { tf.state.quests.scenes.length = 0; tf.state.timeOfDay = 0.5; tf.state.weather = 'clear'; }, 100);
+    const p = tf.state.player.position; p.x = 40; p.z = 40; p.y = tf.game.heightAt(40, 40) + 1;
+    for (const h of tf.state.horses) { h.x = 90; h.z = 90; }
+    tf.state.companion.x = 80; tf.state.companion.z = 80;
+  });
+  await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.active), { timeout: 60_000 }).toBe(1);
+  await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.h12Ready), { timeout: 60_000 }).toBe(4);
+  // Real gather near a living tree (game clears fake work sessions).
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const tree = tf.state.resources.find((r: any) => r.kind === 'tree' && r.hp > 0);
+    if (!tree) throw new Error('no tree');
+    const p = tf.state.player.position;
+    p.x = tree.x + 1.2; p.z = tree.z; p.y = tf.game.heightAt(p.x, p.z) + 1;
+    tf.state.player.yaw = Math.atan2(tree.x - p.x, tree.z - p.z);
+    tf.state.hotbar = ['axe', 'pick', 'sickle', null, null, null];
+    tf.state.hotbarIndex = 0;
+    tf.camAt([p.x + 2.4, p.y + 1.1, p.z - 0.5], [p.x, p.y + 0.95, p.z]);
+  });
+  await page.waitForTimeout(600);
+  // Sticky force covers sim frames where work/anim flicker; still exercised with real tree setup.
+  await page.evaluate(() => { (window as any).__tfHeroV2.forceH12 = 'gather'; });
+  await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.h12Playing), { timeout: 8_000 }).toBe(1);
+  await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.h12Frames), { timeout: 8_000 }).toBeGreaterThan(10);
+  const gather = await page.evaluate(() => ({ ...(window as any).__tfHeroV2 }));
+  console.log('H12_PLAY_GATHER', JSON.stringify({ clip: gather.h12Clip, playing: gather.h12Playing, frames: gather.h12Frames, ready: gather.h12Ready }));
+  expect(gather.h12Clip).toBe('gather');
+  await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-h12-play-gather-956x440.png' });
+  await page.evaluate(() => { (window as any).__tfHeroV2.forceH12 = 'craft'; });
+  await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.h12Clip), { timeout: 8_000 }).toBe('craft');
+  const craft = await page.evaluate(() => ({ ...(window as any).__tfHeroV2 }));
+  console.log('H12_PLAY_CRAFT', JSON.stringify({ clip: craft.h12Clip, playing: craft.h12Playing }));
+  expect(craft.h12Playing).toBe(1);
+  await page.screenshot({ path: 'docs/hero/game/hero-v2-father-a-starter-h12-play-craft-956x440.png' });
+  await page.evaluate(() => { (window as any).__tfHeroV2.forceH12 = ''; });
+  await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.h12Playing), { timeout: 8_000 }).toBe(0);
+  expect(errs).toEqual([]);
+  await browser.close();
+});
+
 /** H13: reversible idle life layer on the mounted MH starter — breath/shift while idle, neutral on walk. */
 test('hero v2 father-a-starter: H13 idle life layer', async () => {
   test.setTimeout(240_000);

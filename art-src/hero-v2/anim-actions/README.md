@@ -31,3 +31,10 @@ node art-src/hero-v2/anim-actions/build-reference-clip.mjs \
 Import the output GLB in Blender; edit the named `H12_reference_*` Action.
 (Do not name outputs `*-ref.*` — that pattern is gitignored for privacy face crops.)
 Do not retarget across identities. Contact / final art remain HOLD until H16.
+
+## Runtime integration (Lead)
+
+Served copies live at `client/public/assets/hero-v2/actions/*-h12.glb`.
+With `?herov2=hero-g1-father-a-starter` (or LOD tiers), `hero-glb-live` loads the
+four clips and plays the matching Action when the game is in gather/craft/carry/mount
+(same mount, no second skeleton). Opt out: `?h12play=0`.

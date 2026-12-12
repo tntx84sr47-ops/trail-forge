@@ -53,10 +53,16 @@ const GEAR_HIDES: { socket: string; materials: string[] }[] = [
 
 type Joints = { body: THREE.Object3D } & Partial<Record<JointKey, THREE.Object3D>>;
 
+export type H12Action = 'gather' | 'craft' | 'carry' | 'mount';
+
 export const heroV2Stats = {
   requested: 0, mounted: 0, active: 0, skeleton: '', bones: 0, meshes: 0, vertices: 0, hiddenOld: 0, frames: 0, maxBoneDeg: 0, ms: 0, url: '', error: '', heightM: 0, handAnchors: 0, soleLiftMm: 0,
   // H13 life layer (idle performance signals; presentation-only)
   life: 0, lifeIdle: 0, lifeBreath: 0, lifeBlink: 0, lifeYaw: 0,
+  // H12 same-asset action clip playback (opt-out: ?h12play=0)
+  h12Ready: 0, h12Clip: '' as string, h12Playing: 0, h12Frames: 0,
+  /** QA/e2e override: 'gather'|'craft'|'carry'|'mount' — sticky until cleared. */
+  forceH12: '' as string,
 };
 if (typeof window !== 'undefined') (window as unknown as { __tfHeroV2?: unknown }).__tfHeroV2 = heroV2Stats;
 
@@ -75,6 +81,14 @@ interface V2 {
   gearAt?: number;
   life?: LifeFrameLayer;
   lastLife?: LifeSignals;
+  /** H12: AnimationMixer on the mounted model; clips are same-asset bone tracks. */
+  h12?: {
+    mixer: THREE.AnimationMixer;
+    clips: Partial<Record<H12Action, THREE.AnimationClip>>;
+    action: THREE.AnimationAction | null;
+    current: H12Action | null;
+    loading: boolean;
+  };
 }
 
 /** `?herov2=name` -> `name`, or null. */
@@ -100,7 +114,77 @@ function joints(root: THREE.Object3D): Joints | null {
 }
 
 const loader = new GLTFLoader();
-const assetUrl = (name: string) => `${(import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? './'}assets/hero-v2/${name}.glb`;
+const baseUrl = () => `${(import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? './'}`;
+const assetUrl = (name: string) => `${baseUrl()}assets/hero-v2/${name}.glb`;
+const h12ClipUrl = (base: string, action: H12Action) => `${baseUrl()}assets/hero-v2/actions/${base}-${action}-h12.glb`;
+
+/** Starter family (incl. LOD tiers) shares one set of H12 same-asset clips. */
+function starterClipBase(name: string): string | null {
+  const m = name.match(/^(hero-g1-father-a-starter)(?:-(?:high|medium|low))?$/);
+  return m ? m[1] : null;
+}
+
+function h12PlayEnabled(search: string): boolean {
+  const v = new URLSearchParams(search).get('h12play');
+  return v !== '0' && v !== 'off' && v !== 'false';
+}
+
+/** Drop Root tracks — game owns character root placement. */
+function stripRootTracks(clip: THREE.AnimationClip): THREE.AnimationClip {
+  const tracks = clip.tracks.filter((t) => !/^Root\./i.test(t.name));
+  return new THREE.AnimationClip(clip.name, clip.duration, tracks);
+}
+
+function resolveH12Action(anim: string): H12Action | null {
+  const forced = heroV2Stats.forceH12;
+  if (forced === 'gather' || forced === 'craft' || forced === 'carry' || forced === 'mount') return forced;
+  const st = (typeof window !== 'undefined'
+    ? (window as unknown as { __tf?: { state?: {
+      horses?: { mounted?: boolean }[];
+      companion?: { carried?: boolean };
+      craftQueue?: unknown[];
+      player?: { work?: { kind?: string } | null };
+    } } }).__tf?.state
+    : undefined);
+  if (!st) return null;
+  if (st.horses?.some((h) => h.mounted)) return 'mount';
+  if (st.companion?.carried) return 'carry';
+  if ((st.craftQueue?.length ?? 0) > 0 && (anim === 'craft' || anim === 'use_tool' || anim === 'work')) return 'craft';
+  const work = st.player?.work;
+  if (work && (anim === 'chop' || anim === 'swing_axe' || anim === 'work' || anim === 'use_tool'
+    || anim === 'harvest' || anim === 'mine' || anim === 'swing_pick' || anim === 'build')) {
+    return 'gather';
+  }
+  return null;
+}
+
+async function loadH12Clips(v: V2, model: THREE.Object3D, base: string): Promise<void> {
+  const mixer = new THREE.AnimationMixer(model);
+  const clips: Partial<Record<H12Action, THREE.AnimationClip>> = {};
+  v.h12 = { mixer, clips, action: null, current: null, loading: true };
+  const actions: H12Action[] = ['gather', 'craft', 'carry', 'mount'];
+  await Promise.all(actions.map(async (action) => {
+    try {
+      const gltf = await loader.loadAsync(h12ClipUrl(base, action));
+      const src = gltf.animations[0];
+      if (src) clips[action] = stripRootTracks(src);
+      // discard mesh payload — we only needed the AnimationClip
+      gltf.scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh) {
+          m.geometry.dispose();
+          const mat = m.material as THREE.Material | THREE.Material[];
+          (Array.isArray(mat) ? mat : [mat]).forEach((x) => x.dispose());
+        }
+      });
+    } catch {
+      /* clip missing for this action — leave unset */
+    }
+  }));
+  if (v.state === 'released') return;
+  v.h12.loading = false;
+  heroV2Stats.h12Ready = Object.keys(clips).length;
+}
 
 /** H13: bone-only LifePosePort — no guessed morph names; blink/speech omitted until H05 morphs exist. */
 function makeLifePort(model: THREE.Object3D): LifePosePort | null {
@@ -139,6 +223,14 @@ function release(rig: CharacterRig, v: V2): void {
   v.life?.dispose();
   v.life = undefined;
   v.lastLife = undefined;
+  if (v.h12) {
+    v.h12.action?.stop();
+    v.h12.mixer.stopAllAction();
+    v.h12 = undefined;
+  }
+  heroV2Stats.h12Ready = 0;
+  heroV2Stats.h12Clip = '';
+  heroV2Stats.h12Playing = 0;
   if (v.model) {
     v.model.removeFromParent();
     v.model.traverse((o) => {
@@ -253,6 +345,12 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
       v.life = new LifeFrameLayer((name.length * 2654435761) >>> 0, port);
       heroV2Stats.life = 1;
     }
+    const clipBase = starterClipBase(name);
+    if (clipBase && h12PlayEnabled(typeof location !== 'undefined' ? location.search : '')) {
+      void loadH12Clips(v, model, clipBase).catch((error: unknown) => {
+        heroV2Stats.error = heroV2Stats.error || `h12:${String(error)}`;
+      });
+    }
   }
   drive(v); // first visible frame is posed, not bind-pose
   // H11: after first posed frame, lift so mesh soles meet the ground under the ankle.
@@ -302,18 +400,8 @@ const q = new THREE.Quaternion();
 const e = new THREE.Quaternion();
 const ident = new THREE.Quaternion();
 const wristWorld = new THREE.Vector3();
-function drive(v: V2): void {
-  let maxDeg = 0;
-  for (const l of v.links) {
-    for (const b of l.bones) {
-      e.copy(ident).slerp(l.joint.quaternion, b.frac);
-      q.copy(b.restInv).multiply(e).multiply(b.rest); // R^-1 * e * R
-      b.bone.quaternion.copy(b.restLocal).multiply(q);
-    }
-    const w = Math.min(1, Math.abs(l.joint.quaternion.w));
-    const deg = 2 * Math.acos(w) * (180 / Math.PI);
-    if (deg > maxDeg) maxDeg = deg;
-  }
+
+function driveSockets(v: V2): void {
   for (const { socket, wrist, offset } of v.handAnchors) {
     if (!socket.parent) continue;
     wrist.localToWorld(wristWorld.copy(offset));
@@ -325,8 +413,58 @@ function drive(v: V2): void {
     v.gearAt = now;
     for (const g of v.gear) g.mesh.visible = !g.socks.some((sk) => sk.children.some((c) => c.visible));
   }
+}
+
+function driveBones(v: V2): number {
+  let maxDeg = 0;
+  for (const l of v.links) {
+    for (const b of l.bones) {
+      e.copy(ident).slerp(l.joint.quaternion, b.frac);
+      q.copy(b.restInv).multiply(e).multiply(b.rest); // R^-1 * e * R
+      b.bone.quaternion.copy(b.restLocal).multiply(q);
+    }
+    const w = Math.min(1, Math.abs(l.joint.quaternion.w));
+    const deg = 2 * Math.acos(w) * (180 / Math.PI);
+    if (deg > maxDeg) maxDeg = deg;
+  }
+  return maxDeg;
+}
+
+function drive(v: V2): void {
+  const maxDeg = driveBones(v);
+  driveSockets(v);
   heroV2Stats.frames++;
   if (maxDeg > heroV2Stats.maxBoneDeg) heroV2Stats.maxBoneDeg = maxDeg;
+}
+
+function stopH12(v: V2): void {
+  if (!v.h12) return;
+  v.h12.mixer.stopAllAction();
+  v.h12.action = null;
+  v.h12.current = null;
+  heroV2Stats.h12Clip = '';
+  heroV2Stats.h12Playing = 0;
+}
+
+function playH12(v: V2, action: H12Action, dt: number): boolean {
+  const h = v.h12;
+  if (!h || h.loading) return false;
+  const clip = h.clips[action];
+  if (!clip) return false;
+  if (h.current !== action) {
+    h.action?.fadeOut(0.1);
+    const next = h.mixer.clipAction(clip);
+    next.reset().setLoop(THREE.LoopRepeat, Infinity).fadeIn(0.12).play();
+    h.action = next;
+    h.current = action;
+    heroV2Stats.h12Clip = action;
+  }
+  h.mixer.update(dt);
+  driveSockets(v);
+  heroV2Stats.frames++;
+  heroV2Stats.h12Playing = 1;
+  heroV2Stats.h12Frames++;
+  return true;
 }
 
 /** Called once per frame after the hero's own pose update (next to syncHeroArt). Mounts on first call when the flag is present. */
@@ -357,18 +495,29 @@ export function syncHeroV2(rig: CharacterRig, dt = 1 / 60): void {
     const poser = rig.poser as { anim?: string; speed?: number } | undefined;
     const anim = poser?.anim ?? 'idle';
     const speed = poser?.speed ?? 0;
-    const idle = anim === 'idle' && speed < 0.35;
-    v.life?.beforePose();
-    drive(v);
-    if (v.life) {
-      const sig = v.life.afterPose({ dt, idle });
-      v.lastLife = sig;
-      if (idle) heroV2Stats.lifeIdle++;
-      heroV2Stats.lifeBreath = Math.round(sig.breath * 1000) / 1000;
-      heroV2Stats.lifeBlink = Math.round(sig.blink * 1000) / 1000;
-      heroV2Stats.lifeYaw = Math.round(sig.yaw * 1000) / 1000;
+    const want = h12PlayEnabled(location.search) ? resolveH12Action(anim) : null;
+    const playing = want ? playH12(v, want, dt) : false;
+    if (!playing) {
+      if (v.h12?.current) stopH12(v);
+      const idle = anim === 'idle' && speed < 0.35;
+      v.life?.beforePose();
+      drive(v);
+      if (v.life) {
+        const sig = v.life.afterPose({ dt, idle });
+        v.lastLife = sig;
+        if (idle) heroV2Stats.lifeIdle++;
+        heroV2Stats.lifeBreath = Math.round(sig.breath * 1000) / 1000;
+        heroV2Stats.lifeBlink = Math.round(sig.blink * 1000) / 1000;
+        heroV2Stats.lifeYaw = Math.round(sig.yaw * 1000) / 1000;
+      } else {
+        v.lastLife = neutralLife();
+      }
     } else {
+      // Action clip owns bones; keep life neutral (no idle offsets on work poses).
       v.lastLife = neutralLife();
+      heroV2Stats.lifeBreath = 0;
+      heroV2Stats.lifeBlink = 0;
+      heroV2Stats.lifeYaw = 0;
     }
   }
 }
