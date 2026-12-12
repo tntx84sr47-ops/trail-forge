@@ -93,7 +93,8 @@ def _tris(faces):
 
 def add_hair_cards(bm, bvh, shell_faces, deform, head_idx, mat_index, eye_center, seed=5, count=560, fringe=90, low=240, style=None):
     """Grow `count` cards from the hair shell. style: dict(top_len, side_len, front_len, sweep_deg, lift). Returns the number of cards made."""
-    st = dict(top_len=0.058, side_len=0.020, front_len=0.046, sweep_deg=34.0, lift=0.14)
+    # H06 revision: less bowl-cap — more side sweep, shorter uneven fringe, lower front lift.
+    st = dict(top_len=0.062, side_len=0.017, front_len=0.036, sweep_deg=44.0, lift=0.10)
     st.update(style or {})
     rng = random.Random(seed)
     tris = _tris(shell_faces)
@@ -135,12 +136,15 @@ def add_hair_cards(bm, bvh, shell_faces, deform, head_idx, mat_index, eye_center
         length = (st["side_len"] + (st["top_len"] - st["side_len"]) * up) * (1 - front) + st["front_len"] * front
         length *= 0.85 + 0.3 * rng.random()
         if is_fringe:
-            length = st["front_len"] * (0.9 + 0.3 * rng.random())
+            # Irregular hairline: skip ~18% of fringe samples (gaps) and vary length hard.
+            if rng.random() < 0.18:
+                continue
+            length = st["front_len"] * (0.55 + 0.85 * rng.random())
         if is_low:
-            length = 0.026 * (0.8 + 0.4 * rng.random())
+            length = 0.024 * (0.7 + 0.55 * rng.random())
         if length < 0.012:
             continue
-        lift = st["lift"] * length * (0.6 + 0.8 * up) * (1.25 if front > 0.3 else 1.0)
+        lift = st["lift"] * length * (0.55 + 0.7 * up) * (1.05 if front > 0.3 else 1.0)
         # direction: radial from the crown along the head, a side sweep that grows toward the front
         t = (Vector((0, 0, -1)) * 0.06 + (p - crown).normalized() * 0.02) if is_low else p - crown  # low cards: gravity
         t = (t - nrm * t.dot(nrm))
@@ -157,7 +161,8 @@ def add_hair_cards(bm, bvh, shell_faces, deform, head_idx, mat_index, eye_center
         for k in range(K + 1):
             s = k / K
             loc, nrm_k, _i, _d = bvh.find_nearest(pos)
-            h = (0.0125 if is_fringe else 0.0235) + lift * s ** 1.4  # the shell stands 11-21 mm off the skin: cards sit above it (the fringe overhangs the bare forehead)
+            # Fringe sits closer / more broken over the forehead; top cards keep shell clearance.
+            h = ((0.008 + 0.010 * rng.random()) if is_fringe else 0.0235) + lift * s ** 1.4
             ctr = loc + nrm_k * h
             pts.append((ctr, nrm_k, tt.copy()))
             pos = loc + nrm_k * 0.004 + tt * step  # march along the head, then re-project at the next step
