@@ -17,7 +17,8 @@ import bpy
 from mathutils import Euler, Quaternion
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.glb"
+PRISTINE = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.pristine.glb"
+SRC = PRISTINE if PRISTINE.is_file() else ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.glb"
 BLEND = ROOT / "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-mount.blend"
 OUT_GLB = ROOT / "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.glb"
 PUBLIC = ROOT / "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-mount-h12.glb"
@@ -131,40 +132,40 @@ def polish_mount(arm) -> dict:
     all_frames = sorted({kp.co.x for fc in bag.fcurves for kp in fc.keyframe_points})
     seat_frames = [f for f in all_frames if f >= seat0 - 0.01]
 
-    # Horseback seat (not floating tuck): moderate thigh flex + abduction, calves hang
-    # toward stirrups, slight pelvis settle, rein reach + finger curl.
+    # Horseback seat: wider abduction clears shoulders; calves hang to stirrups;
+    # rein reach + finger curl. Pristine base — do not stack polish.
     seat_deltas = (
-        ("thigh_l", (32.0, 22.0, 0.0)),
-        ("thigh_r", (32.0, -22.0, 0.0)),
-        ("calf_l", (-38.0, 8.0, 0.0)),
-        ("calf_r", (-38.0, -8.0, 0.0)),
-        ("pelvis", (-14.0, 0.0, 0.0)),
+        ("thigh_l", (30.0, 24.0, 0.0)),
+        ("thigh_r", (30.0, -24.0, 0.0)),
+        ("calf_l", (-40.0, 8.0, 0.0)),
+        ("calf_r", (-40.0, -8.0, 0.0)),
+        ("pelvis", (-12.0, 0.0, 0.0)),
         ("spine_01", (4.0, 0.0, 0.0)),
         ("spine_02", (3.0, 0.0, 0.0)),
         ("spine_03", (2.0, 0.0, 0.0)),
-        ("upperarm_l", (-30.0, 14.0, 0.0)),
-        ("upperarm_r", (-30.0, -14.0, 0.0)),
-        ("lowerarm_l", (-24.0, 0.0, 0.0)),
-        ("lowerarm_r", (-24.0, 0.0, 0.0)),
-        ("hand_l", (-8.0, 0.0, 0.0)),
-        ("hand_r", (-8.0, 0.0, 0.0)),
+        ("upperarm_l", (-34.0, 16.0, 0.0)),
+        ("upperarm_r", (-34.0, -16.0, 0.0)),
+        ("lowerarm_l", (-28.0, 0.0, 0.0)),
+        ("lowerarm_r", (-28.0, 0.0, 0.0)),
+        ("hand_l", (-10.0, 0.0, 0.0)),
+        ("hand_r", (-10.0, 0.0, 0.0)),
         # Rein grip curl (both hands)
-        ("index_01_l", (48.0, 0.0, 0.0)),
-        ("index_02_l", (38.0, 0.0, 0.0)),
-        ("middle_01_l", (50.0, 0.0, 0.0)),
-        ("middle_02_l", (40.0, 0.0, 0.0)),
-        ("ring_01_l", (46.0, 0.0, 0.0)),
-        ("ring_02_l", (36.0, 0.0, 0.0)),
-        ("thumb_01_l", (20.0, -28.0, 0.0)),
-        ("thumb_02_l", (24.0, 0.0, 0.0)),
-        ("index_01_r", (48.0, 0.0, 0.0)),
-        ("index_02_r", (38.0, 0.0, 0.0)),
-        ("middle_01_r", (50.0, 0.0, 0.0)),
-        ("middle_02_r", (40.0, 0.0, 0.0)),
-        ("ring_01_r", (46.0, 0.0, 0.0)),
-        ("ring_02_r", (36.0, 0.0, 0.0)),
-        ("thumb_01_r", (20.0, 28.0, 0.0)),
-        ("thumb_02_r", (24.0, 0.0, 0.0)),
+        ("index_01_l", (55.0, 0.0, 0.0)),
+        ("index_02_l", (44.0, 0.0, 0.0)),
+        ("middle_01_l", (58.0, 0.0, 0.0)),
+        ("middle_02_l", (46.0, 0.0, 0.0)),
+        ("ring_01_l", (52.0, 0.0, 0.0)),
+        ("ring_02_l", (42.0, 0.0, 0.0)),
+        ("thumb_01_l", (24.0, -32.0, 0.0)),
+        ("thumb_02_l", (28.0, 0.0, 0.0)),
+        ("index_01_r", (55.0, 0.0, 0.0)),
+        ("index_02_r", (44.0, 0.0, 0.0)),
+        ("middle_01_r", (58.0, 0.0, 0.0)),
+        ("middle_02_r", (46.0, 0.0, 0.0)),
+        ("ring_01_r", (52.0, 0.0, 0.0)),
+        ("ring_02_r", (42.0, 0.0, 0.0)),
+        ("thumb_01_r", (24.0, 32.0, 0.0)),
+        ("thumb_02_r", (28.0, 0.0, 0.0)),
     )
 
     polished = []
@@ -190,7 +191,7 @@ def polish_mount(arm) -> dict:
         "polish": polished,
         "dropped_euler": dropped,
         "layered": True,
-        "intent": "horseback astride seat + rein grip (quaternion fcurves)",
+        "intent": "wider astride seat + rein grip from pristine (quaternion)",
     }
 
 

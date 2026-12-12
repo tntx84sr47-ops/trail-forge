@@ -31,11 +31,13 @@ const mounted = await page.evaluate(() => {
   const tf = window.__tf;
   const st = tf.state;
   const p = st.player.position;
-  // Clear of tent/fire so side/front read seat + reins without camp clutter
-  p.x += 10;
-  p.z += 8;
+  // Clear of tent/fire/trees so mid/side read seat + reins without clutter
+  p.x = 28;
+  p.z = 22;
   p.y = tf.game.heightAt(p.x, p.z) + 1;
   st.player.yaw = 0; // face +Z for predictable yaw-relative cameras
+  st.builds = (st.builds ?? []).filter((b) => b.uid !== 'h16_wb');
+  st.craftQueue = [];
   let h = st.horses.find((x) => x.tamed) ?? st.horses[0];
   if (!h) {
     st.horses.push({
@@ -46,7 +48,7 @@ const mounted = await page.evaluate(() => {
   h.tamed = true;
   h.summoned = true;
   const yaw = st.player.yaw ?? 0;
-  const back = 0.35;
+  const back = 0.22;
   h.yaw = yaw;
   h.x = p.x - Math.sin(yaw) * back;
   h.z = p.z - Math.cos(yaw) * back;
@@ -111,21 +113,32 @@ await pCam(
   look,
   'mount-onhorse-mid-956x440.png',
 );
+const handAim = await page.evaluate(() => {
+  const root = window.__tf.scene.getObjectByName('char-hero-adult');
+  const hl = root?.getObjectByName('hand_l');
+  const hr = root?.getObjectByName('hand_r');
+  if (!hl || !hr) return null;
+  const lx = hl.matrixWorld.elements[12], ly = hl.matrixWorld.elements[13], lz = hl.matrixWorld.elements[14];
+  const rx = hr.matrixWorld.elements[12], ry = hr.matrixWorld.elements[13], rz = hr.matrixWorld.elements[14];
+  return { x: (lx + rx) * 0.5, y: (ly + ry) * 0.5, z: (lz + rz) * 0.5 };
+});
+// Close: rein hands from the rider's right, far enough to stay opaque
+// Close: rein/lap from the rider's right — ≥3.2m so fadeNearBodies stays opaque
 await pCam(
-  [pos.x - fx * 2.8 + rx * 0.6, pos.y + 1.4, pos.z - fz * 2.8 + rz * 0.6],
-  [pos.x, pos.y + 1.0, pos.z],
+  [pos.x + rx * 3.3 - fx * 0.2, pos.y + 1.55, pos.z + rz * 3.3 - fz * 0.2],
+  handAim ? [handAim.x, handAim.y + 0.05, handAim.z] : [pos.x, pos.y + 1.15, pos.z],
   'mount-onhorse-close-956x440.png',
 );
-// True side (+right of facing)
+// True side (+right of facing) — clear of camp trees
 await pCam(
-  [pos.x + rx * 3.8, pos.y + 1.35, pos.z + rz * 3.8],
+  [pos.x + rx * 4.2, pos.y + 1.4, pos.z + rz * 4.2],
   look,
   'mount-onhorse-side-956x440.png',
 );
 // Front 3/4 — rein hands → bit
 await pCam(
-  [pos.x + fx * 3.2 + rx * 1.4, pos.y + 1.45, pos.z + fz * 3.2 + rz * 1.4],
-  [pos.x, pos.y + 1.05, pos.z],
+  [pos.x + fx * 3.4 + rx * 1.5, pos.y + 1.5, pos.z + fz * 3.4 + rz * 1.5],
+  [pos.x, pos.y + 1.1, pos.z],
   'mount-onhorse-front-956x440.png',
 );
 const stats = await page.evaluate(() => ({
@@ -145,7 +158,7 @@ await writeFile(
     ropeStats,
     stats,
     shots: ['mid', 'close', 'side', 'front'],
-    seat: 'astride + riderLift 1.38; horse back-offset 0.35 toward rump',
+    seat: 'astride + riderLift 1.40; horse back-offset 0.22 (saddle, not neck)',
     reins: 'HorseRopes cylinder tubes L/R hand → bit (thick leather)',
     pages_dispatch: false,
   }, null, 2) + '\n',

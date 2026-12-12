@@ -545,11 +545,11 @@ export class FaunaView {
   // ==== LEAD begin: rider seat (owner: "the hero sits INSIDE the horse") ====
   private rideMesh: THREE.Group | null = null;
   /** Extra metres the ridden hero is lifted so the hips sit on the saddle.
-   * Saddle top ~1.38 in horse model units (1.50 still perched / thigh-clip in H16 side frames). */
+   * Saddle top ~1.40 (1.50 perched; 1.38 + forward seat still clipped shoulders in H16). */
   riderLift(heroScaleY: number): number {
     const m = this.rideMesh;
     if (!m) return 0;
-    return Math.max(0, 1.38 * m.scale.y + 0.02 - 1.42 * heroScaleY);
+    return Math.max(0, 1.4 * m.scale.y + 0.02 - 1.42 * heroScaleY);
   }
   // ==== LEAD end ====
   drainGreetPings(): { x: number; y: number; z: number }[] {
