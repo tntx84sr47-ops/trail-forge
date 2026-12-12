@@ -108,7 +108,7 @@ set -euo pipefail
 : "${METADATA:?actual assembler metadata JSON}"
 : "${BLENDER_PY:?verified Blender Python}"
 test -f "$SOURCE" && test -f "$METADATA"
-h04=9674c19309d0304623f281c2a1bbbed675b4347a
+h04=620f99a1d708a346c0bd73b72a9146053ad88213
 h14frame=f9ed512c519e46c296ac5a02efb1473261f26866
 h14=b568ca6c3bb21b820ce64bc396a56d1c89efd0e4
 git cat-file -e "$h04^{commit}" || git fetch --no-tags origin "$h04"
@@ -126,7 +126,7 @@ test "$(git hash-object "$stage/base.obj")" = d26635e9326e3cca30778fd7b9c00062b0
 test "$(git hash-object "$maps/baseColor.png")" = 41c3e4b96336b51d07f4cb971294f7ddd9f3713f
 test "$(git hash-object "$maps/orm.png")" = 379c5e60bbd469237e37f5e25a7a1f061eb690d6
 test "$(git hash-object "$maps/height-detail.png")" = 6a489307565a8886d7569c34aeb640de93fcec64
-test "$(git hash-object "$stage/$area/apply_skin.py")" = d5defca746f9f98bf0a8e3071f2bc2cc6ffc203b
+test "$(git hash-object "$stage/$area/apply_skin.py")" = c14593ef5a2469318cafa0f95e4585371caaee75
 test "$(git hash-object "$stage/$area/prepare_locked_review.py")" = 1b011375471533c21b74b8405c1c48d226226fd5
 git show "$h14frame:art-src/hero-v2/variants/family_studio.py" > "$stage/$area/family_studio.py"
 test "$(git hash-object "$stage/$area/family_studio.py")" = a3f7887eb52b2006ce680eaf22c83482d210f71a
@@ -157,3 +157,7 @@ sequence above is a handoff, not an executed Blender build here.
 ## G1.19 — reuse the H14 camera authority
 
 The earlier 85mm / height*2.3 perspective framing was implicated in actual cropped feet/crowns (H16 7640361017). At a 36mm sensor width and a square frame, its nominal center-plane vertical coverage is only 0.9741*height, even without footwear, hair or depth. This is a geometric estimate, not a measurement of the new master. The starter now uses H14's pinned `family_studio.py` directly; the legacy five-view calibration remains unchanged. The exact helper is staged only in scratch, not copied to the H04 repository tree. Both material states use the same recorded projected bounds, scale, margins and camera plan. The assembler declares all visible character meshes; the code checks body and bound garment inclusion, uniqueness, mesh type and render visibility, but cannot infer omitted unlisted hair/eyes. No new maps, artwork, Blender execution or H01/H16 acceptance. Actual perspective closeups, camera constraints, evaluated mesh list and render framing remain to be verified on the assembled source.
+
+## G1.20 — closeup filename regression corrected
+
+Actual local Python 3.13.5 test of the copied G1.19 `capture` function revealed that the perspective-settings loop reused the outer shot-name variable. All five perspective closeups would have been written to the same `clip_end.png` path in each state. The fixed binder uses a distinct property_name variable. On mock camera/render calls: 18 calls, all nine distinct filenames in each state, nine identical A/B camera-geometry pairs; mesh-list positive and seven rejection cases also passed. This is not real Blender rendering or image verification. Use the successor staging pins above. No change to any map or the character source.
