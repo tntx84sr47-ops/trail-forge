@@ -157,8 +157,8 @@
     }
   ],
   "bones": 53,
-  "vertices": 33271,
-  "polygons": 26476,
+  "vertices": 33491,
+  "polygons": 26632,
   "materials": [
     "H_Skin",
     "H_Shirt",
@@ -175,32 +175,32 @@
   ],
   "files": {
     "hero-g1-father-a-starter.blend": {
-      "bytes": 2260440,
-      "sha256": "e5f7f07573c2f49cda7fa8b48028d182173191041547e9e9905e06c3a7b683ee"
+      "bytes": 2280884,
+      "sha256": "3a6173892a7894de23e670741c0e6bb5575604287f2cd0aa761e623f2d6b9402"
     },
     "hero-g1-father-a-starter.glb": {
-      "bytes": 3378620,
-      "sha256": "9a6b3313ad870075c875d03ab8774308abe126b68dd2c6b3b5297fe67d0cfa9f"
+      "bytes": 3419172,
+      "sha256": "fc5b19aed549314031ed89d906019c63ed66faef3d31365886bb8ff61702713c"
     },
     "hero-g1-father-a-starter-front.png": {
-      "bytes": 898077,
-      "sha256": "8a056f8631a194541fc710f5cfcb19d8e10f2c49cd390674a4951f2d525264ff"
+      "bytes": 897040,
+      "sha256": "abbafa6a1936f2e78ec5a4e5d736839f8c100686ff48b815c7a9d020f2c8fc99"
     },
     "hero-g1-father-a-starter-portrait-front.png": {
-      "bytes": 949342,
-      "sha256": "d3fb1a9805b0b9ddb46b89ab7671caa4ea8f54650632cb677a036d4024f51108"
+      "bytes": 949443,
+      "sha256": "b031a597fd19f6cc19d146be5ccacc9a877e5975e685f4d9eb074f503aa36748"
     },
     "hero-g1-father-a-starter-portrait-side.png": {
-      "bytes": 962347,
-      "sha256": "040396424e41315385c04b00e11ff03a7a8368e584910f3148d86cf9ba92f5a3"
+      "bytes": 962366,
+      "sha256": "307d6fe6846d43ab593a60cb3ffd8104552e4b25dda82bfc7bb44f4d3f4d992c"
     },
     "hero-g1-father-a-starter-portrait-three-quarter.png": {
-      "bytes": 970407,
-      "sha256": "ea54e0a61c2a385ee7b04d7806a2123a0c35ab9b73344afa72b28512a49124af"
+      "bytes": 970360,
+      "sha256": "a0a4282e2061f2aab9e4074910660838955f2fdb41ef12ac3ce2a9be5818bea8"
     },
     "hero-g1-father-a-starter-three-quarter.png": {
-      "bytes": 880778,
-      "sha256": "494580ed2205a5d8396e90ab1cfe42dddf8112892c7faa5fd4f5ae428e759c2f"
+      "bytes": 879376,
+      "sha256": "683245c4fd4cf0a87bd7beca8c8d03b222bce9eea0ed8981f968ba5061bbc77c"
     }
   },
   "hair": {
@@ -223,8 +223,10 @@
       "z_waist": 1.0850614124536515,
       "z_boot": 0.32725527584552766,
       "z_collar": 1.5408239582180976,
-      "z_collar_band": 1.5688239582180976
+      "z_collar_band": 1.5688239582180976,
+      "z_sash": 1.0938826230168344
     },
+    "sash": 156,
     "belt": 106
   },
   "is_final_art": false,

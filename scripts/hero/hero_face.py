@@ -88,18 +88,31 @@ def hair_texture(size, rgb, seed=3):
 
 
 def eye_color(theta, phi, iris_rgb, seed=7):
-    """Colour of an eyeball for the direction (theta from the front axis, phi around it): sclera, hazel/brown iris with radial streaks, limbal ring, pupil."""
+    """Colour of an eyeball for the direction (theta from the front axis, phi around it): sclera, hazel/brown iris with radial streaks, limbal ring, pupil.
+    H05 polish: richer fibrils, softer pupil edge, catch-light, faint corner vessels."""
     th = np.asarray(theta)
     ph = np.asarray(phi)
-    sclera = np.array([0.93, 0.91, 0.88])
+    sclera = np.array([0.94, 0.92, 0.89])
     img = np.ones(th.shape + (3,)) * sclera
-    img *= (1 - 0.10 * smoothstep_arr(th, 0.9, 1.6))[..., None]  # a little darker toward the corners
+    # corner shading + faint warm vessels toward canthi
+    corner = smoothstep_arr(th, 0.85, 1.55)
+    img *= (1 - 0.12 * corner)[..., None]
+    vessel = 0.04 * np.clip(np.sin(ph * 11 + seed) * np.sin(ph * 3.2), 0, 1) * corner
+    img = img + np.stack([vessel * 0.35, vessel * 0.08, vessel * 0.05], axis=-1)
     ir = np.array(iris_rgb)
-    r_iris, r_pupil = 0.50, 0.19
+    r_iris, r_pupil = 0.52, 0.175
     t = np.clip(th / r_iris, 0, 1)
-    streak = 0.78 + 0.22 * np.sin(ph * 17 + seed) * np.sin(ph * 5 + 1.3)
-    iris = ir[None, :] * (streak * (0.60 + 0.80 * (1 - t) ** 0.8))[..., None] if th.ndim == 1 else ir * (streak * (0.60 + 0.80 * (1 - t) ** 0.8))[..., None]
-    iris = iris * (1 - 0.65 * smoothstep_arr(t, 0.80, 1.0))[..., None]  # limbal ring
+    streak = 0.72 + 0.18 * np.sin(ph * 19 + seed) * np.sin(ph * 7 + 1.1) + 0.12 * np.sin(ph * 31 + 0.4)
+    fibril = streak * (0.55 + 0.90 * (1 - t) ** 0.75)
+    iris = ir[None, :] * fibril[..., None] if th.ndim == 1 else ir * fibril[..., None]
+    iris = iris * (1 - 0.72 * smoothstep_arr(t, 0.78, 1.0))[..., None]  # darker limbal ring
+    # soft inner brightening near pupil
+    iris = iris * (1 + 0.18 * (1 - smoothstep_arr(t, 0.15, 0.45)))[..., None]
     img = np.where((th < r_iris)[..., None], iris, img)
-    img = np.where((th < r_pupil)[..., None], np.array([0.015, 0.012, 0.012]), img)
-    return img
+    # soft pupil edge (not a hard disc)
+    pupil_w = 1 - smoothstep_arr(th, r_pupil * 0.85, r_pupil * 1.15)
+    img = img * (1 - pupil_w)[..., None] + np.array([0.012, 0.010, 0.010]) * pupil_w[..., None]
+    # catch-light upper-left of pupil (screen-facing -Y)
+    cl = np.hypot(th * np.cos(ph + 0.9) - 0.12, th * np.sin(ph + 0.9) - 0.18)
+    img = np.where((cl < 0.07)[..., None], np.minimum(1.0, img + 0.48), img)
+    return np.clip(img, 0, 1)

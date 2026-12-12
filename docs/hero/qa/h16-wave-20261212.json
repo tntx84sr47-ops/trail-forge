@@ -1,10 +1,10 @@
 {
   "role": "H16",
-  "utc": "2026-12-12T17:45Z",
-  "main_base": "4e1d860b7",
+  "utc": "2026-12-12T18:00Z",
+  "main_base": "f478db883",
   "candidate": "hero-g1-father-a-starter",
   "executor": "Cursor Lead bpy + Playwright",
-  "wave": "H06 irregular hairline after H08",
+  "wave": "H08 sash + H05 eyes",
   "art_gate": {
     "verdict": "HOLD",
     "reason": "owner has not selected father A/B/C identity"
@@ -13,7 +13,7 @@
     "verdict": "PASS",
     "lod_set": true,
     "receipt": "docs/hero/portability/lod/hero-g1-father-a-starter-lod-receipt.json",
-    "starter_sha16": "9a6b3313ad870075",
+    "starter_sha16": "fc5b19aed5493140",
     "bones": 53
   },
   "motion_gate": {

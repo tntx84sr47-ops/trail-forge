@@ -4,6 +4,7 @@ Historic-frontier starter clothes, all made from the body's own faces so they fo
   shirt   — linen, long sleeves to the wrist, hip length, loose (flare below the belt);
             open neckline + thin standing collar band; cuff thickening at the wrist
   trousers — wool, waist to ankle
+  sash    — dark wool wrap band just above the belt (layered cloth over the shirt)
   belt    — leather band at the waist + a small metal buckle
   boots   — leather, sole to mid-calf (trousers tucked in); top cuff strap + front lace strip
 Method (same as the underlayer in build_hero_g1.py): duplicate the nude faces of a region, cut the hems with EXACT planes (clean edges), push the shell
@@ -300,6 +301,17 @@ def starter_outfit(bm, nude, bvh, deform, arm, names, mats):
         out["collar"] = len(col)
     out["_z"] = {"z_hip": z_hip, "z_belt": z_belt, "z_hem": z_hem, "z_waist": z_waist,
                  "z_boot": z_boot, "z_collar": z_collar, "z_collar_band": z_collar_band}
+
+    # ---- sash: layered dark wool wrap just above the belt (over shirt, under belt); reuses trousers weave slot
+    z_sash = z_belt + 0.055 * Lt
+    sa = [f for f in nude if z_sash - 0.038 < f.calc_center_median().z < z_sash + 0.038
+          and not is_arm(f) and abs(f.calc_center_median().x) < 0.22]
+    if sa:
+        shell(bm, bvh, sa, thick=0.026, mat_index=mats["trousers"],
+              cuts=[("z", z_sash + 0.034, True), ("z", z_sash - 0.034, False)],
+              clearance=0.022, clear_dist=0.020, tile=TILE["weave"], relax=8)
+        out["sash"] = len(sa)
+        out["_z"]["z_sash"] = z_sash
 
     # ---- belt: a band of torso faces around the waist, outside the shirt; buckle = a small metal frame in front
     bl = [f for f in nude if z_belt - 0.032 < f.calc_center_median().z < z_belt + 0.032 and not is_arm(f) and abs(f.calc_center_median().x) < 0.25]

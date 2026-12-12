@@ -1,0 +1,48 @@
+{
+  "role": "H08+H05",
+  "utc": "2026-12-12T18:00Z",
+  "main_base_before": "f478db883",
+  "candidate": "hero-g1-father-a-starter",
+  "executor": "Cursor Lead bpy",
+  "changes": [
+    "dark wool sash wrap above belt (layered cloth)",
+    "H05 eye bake: fibrils, soft pupil, catch-light, corner vessels"
+  ],
+  "outfit_report": {
+    "trousers": 2008,
+    "boots": 2384,
+    "boot_cuff": 40,
+    "boot_lace": 236,
+    "shirt": 2886,
+    "collar": 210,
+    "_z": {
+      "z_hip": 0.9850876927375793,
+      "z_belt": 1.0615381842851639,
+      "z_hem": 0.8900876927375794,
+      "z_waist": 1.0850614124536515,
+      "z_boot": 0.32725527584552766,
+      "z_collar": 1.5408239582180976,
+      "z_collar_band": 1.5688239582180976,
+      "z_sash": 1.0938826230168344
+    },
+    "sash": 156,
+    "belt": 106
+  },
+  "hair": {
+    "cards": 975,
+    "brows": 2,
+    "stubble": 220
+  },
+  "starter_sha16": "fc5b19aed5493140",
+  "evidence": {
+    "portrait": "docs/hero/wardrobe/hero-g1-father-a-starter-portrait-front.png",
+    "portrait_side": "docs/hero/wardrobe/hero-g1-father-a-starter-portrait-side.png",
+    "torso": "docs/hero/wardrobe/hero-g1-father-a-starter-torso.png",
+    "side": "docs/hero/wardrobe/hero-g1-father-a-starter-side.png",
+    "full": "docs/hero/body/father-a-starter-full-front.png",
+    "game_closeup": "docs/hero/game/hero-v2-father-a-starter-closeup-956x440.png"
+  },
+  "lod": "docs/hero/portability/lod/hero-g1-father-a-starter-lod-receipt.json",
+  "motion": "lead-hero-v2 6/6",
+  "pages_dispatch": false
+}

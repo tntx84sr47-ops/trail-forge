@@ -5,17 +5,17 @@
   "tiers": {
     "high": {
       "file": "hero-g1-father-a-starter-high.glb",
-      "sha256": "8c982443bc89b73df86ff97b886fbd3675eb6ed6fd4449ff2764e4b6768eaf90",
+      "sha256": "0a96dd42202d0c51f9f365911e3e0e22f9d329cd0369e63dd68bfcf0b55269eb",
       "requiredMorphs": []
     },
     "medium": {
       "file": "hero-g1-father-a-starter-medium.glb",
-      "sha256": "7c3bb3fe4c778720dfaca612903b0d0599c8a588d33040fc01a9e8b24d25c9a7",
+      "sha256": "e0224e176a0b7910342e003981ece5e25653fe975b93d4c6a2bd836374e0a7a8",
       "requiredMorphs": []
     },
     "low": {
       "file": "hero-g1-father-a-starter-low.glb",
-      "sha256": "d2aa6b079c8a0a1cc6937d44213d7d0ba60fd6ee149d7a268dcdf6c7146d2d6a",
+      "sha256": "353e6aca12b1b33cbfd36f36d15885ea8ebcda74b842a3c02cf58d4026e83a52",
       "requiredMorphs": []
     }
   },
