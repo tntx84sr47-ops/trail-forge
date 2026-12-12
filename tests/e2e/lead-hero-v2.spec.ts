@@ -244,6 +244,61 @@ test('hero v2 father-a-starter: H11 foot contact idle/walk', async () => {
   await browser.close();
 });
 
+/** H10/H15: equipped axe walk on father-a-starter LOD tiers (high/medium/low) — same mount path, grip + soleLift. */
+for (const tier of ['high', 'medium', 'low'] as const) {
+  test(`hero v2 father-a-starter-${tier}: H10 LOD axe walk`, async () => {
+    test.setTimeout(240_000);
+    const flag = `?jac=0&herov2=hero-g1-father-a-starter-${tier}`;
+    const { browser, page } = await launch({ width: 956, height: 440 }, flag);
+    const errs: string[] = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.evaluate(() => {
+      const tf = (window as any).__tf;
+      document.getElementById('tutSkip')?.click();
+      setInterval(() => { tf.state.quests.scenes.length = 0; tf.state.timeOfDay = 0.5; tf.state.weather = 'clear'; }, 100);
+      const p = tf.state.player.position; p.x = 40; p.z = 40; p.y = tf.game.heightAt(40, 40) + 1;
+      for (const h of tf.state.horses) { h.x = 90; h.z = 90; }
+      tf.state.companion.x = 80; tf.state.companion.z = 80;
+    });
+    await expect.poll(() => page.evaluate(() => (window as any).__tfHeroV2.active), { timeout: 60_000 }).toBe(1);
+    const st = await page.evaluate(() => ({ ...(window as any).__tfHeroV2 }));
+    console.log(`H10_LOD_${tier}`, JSON.stringify({ bones: st.bones, meshes: st.meshes, handAnchors: st.handAnchors, soleLiftMm: st.soleLiftMm, url: st.url, error: st.error }));
+    expect(st.error).toBe('');
+    expect(st.bones).toBe(15);
+    expect(st.handAnchors).toBeGreaterThanOrEqual(4);
+    expect(st.soleLiftMm).toBeGreaterThan(0);
+    expect(st.url).toContain(`father-a-starter-${tier}`);
+    await page.evaluate(() => {
+      const tf = (window as any).__tf;
+      const root = tf.scene.getObjectByName('char-hero-adult');
+      for (const n of ['gear-vest', 'gear-pants', 'gear-boot-l', 'gear-boot-r', 'gear-glove-l', 'gear-glove-r', 'gear-bag', 'gear-hat']) {
+        const o = root.getObjectByName(n); if (o) o.visible = false;
+      }
+      tf.state.hotbar[tf.state.hotbarIndex] = 'axe';
+      const p = tf.state.player.position;
+      tf.state.player.yaw = Math.PI;
+      tf.camAt([p.x + 2.4, p.y + 1.1, p.z - 0.5], [p.x, p.y + 0.95, p.z]);
+    });
+    await page.keyboard.down('KeyW');
+    await page.waitForTimeout(1000);
+    const grip = await page.evaluate(() => {
+      const root = (window as any).__tf.scene.getObjectByName('char-hero-adult');
+      const tool = root.getObjectByName('hero-held-tool');
+      const hand = root.getObjectByName('hero-v2')?.getObjectByName('hand_r');
+      if (!tool || !hand) return { ok: false, distMm: -1 };
+      const tw = tool.getWorldPosition(new (tool.position.constructor as any)());
+      const hw = hand.getWorldPosition(new (hand.position.constructor as any)());
+      return { ok: true, distMm: Math.hypot(tw.x - hw.x, tw.y - hw.y, tw.z - hw.z) * 1000 };
+    });
+    expect(grip.ok).toBe(true);
+    expect(grip.distMm).toBeLessThan(180);
+    await page.screenshot({ path: `docs/hero/game/hero-v2-father-a-starter-${tier}-h10-axe-walk-956x440.png` });
+    await page.keyboard.up('KeyW');
+    expect(errs).toEqual([]);
+    await browser.close();
+  });
+}
+
 /** H13: reversible idle life layer on the mounted MH starter — breath/shift while idle, neutral on walk. */
 test('hero v2 father-a-starter: H13 idle life layer', async () => {
   test.setTimeout(240_000);

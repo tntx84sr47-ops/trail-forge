@@ -1,0 +1,20 @@
+{
+  "role": "H10",
+  "utc": "2026-12-12T18:20Z",
+  "main_base": "1a95f8584",
+  "suite": "tests/e2e/lead-hero-v2.spec.ts H10 LOD axe walk",
+  "result": "3/3 PASS (high/medium/low)",
+  "tiers": {
+    "high": { "meshes": 8, "handAnchors": 4, "soleLiftMm": 26, "grip_dist_mm_lt": 180 },
+    "medium": { "meshes": 4, "handAnchors": 4, "soleLiftMm": 27, "grip_dist_mm_lt": 180 },
+    "low": { "meshes": 4, "handAnchors": 4, "soleLiftMm": 27, "grip_dist_mm_lt": 180 }
+  },
+  "bones": 15,
+  "evidence": {
+    "high": "docs/hero/game/hero-v2-father-a-starter-high-h10-axe-walk-956x440.png",
+    "medium": "docs/hero/game/hero-v2-father-a-starter-medium-h10-axe-walk-956x440.png",
+    "low": "docs/hero/game/hero-v2-father-a-starter-low-h10-axe-walk-956x440.png"
+  },
+  "pages_dispatch": false,
+  "note": "Equipped axe walk on each LOD export via same hero-glb-live mount; device frame times still HOLD."
+}
