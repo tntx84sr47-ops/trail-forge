@@ -112,22 +112,47 @@ def make_skin(images, uv_name):
     links.new(channels.outputs["Red"], ao.inputs["Occlusion"])
     return mat
 
-def capture(scene, camera, arm, height, out, prefix):
+def build_capture_plan(arm, height, include_hands):
+    """One immutable shot plan shared by the baseline and candidate."""
     mid = Vector((0, 0, height * 0.52))
-    camera.data.lens = 85
+    shots = {}
+    def add(name, aim, offset, lens):
+        location = aim + offset
+        rotation = (aim - location).to_track_quat("-Z", "Y").to_euler()
+        shots[name] = {"location": tuple(location), "rotationEuler": tuple(rotation),
+                       "lensMm": lens}
     views = {"front": (0, -1, 0), "side": (1, 0, 0), "back": (0, 1, 0),
              "three-quarter": (0.7, -0.7, 0)}
     for name, direction in views.items():
-        camera.location = mid + Vector(direction).normalized() * height * 2.3
-        camera.rotation_euler = (mid - camera.location).to_track_quat("-Z", "Y").to_euler()
+        add(name, mid, Vector(direction).normalized() * height * 2.3, 85)
+    head = arm.matrix_world @ arm.pose.bones["head"].head
+    aim = head + Vector((0, 0, 0.07))
+    add("head", aim, Vector((0.5, -1.1, -0.02)), 120)
+    if include_hands:
+        # Actual posed hand bones, not guessed hand locations or A-pose points.
+        # Opposing views inspect both surfaces; no claim about visibility until
+        # the images are viewed. Keep camera distance proportional to stature.
+        for side in ("l", "r"):
+            bone = arm.pose.bones.get("hand_" + side)
+            require(bone is not None, "missing posed hand bone: hand_" + side)
+            aim = arm.matrix_world @ ((bone.head + bone.tail) * 0.5)
+            sign = 1 if aim.x >= mid.x else -1
+            for view, y in (("front", -1), ("rear", 1)):
+                offset = Vector((0.8 * sign, y, 0.15)).normalized() * height * 0.38
+                add("hand-" + side + "-" + view, aim, offset, 65)
+    require(all(math.isfinite(v) for shot in shots.values()
+                for key in ("location", "rotationEuler") for v in shot[key]),
+            "nonfinite review camera plan")
+    return shots
+
+def capture(scene, camera, shots, out, prefix):
+    for name, shot in shots.items():
+        camera.data.lens = shot["lensMm"]
+        camera.location = shot["location"]
+        camera.rotation_mode = "XYZ"
+        camera.rotation_euler = shot["rotationEuler"]
         scene.render.filepath = str(out / f"{prefix}-{name}.png")
         bpy.ops.render.render(write_still=True)
-    head = arm.matrix_world @ arm.data.bones["head"].head_local
-    camera.data.lens = 120
-    camera.location = head + Vector((0.5, -1.1, 0.05))
-    camera.rotation_euler = (head + Vector((0, 0, 0.07)) - camera.location).to_track_quat("-Z", "Y").to_euler()
-    scene.render.filepath = str(out / f"{prefix}-head.png")
-    bpy.ops.render.render(write_still=True)
 
 def validate_wardrobe(scene, body, manifest):
     # Legacy adult calibration has its garments on H_Body. The new fitted
@@ -214,17 +239,18 @@ def main():
     if height_review:
         require(scene.unit_settings.scale_length == 1.0, "height review expects scene metres")
     mat = make_skin(images, uv.name)
+    shots = build_capture_plan(arm, height, review_kind == "starter-review")
     out.mkdir(parents=True, exist_ok=False)
-    capture(scene, camera, arm, height, out, "baseline")
+    capture(scene, camera, shots, out, "baseline")
     body.data.materials[slot] = mat
     require(uv_digest(body.data, slot, uv) == (pin, faces), "skin layout changed")
-    capture(scene, camera, arm, height, out, "candidate")
+    capture(scene, camera, shots, out, "candidate")
     blend = out / ("hero-h04-height-review-NOT-EXPORT.blend" if height_review else "hero-h04-review.blend")
     bpy.ops.wm.save_as_mainfile(filepath=str(blend), compress=True)
     receipt = {"status":"MATERIAL_REVIEW_NOT_FINAL_ART", "sourceBlendSha256":m["sourceBlendSha256"],
                "skinUvSha256":pin, "skinFaces":faces, "tier":m["tier"], "identity":m["identity"],
                "mapManifestSha256":digest(manifest), "blender":bpy.app.version_string,
-               "reviewKind":review_kind, "wardrobeBindings":wardrobe, "wardrobeReviewRef":m.get("wardrobeReviewRef"),
+               "reviewKind":review_kind, "matchedCameraPlan":shots, "wardrobeBindings":wardrobe, "wardrobeReviewRef":m.get("wardrobeReviewRef"),
                "detailMode":"LOCKED_HEIGHT_REVIEW_ONLY" if height_review else "SUPPLIED_MIKKTSPACE_NORMAL",
                "heightEncoding":m.get("heightEncoding") if height_review else None,
                "exportApproval":False, "sourceUvVerifiedAgainstCC0":height_review,
