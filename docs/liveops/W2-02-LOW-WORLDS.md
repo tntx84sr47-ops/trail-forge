@@ -19,6 +19,6 @@ build (`applySaveBlob` hook).
 Proof: M5 with 55 orders (the 5 old red seeds + 50 more) 0 red; `tests/liveops-w2-02-low-worlds.test.ts` (5, 4 red on main).
 Not viewed in the client: the room code is random, a low world cannot be picked from the UI.
 
-**Exposed:** `tests/items-iq4a-catalog.test.ts` «fiber / hide: the caravan never quotes inside the village counter» passed
+**Exposed (fixed by ITEMS I-H10, #1445):** `tests/items-iq4a-catalog.test.ts` «fiber / hide: the caravan never quotes inside the village counter» passed
 only because its room(9) was such a poor world; on main the same check fails on 8 of room seeds 1–14 — reported to ITEMS
-(owner of market.ts / orderbook.ts); this PR waits for their fix.
+(owner of market.ts / orderbook.ts), fixed in #1445 before this PR merged.
