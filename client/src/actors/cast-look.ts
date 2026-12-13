@@ -7,7 +7,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import type { CharacterRig } from './character.ts';
-import { castLookOn, castTier, type CastTier } from './cast-look-model.ts';
+import { castLookOn, castTier, talkOpen, type CastTier } from './cast-look-model.ts';
+import { questWho } from './npc-speaker.ts';
 
 export { castLookOn };
 
@@ -169,9 +170,9 @@ function dressMaterial(m: THREE.MeshStandardMaterial): THREE.Material {
     const hair = new THREE.MeshPhysicalMaterial({
       map: m.map,
       color: m.color,
-      roughness: 0.42,
+      roughness: cut ? 0.72 : 0.55,
       metalness: 0,
-      anisotropy: cut ? 0.45 : 0.2,
+      anisotropy: cut ? 0.28 : 0.12,
       anisotropyRotation: 1.2,
       transparent: false,
       alphaTest: cut ? 0.35 : 0,
@@ -184,8 +185,14 @@ function dressMaterial(m: THREE.MeshStandardMaterial): THREE.Material {
     m.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader
         .replace(
-          'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
-          'float dotNL = saturate( ( dot( geometryNormal, directLight.direction ) + 0.42 ) / 1.42 );',
+          `float dotNL = saturate( dot( geometryNormal, directLight.direction ) );
+
+	vec3 irradiance = dotNL * directLight.color;`,
+          `float ndlRaw = dot( geometryNormal, directLight.direction );
+	float dotNL = saturate( ( ndlRaw + 0.55 ) / 1.55 );
+	vec3 irradiance = dotNL * directLight.color;
+	float scatter = saturate( ( -ndlRaw + 0.15 ) / 1.1 );
+	irradiance += scatter * directLight.color * vec3( 0.45, 0.12, 0.06 );`,
         )
         .replace(
           '#include <roughnessmap_fragment>',
@@ -242,16 +249,30 @@ function upgradePeopleMaterials(model: THREE.Object3D): void {
   });
 }
 
-function lifeOn(model: THREE.Object3D, now: number): void {
-  const blink = (now % 4200) / 1000;
-  const shut = blink > 3.6 && blink < 3.85 ? Math.sin((blink - 3.6) / 0.25 * Math.PI) : 0;
+function lifeOn(model: THREE.Object3D, now: number, who: 'hero' | 'adam'): void {
+  const speaker = questWho();
+  const dialogOn = typeof window !== 'undefined' && !!(window as unknown as { __tf?: { state?: { dialog?: unknown } } }).__tf?.state?.dialog;
+  const speaking = speaker === who;
+  const listening = !speaking && dialogOn && (who === 'hero' || speaker == null);
+  const period = speaking ? 2200 : 4200;
+  const blink = (now % period) / 1000;
+  const shut = blink > period / 1000 - 0.28 && blink < period / 1000 - 0.04
+    ? Math.sin((blink - (period / 1000 - 0.28)) / 0.24 * Math.PI) : 0;
   lid.value = shut;
   const jaw = model.getObjectByName('jaw');
   if (jaw) {
     const rest = (jaw.userData.restQ ?? (jaw.userData.restQ = jaw.quaternion.clone())) as THREE.Quaternion;
-    const open = Math.max(0, Math.sin(now / 900)) * 0.12;
-    jawDelta.setFromAxisAngle(jawAxis, open);
+    jawDelta.setFromAxisAngle(jawAxis, talkOpen(speaking, listening, now));
     jaw.quaternion.copy(rest).multiply(jawDelta);
+  }
+  // A small side glance while this person has the line. Idle eyes stay at rest.
+  const glance = speaking ? Math.sin(now / 700) * 0.12 : 0;
+  for (const name of ['eye_l', 'eye_r']) {
+    const eye = model.getObjectByName(name);
+    if (!eye) continue;
+    const rest = (eye.userData.restQ ?? (eye.userData.restQ = eye.quaternion.clone())) as THREE.Quaternion;
+    jawDelta.setFromAxisAngle(jawAxis, glance);
+    eye.quaternion.copy(rest).multiply(jawDelta);
   }
 }
 
@@ -325,8 +346,9 @@ function adopt(rig: CharacterRig, st: CastState, mounted: Mounted, j: Joints): v
 
 function hideOld(root: THREE.Object3D, st: CastState): void {
   const hide = (o: THREE.Object3D) => {
-    if (!o.visible) return;
+    if (!o.visible && o.userData.castHidden) return;
     o.visible = false;
+    o.userData.castHidden = true;
     o.userData.noRigBatch = true;
     st.hidden.push(o);
   };
@@ -340,6 +362,19 @@ function hideOld(root: THREE.Object3D, st: CastState): void {
   for (const c of root.children) if ((c as THREE.Mesh).isMesh) hide(c);
   const hair = root.getObjectByName('hero-hair');
   if (hair) hide(hair);
+  // The painted portrait is a transparent card (and a second card on the head). setVisibleBody
+  // turns the billboard back on every frame, which is the giant see-through face.
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    let p: THREE.Object3D | null = o;
+    while (p) {
+      if (p.name.startsWith('cast-')) return;
+      p = p.parent;
+    }
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    if (mats.some((m) => m && (m as THREE.Material).transparent && (m as THREE.MeshStandardMaterial).map)) hide(mesh);
+  });
 }
 
 function mountsOf(st: CastState): Mounted[] {
@@ -372,7 +407,7 @@ function drive(st: CastState): void {
     }
   }
   for (const mounted of mountsOf(st)) mounted.model.visible = mounted === shown;
-  if (shown) lifeOn(shown.model, performance.now());
+  if (shown) lifeOn(shown.model, performance.now(), st.who);
 }
 
 function plant(model: THREE.Object3D): void {
@@ -422,7 +457,10 @@ export function releaseCastLook(rig: CharacterRig): void {
   if (!st) return;
   delete ud.castLook;
   for (const mounted of mountsOf(st)) disposeModel(mounted.model);
-  for (const o of st.hidden) o.visible = true;
+  for (const o of st.hidden) {
+    o.visible = true;
+    delete o.userData.castHidden;
+  }
   for (const m of st.moved) m.o.position.copy(m.p);
   if (st.torsoRest) rig.poser?.setTorsoRestY(st.torsoRest.y);
 }
@@ -504,6 +542,9 @@ function ensure(rig: CharacterRig, who: 'hero' | 'adam'): void {
     st.error = String(err);
     castLookStats.error = st.error;
     if (st.near) disposeModel(st.near.model);
-    for (const o of st.hidden) o.visible = true;
+    for (const o of st.hidden) {
+      o.visible = true;
+      delete o.userData.castHidden;
+    }
   });
 }

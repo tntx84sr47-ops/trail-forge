@@ -1,8 +1,8 @@
 {
   "hero-near": {
     "file": "hero-near.glb",
-    "bytes": 4188032,
-    "tris": 31935,
+    "bytes": 4235272,
+    "tris": 32224,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -26,8 +26,8 @@
   },
   "hero-mid": {
     "file": "hero-mid.glb",
-    "bytes": 1180552,
-    "tris": 8489,
+    "bytes": 1203184,
+    "tris": 8559,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -51,8 +51,8 @@
   },
   "hero-far": {
     "file": "hero-far.glb",
-    "bytes": 310656,
-    "tris": 1913,
+    "bytes": 310252,
+    "tris": 1899,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -74,8 +74,8 @@
   },
   "adam-near": {
     "file": "adam-near.glb",
-    "bytes": 4140624,
-    "tris": 32895,
+    "bytes": 4178688,
+    "tris": 32849,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -99,8 +99,8 @@
   },
   "adam-mid": {
     "file": "adam-mid.glb",
-    "bytes": 1144932,
-    "tris": 8790,
+    "bytes": 1163404,
+    "tris": 8754,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -124,8 +124,8 @@
   },
   "adam-far": {
     "file": "adam-far.glb",
-    "bytes": 319704,
-    "tris": 2116,
+    "bytes": 316280,
+    "tris": 2058,
     "meshes": [
       "H_Belt",
       "H_Boots",

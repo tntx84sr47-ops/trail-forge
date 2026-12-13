@@ -32,7 +32,7 @@ async function rigCost(page: Page, name: string) {
 }
 
 test('cast look before and after at 956x440', async () => {
-  test.setTimeout(420_000);
+  test.setTimeout(600_000);
   const budget: Record<string, unknown> = {};
   for (const [tag, query] of [['before', '?gpu=1&castlook=0'], ['after', '?gpu=1']] as const) {
     const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -116,40 +116,48 @@ test('cast look before and after at 956x440', async () => {
     const hero = await rigCost(page, 'char-hero-adult');
     const adam = await rigCost(page, 'char-adam');
     const look = await page.evaluate(() => (window as any).__tfCastLook ?? null);
-    await page.evaluate((rigName) => {
-      const tf = (window as any).__tf;
-      const pa = (window as any).__pa;
-      const sc = [...pa.scenes].sort((a, b) => b.children.length - a.children.length)[0];
-      const rig = sc.getObjectByName(rigName);
-      rig.updateWorldMatrix(true, true);
-      const e = rig.matrixWorld.elements;
-      const x = e[12], y = e[13], z = e[14];
-      const cam = pa.cam.position;
-      const dx = cam.x - x, dz = cam.z - z;
-      const len = Math.hypot(dx, dz) || 1;
-      const eyeY = y + 1.52;
-      // Same side as Adam's face. The play camera sits on the hair side of this rig.
-      tf.camAt([x - (dx / len) * 1.15, eyeY - 0.08, z - (dz / len) * 1.15], [x, eyeY, z]);
-    }, 'char-hero-adult');
-    await page.waitForTimeout(500);
-    await page.screenshot({ path: `docs/shots/cast-hero-close-${tag}-956x440.png` });
-    await page.evaluate((rigName) => {
-      const tf = (window as any).__tf;
-      const pa = (window as any).__pa;
-      const sc = [...pa.scenes].sort((a, b) => b.children.length - a.children.length)[0];
-      const rig = sc.getObjectByName(rigName);
-      rig.updateWorldMatrix(true, true);
-      const e = rig.matrixWorld.elements;
-      const x = e[12], y = e[13], z = e[14];
-      const cam = pa.cam.position;
-      const dx = cam.x - x, dz = cam.z - z;
-      const len = Math.hypot(dx, dz) || 1;
-      const eyeY = y + 0.7;
-      // The play camera sits behind Adam (his mesh faces the other way). Step to his face.
-      tf.camAt([x - (dx / len) * 1.25, eyeY - 0.05, z - (dz / len) * 1.25], [x, eyeY, z]);
-    }, 'char-adam');
-    await page.waitForTimeout(400);
-    await page.screenshot({ path: `docs/shots/cast-adam-close-${tag}-956x440.png` });
+    const shoot = async (rigName: string, file: string, aim: 'head' | 'hands', yaw: number, dist: number) => {
+      await page.evaluate(({ rigName, aim, yaw, dist }) => {
+        const tf = (window as any).__tf;
+        const pa = (window as any).__pa;
+        const sc = [...pa.scenes].sort((a: any, b: any) => b.children.length - a.children.length)[0];
+        const rig = sc.getObjectByName(rigName);
+        rig.updateWorldMatrix(true, true);
+        const style = document.getElementById('cast-shot-style') || document.createElement('style');
+        style.id = 'cast-shot-style';
+        style.textContent = '.cplate{display:none!important}';
+        document.head.appendChild(style);
+        let eye: any = null;
+        rig.traverse((o: any) => { if (!eye && o.isBone && (o.name === 'eye_l' || o.name === 'eye_r')) eye = o; });
+        let fx = 0, fz = 1;
+        if (eye) {
+          const m = eye.matrixWorld.elements;
+          fx = m[4]; fz = m[6];
+        } else {
+          const e = rig.matrixWorld.elements;
+          fx = -e[8]; fz = -e[10];
+        }
+        const fl = Math.hypot(fx, fz) || 1;
+        fx /= fl; fz /= fl;
+        const c = Math.cos(yaw), s = Math.sin(yaw);
+        const rx = fx * c - fz * s;
+        const rz = fx * s + fz * c;
+        let aimAt: any = null;
+        const want = aim === 'hands' ? 'hand_r' : 'head';
+        rig.traverse((o: any) => { if (!aimAt && o.isBone && o.name === want) aimAt = o; });
+        const e = (aimAt || rig).matrixWorld.elements;
+        const x = e[12], y = e[13], z = e[14];
+        tf.camAt([x + rx * dist, y + (aim === 'hands' ? 0.05 : 0.02), z + rz * dist], [x, y, z]);
+      }, { rigName, aim, yaw, dist });
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: file });
+    };
+    await shoot('char-hero-adult', `docs/shots/cast-hero-close-${tag}-956x440.png`, 'head', 0, 0.72);
+    await shoot('char-hero-adult', `docs/shots/cast-hero-quarter-${tag}-956x440.png`, 'head', 0.7, 0.78);
+    await shoot('char-hero-adult', `docs/shots/cast-hero-hands-${tag}-956x440.png`, 'hands', 0.4, 0.42);
+    await shoot('char-adam', `docs/shots/cast-adam-close-${tag}-956x440.png`, 'head', 0, 0.48);
+    await shoot('char-adam', `docs/shots/cast-adam-quarter-${tag}-956x440.png`, 'head', 0.65, 0.52);
+    await shoot('char-adam', `docs/shots/cast-adam-hands-${tag}-956x440.png`, 'hands', 0.9, 0.85);
     budget[tag] = { hero, adam, look, errors: errs };
     expect(errs, errs.join('\n')).toEqual([]);
     await browser.close();

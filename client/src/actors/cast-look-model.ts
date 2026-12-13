@@ -35,6 +35,17 @@ export type CastTier = 'near' | 'mid' | 'far';
  * The bands overlap so a camera on the boundary does not flicker.
  * Low quality always uses the far mesh.
  */
+/**
+ * Jaw open amount. Idle is a small breath. Speaking is a faster chatter.
+ * Listening (a dialog is open, this person is not the line) is a smaller version of that.
+ */
+export function talkOpen(speaking: boolean, listening: boolean, nowMs: number): number {
+  if (!speaking && !listening) return Math.max(0, Math.sin(nowMs / 900)) * 0.06;
+  const rate = speaking ? 150 : 380;
+  const amp = speaking ? 0.24 : 0.09;
+  return amp * Math.abs(Math.sin(nowMs / rate));
+}
+
 export function castTier(distance: number, prev: CastTier, low: boolean): CastTier {
   if (low) return 'far';
   if (!Number.isFinite(distance)) return 'near';
