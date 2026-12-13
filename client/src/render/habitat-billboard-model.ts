@@ -42,6 +42,8 @@ export interface BillboardCard {
   z: number;
   width: number;
   height: number;
+  /** The plant's own scale. The baked card multiplies the real mesh bounds by this. */
+  scale: number;
   variant: number;
   distance: number;
   /** sRGB hex, one of three tones so neighbours are not clones. */
@@ -68,6 +70,19 @@ const clamp01 = (n: number): number => Math.min(1, Math.max(0, n));
 /** `?bb=0` restores the trimmed look. */
 export function billboardOptOut(search: string): boolean {
   return /[?&]bb=0(?:&|$)/.test(search);
+}
+
+/** `?bbatlas=0` keeps the hand-drawn cards, for an A/B against the baked meshes. */
+export function billboardAtlasOptOut(search: string): boolean {
+  return /[?&]bbatlas=0(?:&|$)/.test(search);
+}
+
+/** Tile UV for kind `kindId` inside a horizontal atlas of `kinds` columns. Inset keeps the filter off the neighbour. */
+export function atlasTileUv(kindId: number, u: number, v: number, kinds = BB_KINDS.length): [number, number] {
+  const inset = 0.5 / 128;
+  const uu = inset + Math.min(1, Math.max(0, u)) * (1 - 2 * inset);
+  const vv = inset + Math.min(1, Math.max(0, v)) * (1 - 2 * inset);
+  return [(kindId + uu) / kinds, vv];
 }
 
 /** Habitat meshes themselves are `?habitat=0`. Cards only stand in for those meshes. */
@@ -138,6 +153,7 @@ export function billboardCards<T extends HabitatPointLike>(points: readonly T[],
       z: p.z,
       width: shape.w * scale,
       height: shape.h * scale,
+      scale,
       variant,
       distance: p.distance,
       hex: shape.hex[variant]!,

@@ -55,7 +55,20 @@ function dist(a: [number, number, number], b: [number, number, number]): number 
   return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 }
 
-type BbRead = { active: boolean; instances: number; triangles: number; calls: number; replaced: number; kept: number; gain: number };
+function changedShare(a: Buffer, b: Buffer, min: number): number {
+  const A = pngRgb(a);
+  const B = pngRgb(b);
+  let n = 0;
+  let hit = 0;
+  for (let y = 0; y < A.h; y += 2) for (let x = 0; x < A.w; x += 2) {
+    const i = (y * A.w + x) * 3;
+    n++;
+    if (Math.hypot(A.rgb[i]! - B.rgb[i]!, A.rgb[i + 1]! - B.rgb[i + 1]!, A.rgb[i + 2]! - B.rgb[i + 2]!) > min) hit++;
+  }
+  return hit / Math.max(1, n);
+}
+
+type BbRead = { active: boolean; instances: number; triangles: number; calls: number; replaced: number; kept: number; gain: number; atlas: number; opaque: number };
 type SceneInfo = { triangles: number; drawCalls: number };
 
 /**
@@ -105,6 +118,8 @@ test('far habitat cards return the 8–18 m greenery in one batch', async () => 
 
   const live = await page.evaluate(() => (window as any).__tfBb.read() as BbRead);
   expect(live.active, 'ring is on at high on the phone path').toBe(true);
+  expect(live.atlas, 'cards are photographs of the real plants').toBe(1);
+  expect(live.opaque, 'the atlas is not blank').toBeGreaterThan(500);
   expect(live.instances, 'forest tail has cards').toBeGreaterThan(40);
   expect(live.calls, 'one instanced batch').toBe(1);
   expect(live.triangles).toBe(live.instances * 2);
@@ -164,6 +179,78 @@ test('far habitat cards return the 8–18 m greenery in one batch', async () => 
   const saver = await page.evaluate(() => (window as any).__tfBb.read() as BbRead);
   expect(saver.active).toBe(false);
   expect(saver.instances).toBe(0);
+  expect(errors, errors.join('\n')).toEqual([]);
+  await browser.close();
+});
+
+test('baked plant cards replace the hand-drawn ones without a new draw', async () => {
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  const { browser, page } = await launch({ width: 956, height: 440 }, '?gpu=1');
+  page.on('console', (m) => {
+    if (/Shader Error|program not valid|ERROR:/.test(m.text())) errors.push(m.text().slice(0, 400));
+  });
+  await page.evaluate(async () => {
+    const tf = (window as any).__tf;
+    document.getElementById('tutSkip')?.click();
+    const gate = document.getElementById('rotateGate');
+    if (gate) (gate as HTMLElement).hidden = true;
+    if (tf.state.story) tf.state.story.card = null;
+    tf.state.weather = 'clear';
+    tf.state.batterySaver = false;
+    tf.command({ type: 'setQuality', q: 'high' });
+    const hud = document.getElementById('ui-root');
+    if (hud) (hud as HTMLElement).style.visibility = 'hidden';
+    const x = -380, z = -340;
+    const y = tf.heightAt(x, z);
+    tf.state.player.position.x = x;
+    tf.state.player.position.z = z;
+    tf.state.player.position.y = y + 1;
+    tf.state.timeOfDay = 0.42;
+    tf.camAt([x - 1.5, y + 2.6, z + 6.5], [x + 8, y + 0.35, z - 3]);
+    const deadline = performance.now() + 20000;
+    while (performance.now() < deadline) {
+      const bb = (window as any).__tfBb?.read?.() as BbRead | undefined;
+      if (bb && bb.atlas === 1 && bb.instances > 40) break;
+      await new Promise((r) => setTimeout(r, 200));
+    }
+    await new Promise((r) => setTimeout(r, 400));
+  });
+  const budget = await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const bb = (window as any).__tfBb;
+    bb.atlas('off');
+    const drawn = tf.sceneInfo() as SceneInfo;
+    const readOff = bb.read() as BbRead;
+    bb.atlas('auto');
+    const baked = tf.sceneInfo() as SceneInfo;
+    const readOn = bb.read() as BbRead;
+    return { drawn, baked, readOff, readOn };
+  });
+  expect(budget.readOn.atlas).toBe(1);
+  expect(budget.readOff.atlas).toBe(0);
+  expect(budget.readOn.instances).toBe(budget.readOff.instances);
+  expect(budget.baked.drawCalls, 'still one batch').toBe(budget.drawn.drawCalls);
+  expect(budget.baked.triangles, 'still two triangles per card').toBe(budget.drawn.triangles);
+
+  await page.evaluate(() => (window as any).__tfBb.atlas('off'));
+  await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 250)); });
+  const before = await page.screenshot({ path: 'docs/shots/habitat-atlas-off-956x440.png' });
+  await page.evaluate(() => (window as any).__tfBb.atlas('auto'));
+  await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 350)); });
+  const after = await page.screenshot({ path: 'docs/shots/habitat-atlas-on-956x440.png' });
+  const share = changedShare(before, after, 18);
+  const sky = dist(bandMean(before, 0, 0.12), bandMean(after, 0, 0.12));
+  console.log('GX-ATLAS', {
+    cards: budget.readOn.instances,
+    opaque: budget.readOn.opaque,
+    draws: [budget.drawn.drawCalls, budget.baked.drawCalls],
+    tris: [budget.drawn.triangles, budget.baked.triangles],
+    share: +share.toFixed(3),
+    sky: +sky.toFixed(2),
+  });
+  expect(share, 'the baked silhouettes change the ring').toBeGreaterThan(0.04);
+  expect(sky, 'the sky is not retinted').toBeLessThan(1);
   expect(errors, errors.join('\n')).toEqual([]);
   await browser.close();
 });

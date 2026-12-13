@@ -10,6 +10,8 @@ import {
   BB_FAR,
   BB_NEAR,
   BB_TRIS,
+  atlasTileUv,
+  billboardAtlasOptOut,
   billboardCards,
   billboardOptOut,
   billboardSoftware,
@@ -78,6 +80,12 @@ describe('GX-BB habitat far billboards', () => {
     expect(billboardsActive('high', { soft: false, saver: false, enabled: false })).toBe(false);
     expect(billboardOptOut('?gpu=1&bb=0')).toBe(true);
     expect(billboardOptOut('?gpu=1')).toBe(false);
+    expect(billboardAtlasOptOut('?gpu=1&bbatlas=0')).toBe(true);
+    expect(billboardAtlasOptOut('?gpu=1')).toBe(false);
+    const uv = atlasTileUv(2, 0, 0);
+    expect(uv[0]).toBeGreaterThan(2 / 12);
+    expect(uv[0]).toBeLessThan(3 / 12);
+    expect(atlasTileUv(0, 1, 1)[0]).toBeLessThan(1 / 12);
     expect(habitatArtOn('?habitat=0')).toBe(false);
     expect(habitatArtOn('?gpu=1')).toBe(true);
     expect(billboardSoftware('?gpu=1', 'ANGLE (SwiftShader)', 'HeadlessChrome')).toBe(false);
@@ -103,6 +111,10 @@ describe('GX-BB habitat far billboards', () => {
     expect(view.match(/new THREE\.InstancedMesh/g)?.length).toBe(1);
     expect(view).toContain('m.castShadow = false');
     expect(view).toContain("customProgramCacheKey = () => 'tf-hab-bb-v1'");
+    expect(view).toContain("customProgramCacheKey = () => 'tf-hab-bb-atlas-v1'");
+    expect(view).toContain('renderAlbedoAtlas');
     expect(view).toContain('Material.prototype.onBeforeCompile');
+    const atlas = readFileSync('client/src/render/impostors.ts', 'utf8');
+    expect(atlas).toContain('export function renderAlbedoAtlas');
   });
 });

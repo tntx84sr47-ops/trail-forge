@@ -7,6 +7,7 @@
  * A distance field survives bilinear filtering, so 2.1 m texels still give crisp 3-4 m wide roads.
  */
 import type { World2Model, Surface } from '@shared/world/index.ts';
+import { REGION_GROUND_COLOUR } from '../region-colour.ts';
 
 export const SURFACES: readonly Surface[] = [
   'packed_earth',
@@ -88,11 +89,6 @@ export function bakeGround(w: World2Model, size = 1024, half = GROUND_HALF): Gro
   return { size, half, data };
 }
 
-/** Region palette for the ground (multiplies the grass layer) and default splat bias per region. */
-export const REGION_GROUND: Record<string, { tint: [number, number, number]; rock: number; dirt: number; sand: number }> = {
-  lake: { tint: [0.95, 1.05, 0.9], rock: 0.02, dirt: 0.06, sand: 0.0 },
-  forest: { tint: [0.74, 0.9, 0.66], rock: 0.04, dirt: 0.22, sand: 0.0 },
-  meadow: { tint: [1.14, 1.06, 0.7], rock: 0.0, dirt: 0.04, sand: 0.0 },
-  ridge: { tint: [0.88, 0.92, 0.84], rock: 0.55, dirt: 0.12, sand: 0.0 },
-  lighthouse: { tint: [1.08, 1.04, 0.78], rock: 0.02, dirt: 0.04, sand: 0.42 },
-};
+/** Region palette for the ground (multiplies the grass layer) and default splat bias per region.
+ *  The numbers live in region-colour.ts, which the world map fill is derived from. */
+export const REGION_GROUND: Record<string, { tint: readonly [number, number, number]; rock: number; dirt: number; sand: number }> = REGION_GROUND_COLOUR;
