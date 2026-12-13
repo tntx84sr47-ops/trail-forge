@@ -27,6 +27,7 @@ export const HINT_KEYS: readonly string[] = [
   'tf.b1.ringTapped', // ==== COMBAT ==== S-53cbdc9 the boss ring stops pulsing once a person has tapped it
   'tf.cutscenes.seen',
   'tf.ride.hint', // ==== GROK ==== one-time "tap Dismount to get off"
+  'tf.ride.bigOff', // ==== GROK ==== the big Dismount has been used
   'tf.b1.lastTry', // S-fb5ceb8: «vs your last try» compares with THIS person's time, and the parent reset clears it for a new child
 ];
 const OWNER_KEY = 'tf.hints.owner';

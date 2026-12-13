@@ -21,6 +21,7 @@ import { mountHorseBagSheet } from './horse-bag-sheet.ts';
 import { markHorseGearAlert } from '../horse-broken.ts'; // ==== WORLD ==== S-020bc54
 import { wornOf } from '@shared/horse-gear-play.ts'; // ==== WORLD ==== S-020bc54
 import { mountHorseMoves } from './horse-moves.ts'; // ==== LEAD ==== HORSE-2 4b bond moves
+import { bigDismountUsed } from '../ride-seen.ts'; // ==== GROK ====
 
 export interface HorseAaBarUi {
   update(game: Game): void;
@@ -148,6 +149,7 @@ export function mountHorseAaBar(root: HTMLElement, getGame: () => Game): HorseAa
         const folded = !mounted && !expanded;
         bar.classList.toggle('folded', folded);
         bar.classList.toggle('riding', mounted); // ==== LEAD ==== riding: fewer buttons, the bar was 170 px tall at 956x440
+        bar.classList.toggle('big-off', mounted && bigDismountUsed()); // ==== GROK ==== small Dismount hides after the big one is used
         bToggle.textContent = folded ? L('🐴 Конь', '🐴 Horse') : '▾';
         bToggle.setAttribute('aria-label', folded ? L('Показать управление конём', 'Show horse controls') : L('Свернуть', 'Fold'));
         bHome.title = L('Отправить коня домой', 'Send the horse home');

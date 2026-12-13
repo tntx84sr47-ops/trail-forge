@@ -62,8 +62,31 @@ export function mountRideGears(root: HTMLElement, getGame: () => Game): RideGear
     e.stopPropagation();
     fire(btn.dataset.gear);
   };
-  bar.addEventListener('pointerdown', (e) => e.stopPropagation());
-  bar.addEventListener('pointerup', onGear);
+  let gallopPointer = -1;
+  let gallopTimer = 0;
+  const clearGallop = () => {
+    gallopPointer = -1;
+    if (gallopTimer) window.clearTimeout(gallopTimer);
+    gallopTimer = 0;
+  };
+  bar.addEventListener('pointerdown', (e) => {
+    e.stopPropagation();
+    const btn = (e.target as HTMLElement).closest('[data-gear]') as HTMLElement | null;
+    if (btn?.dataset.gear !== 'gallop') return;
+    fire('gallop');
+    gallopPointer = e.pointerId;
+    gallopTimer = window.setTimeout(() => {
+      gallopTimer = 0;
+      if (gallopPointer === e.pointerId) getGame().command({ type: 'horseDash' });
+    }, 320);
+  });
+  bar.addEventListener('pointerup', (e) => {
+    if (e.pointerId === gallopPointer) clearGallop();
+    onGear(e);
+  });
+  bar.addEventListener('pointercancel', (e) => {
+    if ((e as PointerEvent).pointerId === gallopPointer) clearGallop();
+  });
   bar.addEventListener('click', onGear);
 
   let sig = '';
@@ -87,21 +110,23 @@ export function mountRideGears(root: HTMLElement, getGame: () => Game): RideGear
       wasMounted = true;
       const gear: RideGear = g.state.player.rideGear ?? 'gallop';
       const loc = getLocale();
-      const next = `${loc}|${gear}`;
+      const bursting = (g.state.horses.find((h) => h.mounted)?.dashT ?? 0) > 0;
+      const next = `${loc}|${gear}|${bursting ? 1 : 0}`;
       if (next !== sig) {
         sig = next;
         bar.hidden = false;
         const now = bar.querySelector('[data-ride-now]') as HTMLElement;
-        now.textContent = t('ride.now.' + gear);
+        now.textContent = bursting ? t('ride.now.burst') : t('ride.now.' + gear);
         const help = bar.querySelector('[data-ride-help]') as HTMLElement;
         help.hidden = true;
         const buttons = bar.querySelectorAll('button');
         for (let i = 0; i < buttons.length; i++) {
           const b = buttons[i]!;
           const id = b.dataset.gear ?? '';
-          const name = t('ride.' + id);
-          (b.querySelector('b') as HTMLElement).textContent = name;
+          const name = id === 'gallop' ? t('ride.gallop.hold') : t('ride.' + id);
+          (b.querySelector('b') as HTMLElement).textContent = id === 'gallop' ? t('ride.gallop') : name;
           b.classList.toggle('on', id === gear);
+          b.classList.toggle('hot', id === 'gallop' && bursting);
           b.classList.toggle('stop', id === 'stop' && id === gear);
           b.setAttribute('aria-label', name);
           b.setAttribute('aria-pressed', id === gear ? 'true' : 'false');

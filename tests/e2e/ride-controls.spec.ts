@@ -74,6 +74,27 @@ test('ride controls: mount, dismount, pace on touch', async () => {
   expect(overlap, overlap.join(' | ')).toEqual([]);
   await page.screenshot({ path: 'docs/shots/ride-controls-mounted-956x440.png' });
 
+  const dashHidden = await page.evaluate(() => {
+    const el = document.querySelector('#tf-horse-aa [data-ha="dash"]') as HTMLElement | null;
+    return !el || getComputedStyle(el).display === 'none';
+  });
+  expect(dashHidden).toBe(true);
+  await page.evaluate(() => {
+    const h = (window as unknown as { __tf: { state: { horses: { mounted?: boolean; dashCd?: number; stamina?: number }[] } } }).__tf.state.horses.find((x) => x.mounted);
+    if (h) { h.dashCd = 0; h.stamina = 100; }
+    const b = document.querySelector('#tf-ride-gears [data-gear="gallop"]') as HTMLElement;
+    b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 7, pointerType: 'touch' }));
+  });
+  await page.waitForTimeout(400);
+  await page.waitForFunction(() => {
+    const h = (window as unknown as { __tf: { state: { horses: { mounted?: boolean; dashT?: number }[] } } }).__tf.state.horses.find((x) => x.mounted);
+    return (h?.dashT ?? 0) > 0;
+  });
+  await page.evaluate(() => {
+    const b = document.querySelector('#tf-ride-gears [data-gear="gallop"]') as HTMLElement;
+    b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 7, pointerType: 'touch' }));
+  });
+
   await page.locator('#tf-ride-gears [data-gear="walk"]').tap({ force: true });
   await page.waitForFunction(() => (window as unknown as { __tf: { state: { player: { rideGear?: string } } } }).__tf.state.player.rideGear === 'walk');
   const before = await page.evaluate(() => {
@@ -118,5 +139,20 @@ test('ride controls: mount, dismount, pace on touch', async () => {
   expect(off.mounted).toBe(false);
   expect(off.d).toBeGreaterThan(0.9);
   await page.screenshot({ path: 'docs/shots/ride-controls-dismount-956x440.png' });
+  await page.evaluate(() => {
+    const tf = (window as unknown as { __tf: { command: (c: unknown) => void; state: { player: { position: { x: number; z: number } }; horses: { tamed?: boolean; x: number; z: number; y: number }[] }; game: { heightAt: (x: number, z: number) => number } } }).__tf;
+    const h = tf.state.horses.find((x) => x.tamed)!;
+    const p = tf.state.player.position;
+    h.x = p.x + 1.2;
+    h.z = p.z;
+    h.y = tf.game.heightAt(h.x, h.z);
+    tf.command({ type: 'mount' });
+  });
+  await page.waitForFunction(() => (window as unknown as { __tf: { state: { player: { mounted: boolean } } } }).__tf.state.player.mounted);
+  const smallHidden = await page.evaluate(() => {
+    const el = document.querySelector('#tf-horse-aa [data-ha="ride"]') as HTMLElement | null;
+    return !!el && getComputedStyle(el).display === 'none';
+  });
+  expect(smallHidden).toBe(true);
   await browser.close();
 });

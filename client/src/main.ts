@@ -13,7 +13,9 @@ import { setCompanionFeature } from '../../shared/companion-feature.ts'; // ====
 import { ADS_FOV, ADS_SENS, ADS_PITCH } from '@shared/aim.ts';
 const MOUNTED_TOOLS: ReadonlySet<string> = new Set(['dart_rifle', 'net_gun', 'sling', 'lasso', 'bow', 'crossbow']); // ==== LEAD ==== data/ranged.json weapons: shown in the hand while riding
 import { LookSmoother } from './input/look-smooth.ts'; // ==== LEAD ====
+import { autoYawBehind } from './input/camera-feel.ts'; // ==== GROK ====
 const touchLook = new LookSmoother(); // ==== LEAD ====
+let gallopKey = false; // ==== GROK ==== Shift while Gallop is the burst, once per press
 import { carryFit, type CarryFit } from './actors/carry-fit.ts'; // ==== LEAD ====
 let carryKey = ''; // ==== LEAD ====
 let carryFitCache: CarryFit | null = null; // ==== LEAD ====
@@ -1387,10 +1389,14 @@ function frame(now: number) {
     moveZ = hud.controls.stickZ;
   }
   const sprint = hud.controls.sprint || deskState.sprint || hud.controls.autoRun;
+  if (deskState.sprint && !gallopKey && game.state.player.mounted && game.state.player.rideGear === 'gallop') {
+    game.command({ type: 'horseDash' }); // ==== GROK ==== hold Gallop / Shift is the burst
+  }
+  gallopKey = !!deskState.sprint;
 
-  // Soft auto-yaw behind when running mostly forward (disable via controls.autoCam)
-  if (game.state.controls?.autoCam && sprint && moveZ > 0.55 && Math.abs(moveX) < 0.25) {
-    /* boom already tracks yaw; keep facing travel — no extra yaw yank while strafing */
+  // On foot, auto-camera eases the facing toward the stick so the boom sits behind the travel.
+  if (!game.state.player.mounted && !game.state.player.aiming && game.state.controls?.autoCam) {
+    yaw = autoYawBehind(yaw, moveX, moveZ, dt); // ==== GROK ====
   }
 
   const paused = game.state.panel === 'menu' || game.state.panel === 'pause';

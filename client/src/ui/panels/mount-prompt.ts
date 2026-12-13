@@ -8,7 +8,9 @@
 import type { Game } from '@shared/types.ts';
 import { mountMode, RIDE_RANGE } from '@shared/mount-mode.ts';
 import { getLocale, t } from '../../i18n';
-import { codeLabel, loadBindings } from '../../input/bindings.ts';
+import { codeLabel, loadBindings, loadPad } from '../../input/bindings.ts';
+import { padGlyph } from '../../input/pad-glyph.ts';
+import { markBigDismount } from '../ride-seen.ts';
 import { esc } from './text.ts';
 
 type Project = (x: number, y: number, z: number) => { sx: number; sy: number; behind: boolean };
@@ -128,6 +130,7 @@ export function mountMountPrompt(root: HTMLElement, getGame: () => Game, getProj
     lockUntil = now + 280;
     const g = getGame();
     if (g.state.player.mounted) {
+      markBigDismount();
       g.command({ type: 'dismount' });
       return;
     }
@@ -191,12 +194,22 @@ export function mountMountPrompt(root: HTMLElement, getGame: () => Game, getProj
         : nearestTamed(g);
       const label = next === 'call' ? t('btn.call_horse') : next === 'dismount' ? t('ride.off') : t('ride.mount');
       const desk = typeof document !== 'undefined' && document.documentElement.dataset.desk === '1';
-      const key = next === 'call' ? '' : mountKey();
-      const cache = `${getLocale()}:${next}:${label}:${desk ? key : ''}`;
+      const pad = typeof document !== 'undefined' && document.documentElement.dataset.input === 'pad';
+      let key = '';
+      if (next !== 'call') {
+        if (pad) {
+          try {
+            key = padGlyph(loadPad().mount);
+          } catch {
+            key = '↓';
+          }
+        } else if (desk) key = mountKey();
+      }
+      const cache = `${getLocale()}:${next}:${label}:${key}`;
       const relabel = cache !== sig || el.hidden;
       sig = cache;
       el.hidden = false;
-      el.setAttribute('aria-label', desk && key ? `${label} (${key})` : label);
+      el.setAttribute('aria-label', key ? `${label} (${key})` : label);
       el.dataset.ride = next;
       el.classList.toggle('mounted', next === 'dismount');
       el.classList.toggle('dismount', next === 'dismount');
@@ -204,7 +217,7 @@ export function mountMountPrompt(root: HTMLElement, getGame: () => Game, getProj
       el.classList.add('pulse');
       if (relabel) {
         const ico = next === 'call' ? '📣' : next === 'dismount' ? '⬇️' : '🐴';
-        const kbd = desk && key ? `<kbd class="tf-mount-key">${esc(key)}</kbd>` : '';
+        const kbd = key ? `<kbd class="tf-mount-key">${esc(key)}</kbd>` : '';
         el.innerHTML = `<span class="tf-mount-ico" aria-hidden="true">${ico}</span><b>${esc(label)}</b>${kbd}`;
       }
       if (next !== 'call' && horse) placeNear(el, getProjector?.() ?? null, horse.x, horse.y, horse.z, next === 'dismount');

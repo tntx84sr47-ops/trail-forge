@@ -2534,6 +2534,8 @@ body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, e
 
 /* LEAD (live-game check 2026-12-09, 956x440): the open bar was 4 rows / 170 px and covered the hero. Riding drops the buttons that do nothing on a horse you sit on. */
 .tf-horse-aa.riding [data-ha="summon"], .tf-horse-aa.riding [data-ha="mode"], .tf-horse-aa.riding [data-ha="dismiss"] { display: none; }
+.tf-horse-aa.riding [data-ha="dash"] { display: none !important; } /* ==== GROK ==== hold Gallop is the burst */
+.tf-horse-aa.riding.big-off [data-ha="ride"] { display: none !important; } /* ==== GROK ==== small Dismount after the big one */
 .tf-horse-aa .tf-horse-aa-toggle { order: 9; }
 
 /* ==== GROK ==== Mount sits beside the horse when that spot is clear; Dismount stays big while riding. */
@@ -2602,6 +2604,7 @@ body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, e
   color: #fff4dc;
   transform: translateY(-2px);
 }
+.tf-ride-gears button.hot { background: #8a4a18; border-color: #ffd27a; box-shadow: 0 0 0 3px rgba(255, 210, 120, .45); }
 .tf-ride-gears button.stop {
   background: #6a2420;
   border-color: #f0a090;
@@ -2634,3 +2637,49 @@ body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, e
   box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
 }
 .tf-ride-hint[hidden] { display: none !important; }
+
+.tf-controls-help {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 12, 10, .72);
+  pointer-events: auto;
+}
+.tf-controls-help[hidden] { display: none !important; }
+.tf-controls-card {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  padding: 16px 18px 14px;
+  border-radius: 16px;
+  background: rgba(16, 22, 18, .96);
+  border: 2px solid #e8c37a;
+  color: #fff4dc;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, .5);
+}
+.tf-controls-card h2 { margin: 0 0 8px; font: 800 22px Outfit, system-ui, sans-serif; }
+.tf-controls-card ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.tf-controls-card li {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .06);
+  font: 600 16px Outfit, system-ui, sans-serif;
+}
+#tf-controls-btn { width: 48px; height: 48px; min-width: 44px; min-height: 44px; }
+#tf-controls-ok {
+  margin-top: 12px;
+  min-width: 120px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 0;
+  background: #6a4a28;
+  color: #fff4dc;
+  font: 800 16px Outfit, system-ui, sans-serif;
+  touch-action: manipulation;
+}

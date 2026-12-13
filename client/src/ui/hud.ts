@@ -9,6 +9,7 @@ import { installDockOffset } from './dock-offset.ts'; // ==== LEAD ====
 import { repairKeyFor, toolBroken } from '../../../shared/tool-broken.ts'; // ==== LEAD ==== S-98c591f
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { installTouchRescue } from './touch-rescue.ts';
+import { feelDrag } from '../input/camera-feel.ts'; // ==== GROK ====
 import { installQaTester } from './qa-tester.ts';
 import { exchangeOf } from '@shared/market.ts';
 import { judgePerf } from '@shared/perf-budget.ts'; // ==== LEAD G3 ====
@@ -1263,6 +1264,9 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     controls.lookDy += rawY;
     tutLookAcc += Math.abs(rawX) + Math.abs(rawY);
     // ==== LEAD end ====
+    const felt = feelDrag(rawX, rawY); // ==== GROK ==== drop jitter, a real swipe turns a little more
+    controls.lookDx += felt.x - rawX;
+    controls.lookDy += felt.y - rawY;
   }
   lookPad.addEventListener('pointerdown', (e) => {
     // ==== GROK:panelLock begin ====

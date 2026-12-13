@@ -8,6 +8,7 @@
 import type { GameState } from './types.ts';
 import type { HeightContext } from './terrain.ts';
 import { forwardOf, offsetAlong, rightOf } from './math.ts';
+import { startHorseDash } from './horse-aa.ts';
 import { waterAt } from './world/water.ts';
 import { pushOutOfSolids } from './world/player-solids.ts';
 
@@ -58,6 +59,25 @@ export function rideVisualMps(pace: RideGear | undefined, dashing: boolean): num
   if (pace === 'canter') return 5.1;
   if (pace === 'stop') return 0;
   return 6.2;
+}
+
+/**
+ * Holding Gallop is the burst (the old Dash button). `sprinting` is the hold.
+ * Returns whether the hold is still active, so the next frame can see the edge.
+ */
+export function noteGallopHold(state: GameState, sprinting: boolean, wasHeld: boolean): boolean {
+  const held = !!sprinting && !!state.player.mounted && state.player.rideGear === 'gallop';
+  if (held && !wasHeld) startHorseDash(state);
+  return held;
+}
+
+/** Dust at the hooves. Bigger and more puffs as the pace rises. None when standing or stopped. */
+export function hoofPuff(pace: RideGear | undefined, speed: number): { n: number; size: number } | null {
+  if (!(speed > 0.4) || !pace || pace === 'stop') return null;
+  if (pace === 'walk') return { n: 1, size: 0.35 };
+  if (pace === 'trot') return { n: 2, size: 0.55 };
+  if (pace === 'canter') return { n: 3, size: 0.8 };
+  return { n: 4, size: 1.15 };
 }
 
 export function setRideGear(state: GameState, gear: unknown): void {

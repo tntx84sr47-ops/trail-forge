@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
-import { cameraEaseShift, dismountXZ, DISMOUNT_SIDE, rideThrust } from '../shared/ride-controls.ts';
+import { cameraEaseShift, dismountXZ, DISMOUNT_SIDE, hoofPuff, noteGallopHold, rideThrust } from '../shared/ride-controls.ts';
 function beside() {
   const g = createGame({ seed: 11 });
   const h = g.state.horses[0]!;
@@ -105,5 +105,30 @@ describe('ride controls', () => {
     expect(rideThrust(true, 'stop', 1)).toBe(0);
     expect(rideThrust(true, 'trot', 0.2)).toBe(1);
     expect(rideThrust(false, 'trot', 0.2)).toBeCloseTo(0.2);
+  });
+
+  it('holding Gallop is the burst; a second hold while it is running does not restart it', () => {
+    const { g, h } = beside();
+    g.command({ type: 'mount' });
+    g.command({ type: 'rideGear', gear: 'gallop' });
+    expect(noteGallopHold(g.state, true, false)).toBe(true);
+    expect(h.dashT).toBeGreaterThan(0);
+    const left = h.dashT ?? 0;
+    noteGallopHold(g.state, true, true);
+    expect(h.dashT).toBeLessThanOrEqual(left);
+    const walk = beside();
+    walk.g.command({ type: 'mount' });
+    walk.g.command({ type: 'rideGear', gear: 'walk' });
+    noteGallopHold(walk.g.state, true, false);
+    expect(walk.h.dashT ?? 0).toBe(0);
+  });
+
+  it('hoof dust grows with the pace and is quiet when stopped', () => {
+    expect(hoofPuff('stop', 4)).toBeNull();
+    expect(hoofPuff('walk', 0)).toBeNull();
+    const walk = hoofPuff('walk', 2)!;
+    const gallop = hoofPuff('gallop', 8)!;
+    expect(gallop.n).toBeGreaterThan(walk.n);
+    expect(gallop.size).toBeGreaterThan(walk.size);
   });
 });

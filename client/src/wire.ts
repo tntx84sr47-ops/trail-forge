@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { HoofDust } from './render/hoof-dust'; // ==== GROK ==== pace dust, not the leg animation
 import { CUTSCENE_IDS, cutsceneForScene, kindForState, mobToast, musicFor, parseCutsceneParam, parseWeatherOverride, type MobBeat, type ToastOut } from './wire-model';
 import { nameOf } from './ui/panels/text';
 import { g6SfxErrors, playG6Sfx } from './g6-sfx';
@@ -58,6 +59,7 @@ export interface WorldWire {
 const MAX_SEASON_MATERIALS = 80;
 
 export function wireWorld(ctx: WireCtx): WorldWire {
+  const hoof = new HoofDust(ctx.scene); // ==== GROK ====
   const errors: string[] = [];
   const guard = (name: string, f: () => void) => {
     try {
@@ -433,6 +435,7 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       guard('music', () => musicStep(dt));
       guard('cutscene', () => cutsceneStep(dt));
       guard('village', () => villageStep(dt));
+      guard('hoof', () => hoof.update(dt, ctx.game.state)); // ==== GROK ====
     },
     dispose() {
       style.remove();
