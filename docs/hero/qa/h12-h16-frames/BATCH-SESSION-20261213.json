@@ -1,17 +1,18 @@
 {
-  "utc": "2026-12-13T12:20:33.176544Z",
-  "tip": "145855cd8",
-  "status": "CONTACT_HOLD for independent review; free pose plateaus exhausted; rein short-arc PASS; check:fast OK",
+  "utc": "2026-12-13T12:26:45.151729Z",
+  "tip": "f4e6633d4",
+  "status": "CONTACT_HOLD ready for independent review; rein tonemap+segs3; check:fast OK; plateaus exhausted",
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",
     "toast": "FIXED",
     "opaque": "PASS",
-    "rein_short_arc": "PASS"
+    "rein_short_arc": "PASS",
+    "check_fast": "OK"
   },
   "w01": {
     "R40": "HOLD",
-    "residual_series": "f..z"
+    "residual": "f\u2013z + aa/ab"
   },
   "tests_h16": "16/16",
   "pages_dispatch": false
