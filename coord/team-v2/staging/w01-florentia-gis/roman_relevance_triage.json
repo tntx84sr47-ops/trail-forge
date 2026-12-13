@@ -1,17 +1,26 @@
 {
-  "utc": "2026-12-13T01:20:00.000Z",
-  "method": "keyword triage on localizzaz against Florentia Roman literature pointers",
+  "utc": "2026-12-13T07:45:00.000Z",
+  "method": "keyword triage on localizzaz against Florentia Roman literature pointers (expanded baths/theatre/cardo lexicon; still not dating)",
   "classes": {
     "attested_roman_context": "Near named Roman monuments in secondary sources (forum/theatre/baths/Signoria-theatre zone)",
-    "reconstructed_candidate": "Cardo/decumanus street names \u2014 topology candidate, not surveyed width",
-    "later_overlay": "Medieval/Renaissance churches & later fabric \u2014 exclude as Roman ground truth",
-    "unknown": "No keyword hit \u2014 needs specialist read"
+    "reconstructed_candidate": "Cardo/decumanus street names — topology candidate, not surveyed width",
+    "later_overlay": "Medieval/Renaissance churches & later fabric — exclude as Roman ground truth",
+    "unknown": "No keyword hit — needs specialist read"
   },
   "counts_aree_plus_punti": {
-    "later_overlay": 50,
+    "later_overlay": 44,
     "attested_roman_context": 15,
-    "reconstructed_candidate": 22,
-    "unknown": 189
+    "reconstructed_candidate": 21,
+    "unknown": 220
+  },
+  "counts_aree": {
+    "later_overlay": 44,
+    "attested_roman_context": 15,
+    "reconstructed_candidate": 21,
+    "unknown": 91
+  },
+  "counts_punti": {
+    "unknown": 129
   },
   "anchor": "FLOR-B01 geographic still NOT approved",
   "r40": "still missing; residuals ~76m REJECT",
@@ -48,6 +57,22 @@
       [
         "Uffizi",
         2
+      ],
+      [
+        "Chiesa di San Lorenzo",
+        2
+      ],
+      [
+        "Duomo",
+        1
+      ],
+      [
+        "Santa Trinita",
+        1
+      ],
+      [
+        "piazza Duomo-via dell'Oriolo",
+        1
       ]
     ],
     "attested_roman_context": [
@@ -82,6 +107,22 @@
       [
         "Via delle terme",
         1
+      ],
+      [
+        "Piazza della Signoria",
+        1
+      ],
+      [
+        "Firenze, via Vacchereccia-piazza della Signoria",
+        1
+      ],
+      [
+        "Piazza Signoria",
+        1
+      ],
+      [
+        "Palazzo Vecchio, probabilmente nell'ambiente 1",
+        1
       ]
     ],
     "reconstructed_candidate": [
@@ -114,29 +155,57 @@
         1
       ],
       [
+        "via Vacchereccia",
+        1
+      ],
+      [
         "Firenze, via Dante",
+        1
+      ],
+      [
+        "Via del Corso",
+        1
+      ],
+      [
+        "via del Corso angolo via del Presto",
+        1
+      ],
+      [
+        "via Calimala",
         1
       ]
     ],
     "unknown": [
       [
-        "",
-        143
+        "(empty)",
+        147
       ],
       [
         "Piazza dei Rossi",
         3
       ],
       [
+        "Piazza S. Maria Novella, ex Scuole Leopoldine, chiostro delle Donne",
+        3
+      ],
+      [
+        "Davanti al Palagio di Parte Guelfa",
+        2
+      ],
+      [
+        "Chiesa di San Pancrazio",
+        2
+      ],
+      [
+        "via S. Gallo, S. Apollonia",
+        1
+      ],
+      [
+        "via S. Gallo, S.Apollonia",
+        1
+      ],
+      [
         "via delle belle donne",
-        1
-      ],
-      [
-        "Santa Trinita",
-        1
-      ],
-      [
-        "via Vacchereccia",
         1
       ],
       [
@@ -150,7 +219,12 @@
       [
         "via della Ninna",
         1
+      ],
+      [
+        "viale Strozzi",
+        1
       ]
     ]
-  }
+  },
+  "keyword_expand_note": "Lead pass: added terme/teatro/anfiteatro/foro/cardo/decumanus/calimala/calzaiuoli etc. No invented AD dates. Tagged punti slice rewritten."
 }

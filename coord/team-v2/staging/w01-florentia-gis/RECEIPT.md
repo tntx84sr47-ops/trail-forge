@@ -93,3 +93,17 @@ Extended CDN/vendor path sweep (Regione Toscana Geoscopio DTM/R40, geoportale.re
 - Artifact: `R40-PROJDATA-PROBE-20261213.json`
 - Gate unchanged: FLOR-B01 GPS **NOT** approved.
 
+## Roman relevance triage refresh (2026-12-13 Lead)
+
+Expanded keyword lexicon (baths/theatre/forum/cardo family) and rewrote
+`slices/scavi_punti_florentia_core_epsg3003_roman_tagged.geojson`.
+
+| Class | Aree | Punti | Combined |
+|---|---:|---:|---:|
+| later_overlay | 44 | 0 | 44 |
+| attested_roman_context | 15 | 0 | 15 |
+| reconstructed_candidate | 21 | 0 | 21 |
+| unknown | 91 | 129 | 220 |
+
+Still **not** dating. FLOR-B01 GPS still **NOT** approved (R40 missing).
+
