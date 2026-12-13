@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T00:48:51.055Z",
-  "tip": "0f524ac6d",
+  "utc": "2026-12-13T01:05:00.000Z",
+  "tip": "PENDING",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -13,29 +13,29 @@
       "tipMiddle03": 0.015
     },
     "craft": {
-      "gapPalmSocketM": 0.078,
+      "gapPalmSocketM": 0.077,
       "tipIndex03": 0.016,
       "tipMiddle03": 0.01
     },
     "carry": {
-      "gapHandAdamLegs": 0.13,
-      "gapHandAdamTorso": 0.342,
-      "gapHandAdam": 0.214,
-      "spreadNote": "BACK_FRAC 0.006; legs gap ~0.13"
+      "gapHandAdamLegs": 0.12,
+      "gapHandAdamTorso": 0.338,
+      "gapHandAdam": 0.208,
+      "spreadNote": "BACK_FRAC -0.002; legs gap 0.12"
     },
     "mount": {
       "reinProbe": {
         "gapHandLWithersM": 0.298,
         "gapHandRWithersM": 0.298,
-        "reinTubeLM": 0.26,
-        "reinTubeRM": 0.26,
-        "maxTubeM": 0.26
+        "reinTubeLM": 0.25,
+        "reinTubeRM": 0.25,
+        "maxTubeM": 0.25
       },
-      "note": "midline reins; clamp 0.26"
+      "note": "midline reins; clamp 0.25"
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs~0.13 (BACK 0.006); palm~7.8–8.2cm; tips~1.0–1.7cm; reins clamp 0.26; contact HOLD (device + final wrap).",
+  "note": "Carry legs 0.12 (BACK -0.002); palm~7.7–8.2cm; tips~1.0–1.7cm; reins clamp 0.25; contact HOLD (device + final wrap).",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
