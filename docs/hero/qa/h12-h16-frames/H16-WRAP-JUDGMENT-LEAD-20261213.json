@@ -1,29 +1,22 @@
 {
-  "utc": "2026-12-13T10:37:23.173938Z",
+  "utc": "2026-12-13T10:48:05.436290Z",
   "role": "LEAD",
   "gate": "H16",
-  "tip_pre_commit": "6d59514610aed965306097cadb5e4d34e4ab9219",
+  "tip": "ebd262919",
   "framing": "PASS",
   "contact": "HOLD",
   "device": "UNKNOWN",
-  "evidence": {
-    "hold_end_multiangle": [
-      "docs/hero/qa/h12-h16-frames/mount-live-lift190-side.png",
-      "docs/hero/qa/h12-h16-frames/mount-live-lift190-reins.png",
-      "docs/hero/qa/h12-h16-frames/mount-holdend-side-uiclean.png",
-      "docs/hero/qa/h12-h16-frames/mount-holdend-reins-uiclean.png",
-      "docs/hero/qa/h12-h16-frames/mount-holdend-thigh-uiclean.png",
-      "docs/hero/qa/h12-h16-frames/mount-holdend-front-uiclean.png",
-      "docs/hero/qa/h12-h16-frames/mount-holdend-rear-uiclean.png"
-    ],
-    "receipt": "docs/hero/qa/h12-h16-frames/Q1-CHROME-STRIP-RECEIPT.json",
-    "locks": "docs/hero/qa/h12-h16-frames/H16-PRODUCTION-LOCKS.json"
-  },
-  "ask_independent_review": [
-    "opaque multi-angle hold-end frames with UI fully stripped",
-    "judge seat clearance (clearSaddleM) and bilateral thigh wrap",
-    "judge rein palm\u2192withers readability (REIN_RADIUS 0.07 / color 0x5c3a1e)",
-    "do NOT retune scalars; pose/contact judgment only"
+  "notes": [
+    "UI-clean + ?tack=0 legacy saddle visible",
+    "clearSaddleM 0.198 held; withers 0.282 held",
+    "Visual: seat lifts above saddle pad; thigh wrap may still intersect saddle box \u2014 HOLD for independent review",
+    "Named locks frozen \u2014 no riderLift / adduct / thigh scalar chase"
+  ],
+  "evidence": [
+    "mount-holdend-side-tack0.png",
+    "mount-holdend-seat-tack0.png",
+    "mount-holdend-reins-tack0.png",
+    "mount-holdend-thigh-tack0.png"
   ],
   "pages_dispatch": false
 }
