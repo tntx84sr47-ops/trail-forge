@@ -1,47 +1,27 @@
 {
-  "utc": "2026-12-13T11:46:42.144428Z",
-  "role": "LEAD",
-  "gate": "H16",
-  "tip": "55f5593b4",
-  "framing": "PASS",
-  "contact": "HOLD",
-  "device": "UNKNOWN",
-  "notes": [
-    "UI-clean + ?tack=0 legacy saddle",
-    "clearSaddleM 0.198 / withers 0.282 held",
-    "Narrower saddle Z + calf-Y30 + foot tuck under frozen thigh locks",
-    "Thigh/barrel wrap still HOLD \u2014 needs independent visual judgment",
-    "No riderLift / adduct / THIGH_X/Y / CALF_X chase"
-  ],
-  "evidence": [
-    "mount-holdend-*-uiclean",
-    "mount-holdend-*-tack0",
-    "mount-onhorse-*"
-  ],
-  "pages_dispatch": false,
+  "utc": "2026-12-13T12:09:14.051246Z",
+  "tip": "92888e3ba",
   "lead_judgment": {
     "framing": "PASS",
-    "contact_wrap": "HOLD \u2014 thigh/barrel under frozen THIGH_X/Y + CALF_X; free arm/foot polish shipped",
+    "contact_wrap": "HOLD",
     "toast": "FIXED",
     "device": "UNKNOWN",
-    "legacy_tack_geometry": "PLATEAU ACK",
-    "arm_pose_free": "HAND_X -10 / LOWERARM -42 / HAND_Y \u00b120 \u2014 withers ~0.284 plateau"
+    "rein_short_arc": "PASS segs=3 meshes=6"
   },
   "metrics": {
     "clearSaddleM": 0.198,
     "withers": 0.284,
-    "knee": 0.233,
     "gather": 0.076,
     "craft": 0.075,
-    "carry_torso": 0.112,
-    "carry_legs": 0.238
+    "carry_torso": 0.106,
+    "carry_legs": 0.245
   },
-  "locks_frozen": [
-    "RIDER_LIFT 1.90",
-    "THIGH_X62/Y66",
-    "CALF_X-40",
-    "ADDUCT \u00b1139",
-    "REIN clamp/radius/color"
+  "plateaus": [
+    "LEGACY_TACK_GEOMETRY",
+    "CARRY_NEST",
+    "MOUNT_ARM_POSE",
+    "TIP_RESIDUAL"
   ],
+  "pages_dispatch": false,
   "ask": "H16-INDEPENDENT-REVIEW-ASK.md"
 }
