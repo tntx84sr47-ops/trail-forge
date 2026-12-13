@@ -1,0 +1,44 @@
+[
+  {
+    "url": "https://www502.regione.toscana.it/geoscopio/servizi/raster/dtm10/R40.zip",
+    "ok": false,
+    "error": "HTTP Error 404: ",
+    "status": 404
+  },
+  {
+    "url": "https://www502.regione.toscana.it/geoscopio/download/dtm/R40.zip",
+    "ok": false,
+    "error": "HTTP Error 404: ",
+    "status": 404
+  },
+  {
+    "url": "https://www502.regione.toscana.it/geoscopio/servizi/raster/dtm10/r40.zip",
+    "ok": false,
+    "error": "HTTP Error 404: ",
+    "status": 404
+  },
+  {
+    "url": "https://geoportale.regione.toscana.it/datigis/download/dtm10_R40.zip",
+    "ok": false,
+    "error": "<urlopen error [Errno -2] Name or service not known>",
+    "status": "None"
+  },
+  {
+    "url": "https://www502.regione.toscana.it/geoscopio/servizi/raster/ortofoto/R40.zip",
+    "ok": false,
+    "error": "HTTP Error 404: ",
+    "status": 404
+  },
+  {
+    "url": "https://tinitaly.pi.ingv.it/Download_Area2.html",
+    "ok": false,
+    "error": "HTTP Error 404: Not Found",
+    "status": 404
+  },
+  {
+    "url": "https://tinitaly.pi.ingv.it/data1/tiles/DTM_10m_TINITALY_32N.zip",
+    "ok": false,
+    "error": "HTTP Error 404: Not Found",
+    "status": 404
+  }
+]

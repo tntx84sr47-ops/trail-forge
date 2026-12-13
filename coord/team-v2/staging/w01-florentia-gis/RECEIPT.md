@@ -77,3 +77,11 @@ Baelo / main / saves / Moontrail: untouched.
 - **Gate unchanged:** missing `35160622_47161840_R40_F00.gsb` → placement REJECT (~75.95 m ballpark).
 - Artifact: `R40-CDN-PROBE-20261213.json`.
 - FLOR-B01 GPS still **NOT** approved.
+
+## R40 vendor probe 2 (2026-12-13 Lead)
+
+Extended CDN/vendor path sweep (Regione Toscana Geoscopio DTM/R40, geoportale.regione.toscana, TINITALY):
+- All candidates **404 / DNS fail / absent**.
+- Artifact: `R40-VENDOR-PROBE2-20261213.json`.
+- Gate unchanged: missing `35160622_47161840_R40_F00.gsb` → FLOR-B01 GPS **NOT** approved (~76m ballpark REJECT).
+
