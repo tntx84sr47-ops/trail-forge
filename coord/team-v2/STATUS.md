@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-13 05:20 America/New_York (2026-12-13T10:20Z). Exact tip: `origin/main` = `1e59ad373` (Error toast FIXED; rollup). W01 `5fc6b4732` (HOLD snapshot).
+Refresh 2026-12-13 (America/New_York) (2026-12-13T09:44:49Z)
 
 ## Live visual PASS
 - Seat: riderLift **1.90** (thighs visible)
@@ -15,4 +15,4 @@ R40 HOLD · FLOR-B01 GPS **NOT** approved
 Public release **not** dispatched.
 
 ## Lead batch (2026-12-13T09:43:00Z)
-Main tip `a3cd85be7` — Error toast FIXED (setPointerCapture). W01 `5fc6b4732` HOLD. Contact still HOLD; framing PASS.
+Main tip `a3cd85be7` — Error toast FIXED (setPointerCapture). W01 `99428a600` HOLD. Contact still HOLD; framing PASS.
