@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 20:25 America/New_York (2026-12-13T01:25Z). Exact tip: `origin/main` = `580e2a875` (carry legs~0.14 + multi-angle; docs `73bf1ce16`).
+Refresh 2026-12-12 21:10 America/New_York (2026-12-13T02:10Z). Exact tip: `origin/main` = `b6fe14d23` (gather tips + rein 0.24; docs `55a9e2c2b`).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes on **main**. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -8,21 +8,21 @@ Refresh 2026-12-12 20:25 America/New_York (2026-12-13T01:25Z). Exact tip: `origi
 | Item | Value |
 |---|---|
 | Work branch | `cursor/w01-hist-geo-gis-d20c` @ `45affb388` |
-| Downloads / triage | PASS |
-| Design exclusions | `FLOR-B01-EXCLUSION-RULES.json` (no GPS) |
-| R40 / FLOR-B01 GPS | HOLD / **NOT** approved |
+| State | DOWNLOAD PASS / R40 HOLD / design exclusions |
+| FLOR-B01 GPS | **NOT** approved |
 
 ## Landed (main)
 | Commit | What |
 |---|---|
-| `580e2a875` | **Carry legs ~0.14 + rear/side/3-4 cams** |
-| `73bf1ce16` | H16 tip sha |
+| `580e2a875` | Carry legs ~0.14 + rear/side/3-4 |
+| `b6fe14d23` | **Gather tip curl + palm bias; rein clamp 0.24** |
+| `55a9e2c2b` | H16 tip sha |
 
 ## HERO / WORLD
 | Card | State | Next |
 |---|---|---|
-| H12 | legs ~0.14 multi-angle | H16 wrap verdict |
-| H16 | framing PASS / contact HOLD | re-review new cams |
+| H12 | gather tips↓; carry ~0.14 | H16 wrap verdict |
+| H16 | framing PASS / contact HOLD | re-review frames |
 | W01 | exclusions design-only | R40 vendor / specialist unknown |
 | H01 | WAITING | owner A/B/C |
 
