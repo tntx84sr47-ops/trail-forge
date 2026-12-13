@@ -1,12 +1,12 @@
 {
-  "utc": "2026-12-13T09:43:24Z",
-  "tip": "25531dd25",
+  "utc": "2026-12-13T10:16:55Z",
+  "tip": "cf4e860d8",
   "role": "Lead evidence package \u2014 NOT independent H16 PASS",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
     "device": "UNKNOWN",
-    "errorToast": "FIXED (a3cd85be7)"
+    "errorToast": "FIXED"
   },
   "locks": {
     "carryAdductDeg": "\u00b1139 ceiling",
@@ -79,5 +79,16 @@
     "branch": "cursor/w01-hist-geo-gis-d20c",
     "tip": "aca742c84",
     "r40": "HOLD \u2014 specialist ask + HOLD snapshot"
-  }
+  },
+  "locksManifest": "H16-PRODUCTION-LOCKS.json",
+  "metricsNote": "remasure clearSaddle 0.198 / withers 0.282 / carry torso 0.111 legs 0.238 / tip plateau",
+  "artifacts": [
+    "h16-no-error-toast-after-clicks.png (artifact)",
+    "mount-live-lift190-side.png",
+    "mount-live-lift190-reins.png",
+    "mount-hold-end-receipt.json",
+    "H16-PRODUCTION-LOCKS.json",
+    "H16-INDEPENDENT-REVIEW-ASK.json",
+    "contact-rollup.json"
+  ]
 }
