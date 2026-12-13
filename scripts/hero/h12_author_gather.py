@@ -75,9 +75,9 @@ def polish_gather(arm) -> dict:
             ("lowerarm_l", (-26.0, 0.0, 0.0)),
             ("hand_l", (-20.0, -10.0, -12.0)),
             # Right-hand axe wrap — distal tip curl (index bias for residual air)
-            ("index_01_r", (112.0, 0.0, 0.0)),
-            ("index_02_r", (104.0, 0.0, 0.0)),
-            ("index_03_r", (96.0, 0.0, 0.0)),
+            ("index_01_r", (116.0, 0.0, 0.0)),
+            ("index_02_r", (108.0, 0.0, 0.0)),
+            ("index_03_r", (100.0, 0.0, 0.0)),
             ("middle_01_r", (110.0, 0.0, 0.0)),
             ("middle_02_r", (104.0, 0.0, 0.0)),
             ("middle_03_r", (96.0, 0.0, 0.0)),

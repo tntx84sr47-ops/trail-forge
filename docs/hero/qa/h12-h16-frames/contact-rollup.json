@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T02:28:44.000Z",
-  "tip": "97e63ceff",
+  "utc": "2026-12-13T02:32:56.000Z",
+  "tip": "PENDING",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -9,19 +9,19 @@
   "clips": {
     "gather": {
       "gapPalmSocketM": 0.077,
-      "tipIndex03": 0.016,
-      "tipMiddle03": 0.013
+      "tipIndex03": 0.015,
+      "tipMiddle03": 0.014
     },
     "craft": {
       "gapPalmSocketM": 0.075,
-      "tipIndex03": 0.017,
-      "tipMiddle03": 0.011
+      "tipIndex03": 0.016,
+      "tipMiddle03": 0.012
     },
     "carry": {
-      "gapHandAdamLegs": 0.142,
-      "gapHandAdamTorso": 0.232,
-      "gapHandAdam": 0.284,
-      "spreadNote": "support-shelf \u00b1137; BACK 0.006; legs 0.142"
+      "gapHandAdamLegs": 0.143,
+      "gapHandAdamTorso": 0.234,
+      "gapHandAdam": 0.283,
+      "spreadNote": "support-shelf \u00b1137; BACK 0.006; legs ~0.14"
     },
     "mount": {
       "reinProbe": {
@@ -35,7 +35,7 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Gather middle tip~1.3cm; palm~7.5\u20137.7cm; carry legs~0.14; withers~0.28; contact HOLD.",
+  "note": "Gather tips~1.4\u20131.5cm; craft~1.2\u20131.6cm; palm~7.5\u20137.7cm; carry~0.14; withers~0.28; contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",

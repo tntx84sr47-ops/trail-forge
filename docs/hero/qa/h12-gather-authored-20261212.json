@@ -6,7 +6,7 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-gather.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-gather-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-gather-h12.glb",
-  "sha256": "8a4eb0078b286b23d422a674da2d0aa847db25f213fb168d224672e5c3311a60",
+  "sha256": "37b12e232682ac82ebaf005ff829728b7fec6a8aad169bf31238047d5d2797fe",
   "bytes": 3955472,
   "authoring": {
     "frame0": 0.0,
@@ -108,7 +108,7 @@
       {
         "bone": "index_01_r",
         "delta_deg": [
-          112.0,
+          116.0,
           0.0,
           0.0
         ],
@@ -118,7 +118,7 @@
       {
         "bone": "index_02_r",
         "delta_deg": [
-          104.0,
+          108.0,
           0.0,
           0.0
         ],
@@ -128,7 +128,7 @@
       {
         "bone": "index_03_r",
         "delta_deg": [
-          96.0,
+          100.0,
           0.0,
           0.0
         ],

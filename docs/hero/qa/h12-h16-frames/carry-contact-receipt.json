@@ -1,12 +1,12 @@
 {
-  "utc": "2026-12-13T02:28:36.232Z",
+  "utc": "2026-12-13T02:30:52.274Z",
   "setup": {
     "carried": true,
     "adamVisible": true
   },
   "probe": {
     "carried": true,
-    "anim": "carry",
+    "anim": "idle",
     "adam": {
       "x": 36,
       "y": 15.028615724901613,
@@ -24,13 +24,13 @@
       "z": 29.986260470945993
     },
     "hand": {
-      "x": 35.98408933708743,
-      "y": 15.299377446239397,
-      "z": 29.90362823332008
+      "x": 35.980602063564184,
+      "y": 15.298032534932815,
+      "z": 29.90163103440336
     },
-    "gapHandAdam": 0.284,
-    "gapHandAdamTorso": 0.232,
-    "gapHandAdamLegs": 0.142,
+    "gapHandAdam": 0.283,
+    "gapHandAdamTorso": 0.234,
+    "gapHandAdamLegs": 0.143,
     "carryFit": {
       "scale": 0.6949685873539942,
       "lift": -0.23726072816014965,
@@ -40,7 +40,7 @@
   "stats": {
     "clip": "carry",
     "playing": 1,
-    "time": 12.223,
+    "time": 12.323,
     "carried": true
   },
   "shots": [
