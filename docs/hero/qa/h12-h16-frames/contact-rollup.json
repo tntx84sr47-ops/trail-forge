@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T10:22:35.000Z",
-  "tip": "5caf0a808",
+  "utc": "2026-12-13T10:27:13.000Z",
+  "tip": "cbdb77e41",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -21,9 +21,9 @@
     },
     "carry": {
       "gapHandAdamLegs": 0.238,
-      "gapHandAdamTorso": 0.111,
+      "gapHandAdamTorso": 0.112,
       "gapHandAdam": 0.392,
-      "spreadNote": "LA80 + spine10 + BACK 0.025; \u00b1139 locked \u2014 remasure held"
+      "spreadNote": "held after rein visual \u2014 \u00b1139/BACK 0.025"
     },
     "mount": {
       "reinProbe": {
@@ -37,10 +37,9 @@
         "clearSaddleM": 0.198,
         "clearPelvisM": 0.351,
         "kneeSpreadM": 0.233,
-        "thighSpreadM": 0.234,
-        "footSpreadM": 0.276
+        "thighSpreadM": 0.234
       },
-      "note": "riderLift 1.90; rein clamp 0.40 leather; thigh X62/Y66; calf X-40; pelvis 0; LoopOnce hold \u2014 remasure held"
+      "note": "held after rein visual \u2014 lift 1.90 rein clamp 0.40"
     }
   },
   "pages_dispatch": false,
