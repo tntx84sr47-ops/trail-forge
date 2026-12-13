@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-13 05:20 America/New_York (2026-12-13T10:20Z). Exact tip: `origin/main` = `ca995ccab`. W01 `aca742c84` (HOLD snapshot).
+Refresh 2026-12-13 05:20 America/New_York (2026-12-13T10:20Z). Exact tip: `origin/main` = `25531dd25` (Error toast FIXED; rollup). W01 `aca742c84` (HOLD snapshot).
 
 ## Live visual PASS
 - Seat: riderLift **1.90** (thighs visible)
