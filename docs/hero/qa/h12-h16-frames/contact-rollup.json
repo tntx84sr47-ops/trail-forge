@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T06:05:00.000Z",
-  "tip": "5e9808866",
+  "utc": "2026-12-13T06:25:00.000Z",
+  "tip": "PENDING_LAND",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -18,24 +18,24 @@
       "tipMiddle03": 0.011
     },
     "carry": {
-      "gapHandAdamLegs": 0.101,
-      "gapHandAdamTorso": 0.249,
-      "gapHandAdam": 0.248,
-      "spreadNote": "\u00b1139 lock; LEGS_HANG 0.37; BACK_FRAC 0.015; legs 0.101"
+      "gapHandAdamLegs": 0.091,
+      "gapHandAdamTorso": 0.259,
+      "gapHandAdam": 0.238,
+      "spreadNote": "±139 lock; LEGS_HANG 0.37; BACK 0.015; SHOULDER 0.685; legs 0.091"
     },
     "mount": {
       "reinProbe": {
         "gapHandLWithersM": 0.265,
         "gapHandRWithersM": 0.265,
-        "reinTubeLM": 0.17,
-        "reinTubeRM": 0.17,
-        "maxTubeM": 0.17
+        "reinTubeLM": 0.16,
+        "reinTubeRM": 0.16,
+        "maxTubeM": 0.16
       },
-      "note": "author drop: UA-24 LA-38 hand Y\u00b116; withers 0.41/1.51; clamp 0.17"
+      "note": "drop author; withers 0.41/1.51; clamp 0.16"
     }
   },
   "pages_dispatch": false,
-  "note": "Mount author grid win drop \u2192 withers 0.265; BACK 0.015 legs 0.101; contact HOLD.",
+  "note": "SHOULDER 0.685 → legs 0.091 / overall 0.238; rein 0.16; tips held; contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
@@ -44,5 +44,13 @@
     "carry-side-956x440.png",
     "carry-threequarter-956x440.png",
     "mount-onhorse-thigh-956x440.png"
-  ]
+  ],
+  "batchSweeps": {
+    "withers": "peak 0.41/1.51 → 0.267 then drop author → 0.265",
+    "carryBACK": "0.015 best",
+    "shoulder": "0.685 overall win",
+    "palmLerp": "base still best sum",
+    "gatherAuthor": "base held (open mid-only trade)",
+    "mountAuthor": "drop UA-24/LA-38"
+  }
 }

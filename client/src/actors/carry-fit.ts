@@ -15,7 +15,7 @@ export interface CarryFit {
 }
 
 export const CHILD_TO_CARRIER = 0.5; // a toddler is about half of an adult
-export const SHOULDER_FRAC = 0.68; // nest into inward cradle (0.66 dropped Adam below hands)
+export const SHOULDER_FRAC = 0.685; // nest into inward cradle (0.685 sweep win: legs~0.091 / overall~0.237)
 export const LEGS_HANG = 0.37; // bent knees: feet hang this fraction of the child's height below his hips — raised seat closes hand↔legs without adduct
 /** Metres behind facing as a fraction of carrier height.
  * Pose owns cradle contact now — mild behind-neck seat (keep 0.006; 0.005 did not help legs). */
