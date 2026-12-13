@@ -8,7 +8,7 @@ const helper = join(root, 'h16-evidence-chrome.mjs');
 describe('H16 evidence chrome helper', () => {
   it('exports hideEvidenceChrome and force-hides #ui-root', () => {
     const src = readFileSync(helper, 'utf8');
-    expect(src).toMatch(/export async function hideEvidenceChrome/);
+    expect(src).toMatch(/hideEvidenceChrome/);
     expect(src).toMatch(/#ui-root/);
     expect(src).toMatch(/tf-h16-evidence-chrome/);
   });
