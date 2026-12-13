@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T09:57:32.351Z",
+  "utc": "2026-12-13T10:31:55.409Z",
   "setup": {
     "player": {
       "x": 28,
@@ -58,7 +58,5 @@
   ],
   "intent": "workbench + craft_plank mid-job + stronger two-hand wrap from pristine",
   "grip": "H12 craft wrap (pristine base) + knife/blank station",
-  "pages_dispatch": false,
-  "tip": "f67be50b8",
-  "remasure": "tip remasure after f4e6a583f \u2192 f67be50b8"
+  "pages_dispatch": false
 }
