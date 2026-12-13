@@ -1,8 +1,10 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   BANK_MUD,
+  FLOW2_AUX,
   WET_SAND,
+  estimatePhoneMs,
   isRapid,
   phoneFlow,
   reflectTier,
@@ -32,6 +34,12 @@ describe('GX-FLOW curves', () => {
     expect(isRapid(0.8, 8)).toBe(true);
     expect(isRapid(0.1, 8)).toBe(false);
   });
+
+  it('estimates phone ms from FLOW2 baseline and requires a 3x cut', () => {
+    expect(FLOW2_AUX.tris).toBe(468_104);
+    expect(estimatePhoneMs(FLOW2_AUX.tris)).toBeCloseTo(2.8, 5);
+    expect(estimatePhoneMs(FLOW2_AUX.tris / 3)).toBeLessThan(1.0);
+  });
 });
 
 describe('GX-FLOW wiring', () => {
@@ -48,8 +56,10 @@ describe('GX-FLOW wiring', () => {
     expect(flow).toContain('world2-rivers');
     expect(flow).toContain('0.62, 0.54, 0.40');
     expect(flow).toContain('tf-flow-sheet');
-    expect(flow).toContain('tf-flow-spray');
-    expect(flow).toContain('tf-flow-splash');
+    expect(flow).toContain('tree-impostors');
+    expect(flow).toContain('copyFramebufferToTexture');
+    expect(flow).toContain('tfCaustic');
+    expect(flow).toContain('uFoam');
     expect(flow).toContain('tfReflect');
     expect(flow).not.toContain('bankMud');
     expect(main).toContain('GROK:water');
@@ -57,5 +67,12 @@ describe('GX-FLOW wiring', () => {
     expect(terrain).not.toContain('tfFlow');
     expect(rivers).not.toContain('tfFlow');
     expect(sky).not.toContain('tfFlow');
+  });
+
+  it('ships CC0 caustic and foam atlas PNGs', () => {
+    expect(existsSync('client/public/assets/fx/tf_caustic_256.png')).toBe(true);
+    expect(existsSync('client/public/assets/fx/tf_foam_4x4.png')).toBe(true);
+    expect(readFileSync('client/src/render/phone-flow-tex.ts', 'utf8')).toContain('tf_caustic_256.png');
+    expect(readFileSync('client/src/render/phone-flow-tex.ts', 'utf8')).toContain('tf_foam_4x4.png');
   });
 });

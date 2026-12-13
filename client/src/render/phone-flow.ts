@@ -1,17 +1,21 @@
 /**
- * GX-FLOW: lake + v2 river shading, plus the realism pass on top.
+ * GX-FLOW / FLOW3: lake + v2 river shading for the phone path.
  * No WORLD terrain.ts / rivers-mesh.ts edits.
  *
- * High + real GPU: a half-res planar reflection of the live scene (hills, trees, banks), and a
- * matching bed pass for shallow refraction. Medium / ?flow=0 / software keep
- * the sky-pano fallback. Rapids are a tumbling sheet, spray quads and a base
- * splash — hidden when the feature is off.
+ * High + real GPU: a quarter-res planar mirror of a reflection layer only
+ * (terrain + tree impostors), every other frame or when the camera moves.
+ * Shallow refraction samples the previous main frame (blit, 0 draws).
+ * Medium / ?flow=0 / software keep the sky-pano fallback.
  */
 import * as THREE from 'three';
 import { fx } from './fx.ts';
-import { isRapid, phoneFlow, reflectTier } from './phone-flow-model.ts';
+import { isRapid, MIRROR_MOVE_M, phoneFlow, reflectTier } from './phone-flow-model.ts';
+import { flowCausticTex, flowFoamAtlas } from './phone-flow-tex.ts';
 
 export const flowU = { on: { value: 0 } };
+
+/** Layer bit for the cheap mirror (terrain + tree impostors only). */
+const REFLECT_LAYER = 3;
 
 export type PhoneFlowCtx = {
   renderer: THREE.WebGLRenderer;
@@ -32,12 +36,18 @@ let rapidLook: { from: [number, number, number]; at: [number, number, number] } 
 let reflectDraws = 0;
 let reflectTris = 0;
 let reflectPasses = 0;
+let bedBlit = 0;
+let mirrorSkipped = 0;
+let mirrorForced = false;
+let frameGate = 0;
+const lastCam = new THREE.Vector3(1e9, 1e9, 1e9);
 
 const reflOn = { value: 0 };
 const reflY = { value: 0 };
 const viewSize = { value: new THREE.Vector2(1, 1) };
 const reflMatU = { value: new THREE.Matrix4() };
-const bedMatU = { value: new THREE.Matrix4() };
+const causticU = { value: null as THREE.Texture | null };
+const foamU = { value: null as THREE.Texture | null };
 const fallbackTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
 fallbackTex.needsUpdate = true;
 const reflectMap = { value: fallbackTex as THREE.Texture };
@@ -59,6 +69,7 @@ const mirrorLook = new THREE.Vector3();
 const mirrorQ = new THREE.Vector4();
 const mirrorClip = new THREE.Vector4();
 const mirrorPlane = new THREE.Plane();
+const blitOrigin = new THREE.Vector2(0, 0);
 
 const LAKE_FOAM = 'vec3 foamCol = mix(vec3(0.62, 0.7, 0.75), vec3(0.98, 1.0, 1.0), uDay) + uFlash * 0.2;\n    col = mix(col, foamCol, foam);';
 const LAKE_SKY = 'vec3 col = mix(body, skyCol, fres * (0.55 + 0.45 * smoothstep(0.0, 1.2, depth)));';
@@ -84,11 +95,18 @@ function bindSky(from: THREE.ShaderMaterial | undefined, to: THREE.ShaderMateria
   }
 }
 
+function ensureTex(): void {
+  if (!causticU.value) causticU.value = flowCausticTex();
+  if (!foamU.value) foamU.value = flowFoamAtlas();
+}
+
 function bindReflect(mat: THREE.ShaderMaterial): void {
+  ensureTex();
   mat.uniforms.tfReflect = reflectMap;
   mat.uniforms.tfBed = bedMap;
+  mat.uniforms.tfCaustic = causticU;
   mat.uniforms.tfReflMat = reflMatU;
-  mat.uniforms.tfBedMat = bedMatU;
+  mat.uniforms.tfView = viewSize;
   mat.uniforms.tfReflOn = reflOn;
   mat.uniforms.tfReflY = reflY;
   mat.uniforms.tfFlow = flowU.on;
@@ -119,8 +137,9 @@ function patchLake(mat: THREE.ShaderMaterial): void {
     `uniform float tfFlow;
 uniform sampler2D tfReflect;
 uniform sampler2D tfBed;
+uniform sampler2D tfCaustic;
 uniform mat4 tfReflMat;
-uniform mat4 tfBedMat;
+uniform vec2 tfView;
 uniform float tfReflOn;
 uniform float tfReflY;
 ` + mat.fragmentShader;
@@ -133,18 +152,13 @@ uniform float tfReflY;
     LAKE_DAY,
     `${LAKE_DAY}
     if (tfFlow > 0.5 && tfReflOn > 0.5) {
-      vec3 bent = vW + vec3(n.x, 0.0, n.z) * (0.4 + 0.55 * smoothstep(0.1, 1.3, depth));
-      vec4 bp = tfBedMat * vec4(bent, 1.0);
-      if (bp.w > 0.0) {
-        vec2 buv = bp.xy / bp.w;
-        if (buv.x > 0.0 && buv.x < 1.0 && buv.y > 0.0 && buv.y < 1.0) {
-          vec4 bd = texture2D(tfBed, buv);
-          vec3 bed = pow(max(bd.rgb, vec3(0.0)), vec3(2.2));
-          float shall = (1.0 - smoothstep(0.08, 1.7, depth)) * (1.0 - smoothstep(8.0, 42.0, dist));
-          float cauB = pow(1.0 - min(abs(sin(vW.x * 2.1 + t * 0.22)), abs(sin(vW.z * 1.7 - t * 0.18))), 5.0);
-          body = mix(body, bed * (0.55 + 0.9 * cauB), shall * bd.a);
-        }
-      }
+      vec2 buv = gl_FragCoord.xy / max(tfView, vec2(1.0)) + n.xz * 0.028;
+      vec4 bd = texture2D(tfBed, clamp(buv, 0.001, 0.999));
+      vec3 bed = pow(max(bd.rgb, vec3(0.0)), vec3(2.2));
+      float shall = (1.0 - smoothstep(0.08, 1.7, depth)) * (1.0 - smoothstep(8.0, 42.0, dist));
+      float cauB = texture2D(tfCaustic, vW.xz * 0.07 + vec2(t * 0.028, -t * 0.019)).r;
+      cauB = max(cauB, texture2D(tfCaustic, vW.xz * 0.045 + vec2(-t * 0.017, t * 0.023)).g * 0.85);
+      body = mix(body, bed * (0.5 + 0.95 * cauB), shall * 0.88);
     }`,
   );
   frag = frag.replace(
@@ -190,8 +204,9 @@ uniform float offDawn, offSunset, offOther;
 uniform sampler2D texNight, texDawn, texDay, texSunset, texStorm;
 uniform sampler2D tfReflect;
 uniform sampler2D tfBed;
+uniform sampler2D tfCaustic;
 uniform mat4 tfReflMat;
-uniform mat4 tfBedMat;
+uniform vec2 tfView;
 uniform float tfReflOn;
 uniform float tfReflY;
 ` +
@@ -261,10 +276,12 @@ type ShoreShader = { uniforms: Record<string, unknown>; fragmentShader: string }
 function applyShore(shader: ShoreShader): void {
   if (shader.fragmentShader.includes('tfFlowShore')) return;
   if (!shader.fragmentShader.includes(SHORE_DARK)) return;
+  ensureTex();
   shader.uniforms.tfFlowShore = flowU.on;
   shader.uniforms.tfFlowTime = fx.time;
+  shader.uniforms.tfCaustic = causticU;
   shader.fragmentShader =
-    'uniform float tfFlowShore;\nuniform float tfFlowTime;\n' +
+    'uniform float tfFlowShore;\nuniform float tfFlowTime;\nuniform sampler2D tfCaustic;\n' +
     shader.fragmentShader.replace(
       SHORE_DARK,
       `float wetMul = tfWetK;
@@ -277,7 +294,7 @@ function applyShore(shader: ShoreShader): void {
           float lip = (1.0 - smoothstep(uWaterY + 0.02, uWaterY + 0.7, vTfPos.y)) * (1.0 - steep);
           col = mix(col, ${WET}, lip * max(b4.w, 0.35) * 0.85);
           float under = smoothstep(0.04, 0.35, uWaterY - vTfPos.y) * (1.0 - smoothstep(1.3, 2.6, uWaterY - vTfPos.y));
-          float cau = pow(1.0 - min(abs(sin(vTfPos.x * 2.1 + tfFlowTime * 0.22)), abs(sin(vTfPos.z * 1.7 - tfFlowTime * 0.18))), 5.0);
+          float cau = texture2D(tfCaustic, vTfPos.xz * 0.08 + vec2(tfFlowTime * 0.03, -tfFlowTime * 0.02)).r;
           col += vec3(0.20, 0.28, 0.09) * cau * under;
         }`,
     );
@@ -316,22 +333,20 @@ const SHEET_VERT = /* glsl */ `
 const SHEET_FRAG = /* glsl */ `
   uniform float uTime;
   uniform float uOn;
+  uniform sampler2D uFoam;
   varying vec2 vUv;
-  float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float n2(vec2 p) {
-    vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y);
-  }
   void main() {
-    float frame = floor(mod(uTime * 8.0, 4.0));
-    vec2 uv = vec2(vUv.x * 3.0, vUv.y * 6.0 - uTime * 2.4 + frame * 0.37);
-    float a = n2(uv) * 0.6 + n2(uv * 2.1 + 4.0) * 0.4;
-    float streak = smoothstep(0.42, 0.86, a);
-    float edge = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x);
-    float alpha = streak * edge * (0.35 + 0.65 * vUv.y) * uOn;
+    float frame = floor(mod(uTime * 12.0, 16.0));
+    float colN = mod(frame, 4.0);
+    float rowN = floor(frame / 4.0);
+    vec2 cell = vec2(colN, 3.0 - rowN) / 4.0;
+    vec2 scroll = vec2(0.0, -fract(uTime * 0.55));
+    vec2 fuv = cell + fract(vUv + scroll) / 4.0;
+    vec4 foam = texture2D(uFoam, fuv);
+    float edge = smoothstep(0.0, 0.1, vUv.x) * smoothstep(1.0, 0.9, vUv.x);
+    float alpha = foam.a * edge * (0.4 + 0.6 * vUv.y) * uOn;
     if (alpha < 0.04) discard;
-    vec3 col = mix(vec3(0.72, 0.84, 0.88), vec3(0.96, 0.98, 1.0), streak);
-    gl_FragColor = vec4(col, alpha);
+    gl_FragColor = vec4(foam.rgb, alpha);
   }
 `;
 const SPRAY_VERT = /* glsl */ `
@@ -380,8 +395,9 @@ const SPLASH_FRAG = /* glsl */ `
 `;
 
 function shaderMat(vert: string, frag: string, extra: Record<string, THREE.IUniform> = {}): THREE.ShaderMaterial {
+  ensureTex();
   return new THREE.ShaderMaterial({
-    uniforms: { uTime: fx.time, uOn: flowU.on, ...extra },
+    uniforms: { uTime: fx.time, uOn: flowU.on, uFoam: foamU, ...extra },
     vertexShader: vert,
     fragmentShader: frag,
     transparent: true,
@@ -493,11 +509,11 @@ function ensureRapids(parent: THREE.Object3D, river: THREE.Mesh): void {
   rapidGroup = group;
 }
 
-function resizeRT(rt: THREE.WebGLRenderTarget | null, w: number, h: number): THREE.WebGLRenderTarget {
+function resizeRT(rt: THREE.WebGLRenderTarget | null, w: number, h: number, depth = true): THREE.WebGLRenderTarget {
   if (rt && rt.width === w && rt.height === h) return rt;
   rt?.dispose();
   const next = new THREE.WebGLRenderTarget(w, h, {
-    depthBuffer: true,
+    depthBuffer: depth,
     stencilBuffer: false,
     format: THREE.RGBAFormat,
     type: THREE.UnsignedByteType,
@@ -506,6 +522,27 @@ function resizeRT(rt: THREE.WebGLRenderTarget | null, w: number, h: number): THR
   next.texture.minFilter = THREE.LinearFilter;
   next.texture.magFilter = THREE.LinearFilter;
   return next;
+}
+
+function markReflectLayer(scene: THREE.Scene): void {
+  const terrain = scene.getObjectByName('terrain');
+  if (terrain) terrain.layers.enable(REFLECT_LAYER);
+  // Impostors may appear after the first frame (GLB forest load) — re-tag each mirror.
+  scene.traverse((o) => {
+    if (o.name === 'tree-impostors') o.layers.enable(REFLECT_LAYER);
+  });
+}
+
+function needMirror(cam: THREE.PerspectiveCamera): boolean {
+  if (mirrorForced) {
+    mirrorForced = false;
+    return true;
+  }
+  const moved = cam.position.distanceTo(lastCam) >= MIRROR_MOVE_M;
+  frameGate++;
+  if (moved || frameGate % 2 === 0) return true;
+  mirrorSkipped++;
+  return false;
 }
 
 function pickPlaneY(lakeY: number, river: THREE.Mesh | undefined, cam: THREE.PerspectiveCamera): number {
@@ -576,35 +613,34 @@ function aimMirror(cam: THREE.PerspectiveCamera, planeY: number, out: THREE.Pers
   p.elements[14] = mirrorClip.w;
 }
 
-function renderAux(ctx: PhoneFlowCtx, lakeY: number, river: THREE.Mesh | undefined): void {
-  const cam = ctx.camera;
-  if (cam.position.y < lakeY + 0.4) {
-    reflOn.value = 0;
-    reflectDraws = 0;
-    reflectTris = 0;
-    reflectPasses = 0;
-    return;
+/** Previous main-frame colour → bed map (0 draws). Called before the next clear. */
+function grabBed(renderer: THREE.WebGLRenderer): void {
+  const buf = renderer.getDrawingBufferSize(viewSize.value);
+  // Same size as the canvas so screen UVs line up (corner-copy would mis-map).
+  bedRT = resizeRT(bedRT, buf.x, buf.y, false);
+  try {
+    renderer.copyFramebufferToTexture(bedRT.texture, blitOrigin);
+    bedMap.value = bedRT.texture;
+    bedBlit = 1;
+  } catch {
+    bedBlit = 0;
   }
+}
+
+function renderMirror(ctx: PhoneFlowCtx, lakeY: number, river: THREE.Mesh | undefined): void {
+  const cam = ctx.camera;
+  markReflectLayer(ctx.scene);
   const buf = ctx.renderer.getDrawingBufferSize(viewSize.value);
-  const w = Math.max(160, Math.min(480, buf.x >> 1));
-  const h = Math.max(80, Math.min(240, buf.y >> 1));
-  reflectRT = resizeRT(reflectRT, w, h);
-  bedRT = resizeRT(bedRT, w, h);
+  const w = Math.max(96, Math.min(160, buf.x >> 2));
+  const h = Math.max(48, Math.min(80, buf.y >> 2));
+  reflectRT = resizeRT(reflectRT, w, h, true);
   if (!reflCam) reflCam = cam.clone();
   const planeY = pickPlaneY(lakeY, river, cam);
   reflY.value = planeY;
+  reflCam.far = Math.min(cam.far, 180);
+  reflCam.layers.set(REFLECT_LAYER);
   aimMirror(cam, planeY, reflCam, reflMatU.value);
-  bedMatU.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
-  bedMatU.value.multiply(cam.projectionMatrix);
-  bedMatU.value.multiply(cam.matrixWorldInverse);
-
-  const hide: THREE.Object3D[] = [];
-  const lake = ctx.scene.getObjectByName('lake');
-  if (lake) hide.push(lake);
-  if (river) hide.push(river);
-  if (rapidGroup) hide.push(rapidGroup);
-  const was = hide.map((o) => o.visible);
-  for (const o of hide) o.visible = false;
+  reflCam.layers.set(REFLECT_LAYER);
 
   const renderer = ctx.renderer;
   const prevTarget = renderer.getRenderTarget();
@@ -623,16 +659,10 @@ function renderAux(ctx: PhoneFlowCtx, lakeY: number, river: THREE.Mesh | undefin
     renderer.setClearColor(0x000000, 0);
     renderer.clear(true, true, true);
     renderer.render(ctx.scene, reflCam);
-    const callsA = renderer.info.render.calls;
-    const trisA = renderer.info.render.triangles;
-    renderer.setRenderTarget(bedRT);
-    renderer.clear(true, true, true);
-    renderer.render(ctx.scene, cam);
-    reflectDraws = callsA + renderer.info.render.calls;
-    reflectTris = trisA + renderer.info.render.triangles;
-    reflectPasses = 2;
+    reflectDraws = renderer.info.render.calls;
+    reflectTris = renderer.info.render.triangles;
+    reflectPasses = 1;
   } finally {
-    for (let i = 0; i < hide.length; i++) hide[i]!.visible = was[i]!;
     renderer.shadowMap.enabled = prevShadow;
     renderer.toneMapping = prevTone;
     renderer.outputColorSpace = prevSpace;
@@ -641,7 +671,23 @@ function renderAux(ctx: PhoneFlowCtx, lakeY: number, river: THREE.Mesh | undefin
     ctx.scene.onAfterRender = prevAfter;
   }
   reflectMap.value = reflectRT.texture;
-  bedMap.value = bedRT.texture;
+  lastCam.copy(cam.position);
+}
+
+function renderAux(ctx: PhoneFlowCtx, lakeY: number, river: THREE.Mesh | undefined): void {
+  const cam = ctx.camera;
+  if (cam.position.y < lakeY + 0.4) {
+    reflOn.value = 0;
+    reflectDraws = 0;
+    reflectTris = 0;
+    reflectPasses = 0;
+    bedBlit = 0;
+    return;
+  }
+  // Previous canvas → bed (screen-space refraction). 0 draws / 0 tris.
+  grabBed(ctx.renderer);
+  if (needMirror(cam)) renderMirror(ctx, lakeY, river);
+  // On a skip, keep the last mirror's draws/tris/passes for cost reporting.
   reflOn.value = 1;
 }
 
@@ -715,12 +761,18 @@ if (typeof window !== 'undefined') {
       reflectPasses,
       reflectDraws,
       reflectTris,
+      bedBlit,
+      mirrorSkipped,
     }),
     force: (mode: 'auto' | 'off') => {
       force = mode;
       flowU.on.value = mode === 'off' ? 0 : 1;
       if (mode === 'off') reflOn.value = 0;
       if (rapidGroup) rapidGroup.visible = flowU.on.value > 0.5 && rapidCount > 0;
+    },
+    forceMirror: () => {
+      mirrorForced = true;
+      lastCam.set(1e9, 1e9, 1e9);
     },
     freeze: () => {
       frozen = true;

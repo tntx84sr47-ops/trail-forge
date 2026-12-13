@@ -27,6 +27,17 @@ export function reflectTier(q: 'low' | 'medium' | 'high' | 'ultra'): boolean {
   return q === 'high' || q === 'ultra';
 }
 
+/** GX-FLOW2 aux totals (e2e, High, world=2) — baseline before the cheap pass. */
+export const FLOW2_AUX = { draws: 72, tris: 468_104, passes: 2 } as const;
+
+/** Metres of camera travel that forces a fresh mirror. */
+export const MIRROR_MOVE_M = 0.55;
+
+/** Rough phone ms from SwiftShader aux triangle ratio (FLOW2 ≈ 2.8 ms estimated). */
+export function estimatePhoneMs(auxTris: number, baselineTris = FLOW2_AUX.tris, baselineMs = 2.8): number {
+  return (auxTris / Math.max(1, baselineTris)) * baselineMs;
+}
+
 export function phoneFlow(
   q: 'low' | 'medium' | 'high' | 'ultra',
   soft: boolean,

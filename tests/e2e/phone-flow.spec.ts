@@ -103,20 +103,24 @@ test('phone flow: lake and river water change, costs stay honest', async () => {
     tf.state.timeOfDay = 0.48;
     await new Promise((r) => setTimeout(r, 2400));
     const g = (window as any).__tfPhoneFlow;
+    g.forceMirror();
+    await new Promise((r) => setTimeout(r, 120));
     g.freeze();
   });
 
   const onRead = await page.evaluate(() => (window as any).__tfPhoneFlow.read());
-  console.log('GX-FLOW patches', onRead);
+  console.log('GX-FLOW3 patches', onRead);
   expect(onRead.on).toBe(1);
   expect(onRead.patches).toBeGreaterThan(0);
   expect(onRead.names, 'v2 river ribbon patched').toContain('world2-rivers');
   expect(onRead.riverLook).toBeTruthy();
   expect(errors, errors.join('\n')).toEqual([]);
   await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 180)); });
-  expect(onRead.reflectPasses, 'planar + bed passes').toBe(2);
   expect(onRead.reflectOn).toBe(1);
-  const onShot = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow2-lake-on-956x440.png' });
+  expect(onRead.reflectPasses, 'mirror only (bed is a blit)').toBeLessThanOrEqual(1);
+  expect(onRead.reflectTris, '≥3× cheaper than FLOW2 aux 468104').toBeLessThan(156_000);
+  expect(onRead.reflectDraws, 'layer is terrain + impostors').toBeLessThanOrEqual(12);
+  const onShot = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow3-lake-on-956x440.png' });
   const onCost = await costs(page);
 
   await page.evaluate(() => (window as any).__tfPhoneFlow.force('off'));
@@ -124,17 +128,25 @@ test('phone flow: lake and river water change, costs stay honest', async () => {
   const offRead = await page.evaluate(() => (window as any).__tfPhoneFlow.read());
   expect(offRead.on).toBe(0);
   expect(offRead.reflectOn).toBe(0);
-  const offShot = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow2-lake-off-956x440.png' });
+  const offShot = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow3-lake-off-956x440.png' });
   const offCost = await costs(page);
 
   const waterShift = dist(bandMean(onShot, 0.35, 0.92), bandMean(offShot, 0.35, 0.92));
   const extra = onCost.calls - offCost.calls;
-  console.log('GX-FLOW lake', {
+  const before = { draws: 72, tris: 468104, passes: 2, phoneMs: 2.8 };
+  const afterPhoneMs = (onRead.reflectTris / before.tris) * before.phoneMs;
+  console.log('GX-FLOW3 lake', {
     water: +waterShift.toFixed(2),
     patches: onRead.patches,
     rapids: onRead.rapids,
-    reflectDraws: onRead.reflectDraws,
-    reflectTris: onRead.reflectTris,
+    auxBefore: before,
+    auxAfter: {
+      draws: onRead.reflectDraws,
+      tris: onRead.reflectTris,
+      passes: onRead.reflectPasses,
+      bedBlit: onRead.bedBlit,
+      phoneMs: +afterPhoneMs.toFixed(3),
+    },
     on: onCost,
     off: offCost,
     extra,
@@ -151,12 +163,12 @@ test('phone flow: lake and river water change, costs stay honest', async () => {
       tf.camAt(look.from, look.at);
     }, onRead.riverLook);
     await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 220)); });
-    const riverOn = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow2-river-on-956x440.png' });
+    const riverOn = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow3-river-on-956x440.png' });
     await page.evaluate(() => (window as any).__tfPhoneFlow.force('off'));
     await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 100)); });
-    const riverOff = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow2-river-off-956x440.png' });
+    const riverOff = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow3-river-off-956x440.png' });
     const riverShift = dist(bandMean(riverOn, 0.28, 0.9), bandMean(riverOff, 0.28, 0.9));
-    console.log('GX-FLOW river', { shift: +riverShift.toFixed(2) });
+    console.log('GX-FLOW3 river', { shift: +riverShift.toFixed(2) });
     expect(riverShift, 'river depth / pano / foam moves').toBeGreaterThan(0.8);
   }
   if (onRead.rapidLook) {
@@ -167,12 +179,12 @@ test('phone flow: lake and river water change, costs stay honest', async () => {
       tf.camAt(look.from, look.at);
     }, onRead.rapidLook);
     await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 280)); });
-    const rapidOn = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow2-rapid-on-956x440.png' });
+    const rapidOn = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow3-rapid-on-956x440.png' });
     await page.evaluate(() => (window as any).__tfPhoneFlow.force('off'));
     await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 120)); });
-    const rapidOff = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow2-rapid-off-956x440.png' });
+    const rapidOff = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow3-rapid-off-956x440.png' });
     const rapidShift = dist(bandMean(rapidOn, 0.25, 0.92), bandMean(rapidOff, 0.25, 0.92));
-    console.log('GX-FLOW rapid', { shift: +rapidShift.toFixed(2), n: onRead.rapids });
+    console.log('GX-FLOW3 rapid', { shift: +rapidShift.toFixed(2), n: onRead.rapids });
     expect(rapidShift, 'falling sheet / spray / splash moves').toBeGreaterThan(0.6);
   }
   expect(errors, errors.join('\n')).toEqual([]);

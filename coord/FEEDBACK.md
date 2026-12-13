@@ -208,3 +208,42 @@ Pixel shift, on versus off: lake 13.89, river 10.1, rapid 26.82.
 High, `?gpu=1`, world v2. Look across the lake: the far hills sit in the water. Walk a steep river: white water tumbles and a ring splashes at the foot. The sand at the edge is damp, not black. Add `?flow=0` to compare.
 
 Shots: `docs/shots/phone-flow2-lake-{on,off}-956x440.png`, `phone-flow2-river-*`, `phone-flow2-rapid-*`.
+
+---
+
+# GFX phone water, cheap aux (GX-FLOW3) — 2026-12-13
+
+Stacked on #1537. Same `?flow=0`. Goal: keep the look, cut the aux cost by ≥3× for iPhone.
+
+## What changed
+
+1. **Mirror.** One quarter-res pass of a reflection layer only: terrain + `tree-impostors` (no grass, fauna, characters, buildings). Updates every 2nd frame, or when the camera moves ≥0.55 m. Oblique clip + 180 m far keep the frustum on water-facing land.
+2. **Refraction.** The second scene pass is gone. The previous main frame is blitted into the bed map (0 draws / 0 tris) and sampled in screen space with a normal offset.
+3. **Caustics.** Sine pattern replaced by a tiling animated sample of `assets/fx/tf_caustic_256.png` (project CC0 bake).
+4. **Rapids.** The sheet samples a 4×4 painted foam flipbook `assets/fx/tf_foam_4x4.png` (project CC0 bake), scrolling downstream.
+
+## Costs (956×440, `?gpu=1&world=2`, High)
+
+| | FLOW2 (before) | FLOW3 (after) |
+|---|---|---|
+| Aux passes | 2 | 1 (+ blit) |
+| Aux draws | 72 | 2 |
+| Aux tris | 468104 | 118988 |
+| Est. phone ms | ~2.8 | ~0.71 |
+
+Main frame on/off: draws 63/57, tris 286452/277036. Pixel shift: lake 13.59, river 25.31, rapid 28.59.
+
+≈3.9× fewer aux tris; with every-other-frame skip ≈ **0.36 ms/frame** average.
+
+## Still weak
+
+1. Impostors are re-tagged each mirror frame (2 draws when the forest is up); hills still dominate the reflection.
+2. Bed blit is the previous frame (1-frame lag) and is not a true depth-refracted grab of the current colour buffer.
+3. Foam flipbook is a small procedural atlas — not hand-painted art.
+4. #1524 pebble banks still another PR.
+
+## How to see it
+
+High, `?gpu=1`, world v2. Lake hills still sit in the water; a steep river shows atlas foam. Add `?flow=0` to compare.
+
+Shots: `docs/shots/phone-flow3-lake-{on,off}-956x440.png`, `phone-flow3-river-*`, `phone-flow3-rapid-*`.
