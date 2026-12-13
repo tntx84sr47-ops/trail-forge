@@ -1,7 +1,7 @@
 {
-  "utc": "2026-12-13T12:10:58.585202Z",
-  "tip": "651d4fc49",
-  "status": "plateaus ACKed; contact HOLD for independent review; rein short-arc PASS",
+  "utc": "2026-12-13T12:15:35.239637Z",
+  "tip": "e5f44250a",
+  "status": "multi-clip frames sweep landed; plateaus ACKed; rein short-arc PASS; contact HOLD",
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",
