@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-13T10:40:40.271695Z",
+  "branch": "cursor/w01-hist-geo-gis-d20c",
+  "state": "HOLD",
+  "blocked_on": "R40 specialist/licensed grid",
+  "lead_main_tip_note": "H16 UI-clean evidence continuing on main; W01 remains isolated",
+  "do_not": [
+    "touch main/saves",
+    "GPS-approve FLOR-B01",
+    "ballpark R40 substitute"
+  ],
+  "design_only_ok": true,
+  "pages_dispatch": false
+}
