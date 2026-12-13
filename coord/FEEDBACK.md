@@ -86,3 +86,45 @@ Extra ~7 draw calls when on (splash + puddle + governor jitter). Tris +0.07%. No
 ## Stack for the owner
 
 Merge to `main` in order: #1492 → #1493 → #1498 → #1500 → #1503 → #1507 → #1514 climate → this wet PR.
+
+---
+
+# Feedback (GX-SKYFIT, 2026-12-13)
+
+The leftover from climate: ALU dome clouds were a grey stain on the painted sunset. They now take the sun colour, light from `sunDir`, and step back when the pano already shows clouds. Cheap crepuscular shafts at dawn/dusk live in the same `SKY_GLSL` (the lake reflects them). 0 extra meshes.
+
+## What landed
+
+- **Colour:** ALU layer and the 8 billboards mix toward `sunColor` at golden hour instead of grey/white.
+- **Density:** when dawn/sunset/storm pano weights are up, ALU cover drops (~72% of the painted cloud weight) so the picture stays the picture.
+- **Light direction:** lit cloud edges follow `sunDir` (same vector the sky disc uses).
+- **Shafts:** ALU spokes through the cloud field at sunrise/sunset only, not noon, night, or rain. The two unused midday cones in `sky.ts` stay as they were (almost invisible, midday only) — we did not add draws.
+- **0 new `main.ts` lines.** `?skyfit=0`.
+
+**How to see it:** High, dusk, look at the horizon. The floating clouds go orange with the painting; a little light fans from the sun. Add `?skyfit=0` — they go pale again.
+
+## Honest notes
+
+1. Shafts are a few ALU spokes, not a ray-march. On SwiftShader they read as extra sun glow more than beams. On the phone, dusk with the sun in frame is the tell.
+2. The painted pano still *is* the sky. We stopped fighting it; we did not replace it.
+3. Billboard fade when the pano is strong can make the horizon look emptier — that is the point (the painting already has clouds).
+4. 0 extra draws, 0 extra tris. Climate was the same shape.
+5. Flowers / terrain / trees / characters were not touched.
+
+## Measured (this PR, dusk, on vs off)
+
+| Shot | Draws on/off | Tris on/off | Pixel note |
+|---|---|---|---|
+| Dusk horizon | 150 / 150 | 898653 / 898653 | sky-band shift 5.6; luma share 1.00 / 1.00; shaft 0.83 |
+
+## Proposals (next)
+
+1. **6-tri flowers** belong in WORLD `terrain.ts`. Do not steal that file.
+2. **Far habitat impostors** only if W10 High is back under 150.
+3. Keep film-grade and shadow-keep with their owners.
+4. If shafts need to read as beams on the phone, the existing 2 cone meshes in `sky.ts` could turn on at dusk instead of midday — that is +2 draws, so only after W10 is green.
+5. Dawn-only shot for the owner if dusk is not enough.
+
+## Stack for the owner
+
+Merge to `main` in order: #1492 → #1493 → #1498 → #1500 → #1503 → #1507 → #1514 climate → #1519 wet → this skyfit PR.

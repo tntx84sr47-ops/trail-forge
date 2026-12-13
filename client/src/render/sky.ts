@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { assetUrl } from '../ui/art';
 import { texture, loadTexture } from '../assets/loader';
 import { bindPhoneClimate, climateU, syncPhoneClimate } from './phone-climate.ts';
+import { skyfitU, syncPhoneSkyfit } from './phone-skyfit.ts';
 import { fx } from './fx.ts';
 import { windU } from './wind.ts';
 
@@ -36,6 +37,9 @@ export const SKY_GLSL = /* glsl */ `
   uniform float tfSkyCloud;
   uniform vec2 tfSkyWind;
   uniform float tfSkyTime;
+  uniform float tfSkyFit;
+  uniform float tfSkyShaft;
+  uniform float tfSkyDens;
   vec3 tfSkyColor(vec3 n) {
     float h = n.y;
     float t = max(pow(max(h + offset, 0.0), exponent), 0.0);
@@ -61,17 +65,31 @@ export const SKY_GLSL = /* glsl */ `
       float k = smoothstep(-0.02, 0.1, h) * 0.92;
       col = mix(col, pano, k);
     }
-    // GX-CLIMATE: drifting cloud layer in the dome (ALU, 0 extra draws). Off when tfSkyCloud is 0.
-    if (tfSkyCloud > 0.001) {
-      vec2 cuv = n.xz / max(abs(n.y) + 0.12, 0.16);
-      cuv += tfSkyWind * tfSkyTime * 0.02;
-      float n1 = sin(cuv.x * 1.65 + cuv.y * 1.05) * 0.52 + sin(cuv.x * 2.9 - cuv.y * 1.8 + 1.4) * 0.38;
-      float n2 = sin(cuv.x * 5.4 + cuv.y * 4.2 + tfSkyTime * 0.08) * 0.22;
-      float cover = smoothstep(-0.05, 0.42, n1 + n2);
-      float layer = cover * smoothstep(-0.02, 0.08, h) * tfSkyCloud;
-      vec3 cCol = mix(col * vec3(0.55, 0.60, 0.68), col * vec3(1.12, 1.06, 0.98) + sunColor * 0.12, 0.28 + 0.5 * glow);
-      col *= 1.0 - layer * 0.62;
-      col = mix(col, cCol, clamp(layer * 0.35, 0.0, 0.55));
+    // GX-CLIMATE + GX-SKYFIT: ALU cloud layer. Fit tints with sunColor, steps back
+    // when the painted pano already has clouds, and adds crepuscular shafts.
+    float dens = mix(tfSkyCloud, tfSkyDens, tfSkyFit);
+    vec2 cuv = n.xz / max(abs(n.y) + 0.12, 0.16);
+    cuv += tfSkyWind * tfSkyTime * 0.02;
+    float n1 = sin(cuv.x * 1.65 + cuv.y * 1.05) * 0.52 + sin(cuv.x * 2.9 - cuv.y * 1.8 + 1.4) * 0.38;
+    float n2 = sin(cuv.x * 5.4 + cuv.y * 4.2 + tfSkyTime * 0.08) * 0.22;
+    float cover = smoothstep(-0.05, 0.42, n1 + n2);
+    if (dens > 0.001) {
+      float layer = cover * smoothstep(-0.02, 0.08, h) * dens;
+      float lit = pow(max(dot(normalize(n), normalize(sunDir)), 0.0), 5.5);
+      vec3 warm = mix(vec3(0.72, 0.74, 0.78), sunColor, clamp(glow * 1.15 * tfSkyFit + (1.0 - tfSkyFit) * 0.0, 0.0, 1.0));
+      vec3 cCol = mix(col * mix(vec3(0.55, 0.60, 0.68), warm, tfSkyFit), col * mix(vec3(1.12, 1.06, 0.98), sunColor, tfSkyFit) + sunColor * (0.12 + 0.38 * glow * tfSkyFit) * lit, 0.28 + 0.5 * glow);
+      float stain = mix(0.62, 0.18, tfSkyFit);
+      col *= 1.0 - layer * stain;
+      col = mix(col, cCol, clamp(layer * mix(0.35, 0.62, tfSkyFit), 0.0, 0.72));
+    }
+    if (tfSkyShaft > 0.001) {
+      vec3 sd = normalize(sunDir);
+      float along = pow(max(dot(normalize(n), sd), 0.0), 14.0);
+      float az = atan(n.z, n.x);
+      float spokes = 0.35 + 0.65 * pow(abs(sin(az * 7.0 + tfSkyTime * 0.11)), 1.8);
+      float holes = 1.0 - cover * 0.5;
+      float band = exp(-abs(h - 0.06) * 5.5);
+      col += sunColor * along * spokes * holes * band * tfSkyShaft * 0.72;
     }
     return col;
   }
@@ -172,6 +190,9 @@ export function createSky(scene: THREE.Scene): SkyRig {
       tfSkyCloud: climateU.cloud,
       tfSkyWind: climateU.wind,
       tfSkyTime: climateU.time,
+      tfSkyFit: skyfitU.fit,
+      tfSkyShaft: skyfitU.shaft,
+      tfSkyDens: skyfitU.dens,
     },
     vertexShader: `
       varying vec3 vWorld;
@@ -220,6 +241,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
     }
   };
   const cloudReady: boolean[] = new Array(8).fill(false);
+  const cloudTint = new THREE.Color();
   let stormK = 0;
   let lastWeatherAt = 0;
   const skyMesh = new THREE.Mesh(skyGeo, skyMat);
@@ -379,6 +401,19 @@ export function createSky(scene: THREE.Scene): SkyRig {
       U.offSunset.value = 0.62 - az;
       U.offDawn.value = 0.72 - az;
       U.offOther.value = timeOfDay * 0.35;
+      syncPhoneSkyfit(
+        quality,
+        timeOfDay,
+        weather,
+        climateU.cloud.value,
+        U.panoOn.value,
+        U.wDawn.value,
+        U.wSunset.value,
+        U.wDay.value,
+        U.wStorm.value,
+        search,
+        quality === 'low',
+      );
 
       const showClouds = quality !== 'low' && day > 0.12;
       const windAng = Math.atan2(windU.dir.value.y, windU.dir.value.x);
@@ -395,8 +430,14 @@ export function createSky(scene: THREE.Scene): SkyRig {
         );
         c.lookAt(cameraPos.x, c.position.y - 20, cameraPos.z);
         const cm = c.material as THREE.MeshBasicMaterial;
-        cm.opacity = (sunset ? 0.5 : 0.62) * (1 - stormK * 0.6);
-        cm.color.set(sunset ? 0xffd0b0 : stormK > 0.4 ? 0x9aa4b8 : 0xf2f6fa);
+        const fit = skyfitU.fit.value;
+        const panoK = U.panoOn.value * (U.wSunset.value + U.wDawn.value);
+        cm.opacity = (sunset ? 0.5 : 0.62) * (1 - stormK * 0.6) * (1 - panoK * 0.62 * fit);
+        if (fit > 0.5) {
+          cm.color.copy(sunCol).lerp(cloudTint.set(stormK > 0.4 ? 0x9aa4b8 : 0xf2f6fa), 0.28);
+        } else {
+          cm.color.set(sunset ? 0xffd0b0 : stormK > 0.4 ? 0x9aa4b8 : 0xf2f6fa);
+        }
       }
 
       const showRays = (quality === 'high' || quality === 'ultra') && day > 0.35 && day < 0.95;
