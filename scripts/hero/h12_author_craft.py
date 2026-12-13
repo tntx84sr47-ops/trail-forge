@@ -102,7 +102,7 @@ def polish_craft(arm) -> dict:
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "tight craft knife wrap after handle z=0 (pristine; toward wrap PASS)"
+    meta["intent"] = "craft wrap (pristine; tip residual plateau ACK — no further proxy chase)"
     return meta
 
 

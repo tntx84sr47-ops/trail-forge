@@ -105,7 +105,7 @@ def polish_gather(arm) -> dict:
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "chop reach + tight two-hand axe wrap (pristine; toward wrap PASS)"
+    meta["intent"] = "chop reach + tight two-hand axe wrap (pristine; tip residual plateau ACK — no further proxy chase)"
     return meta
 
 
