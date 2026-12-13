@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-12 22:15 America/New_York (2026-12-13T03:15Z). Exact tip: `origin/main` = `e086a3fc9` (palm~7.5cm + legs 0.14; docs `ed81f04ba`).
+Refresh 2026-12-12 22:20 America/New_York (2026-12-13T03:20Z). Exact tip: `origin/main` = `d0a4efd6b` (tips~1.5cm + legs 0.141; docs `6b046f283`).
 
 ## Integration — P0
 **Cursor Lead = sole main integrator.** HOLD other lanes on **main**. **#337 on main** — do **not** dispatch public Pages unless owner asks.
@@ -14,14 +14,14 @@ Refresh 2026-12-12 22:15 America/New_York (2026-12-13T03:15Z). Exact tip: `origi
 ## Landed (main)
 | Commit | What |
 |---|---|
-| `46f19cae3` | Gather tips~1.4–1.5cm |
-| `e086a3fc9` | **Palm~7.4–7.5cm + carry legs 0.14** |
-| `ed81f04ba` | H16 tip sha |
+| `e086a3fc9` | Palm~7.5cm + legs 0.14 |
+| `d0a4efd6b` | **Gather tips~1.5cm both + carry legs 0.141** |
+| `6b046f283` | H16 tip sha |
 
 ## HERO / WORLD
 | Card | State | Next |
 |---|---|---|
-| H12 | palm↓; legs 0.14 | H16 wrap verdict |
+| H12 | tips~1.5; legs 0.141 | H16 wrap verdict |
 | H16 | framing PASS / contact HOLD | re-review |
 | W01 | exclusions design-only | R40 / specialist unknown |
 | H01 | WAITING | owner A/B/C |
