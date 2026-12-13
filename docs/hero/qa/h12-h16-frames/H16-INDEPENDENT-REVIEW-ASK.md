@@ -44,3 +44,18 @@ Gates: framing PASS · contact HOLD · toast FIXED · opaque PASS · rein short-
 Metrics held: clearSaddle **0.198** · withers **0.284** · carry **0.106/0.245** · gather **0.076** · craft **0.075**.
 
 Formal packet: `CONTACT-HOLD-FOR-INDEPENDENT-REVIEW.json`. No Pages.
+
+## Refresh 2026-12-13T12:37:49Z — tip `d3bac3aff`
+
+Tip rollup + gates index ready for independent contact judge:
+
+- Formal: `CONTACT-HOLD-FOR-INDEPENDENT-REVIEW.json` · `TIP-CONTACT-HOLD-ROLLUP-196f76e7b.json` · `GATES-INDEX-20261213.json`
+- Evidence: `h16-tip-holdend-side/reins` · `h16-tip-seat-tack0` · `h16-rein-close-segs3` · `h16-tip-carry-side`
+- Metrics held: clearSaddle **0.198** · withers **0.284** · carry **0.103/0.247** · gather **0.076** · craft **0.075**
+- Rein: SEGS **3** / meshes **6** · `toneMapped: false` · short-arc PASS
+- Locks frozen (do not retune): riderLift 1.90 · ±139 · THIGH_X62/Y66 · CALF_X-40 · REIN clamp/radius/color/withers · BACK/SHOULDER/LEGS
+- Plateaus ACKed: carry nest · mount arm · mount foot · tip residual · legacy tack geometry
+- Gates: framing **PASS** · contact **HOLD** · toast **FIXED** · opaque **PASS** · rein short-arc **PASS** · H16 **16/16** · check:fast OK
+- W01 R40 HOLD on hist-geo only (residual ba–bd+). I02 off main. **No Pages.**
+
+Judge **visual thigh/barrel wrap** only; do not chase free-pose scalars past plateaus.
