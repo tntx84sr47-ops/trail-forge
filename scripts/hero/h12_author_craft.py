@@ -70,14 +70,14 @@ def polish_craft(arm) -> dict:
             # Right knife hand toward workpiece; left steadies the blank
             ("upperarm_r", (-38.0, 28.0, 0.0)),
             ("lowerarm_r", (-62.0, 0.0, 0.0)),
-            ("hand_r", (-36.0, 14.0, 18.0)),
+            ("hand_r", (-38.0, 16.0, 16.0)),
             ("upperarm_l", (-34.0, -26.0, 0.0)),
             ("lowerarm_l", (-58.0, 0.0, 0.0)),
             ("hand_l", (-26.0, -10.0, -12.0)),
-            # Distal tip curl on knife — index bias for residual tip air
-            ("index_01_r", (112.0, 0.0, 0.0)),
-            ("index_02_r", (104.0, 0.0, 0.0)),
-            ("index_03_r", (94.0, 0.0, 0.0)),
+            # Distal tip curl on knife — slightly open index (overcurl floated tip)
+            ("index_01_r", (106.0, 0.0, 0.0)),
+            ("index_02_r", (98.0, 0.0, 0.0)),
+            ("index_03_r", (88.0, 0.0, 0.0)),
             ("middle_01_r", (104.0, 0.0, 0.0)),
             ("middle_02_r", (98.0, 0.0, 0.0)),
             ("middle_03_r", (86.0, 0.0, 0.0)),

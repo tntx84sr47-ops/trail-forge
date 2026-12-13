@@ -6,7 +6,7 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-craft.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-craft-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-craft-h12.glb",
-  "sha256": "09b7b48e0e4c008253e888864fd3c49583047175470d16e396153dbc99cfcdda",
+  "sha256": "47188c470119fe687a9d539905981e0842ba268afb01af411f42795f03970001",
   "bytes": 3778792,
   "authoring": {
     "frame0": 0.0,
@@ -58,9 +58,9 @@
       {
         "bone": "hand_r",
         "delta_deg": [
-          -36.0,
-          14.0,
-          18.0
+          -38.0,
+          16.0,
+          16.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 24
@@ -98,7 +98,7 @@
       {
         "bone": "index_01_r",
         "delta_deg": [
-          112.0,
+          106.0,
           0.0,
           0.0
         ],
@@ -108,7 +108,7 @@
       {
         "bone": "index_02_r",
         "delta_deg": [
-          104.0,
+          98.0,
           0.0,
           0.0
         ],
@@ -118,7 +118,7 @@
       {
         "bone": "index_03_r",
         "delta_deg": [
-          94.0,
+          88.0,
           0.0,
           0.0
         ],
