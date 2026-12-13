@@ -15,8 +15,8 @@ export interface CarryFit {
 }
 
 export const CHILD_TO_CARRIER = 0.5; // a toddler is about half of an adult
-export const SHOULDER_FRAC = 0.66; // nest into support-shelf (0.66 with under2 pose — visual hand-under-seat)
-export const LEGS_HANG = 0.37; // bent knees: feet hang this fraction of the child's height below his hips — raised seat closes hand↔legs without adduct
+export const SHOULDER_FRAC = 0.66; // LA80 shelf nest — 0.66 with under2 forearm
+export const LEGS_HANG = 0.37; // pair with LA80 — raise child into under-forearm without adduct past ±139
 /** Metres behind facing as a fraction of carrier height.
  * Pose owns cradle contact now — mild behind-neck seat (keep 0.006; 0.005 did not help legs). */
 /** Mild behind-neck seat — 0.015 best torso/legs in sweep; 0.0145 plateau. */

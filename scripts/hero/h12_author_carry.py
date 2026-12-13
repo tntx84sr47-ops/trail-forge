@@ -72,8 +72,8 @@ def polish_carry(arm) -> dict:
             # Hold ±139 — ±140 overshot Z air (legs gap rose)
             ("upperarm_l", (-42, -139.0, 4.0)),
             ("upperarm_r", (-42, 139.0, -4.0)),
-            ("lowerarm_l", (75, -107.0, 3.0)),
-            ("lowerarm_r", (75, 107.0, -3.0)),
+            ("lowerarm_l", (80, -107.0, 3.0)),
+            ("lowerarm_r", (80, 107.0, -3.0)),
             # Palms in/under — support read without side-only pinch.
             ("hand_l", (-12, -80.0, -10.0)),
             ("hand_r", (-12, 80.0, 10.0)),
@@ -104,7 +104,7 @@ def polish_carry(arm) -> dict:
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "support-shelf under2: UA-42/LA75/hand palm-in (±139; nest with SHOULDER)"
+    meta["intent"] = "support-shelf under2: UA-42/LA80/hand palm-in (±139; nest with SHOULDER)"
     return meta
 
 

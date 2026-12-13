@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T06:20:00.000Z",
-  "tip": "1df9a4030",
+  "utc": "2026-12-13T06:45:00.000Z",
+  "tip": "PENDING_CARRY_LA80",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -18,10 +18,10 @@
       "tipMiddle03": 0.011
     },
     "carry": {
-      "gapHandAdamLegs": 0.222,
-      "gapHandAdamTorso": 0.14,
-      "gapHandAdam": 0.373,
-      "spreadNote": "under2 shelf + SHOULDER 0.66; visual hand-under-seat"
+      "gapHandAdamLegs": 0.24,
+      "gapHandAdamTorso": 0.13,
+      "gapHandAdam": 0.391,
+      "spreadNote": "LA80 shelf under2 + SHOULDER 0.66; legs +0.018 traded for torso shelf"
     },
     "mount": {
       "reinProbe": {
@@ -40,7 +40,7 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Pose session: carry under2 shelf; mount seat clear + thigh wrap X62/Y66. Contact HOLD for H16.",
+  "note": "Pose session: carry LA80 shelf; mount seat+thigh wrap. Contact HOLD for H16.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
