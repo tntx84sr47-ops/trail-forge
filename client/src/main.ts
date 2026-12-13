@@ -1674,6 +1674,7 @@ function frame(now: number) {
   setVillagerScene(game.state.panel === 'dialog' ? game.state.dialog?.npcId : questSpeaker(), game.state.timeOfDay); // ==== LEAD ==== D-2b the quest line's speaker gestures too
   // ==== WORLD end ====
   // ==== GROK:horseAa begin ==== hide dismissed (unsummoned) mounts like ArcheAge
+  fauna.bindHooves(() => game); // ==== GROK ==== hoof sound reads the ground under the foot that just landed
   fauna.sync(game.state.animals, game.state.horses.filter((h) => h.summoned !== false), game.state.npcs, dt, p.position, (x, z) => game.heightAt(x, z));
   if (p.mounted) character.root.position.y += fauna.riderBob(); // ==== GROK ==== rider hips follow the saddle bob
   // G207: soft hello when a villager starts waving (Claude N3 ask)

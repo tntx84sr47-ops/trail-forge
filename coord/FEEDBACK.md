@@ -33,3 +33,34 @@ The near sculpt's own index count in that run was 13,456 triangles (`__tfHorseAn
 3. Drive the existing hoof sound from the new stance events (the clock knows the footfall). No new audio files.
 4. A lead change when the horse turns through a canter or gallop. Right lead only today.
 5. Do not judge this from one still. The timing tests are the evidence that the hooves plant; the frames are only so the pose is visible.
+
+## 2026-12-13 — loin, hoof sound, lead change (Grok)
+
+**What changed, on top of the gait clock.**
+
+1. The barrel is cut at the loin. The croup is its own piece and tucks when a hind hoof is pushing (the back rounds) and lifts in the gallop suspension (the back hollows). The cut overlaps by 18 cm so the bend does not open a gap. First try did open a gap; the rider frame showed the horse in two pieces. The overlap closed it. I looked at `docs/shots/horse-gait-rider-956x440.png` after the fix: one continuous back, a stride under it.
+2. Each real landing plays the hoof clip that already exists for that ground: grass, sand, stone, wood, water, mud. The old distance clock on the rider is skipped while this is on, so a gallop is not eight hooves. `?horsegait=0` keeps the old clock.
+3. A left turn in canter or gallop eases onto the left lead, and only while the feet are off the ground, so a planted hoof does not jump. A straight line keeps the lead it has. Walk and trot have no lead.
+4. Walk → trot → canter → gallop and back ease. A hoof cannot jump farther in one frame than it is already travelling. Once a gait has settled, the planted hoof is passed through again (the slip test is still under 2.5 cm).
+5. The rider's hips take the saddle and the loin, and the hands take the head nod. The inside rein eases back on a turn.
+
+**Cost, both ways, same near horse, 956×440, SwiftShader.** Rig batches are the horse's draw groups (same material, so a new piece is a bone, not a new call).
+
+| | triangles | rig batches |
+|---|---|---|
+| barrel in one piece (`?horseloin=0`) | 13,456 | 2 |
+| loin split | 14,053 | 2 |
+
+The extra 597 triangles are the overlap at the cut (the barrel itself was 3,936). Draws did not change. Not a phone frame-time measurement.
+
+**What I saw.** The straight back is `docs/shots/horse-loin-straight-956x440.png` (`?horsegait=0&horseloin=0`). The gallop with the split back is `docs/shots/horse-loin-round-956x440.png` and `horse-gait-gallop-after-956x440.png`. The rider with the horse bar up is `horse-gait-rider-956x440.png`. A still does not show the hand follow or the lead change; those are in the unit tests (left-lead footfall order, lead eases over the turn, hand nod tracks the head).
+
+**Not verified.** A real iPhone. That the hoof sound is the right loudness next to the horse (the headless browser has no ears; the test checks the clip name for each surface). Whether the loin reads at a glance when the horse is in the grass rather than lifted for the photo.
+
+**Proposals**
+
+1. The loin is one hinge. A second cut at the base of the neck would let the neck swing without rocking the whole chest.
+2. The 597 extra triangles are cheap. A baked third LOD for a horse you are not riding is still the phone cut that matters when two full horses stand at camp.
+3. The inside hand is a few degrees. If the reins are drawn, they should shorten on that side so the lead change is visible in the rope, not only in the legs.
+4. Hoof volume is one gain for every surface. Mud could be quieter and stone brighter; that is a mix pass, not a new file.
+5. Judge the lead change by turning. A side-on still of a straight horse cannot show it.

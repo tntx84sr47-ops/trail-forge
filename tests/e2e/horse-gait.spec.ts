@@ -57,12 +57,14 @@ async function gaitOf(page: Page): Promise<{ gait: string; speed: number; suspen
 
 test('horse gallop before the gait clock', async () => {
   test.setTimeout(180_000);
-  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0&gpu=1&horselod=near&horsegait=0');
+  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0&gpu=1&horselod=near&horsegait=0&horseloin=0');
   const errs: string[] = [];
   page.on('pageerror', (e) => errs.push(e.message));
   await runHorse(page, 9, false);
   await page.waitForTimeout(2500);
   await page.screenshot({ path: 'docs/shots/horse-gait-gallop-before-956x440.png' });
+  await page.screenshot({ path: 'docs/shots/horse-loin-straight-956x440.png' });
+  console.log('unsplit', JSON.stringify(await page.evaluate(() => (window as any).__tfHorseAnatomy)));
   expect(errs, errs.join('\n')).toEqual([]);
   await browser.close();
 });
@@ -93,6 +95,7 @@ test('horse walk trot canter gallop and the rider', async () => {
       seen.push(last ? `${last.gait}@${last.speed.toFixed(2)}` : 'none');
     }
     await page.screenshot({ path: shot.file });
+    if (shot.gait === 'gallop') await page.screenshot({ path: 'docs/shots/horse-loin-round-956x440.png' });
     expect(last, seen.join(' ')).toBeTruthy();
     expect(last!.gait, seen.join(' ')).toBe(shot.gait);
     expect(last!.speed, seen.join(' ')).toBeGreaterThan(shot.lo);

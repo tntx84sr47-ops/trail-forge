@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {animalRate,freshAnimalSample,PoseGate,sampleAnimal} from './animal-motion';
-import {HorseGaitSim,horseGaitOn,horseGround,sampleHoofGround,type HorsePose} from './horse-gait';
+import {HorseGaitSim,hoofWorld,horseGaitOn,horseGround,sampleHoofGround,type HorsePose} from './horse-gait';
 /** Only parts explicitly listed here survive the static merge. No new materials per frame. */
 export function dynamicPart(g:THREE.Group,o:THREE.Object3D):void {
   const list=(g.userData.motionParts??=[]) as THREE.Object3D[];list.push(o);
@@ -90,10 +90,23 @@ export class AnimalRigMotion {
     if(this.tail)this.tail.rotation.y=this.tailRest+pose.tail;
     this.root.position.set(s.x,baseY+pose.bob*scale,s.z);
     this.root.rotation.set(pose.roll,s.yaw-Math.PI/2,pose.pitch);
-    const seat=this.root.userData.horseSeat as {y:number;pitch:number;roll:number;live:boolean}|undefined??(this.root.userData.horseSeat={y:0,pitch:0,roll:0,live:true});
-    seat.y=pose.bob*scale;seat.pitch=pose.pitch;seat.roll=pose.roll;seat.live=true;
-    const info=this.root.userData.horseGait as {phase:number;speed:number;gait:string;suspension:number;bob:number;pitch:number;head:number;walk:number;trot:number;canter:number;gallop:number}|undefined??(this.root.userData.horseGait={phase:0,speed:0,gait:'idle',suspension:0,bob:0,pitch:0,head:0,walk:0,trot:0,canter:0,gallop:0});
-    info.phase=pose.phase;info.speed=pose.speed;info.gait=pose.gait;info.suspension=pose.suspension;info.bob=pose.bob;info.pitch=pose.pitch;info.head=pose.head;
+    const seat=this.root.userData.horseSeat as {y:number;pitch:number;roll:number;loin:number;lead:number;hands:number;live:boolean}|undefined??(this.root.userData.horseSeat={y:0,pitch:0,roll:0,loin:0,lead:1,hands:0,live:true});
+    seat.y=pose.bob*scale;seat.pitch=pose.pitch;seat.roll=pose.roll;seat.loin=pose.loin;seat.lead=pose.lead;seat.hands=pose.head;seat.live=true;
+    const loin=this.root.userData.horseLoin as {rotation:{z:number}}|undefined;
+    this.root.userData.horseLoinAngle=pose.loin;
+    if(loin)loin.rotation.z=pose.loin;
+    const lands=this.root.userData.horseLandings as {x:number;y:number;z:number}[]|undefined??(this.root.userData.horseLandings=[] as {x:number;y:number;z:number}[]);
+    lands.length=0;
+    if(pose.speed>0.35){
+      for(let i=0;i<4;i++){
+        const hoof=pose.hooves[i]!;
+        if(!hoof.landed)continue;
+        const w=hoofWorld(s.x,s.z,s.yaw,scale,i,hoof.forward);
+        lands.push({x:w.x,y:baseY,z:w.z});
+      }
+    }
+    const info=this.root.userData.horseGait as {phase:number;speed:number;gait:string;suspension:number;bob:number;pitch:number;head:number;loin:number;lead:number;walk:number;trot:number;canter:number;gallop:number}|undefined??(this.root.userData.horseGait={phase:0,speed:0,gait:'idle',suspension:0,bob:0,pitch:0,head:0,loin:0,lead:1,walk:0,trot:0,canter:0,gallop:0});
+    info.phase=pose.phase;info.speed=pose.speed;info.gait=pose.gait;info.suspension=pose.suspension;info.bob=pose.bob;info.pitch=pose.pitch;info.head=pose.head;info.loin=pose.loin;info.lead=pose.lead;
     info.walk=pose.weights.walk;info.trot=pose.weights.trot;info.canter=pose.weights.canter;info.gallop=pose.weights.gallop;
     if(typeof window!=='undefined'){
       const pub=(window as unknown as {__tfHorseGait?:{speed:number;gait:string;suspension:number;bob:number;root?:object}}).__tfHorseGait??= {speed:-1,gait:'idle',suspension:0,bob:0};

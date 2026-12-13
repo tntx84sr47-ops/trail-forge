@@ -7,6 +7,8 @@ import {
   hoofAt,
   horseDetail,
   horseQuery,
+  leadOffset,
+  riderHands,
   type GaitName,
   type HoofSample,
 } from '../client/src/actors/horse-gait.ts';
@@ -255,5 +257,81 @@ describe('horse gaits', () => {
     expect(horseQuery('').gait).toBe(true);
     expect(horseQuery('?horselod=mid').lod).toBe('mid');
     expect(horseQuery('?horselod=0').lod).toBe('near');
+  });
+
+  it('a left lead mirrors canter and gallop, and a turn eases into it', () => {
+    const order = (gait: 'canter' | 'gallop', lead: number) => {
+      const hits = [0, 1, 2, 3].map((leg) => {
+        const out = scratch();
+        let prev = hoofAt(gait, 1 - 1e-4, leg, out, lead).stance;
+        let at = -1;
+        for (let i = 0; i < 720; i++) {
+          const on = hoofAt(gait, i / 720, leg, out, lead).stance;
+          if (on && !prev) at = i / 720;
+          prev = on;
+        }
+        return { leg: LEGS[leg], at };
+      });
+      return hits.sort((a, b) => a.at - b.at).map((h) => h.leg);
+    };
+    expect(order('gallop', 1)).toEqual(['HL', 'HR', 'FL', 'FR']);
+    expect(order('gallop', -1)).toEqual(['HR', 'HL', 'FR', 'FL']);
+    expect(order('canter', -1)[0]).toBe('HR');
+    expect(leadOffset('walk', 0, -1)).toBe(leadOffset('walk', 0, 1));
+
+    const sim = new HorseGaitSim();
+    const dt = 1 / 60;
+    for (let i = 0; i < 180; i++) sim.update(dt, 8, 1, 0);
+    expect(sim.pose.lead).toBeGreaterThan(0.8);
+    let mid = sim.pose.lead;
+    for (let i = 0; i < 6; i++) mid = sim.update(dt, 8, 1, 1.4).lead;
+    expect(mid).toBeGreaterThan(0); // still the old lead after a tenth of a second
+    let end = mid;
+    for (let i = 0; i < 150; i++) end = sim.update(dt, 8, 1, 1.4).lead;
+    expect(end).toBeLessThan(-0.45);
+  });
+
+  it('walk to gallop and back does not pop a hoof', () => {
+    const sim = new HorseGaitSim();
+    const dt = 1 / 60;
+    let prev = sim.update(dt, 0, 1, 0).hooves.map((h) => h.forward);
+    let worst = 0;
+    for (let i = 0; i <= 180; i++) {
+      const speed = i < 90 ? (i / 90) * 10 : ((180 - i) / 90) * 10;
+      const pose = sim.update(dt, speed, 1, 0);
+      for (let h = 0; h < 4; h++) {
+        const d = Math.abs(pose.hooves[h]!.forward - prev[h]!);
+        if (d > worst) worst = d;
+      }
+      prev = pose.hooves.map((h) => h.forward);
+      expect(pose.hooves.every((h) => Number.isFinite(h.hip) && Number.isFinite(h.knee))).toBe(true);
+    }
+    expect(worst).toBeLessThan(0.28);
+  });
+
+  it('the loin rounds while a hind hoof pushes and hollows in the gallop suspension', () => {
+    const sim = new HorseGaitSim();
+    const dt = 1 / 60;
+    for (let i = 0; i < 180; i++) sim.update(dt, 8, 1, 0);
+    let round = -Infinity;
+    let hollow = Infinity;
+    for (let i = 0; i < 120; i++) {
+      const pose = sim.update(dt, 8, 1, 0);
+      const hind = pose.hooves[2]!.stance || pose.hooves[3]!.stance;
+      if (hind && pose.suspension < 0.5 && pose.loin > round) round = pose.loin;
+      if (pose.suspension > 0.5 && pose.loin < hollow) hollow = pose.loin;
+    }
+    expect(round).toBeGreaterThan(0.04);
+    expect(hollow).toBeLessThan(round - 0.05);
+  });
+
+  it('the rider hands follow the head and the inside rein follows the lead', () => {
+    const down = riderHands(-0.2, 1);
+    const up = riderHands(0.2, 1);
+    expect(down.shoulder).toBeLessThan(up.shoulder);
+    const right = riderHands(0, 1);
+    const left = riderHands(0, -1);
+    expect(right.right).toBeLessThan(right.left); // right lead: right hand eases back
+    expect(left.left).toBeLessThan(left.right);
   });
 });
