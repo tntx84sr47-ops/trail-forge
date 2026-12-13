@@ -11,11 +11,14 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { NpcState } from '@shared/index.ts';
 import { BLEND_SEC, PeopleBlend, peopleLook } from './people-motion';
-import { NPC_CROWD_M, NPC_CROWD_MAX, NPC_MID_M, NPC_NEAR_M, npcHumanOn, npcProfile, type NpcProfile } from './npc-human-plan';
+import { NPC_CROWD_M, NPC_CROWD_MAX, NPC_MID_M, NPC_NEAR_M, npcHumanOn, npcProfile, npcSurfaceOn, type NpcProfile } from './npc-human-plan';
+import { blinkShut, conversation, faceMood, talkNod, visibleClip, type FaceMood, type Person } from './npc-day-visual';
+import { dressVillager, loadScans, type ScanMaps } from './npc-surface';
+import { villagerClipIn, villagerScene } from './npc-style';
 
-export { NPC_CROWD_M, NPC_CROWD_MAX, NPC_MID_M, NPC_NEAR_M, npcHumanOn, npcProfile };
+export { NPC_CROWD_M, NPC_CROWD_MAX, NPC_MID_M, NPC_NEAR_M, npcHumanOn, npcProfile, npcSurfaceOn };
 
-export const npcHumanStats = { loading: 0, ready: 0, lod0: 0, lod1: 0, crowd: 0, error: '' };
+export const npcHumanStats = { loading: 0, ready: 0, lod0: 0, lod1: 0, crowd: 0, error: '', hidden: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfNpcHuman?: typeof npcHumanStats }).__tfNpcHuman = npcHumanStats;
 
 const loader = new GLTFLoader();
@@ -28,7 +31,6 @@ function load(url: string) {
     npcHumanStats.loading++;
     p = loader.loadAsync(url).then((g) => {
       npcHumanStats.ready++;
-      shareLinen(g.scene);
       return g;
     }).catch((e: unknown) => {
       npcHumanStats.error = String(e);
@@ -39,26 +41,15 @@ function load(url: string) {
   return p;
 }
 
-let linen: THREE.Texture | null = null;
-function shareLinen(root: THREE.Object3D) {
-  if (!linen && typeof document !== 'undefined') {
-    const img = new Image();
-    img.src = `${base()}assets/npc/linen.png`;
-    linen = new THREE.Texture(img);
-    img.onload = () => { if (linen) linen.needsUpdate = true; };
-    linen.wrapS = linen.wrapT = THREE.RepeatWrapping;
-    linen.colorSpace = THREE.SRGBColorSpace;
+let scansP: Promise<ScanMaps | null> | null = null;
+function scans() {
+  if (!scansP) {
+    scansP = loadScans(`${base()}assets/npc/`).catch((e: unknown) => {
+      npcHumanStats.error = String(e);
+      return null;
+    });
   }
-  if (!linen) return;
-  root.traverse((o) => {
-    const m = o as THREE.Mesh;
-    if (!m.isMesh) return;
-    const mats = Array.isArray(m.material) ? m.material : [m.material];
-    for (const mat of mats) {
-      const s = mat as THREE.MeshStandardMaterial;
-      if (s?.map && /cloth|tee|trunk|shirt|trouser/i.test(s.name)) s.map = linen;
-    }
-  });
+  return scansP;
 }
 
 type Cast = {
@@ -70,6 +61,8 @@ type Cast = {
   head?: THREE.Object3D;
   neck?: THREE.Object3D;
   prevYaw: number;
+  lid: { value: number };
+  t: number;
 };
 
 const castOf = new WeakMap<THREE.Object3D, Cast>();
@@ -79,17 +72,36 @@ function hidePrimitive(group: THREE.Object3D) {
   for (const m of batch?.meshes ?? []) m.visible = false;
   const hips = group.userData.hips as THREE.Object3D | undefined;
   if (hips) hips.visible = false;
+  // The batched body is parented somewhere under the villager and draws in front of the scan.
+  let hidden = 0;
+  group.traverse((o) => {
+    if (o === group) return;
+    let p: THREE.Object3D | null = o;
+    while (p && p !== group) {
+      if (p.name === 'npc-human') return;
+      p = p.parent;
+    }
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || mesh.name === 'npc-seat') return;
+    // Layer 30 is the rig-batch hidden layer: no camera draws it, even if a later pass sets visible.
+    mesh.layers.set(30);
+    mesh.visible = false;
+    hidden++;
+  });
+  npcHumanStats.hidden += hidden;
 }
 
-async function mount(group: THREE.Object3D, profile: NpcProfile, lod: 0 | 1) {
+async function mount(group: THREE.Object3D, profile: NpcProfile, lod: 0 | 1, id: string) {
   const url = `${base()}assets/npc/${profile}-lod${lod}.glb`;
   const gltf = await load(url);
-  if (!gltf || group.userData.npcHumanLod === lod && group.userData.npcHumanModel) return;
-  const prev = group.userData.npcHumanModel as THREE.Object3D | undefined;
-  if (prev) {
-    group.remove(prev);
-    castOf.delete(group);
-  }
+  const maps = await scans();
+  // A lod change can start a second load. Only the one still wanted may attach.
+  if (!gltf || group.userData.npcHumanPending !== undefined && group.userData.npcHumanPending !== lod) return;
+  if (group.userData.npcHumanLod === lod && group.userData.npcHumanModel) return;
+  const drop: THREE.Object3D[] = [];
+  group.children.forEach((c) => { if (c.name === 'npc-human') drop.push(c); });
+  for (const prev of drop) group.remove(prev);
+  castOf.delete(group);
   const model = cloneSkinned(gltf.scene);
   model.name = 'npc-human';
   model.traverse((o) => {
@@ -97,28 +109,33 @@ async function mount(group: THREE.Object3D, profile: NpcProfile, lod: 0 | 1) {
     if (m.isMesh) { m.castShadow = true; m.frustumCulled = true; }
   });
   group.add(model);
+  const lid = { value: 0 };
+  const search = typeof location === 'undefined' ? '' : location.search;
+  if (maps && npcSurfaceOn(search)) dressVillager(model, profile, id, maps, lid);
   const mixer = new THREE.AnimationMixer(model);
   const actions: Record<string, THREE.AnimationAction> = {};
   for (const clip of gltf.animations) actions[clip.name] = mixer.clipAction(clip);
   const head = model.getObjectByName('head');
   const neck = model.getObjectByName('neck_01');
-  castOf.set(group, { root: model, mixer, actions, current: '', blend: new PeopleBlend(), head, neck, prevYaw: group.rotation.y });
+  castOf.set(group, { root: model, mixer, actions, current: '', blend: new PeopleBlend(), head, neck, prevYaw: group.rotation.y, lid, t: 0 });
   group.userData.npcHumanModel = model;
   group.userData.npcHumanLod = lod;
   hidePrimitive(group);
 }
 
 function clipFor(anim: string, turn: boolean): string {
-  if (anim === 'run' || anim === 'sprint') return 'run';
-  if (anim === 'walk' || anim === 'carry') return 'walk';
+  if (anim === 'run') return 'run';
+  if (anim === 'walk') return 'walk';
   if (anim === 'talk') return 'talk';
+  if (anim === 'sleep') return 'idle';
   if (turn) return 'turn';
   return 'idle';
 }
 
-function drive(group: THREE.Object3D, anim: string, lookYaw: number, dt: number) {
+function drive(group: THREE.Object3D, anim: string, mood: FaceMood, lookYaw: number, dt: number) {
   const c = castOf.get(group);
   if (!c) return;
+  hidePrimitive(group);
   const turn = Math.abs(Math.atan2(Math.sin(group.rotation.y - c.prevYaw), Math.cos(group.rotation.y - c.prevYaw))) > 0.35 && anim === 'idle';
   c.prevYaw = group.rotation.y;
   const name = clipFor(anim, turn);
@@ -131,12 +148,32 @@ function drive(group: THREE.Object3D, anim: string, lookYaw: number, dt: number)
     c.current = name;
   }
   c.mixer.update(dt);
+  c.t += dt;
+  c.lid.value = blinkShut(typeof performance === 'undefined' ? c.t * 1000 : performance.now(), mood);
   const look = peopleLook(lookYaw, 0);
   c.head?.rotateY(look.headRY);
+  c.head?.rotateX(talkNod(c.t, mood));
   c.neck?.rotateY(look.torsoRY);
 }
 
-type NpcLike = Pick<NpcState, 'id' | 'x' | 'z' | 'y' | 'yaw' | 'role' | 'profession' | 'gender'> & { anim?: string };
+type NpcLike = Pick<NpcState, 'id' | 'x' | 'z' | 'y' | 'yaw' | 'role' | 'profession' | 'gender' | 'taskKind' | 'cargo' | 'taskTargetId'> & { anim?: string };
+
+function dayClip(n: NpcLike): string {
+  const anim = n.anim === 'walk' || n.anim === 'idle' || n.anim === 'work' || n.anim === 'build' || n.anim === 'fight' ? n.anim : 'idle';
+  return villagerClipIn({ ...n, anim }, villagerScene());
+}
+
+function present(n: NpcLike, people: readonly Person[], lookOf: (id: string) => number): { clip: string; mood: FaceMood; look: number } {
+  const sc = villagerScene();
+  const day = dayClip(n);
+  const self = people.find((p) => p.id === n.id);
+  const wet = sc.weather === 'rain' || sc.weather === 'storm';
+  const weather = sc.weather ?? 'clear';
+  const peer = self && !wet && !sc.night ? conversation(self, people) : null;
+  const clip = visibleClip(n.anim ?? 'idle', day, peer !== null, weather);
+  const mood = faceMood(clip, weather, n.taskTargetId ?? '');
+  return { clip, mood, look: peer ? peer.yaw : lookOf(n.id) };
+}
 
 export function syncNpcHumans(
   group: THREE.Object3D,
@@ -153,8 +190,16 @@ export function syncNpcHumans(
   const dist = (n: NpcLike) => Math.hypot(n.x - fx, n.z - fz);
   npcHumanStats.lod0 = 0;
   npcHumanStats.lod1 = 0;
+  npcHumanStats.hidden = 0;
   const mid = group.userData.npcMid as Map<string, THREE.Object3D> | undefined ?? new Map<string, THREE.Object3D>();
   group.userData.npcMid = mid;
+  const people: Person[] = npcs.map((n) => ({
+    id: n.id,
+    x: n.x,
+    z: n.z,
+    yaw: n.yaw,
+    clip: (n.anim ?? 'idle') === 'idle' && dayClip(n) !== 'talk' ? 'idle' : 'busy',
+  }));
 
   for (const n of npcs) {
     const rig = full.get(n.id);
@@ -163,9 +208,10 @@ export function syncNpcHumans(
     const lod: 0 | 1 = d < NPC_NEAR_M ? 0 : 1;
     if (rig.userData.npcHumanPending !== lod && (rig.userData.npcHumanLod !== lod || !rig.userData.npcHumanModel)) {
       rig.userData.npcHumanPending = lod;
-      void mount(rig, npcProfile(n), lod).finally(() => { if (rig.userData.npcHumanPending === lod) rig.userData.npcHumanPending = undefined; });
+      void mount(rig, npcProfile(n), lod, n.id).finally(() => { if (rig.userData.npcHumanPending === lod) rig.userData.npcHumanPending = undefined; });
     }
-    drive(rig, n.anim ?? 'idle', lookOf(n.id), dt);
+    const shown = present(n, people, lookOf);
+    drive(rig, shown.clip, shown.mood, shown.look, dt);
     if (lod === 0) npcHumanStats.lod0++;
     else npcHumanStats.lod1++;
   }
@@ -192,11 +238,12 @@ export function syncNpcHumans(
       obj.userData.npcId = n.id;
       mid.set(n.id, obj);
       group.add(obj);
-      void mount(obj, npcProfile(n), 1);
+      void mount(obj, npcProfile(n), 1, n.id);
     }
     obj.position.set(n.x, n.y, n.z);
     obj.rotation.y = n.yaw;
-    drive(obj, n.anim ?? 'walk', lookOf(n.id), dt);
+    const shown = present(n, people, lookOf);
+    drive(obj, shown.clip, shown.mood, shown.look, dt);
     npcHumanStats.lod1++;
   }
 
@@ -214,6 +261,13 @@ export function syncNpcHumans(
     if (o.name === 'npc-far' && farIds.has(o.userData.npcId as string)) o.visible = false;
   });
   void syncCrowd(group, crowdNpcs.map((x) => x.n));
+  // Only a villager that already has the scan. Animals in this group keep their batch.
+  group.traverse((o) => {
+    if (o.name !== 'rig-batch') return;
+    if (!o.parent?.getObjectByName('npc-human')) return;
+    o.visible = false;
+    (o as THREE.Mesh).layers.set(30);
+  });
 }
 
 async function syncCrowd(group: THREE.Object3D, npcs: NpcLike[]) {

@@ -69,3 +69,38 @@ Proposals:
 2. When the hero session publishes a new bone list, rebuild these four GLBs onto it the same day. Do not keep two skeletons.
 3. Foot IK on the walk clip, using the ankle bones, so the mocap does not skate.
 4. Cut lod1 to about 4k if a phone profile shows the village over the frame budget. The crowd mesh can stay.
+
+## 2026-12-13 — Grok, villager surfaces and the day (PEOPLE-3)
+
+What you asked for is on the same bodies as #1527. The scans are the ones the hero surface work already uses: Toigo skin, Poly Haven linen and leather. Hair stays the cards. Each person gets their own skin, hair and cloth tint from their id. Eyes blink. The head turns toward you, and toward a neighbour when two idle people stand within 2.8 m (the lower id speaks, both play the talk clip and nod). At night the eyes stay shut. In rain or under the eaves they squint and they do not start a chat. Work, the market, home and sleep are still the day errands the village sim already runs. This stage does not move them a second time.
+
+`?npchuman=0` is the old capsule. `?npcsurface=0` keeps the body and drops the scans.
+
+Lakeside, phone path `?gpu=1`, 956×440, first person so the hero is not in the way. One person near and five at mid distance:
+
+| | before (`?npcsurface=0`) | after |
+|---|---|---|
+| NPC draws | 36 | 36 |
+| NPC triangles | 86464 | 86464 |
+| Whole frame, talk | 150 calls, 421k tris | 143 calls, 420k tris |
+| Skin map | none | 1024 Toigo |
+| Cloth map | 256 weave baked in the GLB | 1024 linen on the shirt, 1024 leather on the trousers |
+
+Two people near (the pair frame) is 109008 triangles and still 36 draws, because two lod0 replace two lod1. The crowd and the lod bands are unchanged. SwiftShader, not an iPhone frame time.
+
+Shots: `docs/shots/npc-day-{idle,talk,rain,pair,sleep}-{before,after}-956x440.png`.
+
+What is still weak, and I am not going to dress it up:
+
+- At noon, two metres away, the face still looks smooth. The Toigo albedo is a real scan and it is on the material (measured: the skin map is 1024 px), but its contrast is low and the sun washes it. The pore normal is derived from that photo, not a scanned normal, so it does not catch the light the way a real pore map would.
+- A second person in the pair frame does show a darker dyed shirt and a warmer arm. That is the per-person tint. It is easier to see than the pores.
+- The old villager batch (the costume and the art face) was drawing in front of the scan. It is forced off the camera layer at the end of every villager update. If a later pass rebuilds that batch, it can cover the body again. I would rather delete that draw than keep hiding it.
+- Neighbour chat is a visual clip only. It does not change where the sim sent them.
+- Blink is a lid darkening on the eye UV, not a lid mesh. There is no jaw bone, so a talk is a nod plus the talk clip, not a moving mouth.
+
+Proposals:
+
+1. Stop drawing the old villager batch once the human mesh is mounted, instead of hiding it after the fact.
+2. A face-sized normal, stronger than the body pores, so the face reads at two metres in noon light.
+3. Foot IK on the walk clip.
+4. Cut lod1 toward 4k only if a real phone frame is over budget. This stage did not add triangles.

@@ -772,6 +772,12 @@ function refreshTfApi() {
     },
     game,
     scene,
+    // ==== GROK begin ==== one measured frame (calls and triangles) for the villager budget
+    frameCost() {
+      renderer.render(scene, camRig.camera);
+      return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles };
+    },
+    // ==== GROK end ====
     counts: () => ({
       animals: game.state.animals.length,
       birds: game.state.animals.filter((a) =>
@@ -1671,7 +1677,7 @@ function frame(now: number) {
   // Fade companions that occlude the hero (between camera and player)
 
   // ==== WORLD begin ==== N3: who the player talks to, night (villagers gesture / sit / doze)
-  setVillagerScene(game.state.panel === 'dialog' ? game.state.dialog?.npcId : questSpeaker(), game.state.timeOfDay); // ==== LEAD ==== D-2b the quest line's speaker gestures too
+  setVillagerScene(game.state.panel === 'dialog' ? game.state.dialog?.npcId : questSpeaker(), game.state.timeOfDay, game.state.weather); // ==== LEAD ==== D-2b the quest line's speaker gestures too
   // ==== WORLD end ====
   // ==== GROK:horseAa begin ==== hide dismissed (unsummoned) mounts like ArcheAge
   fauna.sync(game.state.animals, game.state.horses.filter((h) => h.summoned !== false), game.state.npcs, dt, p.position);
