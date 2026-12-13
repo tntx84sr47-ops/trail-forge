@@ -105,6 +105,7 @@ import { Bench, benchRequested, pickSpots, placeOnSpot, type Spot } from './rend
 import { instrumentGl, memRequested, gpuMemory } from './render/gpu-mem';
 import { initAssetLoader, loadTexture, loaderStats, trackModelLoads, afterFirstFrame } from './assets/loader';
 import { AutoQuality, DrawGovernor, getGfxMode, gfx, profileFor } from './render/quality';
+import { createShadowKeep } from './render/shadow-keep'; // ==== LIVEOPS ==== GFX-SHADOW-KEEP
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
 import { Sfx } from './audio/sfx';
 import { ActionFx } from './fx/action-fx';
@@ -420,6 +421,7 @@ let bloomPass: UnrealBloomPass | null = null;
 let contrastPass: ShaderPass | null = null;
 
 const drawGov = new DrawGovernor();
+const shadowKeep = createShadowKeep(); // ==== LIVEOPS ==== GFX-SHADOW-KEEP: trim cheap shadow casters before the governor kills all shadows
 const autoQ = new AutoQuality();
 let autoQChanging = false;
 let dynLiteOn = false;
@@ -1900,7 +1902,8 @@ function frame(now: number) {
   frameProbe(now, game.state.player.position, character.root.position, camRig.camera.position, game.heightAt(game.state.player.position.x, game.state.player.position.z), !!game.state.player.mounted); // ==== LEAD ==== ?probe=1 measurement only
   bench?.sample(now, renderer.info, performance.now() - cpu0, renderer.getPixelRatio()); // ==== LEAD ==== WD-1
   {
-    const g = drawGov.update(now, renderer.info.render.calls, {
+    const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
+    const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
       shadowsOn: renderer.shadowMap.enabled,
       composer: useComposer,
       pressure: fauna.pressure,
