@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "status": "UV_COMPATIBILITY_REVIEW_ONLY_NOT_MATERIAL_APPROVAL",
+  "pins": {
+    "baseObj": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "oralSelection": "d14828d7da4291d5008a922e04055fd9cbae3d99",
+    "sourceCommit": "9f2af53e5384678a11691b65418f0998214e9556"
+  },
+  "polygonAudit": {
+    "bodyQuads": 13378,
+    "selectedQuads": 8,
+    "selectedFanTriangles": 16,
+    "sourceIdsAndUvCornerOrderExact": true,
+    "selectedUvArea": 0.0005030652320000065,
+    "nonselectedPositiveAreaOverlapAbove1eMinus12": [],
+    "sharedUvCornerQuads": [
+      386,
+      459,
+      466,
+      471,
+      473,
+      474,
+      489,
+      4950,
+      4951,
+      4953,
+      4954,
+      7012,
+      7081,
+      7088,
+      7093,
+      7095,
+      7096,
+      7111,
+      11674,
+      11675,
+      11677,
+      11678
+    ]
+  },
+  "rasterAudit": {
+    "resolution": 1024,
+    "method": "Fan triangulation, pixel centers in original OBJ UV, inclusive edges; Chebyshev pixel radius 0..4, original full body UV only",
+    "selectedTexels": 527,
+    "selectedAndNonselectedTexelCenters": 0,
+    "radius": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "selectedInteriorCore": [
+      527,
+      420,
+      326,
+      240,
+      164
+    ],
+    "occupiedNonselectedTexelsReachedByDilation": [
+      0,
+      116,
+      236,
+      364,
+      500
+    ]
+  },
+  "recommendation": "Prefer face-selective material on exact eight quads for first cavity review. Positive UV overlap is absent at tested tolerance, but neighboring skin shares corners and dilation is unsafe; a 1px dilation reaches 116 other occupied texels. Do not apply unrestricted dark padding to original skin atlas. H04 owns material and any final bake. Check bilinear/mip filtering, neutral lip seal, actual oral tissue occlusion and lighting on assembled character.",
+  "limitations": [
+    "No UV check on other mesh objects or edited/exported UV layouts.",
+    "No actual shader, texture edit, mip render, Blender, visual or contact test.",
+    "No assertion that eight quads are exhaustive oral material coverage; exact source selection only."
+  ],
+  "suggestions": "Retain topology and exact source IDs, verify separate material in the same clothed shared assembly."
+}

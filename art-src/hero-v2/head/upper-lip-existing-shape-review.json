@@ -1,0 +1,109 @@
+{
+  "schema": 1,
+  "status": "EXISTING_H05_SHAPE_COMBINATION_REVIEW_ONLY_NO_NEW_MORPH_OR_RUNTIME_APPROVAL",
+  "pins": {
+    "body": "2b578282e8cc616a4884a297d392d73d4f90669b",
+    "topology": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "expression": "86ed7746303f442db8c726260dd5473ba583944f",
+    "components": "b3e7ef10a011316c3931a5c26c6370574b8c2de2",
+    "teeth": "bebf1f2119bb3ff53d853a6cfb63f8700e5587ab",
+    "local": "98a526a3b102569642415a662650bed4e8966aaa",
+    "articulation": "9655d2908674a1b534914e6163b2d7b4eac33681"
+  },
+  "method": {
+    "formula": "neutral + (u - 0.1*s)*mouth-open + s*existing upper-lip pose + local corrective at exact u; upper-lip pose contains mouth-elevation .25 and mouth-open .1, so total opening remains u and elevation=.25*s",
+    "testedOpening": [
+      0.25,
+      0.5
+    ],
+    "elevation": [
+      0,
+      0.125,
+      0.25
+    ],
+    "sourceBodyTriangles": 26756,
+    "upperRigidTriangles": 1792,
+    "grid": "160x140 at .005 raw dm, xMin=-.4,yMin=4.25, yaw around raw Z=1.3, orthographic two-sided greatest-depth z-buffer",
+    "projectedUpperSamplesByView": [
+      1454,
+      1558,
+      1558
+    ],
+    "otherTissues": "Excluded: this is a body-vs-rigid-upper exposure test, not final tooth visibility."
+  },
+  "columns": [
+    "opening",
+    "elevation",
+    "minAreaRatio",
+    "nonpositiveNeutralRelativeNormals",
+    "potentialUpperFront",
+    "potentialUpperYawPlus30",
+    "potentialUpperYawMinus30"
+  ],
+  "rows": [
+    [
+      0.25,
+      0,
+      0.4279894114824096,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0.25,
+      0.125,
+      0.4237682048885837,
+      0,
+      14,
+      5,
+      5
+    ],
+    [
+      0.25,
+      0.25,
+      0.40891133309552774,
+      0,
+      52,
+      46,
+      46
+    ],
+    [
+      0.5,
+      0,
+      0.4178964564110165,
+      42,
+      0,
+      0,
+      0
+    ],
+    [
+      0.5,
+      0.125,
+      0.3973612168463746,
+      42,
+      18,
+      8,
+      8
+    ],
+    [
+      0.5,
+      0.25,
+      0.3702697871985565,
+      42,
+      48,
+      40,
+      40
+    ]
+  ],
+  "findings": [
+    "Existing elevation can uncover upper crown projection without increasing the mouth-open coefficient or changing neutral identity. At .25 opening and .25 elevation: 52/46/46 potential upper samples; zero nonpositive comparisons. At .5 opening and .25 elevation: 48/40/40 potential samples, but 42 original nonpositive comparisons remain; minimum area ratio falls from .417896 to .370270.",
+    "Prefer author review of existing elevation coupled to expressive opening/smile; no tooth relocation, arbitrary cheek thinning, new H03 shape, or automatic promotion."
+  ],
+  "limitations": [
+    "No lower teeth, gums, tongue, contact, texture, Blender or actual animation in this test.",
+    "Area ratio and neutral-normal comparisons are not collision proof. Sample counts are not anatomical or aesthetic targets.",
+    "Combination of existing H05 candidates is exploratory; H05 owns expression authoring and chooses actual coupling."
+  ],
+  "suggestions": "Evaluate matched same-model renders with all oral tissues and real lighting before acceptance; do not delay first clothed neutral assembly."
+}
