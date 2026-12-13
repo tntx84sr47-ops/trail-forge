@@ -335,3 +335,46 @@ Shots: `docs/shots/phone-atmo-rain-{on,off}-956x440.png`, `phone-atmo-mist-*`, `
 3. Looping water amb bed near rapids when an asset exists.
 4. Hand-painted foam / droplet atlases when art lands.
 5. Keep forest atmosphere on the ART lane — do not merge into ATMO.
+
+---
+
+# GFX phone night (GX-NIGHT) — 2026-12-13
+
+Stacked on #1546 (ATMO). Toggle `?night=0`. No vegetation / forest-air edits. SKYFIT ALU untouched (night block appended after shafts). 0 new `main.ts` lines.
+
+## What changed
+
+1. **Night sky.** Twinkling starfield + milky-way band in shared `tfSkyColor` (lake + FLOW3 pano path inherit for free). Moon phase terminator on the celestial disc; glitter path for water.
+2. **Night light.** Cool moonlight boost on hemi/ambient + GX-LIGHT wrap/rim (trail readability). GX-FIRE gets a soft flicker multiplier. Not a black void.
+3. **Fireflies.** One `THREE.Points` draw (64 soft dots) on warm clear evenings near the camera / water. Separate from ForestAir.
+4. **Twilight + sound.** Dusk/dawn curves; sparse `animal-cricket` / `animal-owl` (new bank synths) with frog/wolf fallbacks. ATMO mist/blend still owns weather rain.
+
+## Costs (956×440, `?gpu=1&world=2`, High)
+
+| Shot | On draws/tris | Off draws/tris | Shift |
+|---|---|---|---|
+| Night sky (camp) | 92 / 609093 | 90 / 609045 | 78.98 |
+| Lake moon path | 63 / 279422 | 64 / 288046 | 1.70 |
+| Fireflies | 63 / 279422 | 62 / 279422 | 3.47 |
+
+Fireflies = **+1 draw / 64 points**. Stars/moon/path are ALU (0 draws).
+
+## Still weak
+
+1. Stars are hashed dots, not a catalog / texture atlas.
+2. Moon phase is a soft terminator, not a lit sphere mesh.
+3. Lake moon path rides `tfSkyColor` glitter + FLOW3 mirror — not a dedicated specular ribbon.
+4. Fireflies follow the camera ring, not authored meadow sockets.
+
+## How to see it
+
+High, `?gpu=1`, clear night. Look up — stars twinkle, milky band, moon. Look across the lake — cool path on the water. Warm evening near shore — fireflies. Add `?night=0`.
+
+Shots: `docs/shots/phone-night-sky-{on,off}-956x440.png`, `phone-night-lake-*`, `phone-night-flies-*`.
+
+## Suggestions
+
+1. Hand-painted milky-way / star atlas when art lands.
+2. WORLD meadow firefly sockets.
+3. Keep forest air on the ART lane.
+4. Scissor FLOW3 mirror to water AABB (FLOW3 leftover).

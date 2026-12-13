@@ -423,3 +423,6 @@
 
 2026-12-13 | GROK | phone atmosphere (GX-ATMO) | in-repo WeatherFx + R5 height fog + ambience.thunder | MIT (ours) | +1 splash draw | ADOPT | lean/density/blend; CSS lens drops; tfAtmoMist; no vegetation
 2026-12-13 | GROK | phone atmosphere (GX-ATMO) | rain particle libs / volume fog pass | various | many draws | REJECT | phone budget; reuse streaks + FogExp2 ALU
+
+2026-12-13 | GROK | phone night (GX-NIGHT) | in-repo SKY_GLSL append + Points fireflies | MIT (ours) | +1 draw | ADOPT | after SKYFIT; lake inherits tfSkyColor; no forest-air
+2026-12-13 | GROK | phone night (GX-NIGHT) | star catalog / ForestAir fork | various | many draws | REJECT | phone budget; keep ART forest air separate
