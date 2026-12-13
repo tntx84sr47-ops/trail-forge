@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:10:44.412743Z",
-  "tip": "f36b9acb5",
+  "utc": "2026-12-13T12:37:33Z",
+  "tip": "05e5ccd62",
   "locks": {
     "RIDER_LIFT": {
       "value": 1.9,
@@ -153,5 +153,6 @@
     "contact_wrap": "HOLD",
     "device": "UNKNOWN"
   },
-  "pages_dispatch": false
+  "pages_dispatch": false,
+  "contact": "HOLD"
 }
