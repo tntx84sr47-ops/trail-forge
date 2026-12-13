@@ -1,0 +1,90 @@
+--- a/client/src/ui/loadout-ui.ts
++++ b/client/src/ui/loadout-ui.ts
+@@ -299,6 +299,9 @@
+ 
+ // ------------------------------------------------------------------------------- HUD: low-ammo chip, bag dot, long-press
+ 
++export const LOADOUT_HOLD_MS = 450;
++export const LOADOUT_HOLD_SLOP_PX = 10;
++
+ export interface LoadoutUi { update(g: Game): void }
+ 
+ export function mountLoadoutChip(root: HTMLElement, getGame: () => Game): LoadoutUi {
+@@ -347,9 +350,9 @@
+         timer = 0;
+         const slot = slotOf(getGame().state.hotbar[Number(cell.dataset.h)]);
+         if (slot && slot !== 'ammo') openPop(slot);
+-      }, 450);
++      }, LOADOUT_HOLD_MS);
+     });
+-    bar.addEventListener('pointermove', (e) => { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); });
++    bar.addEventListener('pointermove', (e) => { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > LOADOUT_HOLD_SLOP_PX) cancel(); });
+     for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) bar.addEventListener(ev, cancel);
+     root.addEventListener('pointerdown', (e) => { if (!pop.hidden && !(e.target as HTMLElement).closest('#tf-loadout-pop')) closePop(); }, true);
+   }
+--- a/client/src/ui/broken-worn.ts
++++ b/client/src/ui/broken-worn.ts
+@@ -1,5 +1,6 @@
+ /** LIVEOPS S-fdae4b7: installs broken-worn-css.ts and keeps the tag's word in the current language. */
+ import { t } from '../i18n';
++import { LOADOUT_HOLD_MS, LOADOUT_HOLD_SLOP_PX } from './loadout-ui';
+ import { BROKEN_FAMILY_VAR, BROKEN_VAR, BROKEN_WORN_CSS_ID, brokenWornCss, cssWord } from './broken-worn-css';
+ import { activeToolBroken, brokenHotbarSlots, FIRE_BUTTONS, fireRefusedSlot, FLASH_MS, HOTBAR_FLASH_CSS, hotbarBrokenCss, IN_HAND_BUTTONS, repairKeyOnTap, WORN_SLOT, wornRepairKey } from './hotbar-broken';
+ import { CHAT_FOLD_CSS_ID, CHAT_ROWS, chatFoldCss, hasMore } from './chat-fold-css';
+@@ -22,14 +23,51 @@
+   watchWornRepairTap(doc); // S-d5c927f
+ }
+ 
+-/** LIVEOPS S-d5c927f: in Family a tap on a worn slot with a broken piece opens Repair on it (capture phase: the hud's
+- *  own handler, which would take the piece off, never sees that click). Other modes are unchanged. */
++/** LIVEOPS S-d5c927f: a Family tap or adult long press on a broken worn slot opens Repair.
++ *  Capture the completion click so the existing unequip handler never sees it. */
+ export function watchWornRepairTap(doc: Document = document): void {
++  const slotAt = (e: Event) => (e.target as HTMLElement | null)?.closest?.<HTMLElement>(WORN_SLOT);
++  const inFamily = () => !!doc.getElementById('hud')?.classList.contains('family');
++  const keyAt = (el: HTMLElement) => wornRepairKey({
++    gear: el.dataset.gear, slot: el.dataset.slot, broken: !!el.querySelector('.it-ico.broken'),
++  }, true);
++  let press: { el: HTMLElement; key: string; id: number; x: number; y: number; at: number } | null = null;
++  let released: { el: HTMLElement; key: string; at: number } | null = null;
++  const capture = true;
++  doc.addEventListener('pointerdown', (e) => {
++    press = null;
++    released = null;
++    const el = slotAt(e);
++    if (!el || inFamily() || e.button !== 0 || !e.isPrimary) return;
++    const key = keyAt(el);
++    if (key) press = { el, key, id: e.pointerId, x: e.clientX, y: e.clientY, at: performance.now() };
++  }, capture);
++  const moved = (e: PointerEvent, p: NonNullable<typeof press>) =>
++    Math.hypot(e.clientX - p.x, e.clientY - p.y) > LOADOUT_HOLD_SLOP_PX;
++  doc.addEventListener('pointermove', (e) => {
++    if (press?.id === e.pointerId && moved(e, press)) press = null;
++  }, capture);
++  doc.addEventListener('pointercancel', (e) => {
++    if (press?.id === e.pointerId) press = null;
++  }, capture);
++  doc.addEventListener('pointerout', (e) => {
++    if (press?.id === e.pointerId && (!(e.relatedTarget instanceof Node) || !press.el.contains(e.relatedTarget))) press = null;
++  }, capture);
++  doc.addEventListener('pointerup', (e) => {
++    if (press?.id !== e.pointerId) return;
++    const p = press;
++    press = null;
++    const at = performance.now();
++    if (slotAt(e) === p.el && !moved(e, p) && at - p.at >= LOADOUT_HOLD_MS) released = { el: p.el, key: p.key, at };
++  }, capture);
+   doc.addEventListener('click', (e) => {
+-    const el = (e.target as HTMLElement | null)?.closest?.<HTMLElement>(WORN_SLOT);
++    const el = slotAt(e);
++    const hold = released;
++    released = null;
+     if (!el) return;
+-    const family = !!doc.getElementById('hud')?.classList.contains('family');
+-    const key = wornRepairKey({ gear: el.dataset.gear, slot: el.dataset.slot, broken: !!el.querySelector('.it-ico.broken') }, family);
++    const current = keyAt(el);
++    const key = inFamily() ? current
++      : (e.detail > 0 && hold?.el === el && hold.key === current && performance.now() - hold.at < 500 ? current : null);
+     if (key === null) return;
+     e.stopPropagation();
+     e.preventDefault();
