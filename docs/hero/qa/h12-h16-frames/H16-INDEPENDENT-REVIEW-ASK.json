@@ -1,21 +1,25 @@
 {
-  "utc": "2026-12-13T09:43:59Z",
-  "tip": "1e59ad373",
-  "to": "Independent H16 reviewer (not Lead self-PASS)",
-  "ask": [
-    "Re-judge contact_wrap with opaque multi-angle frames at tip",
-    "Use clearSaddleM (not barrel clear) + live rein tube read at clamp 0.40",
-    "Confirm carry support-shelf nest under \u00b1139 adduct lock",
-    "Device gate remains UNKNOWN unless native device evidence exists"
-  ],
-  "locks_do_not_retune": [
-    "carry \u00b1139",
-    "riderLift 1.90",
-    "BACK_FRAC 0.025",
-    "rein clamp 0.40"
-  ],
+  "utc": "2026-12-13T10:37:23.173938Z",
+  "to": "H16 independent reviewer",
+  "from": "Cursor Lead",
+  "tip_pre_commit": "6d59514610aed965306097cadb5e4d34e4ab9219",
+  "status": {
+    "framing": "PASS",
+    "contact": "HOLD",
+    "device": "UNKNOWN",
+    "error_toast": "FIXED (setPointerCapture)",
+    "tip_residual": "PLATEAU ACK \u2014 no further proxy chase"
+  },
+  "locks_frozen": true,
   "evidence_dir": "docs/hero/qa/h12-h16-frames/",
-  "lead_judgment": "H16-WRAP-JUDGMENT-LEAD-20261213.json",
-  "errorToast": "FIXED a3cd85be7 / tested 1e59ad373",
-  "pages_dispatch": false
+  "primary_frames": [
+    "mount-live-lift190-side.png",
+    "mount-live-lift190-reins.png",
+    "mount-holdend-side-uiclean.png",
+    "mount-holdend-reins-uiclean.png",
+    "mount-holdend-thigh-uiclean.png",
+    "mount-holdend-front-uiclean.png",
+    "mount-holdend-rear-uiclean.png"
+  ],
+  "request": "Formal visual re-review of mount hold-end contact using UI-clean multi-angle frames. Contact remains HOLD until review. No Pages."
 }

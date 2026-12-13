@@ -1,30 +1,17 @@
 {
-  "utc": "2026-12-13T10:30:40Z",
-  "tip": "d5270a565",
-  "session": "large-batch continue (~hours request)",
+  "utc": "2026-12-13T10:37:23.173938Z",
+  "session": "large-packet-continue",
+  "tip_pre_commit": "6d59514610aed965306097cadb5e4d34e4ab9219",
   "landed": [
-    "Error toast FIXED \u2014 setPointerCapture InvalidStateError",
-    "Named production locks + unit tests (incl. manifest sync)",
-    "REIN_RADIUS 0.055 + REIN_COLOR 0x5c3a1e",
-    "Mount hold-end helper + LoopOnce 15.375 proven",
-    "Remasure held: clearSaddle 0.198, carry 0.112/0.238",
-    "Tip residual plateau ACK in gather/craft authors",
-    "W01: R40 specialist ask, residual echo, approach checklist, next-actions, HOLD snapshot",
-    "I02 OFF main; W02 Lead WAIT",
-    "Independent review ask + Lead wrap judgment (contact HOLD)",
-    "Rein lines visible in hold-end frames (radius 0.07 + dark leather)"
+    "hold-end chrome strip via #ui-root force-hide",
+    "multi-angle UI-clean hold-end evidence",
+    "H16 wrap judgment + independent review ask refreshed",
+    "lock tests 8/8 PASS"
   ],
-  "gates": {
-    "framing": "PASS",
-    "contact_wrap": "HOLD",
-    "device": "UNKNOWN",
-    "errorToast": "FIXED"
-  },
-  "locks": "docs/hero/qa/h12-h16-frames/H16-PRODUCTION-LOCKS.json",
-  "w01": {
-    "branch": "cursor/w01-hist-geo-gis-d20c",
-    "tip": "7a0266063",
-    "r40": "HOLD"
-  },
+  "next": [
+    "coord tip bump",
+    "carry remasure under adduct lock (no \u00b1139 chase)",
+    "W01 R40 HOLD residual only"
+  ],
   "pages_dispatch": false
 }

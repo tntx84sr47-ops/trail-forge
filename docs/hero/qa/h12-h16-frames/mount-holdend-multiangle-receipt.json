@@ -1,0 +1,18 @@
+{
+  "utc": "2026-12-13T10:38:32.031Z",
+  "player": {
+    "x": 42,
+    "y": 15.643252171376881,
+    "z": 38
+  },
+  "shots": [
+    "mount-holdend-side-uiclean.png",
+    "mount-holdend-reins-uiclean.png",
+    "mount-holdend-thigh-uiclean.png",
+    "mount-holdend-front-uiclean.png",
+    "mount-holdend-rear-uiclean.png",
+    "mount-holdend-seat-uiclean.png"
+  ],
+  "chrome": "ui-root force-hidden",
+  "pages_dispatch": false
+}

@@ -1,94 +1,29 @@
 {
-  "utc": "2026-12-13T10:29:44.000Z",
-  "tip": "ea15749c0",
-  "role": "Lead evidence package \u2014 NOT independent H16 PASS",
-  "gates": {
-    "framing": "PASS",
-    "contact_wrap": "HOLD",
-    "device": "UNKNOWN",
-    "errorToast": "FIXED"
+  "utc": "2026-12-13T10:37:23.173938Z",
+  "role": "LEAD",
+  "gate": "H16",
+  "tip_pre_commit": "6d59514610aed965306097cadb5e4d34e4ab9219",
+  "framing": "PASS",
+  "contact": "HOLD",
+  "device": "UNKNOWN",
+  "evidence": {
+    "hold_end_multiangle": [
+      "docs/hero/qa/h12-h16-frames/mount-live-lift190-side.png",
+      "docs/hero/qa/h12-h16-frames/mount-live-lift190-reins.png",
+      "docs/hero/qa/h12-h16-frames/mount-holdend-side-uiclean.png",
+      "docs/hero/qa/h12-h16-frames/mount-holdend-reins-uiclean.png",
+      "docs/hero/qa/h12-h16-frames/mount-holdend-thigh-uiclean.png",
+      "docs/hero/qa/h12-h16-frames/mount-holdend-front-uiclean.png",
+      "docs/hero/qa/h12-h16-frames/mount-holdend-rear-uiclean.png"
+    ],
+    "receipt": "docs/hero/qa/h12-h16-frames/Q1-CHROME-STRIP-RECEIPT.json",
+    "locks": "docs/hero/qa/h12-h16-frames/H16-PRODUCTION-LOCKS.json"
   },
-  "locks": {
-    "carryAdductDeg": "\u00b1139 ceiling",
-    "riderLift": 1.9,
-    "BACK_FRAC": 0.025,
-    "reinClampM": 0.4,
-    "withersY": 1.78,
-    "withersFwd": 0.41
-  },
-  "metrics": {
-    "gather": {
-      "gapPalmSocketM": 0.076,
-      "tipIndex03": 0.015,
-      "tipMiddle03": 0.015,
-      "note": "plateau"
-    },
-    "craft": {
-      "gapPalmSocketM": 0.075,
-      "tipIndex03": 0.015,
-      "tipMiddle03": 0.011,
-      "note": "plateau"
-    },
-    "carry": {
-      "gapHandAdamLegs": 0.238,
-      "gapHandAdamTorso": 0.112,
-      "gapHandAdam": 0.392,
-      "spreadNote": "LA80 + spine10 + BACK 0.025; \u00b1139 locked"
-    },
-    "mount": {
-      "reinProbe": {
-        "gapHandLWithersM": 0.282,
-        "gapHandRWithersM": 0.282,
-        "reinTubeLM": 0.282,
-        "reinTubeRM": 0.282,
-        "maxTubeM": 0.4
-      },
-      "seatProbe": {
-        "clearSaddleM": 0.198,
-        "clearPelvisM": 0.351,
-        "kneeSpreadM": 0.233,
-        "footSpreadM": 0.276
-      },
-      "note": "riderLift 1.90; rein clamp 0.40 leather; thigh X62/Y66; calf X-40; pelvis 0; LoopOnce hold"
-    }
-  },
-  "liveVisual": {
-    "seat": "PASS-ish at 1.90 (thighs visible; was sunk at 1.72/1.78)",
-    "reins": "PASS lines at clamp 0.40 (was end-on paddles at 0.16-0.22)",
-    "errorToast": "FIXED \u2014 setPointerCapture InvalidStateError on lookPad/stick/orbs (CDP/synthetic); try/catch + __tfLastError"
-  },
-  "evidence": [
-    "mount-live-lift190-side.png",
-    "mount-live-lift190-reins.png",
-    "mount-live-rein40-side.png",
-    "mount-live-rein40-reins.png",
-    "mount-hold-end-thigh-956x440.png",
-    "mount-onhorse-thigh-956x440.png",
-    "carry-side-956x440.png",
-    "ERROR-TOAST-FIX-20261213.json",
-    "contact-rollup.json"
+  "ask_independent_review": [
+    "opaque multi-angle hold-end frames with UI fully stripped",
+    "judge seat clearance (clearSaddleM) and bilateral thigh wrap",
+    "judge rein palm\u2192withers readability (REIN_RADIUS 0.07 / color 0x5c3a1e)",
+    "do NOT retune scalars; pose/contact judgment only"
   ],
-  "whyContactHold": [
-    "Independent H16 re-review still required (opaque multi-angle + clearSaddleM)",
-    "Gather/craft tip residual plateau (~0.015) not closed",
-    "Carry nest under \u00b1139 is pose-owned but wrap not independently signed"
-  ],
-  "pages_dispatch": false,
-  "i02": "OFF main",
-  "w01": {
-    "branch": "cursor/w01-hist-geo-gis-d20c",
-    "tip": "aca742c84",
-    "r40": "HOLD \u2014 specialist ask + HOLD snapshot"
-  },
-  "locksManifest": "H16-PRODUCTION-LOCKS.json",
-  "metricsNote": "remasure clearSaddle 0.198 / withers 0.282 / carry torso 0.111 legs 0.238 / tip plateau",
-  "artifacts": [
-    "h16-no-error-toast-after-clicks.png (artifact)",
-    "mount-live-lift190-side.png",
-    "mount-live-lift190-reins.png",
-    "mount-hold-end-receipt.json",
-    "H16-PRODUCTION-LOCKS.json",
-    "H16-INDEPENDENT-REVIEW-ASK.json",
-    "contact-rollup.json"
-  ]
+  "pages_dispatch": false
 }

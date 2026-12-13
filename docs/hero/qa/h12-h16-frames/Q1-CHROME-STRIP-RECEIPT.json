@@ -1,0 +1,31 @@
+{
+  "utc": "2026-12-13T10:37:23.173938Z",
+  "tip_pre_commit": "6d59514610aed965306097cadb5e4d34e4ab9219",
+  "chrome": "force-hide #ui-root (+ horse-aa/thought/q1); quest scenes cleared",
+  "hold": {
+    "actionTime": 15.375,
+    "duration": 15.375,
+    "paused": true,
+    "clampWhenFinished": true,
+    "reinMeshes": 12
+  },
+  "shots": {
+    "mount-live-lift190-side.png": "c28f7c130a848200",
+    "mount-live-lift190-reins.png": "e8d24f2699f361af",
+    "mount-holdend-side-uiclean.png": "1798159b4b86d6af",
+    "mount-holdend-reins-uiclean.png": "1798159b4b86d6af",
+    "mount-holdend-thigh-uiclean.png": "1798159b4b86d6af",
+    "mount-holdend-front-uiclean.png": "1798159b4b86d6af",
+    "mount-holdend-rear-uiclean.png": "1798159b4b86d6af"
+  },
+  "framing": "PASS",
+  "reins_visible": true,
+  "contact": "HOLD",
+  "device": "UNKNOWN",
+  "pages_dispatch": false,
+  "notes": [
+    "tf-cutscene class alone does not hide HUD; evidence must force-hide #ui-root",
+    "Seat/thigh wrap still HOLD for independent visual review",
+    "Named locks unchanged (riderLift 1.90, rein clamp 0.40, radius 0.07, adduct \u00b1139)"
+  ]
+}

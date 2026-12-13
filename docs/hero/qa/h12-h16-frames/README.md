@@ -37,3 +37,9 @@ node scripts/hero/h12-h16-mount-holdend-shots.mjs
 
 ## W01
 Florentia GIS stays on `cursor/w01-hist-geo-gis-d20c` only. R40 HOLD. No GPS on main.
+
+## Chrome strip for evidence (2026-12-13)
+
+`tf-cutscene` alone does **not** hide HUD. Hold-end / review shots must force-hide `#ui-root` (see `scripts/hero/h12-h16-mount-holdend-shots.mjs`). Quest scenes are cleared so `q1-scene` / Skip-all never reopens mid-shot.
+
+UI-clean multi-angle set: `mount-holdend-*-uiclean.png` + `mount-live-lift190-{side,reins}.png`.

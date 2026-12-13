@@ -14,16 +14,33 @@ await page.evaluate(() => {
   document.getElementById('tutSkip')?.click();
   window.__tf.command({ type: 'setQuality', q: 'low' });
   window.__tf.goCamp();
-  document.getElementById('hud')?.classList.add('tf-cutscene');
+  // Keep quest scenes empty so story chrome never reopens mid-shot
+  setInterval(() => {
+    const st = window.__tf?.state;
+    if (!st) return;
+    st.quests.scenes.length = 0;
+    st.dialog = null;
+    st.panel = null;
+    st.timeOfDay = 0.5;
+    st.weather = 'clear';
+  }, 100);
 });
 await page.waitForFunction(() => window.__tfHeroV2?.active === 1 && window.__tfHeroV2?.h12Ready === 4, null, { timeout: 90000 });
-for (let i = 0; i < 10; i++) {
+for (let i = 0; i < 14; i++) {
   await page.evaluate(() => {
-    for (const b of document.querySelectorAll('button')) if (/skip/i.test(b.textContent || '')) b.click();
+    for (const b of document.querySelectorAll('button.q1-skipall, button[data-q1="skipall"], button.q1-skip, button[data-q1="skip"]')) {
+      try { b.click(); } catch { /* ignore */ }
+    }
+    for (const b of document.querySelectorAll('button')) {
+      if (/skip\s*all|пропустить\s*всё|пропустить|skip/i.test(b.textContent || '')) {
+        try { b.click(); } catch { /* ignore */ }
+      }
+    }
     window.__tf.state.dialog = null;
     window.__tf.state.panel = null;
+    window.__tf.state.quests.scenes.length = 0;
   });
-  await page.waitForTimeout(40);
+  await page.waitForTimeout(50);
 }
 await page.evaluate(() => {
   const tf = window.__tf;
@@ -60,18 +77,35 @@ const hold = await page.evaluate(() => {
   const st = window.__tf.state;
   st.dialog = null;
   st.panel = null;
-  // Hide chrome that covers rein contact in evidence frames
-  document.getElementById('hud')?.classList.add('tf-cutscene');
-  for (const el of document.querySelectorAll('.toast, #errorToast, [class*="dialog"], #dlg, .dlg, #dialog, .pn-dialog, [data-dlg]')) {
-    if (el instanceof HTMLElement) { el.hidden = true; el.style.display = 'none'; }
+  st.quests.scenes.length = 0;
+  // Evidence chrome strip: hide entire UI root (canvas is sibling under #app).
+  // tf-cutscene class alone does NOT hide HUD CSS — force it.
+  let style = document.getElementById('tf-h16-evidence-chrome');
+  if (!style) {
+    style = document.createElement('style');
+    style.id = 'tf-h16-evidence-chrome';
+    document.head.appendChild(style);
   }
-  // Story/dialogue chrome often lives outside those selectors
-  for (const el of document.querySelectorAll('#hud > *')) {
-    const id = el.id || '';
-    const cls = el.className || '';
-    if (/dlg|dialog|toast|quest|craft|cook|sign/i.test(id + ' ' + cls)) {
-      if (el instanceof HTMLElement) { el.hidden = true; el.style.display = 'none'; }
+  style.textContent = `
+    #ui-root, #hud, #q1-layer, #thoughtLayer, #speechLayer, #presenceLayer,
+    #tf-horse-aa, #tf-near-dock, #tf-hero-plate, #tf-pack-chip, .topbar,
+    .minimap-wrap, .hotbar, .combat, .toast, .toast-stack, .stick-zone, .look-pad,
+    #centerDot, #w1-landmarks, .cplate, .fx-layer, #b1CalmMarks, #zoomReset,
+    #s1-chat-btn, #s1-chat, #s1-world, #tf-tip, #tf-horse-stable {
+      display: none !important; visibility: hidden !important; pointer-events: none !important;
     }
+  `;
+  for (const sel of ['#ui-root', '#hud', '#q1-layer', '#thoughtLayer', '#tf-horse-aa', '#presenceLayer']) {
+    const el = document.querySelector(sel);
+    if (el instanceof HTMLElement) {
+      el.hidden = true;
+      el.style.setProperty('display', 'none', 'important');
+      el.setAttribute('aria-hidden', 'true');
+    }
+  }
+  for (const n of ['char-adam', 'char-jacqueline-ai']) {
+    const o = window.__tf.scene.getObjectByName(n);
+    if (o) o.visible = false;
   }
   let reinMeshes = 0;
   window.__tf.scene.traverse((o) => {
