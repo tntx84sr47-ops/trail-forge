@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T10:51:53.890929Z",
+  "utc": "2026-12-13T11:09:48.480990Z",
   "branch": "cursor/w01-hist-geo-gis-d20c",
   "tip": "c4aec67c1",
   "blocked_on": [
@@ -22,5 +22,5 @@
     "W02 approach markers after WORLD/ART contract"
   ],
   "pages_dispatch": false,
-  "residual_echo": "W01-RESIDUAL-ECHO-20261213c.json"
+  "residual_echo": "W01-RESIDUAL-ECHO-20261213d.json"
 }

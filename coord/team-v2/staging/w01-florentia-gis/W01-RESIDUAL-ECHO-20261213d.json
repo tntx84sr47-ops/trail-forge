@@ -1,0 +1,7 @@
+{
+  "utc": "2026-12-13T11:09:48.480990Z",
+  "state": "HOLD",
+  "blocked_on": "R40 specialist/licensed grid",
+  "note": "Lead H16 large packets on main; W01 isolated. Design-only ready.",
+  "pages_dispatch": false
+}
