@@ -21,6 +21,7 @@ Do not retune past:
 - `contact-rollup.json` — live metrics
 - `BATCH-SESSION-20261213.json` — this long batch
 - `ERROR-TOAST-FIX-20261213.json` — toast root cause
+- `LIVE-TOAST-PASS-20261213.json` — live computerUse toast PASS reaffirm
 - `H16-INDEPENDENT-REVIEW-ASK.md` — ask for independent judge
 - `mount-hold-end-shots-receipt.json` — LoopOnce hold-end shots
 - `TIP-RESIDUAL-PLATEAU-ACK.json` — gather/craft tip plateau

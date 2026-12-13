@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:40:53Z",
-  "tip": "a5c5c2eb2",
+  "utc": "2026-12-13T12:50:53Z",
+  "tip": "f259d0c78",
   "gates": {
     "framing": {
       "status": "PASS",
@@ -25,7 +25,8 @@
     "error_toast": {
       "status": "FIXED",
       "evidence": [
-        "ERROR-TOAST-FIX-20261213.json"
+        "LIVE-TOAST-PASS-20261213.json",
+        "live-toast-pass-tack0-hud.png"
       ]
     },
     "rein_short_arc": {

@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:50:06Z",
-  "tip": "89fac2af9",
+  "utc": "2026-12-13T12:50:53Z",
+  "tip": "f259d0c78",
   "status": "CONTACT_HOLD",
   "locks_drift": "NO_DRIFT",
   "h16_vitest": "16/16",
@@ -30,7 +30,8 @@
     "H16-INDEPENDENT-REVIEW-ASK.md",
     "H16-PRODUCTION-LOCKS.json",
     "contact-rollup.json",
-    "BATCH-SESSION-20261213.json"
+    "BATCH-SESSION-20261213.json",
+    "LIVE-TOAST-PASS-20261213.json"
   ],
   "plateaus": [
     "CARRY-NEST-PLATEAU-ACK.json",
@@ -47,7 +48,7 @@
   ],
   "w01": {
     "R40": "HOLD",
-    "residual": "f\u2013z + aa\u2013az + ba\u2013xz",
+    "residual": "f\u2013z + aa\u2013az + ba\u2013zz",
     "branch": "cursor/w01-hist-geo-gis-d20c"
   },
   "i02": "off main"

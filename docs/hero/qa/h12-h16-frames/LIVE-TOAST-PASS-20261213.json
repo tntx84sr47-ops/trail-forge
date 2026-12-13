@@ -1,0 +1,23 @@
+{
+  "utc": "2026-12-13T12:50:53Z",
+  "tip": "f259d0c78",
+  "status": "PASS",
+  "gate": "error_toast",
+  "verdict": "FIXED \u2014 no red Error toast after HUD clicks / mount / Jump / Crouch / Team",
+  "sources": [
+    "computerUse live toast and seat check",
+    "computerUse live verify toast fix",
+    "computerUse live mount seat screenshot"
+  ],
+  "frames": [
+    "live-toast-pass-tack0-hud.png",
+    "live-gameplay-after-clicks-no-toast.png",
+    "live-seat-tack0-side-seek-end.png",
+    "live-mounted-seat-side.png",
+    "live-mounted-seat-rear.png"
+  ],
+  "seat_visual": "PASS \u2014 hips clear saddle; not sunk",
+  "contact_wrap": "HOLD \u2014 thigh/barrel still independent-review",
+  "reins_visual": "short-arc leather present in some live cams; close-cam sometimes occluded by HUD",
+  "pages_dispatch": false
+}

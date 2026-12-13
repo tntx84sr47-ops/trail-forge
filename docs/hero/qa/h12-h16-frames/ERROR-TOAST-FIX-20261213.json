@@ -1,12 +1,12 @@
 {
-  "utc": "2026-12-13T10:50:00.000Z",
-  "tip": "a3cd85be7",
-  "symptom": "Red «Error — tap to report» toast appeared intermittently on live/CDP clicks during H16 mount review",
+  "utc": "2026-12-13T12:50:53Z",
+  "tip": "f259d0c78",
+  "symptom": "Red \u00abError \u2014 tap to report\u00bb toast appeared intermittently on live/CDP clicks during H16 mount review",
   "falseLead": "setFromMatrixPosition / null matrixWorld (defensive place-bone guard still landed; not the live trigger)",
   "rootCause": {
     "error": "InvalidStateError: Failed to execute 'setPointerCapture' on 'Element'",
     "site": "client/src/ui/hud.ts lookPad / stickZone / orb layout / combat [data-btn] pointerdown",
-    "whyToast": "window.onerror → hud.showErrorReportToast()"
+    "whyToast": "window.onerror \u2192 hud.showErrorReportToast()"
   },
   "fix": {
     "pattern": "try/catch around setPointerCapture (same as craft-map #cmView and mount-prompt)",
@@ -16,5 +16,7 @@
       "commit": "a3cd85be7"
     }
   },
-  "pages_dispatch": false
+  "pages_dispatch": false,
+  "live_reaffirm": "2026-12-13T12:50:53Z",
+  "live_status": "PASS"
 }
