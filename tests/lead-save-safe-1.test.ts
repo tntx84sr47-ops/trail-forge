@@ -12,6 +12,7 @@ const now = () => clock.t;
 
 describe('pre-migration copy (SAVE-SAFE-1)', () => {
   it('copies the stored world once per new build, byte for byte, and not again for the same build', async () => {
+    clock.t = 1000; // ==== LIVEOPS ==== Nightly 2934327613: the shared clock is moved by later tests; a shuffled order ran them first
     const st = memStore();
     const a = new PreMigrate(st, now, 'aaa');
     expect(await a.beforeOpen('R1', 'WORLD-A')).toBe(true); // first time: no stamp yet = "unknown"
