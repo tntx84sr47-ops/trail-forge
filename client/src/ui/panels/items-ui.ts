@@ -60,7 +60,7 @@ const CSS = `
 /* I-H9: the pack-steal sheet and the crate window open outside the panel system (no #hud.panel-open), so the Ride / Call
    horse button (#tf-mount, z 120) stayed on top of them: «Steal» or «Put» under it summoned the horse instead. Hide it
    while either is open, as it already is under every panel. */
-body:has(#tf-steal:not([hidden])) #tf-mount, body:has(#w1-crate:not([hidden])) #tf-mount { display: none !important; }
+body:has(#tf-steal:not([hidden])) #tf-mount, body:has(#w1-crate:not([hidden])) #tf-mount, body:has(#tf-book:not([hidden])) #tf-mount { display: none !important; } /* I-H15: also the exchange sheet */
 /* I-C1b: while the horse bar (horse-aa, bottom safe + 78 px, ~72 px tall) is up, item toasts sat behind it: lift them above it. */
 #hud:has(#tf-horse-aa:not([hidden])) .toast-stack { top: auto !important; bottom: calc(max(10px, env(safe-area-inset-bottom)) + 160px) !important; z-index: 61 !important; }
 .ix-sheet { margin-top: 6px; font-size: 13px; line-height: 1.35; opacity: .92; }

@@ -42,6 +42,8 @@ test('IQ4b: Gear tab — list, buy from another member, take to bag (956x440, EN
     s.slices.kid = { ...(s.slices.kid ?? {}), coins: 0, inventory: [] };
     const b = s.market.book;
     b.lots = [{ id: 'L9001', pid: 'kid', v: hubId, row: { id: 'pick', qty: 1, g: 4, dur: 55, uid: 'U-e2e-pick', by: 'kid' }, price: 90, t: s.simTime, exp: s.simTime + 7200 }];
+    // I-H15: a hammer the kid bought at this hub's market, listed again — the lot says where it was bought
+    b.lots.push({ id: 'L9002', pid: 'kid', v: hubId, row: { id: 'hammer', qty: 1, g: 0, dur: 100, uid: 'U-e2e-ham', by: 'v:' + hubId }, price: 20, t: s.simTime, exp: s.simTime + 7200 });
     (window as unknown as { __hub: string }).__hub = hubId;
   });
   await page.waitForSelector('#tf-book-chip', { state: 'visible', timeout: 30_000 });
@@ -49,6 +51,14 @@ test('IQ4b: Gear tab — list, buy from another member, take to bag (956x440, EN
   await tapSel(page, cdp, '[data-bk="item"][data-id="gear"]');
   await expect(page.locator('[data-gear="lots"] [data-lot="L9001"]')).toBeVisible();
   await expect(page.locator('[data-gear="lots"] [data-lot="L9001"]')).toContainText('Legendary');
+  // I-H15: maker / bought-in line on the lots
+  await expect(page.locator('[data-lot="L9001"] [data-maker="kid"]')).toContainText('Made by');
+  await expect(page.locator('[data-lot="L9002"] [data-bought]')).toContainText('Bought in');
+  await page.evaluate(() => (document.querySelector('[data-gear="lots"]') as HTMLElement).scrollIntoView({ block: 'start' }));
+  await page.waitForTimeout(200);
+  await page.screenshot({ path: 'docs/shots/items-h15-lot-maker-en-956x440.png' });
+  // I-H15: the horse button (#tf-mount) never covers the exchange sheet's Buy buttons
+  await expect(page.locator('#tf-mount')).toBeHidden();
 
   // list the axe at 60
   await page.fill('input[data-gear-price="U-e2e-axe"]', '60');
