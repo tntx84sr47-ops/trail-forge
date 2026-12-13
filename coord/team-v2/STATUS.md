@@ -18,4 +18,4 @@ Public release **not** dispatched.
 Main tip `a3cd85be7` — Error toast FIXED (setPointerCapture). W01 `7a0266063` HOLD. Contact still HOLD; framing PASS.
 
 ## Batch session (2026-12-13T10:27:28Z)
-Tip `728231b6e`. See `docs/hero/qa/h12-h16-frames/BATCH-SESSION-20261213.json`. Error toast FIXED. Contact HOLD. W01 R40 HOLD.
+Tip `ea15749c0`. See `docs/hero/qa/h12-h16-frames/BATCH-SESSION-20261213.json`. Error toast FIXED. Contact HOLD. W01 R40 HOLD.
