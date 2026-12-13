@@ -3,6 +3,7 @@ import type { Game } from '@shared/index.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { paintedMaterial, boxProject } from './models.ts';
 import { createStarterShelter } from './starter-shelter.ts';
+import { upgradeCampfire } from './campfire-fx.ts'; // ==== LIVEOPS ==== GFX-CAMPFIRE-FX
 
 /** Extracted from terrain.ts. Names used by main's fire/smoke update are preserved. */
 export function createCampProps(game: Game): THREE.Group {
@@ -77,6 +78,7 @@ export function createCampProps(game: Game): THREE.Group {
     fire.add(puff);
   }
   fire.add(flame, glow);
+  upgradeCampfire(fire); // ==== LIVEOPS ==== GFX-CAMPFIRE-FX: shader flame, embers, smoke, glowing char logs (?firefx=0 = old)
   g.add(tent, pier, fire);
   return g;
 }

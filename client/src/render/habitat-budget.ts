@@ -47,8 +47,23 @@ const budgetOff = (): boolean => {
   }
 };
 
-/** Hook for HabitatArtView.rebuild: trims the patch to the quality's triangle budget. */
-export function budgetPoints<T extends { kind: string }>(points: T[], quality: string | undefined, make: (kind: never) => Geo): T[] {
+/**
+ * GFX-CAMPFIRE-FX: ground that must stay bare — today the home campfire pit, where a bunchgrass tuft grew straight
+ * out of the flames. Circles in world metres; plants whose root is inside one are dropped at the next rebuild.
+ */
+const keepOut: { x: number; z: number; r: number }[] = [];
+export function addHabitatKeepOut(x: number, z: number, r: number): void {
+  if (!keepOut.some((k) => k.x === x && k.z === z)) keepOut.push({ x, z, r });
+}
+export function outsideKeepOut(p: { x?: number; z?: number }): boolean {
+  if (p.x === undefined || p.z === undefined) return true;
+  for (const k of keepOut) if ((p.x - k.x) ** 2 + (p.z - k.z) ** 2 < k.r * k.r) return false;
+  return true;
+}
+
+/** Hook for HabitatArtView.rebuild: drops plants in bare zones, then trims the patch to the quality's triangle budget. */
+export function budgetPoints<T extends { kind: string; x?: number; z?: number }>(points: T[], quality: string | undefined, make: (kind: never) => Geo): T[] {
+  if (keepOut.length) points = points.filter(outsideKeepOut);
   if (budgetOff()) return points;
   const budget = HABITAT_TRI_BUDGET[(quality ?? 'medium') as HabitatTier] ?? HABITAT_TRI_BUDGET.medium;
   return keepWithinTris(points, (k) => plantTris(k, make), budget);
