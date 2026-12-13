@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:46:54Z",
-  "tip": "6f39122d7",
+  "utc": "2026-12-13T12:47:06Z",
+  "tip": "a62f3cb4f",
   "status": "CONTACT_HOLD; locks NO_DRIFT; awaiting independent review",
   "gates": {
     "framing": "PASS",
@@ -21,7 +21,7 @@
   },
   "w01": {
     "R40": "HOLD",
-    "residual": "f\u2013z + aa\u2013az + ba\u2013qp",
+    "residual": "f\u2013z + aa\u2013az + ba\u2013rf",
     "branch": "cursor/w01-hist-geo-gis-d20c"
   },
   "foreign_main": "#1475 ITEMS I-H15 (no H16 scalar touch)",
