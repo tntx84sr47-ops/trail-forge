@@ -82,3 +82,4 @@ Rules: no edits in `.github/workflows/` (copy lives in `docs/workflows/`); every
 | GX-LEAF | Sun-through-leaf on default grass/crowns (applyWind ALU, no ?gfx=1, no litter). Off on Low / software / battery / ?leaf=0. Not film-grade, not W10. | Grok | done | tests/phone-leaf.test.ts, tests/e2e/phone-leaf.spec.ts |
 | GX-WATER | Live lake Beer-Lambert + caustics (GFX-02 ALU, no ?gfx=1, no litter). Off on Low / software / battery / ?waterart=0. | Grok | done | tests/phone-water.test.ts, tests/e2e/phone-water.spec.ts |
 | GX-GROUND | Live terrain moss / cloud shade / damp soil (GFX-02 ALU, no ?gfx=1, no litter). Off on Low / software / battery / ?groundart=0. | Grok | done | tests/phone-ground.test.ts, tests/e2e/phone-ground.spec.ts |
+| GX-DEW | Dawn dew sparkle on live grass/crowns (applyWind ALU, no ?gfx=1). Off on Low / software / battery / ?dew=0 / midday. | Grok | done | tests/phone-dew.test.ts, tests/e2e/phone-dew.spec.ts |
