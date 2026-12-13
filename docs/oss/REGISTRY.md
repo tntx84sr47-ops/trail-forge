@@ -384,3 +384,5 @@
 2026-12-13 | LIVEOPS | root-test import guard (three in CI) | madge | MIT | ~2 MB | REJECT | no type-only import distinction → false alarms on `import type` |
 2026-12-13 | LIVEOPS | villager LOD/simplify (NPC-TRIS) | meshoptimizer (meshopt_simplify) | MIT | ~200 KB wasm | READ | offline segment-LOD pass for villager parts if WORLD/Agent07 want it; NPC-TRIS itself was a batching bug, no LOD needed |
 2026-12-13 | LIVEOPS | villager LOD/simplify (NPC-TRIS) | three SimplifyModifier (examples/jsm) | MIT | in three already | READ | runtime alternative, slow on load; prefer baked LODs |
+2026-12-13 | LIVEOPS | hero/horse art distance LOD (HERO-TRIS) | three.js LOD (core) | MIT | in bundle | READ | standard distance switch for near/mid hero art; hero-art-live already rebuilds on tier change |
+2026-12-13 | LIVEOPS | hero/horse art distance LOD (HERO-TRIS) | gltf-transform simplify (meshoptimizer) | MIT | dev-only | READ | offline mid/far levels for GLB art if LEAD/HERO want baked LODs |
