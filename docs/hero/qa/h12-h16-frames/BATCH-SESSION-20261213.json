@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:50:06Z",
-  "tip": "89fac2af9",
+  "utc": "2026-12-13T12:50:19Z",
+  "tip": "b94b7933a",
   "status": "CONTACT_HOLD; post-#1478 tip sync",
   "gates": {
     "framing": "PASS",
@@ -21,7 +21,7 @@
   },
   "w01": {
     "R40": "HOLD",
-    "residual": "f\u2013z + aa\u2013az + ba\u2013xz",
+    "residual": "f\u2013z + aa\u2013az + ba\u2013yp",
     "branch": "cursor/w01-hist-geo-gis-d20c"
   },
   "foreign_main": "#1478 coord batch-doc note; H16 locks untouched",
