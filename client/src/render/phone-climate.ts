@@ -17,6 +17,7 @@ import {
   phoneWaterRain,
   type Weather,
 } from './phone-climate-model.ts';
+import { installPhoneWet } from './phone-wet.ts';
 
 export const climateU = {
   on: { value: 0 },
@@ -64,6 +65,7 @@ export function installPhoneHaze(): void {
 
 export function bindPhoneClimate(skyMat: THREE.ShaderMaterial): void {
   installPhoneHaze();
+  installPhoneWet();
   skyMat.uniforms.tfSkyCloud = climateU.cloud;
   skyMat.uniforms.tfSkyWind = climateU.wind;
   skyMat.uniforms.tfSkyTime = climateU.time;

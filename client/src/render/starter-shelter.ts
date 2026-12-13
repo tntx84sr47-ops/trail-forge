@@ -69,7 +69,9 @@ function bakeColours(parts: THREE.Mesh[], name: string): THREE.Mesh {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     return g;
   });
-  const mesh = new THREE.Mesh(mergeGeometries(geos, false)!, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }));
+  const beddingMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
+  beddingMat.userData.tfWetKind = 4;
+  const mesh = new THREE.Mesh(mergeGeometries(geos, false)!, beddingMat);
   for (const g of geos) g.dispose();
   mesh.name = name;
   return mesh; // like the bedroll / pack it replaces: no shadow calls
@@ -154,11 +156,13 @@ export function createStarterShelter(): THREE.Group {
     metalness: 0.02,
     side: THREE.DoubleSide,
   });
+  cloth.userData.tfWetKind = 1;
   const endCloth = new THREE.MeshStandardMaterial({
     color: 0xcbb892,
     roughness: 0.9,
     side: THREE.DoubleSide,
   });
+  endCloth.userData.tfWetKind = 1;
   const wood = paintedMaterial('wood_planks', 0xffffff, false);
   const poleMat = paintedMaterial('log_wall', 0xe5c8a8, false);
   const ropeMat = new THREE.MeshStandardMaterial({ color: 0x6a4a28, roughness: 0.95 });
@@ -220,12 +224,14 @@ export function createStarterShelter(): THREE.Group {
     new THREE.CylinderGeometry(0.14, 0.14, 1.05, 10),
     new THREE.MeshStandardMaterial({ color: 0x4a5a3a, roughness: 0.9 }),
   );
+  (bedroll.material as THREE.MeshStandardMaterial).userData.tfWetKind = 4;
   bedroll.rotation.z = Math.PI / 2;
   bedroll.position.set(-0.35, 0.16, -0.55);
   const pack = new THREE.Mesh(
     new THREE.BoxGeometry(0.35, 0.28, 0.45),
     new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: 0.88 }),
   );
+  (pack.material as THREE.MeshStandardMaterial).userData.tfWetKind = 4;
   pack.position.set(0.55, 0.2, -0.7);
   const crate = new THREE.Mesh(boxProject(new THREE.BoxGeometry(0.45, 0.38, 0.45), 1), wood);
   crate.position.set(0.7, 0.22, 0.35);

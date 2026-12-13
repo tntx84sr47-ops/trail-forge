@@ -75,7 +75,10 @@ export function paintedTexture(id: string, srgb = true): THREE.Texture | null {
 export function paintedMaterial(id: PaintedId, color = 0xffffff, vertexColors = true): THREE.MeshStandardMaterial {
   const map = paintedTexture(`${id}.jpg`);
   const bumpMap = id === 'trim_sheet' ? null : paintedTexture(`${id}_height.png`, false);
-  return new THREE.MeshStandardMaterial({ color, map, bumpMap, bumpScale: id === 'metal_sheet' ? 0.015 : 0.035, vertexColors, roughness: id === 'metal_sheet' ? 0.68 : 0.91, metalness: id === 'metal_sheet' ? 0.33 : 0.015 });
+  const mat = new THREE.MeshStandardMaterial({ color, map, bumpMap, bumpScale: id === 'metal_sheet' ? 0.015 : 0.035, vertexColors, roughness: id === 'metal_sheet' ? 0.68 : 0.91, metalness: id === 'metal_sheet' ? 0.33 : 0.015 });
+  if (id === 'wood_planks' || id === 'log_wall' || id === 'wood_shingles') mat.userData.tfWetKind = 2;
+  if (id === 'thatch') mat.userData.tfWetKind = 1;
+  return mat;
 }
 export function buildHash(id: string): number { let h=2166136261; for(let i=0;i<id.length;i++)h=Math.imul(h^id.charCodeAt(i),16777619); return h>>>0; }
 /** Dominant-axis box projection with metres per repeat; non-axis triangles are a box approximation.
