@@ -394,3 +394,5 @@
 | 2026-12-13 | LIVEOPS | GFX campfire flame | mattatz/THREE.Fire | MIT | ~10 KB | READ | raymarched volume fire, too heavy per pixel for the phone; noise-cut flame idea reused in campfire-fx.ts |
 | 2026-12-13 | LIVEOPS | GFX campfire particles | three-nebula | MIT | ~100 KB | REJECT | CPU particle engine; 58 GPU-animated points need no dependency |
 2026-12-13 | ITEMS/GFX | loot beam (GFX-4) | three.js built-ins (CylinderGeometry open-ended + AdditiveBlending + DataTexture alphaMap) | MIT | in three | ADOPT | one draw per Superior+ pile, no shader code; a particle lib (three-nebula, MIT ~200 KB) READ: more look, more weight and draws, the game already has GPU particles |
+| 2026-12-13 | LIVEOPS | GFX contact AO (phone) | N8AO | MIT | ~40 KB | REJECT | screen-space AO needs the composer + depth/normal pass; the iPhone path has no composer |
+| 2026-12-13 | LIVEOPS | GFX contact AO (phone) | three DecalGeometry (examples) | MIT | in three | READ | per-mesh projected decals; one geometry each is too heavy for ~350 decals — one instanced quad draw instead |
