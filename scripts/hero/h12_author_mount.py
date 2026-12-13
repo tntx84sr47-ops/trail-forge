@@ -135,8 +135,8 @@ def polish_mount(arm) -> dict:
     # Mid-barrel astride: wider thigh hug + calf wrap; light pelvis tuck
     # so riderLift can clear the barrel top. Pristine base only.
     seat_deltas = (
-        ("thigh_l", (50.0, 46.0, 0.0)),
-        ("thigh_r", (50.0, -46.0, 0.0)),
+        ("thigh_l", (50.0, 56.0, 0.0)),
+        ("thigh_r", (50.0, -56.0, 0.0)),
         ("calf_l", (-60.0, 22.0, 0.0)),
         ("calf_r", (-60.0, -22.0, 0.0)),
         ("pelvis", (-5.0, 0.0, 0.0)),

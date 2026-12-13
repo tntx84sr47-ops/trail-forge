@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T06:55:00.000Z",
-  "tip": "ff2847dfc",
+  "utc": "2026-12-13T07:20:00.000Z",
+  "tip": "PENDING_LAND",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -21,21 +21,21 @@
       "gapHandAdamLegs": 0.222,
       "gapHandAdamTorso": 0.14,
       "gapHandAdam": 0.373,
-      "spreadNote": "POSE under2 UA-42/LA75/hand\u00b180 \u00b1139 lock; SHOULDER 0.66 nest; visual shelf under seat (legs proxy traded)"
+      "spreadNote": "under2 shelf + SHOULDER 0.66; visual hand-under-seat"
     },
     "mount": {
       "reinProbe": {
-        "gapHandLWithersM": 0.265,
-        "gapHandRWithersM": 0.265,
+        "gapHandLWithersM": 0.338,
+        "gapHandRWithersM": 0.338,
         "reinTubeLM": 0.16,
         "reinTubeRM": 0.16,
         "maxTubeM": 0.16
       },
-      "note": "drop author; withers 0.41/1.51; clamp 0.16"
+      "note": "riderLift 1.72 seat clear + thigh Y56; withers traded vs 0.265"
     }
   },
   "pages_dispatch": false,
-  "note": "H16 pose pivot: carry support-shelf under2 + SHOULDER 0.66 \u2014 hands under seat visually; contact HOLD pending H16 re-review.",
+  "note": "Pose session: carry under2 shelf; mount riderLift 1.72 clears barrel clip. Contact HOLD for H16.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
@@ -45,5 +45,5 @@
     "carry-threequarter-956x440.png",
     "mount-onhorse-thigh-956x440.png"
   ],
-  "h16Ack": "scalar freeze; pose packet supersedes proxy-chasing"
+  "batchSession": true
 }

@@ -545,11 +545,11 @@ export class FaunaView {
   // ==== LEAD begin: rider seat (owner: "the hero sits INSIDE the horse") ====
   private rideMesh: THREE.Group | null = null;
   /** Extra metres the ridden hero is lifted so the hips sit on the saddle.
-   * Saddle top ~1.55 (1.48 still sank through the bulbous barrel in front H16). */
+   * Saddle top ~1.72 (1.72 clears bulbous barrel for H16 seat (was 1.55 clip)). */
   riderLift(heroScaleY: number): number {
     const m = this.rideMesh;
     if (!m) return 0;
-    return Math.max(0, 1.55 * m.scale.y + 0.02 - 1.42 * heroScaleY);
+    return Math.max(0, 1.72 * m.scale.y + 0.02 - 1.42 * heroScaleY);
   }
   /** Mounted horse mesh (H16: keep opaque under camera fade for seat/rein reads). */
   riddenMesh(): THREE.Group | null {
