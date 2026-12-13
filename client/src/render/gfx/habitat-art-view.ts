@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import {applyWind} from '../wind';
 import {habitatPatch,KINDS,LIMITS,type HabitatInput,type PlantKind,type HabitatPoint} from './habitat-art-data.mjs';
 import {habitatPlantGeometry} from './habitat-plant-art';
+import {budgetPoints} from '../habitat-budget'; // ==== LIVEOPS ==== PERF-HABITAT-BUDGET: per-quality triangle budget (docs/perf/PERF-ATTRIB-2026-12-13.md)
 
 const WIND:Record<PlantKind,[number,number]>={bunchgrass:[.50,.16],wildflower:[.60,.12],palmetto:[.70,.075],fern:[.50,.08],sapling:[1.55,.10],deadwood:[1,0],sedge:[.60,.16],cattail:[1.5,.14],reed:[1.5,.20],scrub:[.85,.065],dunegrass:[.75,.22],lilypad:[1,0]};
 export class HabitatArtView{
@@ -17,7 +18,8 @@ export class HabitatArtView{
  private readonly cap:number;constructor(cap:number=LIMITS.ultra){this.cap=cap;this.root.name='habitat-art-candidate';}
  rebuild(key:string,input:HabitatInput){
   if(this.disposed||this.key===key)return;
-  const start=performance.now(),points=habitatPatch(input).slice(0,this.cap),groups=new Map<PlantKind,HabitatPoint[]>();
+  // ==== LIVEOPS ==== PERF-HABITAT-BUDGET: the patch (nearest first) is trimmed to the quality's triangle budget below
+  const start=performance.now(),points=budgetPoints(habitatPatch(input).slice(0,this.cap),input.quality,habitatPlantGeometry),groups=new Map<PlantKind,HabitatPoint[]>();
   for(const p of points){const list=groups.get(p.kind)??[];list.push(p);groups.set(p.kind,list);}
   for(const [kind,mesh] of this.groups){mesh.count=0;mesh.visible=groups.has(kind);}
   let total=0,calls=0,tris=0;
