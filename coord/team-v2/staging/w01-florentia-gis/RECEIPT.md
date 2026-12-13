@@ -93,17 +93,17 @@ Extended CDN/vendor path sweep (Regione Toscana Geoscopio DTM/R40, geoportale.re
 - Artifact: `R40-PROJDATA-PROBE-20261213.json`
 - Gate unchanged: FLOR-B01 GPS **NOT** approved.
 
-## Roman relevance triage refresh (2026-12-13 Lead)
+## Roman relevance triage fix (2026-12-13 Lead)
 
-Expanded keyword lexicon (baths/theatre/forum/cardo family) and rewrote
-`slices/scavi_punti_florentia_core_epsg3003_roman_tagged.geojson`.
+**Bug:** punti slice keyed only `localizzaz` (aree field) → 129/129 `unknown`.
+**Fix:** triage `luogo` + `definizion` + `descrizion` for punti; keep `localizzaz` for aree.
 
 | Class | Aree | Punti | Combined |
 |---|---:|---:|---:|
-| later_overlay | 44 | 0 | 44 |
-| attested_roman_context | 15 | 0 | 15 |
-| reconstructed_candidate | 21 | 0 | 21 |
-| unknown | 91 | 129 | 220 |
+| later_overlay | 49 | 24 | 73 |
+| attested_roman_context | 15 | 73 | 88 |
+| reconstructed_candidate | 21 | 12 | 33 |
+| unknown | 86 | 20 | 106 |
 
-Still **not** dating. FLOR-B01 GPS still **NOT** approved (R40 missing).
+Still **not** dating / not a GPS anchor. R40 HOLD. Artifact: `roman_relevance_triage.json` + retagged punti slice.
 

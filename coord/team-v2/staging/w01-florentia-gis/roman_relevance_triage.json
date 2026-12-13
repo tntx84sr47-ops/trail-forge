@@ -1,26 +1,29 @@
 {
-  "utc": "2026-12-13T07:45:00.000Z",
-  "method": "keyword triage on localizzaz against Florentia Roman literature pointers (expanded baths/theatre/cardo lexicon; still not dating)",
+  "utc": "2026-12-13T07:50:00.000Z",
+  "method": "keyword triage: aree.localizzaz + punti.(luogo|definizion|descrizion); expanded baths/theatre/domus/foro lexicon; still not dating",
   "classes": {
-    "attested_roman_context": "Near named Roman monuments in secondary sources (forum/theatre/baths/Signoria-theatre zone)",
+    "attested_roman_context": "Named Roman monuments / Roman-period definitions in catalogue text (forum/theatre/baths/domus/necropolis etc.)",
     "reconstructed_candidate": "Cardo/decumanus street names — topology candidate, not surveyed width",
     "later_overlay": "Medieval/Renaissance churches & later fabric — exclude as Roman ground truth",
     "unknown": "No keyword hit — needs specialist read"
   },
   "counts_aree_plus_punti": {
-    "later_overlay": 44,
-    "attested_roman_context": 15,
-    "reconstructed_candidate": 21,
-    "unknown": 220
+    "later_overlay": 73,
+    "attested_roman_context": 88,
+    "reconstructed_candidate": 33,
+    "unknown": 106
   },
   "counts_aree": {
-    "later_overlay": 44,
+    "later_overlay": 49,
     "attested_roman_context": 15,
     "reconstructed_candidate": 21,
-    "unknown": 91
+    "unknown": 86
   },
   "counts_punti": {
-    "unknown": 129
+    "later_overlay": 24,
+    "attested_roman_context": 73,
+    "reconstructed_candidate": 12,
+    "unknown": 20
   },
   "anchor": "FLOR-B01 geographic still NOT approved",
   "r40": "still missing; residuals ~76m REJECT",
@@ -29,6 +32,10 @@
       [
         "Santa Felicita",
         12
+      ],
+      [
+        "piazza San Giovanni",
+        7
       ],
       [
         "Santa Maria del Fiore",
@@ -43,8 +50,8 @@
         3
       ],
       [
-        "piazza San Giovanni",
-        2
+        "chiesa e piazza di Santa Felicita",
+        3
       ],
       [
         "Chiostro di Santa Felicita",
@@ -59,84 +66,84 @@
         2
       ],
       [
+        "Chiesa di San Pancrazio",
+        2
+      ],
+      [
         "Chiesa di San Lorenzo",
         2
       ],
       [
-        "Duomo",
-        1
-      ],
-      [
-        "Santa Trinita",
-        1
-      ],
-      [
-        "piazza Duomo-via dell'Oriolo",
-        1
+        "chiesa di San Lorenzo",
+        2
       ]
     ],
     "attested_roman_context": [
+      [
+        "piazza Signoria",
+        20
+      ],
       [
         "Palazzo Vecchio",
         3
       ],
       [
-        "piazza della Repubblica",
-        1
+        "piazza San Firenze",
+        3
       ],
       [
-        "Piazza della Signoria angolo via delle Farine",
-        1
+        "via del Corso/via del Presto",
+        2
       ],
       [
-        "piazza Signoria",
-        1
+        "via Tosinghi",
+        2
       ],
       [
-        "Piazza Signoria 6",
-        1
+        "via Porta Rossa",
+        2
       ],
       [
-        "Via dei Gondi, via dei Leoni, piazza della Signoria",
-        1
+        "piazza Davanzati",
+        2
       ],
       [
-        "Area Anagrafe Palazzo Vecchio",
-        1
+        "via Pellicceria",
+        2
       ],
       [
-        "Via delle terme",
-        1
+        "palazzo Vecchio",
+        2
       ],
       [
-        "Piazza della Signoria",
-        1
+        "via del Proconsolo",
+        2
       ],
       [
-        "Firenze, via Vacchereccia-piazza della Signoria",
-        1
+        "piazza S. Giovanni / via de' Cerretani",
+        2
       ],
       [
-        "Piazza Signoria",
-        1
-      ],
-      [
-        "Palazzo Vecchio, probabilmente nell'ambiente 1",
-        1
+        "via Vacchereccia / piazza Signoria",
+        2
       ]
     ],
     "reconstructed_candidate": [
       [
         "via Por Santa Maria",
-        6
+        9
+      ],
+      [
+        "via del Proconsolo",
+        4
       ],
       [
         "via Castellani",
         3
       ],
       [
-        "via del Proconsolo",
-        2
+        "via Del Proconsolo / via di San Procolo",
+        3
       ],
       [
         "via Dante",
@@ -169,16 +176,16 @@
       [
         "via del Corso angolo via del Presto",
         1
-      ],
-      [
-        "via Calimala",
-        1
       ]
     ],
     "unknown": [
       [
         "(empty)",
-        147
+        18
+      ],
+      [
+        "via delle Belle Donne - Croce al Trebbio",
+        4
       ],
       [
         "Piazza dei Rossi",
@@ -189,11 +196,19 @@
         3
       ],
       [
+        "via dei Benci / Palazzo Busini Bardi",
+        3
+      ],
+      [
+        "Croce al Trebbio",
+        2
+      ],
+      [
         "Davanti al Palagio di Parte Guelfa",
         2
       ],
       [
-        "Chiesa di San Pancrazio",
+        "piazza San Firenze",
         2
       ],
       [
@@ -211,20 +226,8 @@
       [
         "cortile presso piazza Madonna",
         1
-      ],
-      [
-        "via Martelli, ingresso del Liceo Galilei",
-        1
-      ],
-      [
-        "via della Ninna",
-        1
-      ],
-      [
-        "viale Strozzi",
-        1
       ]
     ]
   },
-  "keyword_expand_note": "Lead pass: added terme/teatro/anfiteatro/foro/cardo/decumanus/calimala/calzaiuoli etc. No invented AD dates. Tagged punti slice rewritten."
+  "fix": "Lead: punti were previously all unknown because triage keyed only localizzaz (aree field). Now uses luogo/definizion/descrizion."
 }
