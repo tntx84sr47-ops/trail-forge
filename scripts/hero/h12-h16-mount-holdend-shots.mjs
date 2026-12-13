@@ -64,8 +64,9 @@ const hold = await page.evaluate(() => {
     if (o.isMesh && o.visible && o.material?.color?.getHex?.() === 0x5c3a1e) reinMeshes++;
   });
   return {
-    time: window.__tfHeroV2.h12Time,
-    duration: window.__tfHeroV2.h12Duration,
+    actionTime: a?.time ?? null,
+    duration: clip?.duration ?? null,
+    paused: !!a?.paused,
     clampWhenFinished: !!a?.clampWhenFinished,
     loop: a?.loop,
     reinMeshes,

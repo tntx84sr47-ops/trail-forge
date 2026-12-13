@@ -1,8 +1,9 @@
 {
-  "utc": "2026-12-13T10:23:28.170Z",
+  "utc": "2026-12-13T10:24:07.965Z",
   "hold": {
-    "time": 0.1,
+    "actionTime": 15.375,
     "duration": 15.375,
+    "paused": true,
     "clampWhenFinished": true,
     "loop": 2200,
     "reinMeshes": 12,
