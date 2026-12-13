@@ -96,13 +96,15 @@ test('B1 K4: Flooded Shrine run with two phones — door, wave, plates, mini-bos
   const clearMobs = async (want: number, label: string) => {
     const center = g.rooms[want - 1];
     let taps = 0;
-    for (let i = 0; i < 160 && (await room()) < want; i++) {
+    // ==== LIVEOPS ==== E2E-RED-DIG: the CQ2-c pike swims ~20 m off after each lunge (PIKE_DEEP 3 s at run 6.5 m/s), so
+    // the mini-boss room needs a wider search (the 45 m leash) and more rounds than the old 25 m / 160.
+    for (let i = 0; i < 320 && (await room()) < want; i++) {
       const k = i % 2;
       const me = P[k]!;
       const mob = await me.page.evaluate(
         ([cx, cz]) =>
           ((window as any).__tf.state.combat?.mobs ?? [])
-            .filter((m: any) => m.mode !== 'calmed' && m.mode !== 'dissolve' && Math.hypot(m.x - cx, m.z - cz) < 25)
+            .filter((m: any) => m.mode !== 'calmed' && m.mode !== 'dissolve' && Math.hypot(m.x - cx, m.z - cz) < 45) // ==== LIVEOPS ==== was 25
             .sort((a: any, b: any) => Math.hypot(a.x - cx, a.z - cz) - Math.hypot(b.x - cx, b.z - cz))[0] ?? null,
         [center.x, center.z],
       );
