@@ -18,8 +18,8 @@ export const CHILD_TO_CARRIER = 0.5; // a toddler is about half of an adult
 export const SHOULDER_FRAC = 0.68; // nest into inward cradle (0.66 dropped Adam below hands)
 const LEGS_HANG = 0.4; // bent knees: feet hang this fraction of the child's height below his hips
 /** Metres behind facing as a fraction of carrier height — seats Adam on the
- * mid-torso cradle (0.02–0.024 left hands ahead; lower back pulls Adam into palms). */
-const BACK_FRAC = 0.012;
+ * mid-torso cradle (0.012 → legs~0.14; nudge 0.010 for residual Z). */
+const BACK_FRAC = 0.010;
 
 
 
