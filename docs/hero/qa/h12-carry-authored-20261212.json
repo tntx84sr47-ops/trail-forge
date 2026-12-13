@@ -6,7 +6,7 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-carry.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-carry-h12.glb",
-  "sha256": "2acf3592d63c7f93ca9932bc989bfb37eb8e853acd7668efa009acf3278902a8",
+  "sha256": "f56e3ef0a19ff9f2debd6198cee11602188d87eb476c2a414d23101d842ec40d",
   "bytes": 3700776,
   "authoring": {
     "frame0": 0.0,
@@ -18,7 +18,7 @@
       {
         "bone": "spine_01",
         "delta_deg": [
-          10.0,
+          12.0,
           0.0,
           0.0
         ],
@@ -38,7 +38,7 @@
       {
         "bone": "upperarm_l",
         "delta_deg": [
-          -42,
+          -42.0,
           -139.0,
           4.0
         ],
@@ -48,7 +48,7 @@
       {
         "bone": "upperarm_r",
         "delta_deg": [
-          -42,
+          -42.0,
           139.0,
           -4.0
         ],
@@ -58,7 +58,7 @@
       {
         "bone": "lowerarm_l",
         "delta_deg": [
-          80,
+          80.0,
           -107.0,
           3.0
         ],
@@ -68,7 +68,7 @@
       {
         "bone": "lowerarm_r",
         "delta_deg": [
-          80,
+          80.0,
           107.0,
           -3.0
         ],
@@ -355,8 +355,8 @@
       ],
       "hand_r": [
         0.1158,
-        -0.0318,
-        1.2358
+        -0.037,
+        1.2337
       ],
       "sole_y": -0.012
     },

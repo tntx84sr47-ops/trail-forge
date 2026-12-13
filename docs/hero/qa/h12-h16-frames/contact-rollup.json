@@ -1,8 +1,6 @@
 {
-  "utc": "2026-12-13T11:45:49.457005Z",
-  "tip": "0feac2561",
-  "MOUNT_HAND_X": -10,
-  "MOUNT_LOWERARM_X": -42,
+  "utc": "2026-12-13T11:49:30.884621Z",
+  "tip": "55f5593b4",
   "gather": {
     "palm": 0.076,
     "verdict": "HELD"
@@ -12,13 +10,15 @@
     "verdict": "HELD"
   },
   "carry": {
-    "torso": 0.112,
-    "legs": 0.238,
-    "verdict": "HELD"
+    "torso": 0.109,
+    "legs": 0.239,
+    "spine01": 12,
+    "verdict": "HELD (torso micro-win)"
   },
   "mount": {
     "clearSaddleM": 0.198,
     "withers": 0.284,
+    "FOOT_Y": 18,
     "verdict": "FRAMING PASS / CONTACT HOLD"
   },
   "tests_h16": "15/15",

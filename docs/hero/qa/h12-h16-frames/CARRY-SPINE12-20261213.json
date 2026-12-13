@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-13T11:49:30.884621Z",
+  "tip": "55f5593b4",
+  "CARRY_SPINE01_X": 12.0,
+  "gapHandAdamTorso": 0.109,
+  "gapHandAdamLegs": 0.239,
+  "delta_torso_vs_prior": -0.003,
+  "verdict": "slight torso nest improve under \u00b1139",
+  "pages_dispatch": false
+}

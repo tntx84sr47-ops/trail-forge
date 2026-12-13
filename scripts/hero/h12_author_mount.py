@@ -34,7 +34,7 @@ MOUNT_CALF_Y = 30.0
 MOUNT_PELVIS = (0.0, 0.0, 0.0)
 # Foot tuck (not a named H16 scalar lock) — clears saddle-box intersect without moving thigh locks
 MOUNT_FOOT_X = -28.0
-MOUNT_FOOT_Y = 14.0
+MOUNT_FOOT_Y = 18.0
 # Hand X/Y free under wrap locks — rein-grip curl toward withers (Y drop held at ±20)
 MOUNT_HAND_X = -10.0
 MOUNT_HAND_Y = 20.0

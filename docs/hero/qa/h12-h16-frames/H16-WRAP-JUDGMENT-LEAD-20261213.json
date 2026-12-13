@@ -1,8 +1,8 @@
 {
-  "utc": "2026-12-13T11:04:05.030570Z",
+  "utc": "2026-12-13T11:46:42.144428Z",
   "role": "LEAD",
   "gate": "H16",
-  "tip": "a0cbbc372",
+  "tip": "55f5593b4",
   "framing": "PASS",
   "contact": "HOLD",
   "device": "UNKNOWN",
@@ -14,10 +14,34 @@
     "No riderLift / adduct / THIGH_X/Y / CALF_X chase"
   ],
   "evidence": [
-    "mount-holdend-side-tack0.png",
-    "mount-holdend-seat-tack0.png",
-    "mount-holdend-reins-tack0.png",
-    "mount-holdend-thigh-tack0.png"
+    "mount-holdend-*-uiclean",
+    "mount-holdend-*-tack0",
+    "mount-onhorse-*"
   ],
-  "pages_dispatch": false
+  "pages_dispatch": false,
+  "lead_judgment": {
+    "framing": "PASS",
+    "contact_wrap": "HOLD \u2014 thigh/barrel under frozen THIGH_X/Y + CALF_X; free arm/foot polish shipped",
+    "toast": "FIXED",
+    "device": "UNKNOWN",
+    "legacy_tack_geometry": "PLATEAU ACK",
+    "arm_pose_free": "HAND_X -10 / LOWERARM -42 / HAND_Y \u00b120 \u2014 withers ~0.284 plateau"
+  },
+  "metrics": {
+    "clearSaddleM": 0.198,
+    "withers": 0.284,
+    "knee": 0.233,
+    "gather": 0.076,
+    "craft": 0.075,
+    "carry_torso": 0.112,
+    "carry_legs": 0.238
+  },
+  "locks_frozen": [
+    "RIDER_LIFT 1.90",
+    "THIGH_X62/Y66",
+    "CALF_X-40",
+    "ADDUCT \u00b1139",
+    "REIN clamp/radius/color"
+  ],
+  "ask": "H16-INDEPENDENT-REVIEW-ASK.md"
 }

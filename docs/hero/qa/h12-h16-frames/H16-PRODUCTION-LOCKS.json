@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T11:43:41.613296Z",
-  "tip": "0feac2561",
+  "utc": "2026-12-13T11:49:30.884621Z",
+  "tip": "55f5593b4",
   "locks": {
     "RIDER_LIFT": {
       "value": 1.9,
@@ -49,8 +49,9 @@
       "file": "scripts/hero/h12_author_carry.py"
     },
     "CARRY_SPINE01_X": {
-      "value": 10.0,
-      "file": "scripts/hero/h12_author_carry.py"
+      "value": 12.0,
+      "file": "scripts/hero/h12_author_carry.py",
+      "frozen": false
     },
     "CARRY_UA_X": {
       "value": -42.0,
@@ -95,7 +96,7 @@
       "frozen": false
     },
     "MOUNT_FOOT_Y": {
-      "value": 14.0,
+      "value": 18.0,
       "file": "scripts/hero/h12_author_mount.py",
       "frozen": false
     },
