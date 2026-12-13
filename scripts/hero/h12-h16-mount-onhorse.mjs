@@ -1,3 +1,4 @@
+/** H16 measure — locks: see docs/hero/qa/h12-h16-frames/H16-PRODUCTION-LOCKS.json (RIDER_LIFT 1.90, REIN_CLAMP 0.40, withers 1.78/0.41). */
 /** H16: Mount clip mid frames while actually mounted on a horse (seat + rein contact review). */
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'fs/promises';
