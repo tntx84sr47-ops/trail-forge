@@ -1,0 +1,17 @@
+{
+  "utc": "2026-12-13T12:53:29Z",
+  "tip": "fc799d9f6",
+  "tests": "16/16",
+  "files": [
+    "h16-pointer-capture-guard",
+    "lead-carry-fit",
+    "horse-gear",
+    "h16-rider-lift-lock",
+    "h16-locks-manifest"
+  ],
+  "check_fast": "OK",
+  "locks": "NO_DRIFT 15/15",
+  "contact": "HOLD",
+  "live_toast": "PASS FIXED",
+  "pages_dispatch": false
+}
