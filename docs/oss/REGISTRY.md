@@ -386,3 +386,5 @@
 2026-12-13 | LIVEOPS | villager LOD/simplify (NPC-TRIS) | three SimplifyModifier (examples/jsm) | MIT | in three already | READ | runtime alternative, slow on load; prefer baked LODs |
 2026-12-13 | LIVEOPS | hero/horse art distance LOD (HERO-TRIS) | three.js LOD (core) | MIT | in bundle | READ | standard distance switch for near/mid hero art; hero-art-live already rebuilds on tier change |
 2026-12-13 | LIVEOPS | hero/horse art distance LOD (HERO-TRIS) | gltf-transform simplify (meshoptimizer) | MIT | dev-only | READ | offline mid/far levels for GLB art if LEAD/HERO want baked LODs |
+2026-12-13 | LIVEOPS | phone sun shadows (GFX-SHADOW-KEEP) | three.js CSM (examples/jsm/csm) | MIT | in three | READ | crisper near shadows but one shadow pass per cascade = more draw calls; the phone needs fewer |
+2026-12-13 | LIVEOPS | phone sun shadows (GFX-SHADOW-KEEP) | pmndrs postprocessing (SSAO/N8AO) | Zlib/MIT | ~60 KB | READ | contact-shadow feel, but needs a composer, which phones (mobileUa) do not run |
