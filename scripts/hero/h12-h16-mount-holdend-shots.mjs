@@ -57,8 +57,14 @@ const hold = await page.evaluate(() => {
     a.paused = true;
     v.h12.mixer.update(0);
   }
-  window.__tf.state.dialog = null;
-  window.__tf.state.panel = null;
+  const st = window.__tf.state;
+  st.dialog = null;
+  st.panel = null;
+  // Hide chrome that covers rein contact in evidence frames
+  document.getElementById('hud')?.classList.add('tf-cutscene');
+  for (const el of document.querySelectorAll('.toast, #errorToast, [class*="dialog"], #dlg, .dlg')) {
+    if (el instanceof HTMLElement) el.hidden = true;
+  }
   let reinMeshes = 0;
   window.__tf.scene.traverse((o) => {
     if (o.isMesh && o.visible && o.material?.color?.getHex?.() === 0x5c3a1e) reinMeshes++;
