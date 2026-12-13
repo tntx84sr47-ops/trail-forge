@@ -11,7 +11,7 @@ Refresh 2026-12-13 (America/New_York) (2026-12-13T12:26:47Z)
 Gather 0.076 · Craft 0.075 · Carry 0.106/0.245 · H16 **16/16**
 
 ## W01
-R40 HOLD · residual **f–z** + **aa–ac**
+R40 HOLD · residual **f–z** + **aa–ad**
 
 ## I02
 Off main.
