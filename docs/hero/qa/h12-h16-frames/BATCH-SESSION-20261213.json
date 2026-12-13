@@ -1,15 +1,7 @@
 {
-  "utc": "2026-12-13T11:34:44.195198Z",
-  "tip": "b3056ca5b",
-  "landed": [
-    "rein sag 0.16",
-    "hand Y\u00b120",
-    "pommel/cantle",
-    "narrow tack",
-    "geometry plateau",
-    "chrome helper",
-    "holdend hides Adam"
-  ],
+  "utc": "2026-12-13T11:37:07.589994Z",
+  "tip": "f449b4820",
+  "note": "remasure held after #1473/#1474 landed under tip",
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",

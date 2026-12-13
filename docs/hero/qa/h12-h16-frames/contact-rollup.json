@@ -1,16 +1,13 @@
 {
-  "utc": "2026-12-13T11:20:38.702890Z",
-  "tip": "898f81e00",
-  "chrome": "h16-evidence-chrome.mjs",
+  "utc": "2026-12-13T11:37:07.589994Z",
+  "tip": "f449b4820",
+  "after_foreign_merges": [
+    "#1474",
+    "#1473"
+  ],
   "gather": {
     "palm": 0.076,
-    "tip": 0.015,
-    "verdict": "PLATEAU HELD"
-  },
-  "craft": {
-    "palm": 0.075,
-    "tip": 0.015,
-    "verdict": "PLATEAU HELD"
+    "verdict": "HELD"
   },
   "carry": {
     "torso": 0.115,
@@ -20,11 +17,9 @@
   "mount": {
     "clearSaddleM": 0.198,
     "withers": 0.282,
-    "hand_y": 20,
-    "pommel": 0.07,
-    "geometry_plateau": true,
+    "rein_sag": 0.16,
     "verdict": "FRAMING PASS / CONTACT HOLD"
   },
-  "error_toast": "FIXED",
+  "tests_h16": "14/14",
   "pages_dispatch": false
 }
