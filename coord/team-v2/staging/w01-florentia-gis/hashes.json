@@ -1,0 +1,29 @@
+{
+  "utc": "2026-12-13T01:12:00.000Z",
+  "executor": "Cursor Lead (direct; cloud GIS Task not visible)",
+  "files": {
+    "scavi_archeologici.zip": {
+      "url": "https://datigis.comune.fi.it/shp/scavi_archeologici.zip",
+      "http": 200,
+      "bytes": 2526290,
+      "sha256": "d16a6e32086ae1b7c3244fc0e8ff4ec55ce787aa22f147f5af21f687f8bc20e7",
+      "catalogueBytesMatch": true,
+      "catalogueHashNote": "catalogue listed c1eadf14… — different digest family; independent sha256 above"
+    },
+    "scavi_archeologici.kmz": {
+      "url": "https://datigis.comune.fi.it/kml/scavi_archeologici.kmz",
+      "http": 200,
+      "bytes": 1896371,
+      "sha256": "ad3271061ae024b4bd8dc41a58132379438f3e40b81c956eaacb5f5880535433",
+      "catalogueBytesMatch": true
+    },
+    "MDT_LIDAR_2023_ASCII.zip": {
+      "url": "https://datigis.comune.fi.it/grid/MDT_LIDAR_2023_ASCII.zip",
+      "http": 200,
+      "bytes": 922675701,
+      "sha256": "0b9cf01ac0a194b65f3270230d59a055bf154d6665f1e1af03382e57b53db66d",
+      "committed": false,
+      "reason": "bulk ASCII grid kept off-repo"
+    }
+  }
+}
