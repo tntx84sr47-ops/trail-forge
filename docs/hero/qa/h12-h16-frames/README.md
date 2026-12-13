@@ -26,8 +26,10 @@ Do not retune past:
 - `TIP-RESIDUAL-PLATEAU-ACK.json` — gather/craft tip plateau
 - `CARRY-NEST-PLATEAU-ACK.json` — carry LA82/SPINE12 nest under ±139
 - `MOUNT-ARM-POSE-PLATEAU-ACK.json` — mount HAND/LOWERARM/UPPERARM free pose
+- `MOUNT-FOOT-POSE-PLATEAU-ACK.json` — FOOT_X/Y free tuck; seatProbe unchanged
 - `LEGACY-TACK-GEOMETRY-PLATEAU-ACK.json` — stop further saddle box chase
 - `REIN-SHORT-ARC-SEGS-20261213.json` — rein tube **segs 3** / 6 meshes (8 was bead-like)
+- `mount-rein-close-segs3.png` — withers rein-close evidence
 
 ## Measure scripts
 ```bash
