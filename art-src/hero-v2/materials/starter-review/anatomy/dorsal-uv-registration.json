@@ -1,0 +1,3113 @@
+{
+  "uniqueSourceIds": 264,
+  "uniqueUvCornerInstances": 304,
+  "wireEdges": 1194,
+  "records": [
+    {
+      "side": "l",
+      "digit": "thumb",
+      "sourceVertices": 14,
+      "uvCornerInstances": 14,
+      "incidentTriangles": 45,
+      "bounds": [
+        1195.92755,
+        1920.76186,
+        1210.90048,
+        1937.29741
+      ],
+      "levels": [
+        {
+          "strength": 0.05,
+          "clippedPolygons": 39,
+          "areaAt2K": 208.14498
+        },
+        {
+          "strength": 0.25,
+          "clippedPolygons": 28,
+          "areaAt2K": 138.42098
+        },
+        {
+          "strength": 0.5,
+          "clippedPolygons": 24,
+          "areaAt2K": 82.79513
+        },
+        {
+          "strength": 0.75,
+          "clippedPolygons": 16,
+          "areaAt2K": 35.99051
+        }
+      ],
+      "points": [
+        {
+          "sourceId": 9411,
+          "uvIndex": 10617,
+          "pixel": [
+            1210.90048,
+            1921.28614
+          ],
+          "strength": 0.020901
+        },
+        {
+          "sourceId": 9358,
+          "uvIndex": 10624,
+          "pixel": [
+            1204.42675,
+            1920.76186
+          ],
+          "strength": 0.022365
+        },
+        {
+          "sourceId": 9341,
+          "uvIndex": 10627,
+          "pixel": [
+            1203.50106,
+            1922.28966
+          ],
+          "strength": 0.056964
+        },
+        {
+          "sourceId": 9364,
+          "uvIndex": 10645,
+          "pixel": [
+            1209.87443,
+            1922.4617
+          ],
+          "strength": 0.155212
+        },
+        {
+          "sourceId": 9347,
+          "uvIndex": 10646,
+          "pixel": [
+            1209.01632,
+            1923.55328
+          ],
+          "strength": 0.340698
+        },
+        {
+          "sourceId": 9349,
+          "uvIndex": 10647,
+          "pixel": [
+            1208.15821,
+            1924.58547
+          ],
+          "strength": 0.547738
+        },
+        {
+          "sourceId": 9356,
+          "uvIndex": 10649,
+          "pixel": [
+            1203.00339,
+            1923.29523
+          ],
+          "strength": 0.156089
+        },
+        {
+          "sourceId": 9435,
+          "uvIndex": 10724,
+          "pixel": [
+            1200.17101,
+            1937.29741
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9434,
+          "uvIndex": 10727,
+          "pixel": [
+            1207.62573,
+            1925.3801
+          ],
+          "strength": 0.693918
+        },
+        {
+          "sourceId": 9442,
+          "uvIndex": 10730,
+          "pixel": [
+            1196.95565,
+            1935.25965
+          ],
+          "strength": 0.942609
+        },
+        {
+          "sourceId": 9436,
+          "uvIndex": 10732,
+          "pixel": [
+            1195.92755,
+            1932.66278
+          ],
+          "strength": 0.185167
+        },
+        {
+          "sourceId": 9441,
+          "uvIndex": 10735,
+          "pixel": [
+            1202.87027,
+            1923.77037
+          ],
+          "strength": 0.030838
+        },
+        {
+          "sourceId": 9445,
+          "uvIndex": 10736,
+          "pixel": [
+            1201.28922,
+            1935.22074
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9444,
+          "uvIndex": 10737,
+          "pixel": [
+            1203.41299,
+            1931.27834
+          ],
+          "strength": 1
+        }
+      ]
+    },
+    {
+      "side": "l",
+      "digit": "index",
+      "sourceVertices": 25,
+      "uvCornerInstances": 30,
+      "incidentTriangles": 66,
+      "bounds": [
+        1271.32877,
+        1716.81178,
+        1554.36851,
+        2021.0217
+      ],
+      "levels": [
+        {
+          "strength": 0.05,
+          "clippedPolygons": 64,
+          "areaAt2K": 206.34245
+        },
+        {
+          "strength": 0.25,
+          "clippedPolygons": 49,
+          "areaAt2K": 152.53433
+        },
+        {
+          "strength": 0.5,
+          "clippedPolygons": 39,
+          "areaAt2K": 93.7149
+        },
+        {
+          "strength": 0.75,
+          "clippedPolygons": 31,
+          "areaAt2K": 46.61243
+        }
+      ],
+      "points": [
+        {
+          "sourceId": 8593,
+          "uvIndex": 9491,
+          "pixel": [
+            1284.75136,
+            2013.60794
+          ],
+          "strength": 0.035807
+        },
+        {
+          "sourceId": 9465,
+          "uvIndex": 9500,
+          "pixel": [
+            1285.12819,
+            2008.98355
+          ],
+          "strength": 0.188507
+        },
+        {
+          "sourceId": 8726,
+          "uvIndex": 9501,
+          "pixel": [
+            1553.8729,
+            1723.80774
+          ],
+          "strength": 0.841481
+        },
+        {
+          "sourceId": 8598,
+          "uvIndex": 9502,
+          "pixel": [
+            1553.64966,
+            1720.32614
+          ],
+          "strength": 0.811844
+        },
+        {
+          "sourceId": 8599,
+          "uvIndex": 9509,
+          "pixel": [
+            1280.26624,
+            2003.71405
+          ],
+          "strength": 0.059046
+        },
+        {
+          "sourceId": 8602,
+          "uvIndex": 9510,
+          "pixel": [
+            1283.14573,
+            2006.1696
+          ],
+          "strength": 0.169834
+        },
+        {
+          "sourceId": 9467,
+          "uvIndex": 9526,
+          "pixel": [
+            1283.74374,
+            2010.12429
+          ],
+          "strength": 0.42024
+        },
+        {
+          "sourceId": 8603,
+          "uvIndex": 9527,
+          "pixel": [
+            1283.20717,
+            2014.33498
+          ],
+          "strength": 0.44942
+        },
+        {
+          "sourceId": 8601,
+          "uvIndex": 9528,
+          "pixel": [
+            1281.99475,
+            2018.75866
+          ],
+          "strength": 0.522255
+        },
+        {
+          "sourceId": 8707,
+          "uvIndex": 9641,
+          "pixel": [
+            1552.14643,
+            1716.81178
+          ],
+          "strength": 0.096308
+        },
+        {
+          "sourceId": 9640,
+          "uvIndex": 9667,
+          "pixel": [
+            1553.80326,
+            1726.08102
+          ],
+          "strength": 0.346196
+        },
+        {
+          "sourceId": 8745,
+          "uvIndex": 9669,
+          "pixel": [
+            1278.4599,
+            2019.71917
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 8737,
+          "uvIndex": 9670,
+          "pixel": [
+            1275.04998,
+            2019.29318
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 8598,
+          "uvIndex": 9671,
+          "pixel": [
+            1274.69363,
+            2020.52813
+          ],
+          "strength": 0.811844
+        },
+        {
+          "sourceId": 8726,
+          "uvIndex": 9672,
+          "pixel": [
+            1278.44147,
+            2021.0217
+          ],
+          "strength": 0.841481
+        },
+        {
+          "sourceId": 8736,
+          "uvIndex": 9673,
+          "pixel": [
+            1279.63955,
+            2004.67251
+          ],
+          "strength": 0.093719
+        },
+        {
+          "sourceId": 8740,
+          "uvIndex": 9674,
+          "pixel": [
+            1282.36749,
+            2006.72461
+          ],
+          "strength": 0.258813
+        },
+        {
+          "sourceId": 8707,
+          "uvIndex": 9675,
+          "pixel": [
+            1271.32877,
+            2018.52723
+          ],
+          "strength": 0.096308
+        },
+        {
+          "sourceId": 8744,
+          "uvIndex": 9676,
+          "pixel": [
+            1272.45107,
+            2017.69165
+          ],
+          "strength": 0.670376
+        },
+        {
+          "sourceId": 9490,
+          "uvIndex": 9677,
+          "pixel": [
+            1283.02285,
+            2010.4192
+          ],
+          "strength": 0.253587
+        },
+        {
+          "sourceId": 8741,
+          "uvIndex": 9680,
+          "pixel": [
+            1281.94355,
+            2014.62784
+          ],
+          "strength": 0.416749
+        },
+        {
+          "sourceId": 8739,
+          "uvIndex": 9681,
+          "pixel": [
+            1280.68813,
+            2018.42483
+          ],
+          "strength": 0.627902
+        },
+        {
+          "sourceId": 9640,
+          "uvIndex": 9682,
+          "pixel": [
+            1280.79462,
+            2020.18816
+          ],
+          "strength": 0.346196
+        },
+        {
+          "sourceId": 9647,
+          "uvIndex": 9683,
+          "pixel": [
+            1279.98976,
+            2019.36077
+          ],
+          "strength": 0.789479
+        },
+        {
+          "sourceId": 9646,
+          "uvIndex": 9685,
+          "pixel": [
+            1271.66259,
+            2016.62259
+          ],
+          "strength": 0.137894
+        },
+        {
+          "sourceId": 8747,
+          "uvIndex": 9688,
+          "pixel": [
+            1275.90605,
+            2016.74547
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9648,
+          "uvIndex": 9689,
+          "pixel": [
+            1275.61728,
+            2017.96813
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 8746,
+          "uvIndex": 9690,
+          "pixel": [
+            1277.11232,
+            2013.27821
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9492,
+          "uvIndex": 9691,
+          "pixel": [
+            1278.06259,
+            2010.4151
+          ],
+          "strength": 0.972329
+        },
+        {
+          "sourceId": 8601,
+          "uvIndex": 10758,
+          "pixel": [
+            1554.36851,
+            1727.78906
+          ],
+          "strength": 0.522255
+        }
+      ]
+    },
+    {
+      "side": "l",
+      "digit": "middle",
+      "sourceVertices": 29,
+      "uvCornerInstances": 37,
+      "incidentTriangles": 74,
+      "bounds": [
+        1386.82778,
+        1786.96806,
+        1562.62605,
+        2025.36141
+      ],
+      "levels": [
+        {
+          "strength": 0.05,
+          "clippedPolygons": 71,
+          "areaAt2K": 210.22101
+        },
+        {
+          "strength": 0.25,
+          "clippedPolygons": 56,
+          "areaAt2K": 152.28057
+        },
+        {
+          "strength": 0.5,
+          "clippedPolygons": 48,
+          "areaAt2K": 113.54207
+        },
+        {
+          "strength": 0.75,
+          "clippedPolygons": 39,
+          "areaAt2K": 77.53524
+        }
+      ],
+      "points": [
+        {
+          "sourceId": 8792,
+          "uvIndex": 9786,
+          "pixel": [
+            1386.82778,
+            2022.79526
+          ],
+          "strength": 0.085142
+        },
+        {
+          "sourceId": 8785,
+          "uvIndex": 9791,
+          "pixel": [
+            1395.48877,
+            2011.79136
+          ],
+          "strength": 0.190553
+        },
+        {
+          "sourceId": 8786,
+          "uvIndex": 9792,
+          "pixel": [
+            1398.76147,
+            2016.40755
+          ],
+          "strength": 0.07706
+        },
+        {
+          "sourceId": 9656,
+          "uvIndex": 9793,
+          "pixel": [
+            1562.52774,
+            1790.14042
+          ],
+          "strength": 0.306946
+        },
+        {
+          "sourceId": 8792,
+          "uvIndex": 9794,
+          "pixel": [
+            1562.62605,
+            1786.96806
+          ],
+          "strength": 0.085142
+        },
+        {
+          "sourceId": 9504,
+          "uvIndex": 9800,
+          "pixel": [
+            1393.38138,
+            2009.07571
+          ],
+          "strength": 0.107878
+        },
+        {
+          "sourceId": 8918,
+          "uvIndex": 9801,
+          "pixel": [
+            1560.84429,
+            1799.4199
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 8790,
+          "uvIndex": 9802,
+          "pixel": [
+            1562.05875,
+            1796.2455
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 8791,
+          "uvIndex": 9809,
+          "pixel": [
+            1387.01619,
+            2009.92154
+          ],
+          "strength": 0.032981
+        },
+        {
+          "sourceId": 8794,
+          "uvIndex": 9810,
+          "pixel": [
+            1390.10662,
+            2009.24979
+          ],
+          "strength": 0.093144
+        },
+        {
+          "sourceId": 9506,
+          "uvIndex": 9826,
+          "pixel": [
+            1392.73421,
+            2010.06285
+          ],
+          "strength": 0.273672
+        },
+        {
+          "sourceId": 8795,
+          "uvIndex": 9827,
+          "pixel": [
+            1395.39456,
+            2013.43386
+          ],
+          "strength": 0.658781
+        },
+        {
+          "sourceId": 8793,
+          "uvIndex": 9828,
+          "pixel": [
+            1397.38522,
+            2017.64659
+          ],
+          "strength": 0.867749
+        },
+        {
+          "sourceId": 8899,
+          "uvIndex": 9941,
+          "pixel": [
+            1562.62605,
+            1792.84992
+          ],
+          "strength": 0.959504
+        },
+        {
+          "sourceId": 9679,
+          "uvIndex": 9967,
+          "pixel": [
+            1560.00051,
+            1801.20371
+          ],
+          "strength": 0.998196
+        },
+        {
+          "sourceId": 8937,
+          "uvIndex": 9969,
+          "pixel": [
+            1396.41242,
+            2021.76717
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 8929,
+          "uvIndex": 9970,
+          "pixel": [
+            1394.16986,
+            2023.29907
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 8790,
+          "uvIndex": 9971,
+          "pixel": [
+            1394.80269,
+            2024.30464
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 8918,
+          "uvIndex": 9972,
+          "pixel": [
+            1397.23571,
+            2021.84499
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 8928,
+          "uvIndex": 9973,
+          "pixel": [
+            1387.25376,
+            2010.73459
+          ],
+          "strength": 0.094652
+        },
+        {
+          "sourceId": 8932,
+          "uvIndex": 9974,
+          "pixel": [
+            1390.02675,
+            2009.81094
+          ],
+          "strength": 0.116206
+        },
+        {
+          "sourceId": 8899,
+          "uvIndex": 9975,
+          "pixel": [
+            1391.45626,
+            2025.36141
+          ],
+          "strength": 0.959504
+        },
+        {
+          "sourceId": 8936,
+          "uvIndex": 9976,
+          "pixel": [
+            1391.98874,
+            2024.1879
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9529,
+          "uvIndex": 9977,
+          "pixel": [
+            1392.5847,
+            2010.90253
+          ],
+          "strength": 0.406018
+        },
+        {
+          "sourceId": 8930,
+          "uvIndex": 9978,
+          "pixel": [
+            1388.22246,
+            2022.92429
+          ],
+          "strength": 0.303712
+        },
+        {
+          "sourceId": 8933,
+          "uvIndex": 9980,
+          "pixel": [
+            1394.72691,
+            2014.58483
+          ],
+          "strength": 0.951506
+        },
+        {
+          "sourceId": 8931,
+          "uvIndex": 9981,
+          "pixel": [
+            1396.7401,
+            2018.2569
+          ],
+          "strength": 0.995932
+        },
+        {
+          "sourceId": 9679,
+          "uvIndex": 9982,
+          "pixel": [
+            1397.64941,
+            2020.03456
+          ],
+          "strength": 0.998196
+        },
+        {
+          "sourceId": 9686,
+          "uvIndex": 9983,
+          "pixel": [
+            1396.88141,
+            2020.37658
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9685,
+          "uvIndex": 9985,
+          "pixel": [
+            1389.7216,
+            2024.18176
+          ],
+          "strength": 0.740225
+        },
+        {
+          "sourceId": 9656,
+          "uvIndex": 9986,
+          "pixel": [
+            1388.80205,
+            2025.1095
+          ],
+          "strength": 0.306946
+        },
+        {
+          "sourceId": 8939,
+          "uvIndex": 9988,
+          "pixel": [
+            1392.50688,
+            2020.62438
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9687,
+          "uvIndex": 9989,
+          "pixel": [
+            1393.59027,
+            2022.27302
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 8938,
+          "uvIndex": 9990,
+          "pixel": [
+            1390.60838,
+            2017.06291
+          ],
+          "strength": 0.995376
+        },
+        {
+          "sourceId": 9531,
+          "uvIndex": 9991,
+          "pixel": [
+            1388.93926,
+            2013.92333
+          ],
+          "strength": 0.615152
+        },
+        {
+          "sourceId": 8786,
+          "uvIndex": 10766,
+          "pixel": [
+            1556.79744,
+            1803.46675
+          ],
+          "strength": 0.07706
+        },
+        {
+          "sourceId": 8793,
+          "uvIndex": 10776,
+          "pixel": [
+            1558.8311,
+            1803.55891
+          ],
+          "strength": 0.867749
+        }
+      ]
+    },
+    {
+      "side": "l",
+      "digit": "ring",
+      "sourceVertices": 38,
+      "uvCornerInstances": 45,
+      "incidentTriangles": 92,
+      "bounds": [
+        1445.5296,
+        1849.25184,
+        1537.42336,
+        1963.14522
+      ],
+      "levels": [
+        {
+          "strength": 0.05,
+          "clippedPolygons": 88,
+          "areaAt2K": 239.52208
+        },
+        {
+          "strength": 0.25,
+          "clippedPolygons": 67,
+          "areaAt2K": 169.61848
+        },
+        {
+          "strength": 0.5,
+          "clippedPolygons": 46,
+          "areaAt2K": 121.29642
+        },
+        {
+          "strength": 0.75,
+          "clippedPolygons": 39,
+          "areaAt2K": 80.24307
+        }
+      ],
+      "points": [
+        {
+          "sourceId": 8984,
+          "uvIndex": 10086,
+          "pixel": [
+            1456.4864,
+            1962.74381
+          ],
+          "strength": 0.109169
+        },
+        {
+          "sourceId": 8988,
+          "uvIndex": 10087,
+          "pixel": [
+            1453.1543,
+            1960.57702
+          ],
+          "strength": 0.064907
+        },
+        {
+          "sourceId": 9695,
+          "uvIndex": 10093,
+          "pixel": [
+            1536.23757,
+            1852.0576
+          ],
+          "strength": 0.251415
+        },
+        {
+          "sourceId": 8984,
+          "uvIndex": 10094,
+          "pixel": [
+            1537.42336,
+            1849.25184
+          ],
+          "strength": 0.109169
+        },
+        {
+          "sourceId": 9001,
+          "uvIndex": 10098,
+          "pixel": [
+            1450.46528,
+            1946.09357
+          ],
+          "strength": 0.066421
+        },
+        {
+          "sourceId": 8980,
+          "uvIndex": 10099,
+          "pixel": [
+            1451.42579,
+            1947.1319
+          ],
+          "strength": 0.201922
+        },
+        {
+          "sourceId": 9543,
+          "uvIndex": 10100,
+          "pixel": [
+            1455.8761,
+            1947.85075
+          ],
+          "strength": 0.098351
+        },
+        {
+          "sourceId": 9110,
+          "uvIndex": 10101,
+          "pixel": [
+            1532.42829,
+            1858.82829
+          ],
+          "strength": 0.376594
+        },
+        {
+          "sourceId": 8982,
+          "uvIndex": 10102,
+          "pixel": [
+            1533.99296,
+            1856.36045
+          ],
+          "strength": 0.221836
+        },
+        {
+          "sourceId": 8998,
+          "uvIndex": 10106,
+          "pixel": [
+            1445.5296,
+            1952.04301
+          ],
+          "strength": 0.029675
+        },
+        {
+          "sourceId": 8975,
+          "uvIndex": 10107,
+          "pixel": [
+            1447.00211,
+            1953.04448
+          ],
+          "strength": 0.170002
+        },
+        {
+          "sourceId": 8981,
+          "uvIndex": 10108,
+          "pixel": [
+            1448.1961,
+            1949.17171
+          ],
+          "strength": 0.097391
+        },
+        {
+          "sourceId": 8983,
+          "uvIndex": 10109,
+          "pixel": [
+            1449.06854,
+            1950.03802
+          ],
+          "strength": 0.245291
+        },
+        {
+          "sourceId": 8986,
+          "uvIndex": 10110,
+          "pixel": [
+            1452.16717,
+            1948.20506
+          ],
+          "strength": 0.420465
+        },
+        {
+          "sourceId": 8993,
+          "uvIndex": 10111,
+          "pixel": [
+            1448.12646,
+            1953.68141
+          ],
+          "strength": 0.252741
+        },
+        {
+          "sourceId": 9545,
+          "uvIndex": 10126,
+          "pixel": [
+            1456.23245,
+            1948.90547
+          ],
+          "strength": 0.513354
+        },
+        {
+          "sourceId": 8987,
+          "uvIndex": 10127,
+          "pixel": [
+            1460.04378,
+            1951.1337
+          ],
+          "strength": 0.557228
+        },
+        {
+          "sourceId": 8985,
+          "uvIndex": 10128,
+          "pixel": [
+            1462.34982,
+            1953.40083
+          ],
+          "strength": 0.774929
+        },
+        {
+          "sourceId": 9544,
+          "uvIndex": 10130,
+          "pixel": [
+            1449.8304,
+            1957.376
+          ],
+          "strength": 0.027738
+        },
+        {
+          "sourceId": 9091,
+          "uvIndex": 10241,
+          "pixel": [
+            1535.42861,
+            1853.66733
+          ],
+          "strength": 0.391687
+        },
+        {
+          "sourceId": 9718,
+          "uvIndex": 10267,
+          "pixel": [
+            1530.91482,
+            1860.39091
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9129,
+          "uvIndex": 10269,
+          "pixel": [
+            1462.55667,
+            1957.9433
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9121,
+          "uvIndex": 10270,
+          "pixel": [
+            1461.45894,
+            1959.71482
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 8982,
+          "uvIndex": 10271,
+          "pixel": [
+            1462.61811,
+            1960.59546
+          ],
+          "strength": 0.221836
+        },
+        {
+          "sourceId": 9110,
+          "uvIndex": 10272,
+          "pixel": [
+            1463.90835,
+            1958.18086
+          ],
+          "strength": 0.376594
+        },
+        {
+          "sourceId": 9120,
+          "uvIndex": 10273,
+          "pixel": [
+            1450.0352,
+            1950.94528
+          ],
+          "strength": 0.393579
+        },
+        {
+          "sourceId": 9124,
+          "uvIndex": 10274,
+          "pixel": [
+            1452.52966,
+            1948.94234
+          ],
+          "strength": 0.476221
+        },
+        {
+          "sourceId": 9091,
+          "uvIndex": 10275,
+          "pixel": [
+            1460.71347,
+            1962.62298
+          ],
+          "strength": 0.391687
+        },
+        {
+          "sourceId": 9128,
+          "uvIndex": 10276,
+          "pixel": [
+            1459.95571,
+            1961.43104
+          ],
+          "strength": 0.996034
+        },
+        {
+          "sourceId": 9568,
+          "uvIndex": 10277,
+          "pixel": [
+            1456.05222,
+            1949.73286
+          ],
+          "strength": 0.740614
+        },
+        {
+          "sourceId": 9122,
+          "uvIndex": 10278,
+          "pixel": [
+            1456.1792,
+            1961.35936
+          ],
+          "strength": 0.367481
+        },
+        {
+          "sourceId": 9126,
+          "uvIndex": 10279,
+          "pixel": [
+            1453.65402,
+            1959.85613
+          ],
+          "strength": 0.187363
+        },
+        {
+          "sourceId": 9125,
+          "uvIndex": 10280,
+          "pixel": [
+            1459.49082,
+            1952.03482
+          ],
+          "strength": 0.889282
+        },
+        {
+          "sourceId": 9123,
+          "uvIndex": 10281,
+          "pixel": [
+            1461.47942,
+            1954.43507
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9718,
+          "uvIndex": 10282,
+          "pixel": [
+            1463.94931,
+            1956.15334
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9725,
+          "uvIndex": 10283,
+          "pixel": [
+            1462.39283,
+            1956.57728
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9569,
+          "uvIndex": 10284,
+          "pixel": [
+            1450.50214,
+            1956.88448
+          ],
+          "strength": 0.243721
+        },
+        {
+          "sourceId": 9724,
+          "uvIndex": 10285,
+          "pixel": [
+            1458.45453,
+            1961.6215
+          ],
+          "strength": 0.764945
+        },
+        {
+          "sourceId": 9695,
+          "uvIndex": 10286,
+          "pixel": [
+            1459.19181,
+            1963.14522
+          ],
+          "strength": 0.251415
+        },
+        {
+          "sourceId": 9127,
+          "uvIndex": 10287,
+          "pixel": [
+            1448.88832,
+            1953.8985
+          ],
+          "strength": 0.209562
+        },
+        {
+          "sourceId": 9131,
+          "uvIndex": 10288,
+          "pixel": [
+            1458.77402,
+            1957.64224
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9726,
+          "uvIndex": 10289,
+          "pixel": [
+            1460.16256,
+            1958.76454
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9130,
+          "uvIndex": 10290,
+          "pixel": [
+            1456.92467,
+            1956.21888
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9570,
+          "uvIndex": 10291,
+          "pixel": [
+            1453.91206,
+            1953.85958
+          ],
+          "strength": 0.999305
+        },
+        {
+          "sourceId": 8985,
+          "uvIndex": 10794,
+          "pixel": [
+            1528.12954,
+            1862.29555
+          ],
+          "strength": 0.774929
+        }
+      ]
+    },
+    {
+      "side": "l",
+      "digit": "pinky",
+      "sourceVertices": 26,
+      "uvCornerInstances": 26,
+      "incidentTriangles": 74,
+      "bounds": [
+        1459.03411,
+        1876.13184,
+        1471.88122,
+        1884.20096
+      ],
+      "levels": [
+        {
+          "strength": 0.05,
+          "clippedPolygons": 67,
+          "areaAt2K": 95.88535
+        },
+        {
+          "strength": 0.25,
+          "clippedPolygons": 60,
+          "areaAt2K": 63.97492
+        },
+        {
+          "strength": 0.5,
+          "clippedPolygons": 47,
+          "areaAt2K": 38.61521
+        },
+        {
+          "strength": 0.75,
+          "clippedPolygons": 35,
+          "areaAt2K": 17.37826
+        }
+      ],
+      "points": [
+        {
+          "sourceId": 9272,
+          "uvIndex": 10368,
+          "pixel": [
+            1460.43085,
+            1876.13184
+          ],
+          "strength": 0.032252
+        },
+        {
+          "sourceId": 9275,
+          "uvIndex": 10373,
+          "pixel": [
+            1459.03411,
+            1878.74509
+          ],
+          "strength": 0.029619
+        },
+        {
+          "sourceId": 9193,
+          "uvIndex": 10396,
+          "pixel": [
+            1462.46246,
+            1876.91008
+          ],
+          "strength": 0.057402
+        },
+        {
+          "sourceId": 9172,
+          "uvIndex": 10397,
+          "pixel": [
+            1463.69946,
+            1877.4569
+          ],
+          "strength": 0.20868
+        },
+        {
+          "sourceId": 9302,
+          "uvIndex": 10399,
+          "pixel": [
+            1471.75834,
+            1879.41274
+          ],
+          "strength": 0.465149
+        },
+        {
+          "sourceId": 9174,
+          "uvIndex": 10400,
+          "pixel": [
+            1471.88122,
+            1881.71059
+          ],
+          "strength": 0.895346
+        },
+        {
+          "sourceId": 9196,
+          "uvIndex": 10403,
+          "pixel": [
+            1461.00634,
+            1879.33901
+          ],
+          "strength": 0.368045
+        },
+        {
+          "sourceId": 9190,
+          "uvIndex": 10404,
+          "pixel": [
+            1460.29158,
+            1882.33523
+          ],
+          "strength": 0.276117
+        },
+        {
+          "sourceId": 9167,
+          "uvIndex": 10405,
+          "pixel": [
+            1461.74362,
+            1882.5216
+          ],
+          "strength": 0.53264
+        },
+        {
+          "sourceId": 9173,
+          "uvIndex": 10406,
+          "pixel": [
+            1462.24538,
+            1879.7056
+          ],
+          "strength": 0.658079
+        },
+        {
+          "sourceId": 9175,
+          "uvIndex": 10407,
+          "pixel": [
+            1462.92736,
+            1879.92269
+          ],
+          "strength": 0.811631
+        },
+        {
+          "sourceId": 9178,
+          "uvIndex": 10408,
+          "pixel": [
+            1464.10086,
+            1877.57978
+          ],
+          "strength": 0.2669
+        },
+        {
+          "sourceId": 9185,
+          "uvIndex": 10409,
+          "pixel": [
+            1462.56896,
+            1882.55232
+          ],
+          "strength": 0.700276
+        },
+        {
+          "sourceId": 9321,
+          "uvIndex": 10573,
+          "pixel": [
+            1470.99443,
+            1879.70765
+          ],
+          "strength": 0.959223
+        },
+        {
+          "sourceId": 9313,
+          "uvIndex": 10574,
+          "pixel": [
+            1470.8224,
+            1881.58362
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9312,
+          "uvIndex": 10575,
+          "pixel": [
+            1463.51104,
+            1879.98618
+          ],
+          "strength": 0.916108
+        },
+        {
+          "sourceId": 9316,
+          "uvIndex": 10576,
+          "pixel": [
+            1464.70912,
+            1877.91155
+          ],
+          "strength": 0.21174
+        },
+        {
+          "sourceId": 9320,
+          "uvIndex": 10577,
+          "pixel": [
+            1470.22029,
+            1883.43706
+          ],
+          "strength": 0.566261
+        },
+        {
+          "sourceId": 9315,
+          "uvIndex": 10582,
+          "pixel": [
+            1469.45434,
+            1877.94022
+          ],
+          "strength": 0.027745
+        },
+        {
+          "sourceId": 9764,
+          "uvIndex": 10583,
+          "pixel": [
+            1470.36979,
+            1878.6263
+          ],
+          "strength": 0.268474
+        },
+        {
+          "sourceId": 9763,
+          "uvIndex": 10585,
+          "pixel": [
+            1469.38061,
+            1884.20096
+          ],
+          "strength": 0.118563
+        },
+        {
+          "sourceId": 9319,
+          "uvIndex": 10586,
+          "pixel": [
+            1463.18541,
+            1882.60966
+          ],
+          "strength": 0.626692
+        },
+        {
+          "sourceId": 9323,
+          "uvIndex": 10587,
+          "pixel": [
+            1468.63514,
+            1881.11667
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9765,
+          "uvIndex": 10588,
+          "pixel": [
+            1469.47482,
+            1881.21907
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9322,
+          "uvIndex": 10589,
+          "pixel": [
+            1467.16877,
+            1880.98765
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 9609,
+          "uvIndex": 10590,
+          "pixel": [
+            1465.12486,
+            1880.63949
+          ],
+          "strength": 1
+        }
+      ]
+    },
+    {
+      "side": "r",
+      "digit": "thumb",
+      "sourceVertices": 14,
+      "uvCornerInstances": 14,
+      "incidentTriangles": 45,
+      "bounds": [
+        1091.8912,
+        1919.76858,
+        1106.86413,
+        1936.30413
+      ],
+      "levels": [
+        {
+          "strength": 0.05,
+          "clippedPolygons": 39,
+          "areaAt2K": 208.17477
+        },
+        {
+          "strength": 0.25,
+          "clippedPolygons": 28,
+          "areaAt2K": 138.43888
+        },
+        {
+          "strength": 0.5,
+          "clippedPolygons": 24,
+          "areaAt2K": 82.79993
+        },
+        {
+          "strength": 0.75,
+          "clippedPolygons": 16,
+          "areaAt2K": 35.99303
+        }
+      ],
+      "points": [
+        {
+          "sourceId": 2743,
+          "uvIndex": 3381,
+          "pixel": [
+            1091.8912,
+            1920.29286
+          ],
+          "strength": 0.020905
+        },
+        {
+          "sourceId": 2690,
+          "uvIndex": 3390,
+          "pixel": [
+            1098.36493,
+            1919.76858
+          ],
+          "strength": 0.022441
+        },
+        {
+          "sourceId": 2673,
+          "uvIndex": 3391,
+          "pixel": [
+            1099.29062,
+            1921.29434
+          ],
+          "strength": 0.057122
+        },
+        {
+          "sourceId": 2696,
+          "uvIndex": 3411,
+          "pixel": [
+            1092.91725,
+            1921.46637
+          ],
+          "strength": 0.155222
+        },
+        {
+          "sourceId": 2679,
+          "uvIndex": 3412,
+          "pixel": [
+            1093.77536,
+            1922.55795
+          ],
+          "strength": 0.340713
+        },
+        {
+          "sourceId": 2681,
+          "uvIndex": 3414,
+          "pixel": [
+            1094.63347,
+            1923.59219
+          ],
+          "strength": 0.547755
+        },
+        {
+          "sourceId": 2688,
+          "uvIndex": 3415,
+          "pixel": [
+            1099.78829,
+            1922.2999
+          ],
+          "strength": 0.156339
+        },
+        {
+          "sourceId": 2767,
+          "uvIndex": 3492,
+          "pixel": [
+            1102.62272,
+            1936.30413
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2766,
+          "uvIndex": 3494,
+          "pixel": [
+            1095.16595,
+            1924.38682
+          ],
+          "strength": 0.693935
+        },
+        {
+          "sourceId": 2774,
+          "uvIndex": 3496,
+          "pixel": [
+            1105.83398,
+            1934.26637
+          ],
+          "strength": 0.942668
+        },
+        {
+          "sourceId": 2768,
+          "uvIndex": 3498,
+          "pixel": [
+            1106.86413,
+            1931.6695
+          ],
+          "strength": 0.185486
+        },
+        {
+          "sourceId": 2773,
+          "uvIndex": 3501,
+          "pixel": [
+            1099.92141,
+            1922.77709
+          ],
+          "strength": 0.030991
+        },
+        {
+          "sourceId": 2777,
+          "uvIndex": 3502,
+          "pixel": [
+            1101.50246,
+            1934.22746
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2776,
+          "uvIndex": 3503,
+          "pixel": [
+            1099.37869,
+            1930.28506
+          ],
+          "strength": 1
+        }
+      ]
+    },
+    {
+      "side": "r",
+      "digit": "index",
+      "sourceVertices": 25,
+      "uvCornerInstances": 30,
+      "incidentTriangles": 66,
+      "bounds": [
+        748.42317,
+        1715.81645,
+        1031.46291,
+        2020.02842
+      ],
+      "levels": [
+        {
+          "strength": 0.05,
+          "clippedPolygons": 64,
+          "areaAt2K": 206.34325
+        },
+        {
+          "strength": 0.25,
+          "clippedPolygons": 49,
+          "areaAt2K": 152.53691
+        },
+        {
+          "strength": 0.5,
+          "clippedPolygons": 39,
+          "areaAt2K": 93.71923
+        },
+        {
+          "strength": 0.75,
+          "clippedPolygons": 31,
+          "areaAt2K": 46.6163
+        }
+      ],
+      "points": [
+        {
+          "sourceId": 1925,
+          "uvIndex": 2257,
+          "pixel": [
+            1018.04032,
+            2012.61466
+          ],
+          "strength": 0.035807
+        },
+        {
+          "sourceId": 2797,
+          "uvIndex": 2264,
+          "pixel": [
+            1017.66349,
+            2007.99027
+          ],
+          "strength": 0.188507
+        },
+        {
+          "sourceId": 2058,
+          "uvIndex": 2267,
+          "pixel": [
+            748.91878,
+            1722.81446
+          ],
+          "strength": 0.841481
+        },
+        {
+          "sourceId": 1930,
+          "uvIndex": 2270,
+          "pixel": [
+            749.14202,
+            1719.33286
+          ],
+          "strength": 0.811844
+        },
+        {
+          "sourceId": 1934,
+          "uvIndex": 2275,
+          "pixel": [
+            1019.64595,
+            2005.17632
+          ],
+          "strength": 0.169834
+        },
+        {
+          "sourceId": 1931,
+          "uvIndex": 2276,
+          "pixel": [
+            1022.52544,
+            2002.72077
+          ],
+          "strength": 0.059046
+        },
+        {
+          "sourceId": 2799,
+          "uvIndex": 2292,
+          "pixel": [
+            1019.04794,
+            2009.13101
+          ],
+          "strength": 0.42024
+        },
+        {
+          "sourceId": 1933,
+          "uvIndex": 2293,
+          "pixel": [
+            1020.79693,
+            2017.76538
+          ],
+          "strength": 0.522255
+        },
+        {
+          "sourceId": 1935,
+          "uvIndex": 2294,
+          "pixel": [
+            1019.58451,
+            2013.3417
+          ],
+          "strength": 0.44942
+        },
+        {
+          "sourceId": 2039,
+          "uvIndex": 2408,
+          "pixel": [
+            750.64525,
+            1715.81645
+          ],
+          "strength": 0.096308
+        },
+        {
+          "sourceId": 2972,
+          "uvIndex": 2433,
+          "pixel": [
+            748.98842,
+            1725.0857
+          ],
+          "strength": 0.346196
+        },
+        {
+          "sourceId": 2077,
+          "uvIndex": 2435,
+          "pixel": [
+            1024.33178,
+            2018.72589
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2058,
+          "uvIndex": 2436,
+          "pixel": [
+            1024.35021,
+            2020.02842
+          ],
+          "strength": 0.841481
+        },
+        {
+          "sourceId": 1930,
+          "uvIndex": 2437,
+          "pixel": [
+            1028.09805,
+            2019.53485
+          ],
+          "strength": 0.811844
+        },
+        {
+          "sourceId": 2069,
+          "uvIndex": 2438,
+          "pixel": [
+            1027.7417,
+            2018.2999
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2072,
+          "uvIndex": 2439,
+          "pixel": [
+            1020.42419,
+            2005.73133
+          ],
+          "strength": 0.258813
+        },
+        {
+          "sourceId": 2068,
+          "uvIndex": 2440,
+          "pixel": [
+            1023.15213,
+            2003.67923
+          ],
+          "strength": 0.093719
+        },
+        {
+          "sourceId": 2039,
+          "uvIndex": 2441,
+          "pixel": [
+            1031.46291,
+            2017.53395
+          ],
+          "strength": 0.096308
+        },
+        {
+          "sourceId": 2076,
+          "uvIndex": 2442,
+          "pixel": [
+            1030.34061,
+            2016.69837
+          ],
+          "strength": 0.670376
+        },
+        {
+          "sourceId": 2822,
+          "uvIndex": 2443,
+          "pixel": [
+            1019.76883,
+            2009.42592
+          ],
+          "strength": 0.253587
+        },
+        {
+          "sourceId": 2071,
+          "uvIndex": 2446,
+          "pixel": [
+            1022.10355,
+            2017.4295
+          ],
+          "strength": 0.627902
+        },
+        {
+          "sourceId": 2073,
+          "uvIndex": 2447,
+          "pixel": [
+            1020.84813,
+            2013.63456
+          ],
+          "strength": 0.416749
+        },
+        {
+          "sourceId": 2972,
+          "uvIndex": 2448,
+          "pixel": [
+            1021.99706,
+            2019.19488
+          ],
+          "strength": 0.346196
+        },
+        {
+          "sourceId": 2979,
+          "uvIndex": 2449,
+          "pixel": [
+            1022.80192,
+            2018.36749
+          ],
+          "strength": 0.789479
+        },
+        {
+          "sourceId": 2978,
+          "uvIndex": 2451,
+          "pixel": [
+            1031.12909,
+            2015.62726
+          ],
+          "strength": 0.137894
+        },
+        {
+          "sourceId": 2980,
+          "uvIndex": 2454,
+          "pixel": [
+            1027.1744,
+            2016.97485
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2079,
+          "uvIndex": 2455,
+          "pixel": [
+            1026.88563,
+            2015.75219
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2078,
+          "uvIndex": 2456,
+          "pixel": [
+            1025.67936,
+            2012.28288
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2824,
+          "uvIndex": 2457,
+          "pixel": [
+            1024.72909,
+            2009.42182
+          ],
+          "strength": 0.972329
+        },
+        {
+          "sourceId": 1933,
+          "uvIndex": 3524,
+          "pixel": [
+            748.42317,
+            1726.79373
+          ],
+          "strength": 0.522255
+        }
+      ]
+    },
+    {
+      "side": "r",
+      "digit": "middle",
+      "sourceVertices": 29,
+      "uvCornerInstances": 37,
+      "incidentTriangles": 74,
+      "bounds": [
+        740.16358,
+        1785.97274,
+        915.9639,
+        2024.36813
+      ],
+      "levels": [
+        {
+          "strength": 0.05,
+          "clippedPolygons": 71,
+          "areaAt2K": 210.21857
+        },
+        {
+          "strength": 0.25,
+          "clippedPolygons": 56,
+          "areaAt2K": 152.277
+        },
+        {
+          "strength": 0.5,
+          "clippedPolygons": 48,
+          "areaAt2K": 113.54666
+        },
+        {
+          "strength": 0.75,
+          "clippedPolygons": 39,
+          "areaAt2K": 77.54015
+        }
+      ],
+      "points": [
+        {
+          "sourceId": 2124,
+          "uvIndex": 2552,
+          "pixel": [
+            915.9639,
+            2021.80198
+          ],
+          "strength": 0.085142
+        },
+        {
+          "sourceId": 2118,
+          "uvIndex": 2556,
+          "pixel": [
+            904.03226,
+            2015.41427
+          ],
+          "strength": 0.07706
+        },
+        {
+          "sourceId": 2117,
+          "uvIndex": 2557,
+          "pixel": [
+            907.30291,
+            2010.79808
+          ],
+          "strength": 0.190553
+        },
+        {
+          "sourceId": 2988,
+          "uvIndex": 2559,
+          "pixel": [
+            740.26189,
+            1789.14714
+          ],
+          "strength": 0.306946
+        },
+        {
+          "sourceId": 2124,
+          "uvIndex": 2562,
+          "pixel": [
+            740.16358,
+            1785.97274
+          ],
+          "strength": 0.085142
+        },
+        {
+          "sourceId": 2836,
+          "uvIndex": 2564,
+          "pixel": [
+            909.4103,
+            2008.08243
+          ],
+          "strength": 0.107878
+        },
+        {
+          "sourceId": 2250,
+          "uvIndex": 2567,
+          "pixel": [
+            741.94739,
+            1798.42662
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2122,
+          "uvIndex": 2570,
+          "pixel": [
+            740.73088,
+            1795.25222
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2126,
+          "uvIndex": 2575,
+          "pixel": [
+            912.68506,
+            2008.25651
+          ],
+          "strength": 0.093144
+        },
+        {
+          "sourceId": 2123,
+          "uvIndex": 2576,
+          "pixel": [
+            915.77549,
+            2008.92621
+          ],
+          "strength": 0.032981
+        },
+        {
+          "sourceId": 2838,
+          "uvIndex": 2592,
+          "pixel": [
+            910.05747,
+            2009.06957
+          ],
+          "strength": 0.273672
+        },
+        {
+          "sourceId": 2125,
+          "uvIndex": 2593,
+          "pixel": [
+            905.40646,
+            2016.65331
+          ],
+          "strength": 0.867749
+        },
+        {
+          "sourceId": 2127,
+          "uvIndex": 2594,
+          "pixel": [
+            907.39712,
+            2012.43853
+          ],
+          "strength": 0.658781
+        },
+        {
+          "sourceId": 2231,
+          "uvIndex": 2708,
+          "pixel": [
+            740.16358,
+            1791.85664
+          ],
+          "strength": 0.959504
+        },
+        {
+          "sourceId": 3011,
+          "uvIndex": 2733,
+          "pixel": [
+            742.79117,
+            1800.21043
+          ],
+          "strength": 0.998196
+        },
+        {
+          "sourceId": 2269,
+          "uvIndex": 2735,
+          "pixel": [
+            906.37926,
+            2020.77184
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2250,
+          "uvIndex": 2736,
+          "pixel": [
+            905.55597,
+            2020.85171
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2122,
+          "uvIndex": 2737,
+          "pixel": [
+            907.98899,
+            2023.31136
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2261,
+          "uvIndex": 2738,
+          "pixel": [
+            908.62182,
+            2022.30579
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2264,
+          "uvIndex": 2739,
+          "pixel": [
+            912.76493,
+            2008.81766
+          ],
+          "strength": 0.116206
+        },
+        {
+          "sourceId": 2260,
+          "uvIndex": 2740,
+          "pixel": [
+            915.53792,
+            2009.74131
+          ],
+          "strength": 0.094652
+        },
+        {
+          "sourceId": 2231,
+          "uvIndex": 2741,
+          "pixel": [
+            911.33542,
+            2024.36813
+          ],
+          "strength": 0.959504
+        },
+        {
+          "sourceId": 2268,
+          "uvIndex": 2742,
+          "pixel": [
+            910.80294,
+            2023.19462
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2861,
+          "uvIndex": 2743,
+          "pixel": [
+            910.20698,
+            2009.90925
+          ],
+          "strength": 0.406018
+        },
+        {
+          "sourceId": 2262,
+          "uvIndex": 2744,
+          "pixel": [
+            914.56922,
+            2021.92896
+          ],
+          "strength": 0.303712
+        },
+        {
+          "sourceId": 2263,
+          "uvIndex": 2746,
+          "pixel": [
+            906.05158,
+            2017.26362
+          ],
+          "strength": 0.995932
+        },
+        {
+          "sourceId": 2265,
+          "uvIndex": 2747,
+          "pixel": [
+            908.06272,
+            2013.59155
+          ],
+          "strength": 0.951506
+        },
+        {
+          "sourceId": 3011,
+          "uvIndex": 2748,
+          "pixel": [
+            905.14227,
+            2019.04128
+          ],
+          "strength": 0.998196
+        },
+        {
+          "sourceId": 3018,
+          "uvIndex": 2749,
+          "pixel": [
+            905.91027,
+            2019.3833
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 3017,
+          "uvIndex": 2751,
+          "pixel": [
+            913.07008,
+            2023.18643
+          ],
+          "strength": 0.740225
+        },
+        {
+          "sourceId": 2988,
+          "uvIndex": 2752,
+          "pixel": [
+            913.98963,
+            2024.11418
+          ],
+          "strength": 0.306946
+        },
+        {
+          "sourceId": 3019,
+          "uvIndex": 2754,
+          "pixel": [
+            909.20141,
+            2021.27974
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2271,
+          "uvIndex": 2755,
+          "pixel": [
+            910.2848,
+            2019.6311
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2270,
+          "uvIndex": 2756,
+          "pixel": [
+            912.1833,
+            2016.06963
+          ],
+          "strength": 0.995376
+        },
+        {
+          "sourceId": 2863,
+          "uvIndex": 2757,
+          "pixel": [
+            913.85242,
+            2012.93005
+          ],
+          "strength": 0.615152
+        },
+        {
+          "sourceId": 2118,
+          "uvIndex": 3532,
+          "pixel": [
+            745.99219,
+            1802.47142
+          ],
+          "strength": 0.07706
+        },
+        {
+          "sourceId": 2125,
+          "uvIndex": 3542,
+          "pixel": [
+            743.96058,
+            1802.56563
+          ],
+          "strength": 0.867749
+        }
+      ]
+    },
+    {
+      "side": "r",
+      "digit": "ring",
+      "sourceVertices": 38,
+      "uvCornerInstances": 45,
+      "incidentTriangles": 92,
+      "bounds": [
+        765.36832,
+        1848.25651,
+        857.26003,
+        1962.15194
+      ],
+      "levels": [
+        {
+          "strength": 0.05,
+          "clippedPolygons": 88,
+          "areaAt2K": 239.50674
+        },
+        {
+          "strength": 0.25,
+          "clippedPolygons": 67,
+          "areaAt2K": 169.61527
+        },
+        {
+          "strength": 0.5,
+          "clippedPolygons": 46,
+          "areaAt2K": 121.30166
+        },
+        {
+          "strength": 0.75,
+          "clippedPolygons": 39,
+          "areaAt2K": 80.24376
+        }
+      ],
+      "points": [
+        {
+          "sourceId": 2316,
+          "uvIndex": 2852,
+          "pixel": [
+            846.30323,
+            1961.75053
+          ],
+          "strength": 0.109169
+        },
+        {
+          "sourceId": 2320,
+          "uvIndex": 2854,
+          "pixel": [
+            849.63738,
+            1959.58374
+          ],
+          "strength": 0.064907
+        },
+        {
+          "sourceId": 3027,
+          "uvIndex": 2859,
+          "pixel": [
+            766.55411,
+            1851.06432
+          ],
+          "strength": 0.251415
+        },
+        {
+          "sourceId": 2316,
+          "uvIndex": 2862,
+          "pixel": [
+            765.36832,
+            1848.25651
+          ],
+          "strength": 0.109169
+        },
+        {
+          "sourceId": 2875,
+          "uvIndex": 2864,
+          "pixel": [
+            846.91558,
+            1946.85747
+          ],
+          "strength": 0.098351
+        },
+        {
+          "sourceId": 2312,
+          "uvIndex": 2865,
+          "pixel": [
+            851.36589,
+            1946.13862
+          ],
+          "strength": 0.201922
+        },
+        {
+          "sourceId": 2333,
+          "uvIndex": 2866,
+          "pixel": [
+            852.3264,
+            1945.10029
+          ],
+          "strength": 0.066421
+        },
+        {
+          "sourceId": 2442,
+          "uvIndex": 2867,
+          "pixel": [
+            770.36339,
+            1857.83296
+          ],
+          "strength": 0.376594
+        },
+        {
+          "sourceId": 2314,
+          "uvIndex": 2870,
+          "pixel": [
+            768.79872,
+            1855.36717
+          ],
+          "strength": 0.221836
+        },
+        {
+          "sourceId": 2313,
+          "uvIndex": 2872,
+          "pixel": [
+            854.59558,
+            1948.17843
+          ],
+          "strength": 0.097391
+        },
+        {
+          "sourceId": 2307,
+          "uvIndex": 2873,
+          "pixel": [
+            855.78752,
+            1952.0512
+          ],
+          "strength": 0.170002
+        },
+        {
+          "sourceId": 2330,
+          "uvIndex": 2874,
+          "pixel": [
+            857.26003,
+            1951.04768
+          ],
+          "strength": 0.029675
+        },
+        {
+          "sourceId": 2318,
+          "uvIndex": 2875,
+          "pixel": [
+            850.62451,
+            1947.20973
+          ],
+          "strength": 0.420465
+        },
+        {
+          "sourceId": 2315,
+          "uvIndex": 2876,
+          "pixel": [
+            853.72109,
+            1949.04474
+          ],
+          "strength": 0.245291
+        },
+        {
+          "sourceId": 2325,
+          "uvIndex": 2877,
+          "pixel": [
+            854.66522,
+            1952.68813
+          ],
+          "strength": 0.252741
+        },
+        {
+          "sourceId": 2877,
+          "uvIndex": 2892,
+          "pixel": [
+            846.55923,
+            1947.91219
+          ],
+          "strength": 0.513354
+        },
+        {
+          "sourceId": 2317,
+          "uvIndex": 2893,
+          "pixel": [
+            840.44186,
+            1952.40755
+          ],
+          "strength": 0.774929
+        },
+        {
+          "sourceId": 2319,
+          "uvIndex": 2894,
+          "pixel": [
+            842.7479,
+            1950.14042
+          ],
+          "strength": 0.557228
+        },
+        {
+          "sourceId": 2876,
+          "uvIndex": 2896,
+          "pixel": [
+            852.96128,
+            1956.38272
+          ],
+          "strength": 0.027738
+        },
+        {
+          "sourceId": 2423,
+          "uvIndex": 3008,
+          "pixel": [
+            767.36307,
+            1852.67405
+          ],
+          "strength": 0.391687
+        },
+        {
+          "sourceId": 3050,
+          "uvIndex": 3033,
+          "pixel": [
+            771.87686,
+            1859.39763
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2461,
+          "uvIndex": 3035,
+          "pixel": [
+            840.23501,
+            1956.95002
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2442,
+          "uvIndex": 3036,
+          "pixel": [
+            838.88333,
+            1957.18758
+          ],
+          "strength": 0.376594
+        },
+        {
+          "sourceId": 2314,
+          "uvIndex": 3037,
+          "pixel": [
+            840.17357,
+            1959.60218
+          ],
+          "strength": 0.221836
+        },
+        {
+          "sourceId": 2453,
+          "uvIndex": 3038,
+          "pixel": [
+            841.33274,
+            1958.72154
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2456,
+          "uvIndex": 3039,
+          "pixel": [
+            850.26202,
+            1947.94701
+          ],
+          "strength": 0.476221
+        },
+        {
+          "sourceId": 2452,
+          "uvIndex": 3040,
+          "pixel": [
+            852.75648,
+            1949.952
+          ],
+          "strength": 0.393579
+        },
+        {
+          "sourceId": 2423,
+          "uvIndex": 3041,
+          "pixel": [
+            842.07821,
+            1961.6297
+          ],
+          "strength": 0.391687
+        },
+        {
+          "sourceId": 2460,
+          "uvIndex": 3042,
+          "pixel": [
+            842.83597,
+            1960.43571
+          ],
+          "strength": 0.996034
+        },
+        {
+          "sourceId": 2900,
+          "uvIndex": 3043,
+          "pixel": [
+            846.73946,
+            1948.73958
+          ],
+          "strength": 0.740614
+        },
+        {
+          "sourceId": 2454,
+          "uvIndex": 3044,
+          "pixel": [
+            846.61248,
+            1960.36608
+          ],
+          "strength": 0.367481
+        },
+        {
+          "sourceId": 2458,
+          "uvIndex": 3045,
+          "pixel": [
+            849.13766,
+            1958.86285
+          ],
+          "strength": 0.187363
+        },
+        {
+          "sourceId": 2455,
+          "uvIndex": 3046,
+          "pixel": [
+            841.31226,
+            1953.43974
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2457,
+          "uvIndex": 3047,
+          "pixel": [
+            843.29882,
+            1951.04154
+          ],
+          "strength": 0.889282
+        },
+        {
+          "sourceId": 3050,
+          "uvIndex": 3048,
+          "pixel": [
+            838.84237,
+            1955.16006
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 3057,
+          "uvIndex": 3049,
+          "pixel": [
+            840.39885,
+            1955.584
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2901,
+          "uvIndex": 3050,
+          "pixel": [
+            852.28954,
+            1955.8912
+          ],
+          "strength": 0.243721
+        },
+        {
+          "sourceId": 3056,
+          "uvIndex": 3051,
+          "pixel": [
+            844.33715,
+            1960.62822
+          ],
+          "strength": 0.764945
+        },
+        {
+          "sourceId": 3027,
+          "uvIndex": 3052,
+          "pixel": [
+            843.59987,
+            1962.15194
+          ],
+          "strength": 0.251415
+        },
+        {
+          "sourceId": 2459,
+          "uvIndex": 3053,
+          "pixel": [
+            853.90336,
+            1952.90317
+          ],
+          "strength": 0.209562
+        },
+        {
+          "sourceId": 3058,
+          "uvIndex": 3054,
+          "pixel": [
+            842.62707,
+            1957.77126
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2463,
+          "uvIndex": 3055,
+          "pixel": [
+            844.01766,
+            1956.64691
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2462,
+          "uvIndex": 3056,
+          "pixel": [
+            845.86701,
+            1955.2256
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2902,
+          "uvIndex": 3057,
+          "pixel": [
+            848.87962,
+            1952.8663
+          ],
+          "strength": 0.999305
+        },
+        {
+          "sourceId": 2317,
+          "uvIndex": 3560,
+          "pixel": [
+            774.66214,
+            1861.30227
+          ],
+          "strength": 0.774929
+        }
+      ]
+    },
+    {
+      "side": "r",
+      "digit": "pinky",
+      "sourceVertices": 26,
+      "uvCornerInstances": 26,
+      "incidentTriangles": 74,
+      "bounds": [
+        830.90842,
+        1875.13856,
+        843.75757,
+        1883.20768
+      ],
+      "levels": [
+        {
+          "strength": 0.05,
+          "clippedPolygons": 67,
+          "areaAt2K": 95.88695
+        },
+        {
+          "strength": 0.25,
+          "clippedPolygons": 60,
+          "areaAt2K": 63.97257
+        },
+        {
+          "strength": 0.5,
+          "clippedPolygons": 47,
+          "areaAt2K": 38.61869
+        },
+        {
+          "strength": 0.75,
+          "clippedPolygons": 35,
+          "areaAt2K": 17.38206
+        }
+      ],
+      "points": [
+        {
+          "sourceId": 2604,
+          "uvIndex": 3134,
+          "pixel": [
+            842.35878,
+            1875.13856
+          ],
+          "strength": 0.032252
+        },
+        {
+          "sourceId": 2607,
+          "uvIndex": 3137,
+          "pixel": [
+            843.75757,
+            1877.74976
+          ],
+          "strength": 0.029619
+        },
+        {
+          "sourceId": 2504,
+          "uvIndex": 3163,
+          "pixel": [
+            839.09222,
+            1876.46362
+          ],
+          "strength": 0.20868
+        },
+        {
+          "sourceId": 2525,
+          "uvIndex": 3164,
+          "pixel": [
+            840.32922,
+            1875.9168
+          ],
+          "strength": 0.057402
+        },
+        {
+          "sourceId": 2634,
+          "uvIndex": 3165,
+          "pixel": [
+            831.03334,
+            1878.41946
+          ],
+          "strength": 0.465149
+        },
+        {
+          "sourceId": 2506,
+          "uvIndex": 3168,
+          "pixel": [
+            830.90842,
+            1880.71731
+          ],
+          "strength": 0.895346
+        },
+        {
+          "sourceId": 2528,
+          "uvIndex": 3169,
+          "pixel": [
+            841.78534,
+            1878.34573
+          ],
+          "strength": 0.368045
+        },
+        {
+          "sourceId": 2505,
+          "uvIndex": 3170,
+          "pixel": [
+            840.5463,
+            1878.71232
+          ],
+          "strength": 0.658079
+        },
+        {
+          "sourceId": 2499,
+          "uvIndex": 3171,
+          "pixel": [
+            841.04806,
+            1881.52832
+          ],
+          "strength": 0.53264
+        },
+        {
+          "sourceId": 2522,
+          "uvIndex": 3172,
+          "pixel": [
+            842.49805,
+            1881.3399
+          ],
+          "strength": 0.276117
+        },
+        {
+          "sourceId": 2510,
+          "uvIndex": 3173,
+          "pixel": [
+            838.69082,
+            1876.5865
+          ],
+          "strength": 0.2669
+        },
+        {
+          "sourceId": 2507,
+          "uvIndex": 3174,
+          "pixel": [
+            839.86432,
+            1878.92941
+          ],
+          "strength": 0.811631
+        },
+        {
+          "sourceId": 2517,
+          "uvIndex": 3175,
+          "pixel": [
+            840.22272,
+            1881.55904
+          ],
+          "strength": 0.700276
+        },
+        {
+          "sourceId": 2653,
+          "uvIndex": 3339,
+          "pixel": [
+            831.79725,
+            1878.71232
+          ],
+          "strength": 0.959223
+        },
+        {
+          "sourceId": 2645,
+          "uvIndex": 3340,
+          "pixel": [
+            831.96928,
+            1880.59034
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2648,
+          "uvIndex": 3341,
+          "pixel": [
+            838.08256,
+            1876.91622
+          ],
+          "strength": 0.21174
+        },
+        {
+          "sourceId": 2644,
+          "uvIndex": 3342,
+          "pixel": [
+            839.28064,
+            1878.9929
+          ],
+          "strength": 0.916108
+        },
+        {
+          "sourceId": 2652,
+          "uvIndex": 3343,
+          "pixel": [
+            832.56934,
+            1882.44378
+          ],
+          "strength": 0.566261
+        },
+        {
+          "sourceId": 2647,
+          "uvIndex": 3347,
+          "pixel": [
+            833.33734,
+            1876.94694
+          ],
+          "strength": 0.027745
+        },
+        {
+          "sourceId": 3096,
+          "uvIndex": 3349,
+          "pixel": [
+            832.42189,
+            1877.63302
+          ],
+          "strength": 0.268474
+        },
+        {
+          "sourceId": 3095,
+          "uvIndex": 3351,
+          "pixel": [
+            833.41107,
+            1883.20768
+          ],
+          "strength": 0.118563
+        },
+        {
+          "sourceId": 2651,
+          "uvIndex": 3352,
+          "pixel": [
+            839.60627,
+            1881.61434
+          ],
+          "strength": 0.626692
+        },
+        {
+          "sourceId": 3097,
+          "uvIndex": 3353,
+          "pixel": [
+            833.31686,
+            1880.22579
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2655,
+          "uvIndex": 3354,
+          "pixel": [
+            834.15654,
+            1880.12339
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2654,
+          "uvIndex": 3355,
+          "pixel": [
+            835.62291,
+            1879.99437
+          ],
+          "strength": 1
+        },
+        {
+          "sourceId": 2941,
+          "uvIndex": 3356,
+          "pixel": [
+            837.66682,
+            1879.64621
+          ],
+          "strength": 1
+        }
+      ]
+    }
+  ]
+}

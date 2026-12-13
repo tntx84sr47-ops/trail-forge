@@ -1,0 +1,26 @@
+{
+  "status": "ACTUAL_CPU_SKIN_TRANSFER_COMPARISON_NOT_FINAL_RENDER",
+  "source": "213400bab6875dff3e11a3b4f117d18af0497822",
+  "texture": "63ee7650e205e78eb1dc7c770330cc6999276a06",
+  "image": "7c381e65b8326014aa1b1ad73cadc27105981f7f",
+  "generator": "3509d472f31fbbd803fdec83f2d4e68e1693de9c",
+  "dimensions": [
+    840,
+    420
+  ],
+  "left": "actual GLB COLOR_0 times original factor",
+  "right": "existing baked albedo, neutral factor, no vertex tint",
+  "metrics": {
+    "visibleSkinPixelsPerPanel": 76879,
+    "maxChannelDifference": 4,
+    "RMSE8bit": 0.4417587819395038,
+    "pixelsWithAnyChannelDifferenceAbove3": 9
+  },
+  "method": "skin-only orthographic CPU raster, +Z camera, shared Lambert lighting, actual GLB normals, bilinear linear-space texture lookup; excludes hair, eyes, wardrobe and PBR specular",
+  "limitations": [
+    "no hair/eye/garment rendered; not a full character or game/Blender frame",
+    "no final art, no new textures or identity selection; skin-only comparison of existing father-a opt-in",
+    "CPU renderer simplified; no visual acceptance, no Node CLI"
+  ],
+  "suggestions": "Actual selected father material review in Blender; avoid double tint. H01 starter lock unchanged."
+}

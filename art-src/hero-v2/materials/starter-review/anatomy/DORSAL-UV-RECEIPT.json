@@ -1,0 +1,36 @@
+{
+  "status": "AUTHORING_GUIDE_ONLY_NOT_NAIL_PLATE_MASK",
+  "inputs": {
+    "base": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "nonThumbGuide": "764236fef74ee71360019b30610614ec0b527d9f",
+    "thumbGuide": "7a43c3ee3b9fbd0bf32bfb3cfd70e83ebdd318e9",
+    "recipe": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491"
+  },
+  "assets": [
+    {
+      "name": "dorsal-uv-guide.svg",
+      "blob": "24688306cde6cf315ef3658775e23fddcca6c1c2"
+    },
+    {
+      "name": "dorsal-uv-registration.json",
+      "blob": "f44943d17f596a0456fdbe152d5bf986dbef0711"
+    },
+    {
+      "name": "build-dorsal-uv-guide.mjs",
+      "blob": "1618bab83a77536210fec3482d8b86c63f6a1952"
+    }
+  ],
+  "metrics": {
+    "digits": 10,
+    "sourceIds": 264,
+    "uvCornerInstances": 304,
+    "wireEdges": 1194,
+    "triangles": 26756
+  },
+  "artistUse": "Overlay transparent 2048x2048 SVG on exact existing skin UV (top-left origin); each digit group contains four nested interpolated support bands and source-ID point labels. Use as selection assistance, manually identify cuticle, lateral folds, nail edge and thumb direction on actual staged model. No automatic nail painting. Never include SVG or registration in runtime.",
+  "limitations": [
+    "support thresholds are geometric provisional confidence, not measured anatomical borders; no Blender, actual visual inspection, painted nails, or runtime asset",
+    "2K guide registers on exact UV; existing 1K textures and H01 input lock unchanged; no father variant selected"
+  ],
+  "suggestions": "H07/LEAD author nails on actual fitted hands; H04 bake final materials after visual confirmation, not further provisional variants."
+}

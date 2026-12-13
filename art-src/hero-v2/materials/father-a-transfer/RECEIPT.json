@@ -1,0 +1,46 @@
+{
+  "status": "EXISTING_FATHER_A_GLTF_TINT_TRANSFER_NOT_IDENTITY_APPROVAL",
+  "sourceCommit": "8390e05e73a3ef867ece4f1baec9dc28e972edb4",
+  "sourceGLB": "213400bab6875dff3e11a3b4f117d18af0497822",
+  "asset": "63ee7650e205e78eb1dc7c770330cc6999276a06",
+  "bytes": 23290,
+  "generator": "fbebeedd924ab165238fb1ff693402bc94959e6c",
+  "resolution": 1024,
+  "covered": 654441,
+  "padded": 128764,
+  "triangles": 26756,
+  "overlap": 0,
+  "degenerate": 0,
+  "sourceColors": 283,
+  "palette": 256,
+  "quantizationMaxChannelError8bit": 1,
+  "quantizationRMSE8bit": 0.005195675961854807,
+  "sourceRGBRange": [
+    [
+      133,
+      203
+    ],
+    [
+      96,
+      170
+    ],
+    [
+      72,
+      149
+    ]
+  ],
+  "sourceBaseColorFactor": [
+    0.6000000238418579,
+    0.4000000059604645,
+    0.30000001192092896,
+    1
+  ],
+  "method": "interpolate glTF linear COLOR_0, multiply by baseColorFactor exactly once, encode sRGB, weighted median-cut and nearest palette, no shading",
+  "integration": "On a copy only, remove COLOR_0 influence for H_Skin and set baseColorFactor to [1,1,1,1] when binding this texture. Do not apply to other primitives, eye/hair or the locked starter. Verify actual Blender/game A/B before replacing original. Not final art, not a new father selection.",
+  "limitations": [
+    "actual GLB tint may be darker than Blender vertex-color shader if its exporter applies factor twice; this map reproduces GLB spec, not Blender appearance",
+    "no Blender or game render, final normal, new pigmentation or Node CLI; V8 raster only",
+    "A only because currently mounted opt-in candidate; B/C remain untouched and owner choice pending"
+  ],
+  "suggestions": "Preserve actual selected face tint, avoid double multiplication, bake final selected source after H01 decision."
+}
