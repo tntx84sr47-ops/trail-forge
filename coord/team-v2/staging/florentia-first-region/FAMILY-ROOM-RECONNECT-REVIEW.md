@@ -1,0 +1,7 @@
+# Family room independent profile and reconnect review
+
+**PASS in actual Chromium 158 at 956×440, private archived game checkout, actual local authoritative server.** Adult created a Family Moontrail v2 room through Title → New → ordinary age and character setup. An independent child context used Title → Join → its own age and character setup, then the room code. Each live roster saw two distinct actor IDs, profile kinds and skin appearances. Closing the child page left the same existing player ID offline. Reopening in the same browser context and choosing Continue rejoined the same room as the same child ID, saved profile and appearance; roster stayed at two. No page errors.
+
+The test used normal UI and room actions. No state/position writes, test-mode endpoint or scene hiding. The age values and names were synthetic only, not actual people. This is profile/room/reconnect plumbing, not shared quest progression, not physical phone, not Florentia or main integration. First harness attempt had omitted the archived golden terrain fixture, making the Vite client fail import; restore that fixture in the disposable checkout, not an application source change.
+
+To rerun: isolated archived W05 + journal client with `godot/data/golden-v2-s42.json` copied, local Vite at :4897, built `npm run build:server` then `TF_TEST=0 PORT=3897 TF_DATA=<fresh temp dir> node server/dist/tf2.mjs`. The runner uses real title / new / join / age / creator / world / continue controls and same-origin client URL with an explicit loopback server.
