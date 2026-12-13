@@ -1,18 +1,18 @@
 {
-  "utc": "2026-12-13T11:19:51.778233Z",
-  "tip": "15763f239",
+  "utc": "2026-12-13T11:34:44.195198Z",
+  "tip": "b3056ca5b",
   "landed": [
+    "rein sag 0.16",
     "hand Y\u00b120",
-    "pommel/cantle trim",
-    "narrow tack stack",
+    "pommel/cantle",
+    "narrow tack",
+    "geometry plateau",
     "chrome helper",
-    "remasures held",
-    "geometry plateau ACK"
+    "holdend hides Adam"
   ],
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",
-    "device": "UNKNOWN",
     "toast": "FIXED"
   },
   "pages_dispatch": false

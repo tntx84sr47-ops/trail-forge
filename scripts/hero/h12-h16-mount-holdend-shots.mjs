@@ -64,6 +64,10 @@ await page.evaluate(() => {
   h.z = p.z - 0.22;
   h.y = tf.game.heightAt(h.x, h.z);
   window.__tfHeroV2.forceH12 = 'mount';
+  for (const n of ['char-adam', 'char-jacqueline-ai']) {
+    const o = window.__tf.scene.getObjectByName(n);
+    if (o) o.visible = false;
+  }
 });
 await page.waitForTimeout(1200);
 const hold = await page.evaluate(() => {
