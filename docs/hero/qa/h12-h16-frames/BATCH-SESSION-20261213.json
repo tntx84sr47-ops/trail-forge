@@ -1,7 +1,7 @@
 {
-  "utc": "2026-12-13T12:49:27Z",
-  "tip": "3938fe8ad",
-  "status": "CONTACT_HOLD; locks NO_DRIFT; awaiting independent review",
+  "utc": "2026-12-13T12:49:47Z",
+  "tip": "e464c3d7f",
+  "status": "CONTACT_HOLD; post-#1478 tip sync",
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",
@@ -21,10 +21,10 @@
   },
   "w01": {
     "R40": "HOLD",
-    "residual": "f\u2013z + aa\u2013az + ba\u2013wt",
+    "residual": "f\u2013z + aa\u2013az + ba\u2013xj",
     "branch": "cursor/w01-hist-geo-gis-d20c"
   },
-  "foreign_main": "#1475 ITEMS I-H15 (no H16 scalar touch)",
+  "foreign_main": "#1478 coord batch-doc note; H16 locks untouched",
   "pages_dispatch": false,
   "awaiting": "independent H16 visual review",
   "locks_drift": "NO_DRIFT",
