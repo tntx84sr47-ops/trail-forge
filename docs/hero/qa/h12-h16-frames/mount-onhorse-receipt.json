@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T03:55:02.205Z",
+  "utc": "2026-12-13T03:59:16.284Z",
   "mounted": {
     "playerMounted": true,
     "horseMounted": true,
@@ -22,7 +22,7 @@
   "stats": {
     "clip": "mount",
     "playing": 1,
-    "time": 10.506,
+    "time": 10.456,
     "dur": 15.375,
     "playerMounted": true,
     "ropes": {
@@ -32,8 +32,8 @@
     }
   },
   "reinProbe": {
-    "gapHandLWithersM": 0.276,
-    "gapHandRWithersM": 0.276,
+    "gapHandLWithersM": 0.274,
+    "gapHandRWithersM": 0.274,
     "reinTubeLM": 0.21,
     "reinTubeRM": 0.21,
     "maxTubeM": 0.21

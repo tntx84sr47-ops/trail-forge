@@ -146,8 +146,8 @@ def polish_mount(arm) -> dict:
         # Hands almost on withers midline — mild elbow flex toward seat (no forward reach)
         ("upperarm_l", (-28.0, 0.0, 0.0)),
         ("upperarm_r", (-28.0, 0.0, 0.0)),
-        ("lowerarm_l", (-30.0, 0.0, 0.0)),
-        ("lowerarm_r", (-30.0, 0.0, 0.0)),
+        ("lowerarm_l", (-34.0, 0.0, 0.0)),
+        ("lowerarm_r", (-34.0, 0.0, 0.0)),
         ("hand_l", (-2.0, 18.0, 0.0)),
         ("hand_r", (-2.0, -18.0, 0.0)),
         # Rein grip curl (both hands)
