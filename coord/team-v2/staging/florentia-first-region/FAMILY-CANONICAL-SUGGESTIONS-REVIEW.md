@@ -1,0 +1,23 @@
+# Corrected exact owner suggestions
+
+Source direct: coord/HANDOFF.md blob 49d40ad38f392d1147711e2ca410e3645e22da45 at 4e50f5c5c3c9c2c899c0ad064bd45782abcf2cad, L3035 I-G8 #1162 suggestion 4 kid feeds Lakeside 3 times; L2450 G-3 suggestion 7 compare other stalls here. Previous horse and wholesale market tests are unrelated alternates, not closure. Executed under staged host source. Exact blobs: shared/village-feed.ts 72c8883279f5cd713a4a68517582f921fefb0fa8; shared/shops.ts 88c347b5b9cb719b8ee3b4ef451ebacd14d19a62; items-board.ts f87b5521443fab3c39501bc22990459482fe348a; shop-ui.ts a2a2171e7bb1e580ea60199acdb6aeed710a91d9.
+
+Feeding: real child via server RoomSim command authorized transfer ×3 (no separate days), each duplicate tx rejected with native stock/debit conserved and fresh tx without inventory rejects. Use only native successful transfer result for future objective, not tile clicks or quote/notification. Native village payout is existing (treasury transfer), not new quest reward. No new Q1 reward or change. Stall comparison: native shopView shelf prices, scoped to the same Lakeside village and current CONTAINER_REACH, open/externally owned with qty, exact stack SKU + grade, deterministic ties, no trade command or state change. Excludes own, closed, empty, graded mismatch, distant, and foreign. Price settings are pre-test seller fixture inputs only; comparison itself does not change them.
+
+```sh
+cd w04-authority-20261213 && node --experimental-transform-types --input-type=module <<'JS'
+import {registerHooks} from 'node:module';import {readFileSync} from 'node:fs';import a from 'node:assert/strict';
+registerHooks({load(u,c,n){if(u.startsWith('file:')&&u.endsWith('.json'))return{format:'module',shortCircuit:true,source:'export default '+readFileSync(new URL(u),'utf8')};return n(u,c)}});
+const {RoomSim}=await import('./server/world/room-sim.ts');const {feedQuote}=await import('./shared/village-feed.ts');const {shopView,rowBand}=await import('./shared/shops.ts');const {storeOf,CONTAINER_REACH}=await import('./shared/container.ts');
+const r=new RoomSim({seed:17});for(const [id,profile,char] of [['kid','child','jacqueline'],['a','adult','hero'],['b','adult','hero']])a.ok(r.join(id,{profile,char}));const s=r.game.state;s.familyMode=true;const v=s.villages.find(x=>x.id==='lakeside');const ridge=s.villages.find(x=>x.id==='ridge');for(const p of ['kid','a','b'])r.place(p,v.center.x,v.center.z);
+s.inventory=[{id:'bread',qty:3}];v.stock.food=0;v.stock.coins=500;const c0=s.coins;let pay=0;const feed=txId=>r.command('kid',{type:'feedVillage',villageId:v.id,item:'bread',qty:1,txId}).ok;
+for(let i=0;i<3;i++){const q=feedQuote(s,v.id,'bread',1);a.equal(q.ok,true);pay+=q.pay;a.equal(feed('feed:'+i),true);a.equal(feed('feed:'+i),false);a.equal(v.stock.food,3*(i+1));a.equal(s.inventory.reduce((n,x)=>n+(x.id==='bread'?x.qty:0),0),2-i)}
+a.equal(feed('feed:empty'),false);a.equal(v.stock.food,9);a.equal(s.coins-c0,pay);a.equal(500-v.stock.coins,pay);console.log('PASS native kid Lakeside 3 bread transfers, 3 duplicate/no-stock guards, +9 village stock, treasury conserved');
+function stall(uid,owner,dx,rows,where=v,open=true){r.place(owner,where.center.x+dx,where.center.z);const b={uid,id:'crate',mat:'wood',x:where.center.x+dx,y:0,z:where.center.z,rot:0,owner,access:'family'};s.builds.push(b);if(open)a.equal(r.command(owner,{type:'shopOpen',uid,txId:'open:'+uid}).ok,true);storeOf(b).slots.push(...rows);return b;}
+const same={id:'vegetables',g:2,qty:3},wrong={...same,g:1},band=rowBand(same);
+stall('a1','a',1,[same,wrong]);stall('b1','b',2,[{...same}]);stall('own','kid',-1,[{...same}]);stall('closed','a',-2,[{...same}],v,false);stall('empty','a',.5,[]);stall('unseen','b',CONTAINER_REACH+5,[{...same}]);stall('foreign','b',0,[{...same}],ridge);
+for(const [owner,uid,dx,price] of [['a','a1',1,band.hi],['b','b1',2,band.lo]]){r.place(owner,v.center.x+dx,v.center.z);a.equal(r.command(owner,{type:'shopPrice',uid,item:same.id,g:same.g,price}).ok,true)}
+r.place('kid',v.center.x,v.center.z);const visibility=uid=>{const b=s.builds.find(x=>x.uid===uid);return Math.hypot(b.x-s.player.position.x,b.z-s.player.position.z)<=CONTAINER_REACH};
+const snap=r.save();const out=s.builds.filter(b=>visibility(b.uid)).flatMap(b=>{const w=shopView(s,'kid',b.uid);return !w||w.mine||!w.owner||w.village!==v.id?[]:w.rows.filter(x=>x.qty>0&&x.k==='vegetables@2'&&x.item===same.id&&x.g===same.g&&!x.u).map(x=>({uid:b.uid,price:x.price}))}).sort((a,b)=>a.price-b.price||a.uid.localeCompare(b.uid));a.deepEqual(out,[{uid:'b1',price:band.lo},{uid:'a1',price:band.hi}]);a.equal(r.save(),snap);console.log('PASS exact grade and SKU, two near external open leaves: '+JSON.stringify(out)+'; no save changes');
+JS
+```
