@@ -11,7 +11,7 @@ Refresh 2026-12-13 (America/New_York) (2026-12-13T17:15:30Z)
 Gather 0.076 · Craft 0.075 · Carry **0.103**/0.247 · H16 **16/16**
 
 ## W01
-R40 HOLD · residual **f–z** + **aa–az** + **ba–zz** + **ca–zz** + **aaa–bgp**
+R40 HOLD · residual **f–z** + **aa–az** + **ba–zz** + **ca–zz** + **aaa–bln**
 
 ## Foreign tip
 #1484–#1488 LIVEOPS — mount CONTACT_HOLD unchanged
