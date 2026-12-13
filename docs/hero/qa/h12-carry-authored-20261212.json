@@ -6,7 +6,7 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-carry.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-carry-h12.glb",
-  "sha256": "84da7bc45342f5a37a119cfd0f30dca7357a2d59aa87ac5007d453b263607324",
+  "sha256": "b4c476e94b34f5f0ba54e98d614ab735d67c763b737ef89836490b5f19c34cf7",
   "bytes": 3700776,
   "authoring": {
     "frame0": 0.0,
@@ -38,7 +38,7 @@
       {
         "bone": "upperarm_l",
         "delta_deg": [
-          -33.0,
+          -42,
           -139.0,
           4.0
         ],
@@ -48,7 +48,7 @@
       {
         "bone": "upperarm_r",
         "delta_deg": [
-          -33.0,
+          -42,
           139.0,
           -4.0
         ],
@@ -58,7 +58,7 @@
       {
         "bone": "lowerarm_l",
         "delta_deg": [
-          55.0,
+          75,
           -107.0,
           3.0
         ],
@@ -68,7 +68,7 @@
       {
         "bone": "lowerarm_r",
         "delta_deg": [
-          55.0,
+          75,
           107.0,
           -3.0
         ],
@@ -78,9 +78,9 @@
       {
         "bone": "hand_l",
         "delta_deg": [
-          -5.0,
-          -73.0,
-          -7.0
+          -12,
+          -80.0,
+          -10.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 27
@@ -88,9 +88,9 @@
       {
         "bone": "hand_r",
         "delta_deg": [
-          -5.0,
-          73.0,
-          7.0
+          -12,
+          80.0,
+          10.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 27
@@ -319,7 +319,7 @@
     "layered": true,
     "action": "H12_Carry",
     "mid": 195.11172180175782,
-    "intent": "support-shelf cradle: lean-back + adduct + forearms under (pristine; H16)"
+    "intent": "support-shelf under2: UA-42/LA75/hand palm-in (\u00b1139; nest with SHOULDER)"
   },
   "samples": {
     "start": {
@@ -354,9 +354,9 @@
         0.1047
       ],
       "hand_r": [
-        0.0956,
-        -0.0305,
-        1.1071
+        0.122,
+        -0.029,
+        1.2184
       ],
       "sole_y": -0.012
     },

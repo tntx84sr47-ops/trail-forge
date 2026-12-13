@@ -70,13 +70,13 @@ def polish_carry(arm) -> dict:
             ("spine_02", (4.0, 0.0, 0.0)),
             # Shelf + contact: strong adduct restored, elbows forward, forearms under.
             # Hold ±139 — ±140 overshot Z air (legs gap rose)
-            ("upperarm_l", (-33.0, -139.0, 4.0)),
-            ("upperarm_r", (-33.0, 139.0, -4.0)),
-            ("lowerarm_l", (55.0, -107.0, 3.0)),
-            ("lowerarm_r", (55.0, 107.0, -3.0)),
+            ("upperarm_l", (-42, -139.0, 4.0)),
+            ("upperarm_r", (-42, 139.0, -4.0)),
+            ("lowerarm_l", (75, -107.0, 3.0)),
+            ("lowerarm_r", (75, 107.0, -3.0)),
             # Palms in/under — support read without side-only pinch.
-            ("hand_l", (-5.0, -73.0, -7.0)),
-            ("hand_r", (-5.0, 73.0, 7.0)),
+            ("hand_l", (-12, -80.0, -10.0)),
+            ("hand_r", (-12, 80.0, 10.0)),
             # Cradle curl
             ("index_01_r", (68.0, 0.0, 0.0)),
             ("index_02_r", (55.0, 0.0, 0.0)),
@@ -104,7 +104,7 @@ def polish_carry(arm) -> dict:
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "support-shelf cradle: lean-back + adduct + forearms under (pristine; H16)"
+    meta["intent"] = "support-shelf under2: UA-42/LA75/hand palm-in (±139; nest with SHOULDER)"
     return meta
 
 

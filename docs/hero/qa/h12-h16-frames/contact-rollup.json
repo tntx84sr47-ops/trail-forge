@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T06:25:00.000Z",
-  "tip": "e728578f6",
+  "utc": "2026-12-13T06:55:00.000Z",
+  "tip": "PENDING_LAND",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -18,10 +18,10 @@
       "tipMiddle03": 0.011
     },
     "carry": {
-      "gapHandAdamLegs": 0.091,
-      "gapHandAdamTorso": 0.259,
-      "gapHandAdam": 0.238,
-      "spreadNote": "\u00b1139 lock; LEGS_HANG 0.37; BACK 0.015; SHOULDER 0.685; legs 0.091"
+      "gapHandAdamLegs": 0.222,
+      "gapHandAdamTorso": 0.14,
+      "gapHandAdam": 0.373,
+      "spreadNote": "POSE under2 UA-42/LA75/hand±80 ±139 lock; SHOULDER 0.66 nest; visual shelf under seat (legs proxy traded)"
     },
     "mount": {
       "reinProbe": {
@@ -35,7 +35,7 @@
     }
   },
   "pages_dispatch": false,
-  "note": "SHOULDER 0.685 \u2192 legs 0.091 / overall 0.238; rein 0.16; tips held; contact HOLD.",
+  "note": "H16 pose pivot: carry support-shelf under2 + SHOULDER 0.66 — hands under seat visually; contact HOLD pending H16 re-review.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
@@ -45,12 +45,5 @@
     "carry-threequarter-956x440.png",
     "mount-onhorse-thigh-956x440.png"
   ],
-  "batchSweeps": {
-    "withers": "peak 0.41/1.51 \u2192 0.267 then drop author \u2192 0.265",
-    "carryBACK": "0.015 best",
-    "shoulder": "0.685 overall win",
-    "palmLerp": "base still best sum",
-    "gatherAuthor": "base held (open mid-only trade)",
-    "mountAuthor": "drop UA-24/LA-38"
-  }
+  "h16Ack": "scalar freeze; pose packet supersedes proxy-chasing"
 }
