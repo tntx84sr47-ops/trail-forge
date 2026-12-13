@@ -1,24 +1,11 @@
 {
-  "utc": "2026-12-13T11:57:08.356222Z",
-  "tip": "6784607dc",
-  "shipped_wave": [
-    "REIN_TUBE_SAG named",
-    "HAND_X-10",
-    "LOWERARM-42",
-    "FOOT_Y18",
-    "SPINE12",
-    "LA82",
-    "#1476 adduct free LA/SPINE fix",
-    "CARRY_NEST_PLATEAU",
-    "MOUNT_ARM_POSE_PLATEAU",
-    "TIP_RESIDUAL_PLATEAU",
-    "W01 echoes f/g/h"
-  ],
+  "utc": "2026-12-13T12:07:46.178618Z",
+  "tip": "266e2dd1d",
+  "full_remasure": "held",
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",
-    "toast": "FIXED",
-    "device": "UNKNOWN"
+    "toast": "FIXED"
   },
   "pages_dispatch": false
 }

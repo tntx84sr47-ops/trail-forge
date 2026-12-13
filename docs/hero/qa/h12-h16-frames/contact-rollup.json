@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:03:42.103762Z",
-  "tip": "f07c6d424",
+  "utc": "2026-12-13T12:07:46.178618Z",
+  "tip": "266e2dd1d",
   "gather": {
     "palm": 0.076,
     "verdict": "HELD"
@@ -17,10 +17,9 @@
   "mount": {
     "clearSaddleM": 0.198,
     "withers": 0.284,
-    "reinMeshes": 6,
     "rein_segs": 3,
     "verdict": "FRAMING PASS / CONTACT HOLD"
   },
-  "tests_h16": "15/15",
+  "tests_h16": "16/16",
   "pages_dispatch": false
 }
