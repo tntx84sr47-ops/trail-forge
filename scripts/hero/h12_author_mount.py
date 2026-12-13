@@ -163,8 +163,8 @@ def polish_mount(arm) -> dict:
         ("upperarm_r", (-24, 0.0, 0.0)),
         ("lowerarm_l", (-38, 0.0, 0.0)),
         ("lowerarm_r", (-38, 0.0, 0.0)),
-        ("hand_l", (-4.0, 16.0, 0.0)),
-        ("hand_r", (-4.0, -16.0, 0.0)),
+        ("hand_l", (-4.0, 20.0, 0.0)),
+        ("hand_r", (-4.0, -20.0, 0.0)),
         # Rein grip curl (both hands)
         ("index_01_l", (60.0, 0.0, 0.0)),
         ("index_02_l", (48.0, 0.0, 0.0)),
