@@ -12,8 +12,8 @@
   "rows": [
     {
       "scene": "low-calm-sand",
-      "draws": 72,
-      "tris": 81684,
+      "draws": 60,
+      "tris": 78474,
       "combatDraws": 3,
       "combatTris": 246,
       "mobs": 0,
@@ -26,7 +26,7 @@
     {
       "scene": "low-boss-tinnik",
       "draws": 60,
-      "tris": 69132,
+      "tris": 69156,
       "combatDraws": 7,
       "combatTris": 1708,
       "mobs": 0,
@@ -35,13 +35,13 @@
       "shots": 0,
       "quality": "low",
       "tier": "lite",
-      "deltaDraws": -12,
-      "deltaTris": -12552
+      "deltaDraws": 0,
+      "deltaTris": -9318
     },
     {
       "scene": "low-boss-thorn-queen",
       "draws": 50,
-      "tris": 62888,
+      "tris": 62892,
       "combatDraws": 7,
       "combatTris": 2920,
       "mobs": 0,
@@ -50,13 +50,13 @@
       "shots": 0,
       "quality": "low",
       "tier": "lite",
-      "deltaDraws": -22,
-      "deltaTris": -18796
+      "deltaDraws": -10,
+      "deltaTris": -15582
     },
     {
       "scene": "low-wolf-pack-6",
-      "draws": 81,
-      "tris": 84084,
+      "draws": 62,
+      "tris": 78206,
       "combatDraws": 5,
       "combatTris": 278,
       "mobs": 6,
@@ -65,13 +65,13 @@
       "shots": 0,
       "quality": "low",
       "tier": "lite",
-      "deltaDraws": 9,
-      "deltaTris": 2400
+      "deltaDraws": 2,
+      "deltaTris": -268
     },
     {
       "scene": "low-dungeon-wave-6",
-      "draws": 52,
-      "tris": 80332,
+      "draws": 50,
+      "tris": 79876,
       "combatDraws": 5,
       "combatTris": 278,
       "mobs": 6,
@@ -80,8 +80,8 @@
       "shots": 0,
       "quality": "low",
       "tier": "lite",
-      "deltaDraws": -20,
-      "deltaTris": -1352
+      "deltaDraws": -10,
+      "deltaTris": 1402
     },
     {
       "scene": "low-shots-12",
@@ -95,15 +95,15 @@
       "shots": 12,
       "quality": "low",
       "tier": "lite",
-      "deltaDraws": -18,
-      "deltaTris": -5742
+      "deltaDraws": -6,
+      "deltaTris": -2532
     },
     {
       "scene": "high-calm-sand",
       "draws": 59,
-      "tris": 189247,
+      "tris": 189343,
       "combatDraws": 5,
-      "combatTris": 278,
+      "combatTris": 374,
       "mobs": 0,
       "bosses": 0,
       "bossIds": "",
@@ -114,9 +114,9 @@
     {
       "scene": "high-boss-tinnik",
       "draws": 71,
-      "tris": 183103,
+      "tris": 183207,
       "combatDraws": 9,
-      "combatTris": 1740,
+      "combatTris": 1836,
       "mobs": 0,
       "bosses": 1,
       "bossIds": "boss_tinnik",
@@ -124,14 +124,14 @@
       "quality": "high",
       "tier": "lite",
       "deltaDraws": 12,
-      "deltaTris": -6144
+      "deltaTris": -6136
     },
     {
       "scene": "high-boss-thorn-queen",
       "draws": 64,
-      "tris": 302027,
+      "tris": 302159,
       "combatDraws": 9,
-      "combatTris": 2952,
+      "combatTris": 3048,
       "mobs": 0,
       "bosses": 1,
       "bossIds": "boss_thorn_queen",
@@ -139,29 +139,29 @@
       "quality": "high",
       "tier": "lite",
       "deltaDraws": 5,
-      "deltaTris": 112780
+      "deltaTris": 112816
     },
     {
       "scene": "high-wolf-pack-6",
-      "draws": 106,
-      "tris": 192957,
+      "draws": 112,
+      "tris": 198155,
       "combatDraws": 7,
-      "combatTris": 310,
+      "combatTris": 406,
       "mobs": 6,
       "bosses": 0,
       "bossIds": "",
       "shots": 0,
       "quality": "high",
       "tier": "lite",
-      "deltaDraws": 47,
-      "deltaTris": 3710
+      "deltaDraws": 53,
+      "deltaTris": 8812
     },
     {
       "scene": "high-dungeon-wave-6",
       "draws": 61,
-      "tris": 193481,
+      "tris": 193577,
       "combatDraws": 7,
-      "combatTris": 310,
+      "combatTris": 406,
       "mobs": 6,
       "bosses": 0,
       "bossIds": "",
@@ -174,9 +174,9 @@
     {
       "scene": "high-shots-12",
       "draws": 64,
-      "tris": 189655,
+      "tris": 189751,
       "combatDraws": 9,
-      "combatTris": 606,
+      "combatTris": 702,
       "mobs": 0,
       "bosses": 0,
       "bossIds": "",

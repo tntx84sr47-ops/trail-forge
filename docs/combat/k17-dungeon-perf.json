@@ -18,7 +18,7 @@
     {
       "scene": "low-root_caves-calm-door",
       "draws": 53,
-      "tris": 58858,
+      "tris": 58854,
       "combatDraws": 4,
       "combatTris": 466,
       "mobs": 0,
@@ -29,7 +29,7 @@
     {
       "scene": "low-root_caves-room0-wave",
       "draws": 47,
-      "tris": 61526,
+      "tris": 61510,
       "combatDraws": 6,
       "combatTris": 498,
       "mobs": 3,
@@ -38,12 +38,12 @@
       "at": "-331,-349",
       "room": 0,
       "deltaDraws": -6,
-      "deltaTris": 2668
+      "deltaTris": 2656
     },
     {
       "scene": "low-root_caves-boss-room",
       "draws": 59,
-      "tris": 64172,
+      "tris": 64124,
       "combatDraws": 9,
       "combatTris": 2952,
       "mobs": 0,
@@ -52,12 +52,12 @@
       "at": "-373,-393",
       "room": 3,
       "deltaDraws": 6,
-      "deltaTris": 5314
+      "deltaTris": 5270
     },
     {
       "scene": "low-soot_fort-calm-door",
-      "draws": 54,
-      "tris": 62046,
+      "draws": 53,
+      "tris": 59562,
       "combatDraws": 5,
       "combatTris": 1262,
       "mobs": 0,
@@ -76,8 +76,8 @@
       "quality": "low",
       "at": "668,218",
       "room": 0,
-      "deltaDraws": -8,
-      "deltaTris": 186
+      "deltaDraws": -7,
+      "deltaTris": 2670
     },
     {
       "scene": "low-soot_fort-boss-room",
@@ -90,13 +90,13 @@
       "quality": "low",
       "at": "725,237",
       "room": 3,
-      "deltaDraws": 3,
-      "deltaTris": 1936
+      "deltaDraws": 4,
+      "deltaTris": 4420
     },
     {
       "scene": "high-root_caves-calm-door",
       "draws": 69,
-      "tris": 305563,
+      "tris": 305547,
       "combatDraws": 6,
       "combatTris": 1482,
       "mobs": 0,
@@ -107,7 +107,7 @@
     {
       "scene": "high-root_caves-room0-wave",
       "draws": 59,
-      "tris": 308643,
+      "tris": 308627,
       "combatDraws": 8,
       "combatTris": 1514,
       "mobs": 3,
@@ -130,7 +130,7 @@
       "at": "-373,-393",
       "room": 3,
       "deltaDraws": 2,
-      "deltaTris": -4155
+      "deltaTris": -4139
     },
     {
       "scene": "high-soot_fort-calm-door",

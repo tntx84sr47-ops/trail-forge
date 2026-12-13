@@ -4,13 +4,14 @@
    CQ2-e2: the landed net leaves a net patch on the ground — docs/shots/cq2e-captain-net-tangle-956x440.png. */
 import { test, expect } from '@playwright/test';
 import { launch, tap } from './helpers/touch';
+import { launchQuiet } from './helpers/quiet-hints'; // ==== LIVEOPS ==== E2E-SWEEP-REST: one-time tips took the banner this spec reads
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const VP = { width: 956, height: 440 };
 
 test('CQ2-e: Captain Soot throws a net (and swings the sabre); no Murk attack', async () => {
   test.setTimeout(300_000);
-  const { browser, page, cdp } = await launch(VP);
+  const { browser, page, cdp } = await launchQuiet(VP); // ==== LIVEOPS ====
   await page.evaluate(() => document.getElementById('tutSkip')?.click());
   await page.addStyleTag({ content: '#q1-scene,#tf-horse-aa,.toast-item{display:none!important}' });
   await tap(cdp, { x: VP.width * 0.5, y: VP.height * 0.3 });
