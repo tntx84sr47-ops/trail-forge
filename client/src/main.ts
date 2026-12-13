@@ -100,6 +100,7 @@ import { localizeVillageArgs } from './ui/village-toast-args'; // ==== LIVEOPS =
 import { watchSaveVersionLine } from './ui/save-version-line'; // ==== LIVEOPS ==== S-1ae49a1
 import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
+import { installPhoneLight, syncPhoneLight } from './render/phone-light.ts'; // ==== GROK:light ====
 import { fx } from './render/fx';
 import { Bench, benchRequested, pickSpots, placeOnSpot, type Spot } from './render/bench';
 import { instrumentGl, memRequested, gpuMemory } from './render/gpu-mem';
@@ -435,6 +436,7 @@ const autoQActive = !isSoftware && (!navigator.webdriver || new URLSearchParams(
 let lastGovQuality = '';
 
 installHeightFog();
+installPhoneLight(); // ==== GROK:light ==== silhouette rim + ground wrap, no extra pass (?light=0 off)
 
 /** R5 lighting/atmosphere (valley fog, golden-hour palette, fire glow, softer sun shadows): off on Low and in battery saver. */
 const fireWorld = new THREE.Vector3();
@@ -1713,6 +1715,7 @@ function frame(now: number) {
       }
     }
     updateSunGlow(renderer.domElement, gfx.p.bloom && !composerActive, glow, glowK, g.night);
+    syncPhoneLight(game.state.quality, gfx.p.soft, g, sky.hemi, sky.sun.color, location.search); // ==== GROK:light ====
   }
   fx.day.value = Math.min(1, Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2) * 1.6 + 0.15));
   // Fog density by weather
