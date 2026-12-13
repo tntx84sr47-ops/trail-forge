@@ -1,0 +1,190 @@
+diff --git a/shared/world/straw-map.ts b/shared/world/straw-map.ts
+index 4232e852d981..94810d19da34 100644
+--- a/shared/world/straw-map.ts
++++ b/shared/world/straw-map.ts
+@@ -6,6 +6,7 @@
+  */
+ export type Box = { x0: number; y0: number; x1: number; y1: number };
+ export type Pt = { x: number; y: number };
++export type StrawMapMarker = Box & { target: { x: number; z: number } };
+ 
+ export function strawMapSpot(at: Pt, centre: Pt | null, r: number, side: number, avoid: readonly Box[]): Pt | null {
+   let ux = centre ? at.x - centre.x : 0;
+@@ -30,3 +31,16 @@
+   }
+   return null;
+ }
++
++/** Keep the drawn disc separate from the real world target it represents. Hidden discs have no marker. */
++export function strawMapMarker(at: Pt, centre: Pt | null, r: number, side: number, avoid: readonly Box[], target: StrawMapMarker['target']): StrawMapMarker | null {
++  const s = strawMapSpot(at, centre, r, side, avoid);
++  return s ? { x0: s.x - r, y0: s.y - r, x1: s.x + r, y1: s.y + r, target: { x: target.x, z: target.z } } : null;
++}
++
++/** Hit only the drawn disc, without stealing taps from neighboring map labels or icons. */
++export function strawMapTargetAt(markers: readonly StrawMapMarker[], px: number, py: number): StrawMapMarker['target'] | null {
++  return markers.find((b) =>
++    Math.hypot(px - (b.x0 + b.x1) / 2, py - (b.y0 + b.y1) / 2) <= (b.x1 - b.x0) / 2,
++  )?.target ?? null;
++}
+diff --git a/client/src/ui/panels/map-straw.ts b/client/src/ui/panels/map-straw.ts
+index c3e6934b4387..6d33f007b1f3 100644
+--- a/client/src/ui/panels/map-straw.ts
++++ b/client/src/ui/panels/map-straw.ts
+@@ -5,7 +5,7 @@
+  */
+ import type { Game } from '@shared/index.ts';
+ import { strawSpots } from '@shared/combat/straw-target.ts';
+-import { strawMapSpot, type Box } from '@shared/world/straw-map.ts';
++import { strawMapMarker, type Box, type StrawMapMarker } from '@shared/world/straw-map.ts';
+ 
+ type St = Game['state'];
+ type Spot = ReturnType<typeof strawSpots>[number];
+@@ -36,7 +36,7 @@
+   ctx.fillText('🎯', x, y + 1);
+ }
+ 
+-/** World map: one 🎯 per straw target; returns the boxes drawn (later marks keep off them). */
++/** World map: one 🎯 per straw target; return drawn boxes and their real walk destinations. */
+ export function drawMapStraw(
+   ctx: CanvasRenderingContext2D,
+   g: Game,
+@@ -44,18 +44,18 @@
+   Z: (z: number) => number,
+   side: number,
+   avoid: readonly Box[],
+-): Box[] {
++): StrawMapMarker[] {
+   const st: St = g.state;
+   const r = Math.max(7, side / 60);
+-  const out: Box[] = [];
++  const out: StrawMapMarker[] = [];
+   ctx.save();
+   for (const t of spots(g)) {
+     const v = st.villages.find((q) => q.id === t.v);
+     const c = v ? { x: X(v.center.x), y: Z(v.center.z) } : null;
+-    const s = strawMapSpot({ x: X(t.x), y: Z(t.z) }, c, r, side, [...avoid, ...out]);
+-    if (!s) continue;
+-    disc(ctx, s.x, s.y, r);
+-    out.push({ x0: s.x - r, y0: s.y - r, x1: s.x + r, y1: s.y + r });
++    const marker = strawMapMarker({ x: X(t.x), y: Z(t.z) }, c, r, side, [...avoid, ...out], t);
++    if (!marker) continue;
++    disc(ctx, (marker.x0 + marker.x1) / 2, (marker.y0 + marker.y1) / 2, r);
++    out.push(marker);
+   }
+   ctx.restore();
+   ctx.canvas.dataset.strawAll = String(spots(g).length); // QA: targets in the world (shown = dataset.straw)
+diff --git a/client/src/ui/panels/map-v2.ts b/client/src/ui/panels/map-v2.ts
+index 5986ed0b8806..3815111deae1 100644
+--- a/client/src/ui/panels/map-v2.ts
++++ b/client/src/ui/panels/map-v2.ts
+@@ -34,6 +34,7 @@
+ import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
+ import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
+ import { drawMapStraw } from './map-straw'; // S-fbcf548
++import { strawMapTargetAt, type StrawMapMarker } from '@shared/world/straw-map.ts'; // S-88da906
+ 
+ const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
+ 
+@@ -345,6 +346,7 @@
+   /** W68 (S-c05744c): this frame's labels so far — the static names of the map being drawn (v2 or v1), then the goal,
+    *  ferry and pin labels as each is placed; doors and «You» keep off all of them. */
+   let frameAvoid: MapBox[] = [];
++  let strawHits: StrawMapMarker[] = [];
+   /** W65 (S-4121246): the 🏊 mark + its name on the map canvas (side px), or null. */
+   let poolBox: MapBox | null = null;
+   /** S-abd6077: the kid map's shortened village names (drawn on the cached base), so a tap can show the full one. */
+@@ -673,6 +675,7 @@
+   let route: { pts: P2[]; gx: number; gz: number; px: number; pz: number } | null = null;
+   let haulRoute: { pts: P2[]; gx: number; gz: number; px: number; pz: number } | null = null;
+   function draw(): void {
++    strawHits = []; // S-88da906: taps only see markers in the current drawn frame
+     const t0 = performance.now();
+     const g = getGame();
+     if (g.state.worldV !== 2) {
+@@ -771,7 +774,8 @@
+       ctx.restore();
+     }
+     frameAvoid = [...v2Boxes]; // W68
+-    frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // S-fbcf548: 🎯 straw targets
++    strawHits = drawMapStraw(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes]); // S-fbcf548: 🎯 straw targets
++    frameAvoid.push(...strawHits);
+     drawRegionPop(ctx); // W76 (S-9d9f295)
+     if (goal) drawGoal(ctx, goal, X, Z, side, t);
+     syncGoBtn(st, goal); // W27
+@@ -1062,7 +1066,8 @@
+     canvas.dataset.goal = goal ? `${Math.round(goal.x)},${Math.round(goal.z)}` : '';
+     if (!goal) canvas.dataset.goalBox = ''; // W68
+     frameAvoid = [...v1Boxes]; // W68 (and the ferry no longer reads the v2 boxes on the v1 map)
+-    frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, frameAvoid)); // S-fbcf548: 🎯 straw targets on the child map
++    strawHits = drawMapStraw(ctx, g, X, Z, side, frameAvoid); // S-fbcf548: 🎯 straw targets on the child map
++    frameAvoid.push(...strawHits);
+     if (goal) drawGoal(ctx, goal, X, Z, side, performance.now() / 1000); // W27: the quest goal on the v1 child map
+     syncGoBtn(st, goal);
+     syncHorse(ctx, st, X, Z); // S-f1ed640
+@@ -1544,6 +1549,7 @@
+       zoom = 1; // W39: the map opens whole again
+       syncZoomBtn();
+       cardMode = false; // W31
++      strawHits = [];
+       pin = null; // WQ4 A7: a "Show on map" pin lasts until the map is closed
+       layer.hidden = true;
+       layer.style.display = 'none';
+@@ -1650,7 +1656,8 @@
+       draw();
+       return;
+     }
+-    const to = pal ? besideCompanion(pal, me.x, me.z) : sh ? sh.gate : w ? mapTapToWorld(w.bounds, side, px, py) : viewTapToWorld(v1View ?? kidV1View(g), side, px, py); // W23: v1 too
++    const straw = !pal && !sh ? strawMapTargetAt(strawHits, px, py) : null; // S-88da906
++    const to = pal ? besideCompanion(pal, me.x, me.z) : sh ? sh.gate : straw ?? (w ? mapTapToWorld(w.bounds, side, px, py) : viewTapToWorld(v1View ?? kidV1View(g), side, px, py)); // W23: v1 too
+     if (!to || !mapWalkAllowed(g.state, g.state.player.position, to)) return;
+     e.preventDefault();
+     e.stopPropagation();
+diff --git a/tests/world-sfbcf548-straw-map.test.ts b/tests/world-sfbcf548-straw-map.test.ts
+index 6c84bae09f15..04173178e45e 100644
+--- a/tests/world-sfbcf548-straw-map.test.ts
++++ b/tests/world-sfbcf548-straw-map.test.ts
+@@ -1,7 +1,7 @@
+ import { describe, expect, it } from 'vitest';
+ import { createGame } from '../shared/index.ts';
+ import { strawSpots } from '../shared/combat/straw-target.ts';
+-import { strawMapSpot } from '../shared/world/straw-map.ts';
++import { strawMapMarker, strawMapSpot, strawMapTargetAt } from '../shared/world/straw-map.ts';
+ 
+ /** WORLD S-fbcf548: the 🎯 disc of each village straw target on the map keeps off village icons / names. */
+ describe('WORLD S-fbcf548 straw targets on the map', () => {
+@@ -34,3 +34,34 @@
+     expect(g.state.combat?.straw?.length ?? 0).toBe(before);
+   });
+ });
++
++describe('WORLD S-88da906 straw marker taps', () => {
++  it('walks to the actual target, not to the world point beneath a displaced marker', () => {
++    const world = { x: -17.25, z: 31.5 };
++    const projected = { x: world.x * 2 + 130, y: world.z + 50 };
++    const avoid = [{ x0: 88, y0: 76, x1: 106, y1: 88 }];
++    const h = strawMapMarker(projected, { x: 72, y: projected.y }, 7, 400, avoid, world)!;
++    const px = (h.x0 + h.x1) / 2;
++    const py = (h.y0 + h.y1) / 2;
++    expect(px).not.toBe(projected.x);
++    expect(strawMapTargetAt([h], px, py)).toEqual(world);
++    expect(strawMapTargetAt([h], projected.x, projected.y)).toBeNull();
++  });
++  it('does not create a hit for a hidden marker or the corners outside a visible disc', () => {
++    const target = { x: 9, z: 11 };
++    const at = { x: 100, y: 100 };
++    expect(strawMapMarker(at, null, 8, 200, [{ x0: 0, y0: 0, x1: 200, y1: 200 }], target)).toBeNull();
++    expect(strawMapTargetAt([], 100, 100)).toBeNull();
++    const h = strawMapMarker(at, null, 8, 200, [], target)!;
++    expect(strawMapTargetAt([h], h.x0, h.y0)).toBeNull();
++    expect(strawMapTargetAt([h], 100, 108)).toEqual(target);
++  });
++  it('selects the same target after the map projection changes', () => {
++    const target = { x: -3.25, z: 4.75 };
++    for (const [scale, left, top] of [[1, 100, 80], [3, 120, 132]]) {
++      const at = { x: left + target.x * scale, y: top + target.z * scale };
++      const h = strawMapMarker(at, null, 8, 200, [], target)!;
++      expect(strawMapTargetAt([h], at.x, at.y)).toEqual(target);
++    }
++  });
++});
