@@ -1,6 +1,6 @@
 {
   "utc": "2026-12-13T04:25:00.000Z",
-  "tip": "PENDING_LAND",
+  "tip": "5ab296bec",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -21,7 +21,7 @@
       "gapHandAdamLegs": 0.113,
       "gapHandAdamTorso": 0.254,
       "gapHandAdam": 0.254,
-      "spreadNote": "support-shelf ±139 lock; LEGS_HANG 0.37 (was 0.4); legs 0.113"
+      "spreadNote": "support-shelf \u00b1139 lock; LEGS_HANG 0.37 (was 0.4); legs 0.113"
     },
     "mount": {
       "reinProbe": {
