@@ -205,7 +205,7 @@ export function lerpSample(a: PeopleSample, b: PeopleSample, u: number): PeopleS
   };
 }
 
-const BLEND_SEC = 0.18;
+export const BLEND_SEC = 0.18;
 
 /** Crossfade the locomotion overlay when the clip name changes. First sample is immediate. */
 export class PeopleBlend {

@@ -29,3 +29,43 @@ Proposals:
 3. Turn the mid villager (`?npcmid=1`, already in the tree) on between 12 m and 26 m by default. Today the far slot is a frozen mesh. A walking mid rig at ~4k tris would stop the pop from statue to person.
 4. One small linen/wool atlas on the tunic, shared by every villager, vertex-colored garments kept. Flat color is why the coat still looks like a painted toy in the after shot.
 5. Capture the same three beats inside a real village (idle at the well, walk past, talk) on a phone, and throw the studio numbers away if the phone disagrees.
+
+## 2026-12-13 — Grok — realistic villagers (MakeHuman + CMU)
+
+The owner said the characters still look like Minecraft and asked for real human meshes, not another pass on the capsules. This stage does that. Hero, Adam, and horse meshes were not edited.
+
+What is in the game (`?npchuman=0` puts the capsules back):
+
+- Four bodies from the CC0 MakeHuman data, on the 53-bone `game_engine` skeleton the hero path already drives (`spine_01`, `upperarm_l`, `thumb_01_l`, `index_01_l`, `middle_01_l`, `ring_01_l`, …). Man 1.73 m, woman 1.59 m, elder 1.71 m, child 1.23 m. Clothing is its own mesh (shirt and trousers), not painted onto the skin. Hair is a few alpha cards. Hands are the sculpted MakeHuman hands, weighted to those finger bones.
+- Motion is CMU Graphics Lab mocap (subjects 07 walk and turn, 09 run, 15 idle and talk), retargeted onto that skeleton. `people-motion.ts` still does the 0.18 s crossfade and the look-at on the head and neck. The CMU finger channel in these takes barely moves, so a curl is added on the real finger bones (a point during talk). That is a pose on top of the mocap, not a second hand mesh.
+- Distances: under 12 m the full mesh (~16.7k tris, 6 draws), 12–26 m a decimated animated mesh (~8.4k tris) instead of a frozen statue, past 26 m one instanced crowd mesh (416 tris, 1 draw, up to 12 people).
+- One linen weave (`client/public/assets/npc/linen.png`) is shared. Shirt and trousers tint it. Skin is a warm PBR colour (0.62, 0.42, 0.32), not a texture scan.
+
+Village, phone path `?gpu=1`, 956×440, Lakeside: `docs/shots/npc-human-village-{idle,walk,talk}-{before,after}-956x440.png`. The after frames show a human-proportioned body by the water. The bounds measured in that scene are about 1.5–1.7 m tall and 0.4 m wide. The blonde figure in front is the existing stylized hero; this stage did not replace him.
+
+Cost, same village, measured from the meshes that are actually in the scene (3 near + 3 mid + the crowd):
+
+| | before (capsules) | after (these bodies) |
+|---|---|---|
+| Near, each | ~5.3–7.0k tris, 1–2 draws | ~16.7k tris, 6 draws |
+| 12–26 m, each | frozen far mesh ~3.7–5.3k | animated ~8.4k tris |
+| Past 26 m | a frozen mesh each | 416 tris, 1 draw for the whole crowd |
+| Rough total for 3+3+crowd | ~30k tris, ~9 draws | ~76k tris, ~37 draws |
+
+That is the price of the bodies. It is still a handful of people, not a town.
+
+What is still weak:
+
+- At 4 m on a 956-wide picture the face, the linen weave and the fingers are small. This is not a film close-up, and it will not satisfy "top of industry" next to a modern character viewer. It is a real body instead of a capsule.
+- The skin has no scanned albedo or normal map. Under the lake light it can read grey. The file colour is brown.
+- These CMU takes do not articulate the four fingers (the channel sits near one value). The thumb moves. The point is an added curl.
+- lod1 is 8.4k, not 4k. Three of them plus three near bodies is the ~76k above.
+- The other hero session (bc-5ffd7972) could not be read from here. NPCs use the skeleton already published in `rig.game_engine.json` and `SPEC_MH`. If that session renames bones, these GLBs will not follow until they are rebuilt.
+- SwiftShader, not a phone frame time.
+
+Proposals:
+
+1. A CC0 face skin (albedo + normal) shared by the four bodies, tinted per person, before any more geometry.
+2. When the hero session publishes a new bone list, rebuild these four GLBs onto it the same day. Do not keep two skeletons.
+3. Foot IK on the walk clip, using the ankle bones, so the mocap does not skate.
+4. Cut lod1 to about 4k if a phone profile shows the village over the frame budget. The crowd mesh can stay.

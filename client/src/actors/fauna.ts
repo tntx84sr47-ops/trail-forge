@@ -7,6 +7,7 @@ import { BIRDS } from './animal-motion';
 import { hasFaunaModel, updateFaunaClip } from './glb-fauna';
 import { createVillager, syncFarVillagers, syncVillagerProps } from './npc-look'; // ==== WORLD ==== N1, N6, WQ1
 import { npcLife } from './npc-life'; // ==== WORLD ==== N1
+import { syncNpcHumans } from './npc-human'; // ==== GROK ==== realistic villagers (mocap on the hero skeleton)
 import { isAbed } from '@shared/world/village-day.ts'; // ==== WORLD ==== WQ2
 import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6, WQ1
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
@@ -747,6 +748,10 @@ export class FaunaView {
         m.userData.clip = anim;
       }
     }
+    syncNpcHumans(this.group, this.npcs, npcs, focus ?? undefined, dt, (id) => {
+      const rig = this.npcs.get(id);
+      return (rig?.userData.life as { look?: number } | undefined)?.look ?? 0;
+    }); // ==== GROK ==== lod0 / animated lod1 / instanced crowd
     this.updateChips(dt);
   }
 

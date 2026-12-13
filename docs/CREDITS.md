@@ -54,3 +54,6 @@ Original code, SVGs and procedural audio composed/generated for Trail Frontier. 
 
 # G6 credits
 Original code, SVGs and procedural audio composed/generated for Trail Frontier. No external sound samples or third-party art copied into these stages. Existing G4/G5/W1 assets referenced by path or supplied host adapters; preserve their original credits and licenses. Procedural audio is an approximation, not a recording.
+
+| NPC bodies, game_engine skeleton and weights (man, woman, elder, child) | `client/public/assets/npc/*.glb` | MakeHuman / MPFB2 CC0 data, same vendored subset as the hero (`art-src/hero-v2/mh-cc0`, mpfb2 @ 3dd4b202). Built by `scripts/npc/build_people.py` with Blender 5.0.1. No GPL code. | CC0 1.0 (2026-12-13) |
+| NPC walk, run, turn, idle, talk | `data/npc/mocap/` and the clips inside those GLBs | Carnegie Mellon University Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu/ subjects 07, 09 and 15. Free for any use including commercial; please acknowledge CMU. | free with attribution (2026-12-13) |
