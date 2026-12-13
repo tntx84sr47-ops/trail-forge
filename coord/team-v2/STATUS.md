@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-13 (America/New_York) (2026-12-13T12:17:02Z)
+Refresh 2026-12-13 (America/New_York) (2026-12-13T12:18:34Z)
 
 ## Live visual PASS
 - Seat: riderLift **1.90** · clearSaddleM **0.198** · withers **0.284**
@@ -11,9 +11,9 @@ Refresh 2026-12-13 (America/New_York) (2026-12-13T12:17:02Z)
 Gather 0.076 · Craft 0.075 · Carry 0.106/0.245 · H16 **16/16**
 
 ## W01
-R40 HOLD · residual echo **v**
+R40 HOLD · residual echo **w**
 
 Public release **not** dispatched.
 
-## Lead batch (2026-12-13T12:17:02Z)
-Main tip `dcb2a1d14`. Free pose plateaus exhausted under locks. Awaiting independent H16 visual review.
+## Lead batch (2026-12-13T12:18:34Z)
+Main tip `afa5e6bae`. Hold-end evidence refreshed. Free pose plateaus exhausted under locks.
