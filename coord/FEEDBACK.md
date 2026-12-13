@@ -64,3 +64,34 @@ The extra 597 triangles are the overlap at the cut (the barrel itself was 3,936)
 3. The inside hand is a few degrees. If the reins are drawn, they should shorten on that side so the lead change is visible in the rope, not only in the legs.
 4. Hoof volume is one gain for every surface. Mud could be quieter and stone brighter; that is a mix pass, not a new file.
 5. Judge the lead change by turning. A side-on still of a straight horse cannot show it.
+
+## 2026-12-13 — coat, idle, hoof marks, jump (Grok)
+
+**What changed.** Stacked on the loin work. `?horsefx=0` is the plain coat. Controls were not touched: nothing new is bound to a button.
+
+- The coat keeps its vertex colours and multiplies a 64×64 grain (our pixels, CC0) so the hair runs along the body. The mane and tail use a second stripe map. A highlight follows the hair direction in the batch shader. A normal map was the obvious CC0 download and it cannot join the rig batch, so it stayed out.
+- Eyes, ears and nostrils are small pieces on the head. They blink, flick and flare. A loose standing horse grazes, turns its head, shifts its weight, swishes its tail and snorts with the snort that was already in the bank. A ridden horse does not graze.
+- The mane and tail already swayed. Wind and the gallop add a faster ripple on top.
+- Mud and sand keep a hoof print. A gallop kicks dust. Water splashes. One instanced quad and one point cloud for every horse, hidden when nothing is alive.
+- A low rise ahead (about 18–85 cm) while the horse is already moving becomes a hop: the body and the rider rise, the legs tuck, then it lands. A hard slow-down skids the hooves and pitches the body. A wall is not a hop. No new control.
+
+**Cost, same near horse, 956×440.**
+
+| | triangles | rig batches |
+|---|---|---|
+| `?horsefx=0` | 14,053 | 2 |
+| coat, hair, face | 14,229 | 2 |
+
+The extra 176 triangles are the eyes, ears and nostrils. The horse's draw groups stayed at 2. Prints and dust are two more draws, and only while a mark is on screen.
+
+**What I saw.** `docs/shots/horse-fx-before-956x440.png` is the flat coat. `docs/shots/horse-fx-after-956x440.png` is the grain along the barrel, the darker mane, a dark eye and an ear. The horse is on the ground in the grass, not lifted. A still does not show the graze, the snort, the hop or the skid. Those are in `tests/horse-fx.test.ts`.
+
+**Not verified.** A real iPhone. Whether the grain reads as hair at arm's length rather than as stripes. The hop over a real camp obstacle (the test uses a height difference, the meadow in the shot is flat).
+
+**Proposals**
+
+1. The grain is a colour modulation, not a normal map. If the batch ever allows one shared normal, the FreeAlphas coat (CC0) is the height field to bake from.
+2. The eyes are spheres. A lid that closes, rather than the eye squashing, would read more clearly.
+3. Prints fade in place. They should also flatten onto a slope, not only onto flat ground.
+4. The hop clears a low rise. A fallen log with a gap under it is still a different problem.
+5. Two full horses at camp are still the phone cost that matters. This pass did not add a third LOD.

@@ -22,16 +22,16 @@ export function bindHorseHooves(src: (() => HoofWorld) | null): void {
   source = src;
 }
 
-/** One landing. Silent when the gait clock is off (nothing bound) or the surface has no hoof clip. */
-export function playHorseHoof(x: number, y: number, z: number): void {
+/** Ground under a hoof, or null when the world probe is not bound. */
+export function hoofSurfaceAt(x: number, z: number): Surface | null {
   const world = source?.();
-  if (!world) return;
+  if (!world) return null;
   const height = world.heightAt(x, z);
   const slope = Math.max(
     Math.abs(world.heightAt(x + 1, z) - height),
     Math.abs(world.heightAt(x, z + 1) - height),
   );
-  const surface = clientSurface({
+  return clientSurface({
     x, z,
     inWater: height < world.waterLevel + 0.15,
     height,
@@ -40,7 +40,14 @@ export function playHorseHoof(x: number, y: number, z: number): void {
     weather: world.state.weather ?? 'clear',
     builds: (world.state.builds ?? []).map((b) => ({ id: b.id, mat: b.mat ?? '', x: b.x, z: b.z })),
   });
-  if (!KNOWN.has(surface)) return;
+}
+
+/** One landing. Silent when the gait clock is off (nothing bound) or the surface has no hoof clip. */
+export function playHorseHoof(x: number, y: number, z: number): void {
+  const surface = hoofSurfaceAt(x, z);
+  if (!surface || !KNOWN.has(surface)) return;
+  const world = source?.();
+  const height = world ? world.heightAt(x, z) : y;
   const name = stepSound(surface, 'horse');
   if (audioEngine.play(name, { x, y: Number.isFinite(y) ? y : height, z }, 0.62)) {
     horseHoofStats.played++;

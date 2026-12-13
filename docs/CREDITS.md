@@ -13,6 +13,7 @@ Every shipped art asset used by graphics pass **G**. Prefer CC0; fonts are OFL.
 | Adventurer / casual character GLB | `client/public/assets/characters/glb/` | Quaternius Modular Women | CC0 1.0 |
 | Jacqueline / Adam stylized portraits & clothes | `client/public/assets/characters/*` | Project original paint | CC0 via project |
 | Procedural water, sky, fog, grass blades, reeds, lilies, undergrowth, campfire | `client/src/render/*` | Project code | CC0 via project |
+| Horse coat and mane grain, 64², generated | `client/src/actors/horse-fx-live.ts` | Project code (not a photo) | CC0 via project |
 | Kenney / Quaternius building kits (when present) | `client/public/assets/builds/` | Kenney / Quaternius | CC0 |
 | Ambience WAV | `client/public/assets/audio/` | Procedural synthesis | CC0 via project |
 | Outfit + Source Serif 4 | `client/public/fonts/` | Google Fonts | OFL |
