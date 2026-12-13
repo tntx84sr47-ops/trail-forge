@@ -730,6 +730,7 @@ export function syncFarVillagers(group: THREE.Object3D, npcs: readonly NpcState[
     const bob = farWalkCue(m.userData.walkBob, n.anim === 'walk', st.t, m.userData.walkSeed, dt, scale);
     m.userData.walkBob = bob;
     if (m.userData.midActive) updateMidRig(m, n, st.t, dt, scale);
+    m.userData.npcId = n.id;
     m.position.set(n.x, n.y + bob * (m.userData.midActive ? .4 : 1), n.z);
     m.rotation.y = turnToward(m.rotation.y, n.yaw, dt);
   }

@@ -33,3 +33,4 @@ client/dist-maps/
 docs/qa/inbox/*
 !docs/qa/inbox/README.md
 scripts/hero/__pycache__/
+scripts/npc/__pycache__/

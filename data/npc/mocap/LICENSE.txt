@@ -1,0 +1,7 @@
+Carnegie Mellon University Graphics Lab Motion Capture Database
+http://mocap.cs.cmu.edu/  (checked 2026-12-13)
+
+These clips are short trims of subjects 07 (walk, turn), 09 (run) and 15 (idle, talk).
+The database states the motions are free for use, including commercial projects.
+Acknowledge Carnegie Mellon University and the CMU Graphics Lab Motion Capture Database
+when the motions are shown. The ASF/AMC files are not MakeHuman code and are not GPL.

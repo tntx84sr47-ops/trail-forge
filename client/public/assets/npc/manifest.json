@@ -1,0 +1,92 @@
+{
+  "skeleton": "makehuman-game-engine",
+  "heroBones": [
+    "spine_01",
+    "spine_02",
+    "spine_03",
+    "neck_01",
+    "head",
+    "upperarm_l",
+    "lowerarm_l",
+    "upperarm_r",
+    "lowerarm_r",
+    "thigh_l",
+    "calf_l",
+    "foot_l",
+    "thigh_r",
+    "calf_r",
+    "foot_r"
+  ],
+  "note": "Same game_engine bone names hero-glb-live SPEC_MH copies. bc-5ffd7972 was not readable from this session; this is the published contract in the repo.",
+  "presets": [
+    {
+      "preset": "man",
+      "height_m": 1.73,
+      "lod0": 16762,
+      "lod1": 8434,
+      "crowd": 416,
+      "bones": 53,
+      "clips": [
+        "walk",
+        "run",
+        "turn",
+        "talk",
+        "idle"
+      ]
+    },
+    {
+      "preset": "woman",
+      "height_m": 1.59,
+      "lod0": 16650,
+      "lod1": 8345,
+      "crowd": 0,
+      "bones": 53,
+      "clips": [
+        "walk",
+        "run",
+        "turn",
+        "talk",
+        "idle"
+      ]
+    },
+    {
+      "preset": "elder",
+      "height_m": 1.709,
+      "lod0": 16782,
+      "lod1": 8387,
+      "crowd": 0,
+      "bones": 53,
+      "clips": [
+        "walk",
+        "run",
+        "turn",
+        "talk",
+        "idle"
+      ]
+    },
+    {
+      "preset": "child",
+      "height_m": 1.234,
+      "lod0": 16676,
+      "lod1": 8348,
+      "crowd": 0,
+      "bones": 53,
+      "clips": [
+        "walk",
+        "run",
+        "turn",
+        "talk",
+        "idle"
+      ]
+    }
+  ],
+  "clips": [
+    "walk",
+    "run",
+    "turn",
+    "talk",
+    "idle"
+  ],
+  "mocap": "CMU Graphics Lab subjects 07, 09, 15 (data/npc/mocap/LICENSE.txt)",
+  "atlas": "linen.png"
+}
