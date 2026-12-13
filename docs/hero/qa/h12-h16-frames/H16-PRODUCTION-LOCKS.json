@@ -66,6 +66,11 @@
     "MOUNT_CALF_Y": {
       "value": 22.0,
       "file": "scripts/hero/h12_author_mount.py"
+    },
+    "REIN_RADIUS": {
+      "value": 0.055,
+      "file": "client/src/render/world2/horse-rope.ts",
+      "test": "tests/h16-rein-clamp-lock.test.ts"
     }
   },
   "also": {

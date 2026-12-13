@@ -23,6 +23,8 @@ export type ReinHands = {
 export const REIN_CLAMP_M = 0.40;
 export const REIN_WITHERS_Y = 1.78;
 export const REIN_WITHERS_FWD = 0.41;
+/** Rein tube radius — readability in H16 frames (was 0.045). */
+export const REIN_RADIUS = 0.055;
 
 
 export class HorseRopes {
@@ -88,7 +90,7 @@ export class HorseRopes {
   private mat = new THREE.LineBasicMaterial({ color: 0xc8a46a });
   /** H16: mounted reins as thin dark cylinders (LineBasic is 1px and vanishes in review frames). */
   private reinMat = new THREE.MeshBasicMaterial({ color: 0x9a6b3c, depthTest: false, depthWrite: false });
-  private reinSegGeo = new THREE.CylinderGeometry(0.045, 0.045, 1, 8);
+  private reinSegGeo = new THREE.CylinderGeometry(REIN_RADIUS, REIN_RADIUS, 1, 8);
   private reinMeshes: THREE.Mesh[] = [];
   private reinSegCount = 0;
   private readonly _reinUp = new THREE.Vector3(0, 1, 0);
