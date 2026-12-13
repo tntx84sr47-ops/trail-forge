@@ -6,320 +6,320 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-carry.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-carry-h12.glb",
-  "sha256": "2d7aeda66550f5e458f4619ed337c09bfb268ae431a6f2e44a760eb7d5a97f39",
+  "sha256": "db50e890aab266d721e50b4bed189998c6d34f8e071c73ef6056c5c120c70340",
   "bytes": 3700776,
   "authoring": {
     "frame0": 0.0,
     "frame1": 433.58160400390625,
     "center": 195.11172180175782,
-    "window_keys": 23,
+    "window_keys": 27,
     "dropped_euler": 0,
     "polish": [
       {
         "bone": "spine_01",
         "delta_deg": [
-          -6.0,
+          6.0,
           0.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
         "bone": "spine_02",
         "delta_deg": [
-          -4.0,
+          4.0,
           0.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
         "bone": "upperarm_l",
         "delta_deg": [
-          -20.0,
-          -140.0,
-          0.0
+          -28.0,
+          -125.0,
+          8.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
         "bone": "upperarm_r",
         "delta_deg": [
-          -20.0,
-          140.0,
-          0.0
+          -28.0,
+          125.0,
+          -8.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
         "bone": "lowerarm_l",
         "delta_deg": [
-          4.0,
-          -112.0,
-          0.0
+          48.0,
+          -95.0,
+          6.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
         "bone": "lowerarm_r",
         "delta_deg": [
-          4.0,
-          112.0,
-          0.0
+          48.0,
+          95.0,
+          -6.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
         "bone": "hand_l",
         "delta_deg": [
-          12.0,
-          -72.0,
-          0.0
+          -6.0,
+          -62.0,
+          -12.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
         "bone": "hand_r",
         "delta_deg": [
-          12.0,
-          72.0,
-          0.0
+          -6.0,
+          62.0,
+          12.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
         "bone": "index_01_r",
         "delta_deg": [
-          78.0,
+          68.0,
           0.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
         "bone": "index_02_r",
         "delta_deg": [
-          65.0,
+          55.0,
           0.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
         "bone": "index_03_r",
         "delta_deg": [
-          48.0,
+          40.0,
           0.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
         "bone": "middle_01_r",
         "delta_deg": [
-          80.0,
+          70.0,
           0.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
         "bone": "middle_02_r",
         "delta_deg": [
-          68.0,
+          58.0,
           0.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
         "bone": "middle_03_r",
-        "delta_deg": [
-          50.0,
-          0.0,
-          0.0
-        ],
-        "mode": "quaternion_fcurve",
-        "keys": 23
-      },
-      {
-        "bone": "ring_01_r",
-        "delta_deg": [
-          75.0,
-          0.0,
-          0.0
-        ],
-        "mode": "quaternion_fcurve",
-        "keys": 23
-      },
-      {
-        "bone": "ring_02_r",
-        "delta_deg": [
-          62.0,
-          0.0,
-          0.0
-        ],
-        "mode": "quaternion_fcurve",
-        "keys": 23
-      },
-      {
-        "bone": "ring_03_r",
-        "delta_deg": [
-          45.0,
-          0.0,
-          0.0
-        ],
-        "mode": "quaternion_fcurve",
-        "keys": 23
-      },
-      {
-        "bone": "thumb_01_r",
-        "delta_deg": [
-          36.0,
-          48.0,
-          0.0
-        ],
-        "mode": "quaternion_fcurve",
-        "keys": 23
-      },
-      {
-        "bone": "thumb_02_r",
         "delta_deg": [
           42.0,
           0.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
-        "bone": "index_01_l",
-        "delta_deg": [
-          78.0,
-          0.0,
-          0.0
-        ],
-        "mode": "quaternion_fcurve",
-        "keys": 23
-      },
-      {
-        "bone": "index_02_l",
+        "bone": "ring_01_r",
         "delta_deg": [
           65.0,
           0.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
-        "bone": "index_03_l",
+        "bone": "ring_02_r",
         "delta_deg": [
-          48.0,
+          52.0,
           0.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
-        "bone": "middle_01_l",
+        "bone": "ring_03_r",
         "delta_deg": [
-          80.0,
+          38.0,
           0.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
       },
       {
-        "bone": "middle_02_l",
+        "bone": "thumb_01_r",
+        "delta_deg": [
+          32.0,
+          42.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 27
+      },
+      {
+        "bone": "thumb_02_r",
+        "delta_deg": [
+          36.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 27
+      },
+      {
+        "bone": "index_01_l",
         "delta_deg": [
           68.0,
           0.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
+      },
+      {
+        "bone": "index_02_l",
+        "delta_deg": [
+          55.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 27
+      },
+      {
+        "bone": "index_03_l",
+        "delta_deg": [
+          40.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 27
+      },
+      {
+        "bone": "middle_01_l",
+        "delta_deg": [
+          70.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 27
+      },
+      {
+        "bone": "middle_02_l",
+        "delta_deg": [
+          58.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 27
       },
       {
         "bone": "middle_03_l",
-        "delta_deg": [
-          50.0,
-          0.0,
-          0.0
-        ],
-        "mode": "quaternion_fcurve",
-        "keys": 23
-      },
-      {
-        "bone": "ring_01_l",
-        "delta_deg": [
-          75.0,
-          0.0,
-          0.0
-        ],
-        "mode": "quaternion_fcurve",
-        "keys": 23
-      },
-      {
-        "bone": "ring_02_l",
-        "delta_deg": [
-          62.0,
-          0.0,
-          0.0
-        ],
-        "mode": "quaternion_fcurve",
-        "keys": 23
-      },
-      {
-        "bone": "ring_03_l",
-        "delta_deg": [
-          45.0,
-          0.0,
-          0.0
-        ],
-        "mode": "quaternion_fcurve",
-        "keys": 23
-      },
-      {
-        "bone": "thumb_01_l",
-        "delta_deg": [
-          36.0,
-          -48.0,
-          0.0
-        ],
-        "mode": "quaternion_fcurve",
-        "keys": 23
-      },
-      {
-        "bone": "thumb_02_l",
         "delta_deg": [
           42.0,
           0.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
-        "keys": 23
+        "keys": 27
+      },
+      {
+        "bone": "ring_01_l",
+        "delta_deg": [
+          65.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 27
+      },
+      {
+        "bone": "ring_02_l",
+        "delta_deg": [
+          52.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 27
+      },
+      {
+        "bone": "ring_03_l",
+        "delta_deg": [
+          38.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 27
+      },
+      {
+        "bone": "thumb_01_l",
+        "delta_deg": [
+          32.0,
+          -42.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 27
+      },
+      {
+        "bone": "thumb_02_l",
+        "delta_deg": [
+          36.0,
+          0.0,
+          0.0
+        ],
+        "mode": "quaternion_fcurve",
+        "keys": 27
       }
     ],
     "layered": true,
     "action": "H12_Carry",
     "mid": 195.11172180175782,
-    "intent": "tighter shoulder-carry cradle wrap (pristine; toward wrap PASS)"
+    "intent": "support-shelf cradle: lean-back + adduct + forearms under (pristine; H16)"
   },
   "samples": {
     "start": {
@@ -354,9 +354,9 @@
         0.1047
       ],
       "hand_r": [
-        -0.0721,
-        -0.1371,
-        0.9778
+        -0.0018,
+        0.099,
+        1.0714
       ],
       "sole_y": -0.012
     },

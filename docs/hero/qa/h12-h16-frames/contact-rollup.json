@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T01:06:00.000Z",
-  "tip": "90bdbaa25",
+  "utc": "2026-12-13T01:05:21.000Z",
+  "tip": "PENDING",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -18,10 +18,10 @@
       "tipMiddle03": 0.01
     },
     "carry": {
-      "gapHandAdamLegs": 0.12,
-      "gapHandAdamTorso": 0.338,
-      "gapHandAdam": 0.208,
-      "spreadNote": "BACK_FRAC -0.002; legs gap 0.12"
+      "gapHandAdamLegs": 0.207,
+      "gapHandAdamTorso": 0.294,
+      "gapHandAdam": 0.314,
+      "spreadNote": "H12 support-shelf pose (lean-back+adduct+forearms); BACK_FRAC 0.006 restored; no forward offset"
     },
     "mount": {
       "reinProbe": {
@@ -35,7 +35,7 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs 0.12 (BACK -0.002); palm~7.7\u20138.2cm; tips~1.0\u20131.7cm; reins clamp 0.25; contact HOLD (device + final wrap).",
+  "note": "Carry support-shelf pose from pristine; legs~0.21; BACK 0.006; W01 GIS download PASS on hist-geo branch; contact HOLD (wrap+device).",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",

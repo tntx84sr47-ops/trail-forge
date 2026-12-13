@@ -63,45 +63,47 @@ def polish_carry(arm) -> dict:
     meta = polish_window(
         action,
         center=mid,
-        half_width=0.35,
+        half_width=0.40,
         deltas=(
-            ("spine_01", (-6.0, 0.0, 0.0)),
-            ("spine_02", (-4.0, 0.0, 0.0)),
-            # Adduct past pristine (~0.56→~0.28) — held; further Y overshot Z air.
-            ("upperarm_l", (-20.0, -140.0, 0.0)),
-            ("upperarm_r", (-20.0, 140.0, 0.0)),
-            ("lowerarm_l", (4.0, -112.0, 0.0)),
-            ("lowerarm_r", (4.0, 112.0, 0.0)),
-            ("hand_l", (12.0, -72.0, 0.0)),
-            ("hand_r", (12.0, 72.0, 0.0)),
-            # Tight two-hand cradle curl
-            ("index_01_r", (78.0, 0.0, 0.0)),
-            ("index_02_r", (65.0, 0.0, 0.0)),
-            ("index_03_r", (48.0, 0.0, 0.0)),
-            ("middle_01_r", (80.0, 0.0, 0.0)),
-            ("middle_02_r", (68.0, 0.0, 0.0)),
-            ("middle_03_r", (50.0, 0.0, 0.0)),
-            ("ring_01_r", (75.0, 0.0, 0.0)),
-            ("ring_02_r", (62.0, 0.0, 0.0)),
-            ("ring_03_r", (45.0, 0.0, 0.0)),
-            ("thumb_01_r", (36.0, 48.0, 0.0)),
-            ("thumb_02_r", (42.0, 0.0, 0.0)),
-            ("index_01_l", (78.0, 0.0, 0.0)),
-            ("index_02_l", (65.0, 0.0, 0.0)),
-            ("index_03_l", (48.0, 0.0, 0.0)),
-            ("middle_01_l", (80.0, 0.0, 0.0)),
-            ("middle_02_l", (68.0, 0.0, 0.0)),
-            ("middle_03_l", (50.0, 0.0, 0.0)),
-            ("ring_01_l", (75.0, 0.0, 0.0)),
-            ("ring_02_l", (62.0, 0.0, 0.0)),
-            ("ring_03_l", (45.0, 0.0, 0.0)),
-            ("thumb_01_l", (36.0, -48.0, 0.0)),
-            ("thumb_02_l", (42.0, 0.0, 0.0)),
+            # Lean-back clears child head vs carrier face/cap (H16 clip note).
+            ("spine_01", (6.0, 0.0, 0.0)),
+            ("spine_02", (4.0, 0.0, 0.0)),
+            # Shelf + contact: strong adduct restored, elbows forward, forearms under.
+            ("upperarm_l", (-28.0, -125.0, 8.0)),
+            ("upperarm_r", (-28.0, 125.0, -8.0)),
+            ("lowerarm_l", (48.0, -95.0, 6.0)),
+            ("lowerarm_r", (48.0, 95.0, -6.0)),
+            # Palms in/under — support read without side-only pinch.
+            ("hand_l", (-6.0, -62.0, -12.0)),
+            ("hand_r", (-6.0, 62.0, 12.0)),
+            # Cradle curl
+            ("index_01_r", (68.0, 0.0, 0.0)),
+            ("index_02_r", (55.0, 0.0, 0.0)),
+            ("index_03_r", (40.0, 0.0, 0.0)),
+            ("middle_01_r", (70.0, 0.0, 0.0)),
+            ("middle_02_r", (58.0, 0.0, 0.0)),
+            ("middle_03_r", (42.0, 0.0, 0.0)),
+            ("ring_01_r", (65.0, 0.0, 0.0)),
+            ("ring_02_r", (52.0, 0.0, 0.0)),
+            ("ring_03_r", (38.0, 0.0, 0.0)),
+            ("thumb_01_r", (32.0, 42.0, 0.0)),
+            ("thumb_02_r", (36.0, 0.0, 0.0)),
+            ("index_01_l", (68.0, 0.0, 0.0)),
+            ("index_02_l", (55.0, 0.0, 0.0)),
+            ("index_03_l", (40.0, 0.0, 0.0)),
+            ("middle_01_l", (70.0, 0.0, 0.0)),
+            ("middle_02_l", (58.0, 0.0, 0.0)),
+            ("middle_03_l", (42.0, 0.0, 0.0)),
+            ("ring_01_l", (65.0, 0.0, 0.0)),
+            ("ring_02_l", (52.0, 0.0, 0.0)),
+            ("ring_03_l", (38.0, 0.0, 0.0)),
+            ("thumb_01_l", (32.0, -42.0, 0.0)),
+            ("thumb_02_l", (36.0, 0.0, 0.0)),
         ),
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "tighter shoulder-carry cradle wrap (pristine; toward wrap PASS)"
+    meta["intent"] = "support-shelf cradle: lean-back + adduct + forearms under (pristine; H16)"
     return meta
 
 
