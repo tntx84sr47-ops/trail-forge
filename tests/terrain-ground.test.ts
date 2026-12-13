@@ -7,6 +7,8 @@ import {
   GROUND_VERT,
   REED_M,
   campKeepsShadow,
+  inWheelTrack,
+  planShelves,
   roadRuts,
   bankSeeds,
   groundCaps,
@@ -73,6 +75,7 @@ describe('terrain ground shader', () => {
     expect(GROUND_FRAG).toContain('tgParallax');
     expect(GROUND_FRAG).toContain('tgWheel');
     expect(GROUND_FRAG).toContain('tgFarCliff');
+    expect(GROUND_FRAG).toContain('tgCut');
     expect(GROUND_NORM).toContain('28.0');
     expect(REED_M).toBe(40);
   });
@@ -145,6 +148,42 @@ describe('terrain ground scatter', () => {
     expect(props.filter((p) => p.kind === 'pebble').length).toBeGreaterThan(0);
     expect(props.every((p) => Math.abs(p.x) > 1.5)).toBe(true);
     expect(JSON.stringify(planGroundProps(q, 0, 0, caps, 5))).toBe(JSON.stringify(props));
+  });
+
+  it('does not stand a reed in deep water or with its feet under the surface', () => {
+    const deep = base({
+      heightAt: () => 6.4,
+      waterY: 5,
+      riverAt: () => ({ d: 2.1, half: 2, depth: 0.4, surface: 5.2 }),
+      rivers: [{ width: 4, pts: [{ x: 0, z: -12 }, { x: 0, z: 12 }] }],
+    });
+    expect(planGroundProps(deep, 0, 0, caps, 3).filter((p) => p.kind === 'reed').length).toBe(0);
+    const under = base({
+      heightAt: () => 5.9,
+      waterY: 5,
+      riverAt: () => ({ d: 2.1, half: 2, depth: 0, surface: 6.2 }),
+      rivers: [{ width: 4, pts: [{ x: 0, z: -12 }, { x: 0, z: 12 }] }],
+    });
+    expect(planGroundProps(under, 0, 0, caps, 3).filter((p) => p.kind === 'reed').length).toBe(0);
+    const bank = base({
+      heightAt: () => 6.5,
+      waterY: 5,
+      riverAt: () => ({ d: 2.1, half: 2, depth: 0, surface: 6.2 }),
+      rivers: [{ width: 4, pts: [{ x: 0, z: -12 }, { x: 0, z: 12 }] }],
+    });
+    expect(planGroundProps(bank, 0, 0, caps, 3).filter((p) => p.kind === 'reed').length).toBeGreaterThan(0);
+  });
+
+  it('marks the wheel grooves and not the crown, and shelves only the steep ground', () => {
+    const samples = roadRuts([{ surface: 'packed_earth', pts: [{ x: 0, z: -8 }, { x: 0, z: 8 }] }], 0, 0, 6, 2);
+    expect(inWheelTrack(samples, 0.52, 0)).toBe(true);
+    expect(inWheelTrack(samples, -0.52, 0)).toBe(true);
+    expect(inWheelTrack(samples, 0, 0)).toBe(false);
+    expect(inWheelTrack(samples, 3, 0)).toBe(false);
+    const steep = planShelves({ heightAt: (x) => 8 + x * 0.9, waterY: 0 }, 0, 0, 8);
+    expect(steep.length).toBeGreaterThan(0);
+    expect(planShelves({ heightAt: () => 4, waterY: 0 }, 0, 0, 8).length).toBe(0);
+    expect(planShelves({ heightAt: (x) => 8 + x * 0.9, waterY: 40 }, 0, 0, 8).length).toBe(0);
   });
 
   it('samples both banks', () => {

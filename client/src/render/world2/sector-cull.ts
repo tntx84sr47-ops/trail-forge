@@ -236,6 +236,29 @@ function cullMesh(mesh: THREE.InstancedMesh, o: CullOpts, cam: THREE.Vector3): v
   cullStats.drawn += mesh.count;
 }
 
+/**
+ * GFX-GROUND: zero the scale of instances that sit in a wheel rut, in the captured source so a later
+ * repack does not grow the blades back. Translation stays, so the blade keeps its cell.
+ * Returns how many instances were dropped. No state yet: the live buffer is edited and will be captured.
+ */
+export function dropInstances(mesh: THREE.InstancedMesh, drop: (x: number, z: number) => boolean): number {
+  const st = states.get(mesh);
+  const src = st ? st.src : (mesh.instanceMatrix.array as Float32Array);
+  const n = st ? st.total : Math.min(mesh.instanceMatrix.count, (mesh.userData.total as number | undefined) ?? mesh.count);
+  let dropped = 0;
+  for (let i = 0; i < n; i++) {
+    const o = i * 16;
+    if (!drop(src[o + 12]!, src[o + 14]!)) continue;
+    src[o] = src[o + 1] = src[o + 2] = 0;
+    src[o + 4] = src[o + 5] = src[o + 6] = 0;
+    src[o + 8] = src[o + 9] = src[o + 10] = 0;
+    dropped++;
+  }
+  if (st) st.key = STALE;
+  else mesh.instanceMatrix.needsUpdate = true;
+  return dropped;
+}
+
 /** Call once per frame before rendering. `roots` = the vegetation groups / meshes (grass, trees, undergrowth, reeds). */
 export function cullVegetation(camera: THREE.Camera, roots: readonly THREE.Object3D[]): void {
   camera.updateMatrixWorld();
