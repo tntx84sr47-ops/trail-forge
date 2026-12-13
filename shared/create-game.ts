@@ -3709,7 +3709,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
             marketEnv(),
             cmd,
             {
-              give: (_k, n) => giveTrade(state, state.inventory, item, n), // ==== ITEMS ==== I-H2 bought tools are instances
+              give: (_k, n) => giveTrade(state, state.inventory, item, n, cmd.villageId), // ==== ITEMS ==== I-H2 bought tools are instances, I-H14 village mark
               take: (_k, n) => {
                 const inBag = tradeQty(state.inventory, item); // ==== ITEMS ==== W2-07 s3: like-new tools count
                 const inCart = cartHere?.cargo?.[item] ?? 0;

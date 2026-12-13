@@ -17,10 +17,13 @@ export interface MakerMark {
   /** 0..5; title is set from rank 1 up (a novice has no title worth printing) */
   rank: number;
   title?: RankTitle;
+  /** I-H14: bought at this village's market (the mark is `v:<villageId>`), not made by anyone in the family */
+  village?: string;
 }
 
 export function makerMark(state: GameState, row: Pick<InvStack, 'id' | 'by'>): MakerMark | null {
   if (!row.by) return null;
+  if (row.by.startsWith('v:')) return { by: row.by, member: false, rank: 0, village: row.by.slice(2) }; // I-H14 bought
   const member = !!state.players?.[row.by];
   const prof = craftProf(RECIPES.find((r) => r.output === row.id));
   const rank = member && prof ? profRank(state, prof, row.by) : 0;

@@ -1619,6 +1619,7 @@
   "items.effect": "Бонус",
   "items.max_dur": "Макс. прочность",
   "items.made_by": "Сделал(а)",
+  "items.bought_in": "Куплено",
   "items.details": "Шансы и уровень",
   "items.odds_title": "Шансы крафта (точно, сейчас)",
   "items.odds_cap": "лучшее возможное",

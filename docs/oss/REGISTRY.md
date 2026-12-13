@@ -378,3 +378,4 @@
 2026-12-13 | ITEMS | e2e re-tap under load (lost touch taps) | Playwright expect.poll (already a dependency) | Apache-2.0 | 0 | ADOPT | poll + conditional re-tap instead of a fixed wait; no new package |
 2026-12-13 | LIVEOPS | test-order guard (module switches reset between tests) | @vitest/eslint-plugin (npm) | MIT | ~200 KB + eslint | REJECT | no rule for module state set in a test; the repo has no eslint; a 1 s TypeScript-API scan in check:fast + one vitest file instead |
 2026-12-13 | LIVEOPS | test-order guard | vitest unstubGlobals / restoreMocks (built in) | MIT | 0 | READ | resets vi.stubGlobal / vi.spyOn only, not our set*() switches; worth turning on if a lane starts stubbing globals |
+2026-12-13 | ITEMS | item provenance («bought in» on the card) | — (an existing optional field, no library fits a one-line mark) | — | 0 | n/a | no candidate needed |
