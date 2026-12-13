@@ -1,0 +1,12 @@
+{
+  "utc": "2026-12-13T12:53:50Z",
+  "tip": "8e94eb982",
+  "w01_branch": "cursor/w01-hist-geo-gis-d20c",
+  "w01_residual": "f\u2013z + aa\u2013az + ba\u2013zz + ca\u2013fb",
+  "R40": "HOLD",
+  "contact": "HOLD",
+  "live_toast": "PASS FIXED",
+  "tests_h16": "16/16",
+  "check_fast": "OK",
+  "pages_dispatch": false
+}
