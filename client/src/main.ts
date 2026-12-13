@@ -332,11 +332,28 @@ mountInstallHint({
 });
 
 /** P8 — global error → tappable report toast */
-window.onerror = () => {
+window.onerror = (message, source, lineno, colno, error) => {
+  (window as unknown as { __tfLastError?: unknown }).__tfLastError = {
+    message: String(message),
+    source: source ? String(source) : '',
+    lineno: lineno ?? 0,
+    colno: colno ?? 0,
+    stack: error?.stack ? String(error.stack).slice(0, 2000) : '',
+  };
   hud.showErrorReportToast();
   return false;
 };
-window.addEventListener('unhandledrejection', () => hud.showErrorReportToast());
+window.addEventListener('unhandledrejection', (ev) => {
+  const reason = (ev as PromiseRejectionEvent).reason;
+  (window as unknown as { __tfLastError?: unknown }).__tfLastError = {
+    message: reason instanceof Error ? reason.message : String(reason),
+    source: 'unhandledrejection',
+    lineno: 0,
+    colno: 0,
+    stack: reason instanceof Error && reason.stack ? reason.stack.slice(0, 2000) : '',
+  };
+  hud.showErrorReportToast();
+});
 const deskState = createControlState();
 // ==== LEAD begin ==== PC input: keyboard/mouse(pointer lock)/gamepad, remappable (client/src/input/*)
 const desktop = new DesktopInput(canvas, deskState, {

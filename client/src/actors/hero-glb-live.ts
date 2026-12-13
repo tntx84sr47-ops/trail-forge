@@ -292,7 +292,11 @@ async function mount(rig: CharacterRig, v: V2, name: string): Promise<void> {
   if (mh) {
     // the old joints adopt the new bones' rest positions (offsets relative to their old parent joint, identity rotations at rest)
     const place = new Map<THREE.Object3D, THREE.Vector3>();
-    for (const s of spec) place.set(j[s.joint]!, restPos(model.getObjectByName(s.place!)!));
+    for (const s of spec) {
+      const placeBone = model.getObjectByName(s.place!);
+      if (!placeBone) throw new Error(`place bone ${s.place} is missing in the GLB`);
+      place.set(j[s.joint]!, restPos(placeBone));
+    }
     for (const [jo, p] of place) {
       const parentPos = jo.parent && place.has(jo.parent) ? place.get(jo.parent)! : new THREE.Vector3();
       v.moved.push({ o: jo, p: jo.position.clone() });

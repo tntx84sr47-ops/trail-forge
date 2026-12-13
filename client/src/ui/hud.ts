@@ -985,7 +985,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       e.preventDefault();
       e.stopPropagation();
       dragId = e.pointerId;
-      el.setPointerCapture(e.pointerId);
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        /* CDP / synthetic pointer — capture optional */
+      }
       const combat = root.querySelector('#combat') as HTMLElement;
       const cr = combat.getBoundingClientRect();
       const er = el.getBoundingClientRect();
@@ -1210,7 +1214,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     const inMoveZone = leftHand ? frac > 0.6 : frac < 0.4;
     if (!inMoveZone) return;
     stickId = e.pointerId;
-    stickZone.setPointerCapture(e.pointerId);
+    try {
+      stickZone.setPointerCapture(e.pointerId);
+    } catch {
+      /* CDP / synthetic pointer — capture optional */
+    }
     controls.autoRun = false;
     sprintHoldMs = 0;
     showStickAt(e.clientX, e.clientY);
@@ -1264,7 +1272,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     if (lookId != null) return;
     lookId = e.pointerId;
     if (e.pointerType !== 'touch') tapStart = { x: e.clientX, y: e.clientY };
-    lookPad.setPointerCapture(e.pointerId);
+    try {
+      lookPad.setPointerCapture(e.pointerId);
+    } catch {
+      /* CDP / synthetic pointer — capture optional */
+    }
     lastLX = e.clientX;
     lastLY = e.clientY;
   });
@@ -1367,7 +1379,11 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
       if (game.state.panel) return;
       // ==== GROK:panelLock end ====
       if ((kind === 'fire' || kind === 'aim') && game.state.panel) return;
-      el.setPointerCapture(e.pointerId);
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch {
+        /* CDP / synthetic pointer — capture optional */
+      }
       el.classList.add('on');
       if (kind === 'jump') controls.jump = true;
       if (kind === 'action') {
