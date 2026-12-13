@@ -1,0 +1,21 @@
+{
+  "utc": "2026-12-13T09:43:59Z",
+  "tip": "1e59ad373",
+  "to": "Independent H16 reviewer (not Lead self-PASS)",
+  "ask": [
+    "Re-judge contact_wrap with opaque multi-angle frames at tip",
+    "Use clearSaddleM (not barrel clear) + live rein tube read at clamp 0.40",
+    "Confirm carry support-shelf nest under \u00b1139 adduct lock",
+    "Device gate remains UNKNOWN unless native device evidence exists"
+  ],
+  "locks_do_not_retune": [
+    "carry \u00b1139",
+    "riderLift 1.90",
+    "BACK_FRAC 0.025",
+    "rein clamp 0.40"
+  ],
+  "evidence_dir": "docs/hero/qa/h12-h16-frames/",
+  "lead_judgment": "H16-WRAP-JUDGMENT-LEAD-20261213.json",
+  "errorToast": "FIXED a3cd85be7 / tested 1e59ad373",
+  "pages_dispatch": false
+}
