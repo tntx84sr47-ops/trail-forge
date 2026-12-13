@@ -46,6 +46,7 @@ export type GameCommand =
   | { type: 'setMat'; mat: BuildMat }
   | { type: 'mount' }
   | { type: 'dismount' }
+  | { type: 'rideGear'; gear: 'stop' | 'walk' | 'trot' | 'canter' | 'gallop' } // ==== GROK ==== ride pace
   | { type: 'openPanel'; panel: PanelId | null }
   | { type: 'travel'; to: string }
   | { type: 'setChildMode'; on: boolean }
@@ -314,6 +315,8 @@ export interface HorseState {
   z: number;
   yaw: number;
   mounted: boolean;
+  /** ==== GROK ==== visual gait while this horse is ridden */
+  pace?: 'stop' | 'walk' | 'trot' | 'canter' | 'gallop';
   tamed: boolean;
   /** G150 ArcheAge follow mode when dismounted. */
   follow?: 'follow' | 'stay';
@@ -560,6 +563,11 @@ export interface GameState {
     anim: string;
     aiming: boolean;
     mounted: boolean;
+    /** ==== GROK begin ==== ride pace + camera ease. Absent pace = the old full ride. */
+    rideGear?: 'stop' | 'walk' | 'trot' | 'canter' | 'gallop';
+    rideEase?: number;
+    rideEaseSide?: -1 | 0 | 1;
+    /** ==== GROK end ==== */
     /** Deep water: swimming (float at the surface, Crouch = dive, Jump = up). */
     swimming?: boolean;
     /** Timed gathering in progress (null = not working). */

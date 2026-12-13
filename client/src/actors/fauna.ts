@@ -16,6 +16,7 @@ import { applyMoveCue } from './horse-move-cue.ts'; // ==== LEAD ==== HORSE-2 4b
 import { horseDrawCap, paintHorse } from '../render/world2/horse-coat.ts'; // ==== WORLD ==== WQ3 H1a (H3: draw cap)
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
 import { haptics } from '../feel/haptics.ts';
+import { rideVisualMps } from '@shared/ride-controls.ts'; // ==== GROK ====
 
 function M(c: number | string, rough = 0.85) {
   return new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 0.05 });
@@ -657,7 +658,7 @@ export class FaunaView {
       const movedSpeed = lastX === undefined || !(dt > 0) ? 0 : Math.hypot(h.x - lastX, h.z - (lastZ ?? h.z)) / dt;
       m.userData.hx = h.x; m.userData.hz = h.z;
       const moving = movedSpeed > 0.35;
-      const speedHint = h.mounted && moving ? ((h.dashT ?? 0) > 0 ? 7.2 : 4.0) : undefined;
+      const speedHint = h.mounted && moving ? rideVisualMps(h.pace, (h.dashT ?? 0) > 0) : undefined; // ==== GROK ==== walk / trot / canter / gallop
       // ==== LEAD end ====
       motion.update(h, dt, distance, h.y, speedHint);
       const gaitSpeed = motion.movementSpeed;

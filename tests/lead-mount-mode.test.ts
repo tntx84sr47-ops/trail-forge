@@ -25,10 +25,10 @@ describe('Mount / Call button rule', () => {
     expect(mountMode(setup({ summoned: true, dist: 200 }).g.state)).toBe('hide');
     expect(mountMode(setup({ summoned: true, dist: 200, bond: 300 }).g.state)).toBe('call');
   });
-  it('riding: no button (the bar has Dismount)', () => {
+  it('riding: a Dismount button (the bar alone was not obvious)', () => {
     const { g } = setup({ summoned: true, dist: 1 });
     g.state.player.mounted = true;
-    expect(mountMode(g.state)).toBe('hide');
+    expect(mountMode(g.state)).toBe('dismount');
   });
   it('no tamed horse: nothing', () => {
     const g = createGame({ seed: 11 });

@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
 import { aimCamera, RANGED_TOOLS } from '@shared/aim.ts';
+import { cameraEaseShift } from '@shared/ride-controls.ts'; // ==== GROK ====
 
 import { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies } from './bodies';
 export { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies };
@@ -123,6 +124,12 @@ export class CameraRig {
       if (this.shakeT === 0) this.shakeAmp = this.shakeDur = 0;
     }
     const feel = (globalThis as typeof globalThis & { __tfScreenFeelOffset?: { x: number; y: number; z: number } }).__tfScreenFeelOffset; if (feel) this.camera.position.set(this.current.x + feel.x, this.current.y + feel.y, this.current.z + feel.z);
+    if (!snap) { // ==== GROK ==== mount / dismount: the body snaps, the camera eases
+      const ease = cameraEaseShift(p.rideEase ?? 0, p.rideEaseSide ?? 0, yaw);
+      this.camera.position.x += ease.x;
+      this.camera.position.y += ease.y;
+      this.camera.position.z += ease.z;
+    }
     // Slight look-down so the hero sits in the lower third without cropping crowns
     this.look.set(head.x, head.y - 0.12, head.z);
     if (this.showcase) {

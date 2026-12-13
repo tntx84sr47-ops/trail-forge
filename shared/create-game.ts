@@ -71,6 +71,7 @@ import { courierExplored } from './courier.ts'; // ==== LEAD ==== G-8c
 import { journalCrafted } from './craft-journal.ts'; // ==== LEAD ==== CRAFT-2 §6.2
 import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS } from './travel.ts';
 import { aaRideMul, ensureHorseAa, feedHorse, horseBagPut, horseBagTake, horseTakeDamage, startHorseDash, summonHorseNear, tickHorseAa } from './horse-aa.ts'; // ==== GROK:horseAa ====
+import { ridePaceMul, rideThrust, seatOnMount, setRideGear, stepOffMount, tickRideEase } from './ride-controls.ts'; // ==== GROK ====
 import { claimNearestSpawn, claimSpawnFromBuild, clearSpawnIfBuild, respawnAt } from './spawn-bed.ts'; // ==== GROK:spawnBed ====
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
 import { validateChatMessage, validateNickname } from './chat.ts';
@@ -1541,12 +1542,12 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       state.labor.lastWallMs = nowWall;
 
       // ==== GROK:horseAa begin ==== rideMul ≈ ArcheAge 9 m/s; Dash stacks while dashT > 0
-      const speedMul = (p.mounted ? aaRideMul(state) * gearSpeedMul(riddenHorseL(state)) /* ==== LEAD ==== HORSE-2 gear */ : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment.bag === 'ranger_bag' ? bagCarryKg(1, statMult(state.equipQ?.bag?.g ?? 0, 1, state.equipQ?.bag?.dur ?? 1)) : 0), !isHardcore());
+      const speedMul = (p.mounted ? aaRideMul(state) * ridePaceMul(state) * gearSpeedMul(riddenHorseL(state)) /* ==== LEAD ==== HORSE-2 gear */ : state.companion.carried ? 0.9 : 1) * (1 + 0.04 * gearStat('mobility')) * packSpeedMul(state) * loadSpeedMul(inventoryWeight(state.inventory), carryCapacity(state.vitals.level, state.equipment.bag === 'ranger_bag' ? bagCarryKg(1, statMult(state.equipQ?.bag?.g ?? 0, 1, state.equipQ?.bag?.dur ?? 1)) : 0), !isHardcore()); // ==== GROK ==== ridePaceMul
       // ==== GROK:horseAa end ====
       // ==== LEAD begin ==== G-8a: a loaded cart slows its hauler by load and road weather (mud off the road in rain, v2 only)
       const caravanMul = caravanSpeedMul(state, state.activeId, terrainBase.world2 ? (terrainBase.world2.roadAt(p.position.x, p.position.z)?.w ?? 0) > ROAD_ON : undefined);
       // ==== LEAD end ====
-      const canSprint = p.sprinting && v.stamina > 1 && (p.mounted || !state.market.packs[state.activeId]);
+      const canSprint = p.sprinting && v.stamina > 1 && !p.mounted && !state.market.packs[state.activeId]; // ==== GROK ==== pace gears, not a hidden sprint, set the horse's speed
       const SW = BALANCE.swim;
       const swimNow = !!p.swimming && !p.mounted;
       const speed = swimNow
@@ -1564,8 +1565,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
       // forward = (sin yaw, cos yaw); screen-right = forward × up = (−cos yaw, sin yaw)
       const wish = wishFromInput(p.yaw, ix, iz);
-      p.velocity.x = wish.x * speed * Math.min(1, inputLen);
-      p.velocity.z = wish.z * speed * Math.min(1, inputLen);
+      const thrust = rideThrust(p.mounted, p.rideGear, inputLen); // ==== GROK ==== a chosen pace is the whole speed
+      p.velocity.x = wish.x * speed * thrust;
+      p.velocity.z = wish.z * speed * thrust;
 
       if (swimNow) {
         // Swimming: Crouch = dive, Jump = swim up, otherwise float to the surface (no gravity, no walking on the bottom)
@@ -1664,6 +1666,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       }
       // ==== GROK:horseAa begin ====
       if (isHost) tickHorseAa(state, dt, heightAt);
+      tickRideEase(state, dt); // ==== GROK ====
       if (isHost) { tickHorseLife(state, dt); tickStables(state, dt, { heightAt, waterLevel }); tickHorseTrust(state, dt, pending); tickHorseTrain(state, dt, pending); tickHorseBreed(state, pending, heightAt); } // ==== WORLD ==== WQ3 H1a/H1b: identities, owners, herds, care, stables
       if (P) tickHorseLead(state, dt, pending, heightAt); // ==== WORLD ==== WQ3 H5a each member's string of horses follows them
       if (isHost) tickHorseCare(state, dt); // ==== WORLD ==== WQ3 H6a hooves wear on rides, stabled horses heal
@@ -2267,6 +2270,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       { const lr = loadoutCommand(state, cmd as never, pending); if (lr !== undefined) return lr; } // ==== LEAD ==== loadout
       if ((cmd as { type: string }).type === 'coinGift') return coinGift(state, cmd as never, pending); // ==== LEAD ==== S-e8a914e coins to a family member
       if ((cmd as { type: string }).type === 'familyGoal') return familyGoalCommand(state, cmd as never, pending); // ==== LEAD ==== S-7480564 family goal bar
+      if ((cmd as { type: string }).type === 'rideGear') { setRideGear(state, (cmd as { gear?: unknown }).gear); return true; } // ==== GROK ====
       if (cmd.type === 'stable') return stableCommand(state, cmd, pending, heightAt); // ==== WORLD ==== WQ3 H1c stable panel
       if (cmd.type === 'horseBreed') return breedHorses(state, pending, cmd.mare, cmd.sire); // ==== WORLD ==== WQ3 H3 breeding
       if (cmd.type === 'horseList' || cmd.type === 'horseUnlist' || cmd.type === 'horseBuy' || cmd.type === 'horseStud') return horseMarketCommand(state, pending, cmd); // ==== WORLD ==== WQ3 H4a
@@ -3165,11 +3169,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           const h = state.horses.find((x) => x.tamed);
           if (!h) break;
           ensureHorseAa(h);
-          if (h.mounted || state.player.mounted) {
-            h.mounted = false;
-            state.player.mounted = false;
-            if (state.player.anim === 'ride_horse') state.player.anim = 'idle';
-          }
+          if (h.mounted || state.player.mounted) stepOffMount(state, terrainCtx); // ==== GROK ====
           h.summoned = false;
           h.follow = 'stay';
           h.dashT = 0;
@@ -3201,18 +3201,11 @@ export function createGame(opts: CreateGameOpts = {}): Game {
           h.mounted = true;
           state.player.mounted = true;
           state.player.anim = 'ride_horse';
+          seatOnMount(state, terrainCtx); // ==== GROK ==== snap onto the saddle, horse stays
           break;
         }
         case 'dismount': {
-          // G147: clear the horse that is actually ridden (not always horses[0])
-          const h = state.horses.find((x) => x.mounted) ?? (state.player.mounted ? state.horses[0] : undefined);
-          if (h) {
-            ensureHorseAa(h);
-            h.mounted = false;
-            h.dashT = 0;
-          }
-          state.player.mounted = false;
-          if (state.player.anim === 'ride_horse') state.player.anim = 'idle';
+          stepOffMount(state, terrainCtx); // ==== GROK ==== clear side, no clip
           break;
         }
         case 'openPanel':
