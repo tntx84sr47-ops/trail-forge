@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{background:#2c2722;color:white;font:16px system-ui}.gear-slot{width:100px;height:68px;touch-action:none;user-select:none;-webkit-touch-callout:none;}.g{margin:120px 55px}</style></head><body>
+<main id="hud"><div class="g"><button class="gear-slot" data-gear="bag"><span class="it-ico broken">Bag</span></button></div></main>
+<script type="module">
+import { createGame } from '../shared/index.ts';
+import { mountItemsUi } from './src/ui/panels/items-ui.ts';
+import { watchWornRepairTap } from './src/ui/broken-worn.ts';
+const g=createGame({seed:42, mapId:'moontrail'});
+const slot=document.querySelector('.gear-slot');
+const root=document.getElementById('hud');
+g.state.familyMode=false;
+g.state.equipment={...g.state.equipment,bag:'ranger_bag'};
+g.state.equipQ={...g.state.equipQ,bag:{g:2,dur:0}};
+mountItemsUi(root,()=>g);
+watchWornRepairTap(document);
+let fallthrough=0;
+slot.addEventListener('click',()=>fallthrough++);
+window.getRepairFixture=()=>({coins:g.state.coins,bag:g.state.equipment.bag,dur:g.state.equipQ.bag.dur,inv:JSON.stringify(g.state.inventory),fallthrough});
+
+</script></body></html>
