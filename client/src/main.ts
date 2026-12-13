@@ -102,6 +102,7 @@ import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
 import { installPhoneLight, syncPhoneLight } from './render/phone-light.ts'; // ==== GROK:light ====
 import { syncPhoneWater } from './render/phone-water.ts'; // ==== GROK:water ====
+import { syncPhoneGround } from './render/phone-ground.ts'; // ==== GROK:ground ====
 import { fx } from './render/fx';
 import { Bench, benchRequested, pickSpots, placeOnSpot, type Spot } from './render/bench';
 import { instrumentGl, memRequested, gpuMemory } from './render/gpu-mem';
@@ -1893,6 +1894,7 @@ function frame(now: number) {
   );
   artGfx.frame(terrain, water, character.root.position, game.state.quality, gfx.p.soft, grass);
   syncPhoneWater(water, game.state.quality, gfx.p.soft, location.search); // ==== GROK:water ====
+  syncPhoneGround(terrain, game.state.quality, gfx.p.soft, location.search); // ==== GROK:ground ====
   composerActive = useComposer;
   // ==== WORLD begin ====
   cullVegetation(camRig.camera, [grass, trees, undergrowth, reeds]);
