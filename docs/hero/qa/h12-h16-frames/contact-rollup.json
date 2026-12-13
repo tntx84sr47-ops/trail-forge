@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T09:46:32.000Z",
-  "tip": "43137ed8b",
+  "utc": "2026-12-13T09:57:32.000Z",
+  "tip": "f67be50b8",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -11,19 +11,19 @@
       "gapPalmSocketM": 0.076,
       "tipIndex03": 0.015,
       "tipMiddle03": 0.015,
-      "note": "plateau held \u2014 remasure c0b11efd2"
+      "note": "plateau held — remasure f67be50b8"
     },
     "craft": {
       "gapPalmSocketM": 0.075,
       "tipIndex03": 0.015,
       "tipMiddle03": 0.011,
-      "note": "plateau held \u2014 remasure c0b11efd2"
+      "note": "plateau held — remasure f67be50b8"
     },
     "carry": {
       "gapHandAdamLegs": 0.238,
       "gapHandAdamTorso": 0.111,
       "gapHandAdam": 0.392,
-      "spreadNote": "LA80 + spine10 + BACK 0.025; \u00b1139 locked \u2014 remasure held"
+      "spreadNote": "LA80 + spine10 + BACK 0.025; ±139 locked — remasure held"
     },
     "mount": {
       "reinProbe": {
@@ -37,16 +37,17 @@
         "clearSaddleM": 0.198,
         "clearPelvisM": 0.351,
         "kneeSpreadM": 0.233,
-        "thighSpreadM": 0.234
+        "thighSpreadM": 0.234,
+        "footSpreadM": 0.276
       },
-      "note": "riderLift 1.90; rein clamp 0.40 leather; thigh X62/Y66; calf X-40; pelvis 0; LoopOnce hold \u2014 remasure held"
+      "note": "riderLift 1.90; rein clamp 0.40 leather; thigh X62/Y66; calf X-40; pelvis 0; LoopOnce hold — remasure held"
     }
   },
   "pages_dispatch": false,
   "liveVisual": {
     "seat": "PASS-ish at 1.90 (thighs visible; was sunk at 1.72/1.78)",
     "reins": "PASS lines at clamp 0.40 (was end-on paddles at 0.16-0.22)",
-    "errorToast": "FIXED \u2014 setPointerCapture InvalidStateError on lookPad/stick/orbs (CDP/synthetic); try/catch + __tfLastError"
+    "errorToast": "FIXED — setPointerCapture InvalidStateError on lookPad/stick/orbs (CDP/synthetic); try/catch + __tfLastError"
   },
   "wrapEvidence": [
     "mount-live-rein40-side.png",
@@ -58,7 +59,7 @@
   "w01": {
     "branch": "cursor/w01-hist-geo-gis-d20c",
     "tip": "99428a600",
-    "r40": "HOLD \u2014 specialist ask + residual echo ~76m REJECT"
+    "r40": "HOLD — specialist ask + residual echo ~76m REJECT"
   },
   "errorToastFix": {
     "rootCause": "InvalidStateError: setPointerCapture on lookPad/stickZone/orbs under CDP/synthetic pointerdown",
@@ -68,7 +69,7 @@
       "client/src/main.ts",
       "client/src/actors/hero-glb-live.ts"
     ],
-    "verify": "playwright click grid \u2014 toastHidden true, pageerrors []"
+    "verify": "playwright click grid — toastHidden true, pageerrors []"
   },
   "independentReviewAsk": "H16-INDEPENDENT-REVIEW-ASK.json",
   "tipPlateauAck": "TIP-RESIDUAL-PLATEAU-ACK.json"

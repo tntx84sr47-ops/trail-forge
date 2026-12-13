@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T09:42:48.142Z",
+  "utc": "2026-12-13T09:57:32.351Z",
   "gapPalmSocketM": 0.076,
   "fingerGapsM": {
     "hand_r": 0.076,
@@ -9,5 +9,7 @@
     "middle_03_r": 0.015
   },
   "grip": "rightPalmContact + handle z=0 + tight gather wrap from pristine",
-  "pages_dispatch": false
+  "pages_dispatch": false,
+  "tip": "f67be50b8",
+  "remasure": "tip remasure after f4e6a583f \u2192 f67be50b8"
 }

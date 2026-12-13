@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T09:45:50.221Z",
+  "utc": "2026-12-13T09:57:32.351Z",
   "mounted": {
     "playerMounted": true,
     "horseMounted": true,
@@ -91,7 +91,9 @@
     "thigh"
   ],
   "seat": "astride + riderLift 1.90; back-offset 0.18; thigh X62/Y66 calf X-40; clearSaddleM primary (wrap)",
-  "reins": "palm→withers tubes clamp 0.40m + sag 0.12 (held-grip read; was end-on paddles at 0.16)",
+  "reins": "palm\u2192withers tubes clamp 0.40m + sag 0.12 (held-grip read; was end-on paddles at 0.16)",
   "fade": "ridden horse skipped in fadeNearBodies (opaque seat read)",
-  "pages_dispatch": false
+  "pages_dispatch": false,
+  "tip": "f67be50b8",
+  "remasure": "tip remasure after f4e6a583f \u2192 f67be50b8"
 }

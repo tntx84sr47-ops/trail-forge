@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T09:45:00.048Z",
+  "utc": "2026-12-13T09:57:32.351Z",
   "setup": {
     "carried": true,
     "adamVisible": true
@@ -52,5 +52,7 @@
     "threequarter"
   ],
   "intent": "Adam carried + H12 support-shelf; opaque rear/side/3-4 for H16",
-  "pages_dispatch": false
+  "pages_dispatch": false,
+  "tip": "f67be50b8",
+  "remasure": "tip remasure after f4e6a583f \u2192 f67be50b8"
 }
