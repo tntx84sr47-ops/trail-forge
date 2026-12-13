@@ -7,6 +7,7 @@ import { fx } from './fx.ts';
 import { applyWind } from './wind.ts';
 import { applyCoverFade } from './gfx/cover-fade';
 import { shrubGeometry, fernGeometry } from './gfx/plant-geometry';
+import { budgetUndergrowth } from './undergrowth-budget'; // ==== LIVEOPS ==== UNDERGROWTH-BUDGET
 import { SKY_GLSL, type SkyRig } from './sky.ts';
 import { texture } from '../assets/loader.ts';
 import { createHeightContext } from '@shared/terrain.ts';
@@ -1090,6 +1091,7 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   placeAround(flowers, flowerN, 8, 120, 0.12);
   placeAround(logs, logN, 18, 140, 0.2);
   if (fernN > 0) placeAround(ferns, fernN, 8, 130, 0.2);
+  budgetUndergrowth([bushes, flowers, ...(fernN > 0 ? [ferns] : [])], camp.x, camp.z, quality); // ==== LIVEOPS ==== UNDERGROWTH-BUDGET: per-quality tri budget, near ring full, far ring thinned (?ugbudget=0 off)
   bushes.castShadow = true;
   if (fernN > 0) ferns.castShadow = false;
   group.add(bushes, flowers, logs, ...(fernN > 0 ? [ferns] : []));
