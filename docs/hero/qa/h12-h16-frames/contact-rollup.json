@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T06:45:00.000Z",
-  "tip": "65a29aa52",
+  "utc": "2026-12-13T07:10:00.000Z",
+  "tip": "PENDING",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -10,18 +10,20 @@
     "gather": {
       "gapPalmSocketM": 0.076,
       "tipIndex03": 0.015,
-      "tipMiddle03": 0.015
+      "tipMiddle03": 0.015,
+      "note": "tip/proximal grids plateau \u2014 base held"
     },
     "craft": {
       "gapPalmSocketM": 0.075,
       "tipIndex03": 0.015,
-      "tipMiddle03": 0.011
+      "tipMiddle03": 0.011,
+      "note": "tip grid plateau \u2014 base held"
     },
     "carry": {
       "gapHandAdamLegs": 0.24,
       "gapHandAdamTorso": 0.13,
       "gapHandAdam": 0.391,
-      "spreadNote": "LA80 shelf under2 + SHOULDER 0.66; legs +0.018 traded for torso shelf"
+      "spreadNote": "LA80 shelf + SHOULDER 0.66"
     },
     "mount": {
       "reinProbe": {
@@ -32,15 +34,53 @@
         "maxTubeM": 0.16
       },
       "seatProbe": {
+        "pelvis": {
+          "x": 42,
+          "y": 16.457,
+          "z": 38.006
+        },
+        "thighL": {
+          "x": 42.117,
+          "y": 16.445,
+          "z": 37.996
+        },
+        "thighR": {
+          "x": 41.883,
+          "y": 16.445,
+          "z": 37.996
+        },
+        "calfL": {
+          "x": 41.97,
+          "y": 16.027,
+          "z": 37.889
+        },
+        "calfR": {
+          "x": 42.203,
+          "y": 16.13,
+          "z": 37.9
+        },
+        "footL": {
+          "x": 41.892,
+          "y": 15.589,
+          "z": 37.762
+        },
+        "footR": {
+          "x": 42.471,
+          "y": 15.769,
+          "z": 37.781
+        },
+        "horseY": 14.643,
+        "barrelTopY": 16.283,
         "clearPelvisM": 0.174,
         "kneeSpreadM": 0.233,
-        "thighSpreadM": 0.234
+        "thighSpreadM": 0.234,
+        "riderLiftNote": "1.72"
       },
-      "note": "riderLift 1.72 + thigh X62/Y66 wrap (knee 0.348\u21920.233); withers held 0.339"
+      "note": "riderLift 1.72 + thigh X62/Y66; LoopOnce hold-seated while mounted"
     }
   },
   "pages_dispatch": false,
-  "note": "Pose session: carry LA80 shelf; mount seat+thigh wrap. Contact HOLD for H16.",
+  "note": "Pose+playback: carry LA80; mount seat/wrap; mount LoopOnce hold. Contact HOLD. Gather/craft tip plateau.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
@@ -48,7 +88,8 @@
     "carry-rear-956x440.png",
     "carry-side-956x440.png",
     "carry-threequarter-956x440.png",
-    "mount-onhorse-thigh-956x440.png"
+    "mount-onhorse-thigh-956x440.png",
+    "mount-onhorse-side-956x440.png"
   ],
   "batchSession": true
 }

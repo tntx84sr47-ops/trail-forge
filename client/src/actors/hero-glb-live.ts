@@ -525,7 +525,10 @@ function playH12(v: V2, action: H12Action, dt: number): boolean {
   if (h.current !== action) {
     h.action?.fadeOut(0.1);
     const next = h.mixer.clipAction(clip);
-    next.reset().setLoop(THREE.LoopRepeat, Infinity).fadeIn(0.12).play();
+    // Mount includes an approach; hold the last seated pose while mounted.
+    const holdSeated = action === 'mount';
+    next.clampWhenFinished = holdSeated;
+    next.reset().setLoop(holdSeated ? THREE.LoopOnce : THREE.LoopRepeat, holdSeated ? 1 : Infinity).fadeIn(0.12).play();
     h.action = next;
     h.current = action;
     heroV2Stats.h12Clip = action;
