@@ -191,10 +191,10 @@ export class HorseRopes {
         const yaw = state.player.yaw;
         const rx = Math.cos(yaw), rz = -Math.sin(yaw); // right vector on XZ
         const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
-        // Withers target — tubes start at palms and run forward, clamped short so grip reads
-        const witX = h.x + hy * 0.55;
-        const witY = h.y + 1.5;
-        const witZ = h.z + hz * 0.55;
+        // Withers target — closer to seated hands (0.55 overshot full gap); tubes still clamped short
+        const witX = h.x + hy * 0.40;
+        const witY = h.y + 1.48;
+        const witZ = h.z + hz * 0.40;
         let left = reinHands?.l;
         let right = reinHands?.r;
         if (!left || !right) {

@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T02:15:13.000Z",
-  "tip": "b6fe14d23",
+  "utc": "2026-12-13T02:20:38.000Z",
+  "tip": "PENDING",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -8,34 +8,34 @@
   },
   "clips": {
     "gather": {
-      "gapPalmSocketM": 0.081,
-      "tipIndex03": 0.014,
-      "tipMiddle03": 0.016
+      "gapPalmSocketM": 0.078,
+      "tipIndex03": 0.016,
+      "tipMiddle03": 0.017
     },
     "craft": {
-      "gapPalmSocketM": 0.078,
-      "tipIndex03": 0.014,
+      "gapPalmSocketM": 0.076,
+      "tipIndex03": 0.017,
       "tipMiddle03": 0.011
     },
     "carry": {
       "gapHandAdamLegs": 0.142,
-      "gapHandAdamTorso": 0.238,
-      "gapHandAdam": 0.281,
+      "gapHandAdamTorso": 0.236,
+      "gapHandAdam": 0.282,
       "spreadNote": "support-shelf \u00b1136; BACK 0.006; legs 0.142"
     },
     "mount": {
       "reinProbe": {
-        "gapHandLWithersM": 0.298,
-        "gapHandRWithersM": 0.298,
+        "gapHandLWithersM": 0.277,
+        "gapHandRWithersM": 0.277,
         "reinTubeLM": 0.24,
         "reinTubeRM": 0.24,
         "maxTubeM": 0.24
       },
-      "note": "midline reins held; clamp 0.24; forward-reach attempt reverted"
+      "note": "withers target 0.40/1.48; clamp 0.24"
     }
   },
   "pages_dispatch": false,
-  "note": "Gather tips~1.4\u20131.6cm palm~8.1; craft tips~1.1\u20131.4; carry legs~0.14; reins clamp 0.24; contact HOLD.",
+  "note": "Palm~7.6\u20137.8cm; tips~1.1\u20131.7cm; carry legs~0.14; withers full~0.277; contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
