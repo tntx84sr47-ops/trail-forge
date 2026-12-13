@@ -81,8 +81,8 @@ export class HorseRopes {
   private lines: THREE.Line[] = [];
   private mat = new THREE.LineBasicMaterial({ color: 0xc8a46a });
   /** H16: mounted reins as thin dark cylinders (LineBasic is 1px and vanishes in review frames). */
-  private reinMat = new THREE.MeshBasicMaterial({ color: 0xc4a06a, depthTest: false, depthWrite: false });
-  private reinSegGeo = new THREE.CylinderGeometry(0.048, 0.048, 1, 6);
+  private reinMat = new THREE.MeshBasicMaterial({ color: 0xe8c48a, depthTest: false, depthWrite: false });
+  private reinSegGeo = new THREE.CylinderGeometry(0.07, 0.07, 1, 8);
   private reinMeshes: THREE.Mesh[] = [];
   private reinSegCount = 0;
   private readonly _reinUp = new THREE.Vector3(0, 1, 0);
@@ -191,9 +191,9 @@ export class HorseRopes {
         const yaw = state.player.yaw;
         const rx = Math.cos(yaw), rz = -Math.sin(yaw); // right vector on XZ
         const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
-        // Withers target — fwd 0.41 / y 1.7 after riderLift 1.78 (was 1.62@1.72); tubes still clamped short
+        // Withers target — fwd 0.41 / y 1.78 after riderLift 1.90; tubes clamp 0.22
         const witX = h.x + hy * 0.41;
-        const witY = h.y + 1.7;
+        const witY = h.y + 1.78;
         const witZ = h.z + hz * 0.41;
         let left = reinHands?.l;
         let right = reinHands?.r;
@@ -211,7 +211,7 @@ export class HorseRopes {
           const tz = witZ + rz * side * 0.08;
           const dx = tx - hand.x, dy = ty - hand.y, dz = tz - hand.z;
           const len = Math.hypot(dx, dy, dz) || 1;
-          const maxLen = 0.16; // short held rein — never a long float to the muzzle
+          const maxLen = 0.22; // short held rein — never a long float to the muzzle
           const s = Math.min(1, maxLen / len);
           return { x: hand.x + dx * s, y: hand.y + dy * s, z: hand.z + dz * s };
         };

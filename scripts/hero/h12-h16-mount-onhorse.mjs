@@ -193,7 +193,7 @@ const seatProbe = await page.evaluate(() => {
     clearSaddleM: clearSaddle,
     kneeSpreadM: kneeSpread,
     thighSpreadM: thighSpread,
-    riderLiftNote: '1.78',
+    riderLiftNote: '1.90',
   };
 });
 const reinProbe = await page.evaluate(() => {
@@ -204,7 +204,7 @@ const reinProbe = await page.evaluate(() => {
   if (!root || !h) return null;
   const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
   // Match horse-rope withers target (closer seat — was 0.55/1.5)
-  const wit = { x: h.x + hy * 0.41, y: h.y + 1.7, z: h.z + hz * 0.41 };
+  const wit = { x: h.x + hy * 0.41, y: h.y + 1.78, z: h.z + hz * 0.41 };
   const handLen = (bone) => {
     const o = root.getObjectByName(bone);
     if (!o) return null;
@@ -213,7 +213,7 @@ const reinProbe = await page.evaluate(() => {
     const full = Math.hypot(dx, dy, dz);
     return {
       fullM: Math.round(full * 1000) / 1000,
-      tubeM: Math.round(Math.min(full, 0.16) * 1000) / 1000,
+      tubeM: Math.round(Math.min(full, 0.22) * 1000) / 1000,
     };
   };
   const l = handLen('hand_l');
@@ -223,7 +223,7 @@ const reinProbe = await page.evaluate(() => {
     gapHandRWithersM: r?.fullM ?? null,
     reinTubeLM: l?.tubeM ?? null,
     reinTubeRM: r?.tubeM ?? null,
-    maxTubeM: 0.16,
+    maxTubeM: 0.22,
   };
 });
 await writeFile(

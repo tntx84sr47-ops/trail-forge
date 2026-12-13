@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T09:05:00.000Z",
-  "tip": "696ee3795",
+  "utc": "2026-12-13T09:20:00.000Z",
+  "tip": "PENDING",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -27,23 +27,23 @@
     },
     "mount": {
       "reinProbe": {
-        "gapHandLWithersM": 0.27,
-        "gapHandRWithersM": 0.27,
-        "reinTubeLM": 0.16,
-        "reinTubeRM": 0.16,
-        "maxTubeM": 0.16
+        "gapHandLWithersM": 0.282,
+        "gapHandRWithersM": 0.282,
+        "reinTubeLM": 0.22,
+        "reinTubeRM": 0.22,
+        "maxTubeM": 0.22
       },
       "seatProbe": {
-        "clearPelvisM": 0.233,
-        "clearSaddleM": 0.08,
+        "clearSaddleM": 0.198,
+        "clearPelvisM": 0.351,
         "kneeSpreadM": 0.233,
         "footSpreadM": 0.276
       },
-      "note": "riderLift 1.78 (~8cm saddle clear; 1.72 was ~2cm); witY 1.70; thicker reins 0.048; thigh/calf/pelvis pack held"
+      "note": "riderLift 1.90 (~20cm saddle clear after live 1.78 still sunk); reins r=0.07 clamp 0.22; witY 1.78"
     }
   },
   "pages_dispatch": false,
-  "note": "Live visual: 1.72 sunk in saddle. Raised to 1.78 + brighter thicker reins. Contact HOLD for H16.",
+  "note": "Live visual forced lift 1.72\u21921.78\u21921.90. Contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
