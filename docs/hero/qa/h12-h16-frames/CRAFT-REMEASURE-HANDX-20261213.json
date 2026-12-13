@@ -1,0 +1,11 @@
+{
+  "utc": "2026-12-13T11:39:21.976180Z",
+  "tip": "afb2c5bc9",
+  "gapPalmSocketM": 0.075,
+  "fingerTips": {
+    "index_03_r": 0.015,
+    "middle_03_r": 0.011
+  },
+  "verdict": "HELD under tip residual plateau",
+  "pages_dispatch": false
+}

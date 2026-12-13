@@ -35,6 +35,9 @@ MOUNT_PELVIS = (0.0, 0.0, 0.0)
 # Foot tuck (not a named H16 scalar lock) — clears saddle-box intersect without moving thigh locks
 MOUNT_FOOT_X = -28.0
 MOUNT_FOOT_Y = 14.0
+# Hand X/Y free under wrap locks — rein-grip curl toward withers (Y drop held at ±20)
+MOUNT_HAND_X = -10.0
+MOUNT_HAND_Y = 20.0
 
 
 
@@ -158,13 +161,13 @@ def polish_mount(arm) -> dict:
         ("spine_02", (3.0, 0.0, 0.0)),
         ("spine_03", (2.0, 0.0, 0.0)),
         # Hands almost on withers midline — mild elbow flex toward seat (no forward reach)
-        # grid win: upperarm -24 + lowerarm -38 + hand Y±16 (drop)
+        # grid win: upperarm -24 + lowerarm -38 + hand Y±MOUNT_HAND_Y; HAND_X free curl
         ("upperarm_l", (-24, 0.0, 0.0)),
         ("upperarm_r", (-24, 0.0, 0.0)),
         ("lowerarm_l", (-38, 0.0, 0.0)),
         ("lowerarm_r", (-38, 0.0, 0.0)),
-        ("hand_l", (-4.0, 20.0, 0.0)),
-        ("hand_r", (-4.0, -20.0, 0.0)),
+        ("hand_l", (MOUNT_HAND_X, MOUNT_HAND_Y, 0.0)),
+        ("hand_r", (MOUNT_HAND_X, -MOUNT_HAND_Y, 0.0)),
         # Rein grip curl (both hands)
         ("index_01_l", (60.0, 0.0, 0.0)),
         ("index_02_l", (48.0, 0.0, 0.0)),

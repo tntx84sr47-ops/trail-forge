@@ -1,0 +1,17 @@
+{
+  "utc": "2026-12-13T11:39:21.976180Z",
+  "tip": "afb2c5bc9",
+  "MOUNT_HAND_X": -10.0,
+  "MOUNT_HAND_Y": 20.0,
+  "clearSaddleM": 0.198,
+  "withers": 0.282,
+  "kneeSpreadM": 0.233,
+  "rein_sag": 0.16,
+  "riderLift": 1.9,
+  "note": "HAND_X free curl; wrap locks untouched; clearSaddle held",
+  "gates": {
+    "framing": "PASS",
+    "contact": "HOLD"
+  },
+  "pages_dispatch": false
+}

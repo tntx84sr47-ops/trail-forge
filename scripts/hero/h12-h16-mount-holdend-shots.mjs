@@ -128,21 +128,67 @@ const hold = await page.evaluate(() => {
   };
 });
 await hideEvidenceChrome(page);
-await page.evaluate(() => {
-  const p = window.__tf.state.player.position;
-  window.__tf.camAt([p.x + 2.85, p.y + 1.35, p.z + 0.1], [p.x, p.y + 1.2, p.z - 0.1]);
-});
-await page.waitForTimeout(200);
-await page.screenshot({ path: `${out}/mount-live-lift190-side.png` });
-await page.evaluate(() => {
-  const p = window.__tf.state.player.position;
-  window.__tf.camAt([p.x + 1.25, p.y + 1.55, p.z + 0.95], [p.x + 0.15, p.y + 1.35, p.z]);
-});
-await page.waitForTimeout(200);
-await page.screenshot({ path: `${out}/mount-live-lift190-reins.png` });
+
+async function shot(name, setCam) {
+  await page.evaluate(setCam);
+  await page.waitForTimeout(180);
+  await page.screenshot({ path: `${out}/${name}.png` });
+}
+
+const cams = {
+  side: () => {
+    const p = window.__tf.state.player.position;
+    window.__tf.camAt([p.x + 2.85, p.y + 1.35, p.z + 0.1], [p.x, p.y + 1.2, p.z - 0.1]);
+  },
+  reins: () => {
+    const p = window.__tf.state.player.position;
+    window.__tf.camAt([p.x + 1.25, p.y + 1.55, p.z + 0.95], [p.x + 0.15, p.y + 1.35, p.z]);
+  },
+  thigh: () => {
+    const p = window.__tf.state.player.position;
+    window.__tf.camAt([p.x + 1.55, p.y + 0.95, p.z + 1.35], [p.x, p.y + 0.95, p.z - 0.05]);
+  },
+  seat: () => {
+    const p = window.__tf.state.player.position;
+    window.__tf.camAt([p.x + 0.15, p.y + 2.55, p.z + 2.4], [p.x, p.y + 1.25, p.z - 0.05]);
+  },
+  front: () => {
+    const p = window.__tf.state.player.position;
+    window.__tf.camAt([p.x, p.y + 1.45, p.z + 2.85], [p.x, p.y + 1.25, p.z]);
+  },
+  rear: () => {
+    const p = window.__tf.state.player.position;
+    window.__tf.camAt([p.x, p.y + 1.55, p.z - 2.75], [p.x, p.y + 1.2, p.z]);
+  },
+};
+
+await shot('mount-live-lift190-side', cams.side);
+await shot('mount-live-lift190-reins', cams.reins);
+await shot('mount-holdend-side-uiclean', cams.side);
+await shot('mount-holdend-reins-uiclean', cams.reins);
+await shot('mount-holdend-thigh-uiclean', cams.thigh);
+await shot('mount-holdend-seat-uiclean', cams.seat);
+await shot('mount-holdend-front-uiclean', cams.front);
+await shot('mount-holdend-rear-uiclean', cams.rear);
+await shot('mount-holdend-side-tack0', cams.side);
+await shot('mount-holdend-reins-tack0', cams.reins);
+await shot('mount-holdend-thigh-tack0', cams.thigh);
+await shot('mount-holdend-seat-tack0', cams.seat);
+
 await writeFile(
   `${out}/mount-hold-end-shots-receipt.json`,
-  JSON.stringify({ utc: new Date().toISOString(), hold, pages_dispatch: false }, null, 2) + '\n',
+  JSON.stringify({ utc: new Date().toISOString(), hold, handX: -10, pages_dispatch: false }, null, 2) + '\n',
+);
+await writeFile(
+  `${out}/mount-holdend-multiangle-receipt.json`,
+  JSON.stringify({
+    utc: new Date().toISOString(),
+    hold,
+    MOUNT_HAND_X: -10,
+    angles: ['side', 'reins', 'thigh', 'seat', 'front', 'rear'],
+    tack: 0,
+    pages_dispatch: false,
+  }, null, 2) + '\n',
 );
 console.log(JSON.stringify(hold));
 await browser.close();

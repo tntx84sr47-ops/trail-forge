@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T11:20:38.702890Z",
-  "tip": "898f81e00",
+  "utc": "2026-12-13T11:37:59.943409Z",
+  "tip": "afb2c5bc9",
   "locks": {
     "RIDER_LIFT": {
       "value": 1.9,
@@ -104,6 +104,18 @@
       "file": "client/src/render/world2/horse-rope.ts",
       "frozen": false,
       "note": "visual arc only"
+    },
+    "MOUNT_HAND_X": {
+      "value": -10.0,
+      "file": "scripts/hero/h12_author_mount.py",
+      "frozen": false,
+      "note": "free under wrap locks; rein-grip curl"
+    },
+    "MOUNT_HAND_Y": {
+      "value": 20.0,
+      "file": "scripts/hero/h12_author_mount.py",
+      "frozen": false,
+      "note": "hand drop held"
     }
   },
   "also": {

@@ -1,18 +1,27 @@
 {
-  "utc": "2026-12-13T10:38:32.031Z",
-  "player": {
-    "x": 42,
-    "y": 15.643252171376881,
-    "z": 38
+  "utc": "2026-12-13T11:41:34.058Z",
+  "hold": {
+    "actionTime": 15.375,
+    "duration": 15.375,
+    "paused": true,
+    "clampWhenFinished": true,
+    "loop": 2200,
+    "reinMeshes": 12,
+    "ropes": {
+      "segments": 2,
+      "rails": 5,
+      "reins": 2
+    }
   },
-  "shots": [
-    "mount-holdend-side-uiclean.png",
-    "mount-holdend-reins-uiclean.png",
-    "mount-holdend-thigh-uiclean.png",
-    "mount-holdend-front-uiclean.png",
-    "mount-holdend-rear-uiclean.png",
-    "mount-holdend-seat-uiclean.png"
+  "MOUNT_HAND_X": -10,
+  "angles": [
+    "side",
+    "reins",
+    "thigh",
+    "seat",
+    "front",
+    "rear"
   ],
-  "chrome": "ui-root force-hidden",
+  "tack": 0,
   "pages_dispatch": false
 }

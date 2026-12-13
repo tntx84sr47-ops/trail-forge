@@ -1,25 +1,27 @@
 {
-  "utc": "2026-12-13T11:37:07.589994Z",
-  "tip": "f449b4820",
-  "after_foreign_merges": [
-    "#1474",
-    "#1473"
-  ],
+  "utc": "2026-12-13T11:41:45.719178Z",
+  "tip": "afb2c5bc9",
+  "MOUNT_HAND_X": -10,
+  "MOUNT_HAND_Y": 20,
   "gather": {
     "palm": 0.076,
+    "verdict": "prior held"
+  },
+  "craft": {
+    "palm": 0.075,
     "verdict": "HELD"
   },
   "carry": {
     "torso": 0.115,
     "legs": 0.236,
-    "verdict": "HELD"
+    "verdict": "prior held"
   },
   "mount": {
     "clearSaddleM": 0.198,
     "withers": 0.282,
-    "rein_sag": 0.16,
+    "knee": 0.233,
     "verdict": "FRAMING PASS / CONTACT HOLD"
   },
-  "tests_h16": "14/14",
+  "tests_h16": "15/15",
   "pages_dispatch": false
 }
