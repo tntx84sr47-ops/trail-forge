@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHILD_TO_CARRIER, LEGS_HANG, SHOULDER_FRAC, carryFit } from '../client/src/actors/carry-fit.ts'; // ==== LIVEOPS ==== LEGS_HANG: issue #1461
+import { BACK_FRAC, CHILD_TO_CARRIER, LEGS_HANG, SHOULDER_FRAC, carryFit } from '../client/src/actors/carry-fit.ts'; // ==== LIVEOPS ==== LEGS_HANG: issue #1461
 
 describe('Adam on Dad\'s shoulders', () => {
   it('the child is half the carrier, hips at the shoulders, never standing on the head', () => {
@@ -13,7 +13,8 @@ describe('Adam on Dad\'s shoulders', () => {
     expect(f.lift, 'his feet are well below the carrier\'s head').toBeLessThan(carrierH * 0.75);
     expect(f.lift + childH, 'he sits above the head but is not a tower').toBeLessThan(carrierH * 1.3);
     expect(f.back).toBeGreaterThan(0);
-    expect(f.back, 'BACK_FRAC 0.025 lock').toBeCloseTo(carrierH * 0.025, 6);
+    expect(f.back, 'BACK_FRAC lock').toBeCloseTo(carrierH * BACK_FRAC, 6);
+    expect(BACK_FRAC).toBe(0.025);
   });
   it('a rig whose origin is not at its feet is compensated', () => {
     const a = carryFit(1.8, 0.72, 0)!;
