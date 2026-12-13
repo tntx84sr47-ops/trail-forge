@@ -472,6 +472,7 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   pail.position.set(.38 * scale, 0, .12 * scale); // lateral to the well-facing feet
   bowl.scale.setScalar(scale); pail.scale.setScalar(scale);
   g.add(bowl, pail);
+  for (const pr of [...Object.values(yardProps), bowl, pail]) pr.userData.noRigBatch = true; // ==== LIVEOPS ==== NPC-TRIS: hidden props stay out of the rig batch (it drew their ~3.3k tris collapsed every frame); shown = 1 call
   g.userData.domesticProps = { bowl, pail, mealHand: armL.handCenter, scratch: new THREE.Vector3(), handInverse: new THREE.Matrix4(), scale };
   if (prof === 'trader') {
     const tray = marketTray(marketSample(npcHash(key, 11)));

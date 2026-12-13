@@ -382,3 +382,5 @@
 2026-12-13 | LIVEOPS | habitat triangle budget / far plants | three.js BatchedMesh + per-instance LOD (built in, r159+) | MIT | 0 | READ | a later far-plant ring (8–18 m) could use cheap billboards in one BatchedMesh; today InstancedMesh count + nearest-first trim is enough |
 2026-12-13 | LIVEOPS | root-test import guard (three in CI) | dependency-cruiser | MIT | ~5 MB w/ deps | READ | could state the rule in config, but the TS compiler API walk (scripts/check-root-three.mjs) is ~100 lines with no new dep |
 2026-12-13 | LIVEOPS | root-test import guard (three in CI) | madge | MIT | ~2 MB | REJECT | no type-only import distinction → false alarms on `import type` |
+2026-12-13 | LIVEOPS | villager LOD/simplify (NPC-TRIS) | meshoptimizer (meshopt_simplify) | MIT | ~200 KB wasm | READ | offline segment-LOD pass for villager parts if WORLD/Agent07 want it; NPC-TRIS itself was a batching bug, no LOD needed |
+2026-12-13 | LIVEOPS | villager LOD/simplify (NPC-TRIS) | three SimplifyModifier (examples/jsm) | MIT | in three already | READ | runtime alternative, slow on load; prefer baked LODs |
