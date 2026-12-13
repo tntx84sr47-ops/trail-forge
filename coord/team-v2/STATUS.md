@@ -19,4 +19,4 @@ Off main.
 Public release **not** dispatched.
 
 ## Lead batch (2026-12-13T12:37:30Z)
-Main tip `10e099ad4`. CONTACT_HOLD tip rollup + contact-rollup sync. Vite :4851 200. Awaiting independent H16 visual review.
+Main tip `1fdafc8a1`. CONTACT_HOLD tip rollup + contact-rollup sync. Vite :4851 200. Awaiting independent H16 visual review.
