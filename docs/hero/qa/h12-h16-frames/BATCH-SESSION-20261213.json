@@ -1,13 +1,13 @@
 {
-  "utc": "2026-12-13T10:54:43.867726Z",
-  "tip": "513b4ba1c",
-  "landed": [
-    "ui chrome helper",
-    "tack=0 saddle evidence",
-    "foot tuck",
-    "calf-Y 30 under locks",
-    "remasures held",
-    "coord+w01 bumps"
+  "utc": "2026-12-13T11:01:06.757053Z",
+  "tip": "b8c1a5977",
+  "landed_this_wave": [
+    "full UI chrome strip (#ui-root) + shared helper",
+    "?tack=0 legacy saddle evidence",
+    "mount foot tuck + calf-Y 30 under frozen thigh/calf-X locks",
+    "opaque fade close-cam evidence",
+    "gather/craft/carry/mount remasures held",
+    "coord + W01 HOLD bumps"
   ],
   "gates": {
     "framing": "PASS",

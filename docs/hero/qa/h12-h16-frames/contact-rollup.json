@@ -1,7 +1,7 @@
 {
-  "utc": "2026-12-13T10:54:43.867726Z",
-  "tip": "513b4ba1c",
-  "chrome": "ui-root force-hidden in measure scripts",
+  "utc": "2026-12-13T11:01:06.757053Z",
+  "tip": "b8c1a5977",
+  "chrome": "h16-evidence-chrome.mjs (Playwright-safe)",
   "gather": {
     "palm": 0.076,
     "tip_index": 0.015,
@@ -27,15 +27,13 @@
     "rein_radius": 0.07,
     "clearSaddle_ref": 0.198,
     "withers_ref": 0.282,
-    "ui_clean_frames": true,
-    "verdict": "FRAMING PASS / CONTACT HOLD",
-    "kneeSpread_ref": 0.233,
-    "remeasured": true,
     "calf_y": 30,
     "foot": [
       -28,
       14
-    ]
+    ],
+    "tack0_saddle": true,
+    "verdict": "FRAMING PASS / CONTACT HOLD"
   },
   "error_toast": "FIXED",
   "pages_dispatch": false
