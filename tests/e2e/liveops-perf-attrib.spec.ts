@@ -114,6 +114,11 @@ test('PERF-ATTRIB: triangles by scene group, low vs high @956x440', async () => 
   for (const q of ['low', 'high'] as const) {
     await page.evaluate((q) => (window as any).__tf.command({ type: 'setQuality', q }), q);
     await page.waitForTimeout(2500);
+    if (process.env.PERF_CAMP) { // the start camp as goCamp() leaves it (where liveops-hero-tris saw ~1M tris at high on ?gpu=1)
+      await page.evaluate(() => { const tf = (window as any).__tf; tf.goCamp(); tf.command({ type: 'look', yaw: Math.PI, pitch: -0.2 }); });
+      await page.waitForTimeout(3000);
+      out.push(await split(page, `${q}-camp`, DEEP));
+    }
     await at(page, 150, -195, Math.PI / 2);
     out.push(await split(page, `${q}-sand`, DEEP));
     if (spots.cave) { await at(page, spots.cave.x + 14, spots.cave.z, -Math.PI / 2); out.push(await split(page, `${q}-cave-door`, DEEP)); }
