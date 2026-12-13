@@ -1,0 +1,138 @@
+{
+  "hero-near": {
+    "file": "hero-near.glb",
+    "bytes": 3311796,
+    "tris": 31259,
+    "meshes": [
+      "H_Belt",
+      "H_Boots",
+      "H_Brows",
+      "H_Eye",
+      "H_Hair",
+      "H_HairCards",
+      "H_Hat",
+      "H_Metal",
+      "H_Shirt",
+      "H_Skin",
+      "H_Sole",
+      "H_Teeth",
+      "H_Trousers",
+      "H_Vest"
+    ],
+    "ktx2": 7,
+    "bones": 56
+  },
+  "hero-mid": {
+    "file": "hero-mid.glb",
+    "bytes": 971044,
+    "tris": 8305,
+    "meshes": [
+      "H_Belt",
+      "H_Boots",
+      "H_Brows",
+      "H_Eye",
+      "H_Hair",
+      "H_HairCards",
+      "H_Hat",
+      "H_Metal",
+      "H_Shirt",
+      "H_Skin",
+      "H_Sole",
+      "H_Teeth",
+      "H_Trousers",
+      "H_Vest"
+    ],
+    "ktx2": 7,
+    "bones": 56
+  },
+  "hero-far": {
+    "file": "hero-far.glb",
+    "bytes": 296640,
+    "tris": 2252,
+    "meshes": [
+      "H_Belt",
+      "H_Boots",
+      "H_Brows",
+      "H_Eye",
+      "H_Hair",
+      "H_Hat",
+      "H_Metal",
+      "H_Shirt",
+      "H_Skin",
+      "H_Sole",
+      "H_Teeth",
+      "H_Trousers",
+      "H_Vest"
+    ],
+    "ktx2": 6,
+    "bones": 56
+  },
+  "adam-near": {
+    "file": "adam-near.glb",
+    "bytes": 3459340,
+    "tris": 33806,
+    "meshes": [
+      "H_Belt",
+      "H_Boots",
+      "H_Brows",
+      "H_Eye",
+      "H_Hair",
+      "H_HairCards",
+      "H_Hat",
+      "H_Metal",
+      "H_Shirt",
+      "H_Skin",
+      "H_Sole",
+      "H_Teeth",
+      "H_Trousers",
+      "H_Vest"
+    ],
+    "ktx2": 7,
+    "bones": 56
+  },
+  "adam-mid": {
+    "file": "adam-mid.glb",
+    "bytes": 1026684,
+    "tris": 9007,
+    "meshes": [
+      "H_Belt",
+      "H_Boots",
+      "H_Brows",
+      "H_Eye",
+      "H_Hair",
+      "H_HairCards",
+      "H_Hat",
+      "H_Metal",
+      "H_Shirt",
+      "H_Skin",
+      "H_Sole",
+      "H_Teeth",
+      "H_Trousers",
+      "H_Vest"
+    ],
+    "ktx2": 7,
+    "bones": 56
+  },
+  "adam-far": {
+    "file": "adam-far.glb",
+    "bytes": 317684,
+    "tris": 2455,
+    "meshes": [
+      "H_Belt",
+      "H_Boots",
+      "H_Brows",
+      "H_Eye",
+      "H_Hair",
+      "H_Hat",
+      "H_Metal",
+      "H_Shirt",
+      "H_Skin",
+      "H_Sole",
+      "H_Teeth",
+      "H_Trousers",
+      "H_Vest"
+    ],
+    "ktx2": 6,
+    "bones": 56
+  }
+}

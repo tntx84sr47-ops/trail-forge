@@ -63,6 +63,7 @@ import { createHeroAdult, disposeRig } from './actors/hero-adult';
 import { setArtLite } from './actors/art-lite.ts'; // ==== LEAD ====
 import { attachHeroArt, syncHeroArt, releaseHeroArt } from './actors/hero-art-live.ts'; // ==== LEAD ==== ChatGPT hero body pilot
 import { syncHeroV2 } from './actors/hero-glb-live.ts'; // ==== LEAD ==== HERO v2: Blender GLB driven by the game's own joints (?herov2=name)
+import { castLookOn, releaseCastLook, syncCastLook } from './actors/cast-look.ts'; // ==== GROK:cast-look ====
 import { OFFHAND_LANTERN, shouldHoldOffhandLantern } from './actors/offhand-lantern';
 import { FaunaView, npcClip } from './actors/fauna';
 import { BuildView } from './world/builds';
@@ -952,7 +953,7 @@ applyQuality();
 
 let heroTextures: HeroTextures | undefined;
 let adamTextures: AdamTextures | undefined;
-const makeHero = () => attachHeroArt(createHeroAdult(game.state.heroLook, activeAppearance), game.state.heroLook); // ==== LEAD ==== ChatGPT hero full-body pilot (?heroart=0 off)
+const makeHero = () => { const r = createHeroAdult(game.state.heroLook, activeAppearance); return castLookOn(location.search) ? r : attachHeroArt(r, game.state.heroLook); }; // ==== GROK:cast-look ==== (?castlook=0 keeps the pilot)
 const appearanceKey = () => activeAppearance ? encodeAppearance(activeAppearance) : '';
 let flipHero = false;
 let showcaseShot = false;
@@ -1069,6 +1070,7 @@ Promise.all([
 ])
   .then(([face, shirt, pants]) => {
     adamTextures = { face, shirt, pants };
+    releaseCastLook(adam); // ==== GROK:cast-look ====
     scene.remove(adam.root);
     adam = makeAdam(adamTextures);
     scene.add(adam.root);
@@ -1104,6 +1106,7 @@ function rebuildWorld() {
 function rebuildHero() {
   heroEpoch++;
   scene.remove(character.root);
+  releaseCastLook(character); // ==== GROK:cast-look ====
   releaseHeroArt(character); // ==== LEAD ====
   disposeRig(character);
   if (game.state.player.id === 'hero') {
@@ -1564,6 +1567,7 @@ function frame(now: number) {
   setArtLite(isSoftware || game.state.quality === 'low' || !!game.state.batterySaver); // ==== LEAD ==== LITE tier: mid-detail ChatGPT art
   syncHeroArt(character, dt); // ==== LEAD ====
   syncHeroV2(character, dt); // ==== LEAD ==== HERO v2 (opt-in) + H13 life layer
+  syncCastLook(character, adam, camRig.camera, game.state.quality === 'low', renderer); // ==== GROK:cast-look ====
   character.setVisibleBody(game.state.cameraMode !== 'first');
   character.root.updateMatrixWorld(true);
 

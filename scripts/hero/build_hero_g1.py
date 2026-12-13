@@ -447,7 +447,11 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
         # kept clear of the skin; cylindrical UV so the strand texture runs top to bottom. The real groom is H06's job.
         ec = (eyes["l"] + eyes["r"]) / 2
         # H06: irregular adult hairline — slight widow's peak, asymmetric temples, micro jagged edge (not a bowl rim).
+        # A short head (toddler eyes sit well below 1.15 m) uses the same curve pulled down onto the scalp.
+        short = ec.z < 1.15
         hl_pts = [(-0.06, 0.066), (0.00, 0.058), (0.04, 0.052), (0.075, 0.038), (0.105, 0.018), (0.135, -0.008), (0.17, -0.048), (0.22, -0.088)]
+        if short:
+            hl_pts = [(a * 0.72, b * 0.35 - 0.014) for a, b in hl_pts]
         def hairline(dy):
             if dy <= hl_pts[0][0]:
                 return hl_pts[0][1]
@@ -465,13 +469,13 @@ def add_underlayer_and_eyes(body, arm, height, eyes, fspec=None, outfit=None):
             return abs(c.x) < 0.115 and c.z > ec.z - 0.095 and c.z > ec.z + base - peak + temple + jag
         before = {f for f in bm.faces}
         faces = [f for f in nude if region_hair(f)]
-        require(len(faces) > 150, f"hair: too few faces {len(faces)}")
+        require(len(faces) > (80 if short else 150), f"hair: too few faces {len(faces)}")
         res = bmesh.ops.duplicate(bm, geom=faces)
         bm.normal_update()
         newf = [f for f in bm.faces if f not in before]
         newv = {v for f in newf for v in f.verts}
         for v in newv:
-            v.co += v.normal * 0.021
+            v.co += v.normal * (0.012 if short else 0.021)
         interior = [v for v in newv if not v.is_boundary]
         for _ in range(6):
             moved = {v: sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges) for v in interior if v.link_edges}

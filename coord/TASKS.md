@@ -78,3 +78,5 @@ Rules: no edits in `.github/workflows/` (copy lives in `docs/workflows/`); every
 | ART-INT-5 | habitat plants + tree art | LEAD-3 claimed it, but #1007 / #1004 (other session) landed the same work first; my PR #1005 closed as a duplicate | dropped |
 | ART-INT-6 | Follow-up to ART-INT-2/3: dungeon wall relief (dungeon-relief.ts) at the door on High/Ultra within 12 m, and the ridge shrine art shell (ridge-shrine-view.ts) for the mountain lantern | LEAD (Claude session 01AHmGPV, claimed 2026-12-09) | DONE (PR) |
 | ART-INT-7 | Characters block: 7a NpcPerformanceVisual idle breath/sway + SlopeGaitVisual uphill lean on villagers (actors/npc-visual-live.ts, hook in npc-life.ts, ?npcvisual=0); next 7b/7c per HANDOFF | LEAD (Claude session 01AHmGPV, claimed 2026-12-09) | 7a DONE (PR) |
+
+| CAST-LOOK | Owner playtest: player and Adam still look low-quality. MakeHuman CC0 people pipeline (separate shirt/vest/trousers/boots/hat, eyes, teeth, hair cards, jaw + eye bones, finger bones, 3 LODs, KTX2). ?castlook=0 restores the old meshes. Rig contract data/hero-v2/people-rig.json for people-motion.ts. | Grok/Cursor | done 2026-12-13 |

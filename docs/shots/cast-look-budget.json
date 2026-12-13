@@ -1,0 +1,44 @@
+{
+  "before": {
+    "hero": {
+      "tris": 35852,
+      "calls": 20
+    },
+    "adam": {
+      "tris": 18320,
+      "calls": 6
+    },
+    "look": {
+      "hero": "off",
+      "adam": "off",
+      "tier": "near",
+      "heroTris": 0,
+      "adamTris": 0,
+      "heroCalls": 0,
+      "adamCalls": 0,
+      "error": ""
+    },
+    "errors": []
+  },
+  "after": {
+    "hero": {
+      "tris": 31259,
+      "calls": 14
+    },
+    "adam": {
+      "tris": 33838,
+      "calls": 15
+    },
+    "look": {
+      "hero": "ready",
+      "adam": "ready",
+      "tier": "near",
+      "heroTris": 31259,
+      "adamTris": 33806,
+      "heroCalls": 14,
+      "adamCalls": 14,
+      "error": ""
+    },
+    "errors": []
+  }
+}

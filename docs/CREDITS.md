@@ -54,3 +54,6 @@ Original code, SVGs and procedural audio composed/generated for Trail Frontier. 
 
 # G6 credits
 Original code, SVGs and procedural audio composed/generated for Trail Frontier. No external sound samples or third-party art copied into these stages. Existing G4/G5/W1 assets referenced by path or supplied host adapters; preserve their original credits and licenses. Procedural audio is an approximation, not a recording.
+
+| People meshes (hero + Adam, 3 LODs) | `client/public/assets/cast/` | MakeHuman / MPFB2 base mesh, targets, game_engine rig and weights, deformed by `scripts/hero/build_people.py` | CC0 1.0 (data only; GPL code not used) |
+| Basis Universal transcoder | `client/public/assets/basis/` | three.js 0.187 examples/jsm/libs/basis (Binomial LLC) | Apache-2.0 |

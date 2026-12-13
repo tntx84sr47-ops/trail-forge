@@ -722,6 +722,7 @@ export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
   handR.position.set(0.29, 0.76, 0.02);
 
   const tool = new THREE.Group();
+  tool.name = 'adam-held-tool';
   tool.position.set(0.32, 0.88, 0.12);
 
   const faceBits = [...hips.children];

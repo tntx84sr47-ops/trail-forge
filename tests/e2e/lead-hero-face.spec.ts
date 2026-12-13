@@ -6,7 +6,7 @@ import { launch } from './helpers/touch';
 const BEARDS = ['none', 'stubble', 'short', 'full'] as const;
 test('hero face close-ups with beards', async () => {
   test.setTimeout(240_000);
-  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0');
+  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0&castlook=0');
   const errs: string[] = [];
   page.on('pageerror', (e) => errs.push(e.message));
   await page.evaluate(() => {

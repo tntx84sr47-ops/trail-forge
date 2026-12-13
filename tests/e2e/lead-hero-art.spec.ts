@@ -3,7 +3,7 @@ import { launch } from './helpers/touch';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 /** ChatGPT's full-body hero pilot on the live hero for the long-sleeve + jeans + boots look; ?heroart=0 keeps the old body. */
-for (const [name, q] of [['art', '?jac=0'], ['legacy', '?jac=0&heroart=0']] as const) {
+for (const [name, q] of [['art', '?jac=0&castlook=0'], ['legacy', '?jac=0&heroart=0']] as const) {
   test(`hero body ${name}`, async () => {
     test.setTimeout(240_000);
     const { browser, page } = await launch({ width: 956, height: 440 }, q);
