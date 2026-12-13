@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { fx } from './fx.ts';
 import { windAt } from './wind-model.ts';
 import { phoneLeaf } from './phone-leaf-model.ts';
+import { phoneDew } from './phone-dew-model.ts';
 
 export { windAt, type WindState } from './wind-model.ts';
 
@@ -27,6 +28,8 @@ export const windU = {
   sun: { value: new THREE.Vector3(0, 1, 0) },
   /** 0 = off. Peak scale of sun-through-leaf glow. */
   leaf: { value: 0 },
+  /** 0 = off. Dawn dew on grass tips (GX-DEW). */
+  dew: { value: 0 },
 };
 
 export function updateWind(t: number, base: number, weather: string, sway: boolean): void {
@@ -57,7 +60,9 @@ export function setGrassFade(start: number, end: number): void {
 
 const leafSunTmp = new THREE.Vector3();
 let leafForce: 'auto' | 'off' = 'auto';
+let dewForce: 'auto' | 'off' = 'auto';
 let windFrozen = false;
+let dewFrozenTime: number | null = null;
 
 /** GX-LEAF: sun-through-leaf on every applyWind material. `?leaf=0` and Low stay at 0. */
 export function setLeafGlow(
@@ -76,6 +81,19 @@ export function setLeafGlow(
   windU.leaf.value = phoneLeaf(q, soft, grade, enabled);
 }
 
+/** GX-DEW: dawn dew on applyWind grass. `?dew=0` and Low stay at 0. */
+export function setDew(
+  tod: number,
+  wet: number,
+  q: 'low' | 'medium' | 'high' | 'ultra',
+  soft: boolean,
+  search: string,
+): void {
+  if (dewFrozenTime !== null) fx.time.value = dewFrozenTime;
+  const enabled = dewForce !== 'off' && !/[?&]dew=0(?:&|$)/.test(search);
+  windU.dew.value = phoneDew(q, soft, tod, wet, enabled);
+}
+
 if (typeof window !== 'undefined') {
   (window as unknown as { __tfLeafGlow?: unknown }).__tfLeafGlow = {
     read: () => ({ leaf: windU.leaf.value, sunY: windU.sun.value.y }),
@@ -87,6 +105,19 @@ if (typeof window !== 'undefined') {
       windFrozen = true;
       windU.sway.value = 0;
       windU.gust.value = 0;
+    },
+  };
+  (window as unknown as { __tfDew?: unknown }).__tfDew = {
+    read: () => ({ dew: windU.dew.value }),
+    force: (mode: 'auto' | 'off') => {
+      dewForce = mode;
+      if (mode === 'off') windU.dew.value = 0;
+    },
+    freeze: () => {
+      windFrozen = true;
+      windU.sway.value = 0;
+      windU.gust.value = 0;
+      dewFrozenTime = fx.time.value;
     },
   };
 }
@@ -132,6 +163,7 @@ const FRAG_PARS = /* glsl */ `
   uniform vec3 tfLeafSun;
   uniform float tfLeaf;
   uniform float tfLeafRain;
+  uniform float tfDew;
   varying vec3 vTfWorld;
   varying vec3 vTfW;
   varying float vTfH;
@@ -178,6 +210,7 @@ export function applyWind(mat: THREE.Material, opts: WindOpts): void {
     u.tfLeafSun = windU.sun;
     u.tfLeaf = windU.leaf;
     u.tfLeafRain = fx.rain;
+    u.tfDew = windU.dew;
     const defs = `#define TF_AMP ${opts.amp.toFixed(3)}\n#define TF_H ${opts.height.toFixed(3)}\n${opts.grass ? '#define TF_TRAMPLE\n#define TF_GRASS\n' : ''}${opts.flat ? '#define TF_FLAT\n' : ''}${leafOn ? '#define TF_LEAF\n' : ''}`;
     shader.vertexShader = defs + shader.vertexShader;
     shader.fragmentShader = defs + shader.fragmentShader;
@@ -238,7 +271,14 @@ export function applyWind(mat: THREE.Material, opts: WindOpts): void {
             vec3 tipCol = vec3(1.28, 1.2, 0.72);
             diffuseColor.rgb *= tint * mix(0.55, 1.0, smoothstep(0.0, 0.7, tip));
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * tipCol, smoothstep(0.55, 1.0, tip) * 0.55);
+            float dewK = tfDew * smoothstep(0.28, 0.9, tip);
+            diffuseColor.rgb *= mix(vec3(1.0), vec3(0.82, 0.92, 1.05), dewK * 0.7);
           }`,
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+          roughnessFactor = mix(roughnessFactor, 0.28, tfDew * smoothstep(0.28, 0.9, vTfH));`,
         );
     }
     if (leafOn) {
@@ -253,6 +293,9 @@ export function applyWind(mat: THREE.Material, opts: WindOpts): void {
           float scatter = mix(0.28, 1.0, backlight);
           totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 1.22, 0.4)
             * (tfLeaf * scatter * thin * (1.0 - 0.45 * tfLeafRain));
+          float dewSpark = tfDew * smoothstep(0.4, 1.0, vTfH);
+          float skyHit = pow(max(0.0, normalize(vViewPosition).y), 5.0);
+          totalEmissiveRadiance += vec3(0.62, 0.78, 1.0) * dewSpark * (0.18 + 0.55 * skyHit);
         }
         #endif
         `,

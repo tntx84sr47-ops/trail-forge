@@ -42,7 +42,7 @@ import {
   createBlobShadow,
 } from './render/terrain';
 import { createGlbForest, updateForestLod } from './render/glb-forest';
-import { setTrample, setAimTunnel, setGrassFade, updateWind, setLeafGlow } from './render/wind';
+import { setTrample, setAimTunnel, setGrassFade, updateWind, setLeafGlow, setDew } from './render/wind';
 import { createSky } from './render/sky';
 import { GraphicsArt } from './render/gfx/runtime';
 import { art as artDirection, graphicsRequested } from './render/gfx/model';
@@ -1719,6 +1719,7 @@ function frame(now: number) {
     updateSunGlow(renderer.domElement, gfx.p.bloom && !composerActive, glow, glowK, g.night);
     syncPhoneLight(game.state.quality, gfx.p.soft, g, sky.hemi, sky.sun.color, location.search); // ==== GROK:light ====
     setLeafGlow(sky.sun.position, sky.sun.target.position, game.state.quality, gfx.p.soft, g, location.search); // ==== GROK:leaf ====
+    setDew(game.state.timeOfDay, fx.wet.value, game.state.quality, gfx.p.soft, location.search); // ==== GROK:dew ====
   }
   fx.day.value = Math.min(1, Math.max(0, Math.sin((game.state.timeOfDay - 0.25) * Math.PI * 2) * 1.6 + 0.15));
   // Fog density by weather
