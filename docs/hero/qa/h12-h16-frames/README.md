@@ -32,6 +32,7 @@ Do not retune past:
 - `mount-rein-close-segs3.png` — withers rein-close evidence
 - `CONTACT-HOLD-FOR-INDEPENDENT-REVIEW.json` — formal contact HOLD packet (tip `196f76e7b`)
 - `TIP-CONTACT-HOLD-ROLLUP-196f76e7b.json` — tip-synced gates + metrics + no-chase locks
+- `GATES-INDEX-20261213.json` — gate → evidence index for independent review
 - `CHECK-FAST-OK-20261213.json` — check:fast / root-three guard OK
 
 ## Measure scripts
