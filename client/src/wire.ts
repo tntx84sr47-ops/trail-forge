@@ -11,6 +11,7 @@ import { createSeasonUniforms, installSeasonCover, type SeasonMaterial } from '.
 import type { LiteFactory } from './wire-village';
 import { resolveSceneAnchor } from './g6/cutscene-anchor';
 import type { Vec } from './g6/cutscene';
+import { installTerrainGround, type TerrainGround } from './render/terrain-ground';
 
 /** Everything from G5/G6/U1 that is wired into the live game. Each stage lives in its own try/catch so one
  * failing module can never take the main loop down. main.ts only calls wireWorld() once and update() per frame. */
@@ -76,6 +77,10 @@ export function wireWorld(ctx: WireCtx): WorldWire {
   const undo: Array<() => void> = [];
   let seasonOn = false;
   let scanT = 0;
+  // ==== GROK:terrain-ground begin ====
+  let ground: TerrainGround | null = null;
+  guard('ground', () => { ground = installTerrainGround(ctx); });
+  // ==== GROK:terrain-ground end ====
 
   const scanSeason = () => {
     let n = undo.length;
@@ -433,6 +438,9 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       guard('music', () => musicStep(dt));
       guard('cutscene', () => cutsceneStep(dt));
       guard('village', () => villageStep(dt));
+      // ==== GROK:terrain-ground begin ====
+      guard('ground', () => ground?.update(dt));
+      // ==== GROK:terrain-ground end ====
     },
     dispose() {
       style.remove();
@@ -440,6 +448,10 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       view?.dispose();
       view = null;
       vlStage?.dispose();
+      // ==== GROK:terrain-ground begin ====
+      ground?.dispose();
+      ground = null;
+      // ==== GROK:terrain-ground end ====
       for (const u of undo.splice(0)) u();
     },
   };
