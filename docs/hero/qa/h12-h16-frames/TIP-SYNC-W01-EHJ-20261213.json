@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-13T17:20:43Z",
+  "tip": "e1af26664",
+  "w01_residual": "f\u2013z + aa\u2013az + ba\u2013zz + ca\u2013zz + aaa\u2013ehj",
+  "hold_snapshot_last": "ehj",
+  "R40": "HOLD",
+  "contact": "HOLD",
+  "pages_dispatch": false,
+  "note": "bridge sync \u2014 ecm\u2013ehj landed on W01 branch before ehk block"
+}
