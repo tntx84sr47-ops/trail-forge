@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-13 05:20 America/New_York (2026-12-13T10:20Z). Exact tip: `origin/main` = `ca995ccab`. W01 `493884a28` (R40 specialist ask).
+Refresh 2026-12-13 05:20 America/New_York (2026-12-13T10:20Z). Exact tip: `origin/main` = `ca995ccab`. W01 `aca742c84` (HOLD snapshot).
 
 ## Live visual PASS
 - Seat: riderLift **1.90** (thighs visible)
@@ -13,3 +13,6 @@ Carry torso 0.112 / legs 0.238 · Mount clearSaddle 0.198 / withers 0.282
 R40 HOLD · FLOR-B01 GPS **NOT** approved
 
 Public release **not** dispatched.
+
+## Lead batch (2026-12-13T09:43:00Z)
+Main tip `a3cd85be7` — Error toast FIXED (setPointerCapture). W01 `aca742c84` HOLD. Contact still HOLD; framing PASS.
