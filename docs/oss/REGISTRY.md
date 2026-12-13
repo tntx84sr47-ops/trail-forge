@@ -431,3 +431,6 @@
 2026-12-13 | GROK | ambient flocks (GX-LIFE) | particle bird libs / FaunaView fork | various | many draws | REJECT | phone budget; keep WORLD fauna / ART forest separate
 2026-12-13 | GROK | day insects (GX-LIFE) | THREE.Points dragonflies/butterflies | MIT (three) | 1 draw | ADOPT | day-only; NIGHT owns fireflies
 2026-12-13 | GROK | distant fauna (GX-LIFE) | low-poly InstancedMesh deer/hares | MIT (ours) | 1 draw | ADOPT | flee on approach; not NPC humans
+
+2026-12-13 | GROK | phone draw ladder (GX-BUDGET) | in-repo DrawGovernor hysteresis + module force APIs | MIT (ours) | 0 draws | ADOPT | shed GX before shadows; ?budget=0
+2026-12-13 | GROK | phone draw ladder (GX-BUDGET) | kill sun shadows at 146 | n/a | shadow map off | REJECT | volume killer on iPhone; protect shadows while budget active

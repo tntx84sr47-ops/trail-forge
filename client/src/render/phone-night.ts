@@ -34,8 +34,18 @@ export const nightU = {
 };
 
 let force: 'auto' | 'off' = 'auto';
+let budgetFliesOff = false;
 let frozen = false;
 let flyPoints: THREE.Points | null = null;
+
+/** GX-BUDGET: shed fireflies only — stars/moon/cool stay. */
+export function setNightFliesBudgetOff(off: boolean): void {
+  budgetFliesOff = off;
+  if (off) {
+    nightU.flies.value = 0;
+    if (flyPoints) flyPoints.visible = false;
+  }
+}
 let chirpAt = 0;
 let owlAt = 0;
 const FLY_N = 64;
@@ -186,10 +196,10 @@ export function syncPhoneNight(
     nightU.phase.value = gate ? phase : 0;
     nightU.path.value = moonPath(opts.tod, opts.weather, phase, gate);
     nightU.cool.value = nightCool(opts.tod, gate);
-    nightU.flies.value = fireflyAmount(opts.tod, opts.weather, gate);
+    nightU.flies.value = budgetFliesOff ? 0 : fireflyAmount(opts.tod, opts.weather, gate);
   }
   if (flyPoints && opts.cam) {
-    const on = nightU.flies.value > 0.04;
+    const on = !budgetFliesOff && nightU.flies.value > 0.04;
     flyPoints.visible = on;
     if (on) placeFireflies(opts.cam, !!opts.nearWater);
   }

@@ -38,8 +38,15 @@ const hookedLake = new WeakSet<THREE.ShaderMaterial>();
 let mistGroup: THREE.Group | null = null;
 let mistMeshes = 0;
 let force: 'auto' | 'off' = 'auto';
+let budgetOff = false;
 let frozen = false;
 let patches = 0;
+
+/** GX-BUDGET: shed rapid mist (+1 draw). */
+export function setLandwetBudgetOff(off: boolean): void {
+  budgetOff = off;
+  if (off && mistGroup) mistGroup.visible = false;
+}
 let audioAt = 0;
 let rapidPos: THREE.Vector3 | null = null;
 let lastCam = new THREE.Vector3();
@@ -270,7 +277,7 @@ export function syncPhoneLandwet(
 ): void {
   if (opts?.scene) installPhoneLandwet(opts.scene, opts.lake);
   if (frozen) return;
-  const gate = force !== 'off' && landwetEnabled(q, soft, search) && wetEnabled(q, soft, search);
+  const gate = force !== 'off' && !budgetOff && landwetEnabled(q, soft, search) && wetEnabled(q, soft, search);
   const rain = landRainWet(q, soft, fx.wet.value, gate);
   const edge = landEdgeWet(gate, !!opts?.flowOn || flowShare.on.value > 0.5);
   const surf = surfFoam(windU.str.value, windU.gust.value, gate);

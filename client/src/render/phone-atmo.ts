@@ -40,8 +40,20 @@ export const atmoU = {
 };
 
 let force: 'auto' | 'off' = 'auto';
+let budgetOff = false;
 let frozen = false;
 let mistInstalled = false;
+
+/** GX-BUDGET: shed ATMO splash / lens (mist ALU can stay via climate). */
+export function setAtmoBudgetOff(off: boolean): void {
+  budgetOff = off;
+  if (off) {
+    atmoU.on.value = 0;
+    atmoU.splash.value = 0;
+    atmoU.drops.value = 0;
+    if (splashMesh) splashMesh.visible = false;
+  }
+}
 let dropsEl: HTMLDivElement | null = null;
 let splashMesh: THREE.Mesh | null = null;
 let weatherGroup: THREE.Group | null = null;
@@ -219,7 +231,7 @@ export function syncPhoneAtmo(
 
   if (opts.tod !== undefined && Number.isFinite(opts.tod)) lastTod = opts.tod;
   const tod = lastTod;
-  const gate = force !== 'off' && atmoEnabled(q, soft, search);
+  const gate = force !== 'off' && !budgetOff && atmoEnabled(q, soft, search);
   if (!frozen) {
     const tgt = atmoBlendTarget(opts.weather, opts.wet);
     blend = atmoBlendApproach(blend, tgt, dt, gate);

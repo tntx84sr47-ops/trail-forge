@@ -30,8 +30,27 @@ const shoreHooked = new WeakSet<THREE.Material>();
 let rapidGroup: THREE.Group | null = null;
 let rapidCount = 0;
 let force: 'auto' | 'off' = 'auto';
+let budgetRapidsOff = false;
+let budgetMirrorOff = false;
 let frozen = false;
 let patches = 0;
+
+/** GX-BUDGET: hide rapid sheet/spray/splash (+~3 draws). */
+export function setFlowRapidsBudgetOff(off: boolean): void {
+  budgetRapidsOff = off;
+  if (off && rapidGroup) rapidGroup.visible = false;
+}
+
+/** GX-BUDGET: skip FLOW3 aux mirror (keeps lake ALU + sun shadows). */
+export function setFlowMirrorBudgetOff(off: boolean): void {
+  budgetMirrorOff = off;
+  if (off) {
+    reflOn.value = 0;
+    reflectDraws = 0;
+    reflectTris = 0;
+    reflectPasses = 0;
+  }
+}
 const patchNames: string[] = [];
 let riverLook: { from: [number, number, number]; at: [number, number, number] } | null = null;
 let rapidLook: { from: [number, number, number]; at: [number, number, number] } | null = null;
@@ -731,14 +750,14 @@ export function syncPhoneFlow(
     const on = force !== 'off' && phoneFlow(q, soft, search) > 0.5;
     flowU.on.value = on ? 1 : 0;
   }
-  if (rapidGroup) rapidGroup.visible = flowU.on.value > 0.5 && rapidCount > 0;
+  if (rapidGroup) rapidGroup.visible = flowU.on.value > 0.5 && rapidCount > 0 && !budgetRapidsOff;
   syncPhoneLandwet(q, soft, search, {
     scene: ctx?.scene ?? lakeGroup.parent ?? lakeGroup,
     lake: lakeGroup,
     cam: ctx?.camera.position ?? null,
     flowOn: flowU.on.value > 0.5,
   });
-  const high = reflectTier(q) && !soft && flowU.on.value > 0.5 && !!ctx;
+  const high = reflectTier(q) && !soft && flowU.on.value > 0.5 && !!ctx && !budgetMirrorOff;
   if (!high || !ctx) {
     reflOn.value = 0;
     reflectDraws = 0;

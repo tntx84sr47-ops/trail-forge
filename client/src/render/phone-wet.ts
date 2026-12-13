@@ -27,8 +27,18 @@ const CLOTH = new Set([0xcbb892, 0x4a5a3a, 0x5a4030, 0x6a4a28]);
 
 let installed = false;
 let force: 'auto' | 'off' = 'auto';
+let budgetOff = false;
 let frozen = false;
 let compiles = 0;
+
+/** GX-BUDGET: shed wet ALU last (0 draws; frees GPU). */
+export function setWetBudgetOff(off: boolean): void {
+  budgetOff = off;
+  if (off) {
+    wetU.wet.value = 0;
+    wetU.near.value = 0;
+  }
+}
 
 type ShaderArg = { uniforms: Record<string, unknown>; fragmentShader: string; vertexShader: string };
 
@@ -121,7 +131,7 @@ export function installPhoneWet(): void {
 
 export function syncPhoneWet(q: 'low' | 'medium' | 'high' | 'ultra', soft: boolean, search: string): void {
   if (frozen) return;
-  const on = force !== 'off' && wetEnabled(q, soft, search) && climateEnabled(q, soft, search);
+  const on = force !== 'off' && !budgetOff && wetEnabled(q, soft, search) && climateEnabled(q, soft, search);
   wetU.wet.value = phoneWet(q, soft, fx.wet.value, on);
   wetU.near.value = on && fx.rain.value > 0.02 ? Math.min(1, fx.rain.value / 0.55) : 0;
 }

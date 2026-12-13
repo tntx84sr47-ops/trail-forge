@@ -21,8 +21,21 @@ import {
 } from './phone-life-model.ts';
 
 let force: 'auto' | 'off' = 'auto';
+let budgetOff = false;
 let frozen = false;
 let root: THREE.Group | null = null;
+
+/** GX-BUDGET: shed ambient life without touching e2e `force`. */
+export function setLifeBudgetOff(off: boolean): void {
+  budgetOff = off;
+  if (off) {
+    if (birdMesh) birdMesh.visible = false;
+    if (insectPoints) insectPoints.visible = false;
+    if (faunaMesh) faunaMesh.visible = false;
+    if (jumpRing) jumpRing.visible = false;
+    insectOn.value = 0;
+  }
+}
 
 const BIRD_N = 20;
 const INSECT_N = 48;
@@ -446,7 +459,7 @@ export function syncPhoneLife(
   ensureFauna(parent);
   ensureJump(parent);
 
-  const gate = force !== 'off' && lifeEnabled(q, soft, search);
+  const gate = force !== 'off' && !budgetOff && lifeEnabled(q, soft, search);
   const dt = Math.min(0.05, Math.max(0, opts.dt ?? 1 / 30));
 
   if (!gate) {

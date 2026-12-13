@@ -1,0 +1,126 @@
+{
+  "cap": 146,
+  "rows": [
+    {
+      "scene": "camp",
+      "mode": "before",
+      "draws": 131,
+      "tris": 693473,
+      "shadowsOn": true,
+      "texMB": 129.3,
+      "level": 0,
+      "census": 133,
+      "main": 86,
+      "shadow": 47
+    },
+    {
+      "scene": "camp",
+      "mode": "after",
+      "draws": 145,
+      "tris": 1043405,
+      "shadowsOn": true,
+      "texMB": 157.9,
+      "level": 1,
+      "census": 145,
+      "main": 98,
+      "shadow": 47
+    },
+    {
+      "scene": "forest",
+      "mode": "before",
+      "draws": 210,
+      "tris": 638140,
+      "shadowsOn": true,
+      "texMB": 179.3,
+      "level": 0,
+      "census": 212,
+      "main": 170,
+      "shadow": 42
+    },
+    {
+      "scene": "forest",
+      "mode": "after",
+      "draws": 140,
+      "tris": 669120,
+      "shadowsOn": true,
+      "texMB": 179.3,
+      "level": 0,
+      "census": 137,
+      "main": 103,
+      "shadow": 34
+    },
+    {
+      "scene": "lake",
+      "mode": "before",
+      "draws": 177,
+      "tris": 447390,
+      "shadowsOn": true,
+      "texMB": 157.9,
+      "level": 0,
+      "census": 157,
+      "main": 131,
+      "shadow": 26
+    },
+    {
+      "scene": "lake",
+      "mode": "after",
+      "draws": 101,
+      "tris": 355756,
+      "shadowsOn": true,
+      "texMB": 157.9,
+      "level": 0,
+      "census": 98,
+      "main": 76,
+      "shadow": 22
+    },
+    {
+      "scene": "river-rain",
+      "mode": "before",
+      "draws": 55,
+      "tris": 264584,
+      "shadowsOn": true,
+      "texMB": 157.9,
+      "level": 0,
+      "census": 55,
+      "main": 29,
+      "shadow": 26
+    },
+    {
+      "scene": "river-rain",
+      "mode": "after",
+      "draws": 57,
+      "tris": 265604,
+      "shadowsOn": true,
+      "texMB": 157.9,
+      "level": 0,
+      "census": 57,
+      "main": 31,
+      "shadow": 26
+    },
+    {
+      "scene": "night",
+      "mode": "before",
+      "draws": 199,
+      "tris": 864044,
+      "shadowsOn": true,
+      "texMB": 157.9,
+      "level": 0,
+      "census": 197,
+      "main": 147,
+      "shadow": 50
+    },
+    {
+      "scene": "night",
+      "mode": "after",
+      "draws": 143,
+      "tris": 708701,
+      "shadowsOn": true,
+      "texMB": 157.9,
+      "level": 9,
+      "census": 149,
+      "main": 107,
+      "shadow": 42
+    }
+  ],
+  "at": "2026-12-13T22:33:34.217Z"
+}
