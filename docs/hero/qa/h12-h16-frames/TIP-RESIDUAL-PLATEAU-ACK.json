@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-13T09:44:40Z",
+  "decision": "HOLD gather/craft tip residual micro \u2014 plateau",
+  "metrics": {
+    "gather_palm": 0.076,
+    "gather_tip": 0.015,
+    "craft_palm": 0.075,
+    "craft_tip_index": 0.015,
+    "craft_tip_middle": 0.011
+  },
+  "why": "rightPalmContact tip lerp already 0.82; further bias trades palm seat. Scalar freeze ACK: no more proxy chase.",
+  "next": "Independent H16 visual judgment; optional tool-mesh radius only if wrap fails review",
+  "pages_dispatch": false
+}

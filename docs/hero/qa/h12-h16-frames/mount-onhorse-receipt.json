@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T09:38:39.830Z",
+  "utc": "2026-12-13T09:45:50.221Z",
   "mounted": {
     "playerMounted": true,
     "horseMounted": true,
@@ -32,56 +32,56 @@
     }
   },
   "reinProbe": {
-    "gapHandLWithersM": 0.299,
-    "gapHandRWithersM": 0.299,
-    "reinTubeLM": 0.299,
-    "reinTubeRM": 0.299,
+    "gapHandLWithersM": 0.282,
+    "gapHandRWithersM": 0.282,
+    "reinTubeLM": 0.282,
+    "reinTubeRM": 0.282,
     "maxTubeM": 0.4
   },
   "seatProbe": {
     "pelvis": {
       "x": 42,
-      "y": 16.673,
+      "y": 16.634,
       "z": 38.006
     },
     "thighL": {
       "x": 42.117,
-      "y": 16.662,
+      "y": 16.623,
       "z": 37.995
     },
     "thighR": {
       "x": 41.883,
-      "y": 16.662,
+      "y": 16.623,
       "z": 37.995
     },
     "calfL": {
       "x": 41.97,
-      "y": 16.254,
+      "y": 16.215,
       "z": 37.852
     },
     "calfR": {
       "x": 42.203,
-      "y": 16.357,
+      "y": 16.317,
       "z": 37.871
     },
     "footL": {
       "x": 42.049,
-      "y": 15.848,
+      "y": 15.809,
       "z": 37.643
     },
     "footR": {
       "x": 42.325,
-      "y": 15.959,
+      "y": 15.92,
       "z": 37.665
     },
     "horseY": 14.643,
     "barrelTopY": 16.283,
     "saddleTopY": 16.436,
-    "clearPelvisM": 0.39,
-    "clearSaddleM": 0.237,
+    "clearPelvisM": 0.351,
+    "clearSaddleM": 0.198,
     "kneeSpreadM": 0.233,
     "thighSpreadM": 0.234,
-    "riderLiftNote": "1.94"
+    "riderLiftNote": "1.90"
   },
   "shots": [
     "mid",
@@ -90,7 +90,7 @@
     "front",
     "thigh"
   ],
-  "seat": "astride + riderLift 1.72; back-offset 0.18; thigh X62/Y66 kneeSpread 0.233 (wrap)",
+  "seat": "astride + riderLift 1.90; back-offset 0.18; thigh X62/Y66 calf X-40; clearSaddleM primary (wrap)",
   "reins": "palm→withers tubes clamp 0.40m + sag 0.12 (held-grip read; was end-on paddles at 0.16)",
   "fade": "ridden horse skipped in fadeNearBodies (opaque seat read)",
   "pages_dispatch": false
