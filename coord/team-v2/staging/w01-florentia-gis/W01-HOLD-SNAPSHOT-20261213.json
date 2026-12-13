@@ -1,9 +1,9 @@
 {
-  "utc": "2026-12-13T10:45Z",
+  "utc": "2026-12-13T12:36:12Z",
   "branch": "cursor/w01-hist-geo-gis-d20c",
-  "tip": "493884a28c58d1410f73b3ac9ce8e34b15f0bc48",
+  "tip": "1f0e6e08b",
   "gates": {
-    "R40_grid": "HOLD \u2014 specialist ask staged",
+    "R40_grid": "HOLD — specialist ask staged",
     "FLOR_B01_GPS": "NOT approved",
     "design_overlays": "present movable AD130 fiction"
   },
@@ -12,8 +12,10 @@
     "re-run crs_probe residuals",
     "only then local origin"
   ],
-  "last_residual_echo": "am",
-  "last_echo_utc": "2026-12-13T12:34:42.450250Z",
+  "last_residual_echo": "ap",
+  "last_echo_utc": "2026-12-13T12:36:12Z",
   "R40": "HOLD",
-  "residual_series": "f..z"
+  "residual_series": "f..z + aa..ap",
+  "main_touch": false,
+  "pages_dispatch": false
 }
