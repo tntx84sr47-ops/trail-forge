@@ -1,9 +1,9 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-13 (America/New_York) (2026-12-13T12:22:52Z)
+Refresh 2026-12-13 (America/New_York) (2026-12-13T12:24:28Z)
 
 ## Live visual PASS
 - Seat: riderLift **1.90** · clearSaddleM **0.198** · withers **0.284**
-- Reins: SEGS **3** · meshes **6** · short-arc PASS
+- Reins: SEGS **3** · toneMapped **false** · short-arc PASS
 - Opaque PASS · Framing PASS · Toast FIXED · check:fast OK
 - Contact **HOLD** — independent review packet ready
 
@@ -18,5 +18,5 @@ Off main.
 
 Public release **not** dispatched.
 
-## Lead batch (2026-12-13T12:22:52Z)
-Main tip `a90c86ff3`. Remasure held. Awaiting independent H16 visual review.
+## Lead batch (2026-12-13T12:24:28Z)
+Main tip `19a701b7d`. Rein tonemap consistency. Awaiting independent H16 visual review.
