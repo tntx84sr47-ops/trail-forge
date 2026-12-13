@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { fx } from './fx.ts';
 import { windAt } from './wind-model.ts';
+import { phoneLeaf } from './phone-leaf-model.ts';
 
 export { windAt, type WindState } from './wind-model.ts';
 
@@ -22,9 +23,17 @@ export const windU = {
   aimDir: { value: new THREE.Vector3(0, 0, 1) },
   /** Grass dither fade: start / end distance in metres. */
   fade: { value: new THREE.Vector2(60, 80) },
+  /** World-space sun direction for leaf transmission (GX-LEAF). */
+  sun: { value: new THREE.Vector3(0, 1, 0) },
+  /** 0 = off. Peak scale of sun-through-leaf glow. */
+  leaf: { value: 0 },
 };
 
 export function updateWind(t: number, base: number, weather: string, sway: boolean): void {
+  if (windFrozen) {
+    windU.sway.value = 0;
+    return;
+  }
   const w = windAt(t, base, weather);
   windU.dir.value.set(Math.cos(w.angle), Math.sin(w.angle));
   windU.str.value += (w.strength - windU.str.value) * 0.1;
@@ -44,6 +53,42 @@ export function setAimTunnel(on: boolean, pos: THREE.Vector3, dir: THREE.Vector3
 
 export function setGrassFade(start: number, end: number): void {
   windU.fade.value.set(start, end);
+}
+
+const leafSunTmp = new THREE.Vector3();
+let leafForce: 'auto' | 'off' = 'auto';
+let windFrozen = false;
+
+/** GX-LEAF: sun-through-leaf on every applyWind material. `?leaf=0` and Low stay at 0. */
+export function setLeafGlow(
+  sun: THREE.Vector3,
+  target: THREE.Vector3,
+  q: 'low' | 'medium' | 'high' | 'ultra',
+  soft: boolean,
+  grade: { night: number; gold: number; gloom: number },
+  search: string,
+): void {
+  leafSunTmp.copy(sun).sub(target);
+  if (leafSunTmp.lengthSq() < 1e-6) leafSunTmp.set(0, 1, 0);
+  else leafSunTmp.normalize();
+  windU.sun.value.copy(leafSunTmp);
+  const enabled = leafForce !== 'off' && !/[?&]leaf=0(?:&|$)/.test(search);
+  windU.leaf.value = phoneLeaf(q, soft, grade, enabled);
+}
+
+if (typeof window !== 'undefined') {
+  (window as unknown as { __tfLeafGlow?: unknown }).__tfLeafGlow = {
+    read: () => ({ leaf: windU.leaf.value, sunY: windU.sun.value.y }),
+    force: (mode: 'auto' | 'off') => {
+      leafForce = mode;
+      if (mode === 'off') windU.leaf.value = 0;
+    },
+    freezeWind: () => {
+      windFrozen = true;
+      windU.sway.value = 0;
+      windU.gust.value = 0;
+    },
+  };
 }
 
 const VERT_PARS = /* glsl */ `
@@ -84,6 +129,9 @@ const FRAG_PARS = /* glsl */ `
   uniform vec2 tfFade;
   uniform vec4 tfAim;
   uniform vec3 tfAimDir;
+  uniform vec3 tfLeafSun;
+  uniform float tfLeaf;
+  uniform float tfLeafRain;
   varying vec3 vTfWorld;
   varying vec3 vTfW;
   varying float vTfH;
@@ -105,11 +153,14 @@ export interface WindOpts {
   flat?: boolean;
   /** Grass: colour variation, light tips, dither fade and trampling. */
   grass?: boolean;
+  /** Skip sun-through-leaf (rocks / dead wood). Default on. */
+  leaf?: boolean;
 }
 
 /** Adds the shared wind (and for grass the extras) to a lit material. Works for instanced and plain meshes. */
 export function applyWind(mat: THREE.Material, opts: WindOpts): void {
-  const key = `tfwind-${opts.grass ? 'g' : 'f'}${opts.flat ? 'F' : ''}-${opts.height}-${opts.amp}`;
+  const leafOn = opts.leaf !== false;
+  const key = `tfwind-${opts.grass ? 'g' : 'f'}${opts.flat ? 'F' : ''}${leafOn ? 'L' : ''}-${opts.height}-${opts.amp}`;
   mat.customProgramCacheKey = () => key;
   mat.onBeforeCompile = (shader) => {
     // keep the global height-fog hook that a per-material onBeforeCompile would otherwise replace
@@ -124,7 +175,10 @@ export function applyWind(mat: THREE.Material, opts: WindOpts): void {
     u.tfFade = windU.fade;
     u.tfAim = windU.aim;
     u.tfAimDir = windU.aimDir;
-    const defs = `#define TF_AMP ${opts.amp.toFixed(3)}\n#define TF_H ${opts.height.toFixed(3)}\n${opts.grass ? '#define TF_TRAMPLE\n#define TF_GRASS\n' : ''}${opts.flat ? '#define TF_FLAT\n' : ''}`;
+    u.tfLeafSun = windU.sun;
+    u.tfLeaf = windU.leaf;
+    u.tfLeafRain = fx.rain;
+    const defs = `#define TF_AMP ${opts.amp.toFixed(3)}\n#define TF_H ${opts.height.toFixed(3)}\n${opts.grass ? '#define TF_TRAMPLE\n#define TF_GRASS\n' : ''}${opts.flat ? '#define TF_FLAT\n' : ''}${leafOn ? '#define TF_LEAF\n' : ''}`;
     shader.vertexShader = defs + shader.vertexShader;
     shader.fragmentShader = defs + shader.fragmentShader;
     shader.vertexShader = shader.vertexShader
@@ -186,6 +240,23 @@ export function applyWind(mat: THREE.Material, opts: WindOpts): void {
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * tipCol, smoothstep(0.55, 1.0, tip) * 0.55);
           }`,
         );
+    }
+    if (leafOn) {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        #ifdef TF_LEAF
+        {
+          vec3 leafLight = normalize((viewMatrix * vec4(tfLeafSun, 0.0)).xyz);
+          float backlight = pow(max(0.0, -dot(normalize(vViewPosition), leafLight)), 2.0);
+          float thin = smoothstep(0.08, 0.55, vTfH);
+          float scatter = mix(0.28, 1.0, backlight);
+          totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 1.22, 0.4)
+            * (tfLeaf * scatter * thin * (1.0 - 0.45 * tfLeafRain));
+        }
+        #endif
+        `,
+      );
     }
   };
   mat.needsUpdate = true;
