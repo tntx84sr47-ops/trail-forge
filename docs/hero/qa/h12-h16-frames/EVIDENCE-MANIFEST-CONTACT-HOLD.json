@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:44:39Z",
-  "tip": "72d6e82fd",
+  "utc": "2026-12-13T12:45:15Z",
+  "tip": "7900b3e38",
   "status": "CONTACT_HOLD",
   "locks_drift": "NO_DRIFT",
   "h16_vitest": "16/16",
@@ -47,7 +47,7 @@
   ],
   "w01": {
     "R40": "HOLD",
-    "residual": "f\u2013z + aa\u2013az + ba\u2013lr",
+    "residual": "f\u2013z + aa\u2013az + ba\u2013mx",
     "branch": "cursor/w01-hist-geo-gis-d20c"
   },
   "i02": "off main"
