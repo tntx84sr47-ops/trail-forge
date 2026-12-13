@@ -31,6 +31,9 @@ export const HINT_KEYS: readonly string[] = [
   'tf.controls.seen', // ==== GROK ==== the controls card after the tutorial
   'tf.ride.toddlerOff', // ==== GROK ==== a toddler has gotten off the horse once
   'tf.cam.pinch', // ==== GROK ==== the first pinch has been explained
+  'tf.cine.mount', // ==== GROK ==== the first-mount fly has played
+  'tf.cine.camp', // ==== GROK ==== the camp-arrival fly has played
+  'tf.cine.sunset', // ==== GROK ==== the sunset fly has played
   'tf.b1.lastTry', // S-fb5ceb8: «vs your last try» compares with THIS person's time, and the parent reset clears it for a new child
 ];
 const OWNER_KEY = 'tf.hints.owner';

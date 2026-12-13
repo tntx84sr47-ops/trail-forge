@@ -70,3 +70,36 @@ export function toddlerBeatOn(): boolean {
 export function camOn(): boolean {
   return switched('cam', true);
 }
+
+/** Buzzes. ?haptic=0 is silent. The parental vibrate switch still has to be on. */
+export function hapticOn(): boolean {
+  return switched('haptic', false);
+}
+
+function savedFlag(name: string): boolean | null {
+  try {
+    const j = JSON.parse(localStorage.getItem(STORE) || '{}') as Record<string, unknown>;
+    return typeof j[name] === 'boolean' ? (j[name] as boolean) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Camera sway. ?sway=0 is the calm lens. An unset phone that asked the OS for less motion is calm too. */
+export function swayOn(): boolean {
+  try {
+    const q = new URLSearchParams(location.search).get('sway');
+    if (q === '0') return false;
+    if (q === '1') return true;
+  } catch {
+    /* no location */
+  }
+  const saved = savedFlag('sway');
+  if (saved !== null) return saved;
+  try {
+    if (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  } catch {
+    /* no matchMedia */
+  }
+  return true;
+}

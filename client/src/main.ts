@@ -19,6 +19,10 @@ import { rideSteer, stepRideGear } from '@shared/ride-controls.ts'; // ==== GROK
 import { toddlerHold } from './ui/toddler-dismount.ts'; // ==== GROK ====
 import { camLook } from './camera/gestures.ts'; // ==== GROK ====
 import { syncCamPlay } from './camera/sync.ts'; // ==== GROK ====
+import { cinemaTick } from './camera/cinema.ts'; // ==== GROK ====
+import { photoHold } from './photo/photo-rig.ts'; // ==== GROK ====
+import { mountPhotoUi } from './photo/photo-ui.ts'; // ==== GROK ====
+import { noteMotion } from './feel/motion-buzz.ts'; // ==== GROK ====
 const touchLook = new LookSmoother(); // ==== LEAD ====
 let gallopKey = false; // ==== GROK ==== Shift while Gallop is the burst, once per press
 import { carryFit, type CarryFit } from './actors/carry-fit.ts'; // ==== LEAD ====
@@ -242,6 +246,7 @@ if (!netWorld && !benchRequested()) {
     });
 } else applyStartProfile();
 const hud = mountHud(uiRoot, game);
+mountPhotoUi(() => game.state.player.yaw); // ==== GROK ====
 // ==== WORLD begin ====
 createMapV2(uiRoot, () => game, { toddler: () => startProfile?.kind === 'toddler' || (navigator.webdriver && worldQ.get('kid') === 'toddler'), canSwitchWorld: () => !netWorld && (startProfile?.kind ?? 'adult') === 'adult' && (!navigator.webdriver || worldQ.has('world')) }); // T-36 A3/A4: world map; host switches v1/v2
 if (goldenRequested()) void applyGolden(() => game); // M1c: Golden capture mode (?golden=1&cp=&preset=)
@@ -1416,7 +1421,7 @@ function frame(now: number) {
   }
   if (toddlerHold()) { moveX = 0; moveZ = 0; } // ==== GROK ==== toddler must tap Dismount
 
-  const paused = game.state.panel === 'menu' || game.state.panel === 'pause';
+  const paused = game.state.panel === 'menu' || game.state.panel === 'pause' || photoHold(); // ==== GROK ==== photo freezes the world
   if (!paused) {
     game.command({ type: 'look', yaw, pitch });
     game.command({ type: 'move', x: moveX, z: moveZ, sprint });
@@ -1453,6 +1458,7 @@ function frame(now: number) {
     game.tick(dt);
     heroPhys.update(dt); // ==== WORLD ==== W-A3 ?phys=1: Jolt keeps the hero out of walls, trunks and rocks
   }
+  noteMotion(game.state.player); // ==== GROK ==== jump and landing buzz
 
   deskState.moveX = deskState.moveZ = 0;
   deskState.sprint = deskState.crouch = false;
@@ -1758,6 +1764,7 @@ function frame(now: number) {
     setTrample(1, adam.root.position.x, adam.root.position.y, adam.root.position.z, adam.root.visible ? r * 0.75 : 0);
     setTrample(2, jacq.root.position.x, jacq.root.position.y, jacq.root.position.z, jacq.root.visible ? r : 0);
   }
+  cinemaTick(game); // ==== GROK ====
   camRig.update(dt, game, character.root, colliders, false, cameraBodies());
   bossRender.kick(camRig.camera, dt); // ==== COMBAT ==== K5 Hardcore melee camera kick (feel.ts MELEE_FEEL)
   wire.update(dt);

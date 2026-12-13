@@ -118,3 +118,24 @@ Proposals:
 2. The pinch line can sit on the ride hint. Park it under the minimap when the ride hint is up.
 3. While galloping, ease the FOV back in as soon as the horse drops to a trot, a little faster than it opened, so a stop does not stay wide.
 4. The hop from #1549 is on another branch. When that lands, watch one real jump on the phone: the eye cap is 2.4 m/s and may still feel a beat late.
+
+2026-12-13 | Grok | Photo mode, three short fly-bys, buzzes, and a calmer camera.
+
+- Photo (`?photo=0` hides the button). The world pauses. One finger orbits inside about 2–8 m of the hero, a pinch sets the lens (shown in millimetres). Focus and blur are sliders. The HUD hides. Save writes a jpeg; the blur is painted on that file, not as a second scene pass, so the live frame does not gain a draw.
+- Fly-bys (`?cine=0` off; a headless test stays off unless `?cine=1`). First time you mount, first time you stand in camp, and one sunset. About eight seconds, a Skip tap, and that beat does not play again.
+- Vibration uses the buzz the game already had (`navigator.vibrate`). iPhone Safari often has no Vibration API, so a phone with no buzz stays quiet rather than inventing a native bridge that is not in the app. Mount was already a horse buzz. Jump, landing and an axe hit are new patterns. `?haptic=0` and the Settings switch (it also turns the parental vibrate flag) silence them. Battery saver and the OS reduce-motion still silence them.
+- Look sensitivity, invert, camera-behind and button size were already in Controls. Their labels now say so in RU and EN. Camera sway is a new switch (`?sway=0`): shake, the gallop lens widen and the extra gallop lag drop to a small remainder. A phone that asked the OS for less motion starts calm until you turn sway on.
+
+Draws at camp, 956×440, low, shadows off, nothing flying and no photo open: 77 and 77. Both under 146. Tree batches 7 and 7.
+
+Still rough:
+- The saved blur is a disk around the middle of the picture, not a true depth of field. A tree in front of the hero can stay sharp while the grass at the same depth goes soft, or the other way around.
+- The fly-by is one arc, not a cut that knows where the sunset actually is. It circles and rises.
+- There is no native iOS haptic bridge in this repo. On an iPhone the new patterns do nothing until the browser grows `navigator.vibrate`.
+- Not checked on a real iPhone.
+
+Proposals:
+1. A real depth read for the saved photo, still one scene render, so the blur follows the world and not the middle of the frame.
+2. Point the sunset fly at the sun instead of a fixed circle.
+3. If a native shell ever appears, send the same jump, land and axe patterns through it.
+4. A calm preset that turns sway off, drops the gallop lens and turns vibrate off in one tap.
