@@ -291,3 +291,47 @@ Shots: `docs/shots/phone-landwet-lake-{on,off}-956x440.png`, `phone-landwet-pudd
 3. Hand-painted foam atlas when art lands.
 4. Looping water amb bed near rapids once an audio asset exists.
 5. #1524 pebble banks still another PR.
+
+---
+
+# GFX phone atmosphere (GX-ATMO) — 2026-12-13
+
+Stacked on #1544 (WET2). Toggle `?atmo=0`. No new render passes. Does not touch vegetation / forest. 0 new `main.ts` lines (climate bind + WeatherFx).
+
+## What changed
+
+1. **Rain.** Wind-scaled streak lean and density from the weather blend; CSS lens drops on the canvas (0 draws); soft ground splash sheet under the camera (+1 draw / 2 tris). Reuses WeatherFx streaks / splash / puddles — does not fork WET2.
+2. **Morning mist.** `tfAtmoMist` on the existing R5 height-fog chunk (valley denser near the ground, light breathe) plus a climate haze nudge over lakes/lowlands. Peaks at dawn, fades by noon; fog weather keeps a little.
+3. **Storm.** Flash lifts cloud/haze (underlit clouds). Thunder delay-by-distance stays on the existing `ambience.thunder(dist)` path from the lightning fx event.
+4. **Transitions.** Soft blend clear → cloudy → rain → after-rain drives rain target, cloud boost, and WET2 soak (same `fx.wet` clock). Slower rain lerp when ATMO is on.
+
+## Costs (956×440, `?gpu=1&world=2`, High)
+
+| Shot | On draws/tris | Off draws/tris | Shift |
+|---|---|---|---|
+| Rain (camp, wind) | 167 / 875092 | 162 / 874382 | 1.88 |
+| Dawn mist (lake) | 63 / 280538 | 66 / 289166 | 1.94 |
+| Storm | 63 / 282360 | 64 / 282148 | 6.29 |
+
+Extra when splash sheet is up: **+1 draw / 2 tris**. Lens drops are CSS (0 draws).
+
+## Still weak
+
+1. Lens drops are a fixed CSS droplet field, not refraction on the post buffer.
+2. Ground splash is one soft sheet, not a particle spray map.
+3. Mist is height-fog ALU + haze — not a separate volume over the lake mesh.
+4. Weather blend is client-side; the sim still flips the weather string in steps.
+
+## How to see it
+
+High, `?gpu=1`. Rain + wind at camp: streaks lean, drops on the glass, soft wet on the ground. Dawn at the lake: valley mist. Storm: brighter cloud flash, thunder follows by distance. Add `?atmo=0`.
+
+Shots: `docs/shots/phone-atmo-rain-{on,off}-956x440.png`, `phone-atmo-mist-*`, `phone-atmo-storm-*`.
+
+## Suggestions
+
+1. WORLD waterfall drop hooks (WET2 leftover).
+2. Scissor FLOW3 mirror to water AABB.
+3. Looping water amb bed near rapids when an asset exists.
+4. Hand-painted foam / droplet atlases when art lands.
+5. Keep forest atmosphere on the ART lane — do not merge into ATMO.

@@ -4,9 +4,11 @@ import { windU } from './wind.ts';
 import { lightningEnvelope } from './lightning-model.ts';
 import { rainWetTarget, wetApproach } from './wetness-model.ts';
 import { gfx } from './quality.ts';
+import { syncPhoneAtmo } from './phone-atmo.ts';
 import { flowShare } from './phone-flow-share.ts';
 import { syncPhoneLandwet } from './phone-landwet.ts';
 import { syncPhoneWet, wetU } from './phone-wet.ts';
+import type { Weather as AtmoWeather } from './phone-atmo-model.ts';
 
 export { lightningEnvelope } from './lightning-model.ts';
 
@@ -279,12 +281,25 @@ export class WeatherFx {
     const search = typeof location !== 'undefined' ? location.search : '';
     syncPhoneWet(gfx.p.q, gfx.p.soft, search);
     syncPhoneLandwet(gfx.p.q, gfx.p.soft, search, { cam, flowOn: flowShare.on.value > 0.5 });
-    const rainTarget = weather === 'storm' ? 1 : weather === 'rain' ? 0.65 : 0;
-    fx.rain.value += (rainTarget - fx.rain.value) * Math.min(1, dt * 1.5);
-    // G167: soak fast, dry slow; fog leaves dew; see wetness-model.ts
-    fx.wet.value = wetApproach(fx.wet.value, rainWetTarget(weather), dt);
     this.lightningT += dt;
     fx.flash.value = this.flash;
+    const w = (['clear', 'rain', 'storm', 'fog'].includes(weather) ? weather : 'clear') as AtmoWeather;
+    const atmo = syncPhoneAtmo(gfx.p.q, gfx.p.soft, search, {
+      weather: w,
+      wet: fx.wet.value,
+      rain: fx.rain.value,
+      near: wetU.near.value,
+      flash: fx.flash.value,
+      windStr: windU.str.value,
+      cam,
+      group: this.group,
+    }, dt);
+    // Prefer ATMO smooth rain target; fall back to hard steps when ATMO off.
+    const rainTarget = atmo.rainTarget;
+    const rainLerp = atmo.density > 0.02 || atmo.mist > 0.02 ? 0.55 : 1.5;
+    fx.rain.value += (rainTarget - fx.rain.value) * Math.min(1, dt * rainLerp);
+    // G167: soak fast, dry slow; fog leaves dew; see wetness-model.ts
+    fx.wet.value = wetApproach(fx.wet.value, rainWetTarget(weather), dt);
     this.rain.visible = fx.rain.value > 0.02 && streaks > 0;
     this.rainbow.visible = rainbowT > 0.5;
     this.rainbow.position.set(cam.x + 20, cam.y + 8, cam.z - 30);
@@ -296,11 +311,16 @@ export class WeatherFx {
       u.uCam.value.copy(cam);
       u.uTime.value = fx.time.value;
       u.uSpeed.value = weather === 'storm' ? 30 : 20;
-      u.uRain.value = Math.min(1, fx.rain.value / 0.65) * (weather === 'storm' ? 1 : 0.85);
-      const lean = (0.12 + Math.max(0, wind) * 0.35 + (weather === 'storm' ? 0.25 : 0)) * windU.str.value * 1.6;
+      u.uRain.value = Math.min(1, Math.max(atmo.density, fx.rain.value / 0.65) * (weather === 'storm' ? 1 : 0.85));
+      const lean =
+        (0.12 + Math.max(0, wind) * 0.35 + (weather === 'storm' ? 0.25 : 0)) *
+        windU.str.value *
+        1.6 *
+        atmo.lean;
       u.uLean.value.set(windU.dir.value.x * lean, windU.dir.value.y * lean);
       u.uLen.value = weather === 'storm' ? 1.9 : 1.3;
-      (this.rain.geometry as THREE.InstancedBufferGeometry).instanceCount = Math.min(MAX_STREAKS, streaks);
+      const count = Math.min(MAX_STREAKS, Math.round(streaks * Math.max(0.35, atmo.density || fx.rain.value)));
+      (this.rain.geometry as THREE.InstancedBufferGeometry).instanceCount = count;
     }
     const near = wetU.near.value;
     const soaked = wetU.wet.value;

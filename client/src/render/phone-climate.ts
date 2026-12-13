@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { fx } from './fx.ts';
 import { windU } from './wind.ts';
+// windU also feeds ATMO lean via syncPhoneAtmo
 import {
   climateEnabled,
   phoneCloud,
@@ -17,6 +18,7 @@ import {
   phoneWaterRain,
   type Weather,
 } from './phone-climate-model.ts';
+import { installPhoneAtmo, syncPhoneAtmo } from './phone-atmo.ts';
 import { installPhoneWet } from './phone-wet.ts';
 import { bindPhoneSkyfit } from './phone-skyfit.ts';
 
@@ -67,6 +69,7 @@ export function installPhoneHaze(): void {
 export function bindPhoneClimate(skyMat: THREE.ShaderMaterial): void {
   installPhoneHaze();
   installPhoneWet();
+  installPhoneAtmo();
   skyMat.uniforms.tfSkyCloud = climateU.cloud;
   skyMat.uniforms.tfSkyWind = climateU.wind;
   skyMat.uniforms.tfSkyTime = climateU.time;
@@ -92,10 +95,22 @@ export function syncPhoneClimate(
   soft = false,
 ): { cloud: number; haze: number; shadow: number; waterRain: number } {
   const on = force !== 'off' && climateEnabled(q, soft, search);
+  const atmo = syncPhoneAtmo(q, soft, search, {
+    weather,
+    tod,
+    wet,
+    rain,
+    near: rain > 0.02 ? Math.min(1, rain / 0.55) : 0,
+    flash: fx.flash.value,
+    windStr: windU.str.value,
+  });
   if (!frozen) {
     climateU.on.value = on ? 1 : 0;
-    climateU.cloud.value = phoneCloud(q, soft, tod, weather, on);
-    climateU.haze.value = phoneHaze(q, soft, tod, weather, wet, on);
+    climateU.cloud.value = Math.min(1, phoneCloud(q, soft, tod, weather, on) + atmo.cloudBoost * 0.4);
+    climateU.haze.value = Math.min(
+      0.7,
+      phoneHaze(q, soft, tod, weather, wet, on) + atmo.mist * 0.22 + atmo.glow * 0.28,
+    );
     climateU.shadow.value = phoneCloudShadow(q, soft, tod, weather, on);
     climateU.waterRain.value = phoneWaterRain(q, soft, rain, on);
   }

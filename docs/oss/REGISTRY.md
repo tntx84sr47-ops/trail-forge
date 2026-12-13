@@ -420,3 +420,6 @@
 2026-12-13 | GROK | wet land / puddles (GX-WET2) | in-repo WeatherFx puddles + FLOW3 mirror share | MIT (ours) | +1 mist draw | ADOPT | terrain ALU wetness; puddles sample flowShare.reflectMap; no new RT
 2026-12-13 | GROK | wet land / puddles (GX-WET2) | dedicated planar puddle Reflector RT | MIT | extra pass | REJECT | phone budget; reuse FLOW3 quarter-res mirror + sky tint
 2026-12-13 | GROK | rapid mist (GX-WET2) | volumetric spray / GPU particles | various | many draws | REJECT | ≤24 soft billboards on FLOW3 splash bases; splash audio sting from bank
+
+2026-12-13 | GROK | phone atmosphere (GX-ATMO) | in-repo WeatherFx + R5 height fog + ambience.thunder | MIT (ours) | +1 splash draw | ADOPT | lean/density/blend; CSS lens drops; tfAtmoMist; no vegetation
+2026-12-13 | GROK | phone atmosphere (GX-ATMO) | rain particle libs / volume fog pass | various | many draws | REJECT | phone budget; reuse streaks + FogExp2 ALU
