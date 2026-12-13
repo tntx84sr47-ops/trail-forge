@@ -28,7 +28,7 @@ ACTION_NAME = "H12_Carry"
 
 # H16 contact lock — do not push past this adduct ceiling
 CARRY_ADDUCT_DEG = 139.0
-CARRY_LA_DEG = 80.0
+CARRY_LA_DEG = 82.0
 CARRY_SPINE01_X = 12.0
 CARRY_UA_X = -42.0
 

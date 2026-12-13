@@ -6,7 +6,7 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-carry.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-carry-h12.glb",
-  "sha256": "f56e3ef0a19ff9f2debd6198cee11602188d87eb476c2a414d23101d842ec40d",
+  "sha256": "c4ef8dd0333270d633396c87f16ddb20c23d57cbbab42cb28c986774a74623ea",
   "bytes": 3700776,
   "authoring": {
     "frame0": 0.0,
@@ -58,7 +58,7 @@
       {
         "bone": "lowerarm_l",
         "delta_deg": [
-          80.0,
+          82.0,
           -107.0,
           3.0
         ],
@@ -68,7 +68,7 @@
       {
         "bone": "lowerarm_r",
         "delta_deg": [
-          80.0,
+          82.0,
           107.0,
           -3.0
         ],
@@ -354,9 +354,9 @@
         0.1047
       ],
       "hand_r": [
-        0.1158,
-        -0.037,
-        1.2337
+        0.1128,
+        -0.0351,
+        1.2423
       ],
       "sole_y": -0.012
     },
