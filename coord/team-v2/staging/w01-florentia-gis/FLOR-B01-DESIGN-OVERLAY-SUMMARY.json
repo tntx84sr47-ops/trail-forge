@@ -1,0 +1,109 @@
+{
+  "utc": "2026-12-13T09:50:00.000Z",
+  "placement": "NOT approved — design-only inspection bboxes in EPSG:4326",
+  "gps_anchor": false,
+  "r40": "HOLD",
+  "exclusions": {
+    "count": 49,
+    "bbox": {
+      "minLon": 11.249795269856717,
+      "maxLon": 11.260524290471412,
+      "minLat": 43.76657321860677,
+      "maxLat": 43.775037658461045
+    },
+    "top_locations": [
+      [
+        "Santa Felicita",
+        12
+      ],
+      [
+        "Santa Maria del Fiore",
+        5
+      ],
+      [
+        "Piazza S.Elisabetta - Torre della Pagliazza",
+        4
+      ],
+      [
+        "Santa Maria Nuova",
+        3
+      ],
+      [
+        "piazza San Giovanni",
+        2
+      ],
+      [
+        "Chiostro di Santa Felicita",
+        2
+      ],
+      [
+        "Piazza Duomo",
+        2
+      ],
+      [
+        "Uffizi",
+        2
+      ],
+      [
+        "Chiesa di San Pancrazio",
+        2
+      ],
+      [
+        "Chiesa di San Lorenzo",
+        2
+      ]
+    ]
+  },
+  "approach_interests": {
+    "count": 15,
+    "bbox": {
+      "minLon": 11.252279691450783,
+      "maxLon": 11.25752899115584,
+      "minLat": 43.76886920150978,
+      "maxLat": 43.77113998156613
+    },
+    "top_locations": [
+      [
+        "Palazzo Vecchio",
+        3
+      ],
+      [
+        "piazza della Repubblica",
+        1
+      ],
+      [
+        "Piazza della Signoria angolo via delle Farine",
+        1
+      ],
+      [
+        "piazza Signoria",
+        1
+      ],
+      [
+        "Piazza Signoria 6",
+        1
+      ],
+      [
+        "Via dei Gondi, via dei Leoni, piazza della Signoria",
+        1
+      ],
+      [
+        "Area Anagrafe Palazzo Vecchio",
+        1
+      ],
+      [
+        "Via delle terme",
+        1
+      ],
+      [
+        "Piazza della Signoria",
+        1
+      ],
+      [
+        "Firenze, via Vacchereccia-piazza della Signoria",
+        1
+      ]
+    ]
+  },
+  "next": "specialist/licensed R40 grid required before any geographic anchor"
+}

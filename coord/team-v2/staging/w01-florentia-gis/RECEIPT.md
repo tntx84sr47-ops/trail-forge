@@ -115,3 +115,7 @@ Keyword-derived **design-only** polygons from Florentia-core aree (EPSG:4326 ins
 
 **Not** a geographic anchor. R40 still missing. FLOR-B01 GPS **NOT** approved. Baelo/main/saves untouched.
 
+## Design overlay summary (2026-12-13 Lead)
+
+Artifact: `FLOR-B01-DESIGN-OVERLAY-SUMMARY.json` — bbox + top locations for exclusion/approach overlays.
+Still **not** a GPS anchor. R40 HOLD.
