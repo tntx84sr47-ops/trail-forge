@@ -11,7 +11,7 @@ Refresh 2026-12-13 (America/New_York) (2026-12-13T12:16:33Z)
 Gather 0.076 · Craft 0.075 · Carry 0.106/0.245 · H16 **16/16**
 
 ## W01
-R40 HOLD · residual echo **r**
+R40 HOLD · residual echo **s**
 
 Public release **not** dispatched.
 
