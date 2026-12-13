@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHILD_TO_CARRIER, SHOULDER_FRAC, carryFit } from '../client/src/actors/carry-fit.ts';
+import { CHILD_TO_CARRIER, LEGS_HANG, SHOULDER_FRAC, carryFit } from '../client/src/actors/carry-fit.ts'; // ==== LIVEOPS ==== LEGS_HANG: issue #1461
 
 describe('Adam on Dad\'s shoulders', () => {
   it('the child is half the carrier, hips at the shoulders, never standing on the head', () => {
@@ -8,7 +8,7 @@ describe('Adam on Dad\'s shoulders', () => {
     const f = carryFit(carrierH, perScale)!;
     const childH = perScale * f.scale;
     expect(childH).toBeCloseTo(carrierH * CHILD_TO_CARRIER, 6);
-    const hips = f.lift + childH * 0.4; // hips are 0.4 of his height above his feet
+    const hips = f.lift + childH * LEGS_HANG; // ==== LIVEOPS ==== hips are LEGS_HANG of his height above his feet (HERO tunes it: 0.4 → 0.37 in 5ab296be, issue #1461)
     expect(hips).toBeCloseTo(carrierH * SHOULDER_FRAC, 6);
     expect(f.lift, 'his feet are well below the carrier\'s head').toBeLessThan(carrierH * 0.75);
     expect(f.lift + childH, 'he sits above the head but is not a tower').toBeLessThan(carrierH * 1.3);
