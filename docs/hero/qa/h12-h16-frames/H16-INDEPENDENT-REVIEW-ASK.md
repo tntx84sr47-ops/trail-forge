@@ -61,7 +61,7 @@ Tip rollup + gates index ready for independent contact judge:
 Judge **visual thigh/barrel wrap** only; do not chase free-pose scalars past plateaus.
 
 
-## Refresh 2026-12-13T12:40:01Z — tip 
+## Refresh 2026-12-13T12:40:14Z — tip 
 
 Locks drift check **NO_DRIFT** (15/15 frozen scalars match sources). H16 vitest **16/16**, check:fast OK.
 
