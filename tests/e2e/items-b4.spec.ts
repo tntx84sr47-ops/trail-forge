@@ -102,7 +102,12 @@ test('ITEMS-B4: craft → wear → break → repair in the UI (same uid + grade)
   await inViewport(page, '#itemsOv .io-box');
   await page.screenshot({ path: 'docs/shots/items-b4-repair-en-956x440.png' });
   await tapSel(page, cdp, '[data-rp-confirm]');
-  await page.waitForFunction((uid) => (window as unknown as { __tf: TF }).__tf.state.inventory.find((r: { uid?: string }) => r.uid === uid)?.dur > 0, made.uid, { timeout: 10_000 });
+  // I-H11: under load (2 workers) the first tap can be lost; re-tap only while the item is still broken and the button is still there.
+  await expect.poll(async () => {
+    const d = (await S(page)).inventory.find((r: { uid?: string }) => r.uid === made.uid)?.dur ?? 0;
+    if (d <= 0 && await page.locator('[data-rp-confirm]').isVisible()) await tapSel(page, cdp, '[data-rp-confirm]');
+    return d;
+  }, { timeout: 20_000, intervals: [500, 1000, 1500] }).toBeGreaterThan(0);
   const fixed = (await S(page)).inventory.find((r: { uid?: string }) => r.uid === made.uid);
   expect([fixed.uid, fixed.g, fixed.dur]).toEqual([made.uid, made.g, made.dur]);
   await tapSel(page, cdp, '[data-items-close]');

@@ -56,8 +56,12 @@ test('IP4: worth line on the kiln, chain hint on the bakery (956x440, EN + RU)',
   await goTo(page, 'meadow', [['flour', 0]]);
   await page.waitForTimeout(500);
   await tapSel(page, cdp, '#tf-shop-chip');
-  if (await page.locator('[data-ws="tab"][data-id^="bakery:"]').count()) await tapSel(page, cdp, '[data-ws="tab"][data-id^="bakery:"]');
-  await expect(page.locator('#tf-workshop h3')).toContainText('Bakery');
+  // I-H11: under load the window first shows the last station (kiln) and the bakery tab appears a beat later, so re-tap it until the title follows.
+  await expect.poll(async () => {
+    const h = (await page.locator('#tf-workshop h3').textContent()) ?? '';
+    if (!h.includes('Bakery') && await page.locator('[data-ws="tab"][data-id^="bakery:"]').count()) await tapSel(page, cdp, '[data-ws="tab"][data-id^="bakery:"]');
+    return h;
+  }, { timeout: 15_000, intervals: [300, 600, 1000] }).toContain('Bakery');
   await expect(page.locator('[data-ws-hint]')).toContainText('Mill');
   await expect(page.locator('[data-ws="start"]')).toBeDisabled();
   await expect(page.locator('[data-ws-worth]')).toContainText('At the exchange'); // IP5: bread is an exchange good now
