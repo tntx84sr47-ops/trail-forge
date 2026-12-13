@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:40:31Z",
-  "tip": "39cda8761",
+  "utc": "2026-12-13T12:52:23Z",
+  "tip": "5fa499465",
   "status": "CONTACT_HOLD",
   "reason": "thigh/barrel wrap imperfect under frozen THIGH_X62/Y66 + CALF_X-40; free pose plateaus exhausted",
   "framing": "PASS",
@@ -24,5 +24,10 @@
     "BACK/SHOULDER/LEGS"
   ],
   "ask": "H16-INDEPENDENT-REVIEW-ASK.md",
-  "pages_dispatch": false
+  "pages_dispatch": false,
+  "live_toast": "PASS FIXED",
+  "live_toast_evidence": "LIVE-TOAST-PASS-20261213.json",
+  "seat_visual": "PASS",
+  "contact": "HOLD",
+  "awaiting": "independent H16 visual review"
 }

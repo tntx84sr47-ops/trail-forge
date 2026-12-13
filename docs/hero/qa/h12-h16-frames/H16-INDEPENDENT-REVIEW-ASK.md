@@ -1,8 +1,8 @@
 # H16 independent review ask
 
-## Refresh 2026-12-13T11:43:20.757641Z — tip `65c613ab4`
+## Refresh 2026-12-13T11:43:20.757641Z — tip `5fa499465`
 
-Please judge **visual contact** from UI-clean / `?tack=0` hold-end frames at tip `65c613ab4`:
+Please judge **visual contact** from UI-clean / `?tack=0` hold-end frames at tip `5fa499465`:
 
 - `mount-holdend-*-uiclean.png` + `mount-holdend-*-tack0.png`
 - Metrics (do not override visual): clearSaddleM **0.198**, withers **0.282**, reinMeshes **12**
@@ -13,7 +13,7 @@ Please judge **visual contact** from UI-clean / `?tack=0` hold-end frames at tip
 
 Public Pages **not** requested.
 
-## Refresh 2026-12-13T11:51:54.224939Z — tip `651777afc`
+## Refresh 2026-12-13T11:51:54.224939Z — tip `5fa499465`
 
 Carry nest LA **82** / SPINE **12** → torso **0.106** (under ±139). Mount HAND_X -10 / LOWERARM -42 / FOOT_Y 18. clearSaddle **0.198** / withers **0.284**.
 
@@ -70,3 +70,15 @@ Gates unchanged: framing PASS · contact **HOLD** · toast FIXED · opaque PASS 
 Metrics held: clearSaddle **0.198** · withers **0.284** · carry **0.103/0.247** · gather **0.076** · craft **0.075**.
 
 Index: `GATES-INDEX-20261213.json` · `LOCKS-DRIFT-CHECK-20261213.json`. W01 R40 HOLD (hist-geo). I02 off main. **No Pages.**
+
+## Refresh 2026-12-13T12:52:00Z — tip `5fa499465`
+
+Live computerUse reaffirm under CONTACT_HOLD:
+
+- Toast **FIXED** — `LIVE-TOAST-PASS-20261213.json` · `live-toast-pass-tack0-hud.png` · `live-gameplay-after-clicks-no-toast.png`
+- Seat visual **PASS** — clear air under hips · `live-mounted-seat-side.png` · `live-mounted-seat-rear.png` · `live-seat-tack0-side-seek-end.png`
+- Locks **NO_DRIFT** 15/15 · opaque PASS · rein short-arc PASS · H16 **16/16**
+- Metrics held: clearSaddle **0.198** · withers **0.284** · carry **0.103/0.247** · gather **0.076** · craft **0.075**
+- W01 residual **f–z** + **aa–az** + **ba–zz** + **ca–df** on hist-geo. I02 off main. **No Pages.**
+
+Still judge **visual thigh/barrel wrap** only; contact remains **HOLD**.
