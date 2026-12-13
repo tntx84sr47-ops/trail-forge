@@ -1,0 +1,16 @@
+{
+  "utc": "2026-12-13T11:03:53.891455Z",
+  "tip_pre": "9a33e6be9",
+  "change": "legacy saddle BoxGeometry Z 0.42\u21920.34, cantle Z 0.40\u21920.32",
+  "clearSaddleM": 0.198,
+  "withers": 0.282,
+  "kneeSpreadM": 0.233,
+  "frozen_locks_intact": true,
+  "contact": "HOLD",
+  "frames": [
+    "mount-narrow-saddle-side.png",
+    "mount-narrow-saddle-thigh.png",
+    "mount-narrow-saddle-front.png"
+  ],
+  "pages_dispatch": false
+}
