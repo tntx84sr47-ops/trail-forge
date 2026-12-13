@@ -19,3 +19,19 @@ What would move the picture faster:
 2. Do the shrub and fern batches next, the same way: they are still 88 and 192 triangles each, on meshes that already exist, and nobody has claimed the geometry. That is a larger cut than the flowers and the same visual idea (a plant, not a primitive).
 3. Drive grass density from the same ground sample. In the shots the meadow is mostly bare dirt and the camp is a carpet of identical blades, so the world still does not read as a map until you are close enough to see a flower.
 4. A shot helper that hides the install banner and refuses a frame that is mostly one tree. Two of the camp frames were the camera inside a trunk.
+
+## 2026-12-13 — Grok, shrubs, ferns, meadow grass (GFX-COVER)
+
+The shrub batch (88 triangles) and the fern batch (192) are now 12-triangle plants on the same meshes. Grass keeps every meadow blade and thins woods, the ridge and roads, from the same ground sample as the flowers. Medium and up, real GPU only. `?plants=0` and `?grassdensity=0` put the old meshes back.
+
+What the phone was actually drawing, high, world 2, `?gpu=1`: shrubs 244 × 88 = 21,472 → 2,928 (save 18,544); ferns 114 × 192 = 21,888 → 1,368 (save 20,520); grass 85,000 × 4 = 340,000 → 70,182 × 4 = 280,728 (save 59,272). About 98,300 triangles off those three batches, no new draw. Counts move a little run to run because the camp scatter is seeded with `Math.random`. GLB rocks are 320 triangles and named `glb-rocks`; the first cut of the fern test grabbed one of them. A triangle band of 160–220, plus the rock name, keeps the rocks out.
+
+The hay-meadow frame still looks like a meadow, because a meadow keeps every blade. The blades that left were in the woods, on the ridge and on the roads, which is why a single meadow screenshot does not show a bald patch. That is the right picture and a bad A/B if you only photograph the meadow.
+
+Still in the way:
+
+- Whole-frame before/after is still lying. This run was 123 calls / 775k with shadows on, then 87 / 518k with shadows off. The batch table is the number to trust.
+- Undergrowth placement uses `Math.random`, so the "what the phone draws" count is not a golden number. A seeded placement would make the savings a test, not a log line.
+- Grass does not follow the player. Blades stay where they were scattered around the camp, and only the ones on meadow ground survive. A meadow you walk to that had no blades still looks like dirt. Streaming the grass disc the way the flowers stream would make the far meadow grassy instead of merely not-a-forest.
+
+Next, if nobody has taken it: the camp GLB rocks (about 320 triangles each, several variants, still casting shadows). A low-poly rock or no shadow past 40 m is the next triangle pile, and it is not this change.

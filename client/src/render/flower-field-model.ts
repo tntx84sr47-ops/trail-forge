@@ -184,6 +184,21 @@ function readGround(w: FlowerWorld, x: number, z: number): Ground {
   return { water, slope, altitude: h, moisture, biome: biome.id, edge, road, blocked };
 }
 
+export interface CoverSample {
+  habitat: Habitat;
+  suit: number;
+  slope: number;
+  moisture: number;
+  biome: string;
+}
+
+/** The ground sample shared by flowers, shrubs and grass. `ignoreYards` keeps the camp pad and villages grassy. */
+export function coverSample(w: FlowerWorld, x: number, z: number, ignoreYards = false): CoverSample {
+  const g = readGround(w, x, z);
+  const s = suitability(ignoreYards ? { ...g, blocked: false } : g);
+  return { habitat: s.habitat, suit: s.suit, slope: g.slope, moisture: g.moisture, biome: g.biome };
+}
+
 function suitability(g: Ground): { habitat: Habitat; suit: number } {
   if (g.water || g.road || g.blocked || g.slope > 0.46 || g.altitude > 96) return { habitat: 'none', suit: 0 };
   if (g.moisture > 0.62 && g.slope < 0.38) return { habitat: 'bank', suit: 0.84 };

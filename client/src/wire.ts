@@ -12,6 +12,7 @@ import type { LiteFactory } from './wire-village';
 import { resolveSceneAnchor } from './g6/cutscene-anchor';
 import type { Vec } from './g6/cutscene';
 import { createFlowerField } from './render/flower-field.ts'; // ==== GROK ==== GFX-FLOWERS
+import { createCoverField } from './render/cover-field.ts'; // ==== GROK ==== GFX-COVER
 
 /** Everything from G5/G6/U1 that is wired into the live game. Each stage lives in its own try/catch so one
  * failing module can never take the main loop down. main.ts only calls wireWorld() once and update() per frame. */
@@ -386,6 +387,13 @@ export function wireWorld(ctx: WireCtx): WorldWire {
     flowerField.update();
   };
   // ==== GROK end ====
+  // ==== GROK begin ==== GFX-COVER: cheap shrubs/ferns on the undergrowth batches, grass kept by the ground sample
+  let coverField: ReturnType<typeof createCoverField> | null = null;
+  const coverStep = () => {
+    if (!coverField) coverField = createCoverField(ctx.scene, ctx.game);
+    coverField.update();
+  };
+  // ==== GROK end ====
   const toastAt: Record<string, number> = {};
   const api: WorldWire = {
     errors,
@@ -443,6 +451,7 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       guard('cutscene', () => cutsceneStep(dt));
       guard('village', () => villageStep(dt));
       guard('flowers', () => flowerStep()); // ==== GROK ==== GFX-FLOWERS: 6-tri blossoms on the camp flower batch (?flowers=0 off)
+      guard('cover', () => coverStep()); // ==== GROK ==== GFX-COVER: shrubs, ferns, meadow grass (?plants=0 ?grassdensity=0)
     },
     dispose() {
       style.remove();
