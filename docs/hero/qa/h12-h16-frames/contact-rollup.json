@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T07:55:00.000Z",
-  "tip": "494135292",
+  "utc": "2026-12-13T08:15:00.000Z",
+  "tip": "PENDING",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -20,10 +20,10 @@
       "note": "tip grid plateau \u2014 base held"
     },
     "carry": {
-      "gapHandAdamLegs": 0.24,
-      "gapHandAdamTorso": 0.13,
-      "gapHandAdam": 0.391,
-      "spreadNote": "LA80 shelf + SHOULDER 0.66"
+      "gapHandAdamLegs": 0.243,
+      "gapHandAdamTorso": 0.124,
+      "gapHandAdam": 0.395,
+      "spreadNote": "LA80 + spine_01 10 lean; SHOULDER 0.66"
     },
     "mount": {
       "reinProbe": {
@@ -34,49 +34,12 @@
         "maxTubeM": 0.16
       },
       "seatProbe": {
-        "pelvis": {
-          "x": 42,
-          "y": 16.457,
-          "z": 38.006
-        },
-        "thighL": {
-          "x": 42.117,
-          "y": 16.445,
-          "z": 37.996
-        },
-        "thighR": {
-          "x": 41.883,
-          "y": 16.445,
-          "z": 37.996
-        },
-        "calfL": {
-          "x": 41.97,
-          "y": 16.027,
-          "z": 37.889
-        },
-        "calfR": {
-          "x": 42.203,
-          "y": 16.13,
-          "z": 37.9
-        },
-        "footL": {
-          "x": 41.892,
-          "y": 15.589,
-          "z": 37.762
-        },
-        "footR": {
-          "x": 42.471,
-          "y": 15.769,
-          "z": 37.781
-        },
-        "horseY": 14.643,
-        "barrelTopY": 16.283,
         "clearPelvisM": 0.174,
         "kneeSpreadM": 0.233,
         "thighSpreadM": 0.234,
-        "riderLiftNote": "1.72"
+        "footSpreadM": 0.276
       },
-      "note": "witY 1.62 after seat lift (0.339\u21920.281); thigh X62/Y66; LoopOnce hold"
+      "note": "witY 1.62; thigh X62/Y66; calf X-40 foot tuck; LoopOnce hold"
     }
   },
   "pages_dispatch": false,

@@ -6,7 +6,7 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-mount.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-mount-h12.glb",
-  "sha256": "78f30379d1b2516250e61cfdd16ba7a616e966a64920ace90697d0a99a2105fe",
+  "sha256": "ee5a23e7f7e076a883a01ad0766e928629eb299841c7330becca479efa1c97b2",
   "bytes": 3672512,
   "authoring": {
     "action": "H12_Mount",
@@ -39,7 +39,7 @@
       {
         "bone": "calf_l",
         "delta_deg": [
-          -60.0,
+          -40.0,
           22.0,
           0.0
         ],
@@ -49,7 +49,7 @@
       {
         "bone": "calf_r",
         "delta_deg": [
-          -60.0,
+          -40.0,
           -22.0,
           0.0
         ],
@@ -360,14 +360,14 @@
     "mid": {
       "frame": 203,
       "foot_l": [
-        -0.0332,
-        0.1541,
-        0.0957
+        0.1185,
+        0.1993,
+        0.119
       ],
       "foot_r": [
-        0.5311,
-        0.1353,
-        0.3519
+        0.3962,
+        0.1852,
+        0.2819
       ],
       "hand_r": [
         -0.2544,
@@ -389,20 +389,20 @@
         -0.0062,
         0.9959
       ],
-      "sole_y": 0.1353,
+      "sole_y": 0.1852,
       "knee_spread": 0.2238
     },
     "end": {
       "frame": 369,
       "foot_l": [
-        -0.2648,
-        0.4105,
-        0.2601
+        -0.1106,
+        0.4528,
+        0.2534
       ],
       "foot_r": [
-        0.2651,
-        0.4105,
-        0.2602
+        0.1109,
+        0.4528,
+        0.2535
       ],
       "hand_r": [
         -0.2543,
@@ -424,7 +424,7 @@
         -0.0062,
         0.9959
       ],
-      "sole_y": 0.4105,
+      "sole_y": 0.4528,
       "knee_spread": 0.2128
     }
   },

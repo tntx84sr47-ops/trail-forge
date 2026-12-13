@@ -132,13 +132,13 @@ def polish_mount(arm) -> dict:
     all_frames = sorted({kp.co.x for fc in bag.fcurves for kp in fc.keyframe_points})
     seat_frames = [f for f in all_frames if f >= seat0 - 0.01]
 
-    # Mid-barrel astride: thigh hug X62/Y66 (kneeSpread 0.233); light pelvis tuck
+    # Mid-barrel astride: thigh hug X62/Y66 + calf X-40 foot tuck (footSpread~0.28); light pelvis tuck
     # so riderLift can clear the barrel top. Pristine base only.
     seat_deltas = (
         ("thigh_l", (62.0, 66.0, 0.0)),
         ("thigh_r", (62.0, -66.0, 0.0)),
-        ("calf_l", (-60.0, 22.0, 0.0)),
-        ("calf_r", (-60.0, -22.0, 0.0)),
+        ("calf_l", (-40.0, 22.0, 0.0)),
+        ("calf_r", (-40.0, -22.0, 0.0)),
         ("pelvis", (-5.0, 0.0, 0.0)),
         ("spine_01", (4.0, 0.0, 0.0)),
         ("spine_02", (3.0, 0.0, 0.0)),

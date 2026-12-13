@@ -66,7 +66,7 @@ def polish_carry(arm) -> dict:
         half_width=0.40,
         deltas=(
             # Lean-back clears child head vs carrier face/cap (H16 clip note).
-            ("spine_01", (6.0, 0.0, 0.0)),
+            ("spine_01", (10.0, 0.0, 0.0)),
             ("spine_02", (4.0, 0.0, 0.0)),
             # Shelf + contact: strong adduct restored, elbows forward, forearms under.
             # Hold ±139 — ±140 overshot Z air (legs gap rose)
@@ -104,7 +104,7 @@ def polish_carry(arm) -> dict:
     )
     meta["action"] = ACTION_NAME
     meta["mid"] = mid
-    meta["intent"] = "support-shelf under2: UA-42/LA80/hand palm-in (±139; nest with SHOULDER)"
+    meta["intent"] = "support-shelf under2: UA-42/LA80 + spine_01 10 lean (±139; nest with SHOULDER)"
     return meta
 
 
