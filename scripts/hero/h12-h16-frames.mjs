@@ -16,8 +16,11 @@ await page.evaluate(() => {
   const p = tf.state.player.position; p.x = 40; p.z = 40; p.y = tf.game.heightAt(40, 40) + 1;
   for (const h of tf.state.horses) { h.x = 90; h.z = 90; }
   tf.state.companion.x = 200; tf.state.companion.z = 200;
-  document.getElementById('hud')?.classList.add('tf-cutscene');
-  document.body.classList.add('tf-cutscene');
+  // Evidence chrome: force-hide UI (tf-cutscene alone does not hide HUD)
+  let style = document.getElementById('tf-h16-evidence-chrome');
+  if (!style) { style = document.createElement('style'); style.id = 'tf-h16-evidence-chrome'; document.head.appendChild(style); }
+  style.textContent = '#ui-root,#hud,#q1-layer,#thoughtLayer,#speechLayer,#presenceLayer,#tf-horse-aa,#tf-near-dock,#tf-hero-plate,#tf-pack-chip,.topbar,.minimap-wrap,.hotbar,.combat,.toast,.toast-stack,.stick-zone,.look-pad,#centerDot,#w1-landmarks,.cplate,.fx-layer{display:none!important;visibility:hidden!important;pointer-events:none!important;}';
+  for (const sel of ['#ui-root','#hud']) { const el=document.querySelector(sel); if (el) { el.hidden=true; el.style.setProperty('display','none','important'); } }
 });
 await page.waitForFunction(() => window.__tfHeroV2?.active === 1 && window.__tfHeroV2?.h12Ready === 4, null, { timeout: 90000 });
 await page.evaluate(() => {

@@ -1,0 +1,18 @@
+{
+  "utc": "2026-12-13T10:40:04.048092Z",
+  "tip_note": "post chrome-strip remasure",
+  "gaps": {
+    "hand_adam": 0.389,
+    "hand_torso": 0.115,
+    "hand_legs": 0.236
+  },
+  "plateau_ref": {
+    "torso": 0.112,
+    "legs": 0.238
+  },
+  "held": true,
+  "adduct_lock": 139,
+  "chrome": "ui-root force-hidden",
+  "pages_dispatch": false,
+  "contact": "HOLD"
+}

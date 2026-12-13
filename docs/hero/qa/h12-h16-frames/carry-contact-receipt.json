@@ -1,12 +1,12 @@
 {
-  "utc": "2026-12-13T10:27:08.773Z",
+  "utc": "2026-12-13T10:39:55.663Z",
   "setup": {
     "carried": true,
     "adamVisible": true
   },
   "probe": {
     "carried": true,
-    "anim": "idle",
+    "anim": "carry",
     "adam": {
       "x": 36,
       "y": 15.017166117356608,
@@ -24,13 +24,13 @@
       "z": 29.942751962274972
     },
     "hand": {
-      "x": 36.02252604648785,
-      "y": 15.40521323188757,
-      "z": 29.89454041085801
+      "x": 36.018867937942055,
+      "y": 15.402801671045356,
+      "z": 29.89185628045266
     },
-    "gapHandAdam": 0.392,
-    "gapHandAdamTorso": 0.112,
-    "gapHandAdamLegs": 0.238,
+    "gapHandAdam": 0.389,
+    "gapHandAdamTorso": 0.115,
+    "gapHandAdamLegs": 0.236,
     "carryFit": {
       "scale": 0.6949685873539942,
       "lift": -0.24871033570515538,
@@ -40,7 +40,7 @@
   "stats": {
     "clip": "carry",
     "playing": 1,
-    "time": 12.323,
+    "time": 12.373,
     "carried": true
   },
   "shots": [
@@ -52,5 +52,6 @@
     "threequarter"
   ],
   "intent": "Adam carried + H12 support-shelf; opaque rear/side/3-4 for H16",
+  "chrome": "ui-root force-hidden",
   "pages_dispatch": false
 }

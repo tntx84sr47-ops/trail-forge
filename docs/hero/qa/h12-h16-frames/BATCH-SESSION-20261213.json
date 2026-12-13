@@ -1,17 +1,30 @@
 {
-  "utc": "2026-12-13T10:37:23.173938Z",
+  "utc": "2026-12-13T10:40:23.318873Z",
   "session": "large-packet-continue",
-  "tip_pre_commit": "6d59514610aed965306097cadb5e4d34e4ab9219",
   "landed": [
-    "hold-end chrome strip via #ui-root force-hide",
-    "multi-angle UI-clean hold-end evidence",
-    "H16 wrap judgment + independent review ask refreshed",
-    "lock tests 8/8 PASS"
+    "hold-end #ui-root chrome strip + multi-angle UI-clean frames",
+    "carry remasure held torso 0.115 / legs 0.236 under adduct \u00b1139",
+    "chrome strip ported to onhorse/gather/craft/frames measure scripts",
+    "lock tests 12/12 PASS (incl pointer/opaque/manifest)"
   ],
+  "metrics": {
+    "carry_torso": 0.115,
+    "carry_legs": 0.236,
+    "mount_hold_end": 15.375,
+    "riderLift": 1.9,
+    "rein_clamp": 0.4,
+    "rein_radius": 0.07
+  },
+  "gates": {
+    "framing": "PASS",
+    "contact": "HOLD",
+    "device": "UNKNOWN",
+    "error_toast": "FIXED"
+  },
   "next": [
     "coord tip bump",
-    "carry remasure under adduct lock (no \u00b1139 chase)",
-    "W01 R40 HOLD residual only"
+    "W01 R40 HOLD residual",
+    "independent H16 visual review"
   ],
   "pages_dispatch": false
 }
