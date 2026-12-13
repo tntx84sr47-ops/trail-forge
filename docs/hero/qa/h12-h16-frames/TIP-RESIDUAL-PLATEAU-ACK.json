@@ -1,8 +1,17 @@
 {
-  "utc": "2026-12-13T11:19:22.493362Z",
-  "ack": "Gather/craft tip residual plateau confirmed. Mount withers 0.282 held after hand-Y micro. No further proxy chase.",
-  "gather_palm": 0.076,
-  "craft_palm": 0.075,
-  "withers": 0.282,
+  "utc": "2026-12-13T11:57:08.356222Z",
+  "tip": "6784607dc",
+  "ack": "TIP_RESIDUAL_PLATEAU",
+  "gather": {
+    "palm": 0.076,
+    "index_tip": 0.015,
+    "middle_tip": 0.015
+  },
+  "craft": {
+    "palm": 0.075,
+    "index_tip": 0.015,
+    "middle_tip": 0.011
+  },
+  "note": "Stop further tip residual chase; held under tip plateau. Independent review may still ask.",
   "pages_dispatch": false
 }

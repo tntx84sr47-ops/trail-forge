@@ -141,7 +141,7 @@ export class HorseRopes {
 
   /** Visible sagging rein: short cylinders along the same sag curve as lead ropes. */
   private drawReinTube(ax: number, ay: number, az: number, bx: number, by: number, bz: number, sag = 0.1): void {
-    const segs = 6;
+    const segs = 8; // smoother short held-rein arcs in H16 frames
     let px = ax, py = ay, pz = az;
     for (let k = 1; k <= segs; k++) {
       const t = k / segs;
