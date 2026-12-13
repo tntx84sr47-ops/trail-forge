@@ -407,3 +407,6 @@
 2026-12-13 | GROK | dome clouds match painted pano (GX-SKYFIT) | in-repo SKY_GLSL + 8 cloud billboards | MIT (ours) | 0 | ADOPT | tint and density live in the existing dome shader; billboards pick up sunColor; 0 extra draws
 2026-12-13 | GROK | dome clouds match painted pano (GX-SKYFIT) | three.js Sky.js / Clouds | MIT | extra meshes | REJECT | Sky.js is a second dome; the camp already has a painted panorama
 2026-12-13 | GROK | dusk god rays (GX-SKYFIT) | screen-space god-ray post / radial blur | MIT | extra pass | REJECT | EffectComposer already paints a black frame on many mobile GPUs; shafts are a few ALU in tfSkyColor (lake reflects them)
+2026-12-13 | GROK | phone rivers+lakes (GX-FLOW) | in-repo WATER_FRAG + world2 RIVER_FRAG | MIT (ours) | 0–1 draw | ADOPT | depth Beer-Lambert, pano sample + sun glint, flow noise, mud foam; patch live ShaderMaterials
+2026-12-13 | GROK | phone rivers+lakes (GX-FLOW) | screen-space reflection / planar reflect | MIT | extra pass | REJECT | EffectComposer already blacks many mobile GPUs; fake pano is 0 extra passes
+2026-12-13 | GROK | cheap rapids (GX-FLOW) | mesh waterfalls / extra particle foam | various | many draws | REJECT | one InstancedMesh of ≤8 cards on steep ribbon segments; hide with ?flow=0
