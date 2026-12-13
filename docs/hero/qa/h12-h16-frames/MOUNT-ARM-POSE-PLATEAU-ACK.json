@@ -1,0 +1,19 @@
+{
+  "utc": "2026-12-13T11:56:48.234424Z",
+  "tip": "2a00171d1",
+  "ack": "MOUNT_ARM_POSE_PLATEAU",
+  "held": {
+    "MOUNT_HAND_X": -10,
+    "MOUNT_HAND_Y": 20,
+    "MOUNT_LOWERARM_X": -42,
+    "MOUNT_UPPERARM_X": -24
+  },
+  "rejected": {
+    "MOUNT_UPPERARM_X": -26,
+    "withers": 0.288
+  },
+  "withers": 0.284,
+  "clearSaddleM": 0.198,
+  "note": "Stop further arm-pose chase pending independent review. Wrap locks untouched.",
+  "pages_dispatch": false
+}
