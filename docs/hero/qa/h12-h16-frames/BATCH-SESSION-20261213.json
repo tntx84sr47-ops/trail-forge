@@ -1,7 +1,7 @@
 {
-  "utc": "2026-12-13T12:19:27.226268Z",
-  "tip": "afa5e6bae",
-  "note": "remasure held after #1477; CONTACT_HOLD for independent review",
+  "utc": "2026-12-13T12:20:33.176544Z",
+  "tip": "145855cd8",
+  "status": "CONTACT_HOLD for independent review; free pose plateaus exhausted; rein short-arc PASS; check:fast OK",
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",
@@ -9,5 +9,10 @@
     "opaque": "PASS",
     "rein_short_arc": "PASS"
   },
+  "w01": {
+    "R40": "HOLD",
+    "residual_series": "f..z"
+  },
+  "tests_h16": "16/16",
   "pages_dispatch": false
 }
