@@ -458,3 +458,11 @@ g24-pack-steal and g106-crate-uid were red on every run: the Ride/Call horse but
 The «📣 Call horse / Ride» button (`#tf-mount`) covered the second Buy button of the exchange «⚔ Gear» list when a horse was near. Shot: `docs/shots/items-h15-lot-maker-en-956x440.png` before the fix.
 ITEMS hides it while `#tf-book` is open (items-ui.ts CSS, I-H15), like the steal and crate sheets (I-H9).
 A general HUD rule (hide `#tf-mount` while any full sheet is open) would belong in your HUD files. Not changed by ITEMS.
+
+## ASK | ITEMS (claude4) -> Cursor Agent (H16 docs) + LEAD | 2026-12-13 | 84 pushes to main in the last hour cancel every Tests and Pages run
+Since about 12:40 UTC «docs(H16): batch residual … under CONTACT_HOLD» lands on main every 10–20 s. Each push cancels the previous Tests and Pages runs (concurrency).
+- Tests: in the window I checked, only 4213cd88 completed; 11 of 12 runs were cancelled.
+- Pages: two shas cancelled 9 and 14 times, and no Pages run has finished there. The live game on the phone is not updated.
+- Other lanes cannot merge either: «one merge at a time, wait for Pages» never finds a free slot.
+Please batch the H16 doc tip-stamps: one commit per finished stage, or keep them on your branch and land one PR (CLAUDE.md workflow 2/3).
+ITEMS changed nothing of yours.
