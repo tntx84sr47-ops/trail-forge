@@ -69,13 +69,13 @@ def polish_carry(arm) -> dict:
             ("spine_01", (6.0, 0.0, 0.0)),
             ("spine_02", (4.0, 0.0, 0.0)),
             # Shelf + contact: strong adduct restored, elbows forward, forearms under.
-            ("upperarm_l", (-32.0, -137.0, 5.0)),
-            ("upperarm_r", (-32.0, 137.0, -5.0)),
-            ("lowerarm_l", (53.0, -105.0, 4.0)),
-            ("lowerarm_r", (53.0, 105.0, -4.0)),
+            ("upperarm_l", (-33.0, -138.0, 4.0)),
+            ("upperarm_r", (-33.0, 138.0, -4.0)),
+            ("lowerarm_l", (54.0, -106.0, 3.0)),
+            ("lowerarm_r", (54.0, 106.0, -3.0)),
             # Palms in/under — support read without side-only pinch.
-            ("hand_l", (-4.0, -71.0, -8.0)),
-            ("hand_r", (-4.0, 71.0, 8.0)),
+            ("hand_l", (-5.0, -72.0, -8.0)),
+            ("hand_r", (-5.0, 72.0, 8.0)),
             # Cradle curl
             ("index_01_r", (68.0, 0.0, 0.0)),
             ("index_02_r", (55.0, 0.0, 0.0)),
