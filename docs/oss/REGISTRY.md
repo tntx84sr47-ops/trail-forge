@@ -426,3 +426,8 @@
 
 2026-12-13 | GROK | phone night (GX-NIGHT) | in-repo SKY_GLSL append + Points fireflies | MIT (ours) | +1 draw | ADOPT | after SKYFIT; lake inherits tfSkyColor; no forest-air
 2026-12-13 | GROK | phone night (GX-NIGHT) | star catalog / ForestAir fork | various | many draws | REJECT | phone budget; keep ART forest air separate
+
+2026-12-13 | GROK | ambient flocks (GX-LIFE) | classic boids + THREE.InstancedMesh | MIT (ours / three) | 1 draw | ADOPT | day birds / night bats; flush from bushes; no FaunaView
+2026-12-13 | GROK | ambient flocks (GX-LIFE) | particle bird libs / FaunaView fork | various | many draws | REJECT | phone budget; keep WORLD fauna / ART forest separate
+2026-12-13 | GROK | day insects (GX-LIFE) | THREE.Points dragonflies/butterflies | MIT (three) | 1 draw | ADOPT | day-only; NIGHT owns fireflies
+2026-12-13 | GROK | distant fauna (GX-LIFE) | low-poly InstancedMesh deer/hares | MIT (ours) | 1 draw | ADOPT | flee on approach; not NPC humans

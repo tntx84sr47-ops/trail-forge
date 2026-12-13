@@ -2,11 +2,14 @@ import * as THREE from 'three';
 import { assetUrl } from '../ui/art';
 import { texture, loadTexture } from '../assets/loader';
 import { bindPhoneClimate, climateU, syncPhoneClimate } from './phone-climate.ts';
+import { syncPhoneLife } from './phone-life.ts';
 import { applyNightLight, syncPhoneNight } from './phone-night.ts';
 import { peekPhoneLightU } from './phone-light.ts';
 import { skyfitU, syncPhoneSkyfit } from './phone-skyfit.ts';
 import { fx } from './fx.ts';
 import { windU } from './wind.ts';
+
+let lifeLastMs = performance.now();
 
 export interface SkyRig {
   group: THREE.Group;
@@ -463,6 +466,19 @@ export function createSky(scene: THREE.Scene): SkyRig {
         ambient.intensity = Math.max(ambient.intensity, 0.3 + night.cool * 0.14);
         applyNightLight(peekPhoneLightU());
       }
+      // GX-LIFE: ambient flocks / insects / distant fauna / fish jumps (no NPCs / forest).
+      const lifeNow = performance.now();
+      const lifeDt = Math.min(0.05, Math.max(0, (lifeNow - lifeLastMs) / 1000));
+      lifeLastMs = lifeNow;
+      syncPhoneLife(quality, quality === 'low', search, {
+        tod: timeOfDay,
+        weather,
+        cam: cameraPos,
+        scene: group.parent,
+        nearWater: cameraPos.y < 14,
+        waterY: cameraPos.y - 1.15,
+        dt: lifeDt,
+      });
 
       const showClouds = quality !== 'low' && day > 0.12;
       const windAng = Math.atan2(windU.dir.value.y, windU.dir.value.x);
