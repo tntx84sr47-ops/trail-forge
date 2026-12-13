@@ -1,0 +1,11 @@
+--- a/client/src/style.css
++++ b/client/src/style.css
+@@ -2403,6 +2403,8 @@
+ /* LEAD: a story card is a conversation: the gather card (left, bottom 148) would sit under its left edge on a phone */
+ body:has(#storyCard:not([hidden])) #gatherBar { display: none; }
+ body:has(#storyCard:not([hidden])) .toast-stack, body:has(#q1-scene:not([hidden])) .toast-stack { top: calc(56px + env(safe-area-inset-top)); bottom: auto; }
++/* WORLD map: hide the body-level combat banner while the overlay is open; keep its own lifetime. */
++body:has(#mapV2:not([hidden])) #b1DungeonBanner { visibility: hidden; }
+ /* LEAD G5: the small green shield on a child's / toddler's name plate in a Family world */
+ .cplate .cp-safe.big { width: 20px; height: 24px; margin-left: 6px; vertical-align: -5px; }
+ .cplate .cp-safe { width: 10px; height: 12px; margin-left: 4px; vertical-align: -1px; filter: drop-shadow(0 0 2px rgba(0,0,0,.6)); }
