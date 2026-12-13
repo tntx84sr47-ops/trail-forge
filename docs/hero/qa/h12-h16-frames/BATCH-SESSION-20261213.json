@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:38:11Z",
-  "tip": "472ba07ab",
+  "utc": "2026-12-13T12:38:46Z",
+  "tip": "8d9a89c3b",
   "status": "CONTACT_HOLD; remasure held; carry torso 0.103; tip rollup synced",
   "gates": {
     "framing": "PASS",
@@ -21,10 +21,11 @@
   },
   "w01": {
     "R40": "HOLD",
-    "residual": "f\u2013z + aa\u2013az + ba\u2013bp",
+    "residual": "f\u2013z + aa\u2013az + ba\u2013bx",
     "branch": "cursor/w01-hist-geo-gis-d20c"
   },
   "foreign_main": "#1475 ITEMS I-H15 (no H16 scalar touch)",
   "pages_dispatch": false,
-  "awaiting": "independent H16 visual review"
+  "awaiting": "independent H16 visual review",
+  "locks_drift": "see LOCKS-DRIFT-CHECK-20261213.json"
 }
