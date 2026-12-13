@@ -51,8 +51,16 @@ async function inGame(page: Page) {
 const lines = (p: Phone) => p.page.evaluate(() => ((window as any).__tf.net.chatLog as any[]).map((l) => ({ ch: l.ch, text: l.text, from: l.from, masked: !!l.masked })));
 const rendered = (p: Phone) => p.page.evaluate(() => [...document.querySelectorAll('#s1-log .s1-line')].map((n) => n.textContent ?? ''));
 async function say(p: Phone, text: string) {
-  await p.page.fill('#s1-input', text);
-  await press(p, '#s1-send');
+  // ==== LIVEOPS ==== E2E-SWEEP-REST: the server takes one line a second (CHAT_MIN_GAP_MS) and the waits below leave ~100 ms;
+  // under SwiftShader a send can land early → 'chat_slow' and the line is dropped. Send again after a second, like a person would.
+  for (let i = 0; i < 3; i++) {
+    await p.page.evaluate(() => { (window as any).__tf.net.lastError = null; });
+    await p.page.fill('#s1-input', text);
+    await press(p, '#s1-send');
+    await p.page.waitForTimeout(400);
+    if ((await p.page.evaluate(() => (window as any).__tf.net.lastError)) !== 'chat_slow') return;
+    await p.page.waitForTimeout(1100);
+  }
 }
 async function waitLine(p: Phone, text: string, ch?: string) {
   await p.page.waitForFunction(([t, c]) => ((window as any).__tf.net.chatLog as any[]).some((l) => l.text.includes(t) && (!c || l.ch === c)), [text, ch ?? ''], { timeout: 20_000 });
