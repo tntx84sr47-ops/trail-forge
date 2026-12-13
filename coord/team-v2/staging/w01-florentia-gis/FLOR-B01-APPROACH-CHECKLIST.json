@@ -1,0 +1,21 @@
+{
+  "utc": "2026-12-13T10:55:00.000Z",
+  "title": "FLOR-B01 design approach corridor checklist",
+  "status": "DESIGN ONLY \u2014 no GPS anchor",
+  "dependsOn": "R40 grid install (see R40-SPECIALIST-ASK.md)",
+  "checklist": [
+    "Keep exclusion polygons from later_overlay class outside buildable AD130 fiction",
+    "Approach paths may touch reconstructed_candidate only as soft hints",
+    "Do not place local origin until crs_probe residuals with R40 are < design tolerance",
+    "Movable overlays stay under staging/; never bake into main saves",
+    "Roman attested_roman_context points are narrative cues, not meter-accurate pins without R40"
+  ],
+  "triage_counts": {
+    "later_overlay": 73,
+    "attested_roman_context": 88,
+    "reconstructed_candidate": 33,
+    "unknown": 106
+  },
+  "r40": "HOLD",
+  "pages_dispatch": false
+}
