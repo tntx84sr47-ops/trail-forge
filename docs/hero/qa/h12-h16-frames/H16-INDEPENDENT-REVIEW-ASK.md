@@ -98,6 +98,6 @@ Still judge **visual thigh/barrel wrap** only; contact remains **HOLD**.
 Post-#1484–#1487 sync (LIVEOPS HERO-TRIS / undergrowth budget — **not** mount pose).
 
 - Toast **FIXED** · seat visual **PASS** · locks **NO_DRIFT** 15/15 · H16 **16/16**
-- W01 residual **aaa–bfn** on hist-geo. I02 off main. **No Pages.**
+- W01 residual **aaa–amx** on hist-geo. I02 off main. **No Pages.**
 - Contact remains **HOLD** — judge visual thigh/barrel wrap only.
 

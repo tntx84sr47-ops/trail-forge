@@ -8,11 +8,12 @@
     "#1487"
   ],
   "foreign_note": "LIVEOPS HERO-TRIS + undergrowth budget \u2014 not mount pose",
-  "w01_residual": "f\u2013z + aa\u2013az + ba\u2013zz + ca\u2013zz + aaa\u2013bfn",
+  "w01_residual": "f\u2013z + aa\u2013az + ba\u2013zz + ca\u2013zz + aaa\u2013amx",
   "R40": "HOLD",
   "contact": "HOLD",
   "live_toast": "PASS FIXED",
   "locks": "NO_DRIFT 15/15",
   "tests_h16": "16/16",
-  "pages_dispatch": false
+  "pages_dispatch": false,
+  "note": "commit msg said bfn; actual last echo amx (128 from aia)"
 }
