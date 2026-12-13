@@ -29,6 +29,8 @@ export const REIN_RADIUS = 0.07;
 export const REIN_COLOR = 0x5c3a1e;
 /** Rein tube sag metres — visual arc only (not a contact clamp lock). */
 export const REIN_TUBE_SAG = 0.16;
+/** Short held-rein tube subdivisions — 3 reads as leather over ~0.28m (8 was bead-like). */
+export const REIN_TUBE_SEGS = 3;
 
 
 export class HorseRopes {
@@ -141,7 +143,7 @@ export class HorseRopes {
 
   /** Visible sagging rein: short cylinders along the same sag curve as lead ropes. */
   private drawReinTube(ax: number, ay: number, az: number, bx: number, by: number, bz: number, sag = 0.1): void {
-    const segs = 3; // short held-rein (~0.28m): fewer longer cylinders read as leather, not beads
+    const segs = REIN_TUBE_SEGS;
     let px = ax, py = ay, pz = az;
     for (let k = 1; k <= segs; k++) {
       const t = k / segs;

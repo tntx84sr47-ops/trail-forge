@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T11:53:25.431897Z",
-  "tip": "b46ff136e",
+  "utc": "2026-12-13T12:04:29.476718Z",
+  "tip": "47a02677e",
   "locks": {
     "RIDER_LIFT": {
       "value": 1.9,
@@ -132,6 +132,12 @@
       "file": "scripts/hero/h12_author_mount.py",
       "frozen": false,
       "note": "held after -26 withers regress"
+    },
+    "REIN_TUBE_SEGS": {
+      "value": 3,
+      "file": "client/src/render/world2/horse-rope.ts",
+      "frozen": false,
+      "note": "short-arc leather read"
     }
   },
   "also": {
