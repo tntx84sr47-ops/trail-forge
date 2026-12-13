@@ -68,3 +68,12 @@ Baelo / main / saves / Moontrail: untouched.
 1. Install open/vendor R40 grid and re-measure residuals.  
 2. Date/typology filter for Roman-period relevance (attested/reconstructed/unknown).  
 3. Then propose local origin + exclusion polygons for W02.
+
+## R40 CDN probe (2026-12-13 Lead)
+
+- Probed `cdn.proj.org` for `it_ign_R40*` — **404 / absent**.
+- Local PROJ datadir: **no R40 grids**.
+- `igmi.org` unreachable (HTTP000) from this agent network.
+- **Gate unchanged:** missing `35160622_47161840_R40_F00.gsb` → placement REJECT (~75.95 m ballpark).
+- Artifact: `R40-CDN-PROBE-20261213.json`.
+- FLOR-B01 GPS still **NOT** approved.

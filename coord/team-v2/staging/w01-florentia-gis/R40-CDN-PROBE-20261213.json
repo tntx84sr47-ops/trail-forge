@@ -1,0 +1,22 @@
+{
+  "utc": "2026-12-13T05:07Z",
+  "branch": "cursor/w01-hist-geo-gis-d20c",
+  "probe": "R40_GRID_CDN_AND_LOCAL",
+  "missingGrid": "35160622_47161840_R40_F00.gsb",
+  "results": {
+    "cdn.proj.org": "reachable; no it_ign_R40* keys (404 on probed names)",
+    "local_proj_datadir": "no *R40* files",
+    "igmi.org": "HTTP000 / unreachable from this environment",
+    "openLicenseViaProjData": false
+  },
+  "gate": "HOLD \u2014 placement still REJECT without authorized precise grid + independent controls",
+  "next": [
+    "Vendor/IGMI licensed R40 (or documented open substitute) into offline PROJ_DATA",
+    "Re-run TransformerGroup(3003,6707) best_available with residual <1m class",
+    "Specialist pass on roman_relevance=unknown (189)",
+    "Second Lead ACK before EPSG boolean / FLOR-B01 GPS"
+  ],
+  "florB01Gps": "NOT approved",
+  "pages_dispatch": false,
+  "productionChanges": false
+}
