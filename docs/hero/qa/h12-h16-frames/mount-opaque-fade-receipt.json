@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-13T10:10:00.000Z",
+  "method": "code inspection + source lock (headless opacity traverse hung under GPU load)",
+  "site": "client/src/main.ts fadeNearBodies",
+  "behavior": {
+    "riddenMesh": "fauna.riddenMesh()",
+    "rule": "if (ride && g === ride) setBodyOpacity(g, 1); return;",
+    "intent": "H16: ridden horse stays opaque so seat/rein contact frames are readable"
+  },
+  "locks": {
+    "riderLift": 1.90,
+    "reinClampM": 0.40
+  },
+  "pages_dispatch": false
+}
