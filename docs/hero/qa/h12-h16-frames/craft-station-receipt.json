@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T02:22:30.417Z",
+  "utc": "2026-12-13T02:27:36.031Z",
   "setup": {
     "player": {
       "x": 28,
@@ -28,21 +28,21 @@
       "active": 1
     },
     "bench": true,
-    "gapPalmSocketM": 0.076,
+    "gapPalmSocketM": 0.075,
     "fingerGapsM": {
-      "hand_r": 0.076,
+      "hand_r": 0.075,
       "middle_01_r": 0.046,
-      "thumb_01_r": 0.038,
-      "index_03_r": 0.016,
+      "thumb_01_r": 0.037,
+      "index_03_r": 0.017,
       "middle_03_r": 0.011,
-      "hand_l": 1.041,
-      "middle_01_l": 1.096
+      "hand_l": 1.042,
+      "middle_01_l": 1.097
     }
   },
   "stats": {
     "clip": "craft",
     "playing": 1,
-    "time": 11.08,
+    "time": 11.18,
     "anim": "craft",
     "queue": 1,
     "workshop": {

@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T02:23:31.838Z",
+  "utc": "2026-12-13T02:28:36.232Z",
   "setup": {
     "carried": true,
     "adamVisible": true
@@ -40,7 +40,7 @@
   "stats": {
     "clip": "carry",
     "playing": 1,
-    "time": 12.273,
+    "time": 12.223,
     "carried": true
   },
   "shots": [
