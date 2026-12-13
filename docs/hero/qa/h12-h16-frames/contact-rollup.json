@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T04:25:00.000Z",
-  "tip": "5ab296bec",
+  "utc": "2026-12-13T04:40:00.000Z",
+  "tip": "PENDING_LAND",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -18,24 +18,24 @@
       "tipMiddle03": 0.011
     },
     "carry": {
-      "gapHandAdamLegs": 0.113,
-      "gapHandAdamTorso": 0.254,
-      "gapHandAdam": 0.254,
-      "spreadNote": "support-shelf \u00b1139 lock; LEGS_HANG 0.37 (was 0.4); legs 0.113"
+      "gapHandAdamLegs": 0.105,
+      "gapHandAdamTorso": 0.249,
+      "gapHandAdam": 0.251,
+      "spreadNote": "±139 lock; LEGS_HANG 0.37; BACK_FRAC 0.012; legs 0.105"
     },
     "mount": {
       "reinProbe": {
         "gapHandLWithersM": 0.274,
         "gapHandRWithersM": 0.274,
-        "reinTubeLM": 0.21,
-        "reinTubeRM": 0.21,
-        "maxTubeM": 0.21
+        "reinTubeLM": 0.2,
+        "reinTubeRM": 0.2,
+        "maxTubeM": 0.2
       },
-      "note": "lowerarm -34 seat; clamp 0.21"
+      "note": "lowerarm -34 seat; clamp 0.20"
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs 0.113 via LEGS_HANG 0.37 (no adduct); craft tips 1.5/1.1; mount withers 0.274; contact HOLD.",
+  "note": "Carry BACK 0.012 → legs 0.105 / torso 0.249; rein tube 0.20; tips unchanged; contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
