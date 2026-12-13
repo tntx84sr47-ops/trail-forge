@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
-import { cameraEaseShift, dismountXZ, DISMOUNT_SIDE, hoofPuff, noteGallopHold, rideThrust } from '../shared/ride-controls.ts';
+import { cameraEaseShift, dismountXZ, DISMOUNT_SIDE, hoofPuff, noteGallopHold, rideFollow, rideSteer, rideThrust, stepRideGear } from '../shared/ride-controls.ts';
 function beside() {
   const g = createGame({ seed: 11 });
   const h = g.state.horses[0]!;
@@ -130,5 +130,21 @@ describe('ride controls', () => {
     const gallop = hoofPuff('gallop', 8)!;
     expect(gallop.n).toBeGreaterThan(walk.n);
     expect(gallop.size).toBeGreaterThan(walk.size);
+  });
+
+  it('walk turns tighter than gallop, and the gallop camera lags and sits higher', () => {
+    const walk = rideSteer('walk', 1, 1, 0.1);
+    const gallop = rideSteer('gallop', 1, 1, 0.1);
+    expect(Math.abs(walk.yaw)).toBeGreaterThan(Math.abs(gallop.yaw));
+    expect(Math.abs(rideSteer('gallop', 0.2, 1, 0.1).yaw)).toBeLessThan(Math.abs(gallop.yaw) * 0.5);
+    expect(stepRideGear('trot', 1)).toBe('canter');
+    expect(stepRideGear('gallop', 1)).toBe('gallop');
+    expect(stepRideGear('stop', -1)).toBe('stop');
+    const glide = rideFollow({ mounted: true, gear: 'walk', ease: 0.4, feel: true });
+    const fast = rideFollow({ mounted: true, gear: 'gallop', ease: 0, feel: true });
+    const old = rideFollow({ mounted: true, gear: 'gallop', ease: 0.4, feel: false });
+    expect(glide.lerpPow).toBeGreaterThan(old.lerpPow);
+    expect(fast.lift).toBeGreaterThan(glide.lift);
+    expect(fast.boom).toBeGreaterThan(0);
   });
 });

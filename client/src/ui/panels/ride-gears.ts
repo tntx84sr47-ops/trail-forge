@@ -81,8 +81,9 @@ export function mountRideGears(root: HTMLElement, getGame: () => Game): RideGear
     }, 320);
   });
   bar.addEventListener('pointerup', (e) => {
-    if (e.pointerId === gallopPointer) clearGallop();
-    onGear(e);
+    const wasHold = e.pointerId === gallopPointer;
+    if (wasHold) clearGallop();
+    else onGear(e);
   });
   bar.addEventListener('pointercancel', (e) => {
     if ((e as PointerEvent).pointerId === gallopPointer) clearGallop();

@@ -16,6 +16,8 @@ export interface RouterDeps {
   hotbarCount(): number;
   mounted(): boolean;
   aiming(): boolean;
+  /** While riding, D-pad left/right change the pace instead of opening a window. Return false to keep the normal key. */
+  ridePad?(dir: -1 | 1): boolean;
 }
 
 const PANEL_TOGGLE: Partial<Record<ActionId, PanelId>> = {
@@ -54,6 +56,9 @@ export class ActionRouter {
   }
 
   press(a: ActionId, opts: { fireOnRelease?: boolean } = {}): void {
+    if ((a === 'journal' || a === 'build') && !this.deps.panel() && this.deps.mounted() && this.deps.ridePad?.(a === 'build' ? 1 : -1)) {
+      return; // ==== GROK ==== D-pad changes the pace
+    }
     const panel = this.deps.panel();
     const toggle = PANEL_TOGGLE[a];
     if (toggle) {

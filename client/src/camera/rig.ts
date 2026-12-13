@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
 import { aimCamera, RANGED_TOOLS } from '@shared/aim.ts';
-import { cameraEaseShift } from '@shared/ride-controls.ts'; // ==== GROK ====
+import { cameraEaseShift, rideFollow } from '@shared/ride-controls.ts'; // ==== GROK ====
+import { rideFeelOn } from '../ui/play-flags.ts'; // ==== GROK ====
 
 import { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies } from './bodies';
 export { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies };
@@ -89,7 +90,8 @@ export class CameraRig {
     // Raycast camera boom vs trunks / terrain / buildings — soft pull-out
     this.ray.set(head, back);
     this.lean += (this.craftLean - this.lean) * (snap ? 1 : 1 - Math.pow(0.04, dt)); // ==== LEAD ==== CRAFT-2 craft lean
-    const boom = this.showcase?.dist ?? this.distance * (1 - 0.15 * this.lean);
+    const fol = rideFollow({ mounted: !!p.mounted, gear: p.rideGear, ease: p.rideEase ?? 0, feel: rideFeelOn() }); // ==== GROK ====
+    const boom = (this.showcase?.dist ?? this.distance * (1 - 0.15 * this.lean)) + fol.boom;
     this.ray.far = boom + 0.35;
     const hits = this.ray.intersectObjects(colliders, true);
     let want = boom;
@@ -107,10 +109,11 @@ export class CameraRig {
     this.boomTarget.copy(head).addScaledVector(back, this.liveDist);
     const minY = head.y + 0.35;
     if (this.boomTarget.y < minY) this.boomTarget.y = minY;
+    this.boomTarget.y += fol.lift; // ==== GROK ==== gallop sits higher
 
     if (snap) this.current.copy(this.boomTarget);
     else {
-      const a = 1 - Math.pow(0.0012, dt);
+      const a = 1 - Math.pow(fol.lerpPow, dt); // ==== GROK ==== mount glides; gallop lags
       this.current.lerp(this.boomTarget, a);
     }
     if (bodies.length) pushOutOfBodies(this.current, bodies);
@@ -124,7 +127,7 @@ export class CameraRig {
       if (this.shakeT === 0) this.shakeAmp = this.shakeDur = 0;
     }
     const feel = (globalThis as typeof globalThis & { __tfScreenFeelOffset?: { x: number; y: number; z: number } }).__tfScreenFeelOffset; if (feel) this.camera.position.set(this.current.x + feel.x, this.current.y + feel.y, this.current.z + feel.z);
-    if (!snap) { // ==== GROK ==== mount / dismount: the body snaps, the camera eases
+    if (!snap && !rideFeelOn()) { // ==== GROK ==== old pop offset; ridefeel glides instead
       const ease = cameraEaseShift(p.rideEase ?? 0, p.rideEaseSide ?? 0, yaw);
       this.camera.position.x += ease.x;
       this.camera.position.y += ease.y;
