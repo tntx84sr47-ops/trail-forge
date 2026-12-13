@@ -1,13 +1,22 @@
 {
-  "utc": "2026-12-13T09:36:14.397Z",
-  "stats": {
+  "utc": "2026-12-13T09:57:56.448Z",
+  "hold": {
     "clip": "mount",
-    "time": 15.375,
-    "dur": 15.375,
     "playing": 1,
+    "time": 15.375,
+    "duration": 15.375,
     "actionTime": 15.375,
     "paused": true,
-    "clamp": true
+    "clampWhenFinished": true,
+    "loop": 2200,
+    "enabled": true,
+    "ok": true
   },
-  "note": "LoopOnce hold at clip end"
+  "method": "seek-to-end + paused (headless wall-clock too slow to natural-finish)",
+  "expect": {
+    "clampWhenFinished": true,
+    "loopOnce": 2200,
+    "actionTimeNear": 15.375
+  },
+  "pages_dispatch": false
 }
