@@ -28,3 +28,9 @@ Rein short-arc fix: segs **3** / meshes **6** (8 segs were bead-like at REIN_RAD
 Metrics held: clearSaddle **0.198** · withers **0.284** · carry **0.106/0.245** · gather **0.076** · craft **0.075**.
 
 Gates: framing PASS · contact HOLD · toast FIXED · device UNKNOWN. Plateaus ACKed. No Pages.
+
+## Refresh 2026-12-13T12:13:20.517526Z — tip `1de125c47`
+
+Rein-close evidence: `mount-rein-close-segs3.png` / `mount-rein-front-segs3.png` (SEGS 3, meshes 6). Hold-end multiangle current. Foot/arm/nest/tack/tip plateaus ACKed.
+
+Judge **visual contact wrap** under frozen THIGH/CALF locks. Framing PASS · toast FIXED · rein short-arc PASS. No Pages.
