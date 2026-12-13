@@ -1,22 +1,8 @@
 {
-  "utc": "2026-12-13T12:11:43.699Z",
-  "hold": {
-    "reinMeshes": 6,
-    "scales": [
-      0.194,
-      0.133,
-      0.196,
-      0.192,
-      0.133,
-      0.198
-    ],
-    "ropes": {
-      "segments": 2,
-      "rails": 5,
-      "reins": 2
-    },
-    "actionTime": 15.375,
-    "duration": 15.375
-  },
+  "utc": "2026-12-13T12:12:44.067Z",
+  "cams": [
+    "holdend-reins",
+    "withers-lookdown"
+  ],
   "pages_dispatch": false
 }
