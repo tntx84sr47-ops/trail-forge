@@ -101,6 +101,7 @@ import { watchSaveVersionLine } from './ui/save-version-line'; // ==== LIVEOPS =
 import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
 import { installPhoneLight, syncPhoneLight } from './render/phone-light.ts'; // ==== GROK:light ====
+import { syncPhoneWater } from './render/phone-water.ts'; // ==== GROK:water ====
 import { fx } from './render/fx';
 import { Bench, benchRequested, pickSpots, placeOnSpot, type Spot } from './render/bench';
 import { instrumentGl, memRequested, gpuMemory } from './render/gpu-mem';
@@ -1891,6 +1892,7 @@ function frame(now: number) {
     (wantBloomStack || wantContrast)
   );
   artGfx.frame(terrain, water, character.root.position, game.state.quality, gfx.p.soft, grass);
+  syncPhoneWater(water, game.state.quality, gfx.p.soft, location.search); // ==== GROK:water ====
   composerActive = useComposer;
   // ==== WORLD begin ====
   cullVegetation(camRig.camera, [grass, trees, undergrowth, reeds]);
