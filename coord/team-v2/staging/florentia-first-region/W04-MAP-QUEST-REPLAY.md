@@ -1,0 +1,10 @@
+# W04 map → craft → report marker → save/reload
+
+Verified twice on the isolated W04 authority candidate in both Family and Hardcore. Base `7b2165589f79b5e9cb4bab6b6befc523cf705925`, Moontrail World V2 seed 42. Quest definition is test-only in memory; map data, position/radius signal, craft queue, actual cloth output and event, full ticks and saves are real.
+
+- Actual map markers: cart tracks `(-125,260)`, breakwood ruins `(-440,-120)`. An out-of-order visit did not advance. The test places the body at the marker; it does not claim pathfinding, NPC talk or UI.
+- Ordered route: cart tracks → real timed cloth craft → breakwood ruins → return to cart tracks. Fiber deducted exactly once, one cloth, one event with drains after every tick. Three full constructor reloads (reserved materials and queue, report phase, completed) preserved progress, with no repeated completion at the end.
+- **Cross-map reproduction:** run exactly the same positive test with `TF_REVIEW_MAP=florida`. In both modes Florida erroneously/ambiguously accepted both POIs tagged `moontrail` in the data. `shared/quest-sites.ts` constructs the POI table without its map key and uses mapId to relocate only dungeon lanterns. This does not establish the intended cross-map story contract. Nine shipped main-quest POI goals have single-map data (six Moontrail and three Florida); check inter-map travel and old saves with WORLD/story before any global change. Do not register Florentia work against those host markers or reuse the Florida result as acceptance.
+- **Actual actor gate:** do not replace an NPC with a marker in the shipped quest. The audited generic interact event uses `targetId:'world'`, which Q1 excludes; an accepted actual actor and a validated interaction producer are required. No GPS anchors, main edits or publish.
+
+Run [w04-map-quest-replay.mjs](w04-map-quest-replay.mjs) from a disposable checkout with the staged W04 patch applied and Node 24, copying the script to the repo root. Repeat with `TF_REVIEW_MAP=florida` to reproduce the negative boundary.
