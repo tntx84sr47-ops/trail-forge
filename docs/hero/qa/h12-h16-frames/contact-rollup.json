@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T09:20:00.000Z",
-  "tip": "890c68768",
+  "utc": "2026-12-13T09:30:00.000Z",
+  "tip": "PENDING",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -29,17 +29,16 @@
       "reinProbe": {
         "gapHandLWithersM": 0.282,
         "gapHandRWithersM": 0.282,
-        "reinTubeLM": 0.22,
-        "reinTubeRM": 0.22,
-        "maxTubeM": 0.22
+        "reinTubeLM": 0.282,
+        "reinTubeRM": 0.282,
+        "maxTubeM": 0.4
       },
       "seatProbe": {
         "clearSaddleM": 0.198,
         "clearPelvisM": 0.351,
-        "kneeSpreadM": 0.233,
-        "footSpreadM": 0.276
+        "kneeSpreadM": 0.233
       },
-      "note": "riderLift 1.90 (~20cm saddle clear after live 1.78 still sunk); reins r=0.07 clamp 0.22; witY 1.78"
+      "note": "riderLift 1.90; rein clamp 0.40 + sag 0.12 (fix end-on paddle read); witY 1.78"
     }
   },
   "pages_dispatch": false,
@@ -61,6 +60,8 @@
   "liveEvidence": [
     "mount-live-side34-956.png",
     "mount-live-reins-crop.png",
-    "mount-live-reins-fp.png"
+    "mount-live-reins-fp.png",
+    "mount-live-lift190-side.png",
+    "mount-live-lift190-reins.png"
   ]
 }

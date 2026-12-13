@@ -82,7 +82,7 @@ export class HorseRopes {
   private mat = new THREE.LineBasicMaterial({ color: 0xc8a46a });
   /** H16: mounted reins as thin dark cylinders (LineBasic is 1px and vanishes in review frames). */
   private reinMat = new THREE.MeshBasicMaterial({ color: 0xe8c48a, depthTest: false, depthWrite: false });
-  private reinSegGeo = new THREE.CylinderGeometry(0.07, 0.07, 1, 8);
+  private reinSegGeo = new THREE.CylinderGeometry(0.055, 0.055, 1, 8);
   private reinMeshes: THREE.Mesh[] = [];
   private reinSegCount = 0;
   private readonly _reinUp = new THREE.Vector3(0, 1, 0);
@@ -211,14 +211,14 @@ export class HorseRopes {
           const tz = witZ + rz * side * 0.08;
           const dx = tx - hand.x, dy = ty - hand.y, dz = tz - hand.z;
           const len = Math.hypot(dx, dy, dz) || 1;
-          const maxLen = 0.22; // short held rein — never a long float to the muzzle
+          const maxLen = 0.40; // short held rein — never a long float to the muzzle
           const s = Math.min(1, maxLen / len);
           return { x: hand.x + dx * s, y: hand.y + dy * s, z: hand.z + dz * s };
         };
         const lEnd = toward(left, -1);
         const rEnd = toward(right, 1);
-        this.drawReinTube(left.x, left.y, left.z, lEnd.x, lEnd.y, lEnd.z, 0.04);
-        this.drawReinTube(right.x, right.y, right.z, rEnd.x, rEnd.y, rEnd.z, 0.04);
+        this.drawReinTube(left.x, left.y, left.z, lEnd.x, lEnd.y, lEnd.z, 0.12);
+        this.drawReinTube(right.x, right.y, right.z, rEnd.x, rEnd.y, rEnd.z, 0.12);
         this.stats.reins = 2;
         n += 2; // count toward segments so QA receipts stay comparable
       }
