@@ -1,0 +1,54 @@
+{
+  "utc": "2026-12-13T12:40:53Z",
+  "tip": "a5c5c2eb2",
+  "status": "CONTACT_HOLD",
+  "locks_drift": "NO_DRIFT",
+  "h16_vitest": "16/16",
+  "pages_dispatch": false,
+  "judge": "visual thigh/barrel wrap only under frozen THIGH/CALF; do not retune locks",
+  "gates": {
+    "framing": "PASS",
+    "contact": "HOLD",
+    "toast": "FIXED",
+    "opaque": "PASS",
+    "rein_short_arc": "PASS",
+    "check_fast": "OK"
+  },
+  "metrics": {
+    "clearSaddleM": 0.198,
+    "withers": 0.284,
+    "carry_torso": 0.103,
+    "carry_legs": 0.247,
+    "gather": 0.076,
+    "craft": 0.075
+  },
+  "packets": [
+    "CONTACT-HOLD-FOR-INDEPENDENT-REVIEW.json",
+    "TIP-CONTACT-HOLD-ROLLUP-196f76e7b.json",
+    "GATES-INDEX-20261213.json",
+    "LOCKS-DRIFT-CHECK-20261213.json",
+    "H16-INDEPENDENT-REVIEW-ASK.md",
+    "H16-PRODUCTION-LOCKS.json",
+    "contact-rollup.json",
+    "BATCH-SESSION-20261213.json"
+  ],
+  "plateaus": [
+    "CARRY-NEST-PLATEAU-ACK.json",
+    "MOUNT-ARM-POSE-PLATEAU-ACK.json",
+    "MOUNT-FOOT-POSE-PLATEAU-ACK.json",
+    "TIP-RESIDUAL-PLATEAU-ACK.json",
+    "LEGACY-TACK-GEOMETRY-PLATEAU-ACK.json"
+  ],
+  "key_frames": [
+    "mount-holdend-*-uiclean.png",
+    "mount-holdend-*-tack0.png",
+    "mount-rein-close-segs3.png",
+    "carry-*-956x440.png"
+  ],
+  "w01": {
+    "R40": "HOLD",
+    "residual": "f\u2013z + aa\u2013az + ba\u2013db",
+    "branch": "cursor/w01-hist-geo-gis-d20c"
+  },
+  "i02": "off main"
+}
