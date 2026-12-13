@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T09:40:00.000Z",
-  "tip": "7411a8d67",
+  "utc": "2026-12-13T09:55:00.000Z",
+  "tip": "9c86d3b83",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -23,7 +23,7 @@
       "gapHandAdamLegs": 0.24,
       "gapHandAdamTorso": 0.117,
       "gapHandAdam": 0.393,
-      "spreadNote": "LA80 + spine10 + BACK 0.02 nest; \u00b1139 locked"
+      "spreadNote": "LA80 + spine10 + BACK 0.02; \u00b1139 locked"
     },
     "mount": {
       "reinProbe": {
@@ -36,31 +36,28 @@
       "seatProbe": {
         "clearSaddleM": 0.198,
         "clearPelvisM": 0.351,
-        "kneeSpreadM": 0.233
+        "kneeSpreadM": 0.233,
+        "footSpreadM": 0.276
       },
-      "note": "riderLift 1.90; rein clamp 0.40 + sag 0.12 (fix end-on paddle read); witY 1.78"
+      "note": "riderLift 1.90; rein clamp 0.40 leather; thigh X62/Y66; calf X-40; pelvis 0; LoopOnce hold"
     }
   },
   "pages_dispatch": false,
-  "note": "Live PASS: lift 1.90 seat clear; rein clamp 0.40 lines visible. Leather color/tone polish. Contact HOLD.",
+  "liveVisual": {
+    "seat": "PASS-ish at 1.90 (thighs visible; was sunk at 1.72/1.78)",
+    "reins": "PASS lines at clamp 0.40 (was end-on paddles at 0.16-0.22)",
+    "errorToast": "unreproduced in headless mount path; live click still shows toast intermittently"
+  },
   "wrapEvidence": [
-    "gather-wrap-956x440.png",
-    "craft-station-wrap-956x440.png",
-    "carry-close-956x440.png",
+    "mount-live-rein40-side.png",
+    "mount-live-rein40-reins.png",
     "carry-side-956x440.png",
-    "mount-onhorse-thigh-956x440.png",
-    "mount-onhorse-side-956x440.png"
+    "mount-onhorse-thigh-956x440.png"
   ],
   "batchSession": true,
   "w01": {
     "branch": "cursor/w01-hist-geo-gis-d20c",
-    "tip": "792c7f695",
+    "tip": "4d4c0d01",
     "r40": "HOLD"
-  },
-  "liveEvidence": [
-    "mount-live-lift190-side.png",
-    "mount-live-lift190-reins.png",
-    "mount-live-rein40-side.png",
-    "mount-live-rein40-reins.png"
-  ]
+  }
 }
