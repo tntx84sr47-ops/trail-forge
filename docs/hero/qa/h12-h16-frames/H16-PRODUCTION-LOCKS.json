@@ -71,6 +71,10 @@
       "value": 0.055,
       "file": "client/src/render/world2/horse-rope.ts",
       "test": "tests/h16-rein-clamp-lock.test.ts"
+    },
+    "REIN_COLOR": {
+      "value": "0x5c3a1e",
+      "file": "client/src/render/world2/horse-rope.ts"
     }
   },
   "also": {
