@@ -11,6 +11,9 @@ import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { installTouchRescue } from './touch-rescue.ts';
 import { feelDrag } from '../input/camera-feel.ts'; // ==== GROK ====
 import { promptActOn } from './play-flags.ts'; // ==== GROK ====
+import { noteCam } from '../camera/gestures.ts'; // ==== GROK ====
+import { liftPrompt } from '@shared/camera-play.ts'; // ==== GROK ====
+import { mountPlaySettings } from './play-settings.ts'; // ==== GROK ====
 import { installQaTester } from './qa-tester.ts';
 import { exchangeOf } from '@shared/market.ts';
 import { judgePerf } from '@shared/perf-budget.ts'; // ==== LEAD G3 ====
@@ -1286,7 +1289,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     if (game.state.panel) return;
     // ==== GROK:panelLock end ====
     if (!inLookZone(e.clientX)) return;
-    if (lookId != null) return;
+    if (lookId != null) {
+      noteCam(e.pointerId, e.clientX, e.clientY, 'down'); // ==== GROK ==== second finger pinches
+      return;
+    }
     lookId = e.pointerId;
     if (e.pointerType !== 'touch') tapStart = { x: e.clientX, y: e.clientY };
     try {
@@ -1296,8 +1302,10 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     }
     lastLX = e.clientX;
     lastLY = e.clientY;
+    noteCam(e.pointerId, e.clientX, e.clientY, 'down'); // ==== GROK ====
   });
   lookPad.addEventListener('pointermove', (e) => {
+    if (noteCam(e.pointerId, e.clientX, e.clientY, 'move')) return; // ==== GROK ==== pinch
     if (e.pointerId !== lookId) return;
     // ==== GROK:buildAim begin ====
     if (isBuildAiming(game)) {
@@ -1323,6 +1331,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     groundTap(x, y);
   };
   const endLook = (e: PointerEvent) => {
+    noteCam(e.pointerId, e.clientX, e.clientY, 'up'); // ==== GROK ====
     if (e.pointerId === lookId) {
       lookId = null;
       if (e.pointerType !== 'touch') tapEnd(e.clientX, e.clientY);
@@ -2847,6 +2856,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         </details>
         <button type="button" id="cReset">Reset defaults</button>
         <button type="button" data-x="1">✕</button>`;
+      mountPlaySettings(panelEl); // ==== GROK ====
       const persist = () => {
         try {
           localStorage.setItem(
@@ -3600,7 +3610,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         if (pos.onScreen) {
           worldPrompt.hidden = false;
           worldPrompt.style.left = `${pos.left}px`;
-          worldPrompt.style.top = `${pos.top}px`;
+          worldPrompt.style.top = `${liftPrompt(pos.top, pos.left, window.innerWidth, window.innerHeight)}px`;
         } else worldPrompt.hidden = true;
       }
       return;
@@ -3615,7 +3625,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     if (pos.onScreen) {
       worldPrompt.hidden = false;
       worldPrompt.style.left = `${pos.left}px`;
-      worldPrompt.style.top = `${pos.top}px`;
+      worldPrompt.style.top = `${liftPrompt(pos.top, pos.left, window.innerWidth, window.innerHeight)}px`;
       worldPrompt.innerHTML = `<span class="wp-ico">${gi('talk')}</span><span class="wp-hold">${t('dialog.talk')}</span>`;
     } else {
       worldPrompt.hidden = true;
@@ -3654,7 +3664,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     if (pos.onScreen) {
       worldPrompt.hidden = false;
       worldPrompt.style.left = `${pos.left}px`;
-      worldPrompt.style.top = `${pos.top}px`;
+      worldPrompt.style.top = `${liftPrompt(pos.top, pos.left, window.innerWidth, window.innerHeight)}px`;
       const circ = 2 * Math.PI * 18;
       const off = circ * (1 - done);
       const nearCombat = pos.left > window.innerWidth - 220 && pos.top > window.innerHeight - 220;

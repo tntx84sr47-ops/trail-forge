@@ -5,8 +5,10 @@
  */
 import type { Game } from '@shared/types.ts';
 import type { RideGear } from '@shared/ride-controls.ts';
+import { glideCaption } from '@shared/camera-play.ts';
 import { getLocale, t } from '../../i18n';
 import { codeLabel, loadBindings } from '../../input/bindings.ts';
+import { toddlerHold } from '../toddler-dismount.ts';
 
 const KEY = 'tf.ride.hint';
 const GEARS: RideGear[] = ['stop', 'walk', 'trot', 'canter', 'gallop'];
@@ -45,7 +47,12 @@ export function mountRideGears(root: HTMLElement, getGame: () => Game): RideGear
   hint.className = 'tf-ride-hint';
   hint.hidden = true;
   hint.setAttribute('role', 'status');
-  root.append(bar, hint);
+  const glide = document.createElement('div');
+  glide.id = 'tf-cam-glide';
+  glide.className = 'tf-cam-glide';
+  glide.hidden = true;
+  glide.setAttribute('role', 'status');
+  root.append(bar, hint, glide);
 
   let lockUntil = 0;
   const fire = (gear: string | undefined) => {
@@ -99,6 +106,7 @@ export function mountRideGears(root: HTMLElement, getGame: () => Game): RideGear
       const mounted = !!g.state.player.mounted;
       const blocked = !!(g.state.panel || g.state.dialog || g.state.quests?.scenes?.length);
       if (!mounted || blocked) {
+        glide.hidden = true;
         if (!bar.hidden) bar.hidden = true;
         if (wasMounted && !mounted) {
           markSeen();
@@ -109,6 +117,12 @@ export function mountRideGears(root: HTMLElement, getGame: () => Game): RideGear
         return;
       }
       wasMounted = true;
+      const showGlide = glideCaption(g.state.player.rideEase ?? 0);
+      glide.hidden = !showGlide;
+      if (showGlide) {
+        const line = t('ride.glide');
+        if (glide.textContent !== line) glide.textContent = line;
+      }
       const gear: RideGear = g.state.player.rideGear ?? 'gallop';
       const loc = getLocale();
       const bursting = (g.state.horses.find((h) => h.mounted)?.dashT ?? 0) > 0;
@@ -153,6 +167,7 @@ export function mountRideGears(root: HTMLElement, getGame: () => Game): RideGear
         const help = bar.querySelector('[data-ride-help]') as HTMLElement | null;
         if (help) help.hidden = true;
       }
+      if (toddlerHold()) hint.hidden = true;
     },
   };
 }
