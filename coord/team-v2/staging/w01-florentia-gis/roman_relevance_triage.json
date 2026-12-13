@@ -1,0 +1,156 @@
+{
+  "utc": "2026-12-13T01:20:00.000Z",
+  "method": "keyword triage on localizzaz against Florentia Roman literature pointers",
+  "classes": {
+    "attested_roman_context": "Near named Roman monuments in secondary sources (forum/theatre/baths/Signoria-theatre zone)",
+    "reconstructed_candidate": "Cardo/decumanus street names \u2014 topology candidate, not surveyed width",
+    "later_overlay": "Medieval/Renaissance churches & later fabric \u2014 exclude as Roman ground truth",
+    "unknown": "No keyword hit \u2014 needs specialist read"
+  },
+  "counts_aree_plus_punti": {
+    "later_overlay": 50,
+    "attested_roman_context": 15,
+    "reconstructed_candidate": 22,
+    "unknown": 189
+  },
+  "anchor": "FLOR-B01 geographic still NOT approved",
+  "r40": "still missing; residuals ~76m REJECT",
+  "top_locations": {
+    "later_overlay": [
+      [
+        "Santa Felicita",
+        12
+      ],
+      [
+        "Santa Maria del Fiore",
+        5
+      ],
+      [
+        "Piazza S.Elisabetta - Torre della Pagliazza",
+        4
+      ],
+      [
+        "Santa Maria Nuova",
+        3
+      ],
+      [
+        "piazza San Giovanni",
+        2
+      ],
+      [
+        "Chiostro di Santa Felicita",
+        2
+      ],
+      [
+        "Piazza Duomo",
+        2
+      ],
+      [
+        "Uffizi",
+        2
+      ]
+    ],
+    "attested_roman_context": [
+      [
+        "Palazzo Vecchio",
+        3
+      ],
+      [
+        "piazza della Repubblica",
+        1
+      ],
+      [
+        "Piazza della Signoria angolo via delle Farine",
+        1
+      ],
+      [
+        "piazza Signoria",
+        1
+      ],
+      [
+        "Piazza Signoria 6",
+        1
+      ],
+      [
+        "Via dei Gondi, via dei Leoni, piazza della Signoria",
+        1
+      ],
+      [
+        "Area Anagrafe Palazzo Vecchio",
+        1
+      ],
+      [
+        "Via delle terme",
+        1
+      ]
+    ],
+    "reconstructed_candidate": [
+      [
+        "via Por Santa Maria",
+        6
+      ],
+      [
+        "via Castellani",
+        3
+      ],
+      [
+        "via del Proconsolo",
+        2
+      ],
+      [
+        "via Dante",
+        2
+      ],
+      [
+        "via Porta Rossa",
+        1
+      ],
+      [
+        "via del Corso",
+        1
+      ],
+      [
+        "Palazzo dell'arte dei Giudici e Notai, via del Proconsolo",
+        1
+      ],
+      [
+        "Firenze, via Dante",
+        1
+      ]
+    ],
+    "unknown": [
+      [
+        "",
+        143
+      ],
+      [
+        "Piazza dei Rossi",
+        3
+      ],
+      [
+        "via delle belle donne",
+        1
+      ],
+      [
+        "Santa Trinita",
+        1
+      ],
+      [
+        "via Vacchereccia",
+        1
+      ],
+      [
+        "cortile presso piazza Madonna",
+        1
+      ],
+      [
+        "via Martelli, ingresso del Liceo Galilei",
+        1
+      ],
+      [
+        "via della Ninna",
+        1
+      ]
+    ]
+  }
+}

@@ -19,8 +19,23 @@ Primary download/CRS receipt:
 - Source DBF `crono_*` = modern excavation years → exported features tagged `epoch_tag=unknown` until a Roman-period attribution pass.
 - Modern LiDAR DTM is a **base surface only**; Roman surface correction is a separate layer (not in this receipt).
 
+## Roman relevance triage (2026-12-13T01:20Z)
+
+Keyword triage on `localizzaz` → `roman_relevance` in  
+`coord/team-v2/staging/w01-florentia-gis/slices/*_roman_tagged.geojson`  
+and summary `…/roman_relevance_triage.json`.
+
+| Class | Count (aree+punti) | Meaning |
+|---|---:|---|
+| attested_roman_context | 15 | Near named Roman monuments in secondary lit |
+| reconstructed_candidate | 22 | Cardo/decumanus street names (topology only) |
+| later_overlay | 50 | Medieval/Renaissance fabric — exclude as Roman ground truth |
+| unknown | 189 | Needs specialist read |
+
+**Not** surveyed AD130 footprints. Does **not** unlock FLOR-B01 GPS.
+
 ## Placement status
 
-- EPSG:3003↔6707 authoritative grid `35160622_47161840_R40_F00.gsb`: **missing** → `best_available=False`.
+- EPSG:3003↔6707 authoritative grid `35160622_47161840_R40_F00.gsb`: **missing** (PROJ `open_license=False`) → `best_available=False`.
 - Ballpark residual class **~75.95 m** → **REJECTED** for FLOR-B01 anchoring.
 - **No invented GPS anchors.** Second Lead ACK required before any fixed survey tie.
