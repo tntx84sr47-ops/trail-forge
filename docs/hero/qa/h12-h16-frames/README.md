@@ -27,7 +27,7 @@ Do not retune past:
 - `CARRY-NEST-PLATEAU-ACK.json` — carry LA82/SPINE12 nest under ±139
 - `MOUNT-ARM-POSE-PLATEAU-ACK.json` — mount HAND/LOWERARM/UPPERARM free pose
 - `LEGACY-TACK-GEOMETRY-PLATEAU-ACK.json` — stop further saddle box chase
-- `REIN-SEGS8-20261213.json` — rein tube 8 segs / 16 meshes
+- `REIN-SHORT-ARC-SEGS-20261213.json` — rein tube **segs 3** / 6 meshes (8 was bead-like)
 
 ## Measure scripts
 ```bash
