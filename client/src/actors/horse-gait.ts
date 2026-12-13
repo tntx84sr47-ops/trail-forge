@@ -138,9 +138,19 @@ export interface HoofSample {
  * One hoof in one gait. `forward` is local +X (the horse's nose). During stance it runs from
  * +reach to −reach at a constant slope of −stride per cycle, which is what cancels the body's speed.
  */
-export function hoofAt(gait: GaitName, phase: number, index: number, out: HoofSample): HoofSample {
+/** +1 is the right lead (the default). −1 mirrors canter and gallop onto the left lead. Walk and trot stay put. */
+export function leadOffset(gait: GaitName, index: number, lead: number): number {
+  const right = GAIT_DEF[gait].offset[index] ?? 0;
+  if (gait === 'walk' || gait === 'trot') return right;
+  const mirror = index < 2 ? 1 - index : 5 - index;
+  const left = GAIT_DEF[gait].offset[mirror] ?? right;
+  const t = clamp((lead + 1) / 2, 0, 1);
+  return left * (1 - t) + right * t;
+}
+
+export function hoofAt(gait: GaitName, phase: number, index: number, out: HoofSample, lead = 1): HoofSample {
   const d = GAIT_DEF[gait];
-  const u = frac((Number.isFinite(phase) ? phase : 0) - (d.offset[index] ?? 0));
+  const u = frac((Number.isFinite(phase) ? phase : 0) - leadOffset(gait, index, lead));
   const stride = gaitStride(gait);
   if (u < d.duty) {
     out.forward = d.reach - u * stride;
@@ -193,6 +203,8 @@ export interface HoofPose extends HoofSample {
   hip: number;
   knee: number;
   footY: number;
+  /** True on the frame this hoof goes from swing to stance. */
+  landed: boolean;
 }
 
 export interface HorsePose {
@@ -203,10 +215,14 @@ export interface HorsePose {
   weights: GaitWeights;
   /** Body height offset, local metres. Negative = the back drops onto a reaching leg. */
   bob: number;
-  /** Topline rock, radians. Positive = nose up. The body mesh has no lumbar joint, so the whole back rocks. */
+  /** Topline rock of the forehand, radians. Positive = nose up. */
   pitch: number;
   spine: number;
   neck: number;
+  /** Lumbar angle, radians. Positive rounds the back (croup tucks). Negative hollows it (croup lifts). */
+  loin: number;
+  /** +1 right lead, −1 left lead. Walk and trot stay at +1. */
+  lead: number;
   roll: number;
   /** Extra nod on the head pivot, opposite the topline so the gaze stays steady. */
   head: number;
@@ -221,18 +237,32 @@ export interface RiderSeat {
   y: number;
   pitch: number;
   roll: number;
+  loin: number;
+  lead: number;
+  /** Rein-hand nod, radians, added to both shoulders. Follows the horse's head. */
+  hands: number;
   live: boolean;
 }
 
-const SEAT: RiderSeat = { y: 0, pitch: 0, roll: 0, live: false };
+const SEAT: RiderSeat = { y: 0, pitch: 0, roll: 0, loin: 0, lead: 1, hands: 0, live: false };
 export function riderSeat(): RiderSeat {
   return SEAT;
 }
-export function publishRiderSeat(y: number, pitch: number, roll: number, live: boolean): void {
-  SEAT.y = y;
-  SEAT.pitch = pitch;
-  SEAT.roll = roll;
-  SEAT.live = live;
+export function publishRiderSeat(s: Partial<RiderSeat>): void {
+  if (s.y !== undefined) SEAT.y = s.y;
+  if (s.pitch !== undefined) SEAT.pitch = s.pitch;
+  if (s.roll !== undefined) SEAT.roll = s.roll;
+  if (s.loin !== undefined) SEAT.loin = s.loin;
+  if (s.lead !== undefined) SEAT.lead = s.lead;
+  if (s.hands !== undefined) SEAT.hands = s.hands;
+  if (s.live !== undefined) SEAT.live = s.live;
+}
+
+/** Where the rider's hands sit relative to the quiet rein pose. Inside hand eases back on a turn. */
+export function riderHands(head: number, lead: number): { shoulder: number; left: number; right: number } {
+  const nod = clamp(head, -0.4, 0.4) * 0.35;
+  const rein = clamp(lead, -1, 1) * 0.07;
+  return { shoulder: nod, left: nod * 0.45 + rein, right: nod * 0.45 - rein };
 }
 if (typeof window !== 'undefined') {
   (window as unknown as { __tfRiderSeat?: () => RiderSeat }).__tfRiderSeat = () => ({ ...SEAT });
@@ -244,6 +274,16 @@ export function setHorseGround(fn: ((x: number, z: number) => number) | null): v
 }
 export function horseGround(): ((x: number, z: number) => number) | null {
   return groundFn;
+}
+
+/** World XZ of hoof `index` given the body pose. `forward` is the along-track offset in local metres. */
+export function hoofWorld(x: number, z: number, yaw: number, scale: number, index: number, forward: number): { x: number; z: number } {
+  const sc = Math.max(0.25, scale);
+  const lx = ((LEG_X[index] ?? 0) + forward) * sc;
+  const lz = (LEG_Z[index] ?? 0) * sc;
+  const s = Math.sin(yaw);
+  const c = Math.cos(yaw);
+  return { x: x + lx * s - lz * c, z: z + lx * c + lz * s };
 }
 
 /** Hoof−body ground difference, local metres, written into `into` (no allocation). Positive = the hoof's ground is higher. */
@@ -265,9 +305,16 @@ export function sampleHoofGround(into: number[], x: number, z: number, y: number
 export class HorseGaitSim {
   private phase = 0;
   private time = 0;
+  /** +1 right lead, −1 left. Eases; a flying change waits until the feet are off. */
+  private lead = 1;
+  private leadTarget = 1;
   private readonly weights: GaitWeights = { walk: 0, trot: 0, canter: 0, gallop: 0 };
   private readonly scratch: HoofSample = { forward: 0, lift: 0, stance: true };
-  private readonly hooves: HoofPose[] = [0, 1, 2, 3].map(() => ({ forward: 0, lift: 0, stance: true, hip: 0, knee: 0, footY: 0 }));
+  private readonly smoothF = [0, 0, 0, 0];
+  private readonly smoothL = [0, 0, 0, 0];
+  private readonly wasStance = [true, true, true, true];
+  private bobS = 0;
+  private readonly hooves: HoofPose[] = [0, 1, 2, 3].map(() => ({ forward: 0, lift: 0, stance: true, hip: 0, knee: 0, footY: 0, landed: false }));
   readonly pose: HorsePose = {
     phase: 0,
     speed: 0,
@@ -277,6 +324,8 @@ export class HorseGaitSim {
     pitch: 0,
     spine: 0,
     neck: 0,
+    loin: 0,
+    lead: 1,
     roll: 0,
     head: 0,
     look: 0,
@@ -306,23 +355,38 @@ export class HorseGaitSim {
     pose.weights.gallop = this.weights.gallop;
     pose.gait = dominantGait(this.weights);
     const moving = clamp(sum, 0, 1);
+    // Positive turn rate is a left turn (yaw increases). Hold the lead on a straight line.
+    const yawRate = clamp(turn, -3, 3);
+    if (yawRate > 0.45) this.leadTarget = -1;
+    else if (yawRate < -0.45) this.leadTarget = 1;
+    const canLead = this.weights.canter + this.weights.gallop > 0.45;
+    if (!canLead) this.leadTarget = 1;
     if (moving < 0.04) {
       const breath = Math.sin(this.time * 1.5);
+      const ease = 1 - Math.exp(-dt * 10);
+      this.bobS += (0.012 * breath - this.bobS) * ease;
       pose.phase = this.phase;
-      pose.bob = 0.012 * breath;
+      pose.bob = this.bobS;
       pose.pitch = pose.spine = pose.neck = 0.012 * Math.sin(this.time * 0.8);
+      pose.loin = 0.02 * Math.sin(this.time * 0.7);
+      pose.lead = this.lead;
       pose.roll = 0;
       pose.head = 0.02 * Math.sin(this.time * 0.55) + clamp(fear, 0, 1) * 0.1;
       pose.look = 0;
       pose.tail = 0.04 * Math.sin(this.time * 1.2);
       pose.suspension = 0;
-      for (const h of this.hooves) {
-        h.forward = 0;
-        h.lift = 0;
+      for (let i = 0; i < 4; i++) {
+        const h = this.hooves[i]!;
+        this.smoothF[i] += (0 - this.smoothF[i]!) * ease;
+        this.smoothL[i] += (0 - this.smoothL[i]!) * ease;
+        h.forward = this.smoothF[i]!;
+        h.lift = this.smoothL[i]!;
         h.stance = true;
+        h.landed = false;
         h.hip = 0;
         h.knee = 0;
         h.footY = pose.bob;
+        this.wasStance[i] = true;
       }
       return pose;
     }
@@ -332,23 +396,43 @@ export class HorseGaitSim {
     const localSpeed = speed / sc;
     this.phase = frac(this.phase + (dt * localSpeed) / stride);
     pose.phase = this.phase;
-    let stanceN = 0;
-    for (let i = 0; i < 4; i++) {
-      const h = this.hooves[i]!;
-      let forward = 0;
-      let lift = 0;
-      let stanceW = 0;
+    const mixHoof = (index: number, lead: number) => {
+      let forward = 0, lift = 0, stanceW = 0;
       for (const g of GAITS) {
         const a = this.weights[g];
         if (a < 1e-4) continue;
-        hoofAt(g, this.phase, i, this.scratch);
+        hoofAt(g, this.phase, index, this.scratch, lead);
         forward += a * this.scratch.forward;
         lift += a * this.scratch.lift;
         stanceW += a * (this.scratch.stance ? 1 : 0);
       }
-      h.forward = forward;
-      h.lift = lift;
-      h.stance = stanceW > 0.55 * sum;
+      return { forward, lift, stance: stanceW > 0.55 * sum };
+    };
+    // A flying change starts in the suspension, so a planted hoof does not jump.
+    let airborne = true;
+    for (let i = 0; i < 4; i++) if (mixHoof(i, this.lead).stance) airborne = false;
+    if (airborne || !canLead) this.lead += (this.leadTarget - this.lead) * (1 - Math.exp(-dt * 4));
+    pose.lead = this.lead;
+    let top = 0;
+    for (const g of GAITS) if (this.weights[g] > top) top = this.weights[g];
+    // A settled gait is passed through so the planted hoof does not lag. A blend eases, so the pose cannot pop.
+    const settled = top > 0.97 && Math.abs(this.lead - this.leadTarget) < 0.02;
+    const follow = settled ? 1 : 1 - Math.exp(-dt * 10);
+    // Even a settled hand-off may not jump farther than the hoof is already travelling this frame.
+    const hop = Math.max(0.035, localSpeed * dt * 1.25 + 0.02);
+    let stanceN = 0;
+    for (let i = 0; i < 4; i++) {
+      const h = this.hooves[i]!;
+      const raw = mixHoof(i, this.lead);
+      const df = (raw.forward - (this.smoothF[i] ?? 0)) * follow;
+      const dl = (raw.lift - (this.smoothL[i] ?? 0)) * follow;
+      this.smoothF[i] = (this.smoothF[i] ?? 0) + clamp(df, -hop, hop);
+      this.smoothL[i] = (this.smoothL[i] ?? 0) + clamp(dl, -hop, hop);
+      h.forward = this.smoothF[i]!;
+      h.lift = this.smoothL[i]!;
+      h.stance = raw.stance;
+      h.landed = raw.stance && !this.wasStance[i];
+      this.wasStance[i] = raw.stance;
       if (h.stance) stanceN++;
     }
     // Hip height: low enough that every planted hoof can still reach its own ground.
@@ -366,7 +450,9 @@ export class HorseGaitSim {
         set = true;
       }
     }
-    pose.bob = hip - LEG_LEN;
+    const bobTarget = hip - LEG_LEN;
+    this.bobS += (bobTarget - this.bobS) * (settled ? 1 : 1 - Math.exp(-dt * 14));
+    pose.bob = this.bobS;
     pose.suspension = stanceN === 0 ? 1 : 0;
     const ang = this.phase * Math.PI * 2;
     const w = this.weights;
@@ -379,7 +465,13 @@ export class HorseGaitSim {
     pose.pitch = pitch;
     pose.spine = pitch;
     pose.neck = pitch;
-    const yawRate = clamp(turn, -3, 3);
+    const hindPush = this.hooves[2]!.stance || this.hooves[3]!.stance ? 1 : 0;
+    pose.loin =
+      (w.walk * 0.07 * Math.sin(ang) +
+        w.trot * 0.09 * Math.sin(ang * 2) +
+        w.canter * (0.1 * hindPush - 0.1 * pose.suspension) +
+        w.gallop * (0.16 * hindPush - 0.14 * pose.suspension)) /
+      sum;
     pose.roll = (yawRate * 0.03 + w.walk * 0.012 * Math.sin(ang)) / Math.max(sum, 0.25);
     pose.head = -0.72 * pitch + 0.012 * Math.sin(this.time * 1.3) + clamp(fear, 0, 1) * 0.08;
     pose.look = clamp(yawRate * 0.05, -0.2, 0.2);
@@ -387,12 +479,12 @@ export class HorseGaitSim {
     for (let i = 0; i < 4; i++) {
       const h = this.hooves[i]!;
       const gnd = ground ? clamp(ground[i] ?? 0, -0.28, 0.28) : 0;
-      const down = hip - gnd - (h.stance ? 0 : h.lift);
+      const down = LEG_LEN + pose.bob - gnd - (h.stance ? 0 : h.lift);
       const solved = solveHorseLeg(h.forward, Math.max(0.05, down), i >= 2);
       h.hip = solved.hip;
       h.knee = solved.knee;
       const fk = footFromLeg(h.hip, h.knee);
-      h.footY = hip + fk.y;
+      h.footY = LEG_LEN + pose.bob + fk.y;
     }
     return pose;
   }
@@ -400,6 +492,11 @@ export class HorseGaitSim {
   reset(): void {
     this.phase = 0;
     this.time = 0;
+    this.lead = this.leadTarget = 1;
+    this.bobS = 0;
+    this.smoothF.fill(0);
+    this.smoothL.fill(0);
+    this.wasStance.fill(true);
     this.weights.walk = this.weights.trot = this.weights.canter = this.weights.gallop = 0;
   }
 }

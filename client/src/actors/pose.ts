@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { Grounding, isGait, animationGround } from './grounding';
 import { PoseGate } from './animal-motion';
 import { CharacterMotion } from './character-motion';
-import { riderSeat } from './horse-gait';
+import { riderHands, riderSeat } from './horse-gait';
 import type { MotionEvent } from './action-motion';
 import { craftPose, fellPose, FELL_SEC, flashFor, mealFor, mealPose, mealTool, MEAL_SEC, type MealKind, gatherPose, gatherTool, isFelled, isGatherKind, type CraftFlash, type CraftStyle, type GatherKind } from './craft-motion'; // ==== ITEMS ==== OD-2c
 
@@ -427,12 +427,24 @@ export class Poser {
       T.hRz = 0.5;
       T.kLx = 1.1;
       T.kRx = 1.1;
-      T.sLx = -0.9;
-      T.sRx = -0.9;
-      T.eLx = -0.7;
-      T.eRx = -0.7;
       T.torsoRX = 0.08;
-      T.torsoY = riderSeat().live ? 0 : Math.sin(this.t * 6) * 0.015;
+      const seat = riderSeat();
+      if (seat.live) {
+        const hands = riderHands(seat.hands, seat.lead);
+        T.hLx = -1.1 + seat.loin * 0.2;
+        T.hRx = -1.1 + seat.loin * 0.2;
+        T.sLx = -0.9 + hands.left;
+        T.sRx = -0.9 + hands.right;
+        T.eLx = -0.7 + hands.shoulder * 0.45;
+        T.eRx = -0.7 + hands.shoulder * 0.45;
+        T.torsoY = 0;
+      } else {
+        T.sLx = -0.9;
+        T.sRx = -0.9;
+        T.eLx = -0.7;
+        T.eRx = -0.7;
+        T.torsoY = Math.sin(this.t * 6) * 0.015;
+      }
     } else if (a === 'sleep' || a === 'sit') {
       T.bodyY = -0.35;
       T.hLx = -1.45;

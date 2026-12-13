@@ -25,7 +25,10 @@ const COAT: Record<string, [number, number, number]> = {
   roan: [0x8f7a72, 0x76625b, 0x2a1e18], piebald: [0xefeae0, 0x6a3e24, 0x1a120c],
 };
 const on = () => typeof location === 'undefined' || !/[?&]horseart=0/.test(location.search);
-export const horseAnatomyStats = { mounted: 0, rebuilt: 0, maxFlex: 0, wet: 0, detail: 'near' as HorseDetail, tris: 0 };
+export const horseAnatomyStats = {
+  mounted: 0, rebuilt: 0, maxFlex: 0, wet: 0, detail: 'near' as HorseDetail,
+  tris: 0, trisBefore: 0, loinExtra: 0, batches: 0,
+};
 if (typeof window !== 'undefined') (window as unknown as { __tfHorseAnatomy?: unknown }).__tfHorseAnatomy = horseAnatomyStats;
 
 function palette(coat: string): HorseAnatomyPalette {
@@ -66,6 +69,7 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   }
   if (socks) paintSocks(a);
   articulateLegs(m, a);
+  splitLoin(m);
   rigHorseHair(m, a, palette(coat ?? 'bay')); // ==== LEAD ==== L5c mane sway + sculpted tail
   batchRig(m);
   horseAnatomyStats.mounted++;
@@ -80,6 +84,8 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   });
   horseAnatomyStats.tris = tris;
   m.userData.horseTris = tris;
+  const batch = m.userData.rigBatch as { meshes?: unknown[] } | undefined;
+  horseAnatomyStats.batches = batch?.meshes?.length ?? 0;
   if (m.userData.rigBatch) horseAnatomyStats.rebuilt++;
 }
 
@@ -100,6 +106,80 @@ function paintSocks(a: HorseAnatomyAnchors): void {
       col.needsUpdate = true;
     }
   }
+}
+
+const LOIN_X = -0.22; // lumbar cut on the body sculpt (+X is the nose). Hind of this is the croup.
+/** Splits the barrel at the loin. The croup hangs on a pivot so the back can round (tuck) and hollow (lift).
+ *  Triangles that straddle the cut are kept on both sides, the same trick as the knee, so the bend has no crack.
+ *  Both halves share the rig-batch material, so the extra part is a bone, not a new draw. */
+function loinSplitOn(): boolean {
+  return typeof location === 'undefined' || !/(?:^|[?&])horseloin=0(?:&|$)/.test(location.search);
+}
+
+function splitLoin(m: THREE.Group): void {
+  if (!loinSplitOn()) {
+    horseAnatomyStats.loinExtra = 0;
+    return;
+  }
+  let body: THREE.Mesh | undefined;
+  let span = 0;
+  for (const o of m.children) {
+    const me = o as THREE.Mesh;
+    if (!me.isMesh || me.name !== 'anatomy-art' || me.userData.kneeSplit || me.userData.loinSplit) continue;
+    const geo = me.geometry;
+    if (!geo?.attributes.position) continue;
+    geo.computeBoundingBox();
+    const box = geo.boundingBox!;
+    const sx = box.max.x - box.min.x;
+    if (sx > span) { span = sx; body = me; }
+  }
+  const g = body?.geometry;
+  if (!body || !g?.index || span < 1.2) return;
+  const pos = g.attributes.position!;
+  const idx = g.index.array;
+  const before = g.index.count / 3;
+  const fore: number[] = [];
+  const hind: number[] = [];
+  for (let t = 0; t < idx.length; t += 3) {
+    const x0 = pos.getX(idx[t]!), x1 = pos.getX(idx[t + 1]!), x2 = pos.getX(idx[t + 2]!);
+    // A wide overlap so a bend does not open a wedge at the cut.
+    if (Math.max(x0, x1, x2) >= LOIN_X - 0.18) fore.push(idx[t]!, idx[t + 1]!, idx[t + 2]!);
+    if (Math.min(x0, x1, x2) <= LOIN_X + 0.18) hind.push(idx[t]!, idx[t + 1]!, idx[t + 2]!);
+  }
+  const mk = (indices: number[], dx: number) => {
+    const ge = g.clone();
+    ge.setIndex(indices);
+    if (dx) ge.translate(dx, 0, 0);
+    ge.computeBoundingSphere();
+    const me = new THREE_.Mesh(ge, new THREE_.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 }));
+    me.name = 'anatomy-art';
+    me.userData.loinSplit = true;
+    me.castShadow = me.receiveShadow = true;
+    return me;
+  };
+  const pivot = new THREE_.Group();
+  pivot.name = 'anatomy-loin';
+  pivot.position.x = LOIN_X;
+  pivot.add(mk(hind, -LOIN_X));
+  m.add(mk(fore, 0), pivot);
+  body.visible = false;
+  m.userData.horseLoin = pivot;
+  const after = fore.length / 3 + hind.length / 3;
+  horseAnatomyStats.trisBefore = before;
+  horseAnatomyStats.loinExtra = Math.max(0, after - before);
+  m.userData.loinExtra = horseAnatomyStats.loinExtra;
+}
+
+function removeLoin(m: THREE.Group): void {
+  const pivot = m.userData.horseLoin as THREE.Object3D | undefined;
+  const drop: THREE.Object3D[] = [];
+  if (pivot) drop.push(pivot);
+  for (const c of m.children) if (c.userData.loinSplit) drop.push(c);
+  for (const c of drop) {
+    c.removeFromParent();
+    c.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh) { me.geometry.dispose(); (me.material as THREE.Material).dispose(); } });
+  }
+  m.userData.horseLoin = undefined;
 }
 
 const KNEE_Y = -0.55; // knee / hock height on the sculpt leg (pivot space)
@@ -143,6 +223,7 @@ function articulateLegs(m: THREE.Group, a: HorseAnatomyAnchors): void {
 
 /** Remove the split leg parts (they are not part of what mountHorseAnatomy's cleanup disposes). */
 function removeKnees(m: THREE.Group): void {
+  removeLoin(m);
   const legs = m.userData.kneeLegs as { pivot: THREE.Object3D }[] | undefined;
   if (!legs) return;
   for (const k of legs) {
@@ -192,6 +273,8 @@ function flexKnees(m: THREE.Group): void {
       k.flex = Math.abs(ang);
       if (k.flex > horseAnatomyStats.maxFlex) horseAnatomyStats.maxFlex = k.flex;
     }
+    const loin = m.userData.horseLoin as THREE.Object3D | undefined;
+    if (loin) loin.rotation.z = (m.userData.horseLoinAngle as number | undefined) ?? 0;
     return;
   }
   const now = performance.now();

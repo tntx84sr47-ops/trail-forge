@@ -4,6 +4,7 @@ import type {SoundName} from './bank';
 import type {Game} from '@shared/types.ts';
 import {environmentAt,clientSurface,environmentMix,type Environment,type SurfaceProbe} from './env';
 import {StrideClock,gaitFor,gaitGain,stepSound,type PoseSample} from './steps';
+import {horseGaitOn} from '../actors/horse-gait';
 import {MusicDirector,musicMood,type MusicContext} from './music';
 import {shouldDialogueDuck} from './dialogue-duck';
 const BED_NAMES:BedName[]=['wind','rain','water','birds','night','frogs','cicadas'];
@@ -108,6 +109,8 @@ export class Ambience {
     }
     if(this.env==='inside'&&(st.weather==='rain'||st.weather==='storm')&&now>=this.roofRainAt&&now>0){this.roofRainAt=now+1.2;audioEngine.play('roof-rain',undefined,.45,'ambience');}
     if(!this.phaseDriven||(!p.grounded&&gait!=='swim'&&gait!=='horse')){this.stride.reset();return;}
+    // The gait clock plays a hoof on each real landing. The old distance clock would double it.
+    if(gait==='horse'&&horseGaitOn()){this.stride.reset();return;}
     if(!this.stride.tick(pose,gait,dt,speed))return;
     const q=this.surfaceProbe;q.x=p.position.x;q.z=p.position.z;q.inWater=p.inWater;q.height=game.heightAt(q.x,q.z);q.waterLevel=game.waterLevel;q.weather=st.weather;q.builds=st.builds;
     q.slope=Math.max(Math.abs(game.heightAt(q.x+1,q.z)-q.height),Math.abs(game.heightAt(q.x,q.z+1)-q.height));
