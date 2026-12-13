@@ -1,0 +1,146 @@
+{
+  "schema": "trail-frontier/research-anchor-evidence@draft-1",
+  "scope": "evidence-only; no artifact IDs registered, geographic anchor, map edits, reprojection, or production use",
+  "region": "Florentia",
+  "snapshotCE": 130,
+  "provisionalWindowCE": [
+    117,
+    145
+  ],
+  "source": {
+    "catalogue": "https://opendata.comune.fi.it/page_dataset_show?id=92dd6b30-72eb-48e1-bd1d-d0b5219d8479",
+    "attribution": "Comune di Firenze, Dati archeologici del centro storico di Firenze (D.6407)",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "pointSlice": "https://github.com/tntx84sr47-ops/trail-forge/blob/b4f17d98152cdbc545995c836628ce158c422ec7/coord/team-v2/staging/w01-florentia-gis/slices/scavi_punti_florentia_core_epsg3003.geojson",
+    "areaSlice": "https://github.com/tntx84sr47-ops/trail-forge/blob/b4f17d98152cdbc545995c836628ce158c422ec7/coord/team-v2/staging/w01-florentia-gis/slices/scavi_aree_florentia_core_epsg3003.geojson",
+    "areaJoinDiagnostic": "https://github.com/tntx84sr47-ops/trail-forge/blob/b4f17d98152cdbc545995c836628ce158c422ec7/coord/team-v2/staging/w01-florentia-gis/SOURCE-AREA-LINK-DIAGNOSTIC.json",
+    "archaeologyMap": "https://www.feelflorence.it/sites/default/files/2022-01/mappa%20ITA%20Archeologia%2017-9-13_compressed.pdf#page=1"
+  },
+  "display": {
+    "coordinateFrame": "EPSG:3003 E,N metres; relative uniform canvas translation only",
+    "renderLayer": "excavation/search-context overlay",
+    "exclude": [
+      "GPS",
+      "DTM blend",
+      "FLOR-B01 exact placement",
+      "reconstructed outlines presented as evidence",
+      "museum/municipal map illustrations without independent license"
+    ]
+  },
+  "anchors": [
+    {
+      "label": "Forum / main axes",
+      "mapSections": [
+        "2a",
+        "2b"
+      ],
+      "siteConfidence": "high",
+      "ad130State": "existing civic centre; enlargement prior to or during Hadrian; exact completion unknown",
+      "geometry": {
+        "contextAreaGids": [
+          8,
+          77
+        ],
+        "approximatePointGids": [
+          39
+        ],
+        "pointSourceId": 11,
+        "verifiedFootprint": false
+      }
+    },
+    {
+      "label": "Capitolium",
+      "mapSections": [
+        "2c"
+      ],
+      "siteConfidence": "high",
+      "ad130State": "existing sanctuary; Hadrianic marble frontage phase, exact completion unknown",
+      "geometry": {
+        "contextAreaGids": [
+          77
+        ],
+        "approximatePointGids": [],
+        "verifiedFootprint": false
+      }
+    },
+    {
+      "label": "Theatre",
+      "mapSections": [
+        "3b"
+      ],
+      "siteConfidence": "high",
+      "ad130State": "operating period; exact enlargement phase unknown",
+      "geometry": {
+        "contextAreaGids": [
+          64,
+          67,
+          68,
+          69,
+          70,
+          101
+        ],
+        "approximatePointGids": [],
+        "excludeLaterPointGids": [
+          21,
+          23
+        ],
+        "verifiedFootprint": false
+      }
+    },
+    {
+      "label": "Terme di Capaccio",
+      "mapSections": [
+        "3c"
+      ],
+      "siteConfidence": "high",
+      "ad130State": "construction dated 124–130 CE in municipal synthesis; exact completion or operation date unknown",
+      "geometry": {
+        "contextAreaGids": [
+          33,
+          34,
+          35,
+          74
+        ],
+        "approximatePointGids": [],
+        "excludeUncertainPointGids": [
+          149
+        ],
+        "verifiedFootprint": false
+      }
+    },
+    {
+      "label": "Amphitheatre",
+      "mapSections": [
+        "5b"
+      ],
+      "siteConfidence": "high",
+      "ad130State": "dated broadly to Hadrianic works; opening by 130 unverified",
+      "geometry": {
+        "contextAreaGids": [],
+        "approximatePointGids": [],
+        "verifiedFootprint": false
+      }
+    }
+  ],
+  "futureOrSeparate": [
+    {
+      "label": "Herakles/Hercules",
+      "classification": "attested Roman reception; not historical event in Florentia",
+      "source": "https://www.metmuseum.org/art/collection/search/247001"
+    },
+    {
+      "label": "Athens Olympieion dedication",
+      "classification": "historical event, later than AD130; future regional date gate",
+      "spanCE": [
+        131,
+        132
+      ],
+      "source": "https://www.hh.gr/en/destinations/olympieion/"
+    },
+    {
+      "label": "Cinque Terre villages",
+      "classification": "medieval settlements on real Ligurian coastline; exclude village buildings/terraces as AD130 evidence",
+      "source": "https://www.parconazionale5terre.it/pagina.php?id=64"
+    }
+  ]
+}
