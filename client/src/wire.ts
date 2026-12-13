@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { disposeHabitatBillboards, syncHabitatBillboards } from './render/habitat-billboard'; // ==== GROK:bb ====
 import { CUTSCENE_IDS, cutsceneForScene, kindForState, mobToast, musicFor, parseCutsceneParam, parseWeatherOverride, type MobBeat, type ToastOut } from './wire-model';
 import { nameOf } from './ui/panels/text';
 import { g6SfxErrors, playG6Sfx } from './g6-sfx';
@@ -433,8 +434,10 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       guard('music', () => musicStep(dt));
       guard('cutscene', () => cutsceneStep(dt));
       guard('village', () => villageStep(dt));
+      guard('bb', () => syncHabitatBillboards(ctx, location.search)); // ==== GROK:bb ==== far habitat cards, one instanced batch
     },
     dispose() {
+      disposeHabitatBillboards(); // ==== GROK:bb ====
       style.remove();
       if (musicOn) stopMusic();
       view?.dispose();
