@@ -1,0 +1,14 @@
+{
+  "utc": "2026-12-13T17:19:28Z",
+  "tip": "4e1dbd8ae",
+  "vite": "http://127.0.0.1:4851 \u2192 200",
+  "live_toast": "PASS FIXED",
+  "seat_visual": "PASS",
+  "contact": "HOLD",
+  "locks": "NO_DRIFT 15/15",
+  "tests_h16": "16/16",
+  "w01": "f\u2013z + aa\u2013az + ba\u2013zz + ca\u2013zz + aaa\u2013cyx",
+  "hold_snapshot_last": "cyx",
+  "pages_dispatch": false,
+  "awaiting": "independent H16 visual review"
+}
