@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T02:20:38.000Z",
-  "tip": "98b00181e",
+  "utc": "2026-12-13T02:23:44.000Z",
+  "tip": "PENDING",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -9,33 +9,33 @@
   "clips": {
     "gather": {
       "gapPalmSocketM": 0.078,
-      "tipIndex03": 0.016,
+      "tipIndex03": 0.015,
       "tipMiddle03": 0.017
     },
     "craft": {
       "gapPalmSocketM": 0.076,
-      "tipIndex03": 0.017,
+      "tipIndex03": 0.016,
       "tipMiddle03": 0.011
     },
     "carry": {
       "gapHandAdamLegs": 0.142,
-      "gapHandAdamTorso": 0.236,
-      "gapHandAdam": 0.282,
-      "spreadNote": "support-shelf \u00b1136; BACK 0.006; legs 0.142"
+      "gapHandAdamTorso": 0.232,
+      "gapHandAdam": 0.284,
+      "spreadNote": "support-shelf \u00b1137; BACK 0.006; legs 0.142"
     },
     "mount": {
       "reinProbe": {
-        "gapHandLWithersM": 0.277,
-        "gapHandRWithersM": 0.277,
-        "reinTubeLM": 0.24,
-        "reinTubeRM": 0.24,
-        "maxTubeM": 0.24
+        "gapHandLWithersM": 0.282,
+        "gapHandRWithersM": 0.282,
+        "reinTubeLM": 0.23,
+        "reinTubeRM": 0.23,
+        "maxTubeM": 0.23
       },
-      "note": "withers target 0.40/1.48; clamp 0.24"
+      "note": "withers 0.38/1.47; clamp 0.23"
     }
   },
   "pages_dispatch": false,
-  "note": "Palm~7.6\u20137.8cm; tips~1.1\u20131.7cm; carry legs~0.14; withers full~0.277; contact HOLD.",
+  "note": "Palm~7.6\u20137.8cm; tips~1.1\u20131.7cm (index\u2193); carry legs~0.14; withers~0.28 tube 0.23; contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",

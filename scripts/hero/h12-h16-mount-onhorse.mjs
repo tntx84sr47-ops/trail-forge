@@ -164,7 +164,7 @@ const reinProbe = await page.evaluate(() => {
   if (!root || !h) return null;
   const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
   // Match horse-rope withers target (closer seat — was 0.55/1.5)
-  const wit = { x: h.x + hy * 0.40, y: h.y + 1.48, z: h.z + hz * 0.40 };
+  const wit = { x: h.x + hy * 0.38, y: h.y + 1.47, z: h.z + hz * 0.38 };
   const handLen = (bone) => {
     const o = root.getObjectByName(bone);
     if (!o) return null;
@@ -173,7 +173,7 @@ const reinProbe = await page.evaluate(() => {
     const full = Math.hypot(dx, dy, dz);
     return {
       fullM: Math.round(full * 1000) / 1000,
-      tubeM: Math.round(Math.min(full, 0.24) * 1000) / 1000,
+      tubeM: Math.round(Math.min(full, 0.23) * 1000) / 1000,
     };
   };
   const l = handLen('hand_l');
@@ -183,7 +183,7 @@ const reinProbe = await page.evaluate(() => {
     gapHandRWithersM: r?.fullM ?? null,
     reinTubeLM: l?.tubeM ?? null,
     reinTubeRM: r?.tubeM ?? null,
-    maxTubeM: 0.24,
+    maxTubeM: 0.23,
   };
 });
 await writeFile(
@@ -197,7 +197,7 @@ await writeFile(
     reinProbe,
     shots: ['mid', 'close', 'side', 'front', 'thigh'],
     seat: 'astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap',
-    reins: 'short palm→withers tubes clamped to 0.24m (held-grip read)',
+    reins: 'short palm→withers tubes clamped to 0.23m (held-grip read)',
     fade: 'ridden horse skipped in fadeNearBodies (opaque seat read)',
     pages_dispatch: false,
   }, null, 2) + '\n',

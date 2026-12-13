@@ -192,9 +192,9 @@ export class HorseRopes {
         const rx = Math.cos(yaw), rz = -Math.sin(yaw); // right vector on XZ
         const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
         // Withers target — closer to seated hands (0.55 overshot full gap); tubes still clamped short
-        const witX = h.x + hy * 0.40;
-        const witY = h.y + 1.48;
-        const witZ = h.z + hz * 0.40;
+        const witX = h.x + hy * 0.38;
+        const witY = h.y + 1.47;
+        const witZ = h.z + hz * 0.38;
         let left = reinHands?.l;
         let right = reinHands?.r;
         if (!left || !right) {
@@ -211,7 +211,7 @@ export class HorseRopes {
           const tz = witZ + rz * side * 0.08;
           const dx = tx - hand.x, dy = ty - hand.y, dz = tz - hand.z;
           const len = Math.hypot(dx, dy, dz) || 1;
-          const maxLen = 0.24; // short held rein — never a long float to the muzzle
+          const maxLen = 0.23; // short held rein — never a long float to the muzzle
           const s = Math.min(1, maxLen / len);
           return { x: hand.x + dx * s, y: hand.y + dy * s, z: hand.z + dz * s };
         };
