@@ -43,3 +43,26 @@ Proposals:
 1. Show the controls card once, after the tutorial is skipped, and never again. Needs a quiet path so the other tests can mark it seen.
 2. Make the world prompt itself a 44px button that does the Action, for the times the orb is under a thumb that is already on the look pad.
 3. The toddler beat that waits for one Dismount is still the open horse item.
+
+2026-12-13 | Grok | Mounted polish, stacked on the ride-controls work. Branch checks do not run (CI is main only); this was verified locally.
+
+Done:
+- The controls card opens once, when the tutorial is skipped or finished, and Got it remembers it. Automation does not see it unless the page asks with ?coach=1, so the other tests stay quiet. ?coach=0 turns it off.
+- The world prompt pill is tappable. A tap does the same thing as the Action button (chop, talk). ?promptact=0 leaves it as a label.
+- A toddler's first mount stops the world until they tap Dismount. The card is the button. ?todbeat=1 forces it for a test; ?todbeat=0 turns it off; a normal automated browser does not get it.
+- Mount and dismount no longer pop the camera. With ?ridefeel=1 (the default) the camera glides to the new spot. ?ridefeel=0 keeps the old instant offset.
+- Walk answers a small stick and turns tight. Gallop needs a harder push sideways and takes a wide line. The stick slides the horse less, so it turns instead of strafing.
+- At a canter or gallop the camera sits higher, further back, and catches up more slowly.
+- On a gamepad, D-pad down still mounts and dismounts. D-pad left and right change the pace while you are riding (journal and build stay on those keys when you are on foot). Clicking the left stick while Gallop is selected is the burst.
+
+Still rough:
+- The glide shot, taken the instant you mount, is still back in the trees. That is the camera not having arrived yet. A second later it is behind the horse. A still of that first moment looks lost.
+- The world prompt sits on the tree, often across the hero's head. It works, and it is easy to miss in a crowd.
+- The toddler card and the ride hint can both be on screen the first time.
+- D-pad left/right while riding no longer open the journal. That is the switch. On foot they still do.
+
+Proposals:
+1. A short "behind you" caption for the first second of the glide, so the lost first frame is explained.
+2. Lift the world prompt above the hero's head by another metre when it would cover the face.
+3. One card only: if the toddler beat is up, hide the ride hint until they are off.
+4. Let a parent turn ridefeel, the prompt button, and the toddler beat off in Settings, not only with a URL.

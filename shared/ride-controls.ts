@@ -80,6 +80,48 @@ export function hoofPuff(pace: RideGear | undefined, speed: number): { n: number
   return { n: 4, size: 1.15 };
 }
 
+const PACE_ORDER: RideGear[] = ['stop', 'walk', 'trot', 'canter', 'gallop'];
+
+/** D-pad left/right while riding. dir −1 is slower, +1 is faster. */
+export function stepRideGear(cur: RideGear | undefined, dir: -1 | 1): RideGear {
+  const i = Math.max(0, PACE_ORDER.indexOf(cur ?? 'gallop'));
+  return PACE_ORDER[Math.max(0, Math.min(PACE_ORDER.length - 1, i + dir))]!;
+}
+
+/**
+ * Walk turns tight and answers a small stick. Gallop keeps a wide radius and
+ * ignores a light sideways push. Strafe is reduced so the horse turns instead of sliding.
+ */
+export function rideSteer(
+  gear: RideGear | undefined,
+  moveX: number,
+  moveZ: number,
+  dt: number,
+): { x: number; z: number; yaw: number } {
+  const pace = gear ?? 'gallop';
+  const tight = pace === 'walk' || pace === 'trot' || pace === 'stop';
+  const curve = tight ? 1 : 1.85;
+  const ax = Math.sign(moveX) * Math.pow(Math.abs(Math.min(1, Math.max(-1, moveX))), curve);
+  const rate = pace === 'walk' || pace === 'stop' ? 2.1 : pace === 'trot' ? 1.45 : pace === 'canter' ? 0.95 : 0.62;
+  const moving = Math.hypot(moveX, moveZ) > 0.05;
+  return { x: ax * (tight ? 0.35 : 0.12), z: moveZ, yaw: moving ? ax * rate * Math.max(0, dt) : 0 };
+}
+
+/**
+ * Camera follow while riding. A higher lerpPow is a slower catch-up (no snap on mount).
+ * Gallop sits higher and further back and lags more than a walk.
+ */
+export function rideFollow(opts: { mounted: boolean; gear?: RideGear; ease: number; feel: boolean }): { lerpPow: number; boom: number; lift: number } {
+  if (!opts.feel || !opts.mounted) return { lerpPow: 0.0012, boom: 0, lift: 0 };
+  const fast = opts.gear === 'gallop' || opts.gear === 'canter';
+  const easing = opts.ease > 0.02;
+  return {
+    lerpPow: easing ? 0.28 : fast ? 0.07 : 0.02,
+    boom: fast ? 1.2 : 0.25,
+    lift: fast ? 0.55 : 0.12,
+  };
+}
+
 export function setRideGear(state: GameState, gear: unknown): void {
   if (!state.player.mounted || !isRideGear(gear)) return;
   state.player.rideGear = gear;

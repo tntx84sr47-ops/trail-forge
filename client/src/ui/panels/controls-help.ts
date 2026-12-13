@@ -3,6 +3,9 @@
  * Opened from the top bar. It does not open by itself, so a test that is doing something else is not covered.
  */
 import { t } from '../../i18n';
+import { coachOn } from '../play-flags.ts';
+
+const SEEN = 'tf.controls.seen';
 
 export interface ControlsHelpUi {
   update(): void;
@@ -51,7 +54,22 @@ export function mountControlsHelp(root: HTMLElement): ControlsHelpUi {
   };
   const close = () => {
     sheet.hidden = true;
+    try {
+      localStorage.setItem(SEEN, '1');
+    } catch {
+      /* still closes */
+    }
   };
+  const maybeAfterTutorial = () => {
+    if (!coachOn() || sheet.hidden === false) return;
+    try {
+      if (localStorage.getItem(SEEN) === '1') return;
+    } catch {
+      return;
+    }
+    open();
+  };
+  window.addEventListener('tf:tutorial-done', maybeAfterTutorial);
   btn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();

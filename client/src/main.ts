@@ -14,6 +14,9 @@ import { ADS_FOV, ADS_SENS, ADS_PITCH } from '@shared/aim.ts';
 const MOUNTED_TOOLS: ReadonlySet<string> = new Set(['dart_rifle', 'net_gun', 'sling', 'lasso', 'bow', 'crossbow']); // ==== LEAD ==== data/ranged.json weapons: shown in the hand while riding
 import { LookSmoother } from './input/look-smooth.ts'; // ==== LEAD ====
 import { autoYawBehind } from './input/camera-feel.ts'; // ==== GROK ====
+import { rideFeelOn } from './ui/play-flags.ts'; // ==== GROK ====
+import { rideSteer, stepRideGear } from '@shared/ride-controls.ts'; // ==== GROK ====
+import { toddlerHold } from './ui/toddler-dismount.ts'; // ==== GROK ====
 const touchLook = new LookSmoother(); // ==== LEAD ====
 let gallopKey = false; // ==== GROK ==== Shift while Gallop is the burst, once per press
 import { carryFit, type CarryFit } from './actors/carry-fit.ts'; // ==== LEAD ====
@@ -200,6 +203,7 @@ function storedHeroLook(): Record<string, unknown> | undefined {
 /** S1: title, who is playing, character creator, new world / join. Automated browsers skip it (see titleWanted). */
 const start = titleWanted() ? await runStartFlow() : { profile: null, store: localStorage as Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>, online: true };
 let startProfile = start.profile;
+try { if (startProfile?.kind) document.documentElement.dataset.kind = startProfile.kind; } catch { /* no document */ } // ==== GROK ====
 try { useHintsOf(localStorage, startProfile?.id); } catch { /* blocked storage */ } // ==== LEAD ==== S-e17e9e9 one-time hints belong to the person who starts
 let activeAppearance = startProfile ? decodeAppearance(startProfile.app) ?? undefined : undefined;
 const netWorld = start.online && typeof localStorage !== 'undefined' && start.store.getItem('tf_room') ? readNetWorld() : null;
@@ -367,6 +371,7 @@ const desktop = new DesktopInput(canvas, deskState, {
   hotbarCount: () => game.state.hotbar.length,
   mounted: () => !!game.state.player.mounted,
   aiming: () => !!game.state.player.aiming,
+  ridePad: (dir) => { if (!rideFeelOn()) return false; game.command({ type: 'rideGear', gear: stepRideGear(game.state.player.rideGear, dir) }); return true; }, // ==== GROK ====
 });
 // ==== LEAD end ====
 
@@ -1389,8 +1394,8 @@ function frame(now: number) {
     moveZ = hud.controls.stickZ;
   }
   const sprint = hud.controls.sprint || deskState.sprint || hud.controls.autoRun;
-  if (deskState.sprint && !gallopKey && game.state.player.mounted && game.state.player.rideGear === 'gallop') {
-    game.command({ type: 'horseDash' }); // ==== GROK ==== hold Gallop / Shift is the burst
+  if (deskState.sprint && !gallopKey && game.state.player.mounted && game.state.player.rideGear === 'gallop' && rideFeelOn()) {
+    game.command({ type: 'horseDash' }); // ==== GROK ==== Shift / L3 bursts only while Gallop is the pace
   }
   gallopKey = !!deskState.sprint;
 
@@ -1398,6 +1403,13 @@ function frame(now: number) {
   if (!game.state.player.mounted && !game.state.player.aiming && game.state.controls?.autoCam) {
     yaw = autoYawBehind(yaw, moveX, moveZ, dt); // ==== GROK ====
   }
+  if (game.state.player.mounted && rideFeelOn()) { // ==== GROK ==== walk turns tight, gallop stays wide
+    const st = rideSteer(game.state.player.rideGear, moveX, moveZ, dt);
+    yaw += st.yaw;
+    moveX = st.x;
+    moveZ = st.z;
+  }
+  if (toddlerHold()) { moveX = 0; moveZ = 0; } // ==== GROK ==== toddler must tap Dismount
 
   const paused = game.state.panel === 'menu' || game.state.panel === 'pause';
   if (!paused) {

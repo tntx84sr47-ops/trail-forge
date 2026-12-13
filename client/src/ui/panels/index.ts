@@ -31,6 +31,7 @@ import { mountSaveUi } from './save-ui.ts';
 import { mountMountPrompt } from './mount-prompt.ts';
 import { mountRideGears } from './ride-gears.ts'; // ==== GROK ==== ride pace + dismount hint
 import { mountControlsHelp } from './controls-help.ts'; // ==== GROK ==== one-screen controls
+import { mountToddlerBeat } from '../toddler-dismount.ts'; // ==== GROK ====
 import { mountMurkTip } from './murk-tip.ts';
 import { mountXpPulse } from './xp-pulse.ts';
 import { mountGearStrip } from './gear-strip.ts';
@@ -79,6 +80,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
   const mountPrompt = mountMountPrompt(d.root, d.getGame, d.getProjector); // ==== GROK ==== beside the horse
   const rideGears = mountRideGears(d.root, d.getGame); // ==== GROK ====
   const controlsHelp = mountControlsHelp(d.root); // ==== GROK ====
+  const toddlerBeat = mountToddlerBeat(d.root, d.getGame); // ==== GROK ====
   const murkTip = mountMurkTip(d.root);
   const xpPulse = mountXpPulse(d.root);
   const gearStrip = mountGearStrip(d.root, d.getGame);
@@ -126,6 +128,7 @@ export function mountPanels(d: PanelsDeps): { update(game: Game): void } {
       spawnTip.update(g);
       rideGears.update(g); // ==== GROK ==== pace row first, so Dismount can sit clear of it
       controlsHelp.update(); // ==== GROK ====
+      toddlerBeat.update(g); // ==== GROK ====
       mountPrompt.update(g);
       murkTip.update(g);
       xpPulse.update(g);

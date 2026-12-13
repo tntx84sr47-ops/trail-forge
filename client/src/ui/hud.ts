@@ -10,6 +10,7 @@ import { repairKeyFor, toolBroken } from '../../../shared/tool-broken.ts'; // ==
 import { getGfxMode, setGfxMode, type GfxMode } from '../render/quality';
 import { installTouchRescue } from './touch-rescue.ts';
 import { feelDrag } from '../input/camera-feel.ts'; // ==== GROK ====
+import { promptActOn } from './play-flags.ts'; // ==== GROK ====
 import { installQaTester } from './qa-tester.ts';
 import { exchangeOf } from '@shared/market.ts';
 import { judgePerf } from '@shared/perf-budget.ts'; // ==== LEAD G3 ====
@@ -417,6 +418,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     tutDismissed = true;
     tutVisible = false;
     tutorialEl.hidden = true;
+    window.dispatchEvent(new Event('tf:tutorial-done')); // ==== GROK ==== controls card once
   }
   function applyTutStep() {
     const step = tutSteps[Math.min(tutIdx, tutSteps.length - 1)]!;
@@ -443,6 +445,17 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
   onInputModeChange(applyTutStep); // ==== LEAD ====
   const toastStack = root.querySelector('#toastStack') as HTMLElement;
   const worldPrompt = root.querySelector('#worldPrompt') as HTMLElement;
+  if (promptActOn()) { // ==== GROK ==== the pill is the Action button
+    worldPrompt.classList.add('act');
+    worldPrompt.setAttribute('role', 'button');
+    worldPrompt.tabIndex = 0;
+    worldPrompt.addEventListener('pointerup', (e) => {
+      if (worldPrompt.hidden) return;
+      e.preventDefault();
+      e.stopPropagation();
+      controls.action = true;
+    });
+  }
   const levelBanner = root.querySelector('#levelBanner') as HTMLElement;
   let levelBannerTimer = 0;
   const toastQueue: { el: HTMLElement; until: number }[] = [];
