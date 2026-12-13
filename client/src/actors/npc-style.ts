@@ -128,12 +128,15 @@ export interface VillagerScene {
   night: boolean;
   /** Deep night (< 0.12 or > 0.9): idle villagers doze. */
   deep: boolean;
+  /** Rain and storm send idle people under the eaves and squint. Omitted means clear. */
+  weather?: string;
 }
-const scene: VillagerScene = { talkId: null, night: false, deep: false };
-export function setVillagerScene(talkId: string | null | undefined, timeOfDay: number): void {
+const scene: VillagerScene = { talkId: null, night: false, deep: false, weather: 'clear' };
+export function setVillagerScene(talkId: string | null | undefined, timeOfDay: number, weather?: string): void {
   scene.talkId = talkId ?? null;
   scene.night = timeOfDay < 0.22 || timeOfDay > 0.78;
   scene.deep = timeOfDay < 0.12 || timeOfDay > 0.9;
+  if (weather) scene.weather = weather;
 }
 export function villagerScene(): Readonly<VillagerScene> {
   return scene;

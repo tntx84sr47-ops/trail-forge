@@ -57,3 +57,5 @@ Original code, SVGs and procedural audio composed/generated for Trail Frontier. 
 
 | NPC bodies, game_engine skeleton and weights (man, woman, elder, child) | `client/public/assets/npc/*.glb` | MakeHuman / MPFB2 CC0 data, same vendored subset as the hero (`art-src/hero-v2/mh-cc0`, mpfb2 @ 3dd4b202). Built by `scripts/npc/build_people.py` with Blender 5.0.1. No GPL code. | CC0 1.0 (2026-12-13) |
 | NPC walk, run, turn, idle, talk | `data/npc/mocap/` and the clips inside those GLBs | Carnegie Mellon University Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu/ subjects 07, 09 and 15. Free for any use including commercial; please acknowledge CMU. | free with attribution (2026-12-13) |
+| Villager skin | `client/public/assets/npc/scans/skin_1024.png`, `skin_nor.png` | Toigo natural male skin, https://opengameart.org/content/toigo-natural-male-skin , light bronze, 1024, MakeHuman UV. The normal is derived from that albedo. | CC0 (2026-12-13) |
+| Villager linen and leather | `client/public/assets/npc/scans/linen_*.png`, `leather_*.png` | Poly Haven `rough_linen` and `brown_leather`, 1k diffuse and normal. https://polyhaven.com/ | CC0 (2026-12-13) |
