@@ -11,6 +11,7 @@ import { createSeasonUniforms, installSeasonCover, type SeasonMaterial } from '.
 import type { LiteFactory } from './wire-village';
 import { resolveSceneAnchor } from './g6/cutscene-anchor';
 import type { Vec } from './g6/cutscene';
+import { createFlowerField } from './render/flower-field.ts'; // ==== GROK ==== GFX-FLOWERS
 
 /** Everything from G5/G6/U1 that is wired into the live game. Each stage lives in its own try/catch so one
  * failing module can never take the main loop down. main.ts only calls wireWorld() once and update() per frame. */
@@ -28,6 +29,7 @@ export interface WireCtx {
       activeId: string;
       player: { position: { x: number; z: number } };
       camp: { x: number; z: number };
+      lake: { x: number; z: number };
       audio: { muted: boolean };
       quests?: { scenes?: string[]; flags?: Record<string, unknown> };
       villages: import('@shared/villages/types.ts').VillageState[];
@@ -377,6 +379,13 @@ export function wireWorld(ctx: WireCtx): WorldWire {
     return (await load()).createLiteVillager;
   };
 
+  // ==== GROK begin ==== GFX-FLOWERS: terrain patches on the existing camp flower InstancedMesh
+  let flowerField: ReturnType<typeof createFlowerField> | null = null;
+  const flowerStep = () => {
+    if (!flowerField) flowerField = createFlowerField(ctx.scene, ctx.game);
+    flowerField.update();
+  };
+  // ==== GROK end ====
   const toastAt: Record<string, number> = {};
   const api: WorldWire = {
     errors,
@@ -433,6 +442,7 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       guard('music', () => musicStep(dt));
       guard('cutscene', () => cutsceneStep(dt));
       guard('village', () => villageStep(dt));
+      guard('flowers', () => flowerStep()); // ==== GROK ==== GFX-FLOWERS: 6-tri blossoms on the camp flower batch (?flowers=0 off)
     },
     dispose() {
       style.remove();
