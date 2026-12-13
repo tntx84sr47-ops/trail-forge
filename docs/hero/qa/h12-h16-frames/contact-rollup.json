@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T10:41:58.942610Z",
-  "tip": "237a5170c",
+  "utc": "2026-12-13T10:42:49.679869Z",
+  "tip": "8bc6d52c4",
   "chrome": "ui-root force-hidden in measure scripts",
   "gather": {
     "palm": 0.076,
@@ -28,7 +28,9 @@
     "clearSaddle_ref": 0.198,
     "withers_ref": 0.282,
     "ui_clean_frames": true,
-    "verdict": "FRAMING PASS / CONTACT HOLD"
+    "verdict": "FRAMING PASS / CONTACT HOLD",
+    "kneeSpread_ref": 0.233,
+    "remeasured": true
   },
   "error_toast": "FIXED",
   "pages_dispatch": false
