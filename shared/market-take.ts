@@ -59,7 +59,14 @@ export function takeTrade(inv: InvStack[], id: string, qty: number, out?: { uidO
 
 /** ITEMS I-H2: what a village market gives on a buy — durable goods (the «tools» hammer) arrive as real tool instances
  *  (Standard, full condition, a fresh uid), like a crafted one; everything else as a plain stack. */
-export function giveTrade(state: GameState, inv: InvStack[], id: string, qty: number): void {
+export function giveTrade(state: GameState, inv: InvStack[], id: string, qty: number, villageId?: string): void {
+  const had = new Set<string>();
+  for (const r of inv) if (r.uid) had.add(r.uid);
   addItem(inv, id as ItemId, qty);
   instanceDurables(state, inv);
+  // I-H14: the new instances carry the village as their mark («Bought in Meadow» on the card); crafted ones keep the maker.
+  if (villageId) for (const r of inv) if (r.uid && !had.has(r.uid) && r.id === id && !r.by) r.by = BOUGHT_PREFIX + villageId;
 }
+
+/** I-H14: a `by` mark that names the village a tool was bought in (never a member id). */
+export const BOUGHT_PREFIX = 'v:';

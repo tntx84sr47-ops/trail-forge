@@ -1619,6 +1619,7 @@
   "items.effect": "Bonus",
   "items.max_dur": "Max durability",
   "items.made_by": "Made by",
+  "items.bought_in": "Bought in",
   "items.details": "Odds & level",
   "items.odds_title": "Craft odds (exact, right now)",
   "items.odds_cap": "best possible",
