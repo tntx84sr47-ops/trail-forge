@@ -1,5 +1,5 @@
 import {loft,ring,gauss,hexRGB,blendRGB,type Surface} from './anatomy-surface.ts';
-export type HorseAnatomyPalette={coat:string;deep:string;mane:string;marking?:'blaze'|'none'};
+export type HorseAnatomyPalette={coat:string;deep:string;mane:string;marking?:'blaze'|'star'|'none'};
 export const BAY:HorseAnatomyPalette={coat:'#8a5533',deep:'#6a3e24',mane:'#1a120c',marking:'blaze'};
 export type SculptDetail='near'|'mid'|'far';
 /** Far is the horse you are not looking at: few rings, one smoothing step. */
@@ -27,8 +27,10 @@ export function horseHead(p:HorseAnatomyPalette=BAY,detail:SculptDetail='near'):
  ring(.43,-.078,0,.077,.075),ring(.48,-.071,0,.035,.040)];
  return loft(key,seg(detail,40,20,10),seg(detail,3,3,2),'horse',base,(v,_t,a)=>{
    const x=v[0],y=v[1],z=v[2];const jaw=.015*gauss(x,.09,.10)*gauss(y,-.12,.05)*Math.abs(Math.cos(a));
-   return [x,y,z+Math.sign(z)*jaw];
- },v=>{const muzzle=gauss(v[0],.46,.085);const nostril=gauss(v[0],.40,.038)*gauss(v[1],-.055,.024)*gauss(Math.abs(v[2]),.076,.027);const coat=blendRGB(blendRGB(base,deep,.18+.56*gauss(v[0],.45,.15)),[.12,.085,.065],Math.min(.9,.50*muzzle+.70*nostril));const width=.025+.014*gauss(v[0],.13,.13)+.003*Math.sin(v[0]*85);const t=Math.max(0,Math.min(1,(width-Math.abs(v[2]))/.008))*Math.max(0,Math.min(1,(v[1]-.015)/.045))*gauss(v[0],.18,.28);return p.marking==='blaze'?blendRGB(coat,[.86,.81,.73],t):coat;});
+   // Eyelid crease: a shallow groove above each eye, in the sculpt itself.
+   const crease=gauss(x,.17,.045)*gauss(y,.055,.028)*gauss(Math.abs(z),.12,.035);
+   return [x,y-0.014*crease,z+Math.sign(z)*jaw];
+ },v=>{const muzzle=gauss(v[0],.46,.085);const nostril=gauss(v[0],.40,.038)*gauss(v[1],-.055,.024)*gauss(Math.abs(v[2]),.076,.027);const coat=blendRGB(blendRGB(base,deep,.18+.56*gauss(v[0],.45,.15)),[.12,.085,.065],Math.min(.9,.50*muzzle+.70*nostril));const width=.025+.014*gauss(v[0],.13,.13)+.003*Math.sin(v[0]*85);const stripe=Math.max(0,Math.min(1,(width-Math.abs(v[2]))/.008))*Math.max(0,Math.min(1,(v[1]-.015)/.045))*gauss(v[0],.18,.28);const mark=p.marking==='blaze'?stripe:p.marking==='star'?stripe*gauss(v[0],.22,.08):0;const lid=gauss(v[0],.17,.04)*gauss(v[1],.06,.03)*gauss(Math.abs(v[2]),.12,.04);return blendRGB(blendRGB(coat,[.86,.81,.73],mark),deep,Math.min(.55,lid*.9));});
 }
 /** Leg joints local to existing motionLegs pivot; whole lower limb surface,
  * narrower cannon and defined fetlock/hoof. No change to hoof contact height. */

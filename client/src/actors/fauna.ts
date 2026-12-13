@@ -12,7 +12,7 @@ import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, 
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { syncHorseAnatomy, disposeHorseAnatomy, swayHorseHair } from './horse-anatomy-live.ts'; // ==== LEAD ==== anatomical horse
 import { publishRiderSeat, riderSeat, setHorseGround } from './horse-gait.ts'; // ==== GROK ==== horse gait seat + hoof ground
-import { riderSeatY } from './horse-fx.ts';
+import { frameRider, mountHeld } from './horse-fx.ts';
 import { bindHorseHooves, playHorseHoof } from './horse-hoof-sfx.ts'; // ==== GROK ==== hoof on the real footfall
 import { HorseGroundFx, noteHorseHoof, takeHorseMarks, tickHorseFx } from './horse-fx-live.ts';
 import { syncHorseTackArt } from './horse-tack-live.ts'; // ==== LEAD ==== ChatGPT horse tack art seat (?gfx=1 only)
@@ -593,7 +593,7 @@ export class FaunaView {
     }
   }
 
-  sync(animals: AnimalState[], horses: HorseState[], npcs: NpcState[], dt = 0, focus?: { x: number; z: number }, ground?: (x: number, z: number) => number) {
+  sync(animals: AnimalState[], horses: HorseState[], npcs: NpcState[], dt = 0, focus?: { x: number; z: number }, ground?: (x: number, z: number) => number, rider?: { mounted: boolean; anim: string }) {
     setHorseGround(ground ?? null);
     let glbBudget = this.pressure === 0 ? 1 : 0;
     const fx = focus?.x ?? 0;
@@ -685,17 +685,19 @@ export class FaunaView {
       if (enableGlb && glbBudget > 0) glbBudget--;
       updateFaunaClip(m, 'horse', gaitSpeed, dt, enableGlb);
       m.visible = true;
-      if (h.mounted) this.rideMesh = m; // ==== LEAD ====
+      const held = mountHeld(!!rider?.mounted, !!h.mounted, rider?.anim ?? '');
+      if (held || h.mounted) this.rideMesh = m; // ==== LEAD ====
       paintHorse(m, h); // ==== WORLD ==== WQ3 H1a: own coat, marking, size; wild horses carry no tack
       const focusId = nearHorses.find((x) => x.h.mounted)?.h.id ?? nearHorses[0]?.h.id;
       syncHorseAnatomy(m, h, distance, h.id === focusId); // ==== LEAD ==== ChatGPT anatomical body/head/legs/mane; far sculpt when this horse is not the one you are on or looking at
-      tickHorseFx(m, dt, gaitSpeed, !!h.mounted, h.x, h.y, h.z, h.yaw);
+      tickHorseFx(m, dt, gaitSpeed, held || !!h.mounted, h.x, h.y, h.z, h.yaw);
       swayHorseHair(m, gaitSpeed, dt); // ==== LEAD ==== L5c mane sways, sculpted tail
-      if (h.mounted) {
+      if (held || h.mounted) {
         const seat = m.userData.horseSeat as { y: number; pitch: number; roll: number; loin: number; lead: number; hands: number; live: boolean } | undefined;
         if (seat) {
-          this.seatY = riderSeatY(this.seatY, seat.y, true, dt);
-          publishRiderSeat({ ...seat, y: this.seatY });
+          const fr = frameRider({ playerMounted: !!rider?.mounted, horseMounted: !!h.mounted, anim: rider?.anim ?? '', saddle: seat.y, prev: this.seatY, dt });
+          this.seatY = fr.y;
+          publishRiderSeat({ ...seat, y: fr.y, live: true });
         }
       }
       const lands = m.userData.horseLandings as { x: number; y: number; z: number }[] | undefined;
@@ -707,7 +709,7 @@ export class FaunaView {
       applyMoveCue(m, h, performance.now() / 1000); // ==== LEAD ==== HORSE-2 4b rear / piaffe
     }
     if (!this.rideMesh) {
-      this.seatY = riderSeatY(this.seatY, 0, false, dt);
+      this.seatY = frameRider({ playerMounted: false, horseMounted: false, anim: '', saddle: 0, prev: this.seatY, dt }).y;
       publishRiderSeat({ y: this.seatY, pitch: 0, roll: 0, loin: 0, lead: 1, hands: 0, live: false }); // ==== GROK ==== hips ease off the saddle, they do not drop through it
     }
     if (!this.groundFx) { this.groundFx = new HorseGroundFx(); this.group.add(this.groundFx.group); }

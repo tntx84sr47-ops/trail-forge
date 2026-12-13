@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   brakeSlide,
+  dustBurst,
+  frameRider,
   hairFlutter,
   hoofMark,
+  horseCoatOn,
   horseFxOn,
   idleLife,
   jumpHeight,
@@ -125,5 +128,38 @@ describe('horse fx', () => {
     expect(worst).toBeLessThan(0.05);
     expect(y).toBeLessThan(0.02);
     expect(Number.isFinite(y)).toBe(true);
+  });
+
+  it('a cleared horse flag still seats the rider on a mid-hop saddle', () => {
+    expect(horseCoatOn('')).toBe(true);
+    expect(horseCoatOn('?horsecoat=0')).toBe(false);
+    const one = frameRider({
+      playerMounted: true,
+      horseMounted: false,
+      anim: 'ride_horse',
+      saddle: 0.42,
+      prev: 0.39,
+      dt: 1 / 60,
+    });
+    expect(one.held).toBe(true);
+    expect(one.y).toBeCloseTo(0.42, 2);
+    let y = 0.1;
+    for (let i = 0; i < 30; i++) {
+      y = frameRider({ playerMounted: true, horseMounted: false, anim: 'idle', saddle: 0.42, prev: y, dt: 1 / 60 }).y;
+    }
+    expect(y).toBeCloseTo(0.42, 2);
+    const off = frameRider({ playerMounted: false, horseMounted: false, anim: 'idle', saddle: 0.42, prev: 0.42, dt: 1 / 60 });
+    expect(off.held).toBe(false);
+    expect(off.y).toBeLessThan(0.42);
+  });
+
+  it('sand and a dry road throw a thicker hoof cloud than grass', () => {
+    const sand = dustBurst('sand');
+    const road = dustBurst('stone');
+    const grass = dustBurst('grass');
+    expect(sand.n).toBeGreaterThan(grass.n);
+    expect(sand.scale).toBeGreaterThan(grass.scale);
+    expect(road.n).toBe(sand.n);
+    expect(dustBurst('water').n).toBe(0);
   });
 });

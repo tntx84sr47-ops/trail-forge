@@ -122,3 +122,30 @@ The extra 176 triangles are the eyes, ears and nostrils. The horse's draw groups
 3. A real eyelid crease in the head sculpt would read better than a cap parented to the eye.
 4. The harness and the sim disagree about `mounted` for one frame. The seat ease covers it; the sim should not clear the flag before the view reads it.
 5. The white horse model that appears up close is a separate mesh. It is not this LOD, and it is still worth counting in the 146.
+
+## 2026-12-13 — saddle flag, hoof dust, coats (Grok)
+
+**What changed.** Stacked on the far LOD.
+
+- The sim no longer leaves the horse flag down while the player is still riding. `holdMount` runs at the end of the horse tick, and the view treats player, horse, or the ride anim as enough to keep the saddle. A mid-hop frame with the horse flag cleared and the player still mounted publishes the saddle itself: 0.42 m. The e2e read that number back (`live: true`, y 0.421).
+- Dust is a cloud at each hoof. Sand and dry stone throw more, larger motes than grass. On the gallop frame they read as a pale cloud under the feet.
+- The far horse is one shared material. The head sculpt has an eyelid crease, and the lid still blinks over the eye.
+- Coats and markings are vertex colours on the same batch: bay, black, grey, socks, blaze. `?horsecoat=0` forces bay with no marking. No extra draw.
+
+**What I saw** at 956×440, UI hidden on the portrait and the ride:
+
+- `docs/shots/horse-portrait-956x440.png` — the head close, from in front and below, eyes and ears in frame, no HUD. The neck and some of the world are still in the phone frame.
+- `docs/shots/horse-rider-gallop-956x440.png` — the rider seated on a galloping horse, dust under the hooves.
+- `docs/shots/horse-coat-bay-956x440.png`, `horse-coat-black-956x440.png`, `horse-coat-grey-956x440.png` — blaze on the bay, a dark coat, grey with white socks.
+
+Camp draws with two horses stayed under 146 (88 with the third sculpt off, 74 with it on). Near 14,313 triangles, far 3,108.
+
+**Not verified.** A real iPhone. The portrait is a close head, not a studio crop with the world removed.
+
+**Proposals**
+
+1. The far counter still listed 2 batches after the shared material. Worth one more look at which part refuses the key.
+2. Socks are a vertex fade. A sharp sock line would read faster than the soft one.
+3. The portrait camera is still fighting the horse's transparency when it gets inside the mesh. A fixed head socket would make the marketing frame repeatable.
+4. Dust on mud should be a darker puff, not the sand colour.
+5. The rider in the gallop frame sits a little far forward on the withers. The saddle point can come back 10 cm.

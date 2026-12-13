@@ -98,14 +98,14 @@ export class AnimalRigMotion {
     this.root.userData.horseLoinAngle=pose.loin;
     if(loin)loin.rotation.z=pose.loin;
     const lands=this.root.userData.horseLandings as {x:number;y:number;z:number}[]|undefined??(this.root.userData.horseLandings=[] as {x:number;y:number;z:number}[]);
+    const hooves=this.root.userData.horseHoofPos as {x:number;y:number;z:number}[]|undefined??(this.root.userData.horseHoofPos=[{x:0,y:0,z:0},{x:0,y:0,z:0},{x:0,y:0,z:0},{x:0,y:0,z:0}]);
     lands.length=0;
-    if(pose.speed>0.35){
-      for(let i=0;i<4;i++){
-        const hoof=pose.hooves[i]!;
-        if(!hoof.landed)continue;
-        const w=hoofWorld(s.x,s.z,s.yaw,scale,i,hoof.forward);
-        lands.push({x:w.x,y:baseY,z:w.z});
-      }
+    for(let i=0;i<4;i++){
+      const hoof=pose.hooves[i]!;
+      const w=hoofWorld(s.x,s.z,s.yaw,scale,i,hoof.forward);
+      const spot=hooves[i]!;
+      spot.x=w.x;spot.y=baseY;spot.z=w.z;
+      if(pose.speed>0.35&&hoof.landed)lands.push({x:w.x,y:baseY,z:w.z});
     }
     const info=this.root.userData.horseGait as {phase:number;speed:number;gait:string;suspension:number;bob:number;pitch:number;head:number;loin:number;lead:number;walk:number;trot:number;canter:number;gallop:number}|undefined??(this.root.userData.horseGait={phase:0,speed:0,gait:'idle',suspension:0,bob:0,pitch:0,head:0,loin:0,lead:1,walk:0,trot:0,canter:0,gallop:0});
     info.phase=pose.phase;info.speed=pose.speed;info.gait=pose.gait;info.suspension=pose.suspension;info.bob=pose.bob;info.pitch=pose.pitch;info.head=pose.head;info.loin=pose.loin;info.lead=pose.lead;

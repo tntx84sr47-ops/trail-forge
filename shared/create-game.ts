@@ -70,7 +70,7 @@ import { tradeQty, takeTrade, giveTrade } from './market-take.ts'; // ==== ITEMS
 import { courierExplored } from './courier.ts'; // ==== LEAD ==== G-8c
 import { journalCrafted } from './craft-journal.ts'; // ==== LEAD ==== CRAFT-2 §6.2
 import { nearestSignpost, discoveredPosts, updateDiscovery, HORSE_BY_SECONDS } from './travel.ts';
-import { aaRideMul, ensureHorseAa, feedHorse, horseBagPut, horseBagTake, horseTakeDamage, startHorseDash, summonHorseNear, tickHorseAa } from './horse-aa.ts'; // ==== GROK:horseAa ====
+import { aaRideMul, ensureHorseAa, feedHorse, holdMount, horseBagPut, horseBagTake, horseTakeDamage, startHorseDash, summonHorseNear, tickHorseAa } from './horse-aa.ts'; // ==== GROK:horseAa ====
 import { claimNearestSpawn, claimSpawnFromBuild, clearSpawnIfBuild, respawnAt } from './spawn-bed.ts'; // ==== GROK:spawnBed ====
 import { defaultParental, hashPin, verifyPin, needsPinFor, shouldRemindBreak, inQuietHours } from './parental.ts';
 import { validateChatMessage, validateNickname } from './chat.ts';
@@ -1669,6 +1669,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (isHost) tickHorseCare(state, dt); // ==== WORLD ==== WQ3 H6a hooves wear on rides, stabled horses heal
       if (isHost) tickHorseRetire(state, dt, pending, terrainCtx); // ==== WORLD ==== WQ3 H6b retired horses graze, cared for, never ridden
       if (isHost) tickHorseHitch(state, dt, pending, terrainCtx); if (P) hitchRider(state, pending); // ==== WORLD ==== WQ3 H7 tied horses stand at the rail and drink
+      holdMount(state); // ==== GROK ==== a cleared horse flag must not drop the rider before the frame reads the saddle
       if (isHost) rumourKept(state, pending); // ==== WORLD ==== WQ4 A8 a found rumoured place: '?' → heard, toast
       if (isHost) tickCartTow(state, heightAt); // ==== WORLD ==== WQ3 H8 the hitched cart trails on its shaft; the drawn cart follows
       if (isHost) tickFerry(state, terrainCtx, pending); // ==== WORLD ==== WQ3 B2 the Lakeside ferry keeps its timetable

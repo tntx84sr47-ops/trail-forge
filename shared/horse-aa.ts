@@ -220,6 +220,21 @@ export function startHorseDash(state: GameState): boolean {
  * Tick dash timers + Follow mode (ArcheAge pet follow while you walk).
  * Call once per host frame after player move.
  */
+/**
+ * The view reads the saddle after this tick. A horse system may clear only one of the
+ * two flags; if the player is still riding, both stay set so the hips are not dropped
+ * for that frame.
+ */
+export function holdMount(state: GameState): void {
+  const riding = !!(state.player.mounted || state.player.anim === 'ride_horse');
+  if (!riding) return;
+  const h = state.horses.find((x) => x.mounted) ?? state.horses.find((x) => x.tamed && x.summoned !== false);
+  if (!h) return;
+  h.mounted = true;
+  state.player.mounted = true;
+  state.player.anim = 'ride_horse';
+}
+
 export function tickHorseAa(
   state: GameState,
   dt: number,
