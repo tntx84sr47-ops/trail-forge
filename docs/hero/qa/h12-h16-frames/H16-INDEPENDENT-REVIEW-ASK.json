@@ -1,33 +1,48 @@
 {
-  "utc": "2026-12-13T10:46:27.974311Z",
+  "utc": "2026-12-13T10:54:43.867726Z",
   "to": "H16 independent reviewer",
   "from": "Cursor Lead",
-  "tip_pre_commit": "b1f49009c",
+  "tip": "513b4ba1c",
   "status": {
     "framing": "PASS",
     "contact": "HOLD",
     "device": "UNKNOWN",
-    "error_toast": "FIXED",
-    "tip_residual": "PLATEAU ACK"
+    "error_toast": "FIXED"
   },
-  "evidence_chrome": "force-hide #ui-root via scripts/hero/h16-evidence-chrome.mjs",
-  "tack": "measure URLs use ?tack=0 so legacy saddle/blanket visible for seat clearance judgment",
-  "primary_frames": [
-    "mount-holdend-side-tack0.png",
-    "mount-holdend-reins-tack0.png",
-    "mount-holdend-seat-tack0.png",
-    "mount-holdend-thigh-tack0.png",
-    "mount-live-lift190-side.png",
-    "mount-live-lift190-reins.png"
+  "frozen": [
+    "RIDER_LIFT 1.90",
+    "REIN_CLAMP 0.40",
+    "REIN_RADIUS 0.07",
+    "CARRY_ADDUCT \u00b1139",
+    "MOUNT_THIGH X62/Y66",
+    "MOUNT_CALF_X -40"
   ],
-  "metrics_held": {
+  "free_pose_landed": [
+    "MOUNT_CALF_Y 30",
+    "MOUNT_FOOT -28/\u00b114",
+    "evidence chrome helper",
+    "?tack=0 legacy saddle"
+  ],
+  "metrics": {
     "clearSaddleM": 0.198,
     "withers": 0.282,
-    "carry_torso": 0.115,
-    "carry_legs": 0.236,
+    "carry": [
+      0.115,
+      0.236
+    ],
     "gather_palm": 0.076,
     "craft_palm": 0.075
   },
-  "request": "Formal visual re-review of mount hold-end contact with UI-clean frames and legacy saddle visible. Do NOT retune locked scalars. Contact remains HOLD until review. No Pages.",
+  "primary_frames": [
+    "mount-calfy30-side.png",
+    "mount-calfy30-thigh.png",
+    "mount-calfy30-front.png",
+    "mount-holdend-side-tack0.png",
+    "mount-holdend-seat-tack0.png",
+    "mount-holdend-reins-tack0.png",
+    "carry-close-956x440.png",
+    "carry-side-956x440.png"
+  ],
+  "request": "Formal visual contact judgment. Do not retune frozen scalars. No Pages.",
   "pages_dispatch": false
 }

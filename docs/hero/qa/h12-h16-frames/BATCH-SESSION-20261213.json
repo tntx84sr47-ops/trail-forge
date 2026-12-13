@@ -1,16 +1,19 @@
 {
-  "utc": "2026-12-13T10:46:27.974311Z",
-  "session": "large-packet-continue",
+  "utc": "2026-12-13T10:54:43.867726Z",
+  "tip": "513b4ba1c",
   "landed": [
-    "shared h16-evidence-chrome helper + vitest guard",
-    "measure scripts ?tack=0 for legacy saddle visibility",
-    "UI-clean tack0 hold-end multi-angle frames",
-    "gather/craft/carry/mount remasures held"
+    "ui chrome helper",
+    "tack=0 saddle evidence",
+    "foot tuck",
+    "calf-Y 30 under locks",
+    "remasures held",
+    "coord+w01 bumps"
   ],
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",
-    "device": "UNKNOWN"
+    "device": "UNKNOWN",
+    "toast": "FIXED"
   },
   "pages_dispatch": false
 }
