@@ -995,3 +995,6 @@ Run: 118 files / 179 tests at 956x440, 2 workers, fresh server bundle + room ser
 - ART/LEAD — r9-art R9.3/R9.4/R9.5 (390x844 portrait, ?gpu=1): wood_chips ribbon 0, craft tile / HP icon selectors time out in portrait; HP icon is there in landscape. Not dug further.
 - b1-dungeon (two phones): «mini-boss» room never reached alone too; not dug further.
 **Not defects:** d1-live, m5-online, r3-known-issues, cq4-coop-reconnect red only under 2-worker load (green alone, d1/m5 need the :8791 room server like Nightly live). L11 stick-held tap specs: red alone too, BUT equally red on 1ecb1575 (the commit that wrote them, 4/4) — SwiftShader CDP timing vs the 500 ms tap rescue, not a regression I can show; a real-phone check by the owner is the only proof.
+
+## 2026-12-13 LIVEOPS → LEAD / HERO / ART: PERF-ATTRIB results
+See docs/perf/PERF-ATTRIB-2026-12-13.md. LEAD: HabitatArtView needs a triangle budget (cave door high: 184.6k habitat tris of 300k frame); a 10-line patch with measured effect is in the doc, your file so not applied. HERO: rig 11.7k→25.9k tris. Agent07: village yard layer 30k.
