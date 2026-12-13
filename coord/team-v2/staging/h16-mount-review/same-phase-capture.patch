@@ -1,0 +1,89 @@
+--- a/scripts/hero/h12-h16-mount-onhorse.mjs
++++ b/scripts/hero/h12-h16-mount-onhorse.mjs
+@@ -2,7 +2,13 @@
+ import { chromium } from '@playwright/test';
+ import { mkdir, writeFile } from 'fs/promises';
+ 
+-const out = 'docs/hero/qa/h12-h16-frames';
++const out = process.env.TF_MOUNT_OUT ?? 'docs/hero/qa/h12-h16-frames';
++const rawSeek = process.env.TF_MOUNT_SEEK;
++const seek = rawSeek === undefined ? null : Number(rawSeek);
++if (seek !== null && (!Number.isFinite(seek) || seek < 0 || seek >= 1)) {
++  throw new Error('TF_MOUNT_SEEK must be a fraction in [0, 1)');
++}
++const shotSamples = [];
+ await mkdir(out, { recursive: true });
+ const browser = await chromium.launch({
+   headless: true,
+@@ -78,7 +84,7 @@
+   null,
+   { timeout: 15000 },
+ );
+-await page.evaluate(() => {
++await page.evaluate((seek) => {
+   for (const n of ['char-adam', 'char-jacqueline-ai']) {
+     const o = window.__tf.scene.getObjectByName(n);
+     if (o) o.visible = false;
+@@ -86,10 +92,11 @@
+   const h = window.__tf.scene.getObjectByName('char-hero-adult')?.userData?.heroV2?.h12;
+   const act = h?.action;
+   if (act) {
+-    act.time = (act.getClip()?.duration || 1) * 0.55;
++    act.time = (act.getClip()?.duration || 1) * (seek ?? 0.55);
++    if (seek !== null) act.paused = true;
+     h.mixer.update(0);
+   }
+-});
++}, seek);
+ await page.waitForTimeout(450);
+ const ropeStats = await page.evaluate(() => window.__tfRopes ?? null);
+ const pCam = async (eye, look, file) => {
+@@ -97,7 +104,17 @@
+     window.__tf.camAt(eye, look);
+   }, { eye, look });
+   await page.waitForTimeout(220);
+-  await page.screenshot({ path: `${out}/${file}` });
++  await page.screenshot({ path: out + '/' + file });
++  shotSamples.push(await page.evaluate((file) => {
++    const tf = window.__tf;
++    const v2 = window.__tfHeroV2;
++    const action = tf.scene.getObjectByName('char-hero-adult')?.userData?.heroV2?.h12?.action;
++    return {
++      file, clip: v2.h12Clip, mounted: tf.state.player.mounted,
++      time: action?.time ?? null, duration: action?.getClip().duration ?? null,
++      paused: action?.paused ?? false,
++    };
++  }, file));
+ };
+ const pos = await page.evaluate(() => {
+   const p = window.__tf.state.player.position;
+@@ -148,6 +165,18 @@
+   [pos.x, pos.y + 0.95, pos.z],
+   'mount-onhorse-thigh-956x440.png',
+ );
++if (seek !== null) {
++  await pCam(
++    [pos.x - rx * 3.5 - fx * 0.4, pos.y + 0.95, pos.z - rz * 3.5 - fz * 0.4],
++    [pos.x, pos.y + 0.95, pos.z],
++    'mount-onhorse-thigh-left-956x440.png',
++  );
++  if (shotSamples.some((shot) => !shot.mounted || shot.clip !== 'mount' ||
++      !shot.paused || shot.time == null || shot.duration == null ||
++      Math.abs(shot.time - seek * shot.duration) > 0.001)) {
++    throw new Error('Mismatched mounted capture phase: ' + JSON.stringify(shotSamples));
++  }
++}
+ const stats = await page.evaluate(() => ({
+   clip: window.__tfHeroV2.h12Clip,
+   playing: window.__tfHeroV2.h12Playing,
+@@ -195,7 +224,9 @@
+     ropeStats,
+     stats,
+     reinProbe,
+-    shots: ['mid', 'close', 'side', 'front', 'thigh'],
++    shots: seek === null ? ['mid', 'close', 'side', 'front', 'thigh'] : ['mid', 'close', 'side', 'front', 'thigh', 'thigh-left'],
++    shotSamples,
++    frozenSeek: seek,
+     seat: 'astride + riderLift 1.55; horse back-offset 0.18 (mid-barrel) + wide thigh/calf wrap',
+     reins: 'short palm→withers tubes clamped to 0.16m (held-grip read)',
+     fade: 'ridden horse skipped in fadeNearBodies (opaque seat read)',
