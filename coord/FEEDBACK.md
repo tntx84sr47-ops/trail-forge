@@ -66,3 +66,31 @@ Proposals:
 2. Lift the world prompt above the hero's head by another metre when it would cover the face.
 3. One card only: if the toddler beat is up, hide the ride hint until they are off.
 4. Let a parent turn ridefeel, the prompt button, and the toddler beat off in Settings, not only with a URL.
+
+2026-12-13 | Grok | Camera: the four notes above, then a boom that stays out of solids, a crown that steps aside, finger orbit and pinch, and a side view for a talk.
+
+Done from the list above: 1, 2, 3 and 4.
+- For the first half-second after you mount, a line at the top says the camera is catching up behind you (RU: «Камера догоняет и встаёт за спину»).
+- If the world prompt would sit on the face, it moves up.
+- While the toddler Dismount card is up, the ride hint stays hidden.
+- Settings → Controls has the same four switches as the URL: camera, ride feel, the prompt button, the toddler beat. A URL still wins. They are remembered on this phone.
+
+Camera (`?cam=0` is the old boom; a person gets the new one; a headless test stays on the old one unless `?cam=1`):
+- The boom shortens when it would sit inside a trunk, a stone or a wall. It does not slide sideways out of a rock.
+- A crown between the lens and the hero shrinks out of the line and grows back. The whole forest shares one material, so one tree cannot turn to glass without fading every tree of that kind.
+- One finger on the look side orbits the camera. Two fingers pinch to zoom (about 2.4–9 m). When the finger lifts, the view eases back behind the hero. Aiming still turns the body.
+- In a conversation the camera eases to a side view of the two speakers.
+
+Still rough:
+- The before shot (`?cam=0`) has a dark crown filling the left of the frame. The after shot is the same place with that crown gone, so the path and the hero read. It is a shrink, not a glassy tree.
+- Pulling in for a stone that was parked in the boom does bring the camera closer. A wide crown whose origin is off the line can still cover the hero's legs.
+- The talk frame is from the side, and a crown can still sit between the two people.
+- The four Settings switches are under the "who is playing" cards. On a 440px-tall phone you have to scroll the panel to see them.
+- The glide line and the one-time ride hint can both be on screen for that first second. The toddler card is the case that hides the ride hint.
+
+Proposals:
+1. A per-tree glass, so the crown stays and you see through it, instead of it shrinking away. That needs a shader the shared forest material can carry one instance at a time.
+2. The first pinch should say "two fingers zoom" once. Nothing on screen says so now.
+3. In a talk, step the camera sideways until the line between the two speakers is clear of crowns.
+4. Put the four switches inside "Look and camera", already open, so a parent does not have to scroll past the profile cards.
+5. When the boom pulls in close, lift the world prompt again. Ninety-six pixels is not always enough when the tree fills the frame.

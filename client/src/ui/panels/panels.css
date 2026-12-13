@@ -2637,6 +2637,23 @@ body:has(#tf-gather-prof:not([hidden])) .tf-chat-dock { bottom: calc(max(10px, e
   box-shadow: 0 4px 16px rgba(0, 0, 0, .45);
 }
 .tf-ride-hint[hidden] { display: none !important; }
+.tf-cam-glide {
+  pointer-events: none;
+  position: fixed;
+  left: 50%;
+  top: calc(max(6px, env(safe-area-inset-top)) + 46px);
+  transform: translateX(-50%);
+  z-index: 80;
+  max-width: min(460px, calc(100vw - 24px));
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(20, 28, 22, .88);
+  border: 2px solid #d7e2c8;
+  color: #f4fff0;
+  font: 700 14px Outfit, system-ui, sans-serif;
+  text-align: center;
+}
+.tf-cam-glide[hidden] { display: none !important; }
 
 .tf-controls-help {
   position: fixed;

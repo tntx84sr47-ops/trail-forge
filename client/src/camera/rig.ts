@@ -2,7 +2,9 @@ import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
 import { aimCamera, RANGED_TOOLS } from '@shared/aim.ts';
 import { cameraEaseShift, rideFollow } from '@shared/ride-controls.ts'; // ==== GROK ====
-import { rideFeelOn } from '../ui/play-flags.ts'; // ==== GROK ====
+import { rideFeelOn, camOn } from '../ui/play-flags.ts'; // ==== GROK ====
+import { boomDist, orbit } from './gestures.ts'; // ==== GROK ====
+import { occludeDist, talkCam, type Sphere } from '@shared/camera-play.ts'; // ==== GROK ====
 
 import { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies } from './bodies';
 export { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies };
@@ -22,12 +24,16 @@ export class CameraRig {
   private ads = 0;
   private readonly adsPos = new THREE.Vector3();
   private readonly adsLook = new THREE.Vector3();
+  private readonly talkAt = new THREE.Vector3();
+  private readonly talkLook = new THREE.Vector3();
   private shakeAmp = 0;
   private shakeT = 0;
   private shakeDur = 0;
   /** ==== LEAD ==== CRAFT-2: 1 while the hero works at a station: the boom eases 15 % closer so the hands read. Set by main.ts. */
   craftLean = 0;
   private lean = 0;
+  /** Nearby trunks, rocks and walls the boom must not enter. Set each frame from main. */
+  cover: Sphere[] = [];
 
   constructor() {
     // Spec G7: FOV 60, distance 5.5 — hero sits in lower third
@@ -78,8 +84,9 @@ export class CameraRig {
       return;
     }
 
-    const yaw = p.yaw;
-    const pitch = p.pitch;
+    const orb = camOn() ? orbit() : { yaw: 0, pitch: 0 };
+    const yaw = p.yaw + orb.yaw;
+    const pitch = p.pitch + orb.pitch;
     const back = new THREE.Vector3(
       -Math.sin(yaw) * Math.cos(pitch),
       // ~2.2 m eye height feel: boom lifts above shoulders; keep crowns in frame
@@ -91,12 +98,16 @@ export class CameraRig {
     this.ray.set(head, back);
     this.lean += (this.craftLean - this.lean) * (snap ? 1 : 1 - Math.pow(0.04, dt)); // ==== LEAD ==== CRAFT-2 craft lean
     const fol = rideFollow({ mounted: !!p.mounted, gear: p.rideGear, ease: p.rideEase ?? 0, feel: rideFeelOn() }); // ==== GROK ====
-    const boom = (this.showcase?.dist ?? this.distance * (1 - 0.15 * this.lean)) + fol.boom;
+    const boom = (this.showcase?.dist ?? (camOn() ? boomDist() : this.distance) * (1 - 0.15 * this.lean)) + fol.boom;
     this.ray.far = boom + 0.35;
     const hits = this.ray.intersectObjects(colliders, true);
     let want = boom;
     if (hits.length) {
       want = Math.max(this.minDist, hits[0].distance - 0.4);
+    }
+    if (camOn() && this.cover.length) { // ==== GROK ==== trunks, rocks, walls
+      const occ = occludeDist(head.x, head.y, head.z, back.x, back.y, back.z, want, this.cover);
+      if (occ < want) want = Math.max(this.minDist, occ);
     }
     // Smooth boom length so camera eases out of trunks/buildings
     if (snap) {
@@ -158,6 +169,16 @@ export class CameraRig {
       this.adsLook.copy(this.adsPos).addScaledVector(new THREE.Vector3(c.dir.x, c.dir.y, c.dir.z), 60);
       this.camera.position.lerp(this.adsPos, this.ads);
       this.look.lerp(this.adsLook, this.ads);
+    }
+    if (camOn() && game.state.dialog && !snap && this.ads < 0.2) { // ==== GROK ==== talk from the side
+      const npc = game.state.npcs.find((n) => n.id === game.state.dialog!.npcId);
+      if (npc) {
+        const t = talkCam(head.x, head.y, head.z, npc.x, npc.z);
+        this.talkAt.set(t.x, t.y, t.z);
+        this.talkLook.set(t.lx, t.ly, t.lz);
+        this.camera.position.lerp(this.talkAt, 0.08);
+        this.look.lerp(this.talkLook, 0.08);
+      }
     }
     this.camera.lookAt(this.look);
   }

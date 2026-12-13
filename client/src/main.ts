@@ -17,6 +17,8 @@ import { autoYawBehind } from './input/camera-feel.ts'; // ==== GROK ====
 import { rideFeelOn } from './ui/play-flags.ts'; // ==== GROK ====
 import { rideSteer, stepRideGear } from '@shared/ride-controls.ts'; // ==== GROK ====
 import { toddlerHold } from './ui/toddler-dismount.ts'; // ==== GROK ====
+import { camLook } from './camera/gestures.ts'; // ==== GROK ====
+import { syncCamPlay } from './camera/sync.ts'; // ==== GROK ====
 const touchLook = new LookSmoother(); // ==== LEAD ====
 let gallopKey = false; // ==== GROK ==== Shift while Gallop is the burst, once per press
 import { carryFit, type CarryFit } from './actors/carry-fit.ts'; // ==== LEAD ====
@@ -1378,10 +1380,13 @@ function frame(now: number) {
   const tl = touchLook.take(dt, game.state.player.aiming ? 0.05 : 0.035);
   // ==== LEAD end ====
   { const fr = bossRender.sling.friction(game.state); tl.dx *= fr; tl.dy *= fr; } // ==== COMBAT ==== RANGED-1 R3 touch aim friction (x0.6 near a target)
-  yaw -= (tl.dx + deskState.lookDx) * lookSense;
+  const eatLook = camLook(tl.dx, tl.dy, dt, !!game.state.player.aiming); // ==== GROK ==== finger orbit, then back behind
+  const ldx = (eatLook ? 0 : tl.dx) + deskState.lookDx;
+  const ldy = (eatLook ? 0 : tl.dy) + deskState.lookDy;
+  yaw -= ldx * lookSense;
   pitch = Math.max(
     game.state.player.aiming ? -ADS_PITCH : -1.1,
-    Math.min(game.state.player.aiming ? ADS_PITCH : 1.1, pitch + (tl.dy + deskState.lookDy) * lookSense * lookInvertY),
+    Math.min(game.state.player.aiming ? ADS_PITCH : 1.1, pitch + ldy * lookSense * lookInvertY),
   );
   hud.controls.lookDx = deskState.lookDx = 0;
   hud.controls.lookDy = deskState.lookDy = 0;
@@ -1757,6 +1762,7 @@ function frame(now: number) {
   bossRender.kick(camRig.camera, dt); // ==== COMBAT ==== K5 Hardcore melee camera kick (feel.ts MELEE_FEEL)
   wire.update(dt);
   updateForestLod(trees, camRig.camera.position, gfx.p.treeNear);
+  syncCamPlay(game, camRig, trees); // ==== GROK ====
   bench?.update(now, camRig.camera);
   if (bench) applyBenchOff(); // ==== LEAD ==== WD-1 A/B switches
   if (shotSpot) placeOnSpot(game, shotSpot, camRig.camera);

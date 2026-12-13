@@ -1,12 +1,44 @@
 /**
  * Switches for the new touch behaviour. `?name=0` turns one off, `?name=1` forces it on.
- * `robot` means a headless test (navigator.webdriver) stays on the old path unless the spec asks.
+ * A saved Settings checkbox is next. `robot` means a headless test stays on the old path
+ * unless the spec asks.
  */
+const STORE = 'tf.play.flags';
+
+export function playFlag(name: string): boolean {
+  try {
+    const j = JSON.parse(localStorage.getItem(STORE) || '{}') as Record<string, unknown>;
+    if (typeof j[name] === 'boolean') return j[name] as boolean;
+  } catch {
+    /* empty store */
+  }
+  return true;
+}
+
+export function setPlayFlag(name: string, on: boolean): void {
+  try {
+    const j = JSON.parse(localStorage.getItem(STORE) || '{}') as Record<string, unknown>;
+    j[name] = on;
+    localStorage.setItem(STORE, JSON.stringify(j));
+  } catch {
+    /* blocked storage: the URL still works */
+  }
+}
+
 export function switched(name: string, robot = false): boolean {
   try {
     const q = new URLSearchParams(location.search).get(name);
     if (q === '0') return false;
     if (q === '1') return true;
+    const saved = (() => {
+      try {
+        const j = JSON.parse(localStorage.getItem(STORE) || '{}') as Record<string, unknown>;
+        return typeof j[name] === 'boolean' ? (j[name] as boolean) : null;
+      } catch {
+        return null;
+      }
+    })();
+    if (saved !== null) return saved;
     if (robot && typeof navigator !== 'undefined' && navigator.webdriver) return false;
   } catch {
     /* no location */
@@ -32,4 +64,9 @@ export function rideFeelOn(): boolean {
 /** Toddler must tap Dismount once. Off in automation unless ?todbeat=1. */
 export function toddlerBeatOn(): boolean {
   return switched('todbeat', true);
+}
+
+/** New camera: avoid solids, pinch, return behind, talk framing. On for a person. ?cam=0 is the old boom. A headless test stays on the old boom unless ?cam=1. */
+export function camOn(): boolean {
+  return switched('cam', true);
 }
