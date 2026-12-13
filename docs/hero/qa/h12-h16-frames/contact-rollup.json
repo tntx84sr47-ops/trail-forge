@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T07:30:00.000Z",
-  "tip": "34efda203",
+  "utc": "2026-12-13T07:55:00.000Z",
+  "tip": "494135292",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -91,5 +91,11 @@
     "mount-onhorse-thigh-956x440.png",
     "mount-onhorse-side-956x440.png"
   ],
-  "batchSession": true
+  "batchSession": true,
+  "w01": {
+    "branch": "cursor/w01-hist-geo-gis-d20c",
+    "tip": "ce0cf3f9c",
+    "r40": "HOLD",
+    "roman_relevance": "punti retagged via luogo/definizion"
+  }
 }
