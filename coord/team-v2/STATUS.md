@@ -1,21 +1,18 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-13 (America/New_York) (2026-12-13T09:44:49Z)
+Refresh 2026-12-13 (America/New_York) (2026-12-13T10:40:36Z)
 
 ## Live visual PASS
 - Seat: riderLift **1.90** (thighs visible)
-- Reins: clamp **0.40** leather lines visible
+- Reins: clamp **0.40** / radius **0.07** leather lines visible (UI-clean frames)
 - LoopOnce hold: actionTime clamped **15.375** (receipt)
 
 ## Metrics
-Carry torso 0.112 / legs 0.238 · Mount clearSaddle 0.198 / withers 0.282
+Carry torso 0.115 / legs 0.236 · Mount clearSaddle 0.198 / withers 0.282
 
 ## W01
 R40 HOLD · FLOR-B01 GPS **NOT** approved
 
 Public release **not** dispatched.
 
-## Lead batch (2026-12-13T09:43:00Z)
-Main tip `a3cd85be7` — Error toast FIXED (setPointerCapture). W01 `7a0266063` HOLD. Contact still HOLD; framing PASS.
-
-## Batch session (2026-12-13T10:27:28Z)
-Tip `fde1f2a2a`. See `docs/hero/qa/h12-h16-frames/BATCH-SESSION-20261213.json`. Error toast FIXED. Contact HOLD. W01 R40 HOLD.
+## Lead batch (2026-12-13T10:40:36Z)
+Main tip `237a5170c` — UI-clean hold-end multi-angle + carry remasure held. Error toast FIXED. Contact HOLD; framing PASS. W01 R40 HOLD.
