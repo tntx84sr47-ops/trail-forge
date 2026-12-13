@@ -90,3 +90,18 @@ export function healthDot(last: HealthLast | null, now: number, lang: 'ru' | 'en
   if (now - last.at > HEALTH_DOT_STALE_MS) return { level: 'stale', color: '#8a948f', title };
   return { level: last.level, color: LEVEL_COLOR[last.level], title };
 }
+
+/** E2E-SWEEP-REST: the card reads /health every 10 s; a read still in flight when the card is closed (or overtaken by a
+    newer read on a slow line) must not paint or remember its level afterwards — it would overwrite a newer fact (the
+    🩺 dot turned back to «ok» after the card was closed). begin() before the fetch, current(t) after it. */
+export function readGate(): { begin: () => number; current: (t: number) => boolean; close: () => void } {
+  let last = 0;
+  let open = true;
+  return {
+    begin: () => ++last,
+    current: (t) => open && t === last,
+    close: () => {
+      open = false;
+    },
+  };
+}
