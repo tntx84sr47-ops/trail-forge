@@ -1,0 +1,62 @@
+{
+  "utc": "2026-12-13T01:25:00.000Z",
+  "branch": "cursor/w01-hist-geo-gis-d20c",
+  "tip": "556291039+",
+  "scope": "Design coordination only — local FLOR-B01 metre rules. NOT a GPS/EPSG placement.",
+  "florB01": {
+    "sizeM": [24, 24],
+    "epochDesign": "AD130",
+    "anchor": null,
+    "origin": "local (0,0) — W02 movable H3"
+  },
+  "inputs": {
+    "triage": "roman_relevance_triage.json",
+    "taggedSlices": [
+      "slices/scavi_aree_florentia_core_epsg3003_roman_tagged.geojson",
+      "slices/scavi_punti_florentia_core_epsg3003_roman_tagged.geojson"
+    ]
+  },
+  "rules": [
+    {
+      "id": "EX-later-overlay",
+      "roman_relevance": "later_overlay",
+      "action": "hard_exclude_as_roman_ground_truth",
+      "count": 50,
+      "note": "Medieval/Renaissance fabric (Duomo, churches, Uffizi…). Do not treat dig footprints as AD130 surface."
+    },
+    {
+      "id": "EX-attested-buffer",
+      "roman_relevance": "attested_roman_context",
+      "action": "keep_clear_of_H3_block_until_survey_tie",
+      "count": 15,
+      "note": "Forum/theatre/baths/Signoria-zone pointers — FLOR-B01 must stay outside these monument buffers once georeferenced; until R40, keep movable plot away from named monument labels in design docs only."
+    },
+    {
+      "id": "KEEP-street-topology",
+      "roman_relevance": "reconstructed_candidate",
+      "action": "prefer_forum_facing_block_outside_monuments",
+      "count": 22,
+      "note": "Cardo/decumanus name hits — topology guidance for W02 exterior orientation, not surveyed street width."
+    },
+    {
+      "id": "HOLD-unknown",
+      "roman_relevance": "unknown",
+      "action": "no_claim",
+      "count": 189,
+      "note": "Specialist pass required before any exclusion or acceptance."
+    }
+  ],
+  "w02Guidance": {
+    "allowedNow": "Local 24×24m H3 design with doors/yard; origin local; no historical GPS",
+    "blockedUntilSecondLeadAck": [
+      "Fixed EPSG origin",
+      "DTM height sampling for parcel",
+      "Polygon boolean against municipal scavi in world metres"
+    ]
+  },
+  "crsGate": {
+    "r40Grid": "35160622_47161840_R40_F00.gsb missing / not open-license via PROJ",
+    "ballparkResidualM": 75.95,
+    "status": "REJECT_placement"
+  }
+}

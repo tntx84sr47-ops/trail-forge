@@ -34,6 +34,12 @@ and summary `…/roman_relevance_triage.json`.
 
 **Not** surveyed AD130 footprints. Does **not** unlock FLOR-B01 GPS.
 
+## FLOR-B01 exclusion rules (design-only)
+
+Local metre planning rules derived from triage classes:  
+`coord/team-v2/staging/w01-florentia-gis/FLOR-B01-EXCLUSION-RULES.json`  
+Hard-exclude `later_overlay` as Roman ground truth; keep H3 clear of `attested_roman_context` until survey tie; `unknown` = no claim. **Still no EPSG anchor.**
+
 ## Placement status
 
 - EPSG:3003↔6707 authoritative grid `35160622_47161840_R40_F00.gsb`: **missing** (PROJ `open_license=False`) → `best_available=False`.
