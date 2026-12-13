@@ -247,3 +247,47 @@ Main frame on/off: draws 63/57, tris 286452/277036. Pixel shift: lake 13.59, riv
 High, `?gpu=1`, world v2. Lake hills still sit in the water; a steep river shows atlas foam. Add `?flow=0` to compare.
 
 Shots: `docs/shots/phone-flow3-lake-{on,off}-956x440.png`, `phone-flow3-river-*`, `phone-flow3-rapid-*`.
+
+---
+
+# GFX wet land / weather water (GX-WET2) — 2026-12-13
+
+Stacked on #1541 (FLOW3). Same `?wet=0` as tent soak. No new render passes. WORLD `terrain.ts` / `rivers-mesh` untouched. 0 new `main.ts` lines (hooks from weather + flow + ground).
+
+## What changed
+
+1. **Wet ground.** Terrain inject: rock and dirt darken + gloss at the waterline and after rain (`tfLandRain` / `tfLandEdge`). Roughness drops. No extra pass.
+2. **Puddles.** Existing WeatherFx path puddles now sample the FLOW3 mirror (or a sky tint) with fresnel + drip rings in the fragment. Splash rings unchanged.
+3. **Rapids.** FLOW3 foam flipbook sheet stays; GX-WET2 adds soft mist billows at the drop (+1 draw / 48 tris) and a soft `splash` sting when the camera is within 28 m.
+4. **Lake surf.** Wind-driven breaker foam on the shore lip (`tfLandSurf` from `windU`).
+
+## Costs (956×440, `?gpu=1&world=2`, High, rain + wind)
+
+| | On | Off |
+|---|---|---|
+| Main draws | 70 | 67 |
+| Main tris | 290874 | 282150 |
+| Extra (mist) | 1 draw / 48 tris | 0 |
+
+Pixel shift on/off: lake shore 2.11, camp puddles 3.54, rapid mist 12.47.
+
+## Still weak
+
+1. Terrain wetness is ALU on the live material — not a painted wetness mask texture.
+2. Puddle reflection is the quarter-res FLOW3 mirror or a sky tint, not a dedicated planar puddle RT.
+3. Mist is soft billboards, not volumetric spray.
+4. Waterfall audio is a throttled splash sting, not a looping bed.
+
+## How to see it
+
+High, `?gpu=1`, world v2, rain. Stand on the lake bank — rock/dirt go dark and glossy, wind lifts white lip foam. At camp, puddles mirror the sky. Walk a steep river — mist at the foot, a soft splash when close. Add `?wet=0` to compare.
+
+Shots: `docs/shots/phone-landwet-lake-{on,off}-956x440.png`, `phone-landwet-puddle-*`, `phone-landwet-rapid-*`.
+
+## Suggestions
+
+1. Scissor / AABB the FLOW3 mirror to visible water only (FLOW3 leftover).
+2. WORLD-authored waterfall drop points for mist placement.
+3. Hand-painted foam atlas when art lands.
+4. Looping water amb bed near rapids once an audio asset exists.
+5. #1524 pebble banks still another PR.
