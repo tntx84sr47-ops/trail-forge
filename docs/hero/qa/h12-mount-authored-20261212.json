@@ -6,8 +6,8 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-mount.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-mount-h12.glb",
-  "sha256": "d7456e308b60502457830eaf5bf0103ea7422cfc554112c62d293186d3bdfeb7",
-  "bytes": 3672500,
+  "sha256": "91ad2f1f8b0cbac1a384f243b20e88379213a014a05757cd091207034aeba6f6",
+  "bytes": 3672504,
   "authoring": {
     "action": "H12_Mount",
     "frame0": 0.0,
@@ -99,7 +99,7 @@
       {
         "bone": "upperarm_l",
         "delta_deg": [
-          -28.0,
+          -24,
           0.0,
           0.0
         ],
@@ -109,7 +109,7 @@
       {
         "bone": "upperarm_r",
         "delta_deg": [
-          -28.0,
+          -24,
           0.0,
           0.0
         ],
@@ -119,7 +119,7 @@
       {
         "bone": "lowerarm_l",
         "delta_deg": [
-          -34.0,
+          -38,
           0.0,
           0.0
         ],
@@ -129,7 +129,7 @@
       {
         "bone": "lowerarm_r",
         "delta_deg": [
-          -34.0,
+          -38,
           0.0,
           0.0
         ],
@@ -139,8 +139,8 @@
       {
         "bone": "hand_l",
         "delta_deg": [
-          -2.0,
-          18.0,
+          -4.0,
+          16.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -149,8 +149,8 @@
       {
         "bone": "hand_r",
         "delta_deg": [
-          -2.0,
-          -18.0,
+          -4.0,
+          -16.0,
           0.0
         ],
         "mode": "quaternion_fcurve",
@@ -370,9 +370,9 @@
         0.4667
       ],
       "hand_r": [
-        -0.2546,
-        -0.1622,
-        0.8881
+        -0.2544,
+        -0.1808,
+        0.8884
       ],
       "calf_l": [
         -0.0586,
@@ -405,9 +405,9 @@
         0.2788
       ],
       "hand_r": [
-        -0.2546,
-        -0.2317,
-        0.9584
+        -0.2543,
+        -0.2493,
+        0.9645
       ],
       "calf_l": [
         -0.1945,

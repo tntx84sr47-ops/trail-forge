@@ -144,13 +144,13 @@ def polish_mount(arm) -> dict:
         ("spine_02", (3.0, 0.0, 0.0)),
         ("spine_03", (2.0, 0.0, 0.0)),
         # Hands almost on withers midline — mild elbow flex toward seat (no forward reach)
-        # upperarm -36 worsened withers gap; hold -28 + lowerarm -34
-        ("upperarm_l", (-28.0, 0.0, 0.0)),
-        ("upperarm_r", (-28.0, 0.0, 0.0)),
-        ("lowerarm_l", (-34.0, 0.0, 0.0)),
-        ("lowerarm_r", (-34.0, 0.0, 0.0)),
-        ("hand_l", (-2.0, 18.0, 0.0)),
-        ("hand_r", (-2.0, -18.0, 0.0)),
+        # grid win: upperarm -24 + lowerarm -38 + hand Y±16 (drop)
+        ("upperarm_l", (-24, 0.0, 0.0)),
+        ("upperarm_r", (-24, 0.0, 0.0)),
+        ("lowerarm_l", (-38, 0.0, 0.0)),
+        ("lowerarm_r", (-38, 0.0, 0.0)),
+        ("hand_l", (-4.0, 16.0, 0.0)),
+        ("hand_r", (-4.0, -16.0, 0.0)),
         # Rein grip curl (both hands)
         ("index_01_l", (60.0, 0.0, 0.0)),
         ("index_02_l", (48.0, 0.0, 0.0)),
