@@ -7,11 +7,12 @@ Refresh 2026-12-12 20:10 America/New_York (2026-12-13T01:10Z). Exact tip: `origi
 ## W01 unlock (hist-geo)
 | Item | Value |
 |---|---|
-| State | **GIS HOLD lifted** (download + CRS receipt only) |
-| Work branch | `cursor/w01-hist-geo-gis-d20c` @ `31fa00bba` |
+| State | **DOWNLOAD PASS** / CRS-grid HOLD (~75.95 m ballpark reject) |
+| Work branch | `cursor/w01-hist-geo-gis-d20c` @ `3c051c53a` |
 | Base | `design/hist-world-atlas-20261210` @ `be2d7fb6b` |
+| Evidence | `RECEIPT.md`, `hashes.json`, `scavi_aree_florentia_core.geojson` (171) |
 | Allowed paths | `coord/team-v2/staging/w01-florentia-gis/**`, `docs/story/hist-florentia/**` |
-| Forbidden | main, saves, Moontrail seeds, Baelo migration, ballpark CRS, runtime terrain takeover |
+| Forbidden | main, saves, Moontrail seeds, Baelo migration, ballpark CRS, FLOR-B01 GPS anchor |
 
 ## Landed (main)
 | Commit | What |
