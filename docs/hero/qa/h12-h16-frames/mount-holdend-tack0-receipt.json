@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-13T10:46:01.031Z",
+  "tack": {
+    "legacy": 16,
+    "visible": 8,
+    "tackStat": null,
+    "search": "?jac=0&tack=0&herov2=hero-g1-father-a-starter"
+  },
+  "player": {
+    "x": 42,
+    "y": 15.643252171376881,
+    "z": 38
+  },
+  "pages_dispatch": false
+}

@@ -1,6 +1,7 @@
 /** H16: mount hold-end seated side + rein shots (LoopOnce clamp @ duration). */
 import { chromium } from '@playwright/test';
 import { writeFile } from 'node:fs/promises';
+import { hideEvidenceChrome } from './h16-evidence-chrome.mjs';
 
 const out = 'docs/hero/qa/h12-h16-frames';
 const browser = await chromium.launch({
@@ -8,7 +9,7 @@ const browser = await chromium.launch({
   args: ['--use-gl=angle', '--use-angle=swiftshader-webgl', '--ignore-gpu-blocklist'],
 });
 const page = await (await browser.newContext({ viewport: { width: 956, height: 440 } })).newPage();
-await page.goto('http://127.0.0.1:4851/?jac=0&herov2=hero-g1-father-a-starter', { waitUntil: 'domcontentloaded' });
+await page.goto('http://127.0.0.1:4851/?jac=0&tack=0&herov2=hero-g1-father-a-starter', { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => !!window.__tf?.goCamp, null, { timeout: 90000 });
 await page.evaluate(() => {
   document.getElementById('tutSkip')?.click();
@@ -26,6 +27,7 @@ await page.evaluate(() => {
   }, 100);
 });
 await page.waitForFunction(() => window.__tfHeroV2?.active === 1 && window.__tfHeroV2?.h12Ready === 4, null, { timeout: 90000 });
+await hideEvidenceChrome(page);
 for (let i = 0; i < 14; i++) {
   await page.evaluate(() => {
     for (const b of document.querySelectorAll('button.q1-skipall, button[data-q1="skipall"], button.q1-skip, button[data-q1="skip"]')) {
@@ -121,6 +123,7 @@ const hold = await page.evaluate(() => {
     ropes: window.__tfRopes,
   };
 });
+await hideEvidenceChrome(page);
 await page.evaluate(() => {
   const p = window.__tf.state.player.position;
   window.__tf.camAt([p.x + 2.85, p.y + 1.35, p.z + 0.1], [p.x, p.y + 1.2, p.z - 0.1]);

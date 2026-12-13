@@ -43,3 +43,7 @@ Florentia GIS stays on `cursor/w01-hist-geo-gis-d20c` only. R40 HOLD. No GPS on 
 `tf-cutscene` alone does **not** hide HUD. Hold-end / review shots must force-hide `#ui-root` (see `scripts/hero/h12-h16-mount-holdend-shots.mjs`). Quest scenes are cleared so `q1-scene` / Skip-all never reopens mid-shot.
 
 UI-clean multi-angle set: `mount-holdend-*-uiclean.png` + `mount-live-lift190-{side,reins}.png`.
+
+## Legacy tack for seat review
+
+H16 measure URLs use `?tack=0` so the procedural legacy saddle/blanket stay visible for clearSaddle judgment. Default runtime still uses horse-tack art binding.

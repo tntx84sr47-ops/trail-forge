@@ -1,25 +1,33 @@
 {
-  "utc": "2026-12-13T10:37:23.173938Z",
+  "utc": "2026-12-13T10:46:27.974311Z",
   "to": "H16 independent reviewer",
   "from": "Cursor Lead",
-  "tip_pre_commit": "6d59514610aed965306097cadb5e4d34e4ab9219",
+  "tip_pre_commit": "b1f49009c",
   "status": {
     "framing": "PASS",
     "contact": "HOLD",
     "device": "UNKNOWN",
-    "error_toast": "FIXED (setPointerCapture)",
-    "tip_residual": "PLATEAU ACK \u2014 no further proxy chase"
+    "error_toast": "FIXED",
+    "tip_residual": "PLATEAU ACK"
   },
-  "locks_frozen": true,
-  "evidence_dir": "docs/hero/qa/h12-h16-frames/",
+  "evidence_chrome": "force-hide #ui-root via scripts/hero/h16-evidence-chrome.mjs",
+  "tack": "measure URLs use ?tack=0 so legacy saddle/blanket visible for seat clearance judgment",
   "primary_frames": [
+    "mount-holdend-side-tack0.png",
+    "mount-holdend-reins-tack0.png",
+    "mount-holdend-seat-tack0.png",
+    "mount-holdend-thigh-tack0.png",
     "mount-live-lift190-side.png",
-    "mount-live-lift190-reins.png",
-    "mount-holdend-side-uiclean.png",
-    "mount-holdend-reins-uiclean.png",
-    "mount-holdend-thigh-uiclean.png",
-    "mount-holdend-front-uiclean.png",
-    "mount-holdend-rear-uiclean.png"
+    "mount-live-lift190-reins.png"
   ],
-  "request": "Formal visual re-review of mount hold-end contact using UI-clean multi-angle frames. Contact remains HOLD until review. No Pages."
+  "metrics_held": {
+    "clearSaddleM": 0.198,
+    "withers": 0.282,
+    "carry_torso": 0.115,
+    "carry_legs": 0.236,
+    "gather_palm": 0.076,
+    "craft_palm": 0.075
+  },
+  "request": "Formal visual re-review of mount hold-end contact with UI-clean frames and legacy saddle visible. Do NOT retune locked scalars. Contact remains HOLD until review. No Pages.",
+  "pages_dispatch": false
 }

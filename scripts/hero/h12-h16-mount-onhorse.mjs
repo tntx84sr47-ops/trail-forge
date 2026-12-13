@@ -2,6 +2,7 @@
 /** H16: Mount clip mid frames while actually mounted on a horse (seat + rein contact review). */
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'fs/promises';
+import { hideEvidenceChrome } from './h16-evidence-chrome.mjs';
 
 const out = 'docs/hero/qa/h12-h16-frames';
 await mkdir(out, { recursive: true });
@@ -11,7 +12,7 @@ const browser = await chromium.launch({
 });
 const ctx = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
 const page = await ctx.newPage();
-await page.goto('http://127.0.0.1:4851/?jac=0&herov2=hero-g1-father-a-starter', { waitUntil: 'domcontentloaded' });
+await page.goto('http://127.0.0.1:4851/?jac=0&tack=0&herov2=hero-g1-father-a-starter', { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => !!window.__tf?.goCamp, null, { timeout: 90000 });
 await page.evaluate(() => {
   const tf = window.__tf;
@@ -30,6 +31,7 @@ await page.evaluate(() => {
   for (const sel of ['#ui-root','#hud']) { const el=document.querySelector(sel); if (el) { el.hidden=true; el.style.setProperty('display','none','important'); } }
 });
 await page.waitForFunction(() => window.__tfHeroV2?.active === 1 && window.__tfHeroV2?.h12Ready === 4, null, { timeout: 90000 });
+await hideEvidenceChrome(page);
 
 const mounted = await page.evaluate(() => {
   const tf = window.__tf;
@@ -160,6 +162,7 @@ const stats = await page.evaluate(() => ({
   playerMounted: window.__tf.state.player.mounted,
   ropes: window.__tfRopes ?? null,
 }));
+await hideEvidenceChrome(page);
 const seatProbe = await page.evaluate(() => {
   const tf = window.__tf;
   const st = tf.state;

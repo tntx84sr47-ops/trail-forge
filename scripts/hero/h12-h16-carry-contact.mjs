@@ -1,6 +1,7 @@
 /** H16: Carry mid/close with Adam actually carried (object/contact review). */
 import { chromium } from '@playwright/test';
 import { mkdir, writeFile } from 'fs/promises';
+import { hideEvidenceChrome } from './h16-evidence-chrome.mjs';
 
 const out = 'docs/hero/qa/h12-h16-frames';
 await mkdir(out, { recursive: true });
@@ -10,7 +11,7 @@ const browser = await chromium.launch({
 });
 const page = await (await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true })).newPage();
 // jac=0 keeps Jacqueline off; Adam must stay for carry contact
-await page.goto('http://127.0.0.1:4851/?jac=0&herov2=hero-g1-father-a-starter', { waitUntil: 'domcontentloaded' });
+await page.goto('http://127.0.0.1:4851/?jac=0&tack=0&herov2=hero-g1-father-a-starter', { waitUntil: 'domcontentloaded' });
 await page.waitForFunction(() => !!window.__tf?.goCamp, null, { timeout: 90000 });
 await page.evaluate(() => {
   const tf = window.__tf;
@@ -25,25 +26,7 @@ await page.evaluate(() => {
   }, 100);
 });
 await page.waitForFunction(() => window.__tfHeroV2?.active === 1 && window.__tfHeroV2?.h12Ready === 4, null, { timeout: 90000 });
-
-const hideUi = async () => {
-  await page.evaluate(() => {
-    let style = document.getElementById('tf-h16-evidence-chrome');
-    if (!style) {
-      style = document.createElement('style');
-      style.id = 'tf-h16-evidence-chrome';
-      document.head.appendChild(style);
-    }
-    style.textContent = `#ui-root,#hud,#q1-layer,#thoughtLayer,#speechLayer,#presenceLayer,#tf-horse-aa,#tf-near-dock,#tf-hero-plate,#tf-pack-chip,.topbar,.minimap-wrap,.hotbar,.combat,.toast,.toast-stack,.stick-zone,.look-pad,#centerDot,#w1-landmarks,.cplate,.fx-layer,#b1CalmMarks,#zoomReset,#s1-chat-btn,#s1-chat,#s1-world,#tf-tip,#tf-horse-stable{display:none!important;visibility:hidden!important;pointer-events:none!important;}`;
-    for (const sel of ['#ui-root', '#hud']) {
-      const el = document.querySelector(sel);
-      if (el instanceof HTMLElement) {
-        el.hidden = true;
-        el.style.setProperty('display', 'none', 'important');
-      }
-    }
-  });
-};
+const hideUi = () => hideEvidenceChrome(page);
 
 const setup = await page.evaluate(() => {
   const tf = window.__tf;
