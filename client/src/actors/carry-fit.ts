@@ -19,8 +19,8 @@ export const SHOULDER_FRAC = 0.68; // nest into inward cradle (0.66 dropped Adam
 export const LEGS_HANG = 0.37; // bent knees: feet hang this fraction of the child's height below his hips — raised seat closes hand↔legs without adduct
 /** Metres behind facing as a fraction of carrier height.
  * Pose owns cradle contact now — mild behind-neck seat (keep 0.006; 0.005 did not help legs). */
-/** Mild behind-neck seat — 0.0135 shaves torso; 0.014 overshot. */
-const BACK_FRAC = 0.0135;
+/** Mild behind-neck seat — 0.015 best torso/legs in sweep; 0.0145 plateau. */
+const BACK_FRAC = 0.015;
 
 
 
