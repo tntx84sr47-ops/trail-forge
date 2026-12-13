@@ -1,12 +1,15 @@
 {
-  "utc": "2026-12-13T11:01:06.757053Z",
-  "tip": "b8c1a5977",
-  "landed_this_wave": [
-    "full UI chrome strip (#ui-root) + shared helper",
+  "utc": "2026-12-13T11:04:22.316493Z",
+  "tip": "a34920655",
+  "wave": "large-packet-continue",
+  "landed": [
+    "#ui-root evidence chrome helper (Playwright-safe)",
     "?tack=0 legacy saddle evidence",
-    "mount foot tuck + calf-Y 30 under frozen thigh/calf-X locks",
+    "foot tuck + calf-Y 30 under frozen wrap locks",
+    "narrower legacy saddle/cantle Z",
     "opaque fade close-cam evidence",
     "gather/craft/carry/mount remasures held",
+    "H16 tests 14/14",
     "coord + W01 HOLD bumps"
   ],
   "gates": {

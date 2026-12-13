@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T10:54:24.330293Z",
-  "tip": "pending",
+  "utc": "2026-12-13T11:04:22.316493Z",
+  "tip": "a34920655",
   "locks": {
     "RIDER_LIFT": {
       "value": 1.9,
@@ -103,7 +103,9 @@
   "also": {
     "errorToast": "FIXED setPointerCapture (a3cd85be7 lineage)",
     "mountHold": "LoopOnce clampWhenFinished @ 15.375",
-    "riddenOpaque": "fadeNearBodies forces opacity 1"
+    "riddenOpaque": "fadeNearBodies forces opacity 1",
+    "LEGACY_SADDLE_Z": 0.34,
+    "LEGACY_CANTLE_Z": 0.32
   },
   "gates": {
     "framing": "PASS",
