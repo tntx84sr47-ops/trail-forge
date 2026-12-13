@@ -1,8 +1,9 @@
 {
-  "utc": "2026-12-13T12:38:01Z",
-  "tip": "5b79e8748",
+  "utc": "2026-12-13T12:39:49Z",
+  "tip": "cb1db5e08",
   "check_fast": "OK",
   "root_three_guard": "no root test reaches three statically",
   "h16_vitest": "16/16",
+  "locks_drift": "NO_DRIFT",
   "pages_dispatch": false
 }
