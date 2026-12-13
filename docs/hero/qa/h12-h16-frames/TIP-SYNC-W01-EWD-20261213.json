@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-13T17:21:08Z",
+  "tip": "58b84de68",
+  "w01_residual": "f\u2013z + aa\u2013az + ba\u2013zz + ca\u2013zz + aaa\u2013ewd",
+  "hold_snapshot_last": "ewd",
+  "R40": "HOLD",
+  "contact": "HOLD",
+  "pages_dispatch": false,
+  "note": "bridge sync \u2014 erg\u2013ewd on W01 branch before ewe block"
+}
