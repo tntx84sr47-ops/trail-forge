@@ -16,6 +16,7 @@ import { horseIdentityFor, horseWeatherNow } from '../render/world2/horse-coat.t
 import { batchRig } from '../render/world2/rig-batch.ts';
 import { rigHorseHair, unrigHorseHair } from './horse-mane-live.ts'; // ==== LEAD ==== L5c mane + tail
 import { clearHorseFace, paintHorseFx, sheenHorse } from './horse-fx-live.ts';
+import { horseCoatOn } from './horse-fx.ts';
 import * as THREE_ from 'three';
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
@@ -32,20 +33,21 @@ export const horseAnatomyStats = {
 };
 if (typeof window !== 'undefined') (window as unknown as { __tfHorseAnatomy?: unknown }).__tfHorseAnatomy = horseAnatomyStats;
 
-function palette(coat: string): HorseAnatomyPalette {
+function palette(coat: string, marking: 'blaze' | 'star' | 'none' = 'none'): HorseAnatomyPalette {
   const [c, d, m] = COAT[coat] ?? COAT.bay!;
-  return { coat: hex(c), deep: hex(d), mane: hex(m), marking: 'none' };
+  return { coat: hex(c), deep: hex(d), mane: hex(m), marking };
 }
 
 /** Mount (or re-mount after a coat change) on one horse mesh; `coat` null = identity unknown (bay).
  *  `distance` picks the phone LOD (mid past ~16 m). The horse you are riding stays on the near sculpt. */
-export function mountOn(m: THREE.Group, coat: string | null = null, socks = false, distance = 0, mounted = false, focus = true): void {
+export function mountOn(m: THREE.Group, coat: string | null = null, marking: 'blaze' | 'star' | 'socks' | 'none' = 'none', distance = 0, mounted = false, focus = true): void {
   if (!on()) return;
   const a = m.userData.anatomyAnchors as HorseAnatomyAnchors | undefined;
   if (!a) return;
   const detail = horseDetail(distance, mounted, m.userData.horseDetail as HorseDetail | undefined, artLite(), undefined, focus);
   m.userData.horseDetail = detail;
-  const key = `${coat ?? 'bay'}${socks ? '|socks' : ''}|${detail}`;
+  const mark = marking === 'star' ? 'star' : marking === 'blaze' ? 'blaze' : 'none';
+  const key = `${coat ?? 'bay'}|${marking}|${detail}`;
   if (m.userData.anatomyKey === key) return;
   removeKnees(m);
   clearHorseFace(m);
@@ -53,7 +55,7 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   (m.userData.anatomyCleanup as (() => void) | undefined)?.();
   m.userData.anatomyCleanup = undefined;
   m.userData.anatomyKey = key;
-  m.userData.anatomyCleanup = mountHorseAnatomy(a, palette(coat ?? 'bay'), detail);
+  m.userData.anatomyCleanup = mountHorseAnatomy(a, palette(coat ?? 'bay', mark), detail);
   m.userData.coatWetQ = undefined; // fresh materials: re-apply the wet level
   // The sculpt's surface-map material cannot join the rig batch (2 draws per part with the shadow pass, ~16 per horse
   // on the phone bench): plain vertex-coloured material instead, then the horse is batched again (W10).
@@ -69,13 +71,25 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
       delete me.userData.noRigBatch;
     }
   }
-  if (socks) paintSocks(a);
+  if (marking === 'socks') paintSocks(a);
   articulateLegs(m, a);
   if (detail !== 'far') splitLoin(m);
-  rigHorseHair(m, a, palette(coat ?? 'bay')); // ==== LEAD ==== L5c mane sway + sculpted tail
+  rigHorseHair(m, a, palette(coat ?? 'bay', mark)); // ==== LEAD ==== L5c mane sway + sculpted tail
   if (detail !== 'far') paintHorseFx(m, a);
   else clearHorseFace(m);
-  if (detail === 'far') m.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh) me.castShadow = false; });
+  if (detail === 'far') {
+    const shared = new THREE_.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 });
+    const prev = m.userData.farMat as THREE_.Material | undefined;
+    prev?.dispose();
+    m.userData.farMat = shared;
+    m.traverse((o) => {
+      const me = o as THREE.Mesh;
+      if (!me.isMesh) return;
+      if (me.name !== 'anatomy-art' && me.name !== 'anatomy-tail') return;
+      me.material = shared;
+      me.castShadow = false;
+    });
+  }
   batchRig(m);
   if (detail === 'far') {
     const batch = m.userData.rigBatch as { meshes?: { castShadow: boolean }[] } | undefined;
@@ -308,7 +322,9 @@ function flexKnees(m: THREE.Group): void {
 export function syncHorseAnatomy(m: THREE.Group, h: HorseState, distance = 0, focus = true): void {
   if (!on()) return;
   const id = horseIdentityFor(h);
-  mountOn(m, id?.coat ?? null, id?.marking === 'socks', distance, !!h.mounted, focus);
+  const mark = !horseCoatOn() ? 'none' : id?.marking === 'socks' ? 'socks' : id?.marking === 'blaze' ? 'blaze' : id?.marking === 'star' ? 'star' : 'none';
+  const coat = !horseCoatOn() ? 'bay' : id?.coat ?? null;
+  mountOn(m, coat, mark, distance, !!h.mounted, focus);
   const a = m.userData.anatomyAnchors as HorseAnatomyAnchors | undefined;
   if (a && m.userData.anatomyKey) wetCoat(m, a, Math.min(0.1, Math.max(0.001, (performance.now() - ((m.userData.wetAt as number | undefined) ?? performance.now() - 16)) / 1000)));
   m.userData.wetAt = performance.now();

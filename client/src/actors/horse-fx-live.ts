@@ -15,6 +15,7 @@ import {
   hairFlutter,
   hoofMark,
   horseFxOn,
+  dustBurst,
   idleLife,
   jumpHeight,
   lidAngle,
@@ -208,7 +209,7 @@ export function sheenHorse(m: THREE.Group): void {
 interface FxState { jump: number; rise: number; slide: number; prev: number; dustAt: number; }
 const states = new WeakMap<THREE.Object3D, FxState>();
 
-export interface HorseMark { kind: HoofMark; x: number; y: number; z: number; yaw: number; sand: boolean; nx: number; ny: number; nz: number; }
+export interface HorseMark { kind: HoofMark; x: number; y: number; z: number; yaw: number; sand: boolean; nx: number; ny: number; nz: number; n: number; scale: number; }
 
 interface HorseShot { phase?: number; jump?: number; blink?: number; dust?: boolean; }
 function horseShot(): HorseShot | null {
@@ -224,7 +225,13 @@ export function noteHorseHoof(x: number, y: number, z: number, yaw: number, spee
   if (kind === 'none') return;
   const h = hoofHeights(x, z);
   const n = h ? slopeFrame(h.y, h.yx, h.yz) : { x: 0, y: 1, z: 0 };
-  queue.push({ kind, x, y: kind === 'print' && h ? h.y : y, z, yaw, sand: surface === 'sand', nx: n.x, ny: n.y, nz: n.z });
+  const burst = kind === 'dust' || kind === 'splash' ? dustBurst(kind === 'splash' ? 'grass' : surface) : { n: 1, scale: 1 };
+  queue.push({
+    kind, x, y: kind === 'print' && h ? h.y : y, z, yaw, sand: surface === 'sand' || surface === 'stone',
+    nx: n.x, ny: n.y, nz: n.z,
+    n: kind === 'dust' ? Math.max(1, burst.n) : kind === 'splash' ? 4 : 1,
+    scale: kind === 'dust' ? burst.scale : 1,
+  });
 }
 const queue: HorseMark[] = [];
 export function takeHorseMarks(): HorseMark[] {
@@ -322,8 +329,9 @@ export function tickHorseFx(m: THREE.Group, dt: number, speed: number, mounted: 
   const wantDust = !!shot?.dust || st.slide > 0.25 || speed > 6.2;
   if (shot?.dust || (wantDust && now - st.dustAt > 0.06)) {
     st.dustAt = now;
-    const gy = hoofHeights(x, z)?.y;
-    noteHorseHoof(x, (gy ?? y) + 0.22, z, yaw, shot?.dust || st.slide > 0.25 ? Math.max(speed, 8) : speed, false);
+    const spots = m.userData.horseHoofPos as { x: number; y: number; z: number }[] | undefined;
+    const list = spots?.length ? spots : [{ x, y, z }];
+    for (const spot of list) noteHorseHoof(spot.x, spot.y + 0.15, spot.z, yaw, Math.max(speed, 8), false);
   }
 }
 
@@ -339,6 +347,7 @@ export class HorseGroundFx {
   private readonly motes: THREE.Points;
   private readonly life = new Float32Array(PRINTS);
   private readonly moteLife = new Float32Array(MOTES);
+  private readonly moteSize = new Float32Array(MOTES);
   private readonly moteV = new Float32Array(MOTES * 3);
   private readonly dummy = new THREE.Object3D();
   private readonly up = new THREE.Vector3(0, 1, 0);
@@ -359,10 +368,11 @@ export class HorseGroundFx {
     const pg = new THREE.BufferGeometry();
     pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     pg.setAttribute('life', new THREE.BufferAttribute(this.moteLife, 1));
+    pg.setAttribute('size', new THREE.BufferAttribute(this.moteSize, 1));
     const pm = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      vertexShader: 'attribute float life; varying float vLife; void main(){vLife=life; vec4 p=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; gl_PointSize=clamp(46./max(1.,-p.z),3.,16.);}',
+      vertexShader: 'attribute float life; attribute float size; varying float vLife; void main(){vLife=life; vec4 p=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; gl_PointSize=clamp(40./max(1.,-p.z),4.,22.)*max(0.4,size);}',
       fragmentShader: 'varying float vLife; void main(){float a=max(0.,1.-length(gl_PointCoord-.5)*2.)*vLife*.55; if(a<.02)discard; gl_FragColor=vec4(.72,.6,.42,a);}',
     });
     this.motes = new THREE.Points(pg, pm);
@@ -389,7 +399,8 @@ export class HorseGroundFx {
       this.prints.setColorAt(i, mark.sand ? SAND : MUD);
       return;
     }
-    const n = mark.kind === 'splash' ? 4 : 3;
+    const n = Math.max(1, mark.n || (mark.kind === 'splash' ? 4 : 3));
+    const big = mark.scale || 1;
     const pos = this.motes.geometry.attributes.position!.array as Float32Array;
     for (let k = 0; k < n; k++) {
       const i = this.moteCursor++ % MOTES;
@@ -401,6 +412,7 @@ export class HorseGroundFx {
       this.moteV[i * 3 + 1] = mark.kind === 'splash' ? 1.6 : 1.1;
       this.moteV[i * 3 + 2] = Math.sin(a) * 0.8;
       this.moteLife[i] = 1;
+      this.moteSize[i] = big;
     }
   }
   update(dt: number): void {
@@ -434,6 +446,7 @@ export class HorseGroundFx {
     if (mote) {
       this.motes.geometry.attributes.position!.needsUpdate = true;
       (this.motes.geometry.attributes.life as THREE.BufferAttribute).needsUpdate = true;
+      (this.motes.geometry.attributes.size as THREE.BufferAttribute).needsUpdate = true;
     }
   }
 }

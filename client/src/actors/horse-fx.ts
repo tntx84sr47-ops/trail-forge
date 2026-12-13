@@ -7,6 +7,12 @@
  *
  * No `three` import: root tests load this file directly.
  */
+/** `?horsecoat=0` keeps every horse bay with no socks or blaze. */
+export function horseCoatOn(search?: string): boolean {
+  const s = search ?? (typeof location === 'undefined' ? '' : location.search);
+  return !/(?:^|[?&])horsecoat=0(?:&|$)/.test(s);
+}
+
 export function horseFxOn(search?: string): boolean {
   const s = search ?? (typeof location === 'undefined' ? '' : location.search);
   return !/(?:^|[?&])horsefx=0(?:&|$)/.test(s);
@@ -84,6 +90,35 @@ export function brakeSlide(decel: number, prev: number, dt: number): number {
 /** Lid angle, radians. 0 blink is open; 1 covers the eye. The eye itself does not squash. */
 export function lidAngle(blink: number): number {
   return 0.15 + clamp(blink, 0, 1) * 1.15;
+}
+
+/** True while any signal still says the rider is on the horse. One cleared flag does not drop them. */
+export function mountHeld(playerMounted: boolean, horseMounted: boolean, anim: string): boolean {
+  return !!(playerMounted || horseMounted || anim === 'ride_horse');
+}
+
+export interface FrameRide {
+  playerMounted: boolean;
+  horseMounted: boolean;
+  anim: string;
+  /** Saddle height this frame, hop included. */
+  saddle: number;
+  prev: number;
+  dt: number;
+}
+
+/** The seat the view publishes this frame. A held jump sits on `saddle` (0.42 m at mid-hop). */
+export function frameRider(f: FrameRide): { held: boolean; y: number } {
+  const held = mountHeld(f.playerMounted, f.horseMounted, f.anim);
+  const y = riderSeatY(f.prev, held ? f.saddle : 0, held, f.dt);
+  return { held, y };
+}
+
+/** How many motes, and how large, a galloping hoof throws. Sand and a dry road (stone) are the thick ones. */
+export function dustBurst(surface: string): { n: number; scale: number } {
+  if (surface === 'sand' || surface === 'stone') return { n: 8, scale: 2.2 };
+  if (surface === 'grass') return { n: 5, scale: 1.6 };
+  return { n: 0, scale: 1 };
 }
 
 export function riderSeatY(prev: number, target: number, live: boolean, dt: number): number {
