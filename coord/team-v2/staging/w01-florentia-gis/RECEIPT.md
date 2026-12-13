@@ -119,3 +119,7 @@ Keyword-derived **design-only** polygons from Florentia-core aree (EPSG:4326 ins
 
 Artifact: `FLOR-B01-DESIGN-OVERLAY-SUMMARY.json` — bbox + top locations for exclusion/approach overlays.
 Still **not** a GPS anchor. R40 HOLD.
+
+## Specialist ask (2026-12-13 Lead)
+
+See `R40-SPECIALIST-ASK.md` — licensed/open R40 grid install path needed. Gate unchanged.
