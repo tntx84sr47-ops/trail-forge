@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T10:27:27Z",
-  "tip": "eeb0920ab",
+  "utc": "2026-12-13T10:29:44.000Z",
+  "tip": "ea15749c0",
   "session": "large-batch continue (~hours request)",
   "landed": [
     "Error toast FIXED \u2014 setPointerCapture InvalidStateError",
@@ -11,7 +11,8 @@
     "Tip residual plateau ACK in gather/craft authors",
     "W01: R40 specialist ask, residual echo, approach checklist, next-actions, HOLD snapshot",
     "I02 OFF main; W02 Lead WAIT",
-    "Independent review ask + Lead wrap judgment (contact HOLD)"
+    "Independent review ask + Lead wrap judgment (contact HOLD)",
+    "Rein lines visible in hold-end frames (radius 0.07 + dark leather)"
   ],
   "gates": {
     "framing": "PASS",

@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T10:27:13.000Z",
-  "tip": "289b107f1",
+  "utc": "2026-12-13T10:29:44.000Z",
+  "tip": "ea15749c0",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -45,7 +45,7 @@
   "pages_dispatch": false,
   "liveVisual": {
     "seat": "PASS-ish at 1.90 (thighs visible; was sunk at 1.72/1.78)",
-    "reins": "PASS lines at clamp 0.40 (was end-on paddles at 0.16-0.22)",
+    "reins": "PASS lines visible at hold-end (radius 0.07 / color 0x5c3a1e)",
     "errorToast": "FIXED verified"
   },
   "wrapEvidence": [
