@@ -1,0 +1,35 @@
+{
+  "status": "BLOCKED_NETWORK_AND_CRS",
+  "authorization": "LEAD-PATH-ACK.md @ 31fa00bba",
+  "sourceManifest": "SOURCES.json",
+  "run": "2026-12-13 UTC",
+  "environment": "current ChatGPT Linux container; pyproj 3.7.2",
+  "download": {
+    "url": "https://datigis.comune.fi.it/shp/scavi_archeologici.zip",
+    "curlExit": 6,
+    "http": "000",
+    "bytes": 0,
+    "error": "Could not resolve host: datigis.comune.fi.it",
+    "sha256": null,
+    "actualFileCrs": null,
+    "dtm": "not attempted after DNS failure, per Lead stop rule"
+  },
+  "crsProbe": {
+    "source": 3003,
+    "target": 6707,
+    "alwaysXY": true,
+    "bestAvailable": false,
+    "availableAccuracy": -1,
+    "operation": "Inverse of Italy zone 1 + Ballpark geographic offset from Monte Mario to RDN2008 + UTM zone 32N + axis order change (2D)",
+    "missingGrid": "35160622_47161840_R40_F00.gsb",
+    "gridDirectDownload": false,
+    "gridOpenLicense": false,
+    "accepted": false,
+    "controlResiduals": null
+  },
+  "crop": null,
+  "anchor": null,
+  "productionChanges": false,
+  "tests": "network and transform availability probe only; no engine tests",
+  "next": "Assigned network-capable GIS executor must run source download outside this DNS-blocked environment, obtain authorized precise grid and independent controls, supply hashes and crop in approved branch. No second retry or FLOR-B01 anchor until receipt and second ACK."
+}
