@@ -61,7 +61,7 @@ Tip rollup + gates index ready for independent contact judge:
 Judge **visual thigh/barrel wrap** only; do not chase free-pose scalars past plateaus.
 
 
-## Refresh 2026-12-13T12:40:14Z — tip 
+## Refresh 2026-12-13T12:40:30Z — tip `6bc7be5e7`
 
 Locks drift check **NO_DRIFT** (15/15 frozen scalars match sources). H16 vitest **16/16**, check:fast OK.
 
@@ -69,4 +69,4 @@ Gates unchanged: framing PASS · contact **HOLD** · toast FIXED · opaque PASS 
 
 Metrics held: clearSaddle **0.198** · withers **0.284** · carry **0.103/0.247** · gather **0.076** · craft **0.075**.
 
-Index:  · . W01 R40 HOLD (hist-geo). I02 off main. **No Pages.**
+Index: `GATES-INDEX-20261213.json` · `LOCKS-DRIFT-CHECK-20261213.json`. W01 R40 HOLD (hist-geo). I02 off main. **No Pages.**
