@@ -1,16 +1,17 @@
 {
-  "utc": "2026-12-13T10:48:05.436290Z",
+  "utc": "2026-12-13T11:04:05.030570Z",
   "role": "LEAD",
   "gate": "H16",
-  "tip": "ebd262919",
+  "tip": "a0cbbc372",
   "framing": "PASS",
   "contact": "HOLD",
   "device": "UNKNOWN",
   "notes": [
-    "UI-clean + ?tack=0 legacy saddle visible",
-    "clearSaddleM 0.198 held; withers 0.282 held",
-    "Visual: seat lifts above saddle pad; thigh wrap may still intersect saddle box \u2014 HOLD for independent review",
-    "Named locks frozen \u2014 no riderLift / adduct / thigh scalar chase"
+    "UI-clean + ?tack=0 legacy saddle",
+    "clearSaddleM 0.198 / withers 0.282 held",
+    "Narrower saddle Z + calf-Y30 + foot tuck under frozen thigh locks",
+    "Thigh/barrel wrap still HOLD \u2014 needs independent visual judgment",
+    "No riderLift / adduct / THIGH_X/Y / CALF_X chase"
   ],
   "evidence": [
     "mount-holdend-side-tack0.png",

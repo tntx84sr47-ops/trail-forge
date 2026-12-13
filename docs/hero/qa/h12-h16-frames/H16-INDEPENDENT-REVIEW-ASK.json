@@ -1,8 +1,8 @@
 {
-  "utc": "2026-12-13T10:54:43.867726Z",
+  "utc": "2026-12-13T11:04:05.030570Z",
   "to": "H16 independent reviewer",
   "from": "Cursor Lead",
-  "tip": "513b4ba1c",
+  "tip": "a0cbbc372",
   "status": {
     "framing": "PASS",
     "contact": "HOLD",
@@ -21,7 +21,8 @@
     "MOUNT_CALF_Y 30",
     "MOUNT_FOOT -28/\u00b114",
     "evidence chrome helper",
-    "?tack=0 legacy saddle"
+    "?tack=0 legacy saddle",
+    "legacy saddle Z 0.34 / cantle Z 0.32"
   ],
   "metrics": {
     "clearSaddleM": 0.198,
@@ -34,14 +35,12 @@
     "craft_palm": 0.075
   },
   "primary_frames": [
+    "mount-narrow-saddle-side.png",
+    "mount-narrow-saddle-thigh.png",
+    "mount-narrow-saddle-front.png",
     "mount-calfy30-side.png",
-    "mount-calfy30-thigh.png",
-    "mount-calfy30-front.png",
-    "mount-holdend-side-tack0.png",
-    "mount-holdend-seat-tack0.png",
     "mount-holdend-reins-tack0.png",
-    "carry-close-956x440.png",
-    "carry-side-956x440.png"
+    "carry-close-956x440.png"
   ],
   "request": "Formal visual contact judgment. Do not retune frozen scalars. No Pages.",
   "pages_dispatch": false
