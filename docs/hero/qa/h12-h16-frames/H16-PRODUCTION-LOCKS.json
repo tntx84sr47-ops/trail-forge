@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:04:29.476718Z",
-  "tip": "47a02677e",
+  "utc": "2026-12-13T12:10:44.412743Z",
+  "tip": "f36b9acb5",
   "locks": {
     "RIDER_LIFT": {
       "value": 1.9,
@@ -94,9 +94,10 @@
       "frozen": true
     },
     "MOUNT_FOOT_X": {
-      "value": -28.0,
+      "value": -32.0,
       "file": "scripts/hero/h12_author_mount.py",
-      "frozen": false
+      "frozen": false,
+      "note": "plateau vs seatProbe"
     },
     "MOUNT_FOOT_Y": {
       "value": 18.0,
