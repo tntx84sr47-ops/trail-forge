@@ -165,7 +165,9 @@ test('species trees replace the blob crowns on the phone path', async () => {
   expect(share.brighter, 'some pixels lighten (leaves, birch)').toBeGreaterThan(0.02);
   expect(share.darker, 'some pixels darken (bark, shade)').toBeGreaterThan(0.02);
   expect(sky, 'the sky shader is not retinted').toBeLessThan(8);
-  expect(onInfo.drawCalls - offInfo.drawCalls, 'dress is one extra draw, not a draw per tree').toBeLessThanOrEqual(6);
+  expect(onInfo.drawCalls, 'High stays under the draw cap').toBeLessThanOrEqual(180);
+  expect(onInfo.triangles, 'the photo leaves do not add triangles over the old crowns').toBeLessThan(offInfo.triangles);
+  expect(onInfo.drawCalls - offInfo.drawCalls, 'alder is one extra draw, not a draw per tree').toBeLessThanOrEqual(6);
   await on.browser.close();
 });
 

@@ -6,7 +6,8 @@ import { mapSeed, seededRng } from './rocks.ts';
 import { applyWind } from './wind.ts';
 import { ForestLOD, type Species } from './impostors.ts';
 import { artTreeParts } from './gfx-trees-live'; // ==== LEAD ==== ChatGPT tree art
-import { forestLookActive, lookTreeParts } from './forest-look'; // ==== GROK:forest ====
+import { forestLookActive, lookTreeParts, whenForestAtlas } from './forest-look'; // ==== GROK:forest ====
+import { regionAt } from '@shared/world2-spawn.ts'; // ==== GROK:forest ==== lake broadleaf → alder / cottonwood
 import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts'; // ==== WORLD ==== T-33 T33c region trees
 
 const loader = new GLTFLoader();
@@ -73,6 +74,7 @@ export async function loadTreeTemplate(file: string): Promise<{ geo: THREE.Buffe
   const url = `./assets/nature/${file}`;
   const parts = await loadParts(url);
   if (!forestLookActive()) return parts[0]!; // ==== GROK:forest ==== Low / software keep the GLB harvest tree
+  await whenForestAtlas();
   let seed = 7;
   for (const ch of url) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
   return lookTreeParts(url, parts, Math.abs(seed) % 9973 + 1)?.[0] ?? parts[0]!;
@@ -128,7 +130,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
     specs.map(async (s) => {
       if (templates.has(s.url)) return;
       try {
-        templates.set(s.url, artTreeParts(s.url, await loadParts(s.url))); // ==== LEAD ==== ?trees=glb keeps the Quaternius models
+        templates.set(s.url, await artTreeParts(s.url, await loadParts(s.url))); // ==== LEAD ==== ?trees=glb keeps the Quaternius models
       } catch (e) {
         console.warn('glb forest skip', s.url, e);
       }
@@ -186,6 +188,30 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
   const colliders = new THREE.InstancedMesh(trunkGeo, trunkMat, Math.max(1, n));
   let ci = 0;
 
+  if (forestLookActive()) {
+    // ==== GROK:forest ==== lake and coast broadleaf become the alder / cottonwood mesh (+1 draw)
+    const oakUrl = [...buckets.keys()].find((u) => /CommonTree/i.test(u));
+    const oakMats = oakUrl ? buckets.get(oakUrl) : undefined;
+    if (oakUrl && oakMats?.length) {
+      const keep: THREE.Matrix4[] = [];
+      const alder: THREE.Matrix4[] = [];
+      const at = new THREE.Vector3();
+      for (const m of oakMats) {
+        at.setFromMatrixPosition(m);
+        const region = regionAt(at.x, at.z);
+        if (region === 'lake' || region === 'lighthouse') alder.push(m);
+        else keep.push(m);
+      }
+      buckets.set(oakUrl, keep);
+      if (alder.length) {
+        const url = 'alder://cottonwood';
+        buckets.set(url, alder);
+        const parts = lookTreeParts(url, templates.get(oakUrl) ?? [], 17);
+        if (parts) templates.set(url, parts);
+      }
+    }
+  }
+
   const species: Species[] = [];
   for (const [url, mats] of buckets) {
     const parts = templates.get(url);
@@ -198,7 +224,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
       const mesh = new THREE.InstancedMesh(part.geo, lookMat ?? (still ? part.mat : low ? windBushMat : windTreeMat), mats.length);
       mats.forEach((m, i) => mesh.setMatrixAt(i, m));
       mesh.instanceMatrix.needsUpdate = true;
-      mesh.castShadow = true;
+      mesh.castShadow = !/alder:/i.test(url); // ==== GROK:forest ==== lake broadleaf skips the shadow pass
       mesh.receiveShadow = true;
       mesh.frustumCulled = false;
       mesh.computeBoundingSphere();

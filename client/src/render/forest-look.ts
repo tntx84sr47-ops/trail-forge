@@ -11,9 +11,11 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { regionAt } from '@shared/world2-spawn.ts';
 import { applyWind } from './wind.ts';
+import { loadTexture } from '../assets/loader.ts';
 import {
   BARK_SIDES,
   atlasUv,
+  cardUv,
   dressPlan,
   forestLookWanted,
   forestOptOut,
@@ -124,31 +126,47 @@ function paintFrond(g: CanvasRenderingContext2D, x: number, y: number, w: number
   g.restore();
 }
 
-let mapTex: THREE.CanvasTexture | null = null;
+let mapTex: THREE.Texture | null = null;
+let norTex: THREE.Texture | null = null;
 let lookMat: THREE.MeshStandardMaterial | null = null;
+let atlasPromise: Promise<void> | null = null;
 
-function atlas(): THREE.CanvasTexture {
-  if (mapTex) return mapTex;
-  const tex = new THREE.CanvasTexture(paintAtlas());
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.ClampToEdgeWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearFilter;
-  tex.generateMipmaps = false;
-  tex.anisotropy = 4;
-  tex.needsUpdate = true;
-  mapTex = tex;
-  return tex;
+/** Photo atlas (PNG in dev, KTX2 after the client asset build). Must finish before the forest is meshed. */
+export function whenForestAtlas(): Promise<void> {
+  if (atlasPromise) return atlasPromise;
+  atlasPromise = (async () => {
+    try {
+      const [map, nor] = await Promise.all([
+        loadTexture('./assets/textures/forest-atlas.png'),
+        loadTexture('./assets/textures/forest-atlas_nor.png', { normal: true, color: false }),
+      ]);
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping;
+      map.anisotropy = 4;
+      nor.colorSpace = THREE.NoColorSpace;
+      nor.wrapS = nor.wrapT = THREE.ClampToEdgeWrapping;
+      mapTex = map;
+      norTex = nor;
+    } catch (e) {
+      console.warn('forest atlas', e);
+      const tex = new THREE.CanvasTexture(paintAtlas());
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.needsUpdate = true;
+      mapTex = tex;
+    }
+  })();
+  return atlasPromise;
 }
 
 /** Shared by every species and by the dress. Wind key prefix `tfwind-f-7-` is what GX-LEAF matches. */
 export function forestMaterial(): THREE.MeshStandardMaterial {
   if (lookMat) return lookMat;
   const mat = new THREE.MeshStandardMaterial({
-    map: atlas(),
-    alphaTest: 0.28,
-    roughness: 0.9,
+    map: mapTex ?? undefined,
+    normalMap: norTex ?? undefined,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    alphaTest: 0.42,
+    roughness: 0.82,
     metalness: 0,
     vertexColors: true,
     side: THREE.DoubleSide,
@@ -176,17 +194,18 @@ export function forestMaterial(): THREE.MeshStandardMaterial {
 }
 
 function pushVert(
-  P: number[], N: number[], U: number[], C: number[],
+  P: number[], N: number[], U: number[], C: number[], T: number[],
   x: number, y: number, z: number, nx: number, ny: number, nz: number,
-  u: number, v: number, col: THREE.Color, shade: number,
+  u: number, v: number, tx: number, ty: number, tz: number, col: THREE.Color, shade: number,
 ): void {
   P.push(x, y, z);
   N.push(nx, ny, nz);
   U.push(u, v);
+  T.push(tx, ty, tz, 1);
   C.push(col.r * shade, col.g * shade, col.b * shade);
 }
 
-function pushSeg(P: number[], N: number[], U: number[], C: number[], seg: Seg): void {
+function pushSeg(P: number[], N: number[], U: number[], C: number[], T: number[], seg: Seg): void {
   const dx = seg.bx - seg.ax;
   const dy = seg.by - seg.ay;
   const dz = seg.bz - seg.az;
@@ -214,6 +233,9 @@ function pushSeg(P: number[], N: number[], U: number[], C: number[], seg: Seg): 
       nx: sx * c + ux * s,
       ny: sy * c + uy * s,
       nz: sz * c + uz * s,
+      tx: -sx * s + ux * c,
+      ty: -sy * s + uy * c,
+      tz: -sz * s + uz * c,
     };
   };
   for (let i = 0; i < BARK_SIDES; i++) {
@@ -226,19 +248,19 @@ function pushSeg(P: number[], N: number[], U: number[], C: number[], seg: Seg): 
     const uu0 = u0 + (u1 - u0) * (i / BARK_SIDES);
     const uu1 = u0 + (u1 - u0) * ((i + 1) / BARK_SIDES);
     const vv1 = v0 + (v1 - v0) * Math.min(1, len / 1.5);
-    const shade = (ang: number) => 0.78 + 0.22 * Math.sin(ang * 3 + seg.ay) ** 2;
+    const shade = (ang: number) => 0.92 + 0.08 * Math.sin(ang * 3 + seg.ay) ** 2;
     const tri = (a: typeof p0, b: typeof p0, c: typeof p0, ua: number, va: number, ub: number, vb: number, uc: number, vc: number, sa: number, sb: number, sc: number) => {
-      pushVert(P, N, U, C, a.x, a.y, a.z, a.nx, a.ny, a.nz, ua, va, col, sa);
-      pushVert(P, N, U, C, b.x, b.y, b.z, b.nx, b.ny, b.nz, ub, vb, col, sb);
-      pushVert(P, N, U, C, c.x, c.y, c.z, c.nx, c.ny, c.nz, uc, vc, col, sc);
+      pushVert(P, N, U, C, T, a.x, a.y, a.z, a.nx, a.ny, a.nz, ua, va, a.tx, a.ty, a.tz, col, sa);
+      pushVert(P, N, U, C, T, b.x, b.y, b.z, b.nx, b.ny, b.nz, ub, vb, b.tx, b.ty, b.tz, col, sb);
+      pushVert(P, N, U, C, T, c.x, c.y, c.z, c.nx, c.ny, c.nz, uc, vc, c.tx, c.ty, c.tz, col, sc);
     };
     tri(p0, p1, p2, uu0, v0, uu1, v0, uu1, vv1, shade(a0), shade(a1), shade(a1));
     tri(p0, p2, p3, uu0, v0, uu1, vv1, uu0, vv1, shade(a0), shade(a1), shade(a0));
   }
 }
 
-function pushCard(P: number[], N: number[], U: number[], C: number[], card: Card): void {
-  const [u0, v0, u1, v1] = atlasUv(card.leaf);
+function pushCard(P: number[], N: number[], U: number[], C: number[], T: number[], card: Card): void {
+  const [u0, v0, u1, v1] = cardUv(card.leaf, card.slot);
   const col = new THREE.Color(card.rgb);
   const hw = card.w * 0.5;
   const hh = card.h * 0.5;
@@ -273,7 +295,7 @@ function pushCard(P: number[], N: number[], U: number[], C: number[], card: Card
   const tri = (a: number, b: number, c: number) => {
     for (const i of [a, b, c]) {
       const v = verts[i]!;
-      pushVert(P, N, U, C, v.x, v.y, v.z, nx, ny, nz, v.u, v.v, col, v.shade);
+      pushVert(P, N, U, C, T, v.x, v.y, v.z, nx, ny, nz, v.u, v.v, rx, ry, rz, col, v.shade);
     }
   };
   tri(0, 1, 2);
@@ -285,12 +307,14 @@ export function buildRecipeGeometry(recipe: TreeRecipe): THREE.BufferGeometry {
   const N: number[] = [];
   const U: number[] = [];
   const C: number[] = [];
-  for (const seg of recipe.segs) pushSeg(P, N, U, C, seg);
-  for (const card of recipe.cards) pushCard(P, N, U, C, card);
+  const T: number[] = [];
+  for (const seg of recipe.segs) pushSeg(P, N, U, C, T, seg);
+  for (const card of recipe.cards) pushCard(P, N, U, C, T, card);
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  geo.setAttribute('tangent', new THREE.Float32BufferAttribute(T, 4));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   geo.userData.lookKind = recipe.kind;
   geo.computeBoundingSphere();
@@ -370,16 +394,18 @@ function lyingLog(): THREE.BufferGeometry {
   const N: number[] = [];
   const U: number[] = [];
   const C: number[] = [];
-  pushSeg(P, N, U, C, {
+  const T: number[] = [];
+  pushSeg(P, N, U, C, T, {
     ax: 0, ay: 0.22, az: -1.7,
     bx: 0, by: 0.22, bz: 1.7,
-    r0: 0.22, r1: 0.16, bark: 0x6a4a32,
+    r0: 0.22, r1: 0.16, bark: 0xf0d8c8,
   });
-  pushSeg(P, N, U, C, { ax: 0.05, ay: 0.28, az: 0.2, bx: 0.45, by: 0.42, bz: 0.55, r0: 0.07, r1: 0.03, bark: 0x5c4030 });
+  pushSeg(P, N, U, C, T, { ax: 0.05, ay: 0.28, az: 0.2, bx: 0.45, by: 0.42, bz: 0.55, r0: 0.07, r1: 0.03, bark: 0xe4c8a4 });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  geo.setAttribute('tangent', new THREE.Float32BufferAttribute(T, 4));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   logGeo = geo;
   return geo;
@@ -391,14 +417,14 @@ function stumpGeometry(): THREE.BufferGeometry {
   const N: number[] = [];
   const U: number[] = [];
   const C: number[] = [];
-  pushSeg(P, N, U, C, { ax: 0, ay: 0, az: 0, bx: 0, by: 0.55, bz: 0, r0: 0.34, r1: 0.3, bark: 0x6a4a32 });
-  // mossy top: a flat card of broad leaves, mostly hidden by alpha except a green disc... use a wide short isn't a card.
-  // A second fat ring in a greener vertex colour reads as the cut face.
-  pushSeg(P, N, U, C, { ax: 0, ay: 0.5, az: 0, bx: 0, by: 0.62, bz: 0, r0: 0.3, r1: 0.28, bark: 0x6a7a48 });
+  const T: number[] = [];
+  pushSeg(P, N, U, C, T, { ax: 0, ay: 0, az: 0, bx: 0, by: 0.55, bz: 0, r0: 0.34, r1: 0.3, bark: 0xe4c8a4 });
+  pushSeg(P, N, U, C, T, { ax: 0, ay: 0.5, az: 0, bx: 0, by: 0.62, bz: 0, r0: 0.3, r1: 0.28, bark: 0xc8d0a0 });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  geo.setAttribute('tangent', new THREE.Float32BufferAttribute(T, 4));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
   stumpGeo = geo;
   return geo;
@@ -542,6 +568,43 @@ export function syncForestLook(
 
 export function forestRead(): ForestRead {
   return lastRead;
+}
+
+/**
+ * A chopped tree (W-C1) uses this bark log and a few real leaves instead of the
+ * brown cylinder and the icosahedron crown. Null when the forest look is off,
+ * so Low and `?forest=0` keep the old log. The crown stays a child so the
+ * existing "flatten once it lies down" scale still works.
+ */
+export function forestFelledLog(l: { len: number; r: number }): THREE.Group | null {
+  if (!forestLookActive()) return null;
+  const g = new THREE.Group();
+  const P: number[] = [];
+  const N: number[] = [];
+  const U: number[] = [];
+  const C: number[] = [];
+  const T: number[] = [];
+  pushSeg(P, N, U, C, T, {
+    ax: 0, ay: -l.len / 2, az: 0,
+    bx: 0, by: l.len / 2, bz: 0,
+    r0: l.r, r1: l.r * 0.72, bark: 0xf0d8c8,
+  });
+  const trunk = new THREE.BufferGeometry();
+  trunk.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  trunk.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  trunk.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  trunk.setAttribute('tangent', new THREE.Float32BufferAttribute(T, 4));
+  trunk.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  const mesh = new THREE.Mesh(trunk, forestMaterial());
+  mesh.castShadow = true;
+  mesh.receiveShadow = true;
+  g.add(mesh);
+  const crown = new THREE.Mesh(buildRecipeGeometry(recipeFor('oak', 5, 'sapling')), forestMaterial());
+  crown.position.y = l.len * 0.42;
+  crown.scale.setScalar(Math.max(0.35, l.len * 0.08));
+  g.add(crown);
+  g.userData.crown = crown;
+  return g;
 }
 
 if (typeof window !== 'undefined') {

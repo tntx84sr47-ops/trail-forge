@@ -33,6 +33,8 @@ describe('P1 asset pipeline rules', () => {
     expect(classify('assets/painted/crops/fiber_stage_0.png', config)).toMatchObject({ op: 'ktx2', keepOriginal: false });
     // G4 particle flipbooks: UASTC without mips; the old effect ribbons stay HTML-canvas pictures
     expect(classify('assets/fx/g4_smoke_8x8.png', config)).toMatchObject({ op: 'ktx2', rule: { mode: 'uastc', mips: false } });
+    expect(classify('assets/textures/forest-atlas.png', config)).toMatchObject({ op: 'ktx2', rule: { mode: 'uastc' } });
+    expect(classify('assets/textures/forest-atlas_nor.png', config)).toMatchObject({ op: 'ktx2', rule: { normal: true, mode: 'uastc' } });
     expect(classify('assets/fx/fx_dart_hit.png', config).op).toBe('web');
     expect(classify('assets/painted/sprites/oak.png', config).op).toBe('exclude');
     expect(classify('icons/axe.svg', config).op).toBe('copy');
