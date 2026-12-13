@@ -1,6 +1,7 @@
 {
-  "utc": "2026-12-13T12:07:46.178618Z",
-  "tip": "266e2dd1d",
+  "utc": "2026-12-13T12:19:27.226268Z",
+  "tip": "afa5e6bae",
+  "after_foreign": "#1477 ROOT-THREE-GUARD",
   "gather": {
     "palm": 0.076,
     "verdict": "HELD"

@@ -1,20 +1,13 @@
 {
-  "utc": "2026-12-13T12:15:35.239637Z",
-  "tip": "e5f44250a",
-  "status": "multi-clip frames sweep landed; plateaus ACKed; rein short-arc PASS; contact HOLD",
+  "utc": "2026-12-13T12:19:27.226268Z",
+  "tip": "afa5e6bae",
+  "note": "remasure held after #1477; CONTACT_HOLD for independent review",
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",
     "toast": "FIXED",
+    "opaque": "PASS",
     "rein_short_arc": "PASS"
   },
-  "plateaus": [
-    "LEGACY_TACK_GEOMETRY",
-    "CARRY_NEST",
-    "MOUNT_ARM_POSE",
-    "TIP_RESIDUAL",
-    "MOUNT_FOOT_POSE"
-  ],
-  "tests_h16": "16/16",
   "pages_dispatch": false
 }
