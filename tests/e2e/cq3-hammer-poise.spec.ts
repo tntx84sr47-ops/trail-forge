@@ -4,13 +4,14 @@
    Shot: docs/shots/cq3-hammer-poise-956x440.png (the boss staggered, the banner line up). */
 import { test, expect } from '@playwright/test';
 import { launch, tap } from './helpers/touch';
+import { launchQuiet } from './helpers/quiet-hints'; // ==== LIVEOPS ==== E2E-SWEEP-REST: one-time tips took the banner this spec reads
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const VP = { width: 956, height: 440 };
 
 test('CQ3-4: six hammer blows break a boss poise — it staggers', async () => {
   test.setTimeout(150_000);
-  const { browser, page, cdp } = await launch(VP);
+  const { browser, page, cdp } = await launchQuiet(VP); // ==== LIVEOPS ====
   await page.addStyleTag({ content: '#q1-scene,.q1-scene,#tf-horse-aa,.toast-item{display:none!important}' });
   await page.evaluate(() => {
     document.getElementById('tutSkip')?.click();

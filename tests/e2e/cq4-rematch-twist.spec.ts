@@ -3,6 +3,7 @@
    arena record. The bar is lowered in the page so the finish takes a few taps. Shots docs/shots/cq4-rematch-*.png */
 import { test, expect, type Page } from '@playwright/test';
 import { launch, tap, centerOf } from './helpers/touch';
+import { launchQuiet } from './helpers/quiet-hints'; // ==== LIVEOPS ==== E2E-SWEEP-REST: one-time tips took the banner this spec reads
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 const VP = { width: 956, height: 440 };
@@ -14,7 +15,7 @@ const bannerText = (page: Page) => page.evaluate(() => {
 
 test('CQ4-7: rematch twist line and the finish time vs the arena record @956x440', async () => {
   test.setTimeout(240_000);
-  const { browser, page, cdp } = await launch(VP);
+  const { browser, page, cdp } = await launchQuiet(VP); // ==== LIVEOPS ====
   await page.addStyleTag({ content: '#q1-scene,.q1-scene,#tf-horse-aa,.toast-item{display:none!important}' });
   await page.evaluate(([x, z]) => {
     document.getElementById('tutSkip')?.click();

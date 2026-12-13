@@ -61,7 +61,8 @@ test('P0-4: the blowpipe reloads — a tap during the reload throws nothing and 
   expect(ring.stats.reload).toBeLessThan(1);
   // after the reload the ring goes away and a tap throws again
   await page.waitForFunction(() => (window as any).__tfB1.fire.reload >= 1, null, { timeout: 5_000 });
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-btn="fire"] .tf-fire-ring') as HTMLElement).display)).toBe('none');
+  // ==== LIVEOPS ==== E2E-SWEEP-REST: the reload now ends with a 0.45 s ready flash on the ring (S-1bf426b, crossbow-span FLASH_S), then it goes away
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.querySelector('[data-btn="fire"] .tf-fire-ring') as HTMLElement).display), { timeout: 2_000 }).toBe('none');
   await tap(cdp, fire);
   await page.waitForFunction(() => (window as any).__p0shots >= 2, null, { timeout: 5_000 });
   await browser.close();
