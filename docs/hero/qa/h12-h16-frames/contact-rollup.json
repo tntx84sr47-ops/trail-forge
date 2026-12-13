@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:25:40.785115Z",
-  "tip": "19a701b7d",
+  "utc": "2026-12-13T12:34:51.241523Z",
+  "tip": "2c49b1eee",
   "gather": {
     "palm": 0.076,
     "verdict": "HELD"
@@ -10,15 +10,14 @@
     "verdict": "HELD"
   },
   "carry": {
-    "torso": 0.106,
-    "legs": 0.245,
-    "verdict": "NEST PLATEAU"
+    "torso": 0.103,
+    "legs": 0.247,
+    "verdict": "NEST PLATEAU (torso micro-variance vs 0.106)"
   },
   "mount": {
     "clearSaddleM": 0.198,
     "withers": 0.284,
     "rein_segs": 3,
-    "toneMapped": false,
     "verdict": "FRAMING PASS / CONTACT HOLD"
   },
   "tests_h16": "16/16",

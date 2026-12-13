@@ -1,19 +1,17 @@
 {
-  "utc": "2026-12-13T12:26:45.151729Z",
-  "tip": "f4e6633d4",
-  "status": "CONTACT_HOLD ready for independent review; rein tonemap+segs3; check:fast OK; plateaus exhausted",
+  "utc": "2026-12-13T12:34:51.241523Z",
+  "tip": "2c49b1eee",
+  "status": "CONTACT_HOLD; remasure held; carry torso 0.103",
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",
     "toast": "FIXED",
     "opaque": "PASS",
-    "rein_short_arc": "PASS",
-    "check_fast": "OK"
+    "rein_short_arc": "PASS"
   },
   "w01": {
     "R40": "HOLD",
-    "residual": "f\u2013z + aa/ab"
+    "residual": "f\u2013z + aa\u2013am"
   },
-  "tests_h16": "16/16",
   "pages_dispatch": false
 }
