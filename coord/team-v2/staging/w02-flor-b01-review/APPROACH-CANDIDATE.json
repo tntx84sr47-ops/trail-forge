@@ -1,0 +1,116 @@
+{
+  "id": "FLOR-B01",
+  "scope": "staging only; local NPC exterior approach proof; no production path, new entity ID, asset ID, or georeference",
+  "area": "Florentia proposal AD130 H3, not exact historical placement",
+  "units": "metres",
+  "axes": "local X east, Z south",
+  "anchor": null,
+  "baselineFixture": "65db7e6ae3f0f529214b08748f8d212c767dd0f8",
+  "nativeBaseline": "7884e75600bdef67529cc89a140fdd0715311891",
+  "restore": "Remove sidecar; existing footprints, doors, gameplay data and production files were not changed.",
+  "dropIn": {
+    "method": "Use explicit exterior coordinates for approved task targets, not building centre; yard via explicit staging waypoints",
+    "outdoorMarkers": [
+      {
+        "id": "market",
+        "at": [
+          5,
+          4.25
+        ],
+        "waypoints": [],
+        "purpose": "exterior arrival only",
+        "minFootprintClearance": 0.75,
+        "tolerance": 0.6
+      },
+      {
+        "id": "home",
+        "at": [
+          16,
+          4.25
+        ],
+        "waypoints": [],
+        "purpose": "exterior arrival only",
+        "minFootprintClearance": 0.75,
+        "tolerance": 0.6
+      },
+      {
+        "id": "workshop",
+        "at": [
+          8.75,
+          18
+        ],
+        "waypoints": [],
+        "purpose": "exterior arrival only",
+        "minFootprintClearance": 0.75,
+        "tolerance": 0.6
+      },
+      {
+        "id": "yard",
+        "at": [
+          12,
+          18
+        ],
+        "waypoints": [
+          [
+            9,
+            15
+          ],
+          [
+            12,
+            15
+          ]
+        ],
+        "purpose": "yard arrival via shared spine/lane",
+        "minFootprintClearance": 4,
+        "tolerance": 0.6
+      }
+    ]
+  },
+  "tested": {
+    "cases": 24,
+    "ticksSeconds": [
+      0.1,
+      1
+    ],
+    "profiles": [
+      "porter",
+      "loaded porter",
+      "elder"
+    ],
+    "exactNativeCircleAndVisualRectangleCrossings": 0,
+    "worstSampledVisualClearance": 0.595265,
+    "negativeControl": {
+      "centre": [
+        16,
+        9.5
+      ],
+      "steps": 61,
+      "sampledVisualClearance": 0,
+      "nativeHits": 0,
+      "visualHits": 215,
+      "nativeCrossings": 0,
+      "visualCrossings": 31,
+      "result": [
+        {
+          "to": [
+            16,
+            9.5
+          ],
+          "stoppedAt": [
+            15.017235,
+            6.964135
+          ],
+          "tolerance": 2.75,
+          "arrivalDistance": 2.719639
+        }
+      ]
+    }
+  },
+  "otherGates": [
+    "WORLD/ART path ACK",
+    "actual input/hero collider",
+    "native mesh compatibility and license",
+    "full playable landing",
+    "historic CRS/anchor"
+  ]
+}
