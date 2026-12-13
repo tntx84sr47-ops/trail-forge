@@ -1,7 +1,16 @@
 {
-  "utc": "2026-12-13T11:37:07.589994Z",
-  "tip": "f449b4820",
-  "note": "remasure held after #1473/#1474 landed under tip",
+  "utc": "2026-12-13T11:51:54.224939Z",
+  "tip": "651777afc",
+  "shipped": [
+    "REIN_TUBE_SAG",
+    "HAND_X-10",
+    "LOWERARM-42",
+    "FOOT_Y18",
+    "SPINE12",
+    "LA82",
+    "#1476 adduct-test fix",
+    "W01 echo g"
+  ],
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",

@@ -13,3 +13,10 @@ Please judge **visual contact** from UI-clean / `?tack=0` hold-end frames at tip
 
 Public Pages **not** requested.
 
+## Refresh 2026-12-13T11:51:54.224939Z — tip `651777afc`
+
+Carry nest LA **82** / SPINE **12** → torso **0.106** (under ±139). Mount HAND_X -10 / LOWERARM -42 / FOOT_Y 18. clearSaddle **0.198** / withers **0.284**.
+
+Gates unchanged: framing PASS · contact HOLD · toast FIXED · device UNKNOWN · legacy-tack geometry plateau ACK.
+
+Evidence: `mount-holdend-*-uiclean` / `*-tack0` · `carry-*-956x440`. H16 tests **15/15**. No Pages.
