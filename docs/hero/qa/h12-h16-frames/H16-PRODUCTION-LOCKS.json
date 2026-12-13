@@ -1,16 +1,18 @@
 {
-  "utc": "2026-12-13T10:42:49.679869Z",
-  "tip": "8bc6d52c4",
+  "utc": "2026-12-13T10:54:24.330293Z",
+  "tip": "pending",
   "locks": {
     "RIDER_LIFT": {
       "value": 1.9,
       "file": "client/src/actors/fauna.ts",
-      "test": "tests/h16-rider-lift-lock.test.ts"
+      "test": "tests/h16-rider-lift-lock.test.ts",
+      "frozen": true
     },
     "REIN_CLAMP_M": {
       "value": 0.4,
       "file": "client/src/render/world2/horse-rope.ts",
-      "test": "tests/h16-rein-clamp-lock.test.ts"
+      "test": "tests/h16-rein-clamp-lock.test.ts",
+      "frozen": true
     },
     "REIN_WITHERS_Y": {
       "value": 1.78,
@@ -23,20 +25,24 @@
     "BACK_FRAC": {
       "value": 0.025,
       "file": "client/src/actors/carry-fit.ts",
-      "test": "tests/lead-carry-fit.test.ts"
+      "test": "tests/lead-carry-fit.test.ts",
+      "frozen": true
     },
     "SHOULDER_FRAC": {
       "value": 0.66,
-      "file": "client/src/actors/carry-fit.ts"
+      "file": "client/src/actors/carry-fit.ts",
+      "frozen": true
     },
     "LEGS_HANG": {
       "value": 0.37,
-      "file": "client/src/actors/carry-fit.ts"
+      "file": "client/src/actors/carry-fit.ts",
+      "frozen": true
     },
     "CARRY_ADDUCT_DEG": {
       "value": 139.0,
       "file": "scripts/hero/h12_author_carry.py",
-      "test": "tests/h16-carry-adduct-lock.test.ts"
+      "test": "tests/h16-carry-adduct-lock.test.ts",
+      "frozen": true
     },
     "CARRY_LA_DEG": {
       "value": 80.0,
@@ -53,28 +59,45 @@
     "MOUNT_THIGH_X": {
       "value": 62.0,
       "file": "scripts/hero/h12_author_mount.py",
-      "test": "tests/h16-mount-wrap-lock.test.ts"
+      "test": "tests/h16-mount-wrap-lock.test.ts",
+      "frozen": true
     },
     "MOUNT_THIGH_Y": {
       "value": 66.0,
-      "file": "scripts/hero/h12_author_mount.py"
+      "file": "scripts/hero/h12_author_mount.py",
+      "frozen": true
     },
     "MOUNT_CALF_X": {
       "value": -40.0,
-      "file": "scripts/hero/h12_author_mount.py"
+      "file": "scripts/hero/h12_author_mount.py",
+      "frozen": true
     },
     "MOUNT_CALF_Y": {
-      "value": 22.0,
-      "file": "scripts/hero/h12_author_mount.py"
+      "value": 30.0,
+      "file": "scripts/hero/h12_author_mount.py",
+      "frozen": false,
+      "note": "not asserted by h16-mount-wrap-lock; lateral hang free under CALF_X lock"
     },
     "REIN_RADIUS": {
       "value": 0.07,
       "file": "client/src/render/world2/horse-rope.ts",
-      "test": "tests/h16-rein-clamp-lock.test.ts"
+      "test": "tests/h16-rein-clamp-lock.test.ts",
+      "frozen": true
     },
     "REIN_COLOR": {
       "value": "0x5c3a1e",
-      "file": "client/src/render/world2/horse-rope.ts"
+      "file": "client/src/render/world2/horse-rope.ts",
+      "frozen": true
+    },
+    "MOUNT_FOOT_X": {
+      "value": -28.0,
+      "file": "scripts/hero/h12_author_mount.py",
+      "frozen": false
+    },
+    "MOUNT_FOOT_Y": {
+      "value": 14.0,
+      "file": "scripts/hero/h12_author_mount.py",
+      "frozen": false
     }
   },
   "also": {

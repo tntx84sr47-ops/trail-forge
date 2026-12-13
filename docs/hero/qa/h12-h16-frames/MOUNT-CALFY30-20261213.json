@@ -1,0 +1,22 @@
+{
+  "utc": "2026-12-13T10:54:24.330293Z",
+  "MOUNT_CALF_Y": 30.0,
+  "MOUNT_FOOT_X": -28.0,
+  "MOUNT_FOOT_Y": 14.0,
+  "frozen_locks_intact": [
+    "MOUNT_THIGH_X",
+    "MOUNT_THIGH_Y",
+    "MOUNT_CALF_X",
+    "RIDER_LIFT"
+  ],
+  "clearSaddleM": 0.198,
+  "withers": 0.282,
+  "kneeSpreadM": 0.233,
+  "contact": "HOLD",
+  "frames": [
+    "mount-calfy30-side.png",
+    "mount-calfy30-thigh.png",
+    "mount-calfy30-front.png"
+  ],
+  "pages_dispatch": false
+}

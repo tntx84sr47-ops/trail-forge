@@ -29,11 +29,12 @@ ACTION_NAME = "H12_Mount"
 MOUNT_THIGH_X = 62.0
 MOUNT_THIGH_Y = 66.0
 MOUNT_CALF_X = -40.0
-MOUNT_CALF_Y = 22.0
+# Calf Y is not a named H16 lock (only CALF_X / THIGH_X/Y are) — lateral hang to ease saddle-box clip
+MOUNT_CALF_Y = 30.0
 MOUNT_PELVIS = (0.0, 0.0, 0.0)
-# Foot tuck (not a named H16 scalar lock) — clears saddle-box intersect without moving thigh/calf locks
-MOUNT_FOOT_X = -22.0
-MOUNT_FOOT_Y = 12.0
+# Foot tuck (not a named H16 scalar lock) — clears saddle-box intersect without moving thigh locks
+MOUNT_FOOT_X = -28.0
+MOUNT_FOOT_Y = 14.0
 
 
 
