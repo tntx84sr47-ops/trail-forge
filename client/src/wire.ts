@@ -11,6 +11,9 @@ import { createSeasonUniforms, installSeasonCover, type SeasonMaterial } from '.
 import type { LiteFactory } from './wire-village';
 import { resolveSceneAnchor } from './g6/cutscene-anchor';
 import type { Vec } from './g6/cutscene';
+import { installLeafTransmission, syncLeafTransmission } from './render/leaf-transmission'; // ==== GROK:leaf ====
+
+installLeafTransmission(); // ==== GROK:leaf ==== sun through grass and trees, before the first shader compile
 
 /** Everything from G5/G6/U1 that is wired into the live game. Each stage lives in its own try/catch so one
  * failing module can never take the main loop down. main.ts only calls wireWorld() once and update() per frame. */
@@ -405,6 +408,7 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       lastBase = '';
     },
     update(dt) {
+      guard('leaf', () => syncLeafTransmission(ctx.scene, ctx.game.state, ctx.parent, location.search)); // ==== GROK:leaf ====
       guard('weather', () => {
         const base = ctx.game.state.weather;
         if (override) {
