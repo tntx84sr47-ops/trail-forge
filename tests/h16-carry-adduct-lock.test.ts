@@ -9,7 +9,11 @@ describe('H16 carry adduct lock', () => {
     const src = readFileSync('scripts/hero/h12_author_carry.py', 'utf8');
     expect(src).toMatch(/CARRY_ADDUCT_DEG\s*=\s*139(?:\.0)?/);
     expect(src).toMatch(/-CARRY_ADDUCT_DEG/);
-    expect(src).toMatch(/\(\s*-42,\s*CARRY_ADDUCT_DEG/);
+    expect(src).toMatch(/CARRY_UA_X,\s*CARRY_ADDUCT_DEG/);
+    expect(src).toMatch(/CARRY_UA_X,\s*-CARRY_ADDUCT_DEG/);
     expect(src).not.toMatch(/\(-42,\s*-139\.0/);
+    expect(src).toMatch(/CARRY_LA_DEG\s*=\s*80(?:\.0)?/);
+    expect(src).toMatch(/CARRY_SPINE01_X\s*=\s*10(?:\.0)?/);
+    expect(src).toMatch(/CARRY_UA_X\s*=\s*-42(?:\.0)?/);
   });
 });

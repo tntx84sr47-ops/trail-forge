@@ -28,6 +28,9 @@ ACTION_NAME = "H12_Carry"
 
 # H16 contact lock — do not push past this adduct ceiling
 CARRY_ADDUCT_DEG = 139.0
+CARRY_LA_DEG = 80.0
+CARRY_SPINE01_X = 10.0
+CARRY_UA_X = -42.0
 
 
 
@@ -70,14 +73,14 @@ def polish_carry(arm) -> dict:
         half_width=0.40,
         deltas=(
             # Lean-back clears child head vs carrier face/cap (H16 clip note).
-            ("spine_01", (10.0, 0.0, 0.0)),
+            ("spine_01", (CARRY_SPINE01_X, 0.0, 0.0)),
             ("spine_02", (4.0, 0.0, 0.0)),
             # Shelf + contact: strong adduct restored, elbows forward, forearms under.
             # Hold ±139 — ±140 overshot Z air (legs gap rose)
-            ("upperarm_l", (-42, -CARRY_ADDUCT_DEG, 4.0)),
-            ("upperarm_r", (-42, CARRY_ADDUCT_DEG, -4.0)),
-            ("lowerarm_l", (80, -107.0, 3.0)),
-            ("lowerarm_r", (80, 107.0, -3.0)),
+            ("upperarm_l", (CARRY_UA_X, -CARRY_ADDUCT_DEG, 4.0)),
+            ("upperarm_r", (CARRY_UA_X, CARRY_ADDUCT_DEG, -4.0)),
+            ("lowerarm_l", (CARRY_LA_DEG, -107.0, 3.0)),
+            ("lowerarm_r", (CARRY_LA_DEG, 107.0, -3.0)),
             # Palms in/under — support read without side-only pinch.
             ("hand_l", (-12, -80.0, -10.0)),
             ("hand_r", (-12, 80.0, 10.0)),

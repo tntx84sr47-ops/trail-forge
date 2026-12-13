@@ -25,6 +25,14 @@ PUBLIC = ROOT / "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-m
 RECEIPT = ROOT / "docs/hero/qa/h12-mount-authored-20261212.json"
 ACTION_NAME = "H12_Mount"
 
+# H16 seat wrap locks — hold with riderLift 1.90
+MOUNT_THIGH_X = 62.0
+MOUNT_THIGH_Y = 66.0
+MOUNT_CALF_X = -40.0
+MOUNT_CALF_Y = 22.0
+MOUNT_PELVIS = (0.0, 0.0, 0.0)
+
+
 
 def clear_scene() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -135,11 +143,11 @@ def polish_mount(arm) -> dict:
     # Mid-barrel astride: thigh hug X62/Y66 + calf X-40 foot tuck (footSpread~0.28); upright pelvis (tuck removed — withers 0.276)
     # so riderLift can clear the barrel top. Pristine base only.
     seat_deltas = (
-        ("thigh_l", (62.0, 66.0, 0.0)),
-        ("thigh_r", (62.0, -66.0, 0.0)),
-        ("calf_l", (-40.0, 22.0, 0.0)),
-        ("calf_r", (-40.0, -22.0, 0.0)),
-        ("pelvis", (0.0, 0.0, 0.0)),
+        ("thigh_l", (MOUNT_THIGH_X, MOUNT_THIGH_Y, 0.0)),
+        ("thigh_r", (MOUNT_THIGH_X, -MOUNT_THIGH_Y, 0.0)),
+        ("calf_l", (MOUNT_CALF_X, MOUNT_CALF_Y, 0.0)),
+        ("calf_r", (MOUNT_CALF_X, -MOUNT_CALF_Y, 0.0)),
+        ("pelvis", MOUNT_PELVIS),
         ("spine_01", (4.0, 0.0, 0.0)),
         ("spine_02", (3.0, 0.0, 0.0)),
         ("spine_03", (2.0, 0.0, 0.0)),

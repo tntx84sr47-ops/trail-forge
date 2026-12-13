@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T10:09:25Z",
-  "tip": "a09874446",
+  "utc": "2026-12-13T10:09:48Z",
+  "tip": "pending",
   "locks": {
     "RIDER_LIFT": {
       "value": 1.9,
@@ -37,6 +37,35 @@
       "value": 139.0,
       "file": "scripts/hero/h12_author_carry.py",
       "test": "tests/h16-carry-adduct-lock.test.ts"
+    },
+    "CARRY_LA_DEG": {
+      "value": 80.0,
+      "file": "scripts/hero/h12_author_carry.py"
+    },
+    "CARRY_SPINE01_X": {
+      "value": 10.0,
+      "file": "scripts/hero/h12_author_carry.py"
+    },
+    "CARRY_UA_X": {
+      "value": -42.0,
+      "file": "scripts/hero/h12_author_carry.py"
+    },
+    "MOUNT_THIGH_X": {
+      "value": 62.0,
+      "file": "scripts/hero/h12_author_mount.py",
+      "test": "tests/h16-mount-wrap-lock.test.ts"
+    },
+    "MOUNT_THIGH_Y": {
+      "value": 66.0,
+      "file": "scripts/hero/h12_author_mount.py"
+    },
+    "MOUNT_CALF_X": {
+      "value": -40.0,
+      "file": "scripts/hero/h12_author_mount.py"
+    },
+    "MOUNT_CALF_Y": {
+      "value": 22.0,
+      "file": "scripts/hero/h12_author_mount.py"
     }
   },
   "also": {
