@@ -13,6 +13,7 @@ describe('Adam on Dad\'s shoulders', () => {
     expect(f.lift, 'his feet are well below the carrier\'s head').toBeLessThan(carrierH * 0.75);
     expect(f.lift + childH, 'he sits above the head but is not a tower').toBeLessThan(carrierH * 1.3);
     expect(f.back).toBeGreaterThan(0);
+    expect(f.back, 'BACK_FRAC 0.025 lock').toBeCloseTo(carrierH * 0.025, 6);
   });
   it('a rig whose origin is not at its feet is compensated', () => {
     const a = carryFit(1.8, 0.72, 0)!;
