@@ -1,0 +1,12 @@
+{
+  "utc": "2026-12-13T11:43:20.757641Z",
+  "tip": "65c613ab4",
+  "gapHandAdamTorso": 0.112,
+  "gapHandAdamLegs": 0.238,
+  "carryFit": {
+    "back": 0.057,
+    "scale": 0.695
+  },
+  "verdict": "HELD under \u00b1139 / BACK_FRAC locks",
+  "pages_dispatch": false
+}
