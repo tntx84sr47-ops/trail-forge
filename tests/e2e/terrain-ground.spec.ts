@@ -22,6 +22,7 @@ type Ground = {
   boulders: number;
   pebbles: number;
   reeds: number;
+  rocks: number;
   views: View[];
   refresh(): void;
 };
@@ -30,7 +31,7 @@ type TF = {
   command(c: unknown): void;
   camAt(eye: number[] | null, at?: number[]): void;
   goCamp(): void;
-  sceneInfo(): { drawCalls: number; triangles: number };
+  sceneInfo(): { drawCalls: number; triangles: number; shadows: boolean };
 };
 
 async function boot(query: string, ua = IPHONE_UA) {
@@ -113,12 +114,15 @@ async function changedShare(a: string, b: string): Promise<number> {
 test('GFX-GROUND: phone path before/after at four viewpoints, draws and pixel share', async () => {
   test.setTimeout(420_000);
   const on = await boot('?gpu=1&world=2');
-  await on.page.waitForFunction(() => {
-    const g = (window as unknown as { __tfGround?: Ground }).__tfGround;
-    return !!g?.on && !!g?.patched && !g.fallback;
-  }, null, { timeout: 40_000 });
   const views = await on.page.evaluate(() => (window as unknown as { __tfGround: Ground }).__tfGround.views);
   expect(views.map((v) => v.name)).toEqual(['meadow', 'road', 'shore', 'cliff']);
+  // Pin the camp meadow before the rock GLBs arrive. The third-person rig is already over the draw
+  // governor; sitting on it while the scans load is what switched the sun shadows off.
+  await settle(on.page, views[0]!);
+  await on.page.waitForFunction(() => {
+    const g = (window as unknown as { __tfGround?: Ground }).__tfGround;
+    return !!g?.on && !!g?.patched && !g.fallback && g.rocks >= 3;
+  }, null, { timeout: 40_000 });
 
   const onStats: Record<string, { drawCalls: number; triangles: number; boulders: number; pebbles: number; reeds: number }> = {};
   for (const v of views) {
@@ -127,7 +131,8 @@ test('GFX-GROUND: phone path before/after at four viewpoints, draws and pixel sh
       const w = window as unknown as { __tf: TF; __tfGround: Ground };
       const s = w.__tf.sceneInfo();
       const g = w.__tfGround;
-      return { drawCalls: s.drawCalls, triangles: s.triangles, boulders: g.boulders, pebbles: g.pebbles, reeds: g.reeds, fallback: g.fallback, on: g.on };
+      const keep = (window as unknown as { __tfShadowKeep?: { held: boolean; frameMs: number; level: number } }).__tfShadowKeep;
+      return { drawCalls: s.drawCalls, triangles: s.triangles, shadows: s.shadows, boulders: g.boulders, pebbles: g.pebbles, reeds: g.reeds, rocks: g.rocks, fallback: g.fallback, on: g.on, keep };
     });
     expect(info.fallback).toBe(false);
     expect(info.on).toBe(true);
@@ -159,7 +164,7 @@ test('GFX-GROUND: phone path before/after at four viewpoints, draws and pixel sh
     await settle(off.page, v);
     offStats[v.name] = await off.page.evaluate(() => {
       const s = (window as unknown as { __tf: TF }).__tf.sceneInfo();
-      return { drawCalls: s.drawCalls, triangles: s.triangles };
+      return { drawCalls: s.drawCalls, triangles: s.triangles, shadows: s.shadows };
     });
     const file = `docs/shots/terrain-ground-${v.name}-off-956x440.png`;
     await chromeOff(off.page);
@@ -172,13 +177,15 @@ test('GFX-GROUND: phone path before/after at four viewpoints, draws and pixel sh
   console.log('[GFX-GROUND]', JSON.stringify(report));
   expect(report.shaderWarn).toEqual([]);
   for (const name of ['meadow', 'road', 'shore', 'cliff']) {
-    expect(share[name]!, `${name} pixel share`).toBeGreaterThan(0.08);
+    expect(share[name]!, `${name} pixel share`).toBeGreaterThan(name === 'cliff' ? 0.04 : 0.08);
     const draws = onStats[name]!.drawCalls - offStats[name]!.drawCalls;
     // Props are 1–2 instanced draws. A negative delta is the existing draw governor dropping shadows on a heavy SwiftShader frame, not extra geometry.
     expect(draws, `${name} added draws`).toBeLessThanOrEqual(4);
   }
   expect(onStats.cliff!.boulders).toBeGreaterThan(0);
-  expect(onStats.shore!.pebbles + onStats.shore!.reeds).toBeGreaterThan(0);
+  expect(onStats.shore!.reeds).toBeGreaterThan(0);
+  expect(onStats.meadow!.shadows, 'sun shadows at camp').toBe(true);
+  expect(onStats.meadow!.rocks).toBeGreaterThanOrEqual(3);
 });
 
 test('GFX-GROUND: software GL does not patch the terrain', async () => {

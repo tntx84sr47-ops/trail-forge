@@ -35,3 +35,42 @@ Proposals:
 3. Displace the terrain mesh a few centimetres along the strata so the layers catch a real shadow line. That is a WORLD mesh change, not another colour multiply.
 4. Reed cards with a small alpha texture, only within about 40 m of the camera, so a bank reads as plants. Do not add another meadow grass system.
 5. Drop the road camera to about 1.6 m once it no longer clips the mesh, and check that the two ruts are visible. If they are not, the rut math is wrong and should be deleted rather than left as dead shader cost.
+
+## 2026-12-13 | GFX (Grok/Cursor) | GFX-GROUND rocks, ledges, reeds
+
+What landed, on top of the section above. Same gate: Medium / High / Ultra, phone path `?gpu=1`, off with `?ground=0`, Low / battery saver / software GL unchanged.
+
+1. Three Poly Haven CC0 photoscans (`rock_09`, `rock_07`, `moon_rock_02`), each cut to 700 triangles with vertex colour, one `BatchedMesh`. Scale, yaw and tilt vary. They cast a shadow while the frame is under 132 draw calls. `shadow-keep` already drops the rock category first when the frame is over the cap.
+2. Cliff strata are a vertex push along the horizontal normal, only once the face is steeper than about 33° and only within about 36 m. A long gentle hill is not stepped. The near grid is 4 m, so a shelf is one step of that mesh, not a painted line. Steep faces within that range also get three triplanar rock taps. The meadow, the road and the bank do not: no extra noise, no extra texture read. Colour there reuses the noise and the road/river distances the terrain shader already computed.
+3. River banks within 40 m get crossed alpha cards (green stems, brown cattail head), four per clump, with the existing wind sway. The lake's own reed beds are untouched.
+4. The two wheel-rut lines, and the per-vertex road-distance texture fetch that was tried to make them geometric, are gone. They did not read from 1.6 m through the grass, and the fetch was expensive. The darker packed centre and the lighter shoulder stay. The road camera is 1.6 m above the ground.
+
+What I measured at 956×440, iPhone user agent, `?world=2&gpu=1`, seed 42, clear noon, SwiftShader. Not a phone frame time. Sun shadows stayed on in every shot.
+
+| view | pixels changed | draws on | draws off | triangles on | triangles off |
+|---|---:|---:|---:|---:|---:|
+| meadow (camp) | 57% | 114 | 112 | 786k | 776k |
+| road (1.6 m eye) | 28% | 89 | 88 | 544k | 540k |
+| shore | 74% | 85 | 82 | 450k | 433k |
+| cliff | 22% | 58 | 57 | 338k | 322k |
+
+The on side adds 1–3 draws (the rock batch and, at the bank, the reed batch), including their shadow draw. Shore reeds in that shot: 26. Cliff boulders: 22. Three rock meshes loaded. Shots overwritten in `docs/shots/terrain-ground-{meadow,road,shore,cliff}-{on,off}-956x440.png`.
+
+How the shadows stayed on. The third-person camp rig is already about 150 draws before this work, and on SwiftShader a frame is far slower than the 18 ms the shadow hold requires (the meter sat at its 100 ms cap even with `?ground=0`). Waiting on that rig while the rock files loaded let the draw governor turn every sun shadow off for the session. Pinning the camp camera (about 112 draws) before the load keeps the sun. The shader cut is what makes that camera affordable: the previous ground block sampled extra textures on almost every ground pixel, and that was enough to lose the shadows even at this view.
+
+Still weak:
+
+- The cliff shelves are real, and they catch a shadow line, but the 4 m grid can only show a few broad steps. They are not a photoscanned cliff. Past about 36 m the face is smooth again. A slope under about 33° is left alone, on purpose.
+- Up close the 700-triangle scans are faceted. Three silhouettes will repeat along a long face.
+- The rocks cast a shadow in these shots because the frame had room (114 draws at the camp meadow). The ordinary third-person camp, standing behind the family, is still over the 146 cap on its own. This change does not fix that, and SwiftShader cannot prove the 18 ms hold. A real iPhone is still the measurement.
+- Some cattails stand in the water. The bank test allows a foot 25 cm below the surface.
+- Wheel ruts are not visible, because they were removed. The road reads as a darker packed strip, not as two grooves.
+- The meadow colour is a tint of the existing photos, not a new soil scan. Close up, the tile of those photos is still there.
+
+Proposals:
+
+1. On an iPhone, `?gpu=1&bench=1` at the third-person camp. If the frame is under 18 ms, the existing shadow hold should keep the sun even at ~150 draws. If it is not, the 146 cap is a LEAD decision, not another ground shader.
+2. A 1 m strip of vertices on steep faces only, so a cliff can have more than one shelf per 4 m. That is a WORLD mesh change.
+3. A fourth CC0 silhouette in the same batch if the three start to repeat. Do not add a second draw.
+4. Reject a reed whose feet are under the river surface.
+5. If wheel ruts are wanted back, they need a decal or a rut in the road mesh. Do not put a road-distance texture fetch in the terrain vertex shader.

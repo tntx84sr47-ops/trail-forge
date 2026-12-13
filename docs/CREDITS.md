@@ -8,6 +8,7 @@ Every shipped art asset used by graphics pass **G**. Prefer CC0; fonts are OFL.
 | Ground dirt albedo + normal 1k | `client/public/assets/ground/dirt_*.jpg` | Poly Haven `brown_mud_03` | CC0 1.0 |
 | Ground rock albedo 1k | `client/public/assets/ground/rock_diff.jpg` | Poly Haven rock pack | CC0 1.0 |
 | Ground sand albedo 1k | `client/public/assets/ground/sand_diff.jpg` | Poly Haven sand | CC0 1.0 |
+| Ground boulders (decimated photoscans, vertex colour) | `client/public/assets/ground/rocks/*.glb` | Poly Haven `rock_09`, `rock_07` (Jenelle van Heerden), `moon_rock_02` (Rico Cilliers, Greg Zaal, Jenelle van Heerden), baked 2026-12-13 | CC0 1.0 |
 | Nature trees / palms / bushes / rocks / plants / flowers GLB | `client/public/assets/nature/*.glb` | Quaternius Ultimate Nature Pack (trebeljahr mirror) | CC0 1.0 |
 | Deer, Fox, Stag, Horse GLB | `client/public/assets/fauna/` | Quaternius Animals Pack | CC0 1.0 |
 | Adventurer / casual character GLB | `client/public/assets/characters/glb/` | Quaternius Modular Women | CC0 1.0 |
