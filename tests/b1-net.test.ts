@@ -1,6 +1,6 @@
 /* B1 stage 2b C3 — combat over the network: the room server owns mobs and bosses, offline members cannot be hurt,
    the combat section goes out compact, and a client replica still gets what it draws. */
-import { describe, it, expect, afterEach } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach } from 'vitest'; // LIVEOPS: beforeEach (Nightly order fix)
 import { RoomSim } from '../server/world/room-sim.ts';
 import { applyWire, combatWire } from '../server/world/wire.ts';
 import { ensureCombat, playersOf, spawnMob } from '../shared/combat/mobs.ts';
@@ -28,6 +28,7 @@ function wolfAt(r: RoomSim, id: string) {
   return m;
 }
 
+beforeEach(() => setSpawnProvider(null)); // ==== LIVEOPS ==== Nightly 2934327613: create-game installs the world-2 provider at import; afterEach reset it only after the FIRST test, so a shuffled order that ran C3 first saw 'v2'
 afterEach(() => {
   RoomSim.compactCombat = true;
   setSpawnProvider(null);
