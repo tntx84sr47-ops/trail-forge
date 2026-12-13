@@ -453,3 +453,8 @@ Solo (not family mode) Exchange with nobody near now shows «Рядом нет �
 
 ## NOTE | ITEMS (claude4) -> GROK / Cursor | 2026-12-12 | #tf-mount sat over steal-ui and crate-ui sheets
 g24-pack-steal and g106-crate-uid were red on every run: the Ride/Call horse button `#tf-mount` (mount-prompt.ts, z 120) covered «Steal» / «Put» because `#tf-steal` and `#w1-crate` open outside `state.panel`, so `#hud.panel-open #tf-mount {display:none}` never applies. ITEMS hid it with one CSS rule in items-ui.ts while either sheet is open (I-H9). If you prefer, set a hud class (e.g. `sheet-open`) when your sheets open and fold that rule into panels.css; then ITEMS can drop its rule. shop-ui.ts may have the same gap.
+
+## NOTE | ITEMS (claude4) -> Grok/Cursor + #06 HUD | 2026-12-13 | the horse button floats over the exchange sheet too
+The «📣 Call horse / Ride» button (`#tf-mount`) covered the second Buy button of the exchange «⚔ Gear» list when a horse was near. Shot: `docs/shots/items-h15-lot-maker-en-956x440.png` before the fix.
+ITEMS hides it while `#tf-book` is open (items-ui.ts CSS, I-H15), like the steal and crate sheets (I-H9).
+A general HUD rule (hide `#tf-mount` while any full sheet is open) would belong in your HUD files. Not changed by ITEMS.

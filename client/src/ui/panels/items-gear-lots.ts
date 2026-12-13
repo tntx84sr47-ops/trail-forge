@@ -13,6 +13,7 @@ import { ITEMS } from '@shared/data.ts';
 import { gi } from '../gicon';
 import { L, esc, nameOf, txId } from './text.ts';
 import { gradeChip, gradeName } from './items-art.ts';
+import { makerHtml } from './items-maker.ts';
 
 export const GEAR = 'gear';
 /** IQ4c: every unique-able item (tools, clothes, saddles) — the "Want to buy" picker. */
@@ -38,6 +39,7 @@ const CSS = `
 .tf-gear-want button.star { min-width: 44px; font-size: 18px; background: #2a2f3a; }
 .tf-gear-want button.star.on { color: #ffd34d; border-color: #ffd34d; }
 .tf-gear-list li .star { color: #ffd34d; }
+.tf-gear-list li .nm small { display: block; font-size: 11px; color: #b8c4d6; overflow: hidden; text-overflow: ellipsis; } /* I-H15 maker / bought-in line */
 `;
 function ensureCss(): void {
   if (typeof document === 'undefined' || document.getElementById('tf-gear-css')) return;
@@ -70,7 +72,7 @@ export function gearSheetHtml(g: Game, hub: string, headExtra: string): string {
   const near = hv.near;
   const lots = v.lots
     .map(
-      (l) => `<li data-lot="${esc(l.id)}">${gi(l.item)}<span class="nm">${v.watch.includes(l.item) ? '<b class="star">★</b> ' : ''}${esc(nameOf(l.item))}</span>${gradeChip({ id: l.item, g: l.g, dur: l.dur })}
+      (l) => `<li data-lot="${esc(l.id)}">${gi(l.item)}<span class="nm">${v.watch.includes(l.item) ? '<b class="star">★</b> ' : ''}${esc(nameOf(l.item))}${l.by ? makerHtml(s, { id: l.item, qty: 1, by: l.by } as never) : ''}</span>${gradeChip({ id: l.item, g: l.g, dur: l.dur })}
         <span class="cond">${cond(l.item, l.g, l.dur)}</span><span class="px">${l.price}🪙</span>
         ${
           l.mine
