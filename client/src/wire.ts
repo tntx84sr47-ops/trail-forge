@@ -11,6 +11,7 @@ import { createSeasonUniforms, installSeasonCover, type SeasonMaterial } from '.
 import type { LiteFactory } from './wire-village';
 import { resolveSceneAnchor } from './g6/cutscene-anchor';
 import type { Vec } from './g6/cutscene';
+import { syncForestLook } from './render/forest-look'; // ==== GROK:forest ====
 
 /** Everything from G5/G6/U1 that is wired into the live game. Each stage lives in its own try/catch so one
  * failing module can never take the main loop down. main.ts only calls wireWorld() once and update() per frame. */
@@ -405,6 +406,7 @@ export function wireWorld(ctx: WireCtx): WorldWire {
       lastBase = '';
     },
     update(dt) {
+      guard('forest', () => syncForestLook(ctx.scene, ctx.game, ctx.parent, ctx.camera, location.search)); // ==== GROK:forest ====
       guard('weather', () => {
         const base = ctx.game.state.weather;
         if (override) {

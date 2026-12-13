@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildTreeArt } from './gfx/tree-art';
 import type { Species } from './gfx/tree-art-data.mjs';
+import { forestLookActive, lookTreeParts } from './forest-look'; // ==== GROK:forest ====
 
 /** LEAD (owner 2026-12-10: integrate everything ChatGPT made): the branched tree art (gfx/tree-art.ts: trunk + branches + crown clumps, palm fronds) replaces the
  *  Quaternius tree templates of the forest (pine, birch, common/oak, palm). Same instancing, same wind material, same impostors, same colliders and placement:
@@ -16,12 +17,22 @@ export function artTreeParts(url: string, glb: { geo: THREE.BufferGeometry; mat:
   if (!treeArtOn()) return glb;
   const hit = SPECIES.find(([re]) => re.test(url));
   if (!hit || !glb.length) return glb;
-  const cached = cache.get(url);
+  const look = forestLookActive(); // ==== GROK:forest ==== Medium+ phone path; Low / software stay on the blobs
+  const key = `${url}|${look ? 'look' : 'art'}`;
+  const cached = cache.get(key);
   if (cached) return cached;
   try {
     let seed = 7;
     for (const ch of url) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
-    const art = buildTreeArt(hit[1], 'mature', Math.abs(seed) % 9973 + 1, 'near');
+    const n = Math.abs(seed) % 9973 + 1;
+    if (look) {
+      const built = lookTreeParts(url, glb, n); // ==== GROK:forest ====
+      if (built) {
+        cache.set(key, built);
+        return built;
+      }
+    }
+    const art = buildTreeArt(hit[1], 'mature', n, 'near');
     const merged = mergeGeometries([art.bark, art.foliage], false);
     art.bark.dispose(); art.foliage.dispose();
     if (!merged) return glb;
@@ -31,7 +42,7 @@ export function artTreeParts(url: string, glb: { geo: THREE.BufferGeometry; mat:
     merged.scale(f, f, f);
     merged.computeBoundingBox(); merged.computeBoundingSphere();
     const out = [{ geo: merged, mat: glb[0]!.mat }];
-    cache.set(url, out);
+    cache.set(key, out);
     return out;
   } catch (e) {
     console.warn('tree art', String(e));

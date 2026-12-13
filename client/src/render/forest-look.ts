@@ -1,0 +1,549 @@
+/**
+ * GX-FOREST: bark atlas, alpha leaf clusters, and the forest-floor dress.
+ *
+ * One MeshStandardMaterial, wind height 7, so the cache key stays `tfwind-f-7-…`.
+ * GX-LEAF (#1493, #1495) patches that prefix with sun-through-leaf. This file does
+ * not add a second transmission term, a render target, or a litter batch.
+ * Far trees stay on the existing impostor atlas (ForestLOD). Low, battery saver,
+ * software GL, and `?forest=0` never build this mesh.
+ */
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { regionAt } from '@shared/world2-spawn.ts';
+import { applyWind } from './wind.ts';
+import {
+  BARK_SIDES,
+  atlasUv,
+  dressPlan,
+  forestLookWanted,
+  forestOptOut,
+  forestSoftware,
+  instanceTint,
+  kindFromUrl,
+  positionSalt,
+  recipeFor,
+} from './forest-look-model.ts';
+import type { Card, DressItem, DressTree, LookKind, Seg, TreeRecipe } from './forest-look-model.ts';
+
+const ATLAS = 1024;
+const ATLAS_H = 512;
+
+function paintAtlas(): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = ATLAS;
+  c.height = ATLAS_H;
+  const g = c.getContext('2d');
+  if (!g) return c;
+  g.clearRect(0, 0, ATLAS, ATLAS_H);
+
+  // Bark cell: vertical plates, a few lenticel dashes. Vertex colour tints birch white and pine dark.
+  const bw = Math.floor(ATLAS * 0.34);
+  g.fillStyle = '#c4b29a';
+  g.fillRect(0, 0, bw, ATLAS_H);
+  for (let x = 4; x < bw; x += 7) {
+    g.strokeStyle = x % 14 === 4 ? 'rgba(70,48,32,0.55)' : 'rgba(90,64,44,0.28)';
+    g.lineWidth = x % 14 === 4 ? 2.2 : 1.1;
+    g.beginPath();
+    g.moveTo(x, 0);
+    g.bezierCurveTo(x + 3, 40, x - 2, 90, x + 1, ATLAS_H);
+    g.stroke();
+  }
+  g.strokeStyle = 'rgba(40,28,18,0.65)';
+  g.lineWidth = 1.4;
+  for (let i = 0; i < 18; i++) {
+    const y = 12 + ((i * 47) % (ATLAS_H - 20));
+    const x = 8 + ((i * 29) % (bw - 30));
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + 10 + (i % 5) * 3, y + (i % 2 === 0 ? 1 : -1));
+    g.stroke();
+  }
+
+  // Broad leaves: a lumpy cluster, transparent corners, holes between leaves.
+  paintLeafCluster(g, bw, 0, Math.floor(ATLAS * 0.33), ATLAS_H);
+  // Needle fan in the top of the right cell (v 0.5–1 with flipY).
+  paintNeedles(g, Math.floor(ATLAS * 0.67), 0, ATLAS - Math.floor(ATLAS * 0.67), ATLAS_H / 2);
+  // Palm frond in the bottom of the right cell.
+  paintFrond(g, Math.floor(ATLAS * 0.67), ATLAS_H / 2, ATLAS - Math.floor(ATLAS * 0.67), ATLAS_H / 2);
+  return c;
+}
+
+function paintLeafCluster(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+  const cx = x + w * 0.5;
+  const cy = y + h * 0.46;
+  const cols = ['#6eae4e', '#4f9238', '#8cc45e', '#3d7a30', '#a0d070', '#5aa044'];
+  for (let i = 0; i < 14; i++) {
+    const a = i * 2.399963;
+    const rad = 28 + (i % 4) * 22;
+    g.save();
+    g.translate(cx + Math.cos(a) * rad * 0.55, cy + Math.sin(a) * rad * 0.42);
+    g.rotate(a);
+    g.fillStyle = cols[i % cols.length]!;
+    g.beginPath();
+    g.ellipse(0, 0, 26 + (i % 3) * 8, 14 + (i % 2) * 5, 0, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+}
+
+function paintNeedles(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+  const cx = x + w * 0.5;
+  const cy = y + h * 0.28;
+  g.save();
+  g.translate(cx, cy);
+  for (let i = 0; i < 16; i++) {
+    const a = -2.45 + (i / 15) * 2.2;
+    const len = h * (0.42 + (i % 3) * 0.1);
+    const wide = 0.11 + (i % 2) * 0.04;
+    g.fillStyle = i % 3 === 0 ? '#3d8a38' : i % 3 === 1 ? '#62aa48' : '#2f7030';
+    g.beginPath();
+    g.moveTo(0, 4);
+    g.lineTo(Math.cos(a - wide) * len * 0.92, Math.sin(a - wide) * len);
+    g.lineTo(Math.cos(a + wide) * len, Math.sin(a + wide) * len);
+    g.closePath();
+    g.fill();
+  }
+  g.restore();
+}
+
+function paintFrond(g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void {
+  const cx = x + w * 0.12;
+  const cy = y + h * 0.5;
+  g.save();
+  g.translate(cx, cy);
+  g.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const a = -1.05 + (i / 8) * 2.1;
+    g.strokeStyle = i % 2 === 0 ? '#3a8a40' : '#5aaa4c';
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.quadraticCurveTo(Math.cos(a) * w * 0.35, Math.sin(a) * h * 0.15, Math.cos(a) * w * 0.82, Math.sin(a) * h * 0.42);
+    g.stroke();
+  }
+  g.restore();
+}
+
+let mapTex: THREE.CanvasTexture | null = null;
+let lookMat: THREE.MeshStandardMaterial | null = null;
+
+function atlas(): THREE.CanvasTexture {
+  if (mapTex) return mapTex;
+  const tex = new THREE.CanvasTexture(paintAtlas());
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
+  mapTex = tex;
+  return tex;
+}
+
+/** Shared by every species and by the dress. Wind key prefix `tfwind-f-7-` is what GX-LEAF matches. */
+export function forestMaterial(): THREE.MeshStandardMaterial {
+  if (lookMat) return lookMat;
+  const mat = new THREE.MeshStandardMaterial({
+    map: atlas(),
+    alphaTest: 0.28,
+    roughness: 0.9,
+    metalness: 0,
+    vertexColors: true,
+    side: THREE.DoubleSide,
+  });
+  mat.userData.forestLook = true;
+  applyWind(mat, { height: 7, amp: 0.62 });
+  const prev = mat.onBeforeCompile;
+  const windKey = mat.customProgramCacheKey?.() ?? 'tfwind-f-7-0.62';
+  mat.customProgramCacheKey = () => `${windKey}|forest-look`;
+  mat.onBeforeCompile = (shader, renderer) => {
+    prev.call(mat, shader, renderer);
+    if (shader.fragmentShader.includes('tfForestAge')) return;
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+      {
+        float tfForestSalt = fract(sin(dot(vTfI, vec2(127.1, 311.7))) * 43758.5453);
+        float tfForestAge = mix(1.06, 0.9, smoothstep(0.2, 0.85, tfForestSalt));
+        diffuseColor.rgb *= tfForestAge;
+      }`,
+    );
+  };
+  lookMat = mat;
+  return mat;
+}
+
+function pushVert(
+  P: number[], N: number[], U: number[], C: number[],
+  x: number, y: number, z: number, nx: number, ny: number, nz: number,
+  u: number, v: number, col: THREE.Color, shade: number,
+): void {
+  P.push(x, y, z);
+  N.push(nx, ny, nz);
+  U.push(u, v);
+  C.push(col.r * shade, col.g * shade, col.b * shade);
+}
+
+function pushSeg(P: number[], N: number[], U: number[], C: number[], seg: Seg): void {
+  const dx = seg.bx - seg.ax;
+  const dy = seg.by - seg.ay;
+  const dz = seg.bz - seg.az;
+  const len = Math.hypot(dx, dy, dz) || 0.001;
+  const dir = { x: dx / len, y: dy / len, z: dz / len };
+  let hx = 0, hy = 1, hz = 0;
+  if (Math.abs(dir.y) > 0.92) { hx = 1; hy = 0; hz = 0; }
+  let sx = dir.y * hz - dir.z * hy;
+  let sy = dir.z * hx - dir.x * hz;
+  let sz = dir.x * hy - dir.y * hx;
+  const sl = Math.hypot(sx, sy, sz) || 1;
+  sx /= sl; sy /= sl; sz /= sl;
+  const ux = sy * dir.z - sz * dir.y;
+  const uy = sz * dir.x - sx * dir.z;
+  const uz = sx * dir.y - sy * dir.x;
+  const [u0, v0, u1, v1] = atlasUv(0);
+  const col = new THREE.Color(seg.bark);
+  const ring = (ang: number, r: number, ox: number, oy: number, oz: number) => {
+    const c = Math.cos(ang);
+    const s = Math.sin(ang);
+    return {
+      x: ox + (sx * c + ux * s) * r,
+      y: oy + (sy * c + uy * s) * r,
+      z: oz + (sz * c + uz * s) * r,
+      nx: sx * c + ux * s,
+      ny: sy * c + uy * s,
+      nz: sz * c + uz * s,
+    };
+  };
+  for (let i = 0; i < BARK_SIDES; i++) {
+    const a0 = (i / BARK_SIDES) * Math.PI * 2;
+    const a1 = ((i + 1) / BARK_SIDES) * Math.PI * 2;
+    const p0 = ring(a0, seg.r0, seg.ax, seg.ay, seg.az);
+    const p1 = ring(a1, seg.r0, seg.ax, seg.ay, seg.az);
+    const p2 = ring(a1, seg.r1, seg.bx, seg.by, seg.bz);
+    const p3 = ring(a0, seg.r1, seg.bx, seg.by, seg.bz);
+    const uu0 = u0 + (u1 - u0) * (i / BARK_SIDES);
+    const uu1 = u0 + (u1 - u0) * ((i + 1) / BARK_SIDES);
+    const vv1 = v0 + (v1 - v0) * Math.min(1, len / 1.5);
+    const shade = (ang: number) => 0.78 + 0.22 * Math.sin(ang * 3 + seg.ay) ** 2;
+    const tri = (a: typeof p0, b: typeof p0, c: typeof p0, ua: number, va: number, ub: number, vb: number, uc: number, vc: number, sa: number, sb: number, sc: number) => {
+      pushVert(P, N, U, C, a.x, a.y, a.z, a.nx, a.ny, a.nz, ua, va, col, sa);
+      pushVert(P, N, U, C, b.x, b.y, b.z, b.nx, b.ny, b.nz, ub, vb, col, sb);
+      pushVert(P, N, U, C, c.x, c.y, c.z, c.nx, c.ny, c.nz, uc, vc, col, sc);
+    };
+    tri(p0, p1, p2, uu0, v0, uu1, v0, uu1, vv1, shade(a0), shade(a1), shade(a1));
+    tri(p0, p2, p3, uu0, v0, uu1, vv1, uu0, vv1, shade(a0), shade(a1), shade(a0));
+  }
+}
+
+function pushCard(P: number[], N: number[], U: number[], C: number[], card: Card): void {
+  const [u0, v0, u1, v1] = atlasUv(card.leaf);
+  const col = new THREE.Color(card.rgb);
+  const hw = card.w * 0.5;
+  const hh = card.h * 0.5;
+  const cy = Math.cos(card.yaw);
+  const sy = Math.sin(card.yaw);
+  const cp = Math.cos(card.pitch);
+  const sp = Math.sin(card.pitch);
+  const rx = cy;
+  const ry = 0;
+  const rz = sy;
+  const fx = -sy;
+  const fz = cy;
+  const ux = fx * sp;
+  const uy = cp;
+  const uz = fz * sp;
+  const nx = ry * uz - rz * uy;
+  const ny = rz * ux - rx * uz;
+  const nz = rx * uy - ry * ux;
+  const corners: [number, number, number, number][] = [
+    [-hw, -hh, u0, v0],
+    [hw, -hh, u1, v0],
+    [hw, hh, u1, v1],
+    [-hw, hh, u0, v1],
+  ];
+  const verts = corners.map(([lx, ly, u, v]) => ({
+    x: card.x + rx * lx + ux * ly,
+    y: card.y + ry * lx + uy * ly,
+    z: card.z + rz * lx + uz * ly,
+    u, v,
+    shade: ly < 0 ? 0.8 : 1,
+  }));
+  const tri = (a: number, b: number, c: number) => {
+    for (const i of [a, b, c]) {
+      const v = verts[i]!;
+      pushVert(P, N, U, C, v.x, v.y, v.z, nx, ny, nz, v.u, v.v, col, v.shade);
+    }
+  };
+  tri(0, 1, 2);
+  tri(0, 2, 3);
+}
+
+export function buildRecipeGeometry(recipe: TreeRecipe): THREE.BufferGeometry {
+  const P: number[] = [];
+  const N: number[] = [];
+  const U: number[] = [];
+  const C: number[] = [];
+  for (const seg of recipe.segs) pushSeg(P, N, U, C, seg);
+  for (const card of recipe.cards) pushCard(P, N, U, C, card);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  geo.userData.lookKind = recipe.kind;
+  geo.computeBoundingSphere();
+  return geo;
+}
+
+/** Drop-in for artTreeParts. Scaled to the GLB it replaces so instance scales stay put. Null = not a tree. */
+export function lookTreeParts(
+  url: string,
+  glb: { geo: THREE.BufferGeometry; mat: THREE.Material }[],
+  seed: number,
+): { geo: THREE.BufferGeometry; mat: THREE.Material }[] | null {
+  const kind = kindFromUrl(url);
+  if (!kind || !glb.length) return null;
+  const recipe = recipeFor(kind, seed, 'mature');
+  const geo = buildRecipeGeometry(recipe);
+  glb[0]!.geo.computeBoundingBox();
+  const gh = Math.max(0.5, glb[0]!.geo.boundingBox?.max.y ?? recipe.height);
+  const f = gh / Math.max(0.5, recipe.height);
+  geo.scale(f, f, f);
+  geo.computeBoundingBox();
+  geo.computeBoundingSphere();
+  return [{ geo, mat: forestMaterial() }];
+}
+
+export function forestLookActive(): boolean {
+  if (typeof location === 'undefined') return false;
+  if (forestOptOut(location.search)) return false;
+  const st = (globalThis as unknown as { __tf?: { state?: { quality?: string; batterySaver?: boolean } } }).__tf?.state;
+  const q = st?.quality ?? 'high';
+  let renderer = '';
+  let ua = '';
+  try {
+    ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+    const canvas = typeof document !== 'undefined' ? document.querySelector('canvas') : null;
+    const gl = (canvas?.getContext('webgl2') ?? canvas?.getContext('webgl')) as WebGLRenderingContext | null;
+    renderer = gl ? String(gl.getParameter(gl.RENDERER) || '') : '';
+  } catch { /* document not ready */ }
+  return forestLookWanted(q, {
+    saver: !!st?.batterySaver,
+    soft: forestSoftware(location.search, renderer, ua),
+    enabled: true,
+  });
+}
+
+export interface ForestRead {
+  on: boolean;
+  wanted: boolean;
+  templates: number;
+  logs: number;
+  stumps: number;
+  saplings: number;
+  trees: number;
+}
+
+let bound: THREE.Object3D | null = null;
+let snapped: DressTree[] = [];
+let dressMesh: THREE.Mesh | null = null;
+let anchorX = 1e9;
+let anchorZ = 1e9;
+let lastRead: ForestRead = { on: false, wanted: false, templates: 0, logs: 0, stumps: 0, saplings: 0, trees: 0 };
+const saplingGeo = new Map<LookKind, THREE.BufferGeometry>();
+let logGeo: THREE.BufferGeometry | null = null;
+let stumpGeo: THREE.BufferGeometry | null = null;
+
+function saplingGeometry(kind: LookKind): THREE.BufferGeometry {
+  const hit = saplingGeo.get(kind);
+  if (hit) return hit;
+  const geo = buildRecipeGeometry(recipeFor(kind === 'oak' ? 'oak' : 'pine', kind === 'oak' ? 3 : 9, 'sapling'));
+  saplingGeo.set(kind, geo);
+  return geo;
+}
+
+function lyingLog(): THREE.BufferGeometry {
+  if (logGeo) return logGeo;
+  const P: number[] = [];
+  const N: number[] = [];
+  const U: number[] = [];
+  const C: number[] = [];
+  pushSeg(P, N, U, C, {
+    ax: 0, ay: 0.22, az: -1.7,
+    bx: 0, by: 0.22, bz: 1.7,
+    r0: 0.22, r1: 0.16, bark: 0x6a4a32,
+  });
+  pushSeg(P, N, U, C, { ax: 0.05, ay: 0.28, az: 0.2, bx: 0.45, by: 0.42, bz: 0.55, r0: 0.07, r1: 0.03, bark: 0x5c4030 });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  logGeo = geo;
+  return geo;
+}
+
+function stumpGeometry(): THREE.BufferGeometry {
+  if (stumpGeo) return stumpGeo;
+  const P: number[] = [];
+  const N: number[] = [];
+  const U: number[] = [];
+  const C: number[] = [];
+  pushSeg(P, N, U, C, { ax: 0, ay: 0, az: 0, bx: 0, by: 0.55, bz: 0, r0: 0.34, r1: 0.3, bark: 0x6a4a32 });
+  // mossy top: a flat card of broad leaves, mostly hidden by alpha except a green disc... use a wide short isn't a card.
+  // A second fat ring in a greener vertex colour reads as the cut face.
+  pushSeg(P, N, U, C, { ax: 0, ay: 0.5, az: 0, bx: 0, by: 0.62, bz: 0, r0: 0.3, r1: 0.28, bark: 0x6a7a48 });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  stumpGeo = geo;
+  return geo;
+}
+
+function clearDress(scene: THREE.Object3D): void {
+  if (!dressMesh) return;
+  scene.remove(dressMesh);
+  dressMesh.geometry.dispose();
+  dressMesh = null;
+}
+
+function placeDress(
+  scene: THREE.Object3D,
+  items: DressItem[],
+  heightAt: (x: number, z: number) => number,
+  water: number,
+): void {
+  clearDress(scene);
+  const bits: THREE.BufferGeometry[] = [];
+  const dummy = new THREE.Object3D();
+  for (const it of items) {
+    const y = heightAt(it.x, it.z);
+    if (y < water + 0.35) continue;
+    dummy.position.set(it.x, y, it.z);
+    dummy.rotation.set(0, it.yaw, 0);
+    dummy.scale.setScalar(it.scale);
+    dummy.updateMatrix();
+    const src = it.what === 'log' ? lyingLog() : it.what === 'stump' ? stumpGeometry() : saplingGeometry(it.sapling);
+    const g = src.clone();
+    g.applyMatrix4(dummy.matrix);
+    bits.push(g);
+  }
+  if (!bits.length) return;
+  const merged = mergeGeometries(bits, false);
+  for (const g of bits) g.dispose();
+  if (!merged) return;
+  merged.computeBoundingSphere();
+  const mesh = new THREE.Mesh(merged, forestMaterial());
+  mesh.name = 'forest-dress';
+  mesh.castShadow = false;
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  mesh.raycast = () => {};
+  scene.add(mesh);
+  dressMesh = mesh;
+}
+
+function snapshot(meshes: THREE.InstancedMesh[]): DressTree[] {
+  const out: DressTree[] = [];
+  const pos = new THREE.Vector3();
+  const quat = new THREE.Quaternion();
+  const scl = new THREE.Vector3();
+  for (const mesh of meshes) {
+    const kind = (mesh.geometry.userData.lookKind as LookKind | undefined) ?? 'oak';
+    for (let i = 0; i < mesh.count; i++) {
+      mesh.getMatrixAt(i, dummyM);
+      dummyM.decompose(pos, quat, scl);
+      out.push({ x: pos.x, z: pos.z, kind, scale: scl.x });
+    }
+  }
+  return out;
+}
+
+const dummyM = new THREE.Matrix4();
+
+function installTint(mesh: THREE.InstancedMesh): void {
+  const kind = (mesh.geometry.userData.lookKind as LookKind | undefined) ?? 'oak';
+  mesh.userData.forestTint = (x: number, z: number, out: THREE.Color) => {
+    let region = 'wild';
+    try { region = regionAt(x, z); } catch { /* v1 still tints by salt */ }
+    const t = instanceTint(kind, region, positionSalt(x, z));
+    out.setRGB(t.r, t.g, t.b);
+  };
+}
+
+export function syncForestLook(
+  scene: THREE.Object3D,
+  game: {
+    state: { quality: string; batterySaver?: boolean; camp: { x: number; z: number } };
+    heightAt(x: number, z: number): number;
+    waterLevel: number;
+  },
+  parent: HTMLElement,
+  camera: THREE.Camera | undefined,
+  search: string,
+): ForestRead {
+  const canvas = parent.querySelector('canvas');
+  const gl = (canvas?.getContext('webgl2') ?? canvas?.getContext('webgl')) as WebGLRenderingContext | null;
+  const renderer = gl ? String(gl.getParameter(gl.RENDERER) || '') : '';
+  const ua = typeof navigator !== 'undefined' ? navigator.userAgent : '';
+  const wanted = forestLookWanted(game.state.quality, {
+    saver: !!game.state.batterySaver,
+    soft: forestSoftware(search, renderer, ua),
+    enabled: !forestOptOut(search),
+  });
+  const group = scene.getObjectByName('trees');
+  if (!wanted || !group) {
+    clearDress(scene);
+    bound = null;
+    snapped = [];
+    lastRead = { on: false, wanted, templates: 0, logs: 0, stumps: 0, saplings: 0, trees: 0 };
+    return lastRead;
+  }
+  const meshes: THREE.InstancedMesh[] = [];
+  group.traverse((o) => {
+    const m = o as THREE.InstancedMesh;
+    if (m.isInstancedMesh && m.material && (m.material as THREE.Material).userData?.forestLook) meshes.push(m);
+  });
+  if (!meshes.length) {
+    lastRead = { on: false, wanted, templates: 0, logs: 0, stumps: 0, saplings: 0, trees: 0 };
+    return lastRead;
+  }
+  if (group !== bound) {
+    bound = group;
+    snapped = snapshot(meshes);
+    for (const m of meshes) installTint(m);
+    anchorX = 1e9;
+  }
+  const fx = camera?.position.x ?? game.state.camp.x;
+  const fz = camera?.position.z ?? game.state.camp.z;
+  let logs = 0;
+  let stumps = 0;
+  let saplings = 0;
+  if (Math.hypot(fx - anchorX, fz - anchorZ) > 36) {
+    anchorX = fx;
+    anchorZ = fz;
+    const plan = dressPlan(snapped, { camp: game.state.camp, focus: { x: fx, z: fz } });
+    for (const it of plan) {
+      if (it.what === 'log') logs++;
+      else if (it.what === 'stump') stumps++;
+      else saplings++;
+    }
+    placeDress(scene, plan, (x, z) => game.heightAt(x, z), game.waterLevel);
+    lastRead = { on: true, wanted, templates: meshes.length, logs, stumps, saplings, trees: snapped.length };
+  } else {
+    lastRead = { ...lastRead, on: true, wanted, templates: meshes.length, trees: snapped.length };
+  }
+  return lastRead;
+}
+
+export function forestRead(): ForestRead {
+  return lastRead;
+}
+
+if (typeof window !== 'undefined') {
+  (window as unknown as { __tfForest?: unknown }).__tfForest = { read: forestRead };
+}

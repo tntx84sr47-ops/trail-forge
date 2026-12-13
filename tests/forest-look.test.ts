@@ -1,0 +1,165 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import {
+  barkLuma,
+  crownRadius,
+  dressPlan,
+  forestLookWanted,
+  forestOptOut,
+  forestSoftware,
+  instanceTint,
+  kindFromUrl,
+  recipeFor,
+  recipeTris,
+  type DressTree,
+} from '../client/src/render/forest-look-model.ts';
+
+describe('GX-FOREST silhouettes', () => {
+  const pine = recipeFor('pine', 4);
+  const birch = recipeFor('birch', 4);
+  const oak = recipeFor('oak', 4);
+  const palm = recipeFor('palm', 4);
+
+  it('pine is a narrow cone, birch a vase, oak a wide dome', () => {
+    expect(pine.height).toBeGreaterThan(birch.height);
+    expect(birch.height).toBeGreaterThan(oak.height);
+    expect(crownRadius(pine)).toBeLessThan(crownRadius(birch));
+    expect(crownRadius(birch)).toBeLessThan(crownRadius(oak));
+    expect(crownRadius(oak)).toBeGreaterThan(crownRadius(pine) * 1.8);
+    expect(crownRadius(pine)).toBeLessThan(2.8);
+  });
+
+  it('bark and leaves match the species', () => {
+    expect(barkLuma(birch)).toBeGreaterThan(0.65);
+    expect(barkLuma(pine)).toBeLessThan(0.4);
+    expect(barkLuma(oak)).toBeLessThan(barkLuma(birch));
+    expect(pine.cards.every((c) => c.leaf === 2)).toBe(true);
+    expect(oak.cards.every((c) => c.leaf === 1)).toBe(true);
+    expect(birch.cards.every((c) => c.leaf === 1)).toBe(true);
+    expect(palm.cards.every((c) => c.leaf === 3)).toBe(true);
+    expect(palm.cards.length).toBeGreaterThan(8);
+    expect(pine.segs.length).toBeGreaterThan(6);
+  });
+
+  it('stays under the old icosahedron crown, and a sapling is the same shape smaller', () => {
+    for (const k of ['pine', 'birch', 'oak', 'palm'] as const) {
+      expect(recipeTris(recipeFor(k, 2))).toBeLessThan(900);
+      const young = recipeFor(k, 2, 'sapling');
+      const grown = recipeFor(k, 2, 'mature');
+      expect(young.height).toBeLessThan(grown.height * 0.6);
+      expect(recipeTris(young)).toBeLessThan(recipeTris(grown));
+    }
+  });
+
+  it('maps the templates the forest actually instances', () => {
+    expect(kindFromUrl('./assets/nature/PineTree_1.glb')).toBe('pine');
+    expect(kindFromUrl('./assets/nature/BirchTree_1.glb')).toBe('birch');
+    expect(kindFromUrl('./assets/nature/CommonTree_1.glb')).toBe('oak');
+    expect(kindFromUrl('./assets/nature/PalmTree_1.glb')).toBe('palm');
+    expect(kindFromUrl('./assets/nature/Rock_1.glb')).toBeNull();
+    expect(kindFromUrl('./assets/nature/Bush_1.glb')).toBeNull();
+  });
+});
+
+describe('GX-FOREST tint, edge and floor', () => {
+  it('ages and regions: young brighter, ancient darker, lake oak yellower, ridge pine bluer', () => {
+    const young = instanceTint('oak', 'forest', 0.05);
+    const old = instanceTint('oak', 'forest', 0.95);
+    expect(young.g).toBeGreaterThan(old.g);
+    const lake = instanceTint('oak', 'lake', 0.5);
+    const wood = instanceTint('oak', 'forest', 0.5);
+    expect(lake.r).toBeGreaterThan(wood.r);
+    expect(lake.b).toBeLessThan(wood.b);
+    const ridge = instanceTint('pine', 'ridge', 0.5);
+    const pine = instanceTint('pine', 'forest', 0.5);
+    expect(ridge.b).toBeGreaterThan(pine.b);
+    expect(ridge.r).toBeLessThan(pine.r);
+  });
+
+  it('feathers a grove outward and drops logs inside, and leaves a lone oak alone', () => {
+    const clump: DressTree[] = [];
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      clump.push({ x: Math.cos(a) * 4, z: Math.sin(a) * 4, kind: 'pine', scale: 1 });
+    }
+    // pull them tight so each has several neighbours, then add a ring of edge trees
+    const trees: DressTree[] = clump.map((t) => ({ ...t, x: t.x * 0.4, z: t.z * 0.4 }));
+    trees.push({ x: 24, z: 1, kind: 'pine', scale: 1 });
+    trees.push({ x: 28, z: 4, kind: 'oak', scale: 1.2 });
+    const camp = { x: 0, z: -40 };
+    const plan = dressPlan(trees, { camp, focus: { x: 0, z: 0 } });
+    const saplings = plan.filter((p) => p.what === 'sapling');
+    expect(saplings.length).toBeGreaterThan(0);
+    for (const s of saplings) {
+      expect(Math.hypot(s.x, s.z)).toBeGreaterThan(18);
+    }
+    expect(plan.some((p) => p.what === 'log' || p.what === 'stump')).toBe(true);
+    const lone = dressPlan([{ x: 40, z: 40, kind: 'oak', scale: 1 }], { camp: { x: 0, z: 0 }, focus: { x: 40, z: 40 } });
+    expect(lone.filter((p) => p.what === 'sapling')).toEqual([]);
+    const capped = dressPlan(trees, { camp, focus: { x: 0, z: 0 }, caps: { logs: 1, stumps: 1, saplings: 1 } });
+    expect(capped.filter((p) => p.what === 'log').length).toBeLessThanOrEqual(1);
+    expect(capped.filter((p) => p.what === 'sapling').length).toBeLessThanOrEqual(1);
+  });
+
+  it('keeps the camp clearing empty', () => {
+    const trees: DressTree[] = [];
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      trees.push({ x: Math.cos(a) * 6, z: Math.sin(a) * 6, kind: 'pine', scale: 1 });
+    }
+    const plan = dressPlan(trees, { camp: { x: 0, z: 0 }, focus: { x: 0, z: 0 } });
+    expect(plan).toEqual([]);
+  });
+});
+
+describe('GX-FOREST gates', () => {
+  const on = { saver: false, soft: false, enabled: true };
+
+  it('is Medium and above only', () => {
+    expect(forestLookWanted('low', on)).toBe(false);
+    expect(forestLookWanted('medium', on)).toBe(true);
+    expect(forestLookWanted('high', on)).toBe(true);
+    expect(forestLookWanted('ultra', on)).toBe(true);
+    expect(forestLookWanted('high', { ...on, saver: true })).toBe(false);
+    expect(forestLookWanted('high', { ...on, soft: true })).toBe(false);
+    expect(forestLookWanted('ultra', { ...on, enabled: false })).toBe(false);
+  });
+
+  it('?forest=0 is the off switch, and ?gpu=1 is the phone path', () => {
+    expect(forestOptOut('?forest=0')).toBe(true);
+    expect(forestOptOut('?gpu=1&forest=0')).toBe(true);
+    expect(forestOptOut('?gpu=1')).toBe(false);
+    expect(forestSoftware('?gpu=1', 'ANGLE (SwiftShader)', 'HeadlessChrome')).toBe(false);
+    expect(forestSoftware('', 'ANGLE (SwiftShader)', '')).toBe(true);
+    expect(forestSoftware('', 'Apple GPU', 'iPhone')).toBe(false);
+  });
+});
+
+describe('GX-FOREST wiring', () => {
+  const look = readFileSync('client/src/render/forest-look.ts', 'utf8');
+  const model = readFileSync('client/src/render/forest-look-model.ts', 'utf8');
+  const wire = readFileSync('client/src/wire.ts', 'utf8');
+  const main = readFileSync('client/src/main.ts', 'utf8');
+  const live = readFileSync('client/src/render/gfx-trees-live.ts', 'utf8');
+  const glb = readFileSync('client/src/render/glb-forest.ts', 'utf8');
+
+  it('rides the existing wind material and does not add a second sun-through-leaf term', () => {
+    expect(look).toContain('applyWind(mat, { height: 7, amp: 0.62 })');
+    expect(look).toContain('tfwind-f-7-');
+    expect(look).toContain('alphaTest');
+    expect(look).not.toContain('tfLeafGain');
+    expect(look).not.toContain('totalEmissiveRadiance');
+    expect(look).not.toContain('WebGLRenderTarget');
+    expect(model).not.toContain('from \'three\'');
+    expect(model).not.toContain('tfLeafGain');
+  });
+
+  it('is hooked from wire, not main', () => {
+    expect(wire).toContain('syncForestLook(');
+    expect(wire).toContain('GROK:forest');
+    expect(main).not.toContain('forest-look');
+    expect(live).toContain('lookTreeParts');
+    expect(live).toContain('forestLookActive');
+    expect(glb).toContain('forestLook');
+  });
+});

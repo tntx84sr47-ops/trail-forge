@@ -123,6 +123,8 @@ const IMP_VERT = /* glsl */ `
   }
 `;
 
+const forestTintColor = new THREE.Color();
+
 const IMP_FRAG = /* glsl */ `
   uniform sampler2D uAtlas;
   uniform float uDay;
@@ -203,7 +205,15 @@ export class ForestLOD {
         const dx = pos.x - cam.x;
         const dz = pos.z - cam.z;
         if (dx * dx + dz * dz <= r2) {
-          for (const mesh of sp.meshes) mesh.setMatrixAt(near, m);
+          for (const mesh of sp.meshes) {
+            mesh.setMatrixAt(near, m);
+            // ==== GROK:forest ==== per-tree age / region tint follows the slot the LOD just wrote
+            const tint = (mesh.userData as { forestTint?: (x: number, z: number, out: THREE.Color) => void }).forestTint;
+            if (tint) {
+              tint(pos.x, pos.z, forestTintColor);
+              mesh.setColorAt(near, forestTintColor);
+            }
+          }
           near++;
         } else {
           this.mesh.setMatrixAt(far, this.m.copy(m));
@@ -215,6 +225,7 @@ export class ForestLOD {
       for (const mesh of sp.meshes) {
         mesh.count = near;
         mesh.instanceMatrix.needsUpdate = true;
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; // ==== GROK:forest ====
         mesh.visible = near > 0;
       }
     });

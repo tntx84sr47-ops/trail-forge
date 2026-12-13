@@ -6,6 +6,7 @@ import { mapSeed, seededRng } from './rocks.ts';
 import { applyWind } from './wind.ts';
 import { ForestLOD, type Species } from './impostors.ts';
 import { artTreeParts } from './gfx-trees-live'; // ==== LEAD ==== ChatGPT tree art
+import { forestLookActive, lookTreeParts } from './forest-look'; // ==== GROK:forest ====
 import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts'; // ==== WORLD ==== T-33 T33c region trees
 
 const loader = new GLTFLoader();
@@ -69,8 +70,12 @@ async function loadParts(url: string): Promise<MeshPart[]> {
 }
 
 export async function loadTreeTemplate(file: string): Promise<{ geo: THREE.BufferGeometry; mat: THREE.Material }> {
-  const parts = await loadParts(`./assets/nature/${file}`);
-  return parts[0]!;
+  const url = `./assets/nature/${file}`;
+  const parts = await loadParts(url);
+  if (!forestLookActive()) return parts[0]!; // ==== GROK:forest ==== Low / software keep the GLB harvest tree
+  let seed = 7;
+  for (const ch of url) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
+  return lookTreeParts(url, parts, Math.abs(seed) % 9973 + 1)?.[0] ?? parts[0]!;
 }
 
 type Spec = { url: string; weight: number; scale: [number, number] };
@@ -189,7 +194,8 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
     const still = /Rock/i.test(url);
     const low = /Plant|Bush/i.test(url);
     for (const part of parts) {
-      const mesh = new THREE.InstancedMesh(part.geo, still ? part.mat : low ? windBushMat : windTreeMat, mats.length);
+      const lookMat = part.mat.userData?.forestLook ? part.mat : null; // ==== GROK:forest ==== bark + alpha leaves, same wind key
+      const mesh = new THREE.InstancedMesh(part.geo, lookMat ?? (still ? part.mat : low ? windBushMat : windTreeMat), mats.length);
       mats.forEach((m, i) => mesh.setMatrixAt(i, m));
       mesh.instanceMatrix.needsUpdate = true;
       mesh.castShadow = true;
