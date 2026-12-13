@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T08:30:00.000Z",
-  "tip": "913fd01d1",
+  "utc": "2026-12-13T08:40:00.000Z",
+  "tip": "5ba5e205f",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -11,19 +11,19 @@
       "gapPalmSocketM": 0.076,
       "tipIndex03": 0.015,
       "tipMiddle03": 0.015,
-      "note": "tip/proximal grids plateau \u2014 base held"
+      "note": "plateau"
     },
     "craft": {
       "gapPalmSocketM": 0.075,
       "tipIndex03": 0.015,
       "tipMiddle03": 0.011,
-      "note": "tip grid plateau \u2014 base held"
+      "note": "plateau"
     },
     "carry": {
       "gapHandAdamLegs": 0.243,
       "gapHandAdamTorso": 0.124,
       "gapHandAdam": 0.395,
-      "spreadNote": "LA80 + spine_01 10 lean; SHOULDER 0.66"
+      "spreadNote": "LA80 + spine_01 10; \u00b1139 locked"
     },
     "mount": {
       "reinProbe": {
@@ -34,68 +34,27 @@
         "maxTubeM": 0.16
       },
       "seatProbe": {
-        "pelvis": {
-          "x": 42,
-          "y": 16.457,
-          "z": 38.006
-        },
-        "thighL": {
-          "x": 42.117,
-          "y": 16.446,
-          "z": 37.995
-        },
-        "thighR": {
-          "x": 41.883,
-          "y": 16.446,
-          "z": 37.995
-        },
-        "calfL": {
-          "x": 41.97,
-          "y": 16.038,
-          "z": 37.852
-        },
-        "calfR": {
-          "x": 42.203,
-          "y": 16.14,
-          "z": 37.871
-        },
-        "footL": {
-          "x": 42.049,
-          "y": 15.632,
-          "z": 37.643
-        },
-        "footR": {
-          "x": 42.325,
-          "y": 15.743,
-          "z": 37.665
-        },
-        "horseY": 14.643,
-        "barrelTopY": 16.283,
         "clearPelvisM": 0.174,
         "kneeSpreadM": 0.233,
-        "thighSpreadM": 0.234,
-        "riderLiftNote": "1.72"
+        "footSpreadM": 0.276
       },
-      "note": "witY 1.62; thigh X62/Y66; calf X-40; pelvis 0 upright; LoopOnce hold"
+      "note": "witY 1.62; thigh X62/Y66; calf X-40; pelvis 0; LoopOnce hold"
     }
   },
   "pages_dispatch": false,
-  "note": "Pose+playback+withers: carry LA80; mount wrap+hold; witY 1.62. Contact HOLD.",
+  "note": "Long batch: carry shelf+lean; mount seat/wrap/calf/pelvis/withers/hold. Contact HOLD for H16 visual.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
     "carry-close-956x440.png",
-    "carry-rear-956x440.png",
     "carry-side-956x440.png",
-    "carry-threequarter-956x440.png",
     "mount-onhorse-thigh-956x440.png",
     "mount-onhorse-side-956x440.png"
   ],
   "batchSession": true,
   "w01": {
     "branch": "cursor/w01-hist-geo-gis-d20c",
-    "tip": "ce0cf3f9c",
-    "r40": "HOLD",
-    "roman_relevance": "punti retagged via luogo/definizion"
+    "tip": "792c7f695",
+    "r40": "HOLD"
   }
 }
