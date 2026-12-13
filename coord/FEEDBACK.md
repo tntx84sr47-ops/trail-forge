@@ -168,3 +168,43 @@ High, `?gpu=1`, world v2. Stand in the lake — deep water goes darker teal and 
 2. A true vertical waterfall mesh only where WORLD authors a drop (needs a WORLD hook).
 3. 6-tri flowers still belong in WORLD `terrain.ts`.
 4. Far habitat impostors only after W10 High is under 150.
+
+---
+
+# GFX phone water, second pass (GX-FLOW2) — 2026-12-13
+
+Stacked on #1531. Same switch: `?flow=0` / Low / software. The two extra renders run only on High and Ultra. Medium keeps the sky-pano fallback. One existing GROK:water line now passes the renderer, scene and camera. WORLD `terrain.ts`, `rivers-mesh.ts`, sky, tree and character files were not edited.
+
+## What changed
+
+1. **Reflections.** Half-resolution planar mirror of the live scene, using the virtual-camera math from three's `Reflector` (MIT, already in the tree, no new dependency). Water, the river ribbon and the rapid meshes are hidden during that pass so it cannot recurse. The sample is mixed over the old panorama; if the mirror misses, the panorama stays. Hills show in the lake. Individual trees are soft at this size.
+2. **Rapids.** The flat cards are a tumbling sheet (vertex fall + flipbook-style noise), five spray quads per drop, and a pulsing splash ring at the base. Six steepest segments. Hidden when off.
+3. **Shallows.** A second camera, water hidden, is sampled with a normal offset so the near shore shows the lakebed bent by the waves, with a moving caustic multiply. The same caustic is added on the terrain under the water line via the live ground material hook.
+4. **Beach.** The dark mud stripe is gone. The lip is wet sand `0.62, 0.54, 0.40`, and the existing shore darken (`col *= 1.0 - 0.55 * tfWetK`) is eased on the sand so dry beach does not meet a black edge. #1524's pebble bank is still the other PR; this only matches it from the water and the live material hook.
+
+## Costs (956×440, `?gpu=1&world=2`, High)
+
+| | On | Off |
+|---|---|---|
+| Main draws | 66 | 60 |
+| Main tris | 286924 | 277508 |
+| Aux passes | 2 | 0 |
+| Aux draws | 72 | 0 |
+| Aux tris | 468104 | 0 |
+
+The main-frame gap is the sheet, the spray and the splash (about three draws) plus world-v2 census noise. The mirror and the bed pass are extra `renderer.render` calls at half resolution. They do not go through EffectComposer. `?flow=0` skips them.
+
+Pixel shift, on versus off: lake 13.89, river 10.1, rapid 26.82.
+
+## Still weak
+
+1. The mirror is half resolution and fresnel-weighted. Near water still mostly mirrors the sky, which is correct for a low camera. Trees do not read as sharp reflections.
+2. Rapids are animated meshes, not a fluid or a painted flipbook. A still frame can still look like white cards if you are far away. The close rapid shot moves a lot (shift 26.8).
+3. Refraction is one extra camera of the scene without water, not a screen grab of the frame you just drew. Caustics are a sine pattern, not a photon map.
+4. The beach splat itself is unchanged until #1524 merges. We only lighten the water lip and ease the old shore darken.
+
+## How to see it
+
+High, `?gpu=1`, world v2. Look across the lake: the far hills sit in the water. Walk a steep river: white water tumbles and a ring splashes at the foot. The sand at the edge is damp, not black. Add `?flow=0` to compare.
+
+Shots: `docs/shots/phone-flow2-lake-{on,off}-956x440.png`, `phone-flow2-river-*`, `phone-flow2-rapid-*`.

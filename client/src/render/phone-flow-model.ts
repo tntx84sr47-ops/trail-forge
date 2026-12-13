@@ -1,11 +1,16 @@
 /**
- * GX-FLOW: rivers + lakes on the phone path — depth tint, pano glint, flow,
- * shoreline foam that meets GFX-GROUND #1524 wet banks (mud 0.30, 0.22, 0.14).
+ * GX-FLOW: rivers + lakes on the phone path.
  * Pure (no three.js). Off on Low / software / ?flow=0.
+ *
+ * #1524 bank mud is the dark damp soil on that PR. The phone lip uses a lighter
+ * wet sand so the dry beach does not meet a second black stripe.
  */
 
-/** Same mud as GFX-GROUND GROUND_FRAG tgMud — do not edit that file; match here. */
+/** GFX-GROUND #1524 tgMud — reference only; the lip below is the colour we paint. */
 export const BANK_MUD = { r: 0.3, g: 0.22, b: 0.14 } as const;
+
+/** Damp sand between pale dry beach and the water. */
+export const WET_SAND = { r: 0.62, g: 0.54, b: 0.4 } as const;
 
 export function flowEnabled(
   q: 'low' | 'medium' | 'high' | 'ultra',
@@ -15,6 +20,11 @@ export function flowEnabled(
 ): boolean {
   if (!enabled || soft || q === 'low') return false;
   return !/[?&]flow=0(?:&|$)/.test(search);
+}
+
+/** Planar tree/bank reflection + bed refraction: High and Ultra only. Medium keeps the pano. */
+export function reflectTier(q: 'low' | 'medium' | 'high' | 'ultra'): boolean {
+  return q === 'high' || q === 'ultra';
 }
 
 export function phoneFlow(

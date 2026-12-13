@@ -1,46 +1,80 @@
 /**
- * GX-FLOW: patch live lake + v2 river ShaderMaterials. No WORLD terrain.ts /
- * rivers-mesh.ts edits. Rapids are one InstancedMesh on steep ribbon segments.
+ * GX-FLOW: lake + v2 river shading, plus the realism pass on top.
+ * No WORLD terrain.ts / rivers-mesh.ts edits.
  *
- * `?flow=0` / Low / software leave uniforms at 0.
+ * High + real GPU: a half-res planar reflection of the live scene (hills, trees, banks), and a
+ * matching bed pass for shallow refraction. Medium / ?flow=0 / software keep
+ * the sky-pano fallback. Rapids are a tumbling sheet, spray quads and a base
+ * splash — hidden when the feature is off.
  */
 import * as THREE from 'three';
-import { isRapid, phoneFlow } from './phone-flow-model.ts';
+import { fx } from './fx.ts';
+import { isRapid, phoneFlow, reflectTier } from './phone-flow-model.ts';
 
 export const flowU = { on: { value: 0 } };
 
+export type PhoneFlowCtx = {
+  renderer: THREE.WebGLRenderer;
+  scene: THREE.Scene;
+  camera: THREE.PerspectiveCamera;
+};
+
 const hooked = new WeakSet<THREE.ShaderMaterial>();
-let rapidsMesh: THREE.InstancedMesh | null = null;
+const shoreHooked = new WeakSet<THREE.Material>();
+let rapidGroup: THREE.Group | null = null;
+let rapidCount = 0;
 let force: 'auto' | 'off' = 'auto';
 let frozen = false;
 let patches = 0;
-let rapidCount = 0;
 const patchNames: string[] = [];
 let riverLook: { from: [number, number, number]; at: [number, number, number] } | null = null;
+let rapidLook: { from: [number, number, number]; at: [number, number, number] } | null = null;
+let reflectDraws = 0;
+let reflectTris = 0;
+let reflectPasses = 0;
+
+const reflOn = { value: 0 };
+const reflY = { value: 0 };
+const viewSize = { value: new THREE.Vector2(1, 1) };
+const reflMatU = { value: new THREE.Matrix4() };
+const bedMatU = { value: new THREE.Matrix4() };
+const fallbackTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+fallbackTex.needsUpdate = true;
+const reflectMap = { value: fallbackTex as THREE.Texture };
+const bedMap = { value: fallbackTex as THREE.Texture };
+
+let reflectRT: THREE.WebGLRenderTarget | null = null;
+let bedRT: THREE.WebGLRenderTarget | null = null;
+let reflCam: THREE.PerspectiveCamera | null = null;
+const ahead = new THREE.Vector3();
+const tmpDir = new THREE.Vector3();
+const planeProxy = new THREE.Object3D();
+const mirrorNormal = new THREE.Vector3();
+const mirrorRot = new THREE.Matrix4();
+const mirrorPos = new THREE.Vector3();
+const mirrorCamPos = new THREE.Vector3();
+const mirrorView = new THREE.Vector3();
+const mirrorTarget = new THREE.Vector3();
+const mirrorLook = new THREE.Vector3();
+const mirrorQ = new THREE.Vector4();
+const mirrorClip = new THREE.Vector4();
+const mirrorPlane = new THREE.Plane();
 
 const LAKE_FOAM = 'vec3 foamCol = mix(vec3(0.62, 0.7, 0.75), vec3(0.98, 1.0, 1.0), uDay) + uFlash * 0.2;\n    col = mix(col, foamCol, foam);';
 const LAKE_SKY = 'vec3 col = mix(body, skyCol, fres * (0.55 + 0.45 * smoothstep(0.0, 1.2, depth)));';
+const LAKE_SKYCOL = 'vec3 skyCol = tfSkyColor(r);';
+const LAKE_DAY = 'body *= 0.22 + 0.78 * uDay;';
+const LAKE_ALPHA = 'float alpha = mix(0.38, 0.95, smoothstep(0.0, 2.2, depth));';
 const RIVER_BODY = 'vec3 body = mix(uShallow, uDeep, smoothstep(0.1, 0.8, centre));';
 const RIVER_COL = 'vec3 col = mix(body, uSky * (0.35 + 0.65 * uDay), fres);';
 const RIVER_FOAM = 'col = mix(col, vec3(0.9, 0.93, 0.95) * (0.4 + 0.6 * uDay), smoothstep(0.78, 0.98, abs(vEdge)) * (0.35 + 0.3 * n));';
+const SHORE_DARK = 'col *= 1.0 - 0.55 * tfWetK;';
+
+const WET = 'vec3(0.62, 0.54, 0.40)';
 
 const SKY_KEYS = [
-  'sunDir',
-  'sunColor',
-  'panoOn',
-  'wNight',
-  'wDawn',
-  'wDay',
-  'wSunset',
-  'wStorm',
-  'offDawn',
-  'offSunset',
-  'offOther',
-  'texNight',
-  'texDawn',
-  'texDay',
-  'texSunset',
-  'texStorm',
+  'sunDir', 'sunColor', 'panoOn', 'wNight', 'wDawn', 'wDay', 'wSunset', 'wStorm',
+  'offDawn', 'offSunset', 'offOther', 'texNight', 'texDawn', 'texDay', 'texSunset', 'texStorm',
 ] as const;
 
 function bindSky(from: THREE.ShaderMaterial | undefined, to: THREE.ShaderMaterial): void {
@@ -50,29 +84,88 @@ function bindSky(from: THREE.ShaderMaterial | undefined, to: THREE.ShaderMateria
   }
 }
 
+function bindReflect(mat: THREE.ShaderMaterial): void {
+  mat.uniforms.tfReflect = reflectMap;
+  mat.uniforms.tfBed = bedMap;
+  mat.uniforms.tfReflMat = reflMatU;
+  mat.uniforms.tfBedMat = bedMatU;
+  mat.uniforms.tfReflOn = reflOn;
+  mat.uniforms.tfReflY = reflY;
+  mat.uniforms.tfFlow = flowU.on;
+}
+
+function reflectMix(normal: string): string {
+  return `
+    if (tfReflOn > 0.5) {
+      vec4 proj = tfReflMat * vec4(vW, 1.0);
+      if (proj.w > 0.0) {
+        vec2 suv = proj.xy / proj.w + ${normal}.xz * 0.02;
+        if (suv.x > 0.0 && suv.x < 1.0 && suv.y > 0.0 && suv.y < 1.0) {
+          vec4 rp = texture2D(tfReflect, suv);
+          vec3 refl = pow(max(rp.rgb, vec3(0.0)), vec3(2.2));
+          float yMatch = 1.0 - smoothstep(0.35, 3.0, abs(vW.y - tfReflY));
+          skyCol = mix(skyCol, refl, rp.a * yMatch);
+        }
+      }
+    }`;
+}
+
 function patchLake(mat: THREE.ShaderMaterial): void {
   if (hooked.has(mat) || mat.fragmentShader.includes('tfFlow')) return;
   if (!mat.fragmentShader.includes(LAKE_FOAM) || !mat.fragmentShader.includes(LAKE_SKY)) return;
   hooked.add(mat);
-  mat.uniforms.tfFlow = flowU.on;
-  mat.fragmentShader =
-    'uniform float tfFlow;\n' +
-    mat.fragmentShader
-      .replace(
-        LAKE_SKY,
-        `vec3 col = mix(body, skyCol, fres * mix(0.55 + 0.45 * smoothstep(0.0, 1.2, depth), 0.62 + 0.38 * smoothstep(0.0, 0.9, depth), tfFlow));`,
-      )
-      .replace(
-        LAKE_FOAM,
-        `${LAKE_FOAM}
-    if (tfFlow > 0.5) {
-      vec3 bankMud = vec3(0.30, 0.22, 0.14);
-      float wetEdge = (1.0 - smoothstep(0.0, 0.28, depth)) * (0.55 + 0.45 * fn);
-      col = mix(col, mix(bankMud, foamCol, 0.28), wetEdge * 0.72);
-      foam = mix(foam, foam * 0.55, wetEdge);
-      col = mix(col, foamCol, foam * (1.0 - wetEdge * 0.35));
+  bindReflect(mat);
+  let frag =
+    `uniform float tfFlow;
+uniform sampler2D tfReflect;
+uniform sampler2D tfBed;
+uniform mat4 tfReflMat;
+uniform mat4 tfBedMat;
+uniform float tfReflOn;
+uniform float tfReflY;
+` + mat.fragmentShader;
+  frag = frag.replace(LAKE_SKYCOL, `vec3 skyCol = tfSkyColor(r);${reflectMix('n')}`);
+  frag = frag.replace(
+    LAKE_SKY,
+    `vec3 col = mix(body, skyCol, fres * mix(0.55 + 0.45 * smoothstep(0.0, 1.2, depth), 0.62 + 0.38 * smoothstep(0.0, 0.9, depth), tfFlow));`,
+  );
+  frag = frag.replace(
+    LAKE_DAY,
+    `${LAKE_DAY}
+    if (tfFlow > 0.5 && tfReflOn > 0.5) {
+      vec3 bent = vW + vec3(n.x, 0.0, n.z) * (0.4 + 0.55 * smoothstep(0.1, 1.3, depth));
+      vec4 bp = tfBedMat * vec4(bent, 1.0);
+      if (bp.w > 0.0) {
+        vec2 buv = bp.xy / bp.w;
+        if (buv.x > 0.0 && buv.x < 1.0 && buv.y > 0.0 && buv.y < 1.0) {
+          vec4 bd = texture2D(tfBed, buv);
+          vec3 bed = pow(max(bd.rgb, vec3(0.0)), vec3(2.2));
+          float shall = (1.0 - smoothstep(0.08, 1.7, depth)) * (1.0 - smoothstep(8.0, 42.0, dist));
+          float cauB = pow(1.0 - min(abs(sin(vW.x * 2.1 + t * 0.22)), abs(sin(vW.z * 1.7 - t * 0.18))), 5.0);
+          body = mix(body, bed * (0.55 + 0.9 * cauB), shall * bd.a);
+        }
+      }
     }`,
-      );
+  );
+  frag = frag.replace(
+    LAKE_ALPHA,
+    `${LAKE_ALPHA}
+    if (tfFlow > 0.5 && tfReflOn > 0.5) {
+      float see = smoothstep(0.14, 0.5, depth) * (1.0 - smoothstep(1.45, 2.3, depth));
+      alpha = mix(alpha, 0.9, see);
+    }`,
+  );
+  frag = frag.replace(
+    LAKE_FOAM,
+    `${LAKE_FOAM}
+    if (tfFlow > 0.5) {
+      vec3 wetSand = ${WET};
+      float lip = 1.0 - smoothstep(0.0, 0.42, depth);
+      col = mix(col, wetSand, lip * 0.72);
+      col = mix(col, foamCol, foam * (0.35 + 0.4 * (1.0 - lip)));
+    }`,
+  );
+  mat.fragmentShader = frag;
   mat.needsUpdate = true;
   patches++;
   patchNames.push('water-surface');
@@ -82,7 +175,7 @@ function patchRiver(mat: THREE.ShaderMaterial, lakeMat?: THREE.ShaderMaterial): 
   if (hooked.has(mat) || mat.fragmentShader.includes('tfFlow')) return;
   if (!mat.fragmentShader.includes(RIVER_BODY) || !mat.fragmentShader.includes(RIVER_COL)) return;
   hooked.add(mat);
-  mat.uniforms.tfFlow = flowU.on;
+  bindReflect(mat);
   bindSky(lakeMat, mat);
   if (!mat.uniforms.sunDir) mat.uniforms.sunDir = { value: new THREE.Vector3(0, 1, 0) };
   if (!mat.uniforms.sunColor) mat.uniforms.sunColor = { value: new THREE.Color(0xffe8b0) };
@@ -95,6 +188,12 @@ uniform float panoOn;
 uniform float wNight, wDawn, wDay, wSunset, wStorm;
 uniform float offDawn, offSunset, offOther;
 uniform sampler2D texNight, texDawn, texDay, texSunset, texStorm;
+uniform sampler2D tfReflect;
+uniform sampler2D tfBed;
+uniform mat4 tfReflMat;
+uniform mat4 tfBedMat;
+uniform float tfReflOn;
+uniform float tfReflY;
 ` +
     mat.fragmentShader
       .replace(
@@ -133,17 +232,21 @@ uniform sampler2D texNight, texDawn, texDay, texSunset, texStorm;
         if (wStorm > 0.002) pano += texture2D(texStorm, vec2(pu + offOther, pv)).rgb * wStorm;
         skyCol = mix(skyCol, pano, 0.82);
       }
+      ${reflectMix('wn')}
+      float calm = 1.0 - smoothstep(0.55, 0.92, abs(vEdge));
+      skyCol = mix(uSky * (0.35 + 0.65 * uDay), skyCol, calm);
       float glint = pow(max(dot(rr, normalize(sunDir)), 0.0), 220.0) + 0.18 * pow(max(dot(rr, normalize(sunDir)), 0.0), 28.0);
-      skyCol += sunColor * glint * (0.25 + 0.75 * uDay);
+      skyCol += sunColor * glint * (0.25 + 0.75 * uDay) * calm;
     }
     vec3 col = mix(body, skyCol, fres);`,
       )
       .replace(
         RIVER_FOAM,
         `if (tfFlow > 0.5) {
-      vec3 bankMud = vec3(0.30, 0.22, 0.14);
-      float shore = smoothstep(0.72, 0.98, abs(vEdge));
-      col = mix(col, mix(bankMud, vec3(0.9, 0.93, 0.95) * (0.4 + 0.6 * uDay), 0.32 + 0.28 * n), shore * (0.55 + 0.25 * n));
+      vec3 wetSand = ${WET};
+      float shore = smoothstep(0.78, 0.98, abs(vEdge));
+      col = mix(col, wetSand, shore * 0.38);
+      col = mix(col, vec3(0.93, 0.96, 0.97) * (0.45 + 0.55 * uDay), shore * smoothstep(0.55, 0.9, n) * 0.55);
     } else {
       ${RIVER_FOAM}
     }`,
@@ -153,15 +256,150 @@ uniform sampler2D texNight, texDawn, texDay, texSunset, texStorm;
   patchNames.push('world2-rivers');
 }
 
+type ShoreShader = { uniforms: Record<string, unknown>; fragmentShader: string };
+
+function applyShore(shader: ShoreShader): void {
+  if (shader.fragmentShader.includes('tfFlowShore')) return;
+  if (!shader.fragmentShader.includes(SHORE_DARK)) return;
+  shader.uniforms.tfFlowShore = flowU.on;
+  shader.uniforms.tfFlowTime = fx.time;
+  shader.fragmentShader =
+    'uniform float tfFlowShore;\nuniform float tfFlowTime;\n' +
+    shader.fragmentShader.replace(
+      SHORE_DARK,
+      `float wetMul = tfWetK;
+        if (tfFlowShore > 0.5) {
+          float shoreOnly = (1.0 - smoothstep(uWaterY + 0.04, uWaterY + 0.85, vTfPos.y)) * (1.0 - steep);
+          wetMul = tfWetK * (1.0 - shoreOnly * 0.62);
+        }
+        col *= 1.0 - 0.55 * clamp(wetMul, 0.0, 1.0);
+        if (tfFlowShore > 0.5) {
+          float lip = (1.0 - smoothstep(uWaterY + 0.02, uWaterY + 0.7, vTfPos.y)) * (1.0 - steep);
+          col = mix(col, ${WET}, lip * max(b4.w, 0.35) * 0.85);
+          float under = smoothstep(0.04, 0.35, uWaterY - vTfPos.y) * (1.0 - smoothstep(1.3, 2.6, uWaterY - vTfPos.y));
+          float cau = pow(1.0 - min(abs(sin(vTfPos.x * 2.1 + tfFlowTime * 0.22)), abs(sin(vTfPos.z * 1.7 - tfFlowTime * 0.18))), 5.0);
+          col += vec3(0.20, 0.28, 0.09) * cau * under;
+        }`,
+    );
+}
+
+function hookShore(mat: THREE.MeshStandardMaterial): void {
+  if (shoreHooked.has(mat)) return;
+  shoreHooked.add(mat);
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (shader, renderer) => {
+    prev.call(mat, shader, renderer);
+    applyShore(shader as ShoreShader);
+  };
+  const existing = (mat.userData as { shader?: ShoreShader }).shader;
+  if (existing) applyShore(existing);
+  const prevKey = mat.customProgramCacheKey?.bind(mat);
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : ''}|gx-flow-shore`;
+  mat.needsUpdate = true;
+  patches++;
+  patchNames.push('shore');
+}
+
+const SHEET_VERT = /* glsl */ `
+  uniform float uTime;
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    float t = uv.y;
+    vec3 p = position;
+    p.x += sin(t * 16.0 + uTime * 7.0) * 0.1 * t;
+    p.y += sin(t * 9.0 - uTime * 5.5) * 0.06 * t;
+    p.z += (0.15 + 0.45 * sin(t * 14.0 + uTime * 8.0)) * t * t;
+    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0);
+  }
+`;
+const SHEET_FRAG = /* glsl */ `
+  uniform float uTime;
+  uniform float uOn;
+  varying vec2 vUv;
+  float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float n2(vec2 p) {
+    vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(h(i), h(i + vec2(1.0, 0.0)), f.x), mix(h(i + vec2(0.0, 1.0)), h(i + vec2(1.0, 1.0)), f.x), f.y);
+  }
+  void main() {
+    float frame = floor(mod(uTime * 8.0, 4.0));
+    vec2 uv = vec2(vUv.x * 3.0, vUv.y * 6.0 - uTime * 2.4 + frame * 0.37);
+    float a = n2(uv) * 0.6 + n2(uv * 2.1 + 4.0) * 0.4;
+    float streak = smoothstep(0.42, 0.86, a);
+    float edge = smoothstep(0.0, 0.12, vUv.x) * smoothstep(1.0, 0.88, vUv.x);
+    float alpha = streak * edge * (0.35 + 0.65 * vUv.y) * uOn;
+    if (alpha < 0.04) discard;
+    vec3 col = mix(vec3(0.72, 0.84, 0.88), vec3(0.96, 0.98, 1.0), streak);
+    gl_FragColor = vec4(col, alpha);
+  }
+`;
+const SPRAY_VERT = /* glsl */ `
+  uniform float uTime;
+  attribute float aSeed;
+  varying float vA;
+  void main() {
+    float life = fract(uTime * (0.7 + aSeed * 0.4) + aSeed);
+    vec3 p = position;
+    p.y += life * 1.15;
+    p.x += sin(uTime * 3.0 + aSeed * 12.0) * 0.18 * life;
+    vA = (1.0 - life) * (1.0 - abs(uv.x * 2.0 - 1.0));
+    vec4 mv = modelViewMatrix * instanceMatrix * vec4(p, 1.0);
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+const SPRAY_FRAG = /* glsl */ `
+  uniform float uOn;
+  varying float vA;
+  void main() {
+    float a = vA * 0.55 * uOn;
+    if (a < 0.03) discard;
+    gl_FragColor = vec4(0.9, 0.95, 0.97, a);
+  }
+`;
+const SPLASH_VERT = /* glsl */ `
+  uniform float uTime;
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    float pulse = 0.85 + 0.35 * sin(uTime * 6.0);
+    gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position.xy * pulse, position.z, 1.0);
+  }
+`;
+const SPLASH_FRAG = /* glsl */ `
+  uniform float uOn;
+  varying vec2 vUv;
+  void main() {
+    vec2 p = vUv * 2.0 - 1.0;
+    float r = length(p);
+    float ring = smoothstep(0.55, 0.72, r) * (1.0 - smoothstep(0.72, 0.95, r));
+    float a = ring * 0.7 * uOn;
+    if (a < 0.03) discard;
+    gl_FragColor = vec4(0.88, 0.94, 0.96, a);
+  }
+`;
+
+function shaderMat(vert: string, frag: string, extra: Record<string, THREE.IUniform> = {}): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { uTime: fx.time, uOn: flowU.on, ...extra },
+    vertexShader: vert,
+    fragmentShader: frag,
+    transparent: true,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+}
+
 function ensureRapids(parent: THREE.Object3D, river: THREE.Mesh): void {
-  if (rapidsMesh) {
-    if (rapidsMesh.parent !== parent) parent.add(rapidsMesh);
+  if (rapidGroup) {
+    if (rapidGroup.parent !== parent) parent.add(rapidGroup);
     return;
   }
   const pos = river.geometry.getAttribute('position');
   if (!pos || pos.count < 4) return;
   const dummy = new THREE.Object3D();
-  const hits: { slope: number; m: THREE.Matrix4 }[] = [];
+  const side = new THREE.Vector3();
+  const hits: { slope: number; sheet: THREE.Matrix4; splash: THREE.Matrix4; at: THREE.Vector3; from: THREE.Vector3 }[] = [];
   const nSeg = Math.floor(pos.count / 2) - 1;
   for (let i = 0; i < nSeg; i++) {
     const a = i * 2;
@@ -173,43 +411,245 @@ function ensureRapids(parent: THREE.Object3D, river: THREE.Mesh): void {
     const y1 = (pos.getY(b) + pos.getY(b + 1)) * 0.5;
     const z1 = (pos.getZ(b) + pos.getZ(b + 1)) * 0.5;
     const run = Math.hypot(x1 - x0, z1 - z0);
-    if (!isRapid(y1 - y0, run)) continue;
-    dummy.position.set((x0 + x1) * 0.5, (y0 + y1) * 0.5 + 0.04, (z0 + z1) * 0.5);
-    dummy.lookAt(x1, y1 + 0.04, z1);
-    dummy.rotateX(-Math.PI / 2);
-    const w = Math.min(4.2, Math.hypot(pos.getX(a) - pos.getX(a + 1), pos.getZ(a) - pos.getZ(a + 1)) * 0.7);
-    dummy.scale.set(w, 1, Math.max(1.2, run * 0.9));
+    const dy = y1 - y0;
+    if (!isRapid(dy, run)) continue;
+    const top = dy < 0 ? new THREE.Vector3(x0, y0, z0) : new THREE.Vector3(x1, y1, z1);
+    const bot = dy < 0 ? new THREE.Vector3(x1, y1, z1) : new THREE.Vector3(x0, y0, z0);
+    const mid = top.clone().add(bot).multiplyScalar(0.5);
+    const w = Math.min(4.2, Math.hypot(pos.getX(a) - pos.getX(a + 1), pos.getZ(a) - pos.getZ(a + 1)) * 0.75);
+    const len = Math.max(1.1, top.distanceTo(bot));
+    dummy.position.copy(mid);
+    dummy.up.set(0, 1, 0);
+    dummy.lookAt(bot);
+    dummy.rotateX(Math.PI / 2 - 0.65);
+    dummy.scale.set(w, len, 1);
     dummy.updateMatrix();
-    hits.push({ slope: Math.abs(y1 - y0) / Math.max(0.05, run), m: dummy.matrix.clone() });
+    const sheet = dummy.matrix.clone();
+    dummy.position.copy(bot);
+    dummy.position.y += 0.06;
+    dummy.rotation.set(-Math.PI / 2, 0, 0);
+    dummy.scale.set(w * 1.35, w * 1.35, 1);
+    dummy.updateMatrix();
+    const splash = dummy.matrix.clone();
+    side.set(-(bot.z - top.z), 0, bot.x - top.x);
+    if (side.lengthSq() < 1e-4) side.set(1, 0, 0);
+    side.normalize();
+    hits.push({
+      slope: Math.abs(dy) / Math.max(0.05, run),
+      sheet,
+      splash,
+      at: mid.clone(),
+      from: mid.clone().add(side.multiplyScalar(7)).add(new THREE.Vector3(0, 2.4, 0)),
+    });
   }
   hits.sort((a, b) => b.slope - a.slope);
-  const mats = hits.slice(0, 8).map((h) => h.m);
-  rapidCount = mats.length;
-  if (!mats.length) return;
-  const geo = new THREE.PlaneGeometry(1, 1);
-  const mat = new THREE.MeshBasicMaterial({
-    color: 0xe4eef4,
-    transparent: true,
-    opacity: 0.42,
-    depthWrite: false,
-    side: THREE.DoubleSide,
-  });
-  const mesh = new THREE.InstancedMesh(geo, mat, mats.length);
-  mesh.name = 'tf-flow-rapids';
-  mesh.frustumCulled = false;
-  mesh.renderOrder = 4;
-  mesh.count = mats.length;
-  for (let i = 0; i < mats.length; i++) mesh.setMatrixAt(i, mats[i]!);
-  mesh.instanceMatrix.needsUpdate = true;
-  parent.add(mesh);
-  rapidsMesh = mesh;
+  const kept = hits.slice(0, 6);
+  rapidCount = kept.length;
+  if (!kept.length) return;
+  const best = kept[0]!;
+  rapidLook = {
+    from: [best.from.x, best.from.y, best.from.z],
+    at: [best.at.x, best.at.y, best.at.z],
+  };
+  const group = new THREE.Group();
+  group.name = 'tf-flow-rapids';
+  const sheet = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1, 6, 10), shaderMat(SHEET_VERT, SHEET_FRAG), kept.length);
+  sheet.name = 'tf-flow-sheet';
+  sheet.frustumCulled = false;
+  sheet.renderOrder = 4;
+  const sprayN = kept.length * 5;
+  const sprayGeo = new THREE.PlaneGeometry(0.45, 1.35);
+  const seeds = new Float32Array(sprayN);
+  for (let i = 0; i < sprayN; i++) seeds[i] = (i % 5) / 5;
+  sprayGeo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 1));
+  const spray = new THREE.InstancedMesh(sprayGeo, shaderMat(SPRAY_VERT, SPRAY_FRAG), sprayN);
+  spray.name = 'tf-flow-spray';
+  spray.frustumCulled = false;
+  spray.renderOrder = 5;
+  const splash = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), shaderMat(SPLASH_VERT, SPLASH_FRAG), kept.length);
+  splash.name = 'tf-flow-splash';
+  splash.frustumCulled = false;
+  splash.renderOrder = 4;
+  for (let i = 0; i < kept.length; i++) {
+    sheet.setMatrixAt(i, kept[i]!.sheet);
+    splash.setMatrixAt(i, kept[i]!.splash);
+    for (let s = 0; s < 5; s++) {
+      const ang = (s / 5) * Math.PI * 2;
+      dummy.position.copy(kept[i]!.at);
+      dummy.position.x += Math.cos(ang) * 0.35;
+      dummy.position.y += 0.7 + (s % 3) * 0.35;
+      dummy.position.z += Math.sin(ang) * 0.35;
+      dummy.rotation.set(0, ang, 0);
+      dummy.scale.setScalar(0.8 + (s % 3) * 0.25);
+      dummy.updateMatrix();
+      spray.setMatrixAt(i * 5 + s, dummy.matrix);
+    }
+  }
+  sheet.instanceMatrix.needsUpdate = true;
+  spray.instanceMatrix.needsUpdate = true;
+  splash.instanceMatrix.needsUpdate = true;
+  group.add(sheet, spray, splash);
+  parent.add(group);
+  rapidGroup = group;
 }
 
-export function installPhoneFlow(lakeGroup: THREE.Object3D): void {
+function resizeRT(rt: THREE.WebGLRenderTarget | null, w: number, h: number): THREE.WebGLRenderTarget {
+  if (rt && rt.width === w && rt.height === h) return rt;
+  rt?.dispose();
+  const next = new THREE.WebGLRenderTarget(w, h, {
+    depthBuffer: true,
+    stencilBuffer: false,
+    format: THREE.RGBAFormat,
+    type: THREE.UnsignedByteType,
+  });
+  next.texture.generateMipmaps = false;
+  next.texture.minFilter = THREE.LinearFilter;
+  next.texture.magFilter = THREE.LinearFilter;
+  return next;
+}
+
+function pickPlaneY(lakeY: number, river: THREE.Mesh | undefined, cam: THREE.PerspectiveCamera): number {
+  cam.getWorldDirection(tmpDir);
+  ahead.copy(cam.position).addScaledVector(tmpDir, 16);
+  const pos = river?.geometry.getAttribute('position');
+  if (!pos) return lakeY;
+  let best = Infinity;
+  let y = lakeY;
+  const step = Math.max(2, Math.floor(pos.count / 80));
+  for (let i = 0; i < pos.count; i += step) {
+    const dx = pos.getX(i) - ahead.x;
+    const dz = pos.getZ(i) - ahead.z;
+    const d = dx * dx + dz * dz;
+    if (d < best && d < 22 * 22) {
+      best = d;
+      y = pos.getY(i);
+    }
+  }
+  return y;
+}
+
+/** Virtual-camera math from three's Reflector (MIT), for one horizontal plane. */
+function aimMirror(cam: THREE.PerspectiveCamera, planeY: number, out: THREE.PerspectiveCamera, tex: THREE.Matrix4): void {
+  planeProxy.position.set(cam.position.x, planeY, cam.position.z);
+  planeProxy.rotation.set(-Math.PI / 2, 0, 0);
+  planeProxy.scale.set(1, 1, 1);
+  planeProxy.updateMatrixWorld(true);
+  mirrorPos.setFromMatrixPosition(planeProxy.matrixWorld);
+  mirrorCamPos.setFromMatrixPosition(cam.matrixWorld);
+  mirrorRot.extractRotation(planeProxy.matrixWorld);
+  mirrorNormal.set(0, 0, 1).applyMatrix4(mirrorRot);
+  mirrorView.subVectors(mirrorPos, mirrorCamPos);
+  mirrorView.reflect(mirrorNormal).negate();
+  mirrorView.add(mirrorPos);
+  mirrorRot.extractRotation(cam.matrixWorld);
+  mirrorLook.set(0, 0, -1).applyMatrix4(mirrorRot).add(mirrorCamPos);
+  mirrorTarget.subVectors(mirrorPos, mirrorLook);
+  mirrorTarget.reflect(mirrorNormal).negate();
+  mirrorTarget.add(mirrorPos);
+  out.position.copy(mirrorView);
+  out.up.set(0, 1, 0).applyMatrix4(mirrorRot);
+  out.up.reflect(mirrorNormal);
+  out.lookAt(mirrorTarget);
+  out.near = cam.near;
+  out.far = cam.far;
+  out.updateMatrixWorld();
+  out.projectionMatrix.copy(cam.projectionMatrix);
+  out.projectionMatrix.elements[8] *= -1;
+  out.projectionMatrix.elements[12] *= -1;
+  tex.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+  tex.multiply(out.projectionMatrix);
+  tex.multiply(out.matrixWorldInverse);
+  mirrorPlane.setFromNormalAndCoplanarPoint(mirrorNormal, mirrorPos);
+  mirrorPlane.applyMatrix4(out.matrixWorldInverse);
+  mirrorClip.set(mirrorPlane.normal.x, mirrorPlane.normal.y, mirrorPlane.normal.z, mirrorPlane.constant);
+  const p = out.projectionMatrix;
+  mirrorQ.set(
+    (Math.sign(mirrorClip.x) + p.elements[8]!) / p.elements[0]!,
+    (Math.sign(mirrorClip.y) + p.elements[9]!) / p.elements[5]!,
+    -1,
+    (1 + p.elements[10]!) / p.elements[14]!,
+  );
+  mirrorClip.multiplyScalar(2 / mirrorClip.dot(mirrorQ));
+  p.elements[2] = mirrorClip.x;
+  p.elements[6] = mirrorClip.y;
+  p.elements[10] = mirrorClip.z + 1;
+  p.elements[14] = mirrorClip.w;
+}
+
+function renderAux(ctx: PhoneFlowCtx, lakeY: number, river: THREE.Mesh | undefined): void {
+  const cam = ctx.camera;
+  if (cam.position.y < lakeY + 0.4) {
+    reflOn.value = 0;
+    reflectDraws = 0;
+    reflectTris = 0;
+    reflectPasses = 0;
+    return;
+  }
+  const buf = ctx.renderer.getDrawingBufferSize(viewSize.value);
+  const w = Math.max(160, Math.min(480, buf.x >> 1));
+  const h = Math.max(80, Math.min(240, buf.y >> 1));
+  reflectRT = resizeRT(reflectRT, w, h);
+  bedRT = resizeRT(bedRT, w, h);
+  if (!reflCam) reflCam = cam.clone();
+  const planeY = pickPlaneY(lakeY, river, cam);
+  reflY.value = planeY;
+  aimMirror(cam, planeY, reflCam, reflMatU.value);
+  bedMatU.value.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+  bedMatU.value.multiply(cam.projectionMatrix);
+  bedMatU.value.multiply(cam.matrixWorldInverse);
+
+  const hide: THREE.Object3D[] = [];
+  const lake = ctx.scene.getObjectByName('lake');
+  if (lake) hide.push(lake);
+  if (river) hide.push(river);
+  if (rapidGroup) hide.push(rapidGroup);
+  const was = hide.map((o) => o.visible);
+  for (const o of hide) o.visible = false;
+
+  const renderer = ctx.renderer;
+  const prevTarget = renderer.getRenderTarget();
+  const prevShadow = renderer.shadowMap.enabled;
+  const prevTone = renderer.toneMapping;
+  const prevSpace = renderer.outputColorSpace;
+  const prevBefore = ctx.scene.onBeforeRender;
+  const prevAfter = ctx.scene.onAfterRender;
+  ctx.scene.onBeforeRender = () => {};
+  ctx.scene.onAfterRender = () => {};
+  renderer.shadowMap.enabled = false;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  try {
+    renderer.setRenderTarget(reflectRT);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear(true, true, true);
+    renderer.render(ctx.scene, reflCam);
+    const callsA = renderer.info.render.calls;
+    const trisA = renderer.info.render.triangles;
+    renderer.setRenderTarget(bedRT);
+    renderer.clear(true, true, true);
+    renderer.render(ctx.scene, cam);
+    reflectDraws = callsA + renderer.info.render.calls;
+    reflectTris = trisA + renderer.info.render.triangles;
+    reflectPasses = 2;
+  } finally {
+    for (let i = 0; i < hide.length; i++) hide[i]!.visible = was[i]!;
+    renderer.shadowMap.enabled = prevShadow;
+    renderer.toneMapping = prevTone;
+    renderer.outputColorSpace = prevSpace;
+    renderer.setRenderTarget(prevTarget);
+    ctx.scene.onBeforeRender = prevBefore;
+    ctx.scene.onAfterRender = prevAfter;
+  }
+  reflectMap.value = reflectRT.texture;
+  bedMap.value = bedRT.texture;
+  reflOn.value = 1;
+}
+
+export function installPhoneFlow(lakeGroup: THREE.Object3D, scene?: THREE.Object3D | null): void {
   const lakeMesh = lakeGroup.getObjectByName('water-surface') as THREE.Mesh | undefined;
   const lakeMat = lakeMesh?.material;
   if (lakeMat instanceof THREE.ShaderMaterial) patchLake(lakeMat);
-  const root = lakeGroup.parent ?? lakeGroup;
+  const root = scene ?? lakeGroup.parent ?? lakeGroup;
   const river = root.getObjectByName('world2-rivers') as THREE.Mesh | undefined;
   const riverMat = river?.material;
   if (riverMat instanceof THREE.ShaderMaterial) {
@@ -219,13 +659,16 @@ export function installPhoneFlow(lakeGroup: THREE.Object3D): void {
       const pos = river.geometry.getAttribute('position');
       if (pos && pos.count > 8 && !riverLook) {
         const i = Math.floor(pos.count / 4) * 2;
-        const x = pos.getX(i);
-        const y = pos.getY(i);
-        const z = pos.getZ(i);
-        riverLook = { from: [x + 11, y + 3.2, z + 9], at: [x, y, z] };
+        riverLook = {
+          from: [pos.getX(i) + 11, pos.getY(i) + 3.2, pos.getZ(i) + 9],
+          at: [pos.getX(i), pos.getY(i), pos.getZ(i)],
+        };
       }
     }
   }
+  const terrain = root.getObjectByName('terrain') as THREE.Mesh | undefined;
+  const tmat = terrain?.material;
+  if (tmat instanceof THREE.MeshStandardMaterial) hookShore(tmat);
 }
 
 export function syncPhoneFlow(
@@ -233,12 +676,30 @@ export function syncPhoneFlow(
   q: 'low' | 'medium' | 'high' | 'ultra',
   soft: boolean,
   search: string,
+  ctx?: PhoneFlowCtx,
 ): void {
-  installPhoneFlow(lakeGroup);
-  if (frozen) return;
-  const on = force !== 'off' && phoneFlow(q, soft, search) > 0.5;
-  flowU.on.value = on ? 1 : 0;
-  if (rapidsMesh) rapidsMesh.visible = on && rapidCount > 0;
+  installPhoneFlow(lakeGroup, ctx?.scene);
+  if (!frozen) {
+    const on = force !== 'off' && phoneFlow(q, soft, search) > 0.5;
+    flowU.on.value = on ? 1 : 0;
+  }
+  if (rapidGroup) rapidGroup.visible = flowU.on.value > 0.5 && rapidCount > 0;
+  const high = reflectTier(q) && !soft && flowU.on.value > 0.5 && !!ctx;
+  if (!high || !ctx) {
+    reflOn.value = 0;
+    reflectDraws = 0;
+    reflectTris = 0;
+    reflectPasses = 0;
+    return;
+  }
+  const lakeMesh = lakeGroup.getObjectByName('water-surface') as THREE.Mesh | undefined;
+  const terrain = ctx.scene.getObjectByName('terrain');
+  const river = ctx.scene.getObjectByName('world2-rivers') as THREE.Mesh | undefined;
+  if (!lakeMesh || !terrain) {
+    reflOn.value = 0;
+    return;
+  }
+  renderAux(ctx, lakeMesh.position.y, river);
 }
 
 if (typeof window !== 'undefined') {
@@ -249,11 +710,17 @@ if (typeof window !== 'undefined') {
       rapids: rapidCount,
       names: patchNames.slice(),
       riverLook,
+      rapidLook,
+      reflectOn: reflOn.value,
+      reflectPasses,
+      reflectDraws,
+      reflectTris,
     }),
     force: (mode: 'auto' | 'off') => {
       force = mode;
       flowU.on.value = mode === 'off' ? 0 : 1;
-      if (rapidsMesh) rapidsMesh.visible = flowU.on.value > 0.5 && rapidCount > 0;
+      if (mode === 'off') reflOn.value = 0;
+      if (rapidGroup) rapidGroup.visible = flowU.on.value > 0.5 && rapidCount > 0;
     },
     freeze: () => {
       frozen = true;
