@@ -107,3 +107,11 @@ Extended CDN/vendor path sweep (Regione Toscana Geoscopio DTM/R40, geoportale.re
 
 Still **not** dating / not a GPS anchor. R40 HOLD. Artifact: `roman_relevance_triage.json` + retagged punti slice.
 
+## FLOR-B01 design exclusion / approach overlays (2026-12-13 Lead)
+
+Keyword-derived **design-only** polygons from Florentia-core aree (EPSG:4326 inspection):
+- Exclusions (later_overlay): **49** → `slices/flor_b01_design_exclusions_later_overlay.geojson`
+- Approach interests (attested keywords): **15** → `slices/flor_b01_design_approach_interests.geojson`
+
+**Not** a geographic anchor. R40 still missing. FLOR-B01 GPS **NOT** approved. Baelo/main/saves untouched.
+

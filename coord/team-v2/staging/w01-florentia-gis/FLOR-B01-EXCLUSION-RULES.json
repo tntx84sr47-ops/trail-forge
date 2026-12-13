@@ -1,10 +1,13 @@
 {
-  "utc": "2026-12-13T01:25:00.000Z",
+  "utc": "2026-12-13T08:00:00.000Z",
   "branch": "cursor/w01-hist-geo-gis-d20c",
   "tip": "556291039+",
   "scope": "Design coordination only — local FLOR-B01 metre rules. NOT a GPS/EPSG placement.",
   "florB01": {
-    "sizeM": [24, 24],
+    "sizeM": [
+      24,
+      24
+    ],
     "epochDesign": "AD130",
     "anchor": null,
     "origin": "local (0,0) — W02 movable H3"
@@ -58,5 +61,13 @@
     "r40Grid": "35160622_47161840_R40_F00.gsb missing / not open-license via PROJ",
     "ballparkResidualM": 75.95,
     "status": "REJECT_placement"
-  }
+  },
+  "design_exclusions_count": 49,
+  "design_approach_interests_count": 15,
+  "artifacts": [
+    "slices/flor_b01_design_exclusions_later_overlay.geojson",
+    "slices/flor_b01_design_approach_interests.geojson"
+  ],
+  "placement": "NOT approved — R40 missing; these are movable AD130 design overlays only",
+  "gps_anchor": false
 }
