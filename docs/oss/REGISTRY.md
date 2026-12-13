@@ -390,3 +390,4 @@
 2026-12-13 | LIVEOPS | phone sun shadows (GFX-SHADOW-KEEP) | pmndrs postprocessing (SSAO/N8AO) | Zlib/MIT | ~60 KB | READ | contact-shadow feel, but needs a composer, which phones (mobileUa) do not run |
 2026-12-13 | ITEMS/GFX | film grade (GFX-1) | three.js CustomToneMapping (ShaderChunk tonemapping_pars_fragment) | MIT | in three | ADOPT | split-tone + vibrance + S-curve after ACES inside the tone mapping: 0 extra passes or draws, runs on the phone, where no composer runs |
 2026-12-13 | ITEMS/GFX | film grade (GFX-1) | pmndrs postprocessing LUT3DEffect / three LUTPass | Zlib/MIT | ~60 KB + LUT | READ | a 3D LUT needs a composer pass and a texture; the phone runs no composer |
+2026-12-13 | ITEMS/GFX | grade overlay blend (GFX-2) | CSS mix-blend-mode soft-light (W3C Compositing Level 1, browser built-in) | n/a (web standard) | 0 KB | ADOPT | tints mid-tones without lifting blacks; same mechanism #sun-glow already uses (screen) on the phone |
