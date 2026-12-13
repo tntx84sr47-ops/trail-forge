@@ -1,0 +1,47 @@
+{
+  "kind": "isolated native WebGL + production G6 module; not integrated gameplay",
+  "cases": [
+    {
+      "reducedMotion": "no-preference",
+      "viewport": {
+        "width": 956,
+        "height": 440
+      },
+      "original": {
+        "camera": [
+          7.5,
+          5,
+          -2
+        ],
+        "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "routeNoAutoplay": true,
+      "noPreviewFetchBeforeOptIn": true,
+      "actualNativeCameraTravelM": 0.14885024630403948,
+      "finalPlateThroughActualClock": true,
+      "skipRestoresCameraAndOrdinaryPrompt": true,
+      "skipTouchHeight": 56,
+      "noLocalStorageWrite": true
+    },
+    {
+      "reducedMotion": "reduce",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "original": {
+        "camera": [
+          7.5,
+          5,
+          -2
+        ],
+        "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+      },
+      "routeNoAutoplay": true,
+      "noPreviewFetchBeforeOptIn": true,
+      "reducedOrdinaryPrompt": true,
+      "noLocalStorageWrite": true
+    }
+  ],
+  "browser": "158.0.8127.0"
+}

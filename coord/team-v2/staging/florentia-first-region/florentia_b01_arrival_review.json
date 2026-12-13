@@ -1,0 +1,108 @@
+{
+  "id": "florentia_b01_arrival_review",
+  "duration": 24,
+  "camera": [
+    {
+      "t": 0,
+      "position": [
+        12,
+        24,
+        -10.8
+      ],
+      "target": [
+        12,
+        0,
+        8.2
+      ]
+    },
+    {
+      "t": 4,
+      "position": [
+        12,
+        23,
+        -10
+      ],
+      "target": [
+        11.6,
+        0.2,
+        8.1
+      ]
+    },
+    {
+      "t": 9,
+      "position": [
+        10.6,
+        17.5,
+        -7.3
+      ],
+      "target": [
+        9.9,
+        0.55,
+        7.9
+      ]
+    },
+    {
+      "t": 14,
+      "position": [
+        8.2,
+        11,
+        -4.35
+      ],
+      "target": [
+        7.45,
+        1.06,
+        5.65
+      ]
+    },
+    {
+      "t": 20,
+      "position": [
+        5.9,
+        4.5,
+        -0.5
+      ],
+      "target": [
+        5,
+        1.38,
+        4.25
+      ]
+    },
+    {
+      "t": 24,
+      "position": [
+        5.65,
+        3.9,
+        0.2
+      ],
+      "target": [
+        5,
+        1.38,
+        4.25
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "at": 1.1,
+      "end": 6,
+      "speaker": "",
+      "ru": "Флоренция римской эпохи. Начнём с рыночной улицы.",
+      "en": "Roman-era Florentia. Let's start on the market street."
+    },
+    {
+      "at": 13.3,
+      "end": 18.3,
+      "speaker": "",
+      "ru": "Сегодня здесь нужна помощь с тканью.",
+      "en": "Someone here needs help making cloth."
+    },
+    {
+      "at": 19,
+      "end": 23.1,
+      "speaker": "",
+      "ru": "Подойдём к лавке и узнаем, что нужно сделать.",
+      "en": "Let's go to the market stall and ask what they need."
+    }
+  ],
+  "cues": []
+}

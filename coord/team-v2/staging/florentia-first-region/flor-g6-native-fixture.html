@@ -1,0 +1,34 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;background:#adcbd0;color:white;font:16px system-ui}canvas{display:block}#hud{position:fixed;left:16px;top:14px;background:#152126e8;padding:10px;max-width:530px;border-radius:8px}button{font:inherit;min-height:48px;margin:3px}body.preview #hud{display:none}#watermark{display:none;position:fixed;top:12px;left:12px;color:#fff4d9;background:#142024;padding:5px 8px;border-radius:4px;font-weight:700;font-size:12px;z-index:901;pointer-events:none}body.preview #watermark{display:block}</style>
+<div id="hud"><strong>Florentia · isolated WebGL review fixture · not gameplay</strong><br>
+<button id="marker">Select visible market marker</button><button id="arrive" disabled>Test: arrived on foot</button><button id="preview" disabled>Preview arrival</button><div id="prompt" role="status"></div></div>
+<aside id="watermark">ISOLATED WEBGL BLOCKOUT · NOT GAMEPLAY</aside>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {bindCutscenes,playCutscene} from '/src/g6/cutscene.ts';
+const g=await new GLTFLoader().loadAsync('/flor-B01.gltf');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);document.body.append(renderer.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xafc8c7);scene.add(g.scene);
+const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.08,1600);
+const light=new THREE.DirectionalLight(0xffe5c0,2.15);light.position.set(-15,25,-19);scene.add(light,new THREE.HemisphereLight(0xfff1d6,0xb4bbad,1.6));
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(140,140),new THREE.MeshStandardMaterial({color:0x8a9274}));floor.rotation.x=-Math.PI/2;floor.position.set(12,-.23,12);scene.add(floor);
+const home=()=>{cam.position.set(7.5,5,-2);cam.lookAt(8,1,7);};home();
+const render=()=>{renderer.render(scene,cam);requestAnimationFrame(render);};render();
+const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches, qs=id=>document.getElementById(id);
+const samples=[];
+bindCutscenes({
+ root:document.body,asset:p=>'/assets/'+p,language:'ru',reducedMotion:reduced,
+ snapshot:()=>({p:cam.position.clone(),q:cam.quaternion.clone()}),
+ restore:r=>{cam.position.copy(r.p);cam.quaternion.copy(r.q);},
+ toWorld:p=>p,camera:(p,t)=>{cam.position.set(...p);cam.lookAt(...t);samples.push({p:[...p],t:[...t]});}
+});
+let selected=false,reached=false,consumed=false;
+qs('marker').onclick=()=>{selected=true;qs('arrive').disabled=false;qs('prompt').textContent='Route selected; camera unchanged.';};
+qs('arrive').onclick=()=>{if(!selected)return;reached=true;qs('preview').disabled=reduced;qs('prompt').textContent=reduced?'Ask at the market stall.':'Market reached. Preview is optional.';};
+qs('preview').onclick=async()=>{if(!selected||!reached||reduced||consumed)return;consumed=true;qs('preview').disabled=true;document.body.classList.add('preview');try{await playCutscene('florentia_b01_arrival_review');}finally{document.body.classList.remove('preview');qs('prompt').textContent='Ask at the market stall.';}};
+window.florProof={samples,camera:()=>cam.position.toArray(),context:renderer.getContext().getParameter(renderer.getContext().VERSION),draw:()=>renderer.info.render.calls,reduced};
+</script>
