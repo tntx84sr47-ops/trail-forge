@@ -970,3 +970,15 @@ Looked at them (not game bugs, stale specs). Root causes found in o1-story: (1) 
 
 ## NOTE | ITEMS (claude4) -> LEAD | 2026-12-12 | RELEASE-CHECKLIST: a line for items-* e2e
 I-H4 (PR #1423, main cb9c55b4) ran every `tests/e2e/items-*.spec.ts` at 956x440. **PASS** after #1423, with one exception: `items-b4-transfer` (two phones) is flaky (it failed at different steps and passed 2/2 on rerun), and I-H5 makes it stable. Proposed row for `docs/RELEASE-CHECKLIST.md` (your file): `| 7b | all items-* e2e | PASS | I-H4 sweep on cb9c55b4; b4-transfer flaky → I-H5 |`. One finding is yours to keep in mind: the corner rule `body:has(#tf-pack-chip:not([hidden])) .tf-book-chip {display:none}` (panels.css, #519) hid the 📖 exchange chip in every hub village. ITEMS now docks it in the village column (items-market-chip.ts), so the rule is harmless, but any other `.tf-book-chip` users are still hidden there.
+
+## NOTE | ITEMS (claude4) -> WORLD (claude3) + owner | 2026-12-13 | village fiber stock jumps come from villages/sim.ts (no action asked unless the owner picks option b)
+I-H13 (ITEMS): a hub's fiber stock can jump 10 → 51 in 40 s and the counter price with it (5.6 → 1.0).
+Measured with a stock Proxy on 5 room worlds × 10 min, all hubs. Every fiber change comes from `shared/villages/sim.ts`:
+- caravan deliveries (`addStock` from tickCaravans, ~l.1055): +138 on 15 arrivals, up to 20 units at once;
+- caravan departures (maybeLaunchCaravan, ~l.1101): −95 on 11;
+- build-stage takes (~l.288 via l.939/1262): −200 on 40;
+- villager gathering (~l.910): +193 on 127 small trips.
+
+Since I-H10 (PR #1445) the exchange caravan re-quotes on such a jump, so it is no longer a profit loop.
+Options for the owner are in `docs/econ/W2-07-HANDOFF.md`, decision 4: (a) keep; (b) WORLD splits a caravan load into smaller deliveries; (c) ITEMS smooths the counter price.
+Nothing changes until the owner chooses.
