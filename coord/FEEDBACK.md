@@ -26,3 +26,28 @@ Proposals:
 3. If the camp frame is over budget, show the mid LOD in the ordinary follow camera and keep the near LOD for a face close-up.
 4. Close the vest, or make the shirt the same value as the vest, so the opening does not read as a white stripe.
 5. A blink and a small jaw clip on the new face bones. More geometry will not fix the hands; a finger pose on the bones that are already there will.
+
+## 2026-12-13 — scanned skin, cloth, and a real hand mesh
+
+Stacked on the people pipeline. The flat colour and the open vest are gone. Skin, linen and leather are CC0 scans (Toigo male skin on the MakeHuman UV, Poly Haven rough linen and brown leather). The linen is dyed by the material colour, and the weave fades out when the figure is small so it does not turn into stripes. Skin uses a wrap light and a roughness packed into the normal's alpha (an 8-image cap; there is no separate roughness file). Eyes have a clearcoat and a blink. Hair cards lie on the scalp with an anisotropic highlight. Brows and lash cards reuse that same strand image. The vest is closed. Hands are their own mesh and are not decimated on the near LOD, and the fingers sit in a light curl. Adam's shirt is blue and his vest is rust, so he is not the same brown shape as the father. `?castlook=0` still restores the old meshes.
+
+Phone path, 956x440, both figures on the near LOD:
+
+| | before | after |
+|---|---|---|
+| hero | 35,852 tris / 20 draws | 31,935 tris / 16 draws |
+| Adam | 18,320 tris / 6 draws | 32,927 tris / 17 draws |
+
+Baked LODs: hero 31,935 / 8,489 / 1,913, Adam 32,895 / 8,790 / 2,116. Eight KTX2 images in each near file. Adam's 17th draw is the held tool, not a garment.
+
+What you see: the father's close-up is a three-quarter face (eyes, nose, mouth, brows) with a tan vest over a light shirt (`docs/shots/cast-hero-close-after-956x440.png`). In the play view he reads as a vested man and Adam as a smaller child in a rust vest and blue shirt (`docs/shots/cast-play-after-956x440.png`). Adam's close-up shows a child's face (`docs/shots/cast-adam-close-after-956x440.png`).
+
+This is still not AAA. The hair reads as a cap more than as separate strands, the hat is still a scalp shell with a brim, and the skin normal is derived from the photo rather than a scanned normal, so the sun can blotch the cheek. SwiftShader is what these shots were taken on.
+
+Proposals:
+
+1. A real groom: longer layered cards and a hat that is a brim and a crown, not a second scalp.
+2. A CC0 skin normal (this page had none) so the cheek is not a high-pass of the albedo.
+3. `people-motion.ts` still is not in the tree. The blink, jaw and finger curl live in `cast-look.ts` on the names in `people-rig.json`.
+4. If the camp frame is over budget, use the mid LOD (~8.5k) past 8 m. The play camera stays on near so the face does not vanish.
+5. Check the same close-up on a real iPhone. SwiftShader's KTX2 path is not the phone's ASTC path.

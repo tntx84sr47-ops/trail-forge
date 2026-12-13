@@ -67,11 +67,11 @@ test('cast look before and after at 956x440', async () => {
       tf.command({ type: 'setQuality', q: 'high' });
       tf.goCamp();
       const p = tf.state.player.position;
-      p.x = 18; p.z = 8;
-      p.y = tf.game.heightAt(18, 8);
+      p.x = 46; p.z = 22;
+      p.y = tf.game.heightAt(46, 22);
       tf.state.player.yaw = Math.PI;
       const c = tf.state.companion;
-      c.x = p.x + 0.7;
+      c.x = p.x + 1.35;
       c.z = p.z + 0.15;
       c.yaw = Math.PI;
       for (const h of tf.state.horses) { h.x = 80; h.z = 80; }
@@ -82,6 +82,36 @@ test('cast look before and after at 956x440', async () => {
       await page.waitForTimeout(2500);
     }
     await page.waitForTimeout(800);
+    await page.evaluate(() => {
+      const tf = (window as any).__tf;
+      const pa = (window as any).__pa;
+      const layer = document.getElementById('thoughtLayer');
+      if (layer) layer.style.display = 'none';
+      const sc = [...pa.scenes].sort((a: any, b: any) => b.children.length - a.children.length)[0];
+      const hero = sc.getObjectByName('char-hero-adult');
+      const adam = sc.getObjectByName('char-adam');
+      hero.updateWorldMatrix(true, true);
+      adam?.updateWorldMatrix(true, true);
+      const he = hero.matrixWorld.elements;
+      const ae = adam ? adam.matrixWorld.elements : he;
+      const x = (he[12] + ae[12]) / 2;
+      const y = he[13];
+      const z = (he[14] + ae[14]) / 2;
+      const yaw = tf.state.player.yaw;
+      const faceX = Math.sin(yaw);
+      const faceZ = Math.cos(yaw);
+      const ang = (tf.state.timeOfDay - 0.25) * Math.PI * 2;
+      const sunX = Math.cos(ang);
+      const sunZ = Math.sin(ang * 0.35);
+      let fx = faceX * 0.82 + sunX * 0.45;
+      let fz = faceZ * 0.82 + sunZ * 0.45;
+      const fl = Math.hypot(fx, fz) || 1;
+      fx /= fl;
+      fz /= fl;
+      (window as any).__face = { x: fx, z: fz };
+      tf.camAt([x + fx * 3.3, y + 1.15, z + fz * 3.3], [x, y + 0.92, z]);
+    });
+    await page.waitForTimeout(500);
     await page.screenshot({ path: `docs/shots/cast-play-${tag}-956x440.png` });
     const hero = await rigCost(page, 'char-hero-adult');
     const adam = await rigCost(page, 'char-adam');
@@ -97,12 +127,9 @@ test('cast look before and after at 956x440', async () => {
       const cam = pa.cam.position;
       const dx = cam.x - x, dz = cam.z - z;
       const len = Math.hypot(dx, dz) || 1;
-      // A side step from the follow camera. The straight-ahead spot looks at the hair;
-      // this quarter-turn is the angle that shows the face.
-      (window as any).__face = { x: -dz / len, z: dx / len };
-      const head = y + 1.45;
-      const f = (window as any).__face;
-      tf.camAt([x + f.x * 1.35, head, z + f.z * 1.35], [x, head - 0.02, z]);
+      const eyeY = y + 1.52;
+      // Same side as Adam's face. The play camera sits on the hair side of this rig.
+      tf.camAt([x - (dx / len) * 1.15, eyeY - 0.08, z - (dz / len) * 1.15], [x, eyeY, z]);
     }, 'char-hero-adult');
     await page.waitForTimeout(500);
     await page.screenshot({ path: `docs/shots/cast-hero-close-${tag}-956x440.png` });
@@ -114,9 +141,12 @@ test('cast look before and after at 956x440', async () => {
       rig.updateWorldMatrix(true, true);
       const e = rig.matrixWorld.elements;
       const x = e[12], y = e[13], z = e[14];
-      const f = (window as any).__face;
-      const head = y + 0.84;
-      tf.camAt([x + f.x * 1.6, head + 0.05, z + f.z * 1.6], [x, head, z]);
+      const cam = pa.cam.position;
+      const dx = cam.x - x, dz = cam.z - z;
+      const len = Math.hypot(dx, dz) || 1;
+      const eyeY = y + 0.7;
+      // The play camera sits behind Adam (his mesh faces the other way). Step to his face.
+      tf.camAt([x - (dx / len) * 1.25, eyeY - 0.05, z - (dz / len) * 1.25], [x, eyeY, z]);
     }, 'char-adam');
     await page.waitForTimeout(400);
     await page.screenshot({ path: `docs/shots/cast-adam-close-${tag}-956x440.png` });

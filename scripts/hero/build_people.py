@@ -5,10 +5,9 @@ Hero (the father) and Adam (the toddler) share the game_engine skeleton, includi
 finger bones, plus jaw / eye_l / eye_r so a later people-motion driver can move the same
 names. Clothing is its own meshes (shirt, vest, trousers, boots, hat), not a painted body.
 
-Textures are authored here (no downloaded scans): low-frequency albedo, a broad fold or
-grain normal, and a roughness map. High-frequency thread weaves aliased into stripes at
-the play camera, which is what read as Minecraft. toktx (KTX-Software, Apache-2.0, build
-tool only) packs those maps as UASTC KTX2 inside the GLB.
+Skin, linen and leather are CC0 scans (see art-src/hero-v2/scans/PROVENANCE.md).
+Skin roughness rides in the normal map's alpha so the GLB stays at 8 images.
+toktx (KTX-Software, Apache-2.0, build tool only) packs the maps as UASTC KTX2.
 
 Budgets, whole character: near 25-35k, mid ~8k, far ~2k.
 """
@@ -26,6 +25,7 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_hero_g1 as g  # noqa: E402
@@ -69,14 +69,16 @@ def tri_count(objects) -> int:
     return n
 
 
-def _image(name: str, rgb: np.ndarray, colorspace: str):
+def _image(name: str, rgb: np.ndarray, colorspace: str, alpha: np.ndarray | None = None):
     h, w = rgb.shape[:2]
     img = bpy.data.images.get(name)
     if img is None:
-        img = bpy.data.images.new(name, w, h, alpha=False)
+        img = bpy.data.images.new(name, w, h, alpha=alpha is not None)
     img.scale(w, h)
     rgba = np.ones((h, w, 4), np.float32)
-    rgba[:, :, :3] = np.clip(rgb, 0, 1)
+    rgba[:, :, :3] = np.clip(rgb[..., :3] if rgb.shape[-1] == 4 else rgb, 0, 1)
+    if alpha is not None:
+        rgba[:, :, 3] = np.clip(alpha, 0, 1)
     img.pixels.foreach_set(np.flipud(rgba).reshape(-1))
     img.pack()
     try:
@@ -155,52 +157,296 @@ def paint_pbr(mat, color, normal, rough, metallic: float, normal_strength: float
 
 COLORS = {
     "hero": {
-        "H_Shirt": (0.78, 0.70, 0.55),
-        "H_Vest": (0.29, 0.17, 0.10),
-        "H_Trousers": (0.20, 0.15, 0.11),
-        "H_Boots": (0.16, 0.09, 0.05),
-        "H_Hat": (0.24, 0.14, 0.08),
-        "H_Belt": (0.12, 0.07, 0.04),
-        "H_Sole": (0.05, 0.04, 0.03),
-        "H_Skin": (0.62, 0.42, 0.32),
+        "H_Shirt": (0.92, 0.82, 0.66),
+        "H_Vest": (0.46, 0.26, 0.14),
+        "H_Trousers": (0.34, 0.30, 0.26),
+        "H_Boots": (0.95, 0.78, 0.58),
+        "H_Hat": (0.82, 0.62, 0.42),
+        "H_Belt": (0.55, 0.36, 0.22),
+        "H_Sole": (0.28, 0.22, 0.16),
+        "H_Skin": (1.0, 0.94, 0.90),
         "H_Teeth": (0.93, 0.90, 0.84),
     },
     "adam": {
-        "H_Shirt": (0.55, 0.62, 0.58),
-        "H_Vest": (0.45, 0.22, 0.12),
-        "H_Trousers": (0.28, 0.20, 0.13),
-        "H_Boots": (0.22, 0.12, 0.07),
-        "H_Hat": (0.62, 0.32, 0.14),
-        "H_Belt": (0.18, 0.10, 0.06),
-        "H_Sole": (0.06, 0.04, 0.03),
-        "H_Skin": (0.76, 0.52, 0.40),
+        "H_Shirt": (0.48, 0.66, 0.98),
+        "H_Vest": (0.78, 0.34, 0.16),
+        "H_Trousers": (0.30, 0.34, 0.48),
+        "H_Boots": (0.92, 0.70, 0.48),
+        "H_Hat": (0.48, 0.26, 0.14),
+        "H_Belt": (0.50, 0.30, 0.16),
+        "H_Sole": (0.26, 0.20, 0.14),
+        "H_Skin": (1.0, 0.97, 0.94),
         "H_Teeth": (0.94, 0.91, 0.86),
     },
 }
 
 
-def apply_pbr(who: str, maps: dict) -> None:
+SCANS = Path(__file__).resolve().parents[2] / "art-src/hero-v2/scans"
+
+
+def load_scan(name: str, filename: str, colorspace: str):
+    img = bpy.data.images.load(str(SCANS / filename))
+    img.name = name
+    img.pack()
+    try:
+        img.colorspace_settings.name = colorspace
+    except Exception:
+        pass
+    return img
+
+
+def skin_normal_from(albedo) -> object:
+    """Pore normal from the photo albedo (high-pass of luminance). Same CC0 image, no second scan."""
+    w, h = albedo.size
+    px = np.array(albedo.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    lum = px[:, :, :3].mean(axis=2)
+    blur = lum.copy()
+    for shift in (2, 4, 8):
+        blur = 0.5 * blur + 0.25 * np.roll(blur, shift, 0) + 0.25 * np.roll(blur, shift, 1)
+    height = np.clip((lum - blur) * 4.0, -1, 1)
+    # Pore roughness in alpha (same image). Smooth skin stays lower, pores higher.
+    rough = np.clip(0.38 + np.abs(height) * 0.55, 0.32, 0.82)
+    return _image("PeopleSkinN", _normal_from(height), "Non-Color", rough)
+
+
+def apply_pbr(who: str, _maps: dict | None = None) -> None:
+    skin = load_scan("PeopleSkinA", "skin_1024.png", "sRGB")
+    skin_n = skin_normal_from(skin)
+    linen = load_scan("PeopleLinenA", "linen_diff.png", "sRGB")
+    neutralize(linen, 0.80)
+    linen_n = load_scan("PeopleLinenN", "linen_nor.png", "Non-Color")
+    leather = load_scan("PeopleLeatherA", "leather_diff.png", "sRGB")
+    leather_n = load_scan("PeopleLeatherN", "leather_nor.png", "Non-Color")
     cloth = {"H_Shirt", "H_Trousers", "H_Vest"}
-    leather = {"H_Boots", "H_Hat", "H_Belt", "H_Sole"}
-    for mat in bpy.data.materials:
+    hide = {"H_Boots", "H_Hat", "H_Belt", "H_Sole"}
+    for mat in list(bpy.data.materials):
         base = mat.name.split(".")[0]
         color = COLORS[who].get(base)
-        if color is None:
-            continue
-        if base in cloth:
-            paint_pbr(mat, color, maps["clothN"], 0.82, 0.0, 0.22)
-        elif base in leather:
-            paint_pbr(mat, color, maps["leatherN"], 0.58, 0.0, 0.25)
-        elif base == "H_Skin":
-            paint_pbr(mat, color, maps["skinN"], 0.55, 0.0, 0.08)
-        elif base == "H_Teeth":
-            paint_pbr(mat, color, maps["skinN"], 0.35, 0.0, 0.04)
+        if base in cloth and color:
+            paint_pbr(mat, color, linen_n, 0.78, 0.0, 0.35)
+            _albedo(mat, linen)
+        elif base in hide and color:
+            paint_pbr(mat, color, leather_n, 0.55, 0.0, 0.4)
+            _albedo(mat, leather)
+        elif base in ("H_Skin", "H_Hands") and color:
+            paint_pbr(mat, color, skin_n, 0.48, 0.0, 0.32)
+            _albedo(mat, skin)
+        elif base == "H_Teeth" and color:
+            paint_pbr(mat, color, skin_n, 0.32, 0.0, 0.05)
+        elif base == "H_Eye":
+            bsdf = _principled(mat)
+            if bsdf:
+                bsdf.inputs["Base Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+        elif base == "H_HairCards":
+            bsdf = _principled(mat)
+            if bsdf:
+                bsdf.inputs["Base Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+        elif base == "H_Brows":
+            # Strand card, UVs flipped so the hairs run along the brow. No second image.
+            card = bpy.data.images.get("H_HairCardTex")
+            if card:
+                _cutout(mat, card, (0.22, 0.12, 0.07))
+        elif base == "H_Lashes":
+            card = bpy.data.images.get("H_HairCardTex")
+            if card:
+                _cutout(mat, card, (0.12, 0.07, 0.05))
         elif base == "H_Metal":
             bsdf = _principled(mat)
             if bsdf:
                 bsdf.inputs["Base Color"].default_value = (0.55, 0.50, 0.42, 1)
                 bsdf.inputs["Metallic"].default_value = 0.85
                 bsdf.inputs["Roughness"].default_value = 0.32
+    card = bpy.data.images.get("H_HairCardTex")
+    for mat in bpy.data.materials:
+        if not mat or not mat.use_nodes:
+            continue
+        base = mat.name.split(".")[0]
+        if base == "H_Hair":
+            bsdf = _principled(mat)
+            if bsdf:
+                for link in list(mat.node_tree.links):
+                    if link.to_node == bsdf and link.to_socket.name == "Base Color":
+                        mat.node_tree.links.remove(link)
+                bsdf.inputs["Base Color"].default_value = (0.12, 0.07, 0.04, 1) if who == "hero" else (0.45, 0.16, 0.05, 1)
+            for node in list(mat.node_tree.nodes):
+                if node.type == "TEX_IMAGE":
+                    mat.node_tree.nodes.remove(node)
+        elif base == "H_Brows" and card:
+            for node in mat.node_tree.nodes:
+                if node.type == "TEX_IMAGE":
+                    node.image = card
+    for img in list(bpy.data.images):
+        if img.users == 0:
+            bpy.data.images.remove(img)
+
+
+def neutralize(img, mean: float) -> None:
+    """Keep the weave, drop the scan's own dye, so baseColorFactor is the garment colour."""
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    lum = px[:, :, :3].mean(axis=2)
+    # Stretch the weave so it survives the 956x440 mip. The scan's own dye is gone; the factor is the colour.
+    grey = np.clip((lum - float(lum.mean())) * 2.4 + mean, 0.05, 1.0)
+    px[:, :, 0] = px[:, :, 1] = px[:, :, 2] = grey
+    img.pixels.foreach_set(px.reshape(-1))
+    img.pack()
+
+
+def _cutout(mat, img, color) -> None:
+    bsdf = _principled(mat)
+    if bsdf is None:
+        return
+    nt = mat.node_tree
+    for link in list(nt.links):
+        if link.to_node == bsdf and link.to_socket.name in ("Base Color", "Alpha", "Roughness", "Normal"):
+            nt.links.remove(link)
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    if "Alpha" in bsdf.inputs:
+        nt.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
+    bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    bsdf.inputs["Roughness"].default_value = 0.4
+    mat.use_backface_culling = False
+
+
+def _albedo(mat, img) -> None:
+    bsdf = _principled(mat)
+    if bsdf is None:
+        return
+    nt = mat.node_tree
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+
+
+def tile_cloth_uvs(objects, tile: float = 0.22) -> None:
+    """Cylindrical linen/leather. The cut sits on the back; the shader paints that seam and the front placket.
+    Continuous UVs (no modulo) so the repeat does not draw a hard line across the chest."""
+    cloth = {"H_Shirt", "H_Trousers", "H_Vest", "H_Boots", "H_Hat", "H_Belt", "H_Sole"}
+    turns = 3.0
+    for obj in objects:
+        if obj.type != "MESH" or obj.name.split(".")[0] not in cloth:
+            continue
+        me = obj.data
+        if not me.uv_layers:
+            me.uv_layers.new(name="UVMap")
+        uv = me.uv_layers[0]
+        for li in range(len(me.loops)):
+            co = me.vertices[me.loops[li].vertex_index].co
+            # 0 at the chest, ±pi at the spine. Three tiles around the body, 22 cm up the height.
+            ang = math.atan2(co.x, -co.y)
+            uv.data[li].uv = ((ang / math.tau + 0.5) * turns, co.z / tile)
+
+
+def split_hands(objects) -> list:
+    """Keep the finger loops at full resolution. Decimating them is what made the hands mittens."""
+    skin = next((o for o in objects if o.name.split(".")[0] == "H_Skin"), None)
+    if skin is None:
+        return objects
+    me = skin.data
+    gi = {g.name: g.index for g in skin.vertex_groups}
+    hand_ids = [i for n, i in gi.items() if n == "hand_l" or n == "hand_r" or n.startswith(("thumb_", "index_", "middle_", "ring_", "pinky_"))]
+    if not hand_ids:
+        return objects
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    deform = bm.verts.layers.deform.verify()
+    hand_faces = []
+    for f in bm.faces:
+        w = 0.0
+        for v in f.verts:
+            w += sum(v[deform].get(i, 0.0) for i in hand_ids)
+        if w / max(1, len(f.verts)) > 0.45:
+            hand_faces.append(f)
+    if len(hand_faces) < 20:
+        bm.free()
+        return objects
+    dup = skin.copy()
+    dup.data = me.copy()
+    dup.name = "H_Hands"
+    bpy.context.scene.collection.objects.link(dup)
+    dup.parent = skin.parent
+    bm.free()
+    for obj, keep_hands in ((dup, True), (skin, False)):
+        bm = bmesh.new()
+        bm.from_mesh(obj.data)
+        deform = bm.verts.layers.deform.verify()
+        kill = []
+        for f in bm.faces:
+            w = sum(sum(v[deform].get(i, 0.0) for i in hand_ids) for v in f.verts) / max(1, len(f.verts))
+            is_hand = w > 0.45
+            if is_hand != keep_hands:
+                kill.append(f)
+        bmesh.ops.delete(bm, geom=kill, context="FACES")
+        loose = [v for v in bm.verts if not v.link_faces]
+        if loose:
+            bmesh.ops.delete(bm, geom=loose, context="VERTS")
+        bm.to_mesh(obj.data)
+        bm.free()
+    return objects + [dup]
+
+
+def flip_brow_uvs(body) -> None:
+    """Brow ribbons were authored for a horizontal stroke map. The shared strand card runs vertically, so swap UV."""
+    me = body.data
+    idx = next((i for i, m in enumerate(me.materials) if m and m.name.split(".")[0] == "H_Brows"), None)
+    if idx is None or not me.uv_layers:
+        return
+    uv = me.uv_layers[0]
+    for poly in me.polygons:
+        if poly.material_index != idx:
+            continue
+        for li in poly.loop_indices:
+            u, v = uv.data[li].uv
+            uv.data[li].uv = (v, u)
+
+
+def add_lash_cards(body, eyes) -> None:
+    """Upper and lower lash cards on the lid. They reuse the hair-card image (no extra texture)."""
+    me = body.data
+    li = next((i for i, m in enumerate(me.materials) if m and m.name.split(".")[0] == "H_Lashes"), None)
+    if li is None or not eyes:
+        return
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.faces.ensure_lookup_table()
+    bvh = BVHTree.FromBMesh(bm)
+    uvl = bm.loops.layers.uv.verify()
+    deform = bm.verts.layers.deform.verify()
+    head_i = {g.name: g.index for g in body.vertex_groups}.get("head")
+    for c in eyes.values():
+        sign = 1.0 if c.x > 0 else -1.0
+        for lower, length, drop in ((False, 0.007, 0.006), (True, 0.004, -0.004)):
+            kseg = 6
+            cols = []
+            for k in range(kseg + 1):
+                s = k / kseg
+                dx = sign * (-0.001 + 0.015 * s)
+                z = c.z + ( -0.001 if lower else 0.005) + (0.002 if lower else 0.003) * math.sin(s * math.pi)
+                origin = Vector((c.x + dx, c.y - 0.14, z))
+                hit, nrm, _i, _d = bvh.ray_cast(origin, Vector((0, 1, 0)), 0.4)
+                if hit is None:
+                    hit = Vector((c.x + dx, c.y - 0.012, z))
+                    nrm = Vector((0.0, -1.0, 0.0))
+                base = hit + nrm * 0.0014
+                tip = base + nrm * length + Vector((0.0, -0.0015, -drop))
+                cols.append((base, tip))
+            verts = [(bm.verts.new(a), bm.verts.new(b)) for a, b in cols]
+            for k in range(kseg):
+                f = bm.faces.new((verts[k][0], verts[k + 1][0], verts[k + 1][1], verts[k][1]))
+                f.material_index = li
+                f.smooth = True
+                for lp in f.loops:
+                    tip_v = lp.vert in (verts[k][1], verts[k + 1][1])
+                    nxt = lp.vert in (verts[k + 1][0], verts[k + 1][1])
+                    lp[uvl].uv = (0.42 + (0.16 if nxt else 0.0), 0.08 if not tip_v else 0.92)
+            if head_i is not None:
+                for a, b in verts:
+                    a[deform][head_i] = 1.0
+                    b[deform][head_i] = 1.0
+    bm.to_mesh(me)
+    bm.free()
 
 
 def add_teeth(body) -> bpy.types.Object | None:
@@ -303,11 +549,8 @@ def add_vest_and_hat(body) -> None:
         for f in newf:
             f.material_index = vi
             for v in f.verts:
-                v.co += v.normal * 0.008
-        # Front opening: drop the faces on the chest centre.
-        opening = [f for f in newf if f.is_valid and abs(f.calc_center_median().x) < 0.045 and f.calc_center_median().y < -0.02]
-        if opening:
-            bmesh.ops.delete(bm, geom=opening, context="FACES")
+                v.co += v.normal * 0.016
+        # Closed vest. An open centre was the pale shirt stripe.
     if hair is not None:
         hair_faces = [f for f in bm.faces if f.material_index == hair]
         if len(hair_faces) > 30:
@@ -439,9 +682,39 @@ def ensure_uvs(obj) -> None:
 
 def scale_images(max_edge: int) -> None:
     for img in list(bpy.data.images):
-        if img.size[0] and max(img.size) > max_edge:
-            s = max_edge / float(max(img.size))
-            img.scale(max(1, int(img.size[0] * s)), max(1, int(img.size[1] * s)))
+        w, h = int(img.size[0]), int(img.size[1])
+        if not w or not h:
+            continue
+        s = min(1.0, max_edge / float(max(w, h)))
+        nw = max(4, int(round(w * s / 4.0)) * 4)
+        nh = max(4, int(round(h * s / 4.0)) * 4)
+        if (nw, nh) != (w, h):
+            img.scale(nw, nh)
+
+
+def bake_factors(path: Path) -> None:
+    """Blender drops the BSDF colour when a texture is linked. glTF multiplies that colour as baseColorFactor."""
+    factors = {}
+    for mat in bpy.data.materials:
+        bsdf = _principled(mat)
+        if bsdf is None:
+            continue
+        c = bsdf.inputs["Base Color"].default_value
+        factors[mat.name] = [float(c[0]), float(c[1]), float(c[2]), 1.0]
+    data = path.read_bytes()
+    jlen = struct.unpack_from("<I", data, 12)[0]
+    doc = json.loads(data[20:20 + jlen])
+    rest = data[20 + jlen:]
+    for m in doc.get("materials", []):
+        col = factors.get(m.get("name"))
+        if col is None:
+            continue
+        m.setdefault("pbrMetallicRoughness", {})["baseColorFactor"] = col
+    body = json.dumps(doc, separators=(",", ":")).encode()
+    body += b" " * ((-len(body)) % 4)
+    out = struct.pack("<4sII", b"glTF", 2, 12 + 8 + len(body) + len(rest))
+    out += struct.pack("<II", len(body), 0x4E4F534A) + body + rest
+    path.write_bytes(out)
 
 
 def export_glb(objects, path: Path) -> None:
@@ -464,10 +737,11 @@ def export_glb(objects, path: Path) -> None:
         export_image_format="AUTO",
     )
     require("FINISHED" in res and path.is_file(), f"export failed {path}")
+    bake_factors(path)
     data = path.read_bytes()
     jlen = struct.unpack_from("<I", data, 12)[0]
     doc = json.loads(data[20:20 + jlen])
-    present = {m.get("name") for m in doc.get("materials", [])} & {"H_HairCards", "H_Brows"}
+    present = {m.get("name") for m in doc.get("materials", [])} & {"H_HairCards", "H_Brows", "H_Lashes"}
     if present:
         glb_patch.set_alpha_mask(path, present, 0.35)
 
@@ -548,10 +822,17 @@ def build_master(who: str, preset: str) -> Path:
     hh.add_stubble = lambda *a, **k: 0
 
     def fewer(*a, **k):
-        k["count"] = 220
-        k["fringe"] = 28
-        k["low"] = 40
-        k["style"] = dict(top_len=0.055, side_len=0.012, front_len=0.02, sweep_deg=24.0, lift=0.06)
+        # Cards lie on the scalp (low lift) and overlap. Standing them up read as spikes.
+        if who == "adam":
+            k["count"] = 260
+            k["fringe"] = 48
+            k["low"] = 80
+            k["style"] = dict(top_len=0.055, side_len=0.028, front_len=0.032, sweep_deg=14.0, lift=0.006)
+        else:
+            k["count"] = 460
+            k["fringe"] = 80
+            k["low"] = 140
+            k["style"] = dict(top_len=0.105, side_len=0.048, front_len=0.052, sweep_deg=20.0, lift=0.010)
         return hh_cards(*a, **k)
 
     hh_cards = hh.add_hair_cards
@@ -585,8 +866,24 @@ def build_master(who: str, preset: str) -> Path:
         hh.add_hair_cards = hh_cards
     add_vest_and_hat(body)
     weight_eyes(body)
-    apply_pbr(who, make_pbr(512))
-    split_materials(body)
+    flip_brow_uvs(body)
+    add_lash_cards(body, eyes)
+    apply_pbr(who, None)
+    parts = split_materials(body)
+    parts = split_hands(parts)
+    tile_cloth_uvs(parts)
+    if who == "adam":
+        cap = next((o for o in parts if o.name.split(".")[0] == "H_Hat"), None)
+        if cap and cap.type == "MESH":
+            # A small cap, not a sphere. Ginger hair stays visible at the nape.
+            me = cap.data
+            zs = [v.co.z for v in me.vertices]
+            if zs:
+                top = max(zs)
+                for v in me.vertices:
+                    v.co.x *= 0.82
+                    v.co.y *= 0.72
+                    v.co.z = top - (top - v.co.z) * 0.55
     master = Path(f"/tmp/people-{who}.blend")
     bpy.ops.wm.save_as_mainfile(filepath=str(master), compress=True)
     return master
@@ -600,7 +897,7 @@ def lod_export(who: str, master: Path, tier: str, ratio: float, edge: int, drop:
     objects = meshes_of(arm)
     if drop:
         objects = drop_named(objects, drop)
-    protect = {"H_Eye", "H_Teeth", "H_Brows"} if tier == "near" else set()
+    protect = {"H_Eye", "H_Teeth", "H_Brows", "H_Hands", "H_Lashes"} if tier == "near" else set()
     decimate_all(objects, ratio, protect)
     scale_images(edge)
     objects = meshes_of(arm)
@@ -643,9 +940,9 @@ def main() -> int:
         print(f"PEOPLE {who}", flush=True)
         master = build_master(who, preset)
         # ratios are on the full master (~50k). near stays in 25-35k, mid ~8k, far ~2k.
-        report[f"{who}-near"] = lod_export(who, master, "near", 0.58, 512, set())
-        report[f"{who}-mid"] = lod_export(who, master, "mid", 0.16, 256, set())
-        report[f"{who}-far"] = lod_export(who, master, "far", 0.045, 128, {"H_HairCards"})
+        report[f"{who}-near"] = lod_export(who, master, "near", 0.48, 512, set())
+        report[f"{who}-mid"] = lod_export(who, master, "mid", 0.15, 256, set())
+        report[f"{who}-far"] = lod_export(who, master, "far", 0.038, 128, {"H_HairCards", "H_Lashes"})
     write_rig(report["hero-near"]["boneNames"])
     for row in report.values():
         row.pop("boneNames", None)
