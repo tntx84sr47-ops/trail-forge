@@ -8,6 +8,7 @@ import {SOUNDS,type SoundName} from './bank';
 import {eventSound} from './events';
 import {screenFeel,installFeelBridge} from '../feel/screen-feel';
 import {haptics} from '../feel/haptics';
+import {hapticOn} from '../ui/play-flags.ts'; // ==== GROK ==== ?haptic=0 silences the buzzes
 export type SfxMaterial='wood'|'stone'|'grass'|'metal';
 export class Sfx {
   master=.8;muted=false;readonly log:string[]=[];
@@ -30,7 +31,7 @@ export class Sfx {
     this.eventDriven=true;const hardcore=st.parental.profile==='adult'&&st.parental.hardcoreUnlocked&&!st.familyMode;
     const wall=Date.now();if(wall>=this.quietAt){this.quiet=inQuietHours(st.parental);this.quietAt=wall+1000;}
     audioEngine.configure(st.audio.master,st.audio.muted,this.quiet,st.batterySaver,hardcore,st.parental.profile==='adult');audioEngine.listener(camera,matrix);
-    screenFeel.configure(st.batterySaver,this.reduced);haptics.configure(st.batterySaver,this.reduced,st.a11y.vibrate);screenFeel.update(dt);
+    screenFeel.configure(st.batterySaver,this.reduced);haptics.configure(st.batterySaver,this.reduced,st.a11y.vibrate && hapticOn());screenFeel.update(dt);
     if(this.queueShrank&&!this.completedCraft)this.play('queue-cancel');
     let queue=0;for(const q of st.craftQueue)queue+=q.qty;this.queueShrank=this.previousQueue>=0&&queue<this.previousQueue;this.previousQueue=queue;this.completedCraft=false;
     const tamed=st.horses.find((h)=>h.tamed);
@@ -84,7 +85,7 @@ export class Sfx {
     if('x'in ev&&'y'in ev&&'z'in ev&&ev.x!==undefined&&ev.y!==undefined&&ev.z!==undefined)pos=ev as Point;
     if(ev.type==='build'){const b=st.builds.find(v=>v.uid===ev.id);if(b)pos=b;}
     if(n)this.play(n,pos);
-    if(ev.type==='gatherHit'){if(ev.kind==='tree'&&ev.felled){this.play('tree-fall',pos);screenFeel.trigger('tree');haptics.pulse('tree');}else haptics.pulse('hit');}
+    if(ev.type==='gatherHit'){const axe=st.hotbar[st.hotbarIndex]==='axe';if(ev.kind==='tree'&&ev.felled){this.play('tree-fall',pos);screenFeel.trigger('tree');haptics.pulse(axe?'axe':'tree');}else haptics.pulse(axe?'axe':'hit');}
     else if(ev.type==='craft'){this.completedCraft=true;haptics.pulse('craft');}
     else if(ev.type==='capture')haptics.pulse('capture');
     // G251/G252/G347: haul load / deliver / sold / cancel / already/none/far toast → pack haptic

@@ -2,7 +2,10 @@ import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
 import { aimCamera, RANGED_TOOLS } from '@shared/aim.ts';
 import { cameraEaseShift, rideFollow } from '@shared/ride-controls.ts'; // ==== GROK ====
-import { rideFeelOn, camOn } from '../ui/play-flags.ts'; // ==== GROK ====
+import { rideFeelOn, camOn, swayOn } from '../ui/play-flags.ts'; // ==== GROK ====
+import { photoHold, photoPose } from '../photo/photo-rig.ts'; // ==== GROK ====
+import { cinemaPose } from './cinema.ts'; // ==== GROK ====
+import { photoEye } from '@shared/photo-frame.ts'; // ==== GROK ====
 import { boomDist, orbit } from './gestures.ts'; // ==== GROK ====
 import { eyeCatch, gallopFov, noteBoom, occludeDist, talkClear, type Sphere } from '@shared/camera-play.ts'; // ==== GROK ====
 
@@ -45,7 +48,8 @@ export class CameraRig {
 
   /** Brief positional camera shake (tree falling); gentle by design, no vibration API involved. */
   shake(amp: number, dur: number): void {
-    this.shakeAmp = Math.max(this.shakeAmp, amp);
+    const a = swayOn() ? amp : amp * 0.2; // ==== GROK ==== less sway for motion sickness
+    this.shakeAmp = Math.max(this.shakeAmp, a);
     this.shakeDur = Math.max(this.shakeDur, dur);
     this.shakeT = this.shakeDur;
   }
@@ -70,6 +74,26 @@ export class CameraRig {
   ): void {
     const p = game.state.player;
     const head = new THREE.Vector3(0, p.crouching ? 1.15 : 1.55, 0).applyMatrix4(subject.matrixWorld);
+
+    if (photoHold()) { // ==== GROK ==== free camera, same scene draw
+      const pose = photoPose();
+      const eye = photoEye(head.x, head.y, head.z, pose.yaw, pose.pitch, pose.dist);
+      this.camera.position.set(eye.x, eye.y, eye.z);
+      this.look.set(eye.lx, eye.ly, eye.lz);
+      if (Math.abs(this.camera.fov - pose.fov) > 0.05) {
+        this.camera.fov = pose.fov;
+        this.camera.updateProjectionMatrix();
+      }
+      this.camera.lookAt(this.look);
+      return;
+    }
+    const fly = cinemaPose(game); // ==== GROK ====
+    if (fly) {
+      this.camera.position.set(fly.x, fly.y, fly.z);
+      this.look.set(fly.lx, fly.ly, fly.lz);
+      this.camera.lookAt(this.look);
+      return;
+    }
 
     if (game.state.cameraMode === 'first') {
       this.desired.copy(head);
@@ -128,7 +152,7 @@ export class CameraRig {
     if (snap) this.current.copy(this.boomTarget);
     else {
       let pow = fol.lerpPow;
-      if (camOn() && p.mounted && (p.rideGear === 'gallop' || p.rideGear === 'canter')) pow = Math.max(pow, 0.12); // ==== GROK ==== gallop hangs back
+      if (camOn() && swayOn() && p.mounted && (p.rideGear === 'gallop' || p.rideGear === 'canter')) pow = Math.max(pow, 0.12); // ==== GROK ==== gallop hangs back
       if (camOn() && !p.mounted && (p.rideEase ?? 0) > 0.02) pow = 0.28; // ==== GROK ==== dismount glides, it does not snap
       const a = 1 - Math.pow(pow, dt);
       this.current.lerp(this.boomTarget, a);
@@ -157,7 +181,7 @@ export class CameraRig {
     else this.eyeY = eyeCatch(this.eyeY, rawY, dt); // ==== GROK ====
     this.look.set(head.x, this.eyeY, head.z);
     {
-      const wantFov = camOn() ? gallopFov(60, !!p.mounted, p.rideGear) : 60; // ==== GROK ====
+      const wantFov = camOn() && swayOn() ? gallopFov(60, !!p.mounted, p.rideGear) : 60; // ==== GROK ====
       this.fovNow = snap ? wantFov : this.fovNow + (wantFov - this.fovNow) * (1 - Math.exp(-Math.max(0, dt) * 3));
       if (Math.abs(this.camera.fov - this.fovNow) > 0.04) {
         this.camera.fov = this.fovNow;

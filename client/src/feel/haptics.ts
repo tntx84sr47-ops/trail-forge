@@ -1,6 +1,9 @@
-export type HapticReason='hit'|'craft'|'tree'|'capture'|'level'|'pack'|'horse'|'liveops';
+export type HapticReason='hit'|'craft'|'tree'|'capture'|'level'|'pack'|'horse'|'liveops'|'jump'|'land'|'axe';
 const PATTERNS:Record<HapticReason,number|number[]>={
   hit:12,
+  jump:18,
+  land:[10,28,16],
+  axe:[14,22,12],
   craft:[12,24,18],
   tree:[18,30,12],
   capture:[12,25,12,25,18],

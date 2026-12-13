@@ -131,7 +131,7 @@ test('glide line, toddler card hides the ride hint, settings switches', async ()
   });
   const box = settings.page.locator('[data-sec="c-look"] #tf-play-flags');
   await expect(box).toBeVisible({ timeout: 8_000 });
-  await expect(box.locator('input')).toHaveCount(4);
+  await expect(box.locator('input')).toHaveCount(8);
   await expect(box.locator('[data-play="cam"]')).toBeChecked();
   await box.scrollIntoViewIfNeeded();
   await settings.page.screenshot({ path: 'docs/shots/cam-settings-956x440.png' });
