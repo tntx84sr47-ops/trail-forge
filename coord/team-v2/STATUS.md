@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-13 05:20 America/New_York (2026-12-13T10:20Z). Exact tip: `origin/main` = `ca995ccab`. W01 `4d4c0d01`.
+Refresh 2026-12-13 05:20 America/New_York (2026-12-13T10:20Z). Exact tip: `origin/main` = `ca995ccab`. W01 `493884a28` (R40 specialist ask).
 
 ## Live visual PASS
 - Seat: riderLift **1.90** (thighs visible)
