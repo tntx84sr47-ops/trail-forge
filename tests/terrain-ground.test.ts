@@ -6,6 +6,8 @@ import {
   GROUND_NORM,
   GROUND_VERT,
   REED_M,
+  campKeepsShadow,
+  roadRuts,
   bankSeeds,
   groundCaps,
   isSoftwareRenderer,
@@ -68,8 +70,30 @@ describe('terrain ground shader', () => {
     expect(GROUND_VERT).not.toContain('texture2D');
     expect(GROUND_FRAG).not.toContain('tfNoise');
     expect(GROUND_NORM).not.toContain('tfNoise');
-    expect(GROUND_FRAG).not.toContain('tgR1');
+    expect(GROUND_FRAG).toContain('tgParallax');
+    expect(GROUND_FRAG).toContain('tgWheel');
+    expect(GROUND_FRAG).toContain('tgFarCliff');
+    expect(GROUND_NORM).toContain('28.0');
     expect(REED_M).toBe(40);
+  });
+
+  it('keeps camp sun casters and drops the small ones', () => {
+    expect(campKeepsShadow('char-hero hero-body')).toBe(true);
+    expect(campKeepsShadow('tent-wall-l')).toBe(true);
+    expect(campKeepsShadow('trees tree-oak')).toBe(true);
+    expect(campKeepsShadow('resource-nodes tree-node')).toBe(false);
+    expect(campKeepsShadow('undergrowth grass')).toBe(false);
+    expect(campKeepsShadow('signpost')).toBe(false);
+    expect(campKeepsShadow('glb-rocks')).toBe(false);
+  });
+
+  it('lays wheel samples along a dirt road and skips a bridge', () => {
+    const dirt = roadRuts([{ surface: 'packed_earth', pts: [{ x: 0, z: -20 }, { x: 0, z: 20 }] }], 0, 0, 16, 2);
+    expect(dirt.length).toBeGreaterThan(4);
+    expect(dirt.every((r) => Math.abs(r.x) < 0.01 && Math.abs(r.z) <= 16)).toBe(true);
+    expect(Math.abs(Math.hypot(dirt[0]!.px, dirt[0]!.pz) - 1)).toBeLessThan(1e-6);
+    const bridge = roadRuts([{ surface: 'bridge', pts: [{ x: 0, z: -8 }, { x: 0, z: 8 }] }], 0, 0, 20, 2);
+    expect(bridge.length).toBe(0);
   });
 });
 
@@ -174,16 +198,18 @@ describe('terrain ground cameras', () => {
 });
 
 describe('scanned rocks', () => {
-  it('ships three CC0 photoscans, each cut down for the phone', () => {
+  it('ships six CC0 photoscans, a near mesh and a far mesh each', () => {
     const src = JSON.parse(readFileSync('client/public/assets/ground/rocks/sources.json', 'utf8')) as {
-      rocks: { id: string; licence: string; tris: number; source: string }[];
+      rocks: { id: string; licence: string; tris: number; nearTris: number; source: string }[];
     };
-    expect(src.rocks.length).toBeGreaterThanOrEqual(3);
+    expect(src.rocks.length).toBeGreaterThanOrEqual(6);
     for (const r of src.rocks) {
       expect(r.licence).toBe('CC0-1.0');
       expect(r.source).toContain('polyhaven.com');
-      expect(r.tris).toBeGreaterThan(200);
-      expect(r.tris).toBeLessThanOrEqual(800);
+      expect(r.tris).toBeGreaterThan(180);
+      expect(r.tris).toBeLessThanOrEqual(500);
+      expect(r.nearTris).toBeGreaterThan(1400);
+      expect(r.nearTris).toBeLessThanOrEqual(2400);
     }
   });
 });

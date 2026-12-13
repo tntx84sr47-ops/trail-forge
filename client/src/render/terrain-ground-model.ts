@@ -379,12 +379,66 @@ export function pickGroundViews(q: GroundQuery): CamView[] {
 /** Reeds are a stand you can walk up to, not a second meadow of grass. */
 export const REED_M = 40;
 
+/** Near boulder LOD (the 2000-tri mesh). A boulder you can still read as a stone, not a horizon speck. */
+export const ROCK_NEAR_M = 28;
+
+export interface RoadRut {
+  x: number;
+  z: number;
+  tx: number;
+  tz: number;
+  px: number;
+  pz: number;
+}
+
+/** Centreline samples of dirt roads near the camera, with a unit tangent and a unit perpendicular. */
+export function roadRuts(
+  roads: readonly { half?: number; surface?: string; pts: readonly { x: number; z: number }[] }[] | undefined,
+  cx: number,
+  cz: number,
+  radius = 34,
+  step = 1.35,
+): RoadRut[] {
+  const out: RoadRut[] = [];
+  for (const road of roads ?? []) {
+    if (road.surface === 'bridge' || road.surface === 'bridge_or_ferry' || road.surface === 'boardwalk') continue;
+    const pts = road.pts;
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1]!;
+      const b = pts[i]!;
+      const abx = b.x - a.x;
+      const abz = b.z - a.z;
+      const len = Math.hypot(abx, abz) || 1;
+      const tx = abx / len;
+      const tz = abz / len;
+      const n = Math.max(1, Math.round(len / step));
+      for (let s = 0; s <= n; s++) {
+        const t = s / n;
+        const x = a.x + abx * t;
+        const z = a.z + abz * t;
+        if ((x - cx) ** 2 + (z - cz) ** 2 > radius * radius) continue;
+        out.push({ x, z, tx, tz, px: -tz, pz: tx });
+      }
+    }
+  }
+  out.sort((a, b) => (a.x - cx) ** 2 + (a.z - cz) ** 2 - ((b.x - cx) ** 2 + (b.z - cz) ** 2));
+  return out.slice(0, 28);
+}
+
 /**
- * Vertex displacement. Ledges start only once the face is actually steep (about 33° and up, full by ~41°),
- * and only within ~36 m, so a long gentle hill stays smooth. The near grid is 4 m, so a shelf is a real step
- * in that mesh, not a painted line.
- * Wheel ruts are not displaced: a per-vertex road fetch blew the sun-shadow budget and the painted lines
- * did not read from 1.6 m through grass.
+ * At the home camp the third-person view is over the draw governor's 146 cap, mostly because small props
+ * each cast a shadow. Keep the sun on the family, the tent, the trees and a horse. Everything else drops
+ * its shadow while the player is at camp. Names are the mesh plus its parents, joined.
+ */
+export function campKeepsShadow(names: string): boolean {
+  if (/resource-node|undergrowth|habitat|reed|grass|bush|fern|flower|signpost|glb-rocks|tf-ground|tf-terrain-ground/.test(names)) return false;
+  return /char-|hero-|tent-|trees|tree-|horse/.test(names);
+}
+
+/**
+ * Vertex displacement. The big shelves stay geometric, but only on a steep face and only within ~36 m,
+ * so a long gentle hill is not terraced. Finer ledges are a normal and a parallax shift in the fragment
+ * shader: the near grid is 4 m and cannot hold them. No road texture read here.
  */
 export const GROUND_VERT = `
 if (uTfGround > 0.5) {
@@ -403,32 +457,44 @@ if (uTfGround > 0.5) {
 `;
 
 /**
- * Fragment detail with no extra noise and no extra texture read on the meadow, the road or the bank.
- * Colour reuses nLow / nMid / pathK / roadE / riverE, which the terrain shader already computed.
- * Triplanar rock runs only on a steep face within ~18 m (the cliff camera). That is what keeps the
- * camp frame under the sun-shadow hold.
+ * Fragment detail. Meadow pixels stay ALU (nLow / nMid already computed). A steep face always gets
+ * strata colour. Within 36 m that colour is a parallax-shifted triplanar rock. Past 36 m one rock tap
+ * continues the same layers, so a distant cliff does not go smooth. Roads get two wide wheel grooves,
+ * a lighter crown, shoulder pebbles and a ragged grass-to-dirt edge. Footpaths get heel stamps.
  */
 export const GROUND_FRAG = `
 if (uTfGround > 0.5) {
   float tgCliff = smoothstep(0.16, 0.34, 1.0 - nn.y);
   float tgSoil = smoothstep(0.10, 0.28, 1.0 - nn.y) * (1.0 - tgCliff);
+  float tgDist = length(vTfPos.xz - cameraPosition.xz);
+  float tgNear = 1.0 - smoothstep(8.0, 36.0, tgDist);
+  float tgFarCliff = smoothstep(30.0, 48.0, tgDist) * (1.0 - smoothstep(110.0, 180.0, tgDist));
   float tgAbove = vTfPos.y - uWaterY;
   float tgMoist = (1.0 - smoothstep(0.02, 1.5, tgAbove)) * (1.0 - tgCliff);
   col *= 0.90 + 0.20 * nLow;
   col = mix(col, col * vec3(0.70, 0.56, 0.38), tgSoil * (0.35 + 0.40 * nMid));
-  float tgNear = 1.0 - smoothstep(4.0, 36.0, length(vTfPos.xz - cameraPosition.xz));
-  if (tgCliff > 0.2 && tgNear > 0.25) {
+  float tgBand = vTfPos.y * 2.15;
+  float tgFine = fract(vTfPos.y * 6.6);
+  float tgLayer = mod(floor(tgBand), 3.0);
+  vec3 tgTone = tgLayer < 0.5 ? vec3(0.26, 0.24, 0.22) : (tgLayer < 1.5 ? vec3(0.74, 0.58, 0.38) : vec3(0.60, 0.58, 0.54));
+  float tgSeam = smoothstep(0.02, 0.14, fract(tgBand));
+  float tgLip = smoothstep(0.0, 0.07, tgFine) * (1.0 - smoothstep(0.07, 0.26, tgFine));
+  col = mix(col, col * tgTone * (0.62 + 0.5 * tgSeam) + vec3(0.05) * tgLip, tgCliff * 0.72);
+  if (tgCliff > 0.22 && tgNear > 0.15) {
     vec3 tgWn = abs(nn);
     tgWn *= tgWn;
     tgWn /= tgWn.x + tgWn.y + tgWn.z;
-    vec3 tgTri = texture2D(uRock, vTfPos.zy / 2.6).rgb * tgWn.x
-      + texture2D(uRock, vTfPos.xz / 3.4).rgb * tgWn.y
-      + texture2D(uRock, vTfPos.xy / 2.6).rgb * tgWn.z;
-    float tgBand = vTfPos.y * 2.2;
-    float tgLayer = mod(floor(tgBand), 3.0);
-    vec3 tgTone = tgLayer < 0.5 ? vec3(0.26, 0.24, 0.22) : (tgLayer < 1.5 ? vec3(0.74, 0.58, 0.38) : vec3(0.60, 0.58, 0.54));
-    float tgSeam = smoothstep(0.02, 0.14, fract(tgBand));
-    col = mix(col, tgTri * tgTone * (0.70 + 0.45 * tgSeam), tgCliff * tgNear);
+    vec3 tgView = normalize(cameraPosition - vTfPos);
+    vec3 tgParallax = vTfPos + tgView * (tgLip - 0.35) * 0.32;
+    vec3 tgTri = texture2D(uRock, tgParallax.zy / 2.4).rgb * tgWn.x
+      + texture2D(uRock, tgParallax.xz / 3.1).rgb * tgWn.y
+      + texture2D(uRock, tgParallax.xy / 2.4).rgb * tgWn.z;
+    col = mix(col, tgTri * tgTone * (0.66 + 0.5 * tgSeam + 0.28 * tgLip), tgCliff);
+  } else if (tgCliff > 0.4 && tgFarCliff > 0.2) {
+    vec3 tgFarTex = abs(nn.x) > abs(nn.z)
+      ? texture2D(uRock, vTfPos.zy / 3.4).rgb
+      : texture2D(uRock, vTfPos.xy / 3.4).rgb;
+    col = mix(col, tgFarTex * tgTone * (0.7 + 0.4 * tgSeam), tgCliff * 0.8);
   }
   #ifdef TF_W2
   tgMoist = max(tgMoist, (1.0 - smoothstep(0.0, 7.0, riverE)) * (1.0 - tgCliff));
@@ -450,27 +516,50 @@ if (uTfGround > 0.5) {
     vec3 tgPebC = mix(vec3(0.26, 0.23, 0.20), vec3(0.48, 0.44, 0.38), tfHash(tgCell + 4.4));
     col = mix(col, tgPebC, tgPeb * tgShore);
   }
-  if (pathK > 0.05) col *= 1.0 - 0.32 * pathK;
+  if (pathK > 0.2) {
+    float tgEdge = smoothstep(0.2, 0.9, pathK);
+    col = mix(col, col * vec3(0.62, 0.5, 0.34), tgEdge * (0.35 + 0.4 * nMid));
+    vec2 tgFootCell = floor(wp / 0.72);
+    vec2 tgFootF = fract(wp / 0.72) - vec2(0.5, 0.32);
+    float tgFoot = smoothstep(0.2, 0.05, length(tgFootF * vec2(1.7, 0.85))) * step(0.58, tfHash(tgFootCell));
+    col *= 1.0 - tgFoot * pathK * 0.42;
+  }
   #ifdef TF_W2
-  if (roadE < 2.0 && !(roadSid > 5.5 && roadSid < 8.5)) {
-    float tgIn = 1.0 - smoothstep(-0.15, 0.5, roadE);
-    float tgSh = smoothstep(0.0, 0.35, roadE) * (1.0 - smoothstep(0.35, 1.5, roadE));
-    col *= mix(1.0, 0.52, tgIn * 0.9);
-    col = mix(col, col * vec3(1.22, 1.16, 1.06), tgSh * 0.6);
+  if (roadE < 3.4 && !(roadSid > 5.5 && roadSid < 8.5)) {
+    float tgIn = 1.0 - smoothstep(-0.15, 0.65, roadE);
+    float tgSh = smoothstep(0.2, 0.85, roadE) * (1.0 - smoothstep(0.85, 2.6, roadE));
+    float tgWob = (nMid - 0.5) * 0.16;
+    float tgWheel = smoothstep(0.34, 0.04, abs(roadE + 0.55 + tgWob)) + smoothstep(0.34, 0.04, abs(roadE + 1.2 - tgWob));
+    float tgCrown = smoothstep(0.26, 0.02, abs(roadE + 0.88));
+    col *= mix(1.0, 0.5, tgIn * 0.9);
+    col *= mix(1.0, 0.58, clamp(tgWheel, 0.0, 1.0) * max(tgIn, 0.35));
+    col = mix(col, col * vec3(1.18, 1.12, 1.04), tgCrown * tgIn * 0.55);
+    col = mix(col, vec3(0.42, 0.32, 0.2), tgSh * (0.4 + 0.45 * smoothstep(0.3, 0.75, nMid)) * (1.0 - tgCliff));
+    if (tgSh > 0.4 && tgNear > 0.12) {
+      vec2 tgPc = floor(wp / 0.36);
+      vec2 tgPf = fract(wp / 0.36) - 0.5;
+      float tgPh = tfHash(tgPc);
+      float tgStone = smoothstep(0.16, 0.05, length(tgPf * vec2(1.3, 0.85))) * step(0.8, tgPh);
+      col = mix(col, mix(vec3(0.32, 0.28, 0.24), vec3(0.55, 0.5, 0.42), tfHash(tgPc + 2.2)), tgStone * tgSh);
+    }
   }
   #endif
 }
 `;
 
-/** Horizontal grooves on a steep face close to the camera. No noise: a height cosine is enough. */
+/**
+ * Rock relief in the lighting. A fine groove runs on every steep face, including past 36 m.
+ * The coarser groove is only near the camera, where the mesh itself is also stepped.
+ */
 export const GROUND_NORM = `
 if (uTfGround > 0.5) {
   float tgCliffN = smoothstep(0.16, 0.30, 1.0 - abs(normalize(vTfN).y));
-  float tgNearN = 1.0 - smoothstep(4.0, 36.0, length(vTfPos.xz - cameraPosition.xz));
-  if (tgCliffN * tgNearN > 0.08) {
-    float tgGroove = cos(vTfPos.y * 9.5);
+  if (tgCliffN > 0.04) {
+    float tgNearN = 1.0 - smoothstep(4.0, 36.0, length(vTfPos.xz - cameraPosition.xz));
+    float tgFine = cos(vTfPos.y * 28.0);
+    float tgCoarse = cos(vTfPos.y * 9.5);
     vec3 tgUp = normalize((viewMatrix * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
-    normal = normalize(normal + tgUp * tgGroove * 0.7 * tgCliffN * tgNearN);
+    normal = normalize(normal + tgUp * (tgFine * 0.62 + tgCoarse * 0.9 * tgNearN) * tgCliffN);
   }
 }
 `;

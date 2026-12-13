@@ -116,13 +116,18 @@ test('GFX-GROUND: phone path before/after at four viewpoints, draws and pixel sh
   const on = await boot('?gpu=1&world=2');
   const views = await on.page.evaluate(() => (window as unknown as { __tfGround: Ground }).__tfGround.views);
   expect(views.map((v) => v.name)).toEqual(['meadow', 'road', 'shore', 'cliff']);
-  // Pin the camp meadow before the rock GLBs arrive. The third-person rig is already over the draw
-  // governor; sitting on it while the scans load is what switched the sun shadows off.
-  await settle(on.page, views[0]!);
   await on.page.waitForFunction(() => {
     const g = (window as unknown as { __tfGround?: Ground }).__tfGround;
-    return !!g?.on && !!g?.patched && !g.fallback && g.rocks >= 3;
+    return !!g?.on && !!g?.patched && !g.fallback && g.rocks >= 6;
   }, null, { timeout: 40_000 });
+  await on.page.waitForTimeout(1600);
+  const campPlay = await on.page.evaluate(() => {
+    const s = (window as unknown as { __tf: TF }).__tf.sceneInfo();
+    return { drawCalls: s.drawCalls, triangles: s.triangles, shadows: s.shadows };
+  });
+  console.log('[GFX-GROUND camp]', JSON.stringify(campPlay));
+  expect(campPlay.shadows, 'sun shadows from the third-person camp').toBe(true);
+  expect(campPlay.drawCalls, 'third-person camp draws').toBeLessThan(146);
 
   const onStats: Record<string, { drawCalls: number; triangles: number; boulders: number; pebbles: number; reeds: number }> = {};
   for (const v of views) {

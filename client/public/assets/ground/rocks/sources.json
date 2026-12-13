@@ -1,33 +1,79 @@
 {
   "baked": "2026-12-13",
-  "targetTris": 700,
+  "nearTris": 2000,
+  "farTris": 320,
   "rocks": [
     {
       "id": "rock_09",
-      "file": "rock_09.glb",
       "author": "Jenelle van Heerden",
       "licence": "CC0-1.0",
       "source": "https://polyhaven.com/a/rock_09",
-      "tris": 700,
-      "error": 0.0098
+      "file": "rock_09.glb",
+      "nearFile": "rock_09_near.glb",
+      "tris": 320,
+      "nearTris": 2000,
+      "error": 0.0168,
+      "nearError": 0.0047
     },
     {
       "id": "rock_07",
-      "file": "rock_07.glb",
       "author": "Jenelle van Heerden",
       "licence": "CC0-1.0",
       "source": "https://polyhaven.com/a/rock_07",
-      "tris": 700,
-      "error": 0.0143
+      "file": "rock_07.glb",
+      "nearFile": "rock_07_near.glb",
+      "tris": 320,
+      "nearTris": 2000,
+      "error": 0.0292,
+      "nearError": 0.0059
     },
     {
       "id": "moon_rock_02",
-      "file": "moon_rock_02.glb",
       "author": "Rico Cilliers, Greg Zaal, Jenelle van Heerden",
       "licence": "CC0-1.0",
       "source": "https://polyhaven.com/a/moon_rock_02",
-      "tris": 700,
-      "error": 0.0116
+      "file": "moon_rock_02.glb",
+      "nearFile": "moon_rock_02_near.glb",
+      "tris": 320,
+      "nearTris": 2000,
+      "error": 0.0199,
+      "nearError": 0.0042
+    },
+    {
+      "id": "rock_01",
+      "author": "Rob Tuytel",
+      "licence": "CC0-1.0",
+      "source": "https://polyhaven.com/a/rock_01",
+      "file": "rock_01.glb",
+      "nearFile": "rock_01_near.glb",
+      "tris": 336,
+      "nearTris": 2000,
+      "error": 0.1488,
+      "nearError": 0.0247
+    },
+    {
+      "id": "rock_04",
+      "author": "Rob Tuytel",
+      "licence": "CC0-1.0",
+      "source": "https://polyhaven.com/a/rock_04",
+      "file": "rock_04.glb",
+      "nearFile": "rock_04_near.glb",
+      "tris": 320,
+      "nearTris": 2000,
+      "error": 0.2567,
+      "nearError": 0.0403
+    },
+    {
+      "id": "boulder_01",
+      "author": "Rico Cilliers",
+      "licence": "CC0-1.0",
+      "source": "https://polyhaven.com/a/boulder_01",
+      "file": "boulder_01.glb",
+      "nearFile": "boulder_01_near.glb",
+      "tris": 200,
+      "nearTris": 1731,
+      "error": 0.0394,
+      "nearError": 0.0245
     }
   ]
 }

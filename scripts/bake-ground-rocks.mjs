@@ -1,5 +1,6 @@
 /**
- * Bake three Poly Haven CC0 photoscans down to game boulders (one GLB each, vertex colours from the 1k diffuse).
+ * Bake Poly Haven CC0 photoscans down to game boulders (vertex colours from the 1k diffuse).
+ * Each rock is written twice: a near LOD (~2000 tris, used within 12 m) and a far LOD (~320 tris).
  * Re-run: node scripts/bake-ground-rocks.mjs
  * meshoptimizer is taken from the client install (already present); this script is not a runtime dependency.
  */
@@ -14,12 +15,18 @@ const sharp = require('sharp');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'client/public/assets/ground/rocks');
-const TARGET_TRIS = 700;
+const LODS = [
+  { suffix: '_near', tris: 2000 },
+  { suffix: '', tris: 320 },
+];
 
 const ROCKS = [
   { id: 'rock_09', author: 'Jenelle van Heerden', page: 'https://polyhaven.com/a/rock_09' },
   { id: 'rock_07', author: 'Jenelle van Heerden', page: 'https://polyhaven.com/a/rock_07' },
   { id: 'moon_rock_02', author: 'Rico Cilliers, Greg Zaal, Jenelle van Heerden', page: 'https://polyhaven.com/a/moon_rock_02' },
+  { id: 'rock_01', author: 'Rob Tuytel', page: 'https://polyhaven.com/a/rock_01' },
+  { id: 'rock_04', author: 'Rob Tuytel', page: 'https://polyhaven.com/a/rock_04' },
+  { id: 'boulder_01', author: 'Rico Cilliers', page: 'https://polyhaven.com/a/boulder_01' },
 ];
 
 async function getJson(url) {
@@ -192,52 +199,62 @@ for (const rock of ROCKS) {
     colors[i * 3] = r; colors[i * 3 + 1] = g; colors[i * 3 + 2] = b;
   }
   const srcIdx = new Uint32Array(indices);
-  const target = TARGET_TRIS * 3;
-  let simplified = srcIdx;
-  let err = 1;
   const verts = pos.length / 3;
   if (srcIdx.length % 3 !== 0 || colors.length !== verts * 3) {
     throw new Error(`${rock.id} bad mesh idx ${srcIdx.length} verts ${verts} colors ${colors.length}`);
   }
-  try {
-    for (const e of [0.05, 0.15, 0.4, 1]) {
-      const [out, error] = MeshoptSimplifier.simplifyWithAttributes(srcIdx, pos, 3, colors, 3, [0.5, 0.5, 0.5], null, target, e);
+  const entry = { id: rock.id, author: rock.author, licence: 'CC0-1.0', source: rock.page, file: `${rock.id}.glb`, nearFile: `${rock.id}_near.glb`, tris: 0, nearTris: 0, error: 0, nearError: 0 };
+  for (const lod of LODS) {
+    const target = lod.tris * 3;
+    let simplified = srcIdx;
+    let err = 1;
+    try {
+      for (const e of [0.02, 0.05, 0.15, 0.4, 1]) {
+        const [out, error] = MeshoptSimplifier.simplifyWithAttributes(srcIdx, pos, 3, colors, 3, [0.5, 0.5, 0.5], null, target, e);
+        simplified = out;
+        err = error;
+        if (out.length <= target * 1.15) break;
+      }
+    } catch (e) {
+      console.warn(rock.id, lod.suffix, 'attribute simplify failed', e.message);
+      const [out, error] = MeshoptSimplifier.simplifySloppy(srcIdx, pos, 3, null, target, 1);
       simplified = out;
       err = error;
-      if (out.length <= target * 1.2) break;
     }
-  } catch (e) {
-    console.warn(rock.id, 'attribute simplify failed', e.message, 'falling back');
-    const [out, error] = MeshoptSimplifier.simplifySloppy(srcIdx, pos, 3, null, target, 1);
-    simplified = out;
-    err = error;
-  }
-  if (simplified.length > target * 1.5) {
-    const [out, error] = MeshoptSimplifier.simplifySloppy(srcIdx, pos, 3, null, target, 1);
-    simplified = out;
-    err = error;
-  }
-  const used = new Map();
-  const npos = [], ncol = [], nidx = [];
-  for (const i of simplified) {
-    let n = used.get(i);
-    if (n == null) {
-      n = used.size;
-      used.set(i, n);
-      npos.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
-      ncol.push(colors[i * 3], colors[i * 3 + 1], colors[i * 3 + 2]);
+    if (simplified.length > target * 1.35) {
+      const [out, error] = MeshoptSimplifier.simplifySloppy(srcIdx, pos, 3, null, target, 1);
+      simplified = out;
+      err = error;
     }
-    nidx.push(n);
+    const used = new Map();
+    const npos = [], ncol = [], nidx = [];
+    for (const i of simplified) {
+      let n = used.get(i);
+      if (n == null) {
+        n = used.size;
+        used.set(i, n);
+        npos.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]);
+        ncol.push(colors[i * 3], colors[i * 3 + 1], colors[i * 3 + 2]);
+      }
+      nidx.push(n);
+    }
+    const fitted = fitGround(new Float32Array(npos));
+    const idx16 = new Uint16Array(nidx);
+    const nrm = faceNormals(fitted, idx16);
+    const file = `${rock.id}${lod.suffix}.glb`;
+    await writeFile(path.join(OUT, file), glb({ pos: fitted, nrm, col: new Float32Array(ncol), idx: idx16 }));
+    const tris = idx16.length / 3;
+    if (lod.suffix === '_near') {
+      entry.nearTris = tris;
+      entry.nearError = +err.toFixed(4);
+    } else {
+      entry.tris = tris;
+      entry.error = +err.toFixed(4);
+    }
+    console.log(file, 'tris', tris, 'verts', fitted.length / 3, 'error', err.toFixed(4));
   }
-  const fitted = fitGround(new Float32Array(npos));
-  const idx16 = new Uint16Array(nidx);
-  const nrm = faceNormals(fitted, idx16);
-  const file = `${rock.id}.glb`;
-  await writeFile(path.join(OUT, file), glb({ pos: fitted, nrm, col: new Float32Array(ncol), idx: idx16 }));
-  const tris = idx16.length / 3;
-  manifest.push({ id: rock.id, file, author: rock.author, licence: 'CC0-1.0', source: rock.page, tris, error: +err.toFixed(4) });
-  console.log(rock.id, 'tris', tris, 'verts', fitted.length / 3, 'error', err.toFixed(4));
+  manifest.push(entry);
 }
 
-await writeFile(path.join(OUT, 'sources.json'), JSON.stringify({ baked: '2026-12-13', targetTris: TARGET_TRIS, rocks: manifest }, null, 2));
+await writeFile(path.join(OUT, 'sources.json'), JSON.stringify({ baked: '2026-12-13', nearTris: 2000, farTris: 320, rocks: manifest }, null, 2));
 console.log('wrote', OUT);
