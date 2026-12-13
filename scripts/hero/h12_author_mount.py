@@ -40,6 +40,8 @@ MOUNT_HAND_X = -10.0
 MOUNT_HAND_Y = 20.0
 # Lowerarm pitch free — deeper elbow shelf toward withers (upperarm held -24)
 MOUNT_LOWERARM_X = -42.0
+# Upperarm pitch free — mild tuck toward rein shelf
+MOUNT_UPPERARM_X = -24.0
 
 
 
@@ -164,8 +166,8 @@ def polish_mount(arm) -> dict:
         ("spine_03", (2.0, 0.0, 0.0)),
         # Hands almost on withers midline — mild elbow flex toward seat (no forward reach)
         # grid win: upperarm -24 + lowerarm -38 + hand Y±MOUNT_HAND_Y; HAND_X free curl
-        ("upperarm_l", (-24, 0.0, 0.0)),
-        ("upperarm_r", (-24, 0.0, 0.0)),
+        ("upperarm_l", (MOUNT_UPPERARM_X, 0.0, 0.0)),
+        ("upperarm_r", (MOUNT_UPPERARM_X, 0.0, 0.0)),
         ("lowerarm_l", (MOUNT_LOWERARM_X, 0.0, 0.0)),
         ("lowerarm_r", (MOUNT_LOWERARM_X, 0.0, 0.0)),
         ("hand_l", (MOUNT_HAND_X, MOUNT_HAND_Y, 0.0)),

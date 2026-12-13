@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T11:51:36.930845Z",
-  "tip": "df8293c95",
+  "utc": "2026-12-13T11:53:25.431897Z",
+  "tip": "b46ff136e",
   "locks": {
     "RIDER_LIFT": {
       "value": 1.9,
@@ -126,6 +126,12 @@
       "file": "scripts/hero/h12_author_mount.py",
       "frozen": false,
       "note": "free elbow shelf toward withers"
+    },
+    "MOUNT_UPPERARM_X": {
+      "value": -24.0,
+      "file": "scripts/hero/h12_author_mount.py",
+      "frozen": false,
+      "note": "held after -26 withers regress"
     }
   },
   "also": {

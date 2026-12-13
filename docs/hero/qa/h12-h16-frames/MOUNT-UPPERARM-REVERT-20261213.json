@@ -1,0 +1,10 @@
+{
+  "utc": "2026-12-13T11:53:25.431897Z",
+  "tip": "b46ff136e",
+  "tried": -26,
+  "kept": -24,
+  "withers_at_26": 0.288,
+  "withers_at_24": 0.284,
+  "note": "UA -26 worsened withers; revert to -24 plateau",
+  "pages_dispatch": false
+}

@@ -1,0 +1,19 @@
+{
+  "utc": "2026-12-13T11:52:06.450945Z",
+  "tip": "b46ff136e",
+  "ack": "CARRY_NEST_PLATEAU",
+  "held": {
+    "CARRY_ADDUCT_DEG": 139,
+    "CARRY_UA_X": -42
+  },
+  "free_shipped": {
+    "CARRY_SPINE01_X": 12,
+    "CARRY_LA_DEG": 82
+  },
+  "metrics": {
+    "torso": 0.106,
+    "legs": 0.245
+  },
+  "note": "Stop further LA/spine chase pending independent visual review of child nest. \u00b1139 frozen.",
+  "pages_dispatch": false
+}
