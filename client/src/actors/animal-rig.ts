@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {animalRate,freshAnimalSample,PoseGate,sampleAnimal} from './animal-motion';
+import {HorseGaitSim,horseGaitOn,horseGround,sampleHoofGround,type HorsePose} from './horse-gait';
 /** Only parts explicitly listed here survive the static merge. No new materials per frame. */
 export function dynamicPart(g:THREE.Group,o:THREE.Object3D):void {
   const list=(g.userData.motionParts??=[]) as THREE.Object3D[];list.push(o);
@@ -45,6 +46,8 @@ export class AnimalRigMotion {
   private have=false;private x=0;private y=0;private z=0;private speed=0;private vertical=0;private phase=0;
   private readonly legs:THREE.Object3D[];private readonly head?:THREE.Object3D;private readonly tail?:THREE.Object3D;
   private readonly wingL?:THREE.Object3D;private readonly wingR?:THREE.Object3D;private readonly tailRest:number;private readonly headRest:number;
+  private horse:HorseGaitSim|null=null;
+  private prevYaw=0;private readonly hoofGround=[0,0,0,0];
   constructor(root:THREE.Group,kind:string){this.root=root;this.kind=kind;this.legs=root.userData.motionLegs??[];this.head=root.userData.motionHead;this.tail=root.userData.motionTail;this.wingL=root.userData.wingL;this.wingR=root.userData.wingR;this.tailRest=this.tail?.rotation.y??0;this.headRest=this.head?.rotation.y??0;}
   get movementSpeed():number{return this.speed;}
   /** `speedHint` forces a faster gait (e.g. mounted Dash → gallop) when position deltas are noisy. */
@@ -52,7 +55,10 @@ export class AnimalRigMotion {
     const d=this.have?Math.hypot(s.x-this.x,s.z-this.z):0;const v=dt>0&&d<Math.max(1,dt*18)?d/dt:0;
     const target=Math.max(v,speedHint??0);
     this.speed+=(target-this.speed)*Math.min(1,dt*8);this.vertical+=((this.have&&dt>0?clampY((s.y-this.y)/dt):0)-this.vertical)*Math.min(1,dt*5);
-    this.x=s.x;this.y=s.y;this.z=s.z;this.have=true;
+    const turn=this.have&&dt>0?Math.atan2(Math.sin(s.yaw-this.prevYaw),Math.cos(s.yaw-this.prevYaw))/dt:0;
+    this.prevYaw=s.yaw;this.x=s.x;this.y=s.y;this.z=s.z;this.have=true;
+    if(this.kind==='horse'&&horseGaitOn()){this.driveHorse(s,dt,baseY,turn);return;}
+    if(this.kind==='horse'){this.root.userData.horseKnees=undefined;const seat=this.root.userData.horseSeat as {live?:boolean}|undefined;if(seat)seat.live=false;}
     this.phase+=dt*animalRate(this.kind,this.speed,s.fear??0);
     const tick=this.gate.tick(dt,distance);
     if(tick>0){sampleAnimal(this.sample,this.kind,this.phase,this.speed,s.fear??0,this.vertical);const p=this.sample;
@@ -62,6 +68,37 @@ export class AnimalRigMotion {
     }
     const p=this.sample;this.root.position.set(s.x,baseY+p.bob,s.z);// Procedural animals have +X forward; simulation yaw has +Z forward.
     this.root.rotation.set(p.roll,s.yaw-Math.PI/2,p.pitch);
+  }
+  /** Anatomical horse: planted hooves, gait clock, topline rock. Replaces the sine legs. */
+  private driveHorse(s:FaunaState,dt:number,baseY:number,turn:number):void {
+    const sim=this.horse??=new HorseGaitSim();
+    const scale=Math.max(0.25,this.root.scale.x||1);
+    const groundAt=horseGround();
+    const ground=groundAt?this.hoofGround:null;
+    if(groundAt&&ground)sampleHoofGround(ground,s.x,s.z,s.y,s.yaw,scale,groundAt);
+    const pose:HorsePose=sim.update(dt,this.speed,scale,turn,ground,s.fear??0);
+    const knees=this.root.userData.horseKnees as number[]|undefined??(this.root.userData.horseKnees=[0,0,0,0]);
+    const kneeLegs=this.root.userData.kneeLegs as {knee:THREE.Object3D}[]|undefined;
+    for(let i=0;i<4;i++){
+      const hoof=pose.hooves[i]!;
+      if(this.legs[i])this.legs[i]!.rotation.z=hoof.hip;
+      knees[i]=hoof.knee;
+      const knee=kneeLegs?.[i]?.knee;
+      if(knee)knee.rotation.z=hoof.knee;
+    }
+    if(this.head){this.head.rotation.z=pose.head;this.head.rotation.y=this.headRest+pose.look;}
+    if(this.tail)this.tail.rotation.y=this.tailRest+pose.tail;
+    this.root.position.set(s.x,baseY+pose.bob*scale,s.z);
+    this.root.rotation.set(pose.roll,s.yaw-Math.PI/2,pose.pitch);
+    const seat=this.root.userData.horseSeat as {y:number;pitch:number;roll:number;live:boolean}|undefined??(this.root.userData.horseSeat={y:0,pitch:0,roll:0,live:true});
+    seat.y=pose.bob*scale;seat.pitch=pose.pitch;seat.roll=pose.roll;seat.live=true;
+    const info=this.root.userData.horseGait as {phase:number;speed:number;gait:string;suspension:number;bob:number;pitch:number;head:number;walk:number;trot:number;canter:number;gallop:number}|undefined??(this.root.userData.horseGait={phase:0,speed:0,gait:'idle',suspension:0,bob:0,pitch:0,head:0,walk:0,trot:0,canter:0,gallop:0});
+    info.phase=pose.phase;info.speed=pose.speed;info.gait=pose.gait;info.suspension=pose.suspension;info.bob=pose.bob;info.pitch=pose.pitch;info.head=pose.head;
+    info.walk=pose.weights.walk;info.trot=pose.weights.trot;info.canter=pose.weights.canter;info.gallop=pose.weights.gallop;
+    if(typeof window!=='undefined'){
+      const pub=(window as unknown as {__tfHorseGait?:{speed:number;gait:string;suspension:number;bob:number;root?:object}}).__tfHorseGait??= {speed:-1,gait:'idle',suspension:0,bob:0};
+      if(pub.root===this.root||pose.speed>=pub.speed){pub.root=this.root;pub.speed=pose.speed;pub.gait=pose.gait;pub.suspension=pose.suspension;pub.bob=pose.bob;}
+    }
   }
 }
 function clampY(x:number):number{return Math.max(-8,Math.min(8,x));}

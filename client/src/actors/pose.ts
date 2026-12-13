@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { Grounding, isGait, animationGround } from './grounding';
 import { PoseGate } from './animal-motion';
 import { CharacterMotion } from './character-motion';
+import { riderSeat } from './horse-gait';
 import type { MotionEvent } from './action-motion';
 import { craftPose, fellPose, FELL_SEC, flashFor, mealFor, mealPose, mealTool, MEAL_SEC, type MealKind, gatherPose, gatherTool, isFelled, isGatherKind, type CraftFlash, type CraftStyle, type GatherKind } from './craft-motion'; // ==== ITEMS ==== OD-2c
 
@@ -431,7 +432,7 @@ export class Poser {
       T.eLx = -0.7;
       T.eRx = -0.7;
       T.torsoRX = 0.08;
-      T.torsoY = Math.sin(this.t * 6) * 0.015;
+      T.torsoY = riderSeat().live ? 0 : Math.sin(this.t * 6) * 0.015;
     } else if (a === 'sleep' || a === 'sit') {
       T.bodyY = -0.35;
       T.hLx = -1.45;

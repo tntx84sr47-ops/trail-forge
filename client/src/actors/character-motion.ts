@@ -2,6 +2,7 @@ import type * as THREE from 'three';
 import type {PoseVec,RigJoints} from './pose';
 import {actionDuration,actionForEvent,actionSample,type ActionKind,type MotionEvent,type ActionSample} from './action-motion';
 import {angleDelta,clamp,smooth} from './locomotion';
+import {riderSeat} from './horse-gait';
 import {animationGround} from './grounding';
 const WORK = new Set(['work','chop','mine','swing_axe','swing_pick','use_tool','harvest']);
 /** Event-driven overlays retain the original shared simulation as the source of truth. */
@@ -33,7 +34,7 @@ export class CharacterMotion {
     if(this.idleTime>=8){const p=((this.idleTime-8)%12)/12;const u=Math.sin(Math.PI*smooth(p*5));if(p<.2){if(this.profile==='toddler'){target.bodyY-=.24*u;target.hLx-=1.2*u;target.hRx-=1.2*u;target.kLx+=1.4*u;target.kRx+=1.4*u;}else{target.sLx-=1.65*u;target.sRx-=1.65*u;target.torsoRX-=.12*u;}}else if(p<.45)target.headRY+=.45*Math.sin(p*28);}
     if(this.profile==='toddler'&&(anim==='walk'||anim==='run'||anim==='sprint')){target.torsoRZ+=.11*Math.sin(phase);target.sLz+=.20;target.sRz-=.20;target.bodyY+=.028*Math.abs(Math.sin(phase));}
     if(this.profile==='child'&&(anim==='run'||anim==='sprint')){target.bodyY+=.04*Math.abs(Math.sin(phase));target.torsoRZ+=.025*Math.cos(phase);}
-    if(anim==='ride_horse'){target.torsoY+=.035*Math.sin(phase*2);target.torsoRX+=.05*Math.sin(phase);}
+    if(anim==='ride_horse'){const s=riderSeat();if(s.live){target.torsoRX+=s.pitch;target.torsoRZ+=s.roll;}else{target.torsoY+=.035*Math.sin(phase*2);target.torsoRX+=.05*Math.sin(phase);}}
     let k=this.kind,p=0;
     if(k){p=this.elapsed/this.duration;if(p>=1){this.kind=null;k=null;}}
     if(!k&&this.workT>=0&&WORK.has(anim)){
