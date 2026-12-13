@@ -1,0 +1,46 @@
+diff --git a/tests/e2e/lead-quest-log.spec.ts b/tests/e2e/lead-quest-log.spec.ts
+--- a/tests/e2e/lead-quest-log.spec.ts
++++ b/tests/e2e/lead-quest-log.spec.ts
+@@ -5,13 +5,15 @@
+ /** LEAD QUEST-UX-1 Q-B: the Quest log — Now line, checklist, reward, Show on map, Done/ahead; fits 956x440 and every button is topmost. */
+ test('quest log: now + checklist + reward + map button, done collapsed, ahead counted', async () => {
+   test.setTimeout(200_000);
+-  const { browser, page } = await launch({ width: 956, height: 440 });
++  const { browser, page } = await launch({ width: 956, height: 440 }, '?world=2');
+   await page.evaluate(() => {
+     const tf = (window as any).__tf; const st = tf.state;
++    Object.assign(st.player.position,{x:273,z:-195,y:tf.heightAt(273,-195)+1});
+     if (st.quests?.scenes) st.quests.scenes.length = 0;
+     if (st.story) st.story.card = null;
+     document.getElementById('tutSkip')?.click();
+     st.quests.done = { ...(st.quests.done || {}), prologue: 1, ch1_bridge: 1, ch2_net: 1 };
++    st.quests.active = { ch3_shrine: { step: 'enter', count: 0, since: st.simTime } };
+   });
+   await page.waitForTimeout(1500);
+   await page.evaluate(() => (window as any).__tf.command({ type: 'openPanel', panel: 'journal' }));
+@@ -24,14 +26,17 @@
+   await expect(page.locator('#q1-chapters .ql-done summary')).toContainText(/Done|Пройдено/);
+   await expect(page.locator('#q1-chapters .ql-ahead')).toBeVisible();
+   await page.screenshot({ path: 'docs/shots/lead-quest-log-956x440.png' });
+-  const btn = page.locator('[data-ql-map]').first();
+-  if (await btn.count()) {
+-    const top = await btn.evaluate((e: any) => { e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!t && (t === e || e.contains(t)); });
+-    expect(top).toBe(true);
+-    await btn.click();
+-    await page.waitForTimeout(400);
+-    expect(await page.evaluate(() => (window as any).__tf.state.panel)).toBe('craftmap');
+-  }
++  const btn = page.locator('[data-ql-map="ch3_shrine"]');
++  await expect(btn).toBeVisible();
++  const top = await btn.evaluate((e: HTMLElement) => { e.scrollIntoView({ block: 'center' }); const b = e.getBoundingClientRect(); const t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !!t && (t === e || e.contains(t)); });
++  expect(top).toBe(true);
++  await btn.tap();
++  await expect(page.locator('#mapV2')).toBeVisible({ timeout: 30_000 });
++  await expect(page.locator('#mapV2Canvas')).toHaveAttribute('data-goal', '255,-195', { timeout: 30_000 });
++  await expect(page.locator('#mapV2Canvas')).toHaveAttribute('data-route-to', '255,-195');
++  await expect(page.locator('#mapV2Canvas')).toHaveAttribute('data-pin', '');
++  await expect(page.locator('.craftmap-sheet')).toHaveCount(0);
++  expect(await page.evaluate(() => (window as any).__tf.state.panel)).toBeNull();
+   await browser.close();
+ });
+ 
