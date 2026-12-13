@@ -1,6 +1,6 @@
 {
   "utc": "2026-12-13T03:55:00.000Z",
-  "tip": "PENDING_LAND",
+  "tip": "fb98644cf",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -21,7 +21,7 @@
       "gapHandAdamLegs": 0.141,
       "gapHandAdamTorso": 0.222,
       "gapHandAdam": 0.287,
-      "spreadNote": "support-shelf ±139 ceiling locked; BACK 0.006; legs 0.141"
+      "spreadNote": "support-shelf \u00b1139 ceiling locked; BACK 0.006; legs 0.141"
     },
     "mount": {
       "reinProbe": {
@@ -35,7 +35,7 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Craft palm 7.5cm + tips 1.5/1.1cm (open index + hand reach); gather tips 1.5cm; rein tube 0.22; carry ±139 lock; contact HOLD.",
+  "note": "Craft palm 7.5cm + tips 1.5/1.1cm (open index + hand reach); gather tips 1.5cm; rein tube 0.22; carry \u00b1139 lock; contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
