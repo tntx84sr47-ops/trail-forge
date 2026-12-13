@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T11:51:01.579796Z",
-  "tip": "76e3cca0b",
+  "utc": "2026-12-13T11:51:36.930845Z",
+  "tip": "df8293c95",
   "locks": {
     "RIDER_LIFT": {
       "value": 1.9,
@@ -47,12 +47,14 @@
     "CARRY_LA_DEG": {
       "value": 82.0,
       "file": "scripts/hero/h12_author_carry.py",
-      "frozen": false
+      "frozen": false,
+      "note": "free under \u00b1139"
     },
     "CARRY_SPINE01_X": {
       "value": 12.0,
       "file": "scripts/hero/h12_author_carry.py",
-      "frozen": false
+      "frozen": false,
+      "note": "free under \u00b1139"
     },
     "CARRY_UA_X": {
       "value": -42.0,

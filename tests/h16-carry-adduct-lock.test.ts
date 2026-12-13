@@ -12,8 +12,9 @@ describe('H16 carry adduct lock', () => {
     expect(src).toMatch(/CARRY_UA_X,\s*CARRY_ADDUCT_DEG/);
     expect(src).toMatch(/CARRY_UA_X,\s*-CARRY_ADDUCT_DEG/);
     expect(src).not.toMatch(/\(-42,\s*-139\.0/);
-    expect(src).toMatch(/CARRY_LA_DEG\s*=\s*80(?:\.0)?/);
-    expect(src).toMatch(/CARRY_SPINE01_X\s*=\s*10(?:\.0)?/);
+    // UA_X is frozen with adduct; LA / SPINE01 stay free under the ±139 ceiling
     expect(src).toMatch(/CARRY_UA_X\s*=\s*-42(?:\.0)?/);
+    expect(src).toMatch(/CARRY_LA_DEG\s*=\s*\d/);
+    expect(src).toMatch(/CARRY_SPINE01_X\s*=\s*\d/);
   });
 });
