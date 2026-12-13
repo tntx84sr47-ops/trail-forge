@@ -1,6 +1,6 @@
 {
   "utc": "2026-12-13T10:00:00.000Z",
-  "tip": "PENDING",
+  "tip": "c6a516d01",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -22,7 +22,7 @@
     "carry": {
       "gapHandAdamLegs": 0.238,
       "gapHandAdamTorso": 0.112,
-      "gapHandAdam": null,
+      "gapHandAdam": 0.392,
       "spreadNote": "LA80 + spine10 + BACK 0.025; \u00b1139 locked"
     },
     "mount": {
