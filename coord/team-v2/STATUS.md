@@ -1,9 +1,9 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-13 (America/New_York) (2026-12-13T12:10:59Z)
+Refresh 2026-12-13 (America/New_York) (2026-12-13T12:11:51Z)
 
 ## Live visual PASS
 - Seat: riderLift **1.90** · clearSaddleM **0.198** · withers **0.284**
-- Reins: REIN_TUBE_SEGS **3** · meshes **6** · short-arc PASS
+- Reins: SEGS **3** · meshes **6** · close evidence landed · short-arc PASS
 - Plateaus: tack · nest · arm · tip · foot
 
 ## Metrics
@@ -14,5 +14,5 @@ R40 HOLD · residual echo **m**
 
 Public release **not** dispatched.
 
-## Lead batch (2026-12-13T12:10:59Z)
-Main tip `f04f8c68a`. Contact HOLD awaiting independent review. Framing PASS. Toast FIXED.
+## Lead batch (2026-12-13T12:11:51Z)
+Main tip `6ac172c08`. Contact HOLD. Framing PASS. Toast FIXED.
