@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T04:40:00.000Z",
-  "tip": "5070bf284",
+  "utc": "2026-12-13T04:55:00.000Z",
+  "tip": "PENDING_LAND",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -18,24 +18,24 @@
       "tipMiddle03": 0.011
     },
     "carry": {
-      "gapHandAdamLegs": 0.105,
-      "gapHandAdamTorso": 0.249,
-      "gapHandAdam": 0.251,
-      "spreadNote": "\u00b1139 lock; LEGS_HANG 0.37; BACK_FRAC 0.012; legs 0.105"
+      "gapHandAdamLegs": 0.103,
+      "gapHandAdamTorso": 0.25,
+      "gapHandAdam": 0.249,
+      "spreadNote": "±139 lock; LEGS_HANG 0.37; BACK_FRAC 0.013; legs 0.103"
     },
     "mount": {
       "reinProbe": {
-        "gapHandLWithersM": 0.274,
-        "gapHandRWithersM": 0.274,
-        "reinTubeLM": 0.2,
-        "reinTubeRM": 0.2,
-        "maxTubeM": 0.2
+        "gapHandLWithersM": 0.269,
+        "gapHandRWithersM": 0.269,
+        "reinTubeLM": 0.19,
+        "reinTubeRM": 0.19,
+        "maxTubeM": 0.19
       },
-      "note": "lowerarm -34 seat; clamp 0.20"
+      "note": "withers 0.42/1.51; clamp 0.19; lowerarm -34"
     }
   },
   "pages_dispatch": false,
-  "note": "Carry BACK 0.012 \u2192 legs 0.105 / torso 0.249; rein tube 0.20; tips unchanged; contact HOLD.",
+  "note": "Withers 0.269 @ 0.42/1.51; rein 0.19; BACK 0.013 → legs 0.103; contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",

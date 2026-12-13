@@ -144,6 +144,7 @@ def polish_mount(arm) -> dict:
         ("spine_02", (3.0, 0.0, 0.0)),
         ("spine_03", (2.0, 0.0, 0.0)),
         # Hands almost on withers midline — mild elbow flex toward seat (no forward reach)
+        # upperarm -36 worsened withers gap; hold -28 + lowerarm -34
         ("upperarm_l", (-28.0, 0.0, 0.0)),
         ("upperarm_r", (-28.0, 0.0, 0.0)),
         ("lowerarm_l", (-34.0, 0.0, 0.0)),
