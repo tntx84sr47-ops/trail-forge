@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { fx } from './fx.ts';
 import { stepSurfaceWetness } from './gfx/surface-moisture.ts';
 import { phoneGround } from './phone-ground-model.ts';
+import { climateU } from './phone-climate.ts';
 
 const LAND_MARK = 'vec3 col = grassC * b4.x + dirtC * b4.y + rockC * b4.z + sandC * b4.w;';
 const MAPN = 'mapN.xy *= normalScale;';
@@ -29,10 +30,10 @@ const GROUND_GLSL = /* glsl */ `
           float dryK = smoothstep(0.34, 0.72, nLow * 0.65 + nMid * 0.35 + clamp((vTfPos.y - 9.0) * 0.025, -0.15, 0.2));
           vec3 dryC = tfAntiTile(map, wp + vec2(13.7, 7.1), 3.2, far) * vec3(1.02, 0.90, 0.65);
           col = grassC * vec3(0.84, 0.86, 0.87) * b4.x * (1.0 - dryK) + dryC * b4.x * dryK + dirtC * b4.y + rockC * vec3(0.92, 0.94, 0.95) * b4.z + sandC * b4.w;
-          vec2 cloudP = wp * 0.018 + vec2(tfCloudTime * 0.008, tfCloudTime * 0.004);
+          vec2 cloudP = wp * 0.018 + (tfClimaShadow > 0.001 ? tfCloudDrift * tfCloudTime : vec2(tfCloudTime * 0.008, tfCloudTime * 0.004));
           float cloudField = sin(cloudP.x + sin(cloudP.y * 0.7)) * 0.55 + sin(cloudP.y * 1.4 + cloudP.x * 0.3) * 0.45;
           float cloudShade = smoothstep(0.15, 0.8, cloudField) * tfCloudDay * (1.0 - 0.65 * tfCloudRain);
-          col *= 1.0 - 0.24 * cloudShade;
+          col *= 1.0 - mix(0.24, 0.52, tfClimaShadow) * cloudShade;
           float grain = sin(wp.x * 18.3 + sin(wp.y * 11.7)) * sin(wp.y * 17.1);
           float detail = (1.0 - smoothstep(12.0, 48.0, length(vTfPos - cameraPosition)));
           col *= 1.0 + grain * detail * (0.025 * b4.x + 0.065 * b4.y + 0.045 * b4.z + 0.035 * b4.w);
@@ -58,8 +59,10 @@ function patchShader(shader: ShaderArg): boolean {
   shader.uniforms.tfCloudRain = fx.rain;
   shader.uniforms.tfSurfaceWet = fx.wet;
   shader.uniforms.tfMaterialWet = U.wet;
+  shader.uniforms.tfCloudDrift = climateU.wind;
+  shader.uniforms.tfClimaShadow = climateU.shadow;
   shader.fragmentShader =
-    'uniform float tfLand;\nuniform float tfCloudTime;\nuniform float tfCloudDay;\nuniform float tfCloudRain;\nuniform float tfSurfaceWet;\nuniform vec4 tfMaterialWet;\n' +
+    'uniform float tfLand;\nuniform float tfCloudTime;\nuniform float tfCloudDay;\nuniform float tfCloudRain;\nuniform float tfSurfaceWet;\nuniform vec4 tfMaterialWet;\nuniform vec2 tfCloudDrift;\nuniform float tfClimaShadow;\n' +
     shader.fragmentShader
       .replace(LAND_MARK, LAND_MARK + GROUND_GLSL)
       .replace(
@@ -96,7 +99,7 @@ function wrapMat(m: THREE.MeshStandardMaterial): void {
   }
   hooked.add(m);
   const prev = m.onBeforeCompile;
-  m.customProgramCacheKey = () => 'gx-ground-v1';
+  m.customProgramCacheKey = () => 'gx-ground-v2-clima';
   m.onBeforeCompile = (shader: ShaderArg, renderer?: unknown) => {
     prev.call(m, shader, renderer as never);
     patchShader(shader);
