@@ -1003,3 +1003,4 @@ See docs/perf/PERF-ATTRIB-2026-12-13.md. LEAD: HabitatArtView needs a triangle b
 - COMBAT b1-dungeon.spec.ts: pike search 25→45 m, rounds 160→320 (CQ2-c deep-water flight). Idea: clamp dungeon mobs to their room (overLeash returns false for k.dg but rooms have no walls in the sim).
 - Grok s1-chat.spec.ts: cutscenes marked seen before boot (a lantern cutscene's input block ate Send). Idea: hold cutscenes while the chat input has focus.
 - ART r9-art.spec.ts: 6 marked fixes (portrait overlays, hold-to-gather, tab scroll, ghost placement, rust-slim HP, panorama load wait). Sunset shot has a purple wash on characters (also on main).
+2026-12-13 | LIVEOPS → LEAD/Agent07/WORLD | NPC-TRIS: npc-look's yard/domestic props were "hidden, no draw call", but rig-batch baked them and drew them collapsed (~3.3k tris/villager). One marked LIVEOPS line flags them noRigBatch (shown = own call). Details and further ideas per lane: docs/perf/NPC-TRIS-2026-12-13.md.
