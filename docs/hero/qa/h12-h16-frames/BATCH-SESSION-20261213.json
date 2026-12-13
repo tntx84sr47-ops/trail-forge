@@ -1,21 +1,21 @@
 {
-  "utc": "2026-12-13T11:04:22.316493Z",
-  "tip": "a34920655",
-  "wave": "large-packet-continue",
+  "utc": "2026-12-13T11:09:47.180244Z",
+  "tip": "2cc707730",
   "landed": [
-    "#ui-root evidence chrome helper (Playwright-safe)",
-    "?tack=0 legacy saddle evidence",
-    "foot tuck + calf-Y 30 under frozen wrap locks",
-    "narrower legacy saddle/cantle Z",
-    "opaque fade close-cam evidence",
-    "gather/craft/carry/mount remasures held",
-    "H16 tests 14/14",
-    "coord + W01 HOLD bumps"
+    "evidence chrome helper",
+    "?tack=0",
+    "foot tuck",
+    "calf-Y 30",
+    "legacy saddle Z 0.34",
+    "blanket Z 0.48",
+    "bags Z \u00b10.26",
+    "remasures held",
+    "H16 14/14",
+    "coord+w01 bumps"
   ],
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",
-    "device": "UNKNOWN",
     "toast": "FIXED"
   },
   "pages_dispatch": false
