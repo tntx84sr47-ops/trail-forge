@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T11:37:59.943409Z",
-  "tip": "afb2c5bc9",
+  "utc": "2026-12-13T11:43:41.613296Z",
+  "tip": "0feac2561",
   "locks": {
     "RIDER_LIFT": {
       "value": 1.9,
@@ -116,6 +116,12 @@
       "file": "scripts/hero/h12_author_mount.py",
       "frozen": false,
       "note": "hand drop held"
+    },
+    "MOUNT_LOWERARM_X": {
+      "value": -42.0,
+      "file": "scripts/hero/h12_author_mount.py",
+      "frozen": false,
+      "note": "free elbow shelf toward withers"
     }
   },
   "also": {

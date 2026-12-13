@@ -6,8 +6,8 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-mount.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-mount-h12.glb",
-  "sha256": "0ac1520956eb8d06708c28c109eb236bcb8f69aaeea51183f512a58a70be8caf",
-  "bytes": 3666604,
+  "sha256": "23563abd3fd14ad448b593a1bf68fd3f49d6ecc209c33b9e69e771fde549308b",
+  "bytes": 3666600,
   "authoring": {
     "action": "H12_Mount",
     "frame0": 0.0,
@@ -139,7 +139,7 @@
       {
         "bone": "lowerarm_l",
         "delta_deg": [
-          -38,
+          -42.0,
           0.0,
           0.0
         ],
@@ -149,7 +149,7 @@
       {
         "bone": "lowerarm_r",
         "delta_deg": [
-          -38,
+          -42.0,
           0.0,
           0.0
         ],
@@ -390,9 +390,9 @@
         0.2928
       ],
       "hand_r": [
-        -0.2544,
-        -0.1707,
-        0.8736
+        -0.2543,
+        -0.1519,
+        0.8738
       ],
       "calf_l": [
         0.007,
@@ -426,8 +426,8 @@
       ],
       "hand_r": [
         -0.2543,
-        -0.2457,
-        0.9434
+        -0.2277,
+        0.9378
       ],
       "calf_l": [
         -0.1063,

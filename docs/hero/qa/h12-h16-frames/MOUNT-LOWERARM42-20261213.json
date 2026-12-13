@@ -1,0 +1,16 @@
+{
+  "utc": "2026-12-13T11:45:49.457005Z",
+  "tip": "0feac2561",
+  "MOUNT_LOWERARM_X": -42.0,
+  "MOUNT_HAND_X": -10.0,
+  "clearSaddleM": 0.198,
+  "withers": 0.284,
+  "kneeSpreadM": 0.233,
+  "delta_withers_vs_handx": 0.002,
+  "note": "elbow shelf deepen; seat held; withers +2mm noise",
+  "gates": {
+    "framing": "PASS",
+    "contact": "HOLD"
+  },
+  "pages_dispatch": false
+}

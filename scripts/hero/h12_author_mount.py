@@ -38,6 +38,8 @@ MOUNT_FOOT_Y = 14.0
 # Hand X/Y free under wrap locks — rein-grip curl toward withers (Y drop held at ±20)
 MOUNT_HAND_X = -10.0
 MOUNT_HAND_Y = 20.0
+# Lowerarm pitch free — deeper elbow shelf toward withers (upperarm held -24)
+MOUNT_LOWERARM_X = -42.0
 
 
 
@@ -164,8 +166,8 @@ def polish_mount(arm) -> dict:
         # grid win: upperarm -24 + lowerarm -38 + hand Y±MOUNT_HAND_Y; HAND_X free curl
         ("upperarm_l", (-24, 0.0, 0.0)),
         ("upperarm_r", (-24, 0.0, 0.0)),
-        ("lowerarm_l", (-38, 0.0, 0.0)),
-        ("lowerarm_r", (-38, 0.0, 0.0)),
+        ("lowerarm_l", (MOUNT_LOWERARM_X, 0.0, 0.0)),
+        ("lowerarm_r", (MOUNT_LOWERARM_X, 0.0, 0.0)),
         ("hand_l", (MOUNT_HAND_X, MOUNT_HAND_Y, 0.0)),
         ("hand_r", (MOUNT_HAND_X, -MOUNT_HAND_Y, 0.0)),
         # Rein grip curl (both hands)

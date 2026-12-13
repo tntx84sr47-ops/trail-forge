@@ -1,7 +1,8 @@
 {
-  "utc": "2026-12-13T11:43:20.757641Z",
-  "tip": "65c613ab4",
+  "utc": "2026-12-13T11:45:49.457005Z",
+  "tip": "0feac2561",
   "MOUNT_HAND_X": -10,
+  "MOUNT_LOWERARM_X": -42,
   "gather": {
     "palm": 0.076,
     "verdict": "HELD"
@@ -17,7 +18,7 @@
   },
   "mount": {
     "clearSaddleM": 0.198,
-    "withers": 0.282,
+    "withers": 0.284,
     "verdict": "FRAMING PASS / CONTACT HOLD"
   },
   "tests_h16": "15/15",
