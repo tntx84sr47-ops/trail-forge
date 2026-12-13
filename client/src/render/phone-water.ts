@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { fx } from './fx.ts';
 import { phoneWater } from './phone-water-model.ts';
 import { bindWaterClimate } from './phone-climate.ts';
+import { syncPhoneFlow } from './phone-flow.ts';
 
 const U = { art: { value: 0 } };
 const hooked = new WeakSet<THREE.ShaderMaterial>();
@@ -75,6 +76,7 @@ export function syncPhoneWater(
   const mesh = water.getObjectByName('water-surface') as THREE.Mesh | undefined;
   const m = mesh?.material;
   if (m instanceof THREE.ShaderMaterial && m.uniforms.tfWater) m.uniforms.tfWater.value = U.art.value;
+  syncPhoneFlow(water, q, soft, search);
 }
 
 if (typeof window !== 'undefined') {

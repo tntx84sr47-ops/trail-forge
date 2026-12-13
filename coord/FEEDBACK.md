@@ -128,3 +128,43 @@ The leftover from climate: ALU dome clouds were a grey stain on the painted suns
 ## Stack for the owner
 
 Merge to `main` in order: #1492 → #1493 → #1498 → #1500 → #1503 → #1507 → #1514 climate → #1519 wet → this skyfit PR.
+
+---
+
+# GFX phone water (GX-FLOW) — 2026-12-13
+
+Stacked on #1525. Phone path `?gpu=1` Medium+. Off: Low / software / `?flow=0`. 0 new `main.ts` lines (hooks from existing GROK:water `syncPhoneWater`). Did not edit WORLD `terrain.ts`, `rivers-mesh.ts`, trees, characters, or sky files.
+
+## What landed
+
+- Lake: stronger pano mix + a wet rim that tints to GFX-GROUND #1524 mud `vec3(0.30, 0.22, 0.14)` then foam.
+- Rivers (`world2-rivers`): Beer-Lambert from `|vEdge| * vHalf`, flowing noise normals along `vUv.y`, screen-space-free pano sample + sun glint (same pano uniforms as the lake), same mud foam at the banks.
+- Rapids: one `InstancedMesh` of up to 8 cards on the steepest ribbon segments (slope ≥ 0.085). Hidden when off.
+
+## Costs (956×440, `?gpu=1&world=2`, High, midday)
+
+| Shot | Draws on/off | Tris on/off | Pixel note |
+|---|---|---|---|
+| Lake | 66 / 59 | 286144 / 277484 | water-band shift 2.16 |
+| River | (same session) | | water-band shift 11.59 |
+
+Rapids are **one extra draw** when on (~16 tris). The other ~6 draw / ~3 % tri delta is world-v2 census noise (trees/fauna/LOD), not extra water passes. Lake+river patches are ALU on existing ShaderMaterials (0 extra draws).
+
+## Still weak
+
+1. Fake pano reflect, not SSR / planar reflection — no trees or banks in the water, only sky+sun.
+2. Rapids are flat foam cards, not falling water geometry. They often sit off-camera from the e2e river look.
+3. #1524 wet sandy banks live on another PR; we only match the mud colour from the water side. Until that merges, the dry beach still meets a dark wet rim.
+4. Lake foam is a thin band; close shore still reads more “pool” than “pebble beach.”
+5. No underwater view / refraction. Depth is a colour tint, not a volume.
+
+## How to see it
+
+High, `?gpu=1`, world v2. Stand in the lake — deep water goes darker teal and picks up sky. Walk a river — the middle is deeper, the banks go muddy then white, the surface crawls downstream. Add `?flow=0` to compare.
+
+## Proposals (next)
+
+1. Wait for #1524 banks, then retune the wet rim so foam sits in the pebble strip.
+2. A true vertical waterfall mesh only where WORLD authors a drop (needs a WORLD hook).
+3. 6-tri flowers still belong in WORLD `terrain.ts`.
+4. Far habitat impostors only after W10 High is under 150.
