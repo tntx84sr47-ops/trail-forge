@@ -20,9 +20,13 @@ export function mountPlaySettings(panel: HTMLElement): void {
     const on = switched(r.id, r.robot);
     return `<label class="row"><input type="checkbox" data-play="${r.id}" ${on ? 'checked' : ''}/> ${ru ? r.ru : r.en}</label>`;
   }).join('');
-  const anchor = panel.querySelector('#cReset') ?? panel.querySelector('[data-x]');
-  if (anchor) anchor.before(box);
-  else panel.append(box);
+  const look = panel.querySelector('[data-sec="c-look"]');
+  if (look) look.append(box);
+  else {
+    const anchor = panel.querySelector('#cReset') ?? panel.querySelector('[data-x]');
+    if (anchor) anchor.before(box);
+    else panel.append(box);
+  }
   box.querySelectorAll('input').forEach((el) => {
     el.addEventListener('change', () => {
       const id = (el as HTMLInputElement).dataset.play ?? '';

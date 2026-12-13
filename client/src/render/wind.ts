@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { fx } from './fx.ts';
 import { windAt } from './wind-model.ts';
+import { veilU, VEIL_SNIPPET } from './veil.ts'; // ==== GROK ==== crown dither on the shared wind program
 
 export { windAt, type WindState } from './wind-model.ts';
 
@@ -84,6 +85,8 @@ const FRAG_PARS = /* glsl */ `
   uniform vec2 tfFade;
   uniform vec4 tfAim;
   uniform vec3 tfAimDir;
+  uniform vec4 tfVeil;
+  uniform vec3 tfVeilHero;
   varying vec3 vTfWorld;
   varying vec3 vTfW;
   varying float vTfH;
@@ -109,7 +112,8 @@ export interface WindOpts {
 
 /** Adds the shared wind (and for grass the extras) to a lit material. Works for instanced and plain meshes. */
 export function applyWind(mat: THREE.Material, opts: WindOpts): void {
-  const key = `tfwind-${opts.grass ? 'g' : 'f'}${opts.flat ? 'F' : ''}-${opts.height}-${opts.amp}`;
+  const key = `tfwind-${opts.grass ? 'g' : 'f'}${opts.flat ? 'F' : ''}-${opts.height}-${opts.amp}-veil`;
+  (mat as THREE.Material & { userData: { tfWind?: number } }).userData.tfWind = 1;
   mat.customProgramCacheKey = () => key;
   mat.onBeforeCompile = (shader) => {
     // keep the global height-fog hook that a per-material onBeforeCompile would otherwise replace
@@ -124,6 +128,8 @@ export function applyWind(mat: THREE.Material, opts: WindOpts): void {
     u.tfFade = windU.fade;
     u.tfAim = windU.aim;
     u.tfAimDir = windU.aimDir;
+    u.tfVeil = veilU.cam; // ==== GROK ====
+    u.tfVeilHero = veilU.hero; // ==== GROK ====
     const defs = `#define TF_AMP ${opts.amp.toFixed(3)}\n#define TF_H ${opts.height.toFixed(3)}\n${opts.grass ? '#define TF_TRAMPLE\n#define TF_GRASS\n' : ''}${opts.flat ? '#define TF_FLAT\n' : ''}`;
     shader.vertexShader = defs + shader.vertexShader;
     shader.fragmentShader = defs + shader.fragmentShader;
@@ -163,7 +169,10 @@ export function applyWind(mat: THREE.Material, opts: WindOpts): void {
           vec3 q = vTfWorld - tfAim.xyz;
           float al = dot(q, tfAimDir);
           if (al > 0.0 && al < 70.0 && length(q - tfAimDir * al) < 0.45 + al * 0.025) discard;
-        }`,
+        }
+        #ifndef TF_GRASS
+        ${VEIL_SNIPPET}
+        #endif`,
       );
     if (opts.grass) {
       shader.fragmentShader = shader.fragmentShader

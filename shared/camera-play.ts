@@ -74,6 +74,12 @@ export function orbitReturn(yaw: number, pitch: number, dt: number, holding: boo
 export function talkCam(
   hx: number, hy: number, hz: number, nx: number, nz: number,
 ): { x: number; y: number; z: number; lx: number; ly: number; lz: number } {
+  return talkAt(hx, hy, hz, nx, nz, 3.1, 1);
+}
+
+function talkAt(
+  hx: number, hy: number, hz: number, nx: number, nz: number, dist: number, side: number,
+): { x: number; y: number; z: number; lx: number; ly: number; lz: number } {
   const mx = (hx + nx) * 0.5;
   const mz = (hz + nz) * 0.5;
   const dx = nx - hx;
@@ -81,17 +87,87 @@ export function talkCam(
   const len = Math.hypot(dx, dz) || 1;
   const sx = -dz / len;
   const sz = dx / len;
-  return { x: mx + sx * 3.1, y: hy + 1.35, z: mz + sz * 3.1, lx: mx, ly: hy + 1.1, lz: mz };
+  return { x: mx + sx * dist * side, y: hy + 1.35, z: mz + sz * dist * side, lx: mx, ly: hy + 1.1, lz: mz };
+}
+
+function crossed(x: number, y: number, z: number, hx: number, hy: number, hz: number, spheres: readonly Sphere[]): number {
+  let n = 0;
+  for (let i = 0; i < spheres.length; i++) {
+    const s = spheres[i]!;
+    const dx = x - s.x;
+    const dy = y - s.y;
+    const dz = z - s.z;
+    if (dx * dx + dy * dy + dz * dz < s.r * s.r) {
+      n++;
+      continue;
+    }
+    if (blocksView(x, y, z, hx, hy, hz, s.x, s.y, s.z, s.r)) n++;
+  }
+  return n;
+}
+
+/** Side view that steps out, or flips side, until the line to both speakers is clear. */
+export function talkClear(
+  hx: number, hy: number, hz: number, nx: number, nz: number, spheres: readonly Sphere[],
+): { x: number; y: number; z: number; lx: number; ly: number; lz: number } {
+  let best = talkAt(hx, hy, hz, nx, nz, 3.1, 1);
+  let bestN = 1e9;
+  for (const side of [1, -1]) {
+    for (const dist of [3.1, 4.3, 5.6]) {
+      const cam = talkAt(hx, hy, hz, nx, nz, dist, side);
+      const n = crossed(cam.x, cam.y, cam.z, hx, hy + 1.2, hz, spheres) + crossed(cam.x, cam.y, cam.z, nx, hy + 1.2, nz, spheres);
+      if (n === 0) return cam;
+      if (n < bestN) {
+        bestN = n;
+        best = cam;
+      }
+    }
+  }
+  return best;
+}
+
+/** How far to lift a prompt that sits on the face. A short boom needs more, the face fills the frame. */
+export function promptLift(boom: number): number {
+  if (boom < 2.4) return 168;
+  if (boom < 3.4) return 132;
+  return 96;
 }
 
 /** If the prompt sits on the face (centre of a phone frame), lift it. */
-export function liftPrompt(top: number, left: number, vw: number, vh: number): number {
+export function liftPrompt(top: number, left: number, vw: number, vh: number, boom = 5.5): number {
   const faceL = vw * 0.32;
   const faceR = vw * 0.68;
   const faceT = vh * 0.38;
   const faceB = vh * 0.7;
-  if (left > faceL && left < faceR && top > faceT && top < faceB) return Math.max(12, top - 96);
+  if (left > faceL && left < faceR && top > faceT && top < faceB) return Math.max(12, top - promptLift(boom));
   return top;
+}
+
+/** The eye may rise or fall this fast (m/s). A hop or a dismount is a step, not a snap. */
+export const EYE_MPS = 2.4;
+
+export function eyeCatch(prev: number, next: number, dt: number): number {
+  if (!(dt > 0)) return prev;
+  const gap = next - prev;
+  const step = EYE_MPS * dt;
+  if (Math.abs(gap) <= step) return next;
+  return prev + Math.sign(gap) * step;
+}
+
+/** Gallop opens the lens a little. Walk and being on foot stay at the base FOV. */
+export function gallopFov(base: number, mounted: boolean, gear: string | undefined): number {
+  if (!mounted) return base;
+  if (gear === 'gallop') return base + 5;
+  if (gear === 'canter') return base + 2.5;
+  return base;
+}
+
+let boomSeen = 5.5;
+export function noteBoom(n: number): void {
+  boomSeen = n;
+}
+export function seenBoom(): number {
+  return boomSeen;
 }
 
 /** The glide caption shows while the mount camera is still catching up. */

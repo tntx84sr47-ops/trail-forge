@@ -59,6 +59,7 @@
   "ride.hint": "Tap Dismount to get off. The stick steers — these buttons set the pace.",
   "ride.hint.key": "Key {key}.",
   "ride.glide": "Camera is catching up behind you.",
+  "cam.pinch": "Two fingers zoom the view.",
   "ride.help": "The stick steers. These buttons set the pace.",
   "ride.stop": "Stop",
   "ride.walk": "Walk",

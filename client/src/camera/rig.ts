@@ -4,7 +4,7 @@ import { aimCamera, RANGED_TOOLS } from '@shared/aim.ts';
 import { cameraEaseShift, rideFollow } from '@shared/ride-controls.ts'; // ==== GROK ====
 import { rideFeelOn, camOn } from '../ui/play-flags.ts'; // ==== GROK ====
 import { boomDist, orbit } from './gestures.ts'; // ==== GROK ====
-import { occludeDist, talkCam, type Sphere } from '@shared/camera-play.ts'; // ==== GROK ====
+import { eyeCatch, gallopFov, noteBoom, occludeDist, talkClear, type Sphere } from '@shared/camera-play.ts'; // ==== GROK ====
 
 import { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies } from './bodies';
 export { type CameraBody, MIN_CHARACTER_DIST, distToBody, pushOutOfBodies };
@@ -26,6 +26,8 @@ export class CameraRig {
   private readonly adsLook = new THREE.Vector3();
   private readonly talkAt = new THREE.Vector3();
   private readonly talkLook = new THREE.Vector3();
+  private eyeY = Number.NaN;
+  private fovNow = 60;
   private shakeAmp = 0;
   private shakeT = 0;
   private shakeDur = 0;
@@ -116,6 +118,7 @@ export class CameraRig {
       const pull = want < this.liveDist ? 1 - Math.pow(0.0002, dt) : 1 - Math.pow(0.02, dt);
       this.liveDist += (want - this.liveDist) * pull;
     }
+    noteBoom(this.liveDist); // ==== GROK ==== a short boom lifts the prompt further
 
     this.boomTarget.copy(head).addScaledVector(back, this.liveDist);
     const minY = head.y + 0.35;
@@ -124,7 +127,10 @@ export class CameraRig {
 
     if (snap) this.current.copy(this.boomTarget);
     else {
-      const a = 1 - Math.pow(fol.lerpPow, dt); // ==== GROK ==== mount glides; gallop lags
+      let pow = fol.lerpPow;
+      if (camOn() && p.mounted && (p.rideGear === 'gallop' || p.rideGear === 'canter')) pow = Math.max(pow, 0.12); // ==== GROK ==== gallop hangs back
+      if (camOn() && !p.mounted && (p.rideEase ?? 0) > 0.02) pow = 0.28; // ==== GROK ==== dismount glides, it does not snap
+      const a = 1 - Math.pow(pow, dt);
       this.current.lerp(this.boomTarget, a);
     }
     if (bodies.length) pushOutOfBodies(this.current, bodies);
@@ -144,8 +150,20 @@ export class CameraRig {
       this.camera.position.y += ease.y;
       this.camera.position.z += ease.z;
     }
-    // Slight look-down so the hero sits in the lower third without cropping crowns
-    this.look.set(head.x, head.y - 0.12, head.z);
+    // Slight look-down so the hero sits in the lower third without cropping crowns.
+    // A hop or a step off the horse changes head height in one frame; the eye catches up.
+    const rawY = head.y - 0.12;
+    if (!camOn() || snap || Number.isNaN(this.eyeY)) this.eyeY = rawY; // ==== GROK ====
+    else this.eyeY = eyeCatch(this.eyeY, rawY, dt); // ==== GROK ====
+    this.look.set(head.x, this.eyeY, head.z);
+    {
+      const wantFov = camOn() ? gallopFov(60, !!p.mounted, p.rideGear) : 60; // ==== GROK ====
+      this.fovNow = snap ? wantFov : this.fovNow + (wantFov - this.fovNow) * (1 - Math.exp(-Math.max(0, dt) * 3));
+      if (Math.abs(this.camera.fov - this.fovNow) > 0.04) {
+        this.camera.fov = this.fovNow;
+        this.camera.updateProjectionMatrix();
+      }
+    }
     if (this.showcase) {
       this.look.x += Math.cos(yaw) * this.showcase.shift;
       this.look.z -= Math.sin(yaw) * this.showcase.shift;
@@ -173,7 +191,7 @@ export class CameraRig {
     if (camOn() && game.state.dialog && !snap && this.ads < 0.2) { // ==== GROK ==== talk from the side
       const npc = game.state.npcs.find((n) => n.id === game.state.dialog!.npcId);
       if (npc) {
-        const t = talkCam(head.x, head.y, head.z, npc.x, npc.z);
+        const t = talkClear(head.x, head.y, head.z, npc.x, npc.z, this.cover);
         this.talkAt.set(t.x, t.y, t.z);
         this.talkLook.set(t.lx, t.ly, t.lz);
         this.camera.position.lerp(this.talkAt, 0.08);
