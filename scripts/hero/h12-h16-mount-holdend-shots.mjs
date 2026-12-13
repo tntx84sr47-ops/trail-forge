@@ -62,8 +62,16 @@ const hold = await page.evaluate(() => {
   st.panel = null;
   // Hide chrome that covers rein contact in evidence frames
   document.getElementById('hud')?.classList.add('tf-cutscene');
-  for (const el of document.querySelectorAll('.toast, #errorToast, [class*="dialog"], #dlg, .dlg')) {
-    if (el instanceof HTMLElement) el.hidden = true;
+  for (const el of document.querySelectorAll('.toast, #errorToast, [class*="dialog"], #dlg, .dlg, #dialog, .pn-dialog, [data-dlg]')) {
+    if (el instanceof HTMLElement) { el.hidden = true; el.style.display = 'none'; }
+  }
+  // Story/dialogue chrome often lives outside those selectors
+  for (const el of document.querySelectorAll('#hud > *')) {
+    const id = el.id || '';
+    const cls = el.className || '';
+    if (/dlg|dialog|toast|quest|craft|cook|sign/i.test(id + ' ' + cls)) {
+      if (el instanceof HTMLElement) { el.hidden = true; el.style.display = 'none'; }
+    }
   }
   let reinMeshes = 0;
   window.__tf.scene.traverse((o) => {
