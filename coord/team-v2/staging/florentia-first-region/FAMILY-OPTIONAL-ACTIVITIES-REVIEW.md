@@ -1,6 +1,8 @@
-# S-bb2781b and S-9554508 — existing engine fixture reviews
+# Adjacent fixture checks only — not S-bb2781b or S-9554508 acceptance
 
-# Two optional activities, fixture-only
+Canonical scope correction: S-bb2781b is village food stock at Lakeside through give-bread (#1162), not feeding an animal; S-9554508 compares other visible player stalls in the same village, not wholesale market rows across villages. The executed evidence below is separately useful and does not close either idea. The workers were retasked against canonical sources.
+
+# Two adjacent fixture replays, not registry tasks
 
 WQ3 production horseTreat source validates untamed horse/range/stock and once per `floor(gameDay)` (non-wall-time actor/horse scope). Test positioned known wild horse near existing Lakeside center; this is not native Lakeside pen animal. Container world save accepted and dedupe persisted. Never use boolean success as quest progress: same-day duplicate returns true when an item is still available and emits full toast; pen debit/tame is different and separate. No Q1 feed signal or task-level counter added. Owner may approve one typed domain event emitted only after native debit, map activity scope and idempotent progress; avoid toast consumer, no new reward/cost/default.
 
