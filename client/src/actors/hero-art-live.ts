@@ -295,6 +295,7 @@ function requestUpperGarment(art:Art,root:THREE.Object3D,anchors:HeroBodyAnchors
 export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
   if (!on()) { heroArtStats.skipped = 'flag'; return rig; }
   const art: Art = { active: true, root: rig.root, px: rig.root.position.x, pz: rig.root.position.z, speed: 0, yaw: rig.root.rotation.y, look, lite: artLite() };
+  const shownBefore: THREE.Object3D[] = []; rig.root.traverseVisible((m) => { if ((m as THREE.Mesh).isMesh) shownBefore.push(m); }); // ==== LIVEOPS ==== HERO-BATCH: the legacy meshes the art hides below
   if (typeof location !== 'undefined' && wantsLiveAction(location.search)) {
     art.action = { right: rig.root.getObjectByName('hero-held-tool'), left: rig.root.getObjectByName('offhand') };
   }
@@ -347,6 +348,7 @@ export function attachHeroArt(rig: CharacterRig, look: HeroLook): CharacterRig {
       heroArtStats.skipped = 'body ' + (e as Error).message;
     }
   } else heroArtStats.skipped = heroArtStats.skipped || 'look';
+  for (const m of shownBefore) { let c: THREE.Object3D | null = m; while (c && c !== rig.root && c.visible) c = c.parent; if (c !== rig.root) m.userData.noRigBatch = true; } // ==== LIVEOPS ==== HERO-BATCH: hidden by the art = out of the rig batch (W10 baked 11.6k hidden legacy tris into 3 draws + their shadow)
   if (art.head || art.body || art.sec) (rig.root.userData as { heroArt?: Art }).heroArt = art;
   return rig;
 }
