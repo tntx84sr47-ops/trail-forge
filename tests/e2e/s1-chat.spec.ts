@@ -2,7 +2,7 @@
    Two phones on the authoritative server; every UI action is a real CDP touch. Needs `npm run build:server` first. */
 import { test, expect, chromium, type Page, type Browser, type BrowserContext, type CDPSession } from '@playwright/test';
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdtempSync, mkdirSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { SWIFT, APP, tap, centerOf } from './helpers/touch';
@@ -26,6 +26,10 @@ interface Phone {
 }
 async function phone(browser: Browser): Promise<Phone> {
   const context = await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true });
+  // ==== LIVEOPS ==== E2E-RED-DIG: a new world's story plays a lantern cutscene mid-chat; its full-screen input
+  // block (z 899) ate the Send tap. This spec checks chat, not story: every cutscene counts as seen before boot.
+  const seen = JSON.stringify(readdirSync('client/public/assets/g6/cutscenes').filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)));
+  await context.addInitScript((v) => localStorage.setItem('tf.cutscenes.seen', v), seen); // ==== LIVEOPS ====
   const page = await context.newPage();
   await page.goto(APP + QUERY, { waitUntil: 'domcontentloaded' });
   return { context, page, cdp: await context.newCDPSession(page) };
