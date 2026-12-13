@@ -26,6 +26,10 @@ PUBLIC = ROOT / "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-c
 RECEIPT = ROOT / "docs/hero/qa/h12-carry-authored-20261212.json"
 ACTION_NAME = "H12_Carry"
 
+# H16 contact lock — do not push past this adduct ceiling
+CARRY_ADDUCT_DEG = 139.0
+
+
 
 def clear_scene() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -70,8 +74,8 @@ def polish_carry(arm) -> dict:
             ("spine_02", (4.0, 0.0, 0.0)),
             # Shelf + contact: strong adduct restored, elbows forward, forearms under.
             # Hold ±139 — ±140 overshot Z air (legs gap rose)
-            ("upperarm_l", (-42, -139.0, 4.0)),
-            ("upperarm_r", (-42, 139.0, -4.0)),
+            ("upperarm_l", (-42, -CARRY_ADDUCT_DEG, 4.0)),
+            ("upperarm_r", (-42, CARRY_ADDUCT_DEG, -4.0)),
             ("lowerarm_l", (80, -107.0, 3.0)),
             ("lowerarm_r", (80, 107.0, -3.0)),
             # Palms in/under — support read without side-only pinch.
