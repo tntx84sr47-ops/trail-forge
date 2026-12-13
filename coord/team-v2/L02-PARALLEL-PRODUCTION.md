@@ -70,3 +70,24 @@ Active first slice: [Florentia full production blocks and acceptance](staging/fl
 
 ## Scheduled production pass 4 — joint apply and isolated edge tests
 - [Integration surface and remaining owner gates](staging/florentia-first-region/PASS4-INTEGRATION-SURFACE.md): W04 authority then W05 guide, journal, and its focused test apply together on exact actual main blobs. No joint engine test or main change. Authored-map opt-in guard, deer sizing, historical legend and gear timing carry separate evidence and remaining gates.
+
+
+## Owner-approved dispatch — first playable route, 2026-12-13
+
+Owner approved the parallel split at 12:11 ET. Six independent Dot workers started below; the role labels name the handoff lane, not a claim that external sessions were started or accepted. Ship one whole proof per block. No duplicate tracker. No one waits on GIS or the merge queue to run an available local control.
+
+| Block / lane | Work now | Done when |
+|---|---|---|
+| WORLD / W05 navigation | Apply the [known patch order](staging/florentia-first-region/PASS4-INTEGRATION-SURFACE.md) privately; run actual journal → WORLD → ordinary input/walk on the existing Moontrail control. | Trace and capture of route/quest advance, wrong/stale target rejected, exact pin and device status. No teleport or fake Florentia progress. |
+| W04 / WORLD + story | Own request, one cloth craft, return/report, scope and reload in an isolated engine replay. | Valid actor/range/map and authoritative progress, one craft/idempotent reload; specify exact binding approval needed before Florentia registration. |
+| I02 / W05 QA | Solo without AI and two independently controlled Family characters; reuse room plumbing, not adult/Hardcore overrides or teleport setup. | Roster and separate profiles, real steps and reconnect or exact blocker. Keep old saves and companion preference unchanged. |
+| W01 / W02 approach | Pin the actual approach/collider/range contract and run a near/offsite pair for a local block without GPS. | Evidence for route markers; R40 and historical placement remain a separate gate. |
+| ART materials | Improve the existing B01 street framing/light/material readability and supply matched rendered evidence. | Actual before/after, unchanged geometry and historic certainty; no duplicate W10 assignment. |
+| G6 cinematic | Make the existing opt-in arrival readable; prove Skip and controls with the scene visible. | 956×440 trace, reduced motion, no autoplay and no overlay bypass. |
+
+**Cursor Lead:** one decision on the exact private WORLD/W04 NPC/map binding path, plus later shared-code review and integration. Do not bundle map geo-approval, contact polish, W10 draw calls, or a public release into that decision. L02 routes completed evidence and the one unresolved approval through existing #181; no second ACK queue. For a room pilot, require actual movement, correct actor, one craft, report and reload/reconnect; no default/registry/save-schema changes or `main` edits in this dispatch.
+
+### First checks during dispatch
+- W04 isolated actor seam: 2/2 Family/Hardcore with full constructor reloads, one actual craft, and wrong-map/actor/range refusals. Test-only actor, not registered NPC.
+- W02 local approach: native non-builder arrival passes at 0.59 m and refuses at 0.61 m. This is not player talk/craft authority or GPS.
+- ART deer: changing scale alone worsened modeled foot slip in both detail tiers at the existing game speed. Keep asset candidate held rather than shipping the scale-only change.
