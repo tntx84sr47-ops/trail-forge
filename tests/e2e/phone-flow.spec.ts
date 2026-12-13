@@ -114,14 +114,17 @@ test('phone flow: lake and river water change, costs stay honest', async () => {
   expect(onRead.riverLook).toBeTruthy();
   expect(errors, errors.join('\n')).toEqual([]);
   await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 180)); });
-  const onShot = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow-lake-on-956x440.png' });
+  expect(onRead.reflectPasses, 'planar + bed passes').toBe(2);
+  expect(onRead.reflectOn).toBe(1);
+  const onShot = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow2-lake-on-956x440.png' });
   const onCost = await costs(page);
 
   await page.evaluate(() => (window as any).__tfPhoneFlow.force('off'));
   await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 100)); });
   const offRead = await page.evaluate(() => (window as any).__tfPhoneFlow.read());
   expect(offRead.on).toBe(0);
-  const offShot = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow-lake-off-956x440.png' });
+  expect(offRead.reflectOn).toBe(0);
+  const offShot = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow2-lake-off-956x440.png' });
   const offCost = await costs(page);
 
   const waterShift = dist(bandMean(onShot, 0.35, 0.92), bandMean(offShot, 0.35, 0.92));
@@ -130,12 +133,14 @@ test('phone flow: lake and river water change, costs stay honest', async () => {
     water: +waterShift.toFixed(2),
     patches: onRead.patches,
     rapids: onRead.rapids,
+    reflectDraws: onRead.reflectDraws,
+    reflectTris: onRead.reflectTris,
     on: onCost,
     off: offCost,
     extra,
   });
   expect(waterShift, 'lake colour / foam / glint moves').toBeGreaterThan(1.2);
-  expect(Math.abs(extra), 'one rapids batch + world2 census noise').toBeLessThanOrEqual(8);
+  expect(Math.abs(extra), 'sheet + spray + splash, plus census noise').toBeLessThanOrEqual(16);
   expect(Math.abs(onCost.tris - offCost.tris) / Math.max(1, offCost.tris)).toBeLessThan(0.08);
 
   if (onRead.riverLook) {
@@ -146,13 +151,29 @@ test('phone flow: lake and river water change, costs stay honest', async () => {
       tf.camAt(look.from, look.at);
     }, onRead.riverLook);
     await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 220)); });
-    const riverOn = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow-river-on-956x440.png' });
+    const riverOn = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow2-river-on-956x440.png' });
     await page.evaluate(() => (window as any).__tfPhoneFlow.force('off'));
     await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 100)); });
-    const riverOff = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow-river-off-956x440.png' });
+    const riverOff = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow2-river-off-956x440.png' });
     const riverShift = dist(bandMean(riverOn, 0.28, 0.9), bandMean(riverOff, 0.28, 0.9));
     console.log('GX-FLOW river', { shift: +riverShift.toFixed(2) });
     expect(riverShift, 'river depth / pano / foam moves').toBeGreaterThan(0.8);
+  }
+  if (onRead.rapidLook) {
+    await page.evaluate((look: { from: number[]; at: number[] }) => {
+      const tf = (window as any).__tf;
+      const g = (window as any).__tfPhoneFlow;
+      g.force('auto');
+      tf.camAt(look.from, look.at);
+    }, onRead.rapidLook);
+    await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 280)); });
+    const rapidOn = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow2-rapid-on-956x440.png' });
+    await page.evaluate(() => (window as any).__tfPhoneFlow.force('off'));
+    await page.evaluate(async () => { await new Promise((r) => setTimeout(r, 120)); });
+    const rapidOff = await page.locator('canvas').first().screenshot({ path: 'docs/shots/phone-flow2-rapid-off-956x440.png' });
+    const rapidShift = dist(bandMean(rapidOn, 0.25, 0.92), bandMean(rapidOff, 0.25, 0.92));
+    console.log('GX-FLOW rapid', { shift: +rapidShift.toFixed(2), n: onRead.rapids });
+    expect(rapidShift, 'falling sheet / spray / splash moves').toBeGreaterThan(0.6);
   }
   expect(errors, errors.join('\n')).toEqual([]);
   await browser.close();

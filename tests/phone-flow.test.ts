@@ -2,8 +2,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   BANK_MUD,
+  WET_SAND,
   isRapid,
   phoneFlow,
+  reflectTier,
   riverDepthM,
   ribbonSlope,
 } from '../client/src/render/phone-flow-model.ts';
@@ -17,8 +19,13 @@ describe('GX-FLOW curves', () => {
     expect(phoneFlow('high', false, '')).toBe(1);
   });
 
-  it('matches GFX-GROUND #1524 bank mud and river depth/rapids', () => {
+  it('keeps #1524 mud as a reference and paints a lighter wet-sand lip', () => {
     expect(BANK_MUD).toEqual({ r: 0.3, g: 0.22, b: 0.14 });
+    expect(WET_SAND.r).toBeGreaterThan(BANK_MUD.r);
+    expect(WET_SAND.g).toBeGreaterThan(BANK_MUD.g);
+    expect(reflectTier('high')).toBe(true);
+    expect(reflectTier('ultra')).toBe(true);
+    expect(reflectTier('medium')).toBe(false);
     expect(riverDepthM(0, 4)).toBeCloseTo(2.2, 5);
     expect(riverDepthM(1, 4)).toBe(0);
     expect(ribbonSlope(0.5, 8)).toBeCloseTo(0.0625, 5);
@@ -39,8 +46,13 @@ describe('GX-FLOW wiring', () => {
     expect(water).toContain('syncPhoneFlow');
     expect(flow).toContain('flow=0');
     expect(flow).toContain('world2-rivers');
-    expect(flow).toContain('0.30, 0.22, 0.14');
-    expect(main).not.toContain('GROK:flow');
+    expect(flow).toContain('0.62, 0.54, 0.40');
+    expect(flow).toContain('tf-flow-sheet');
+    expect(flow).toContain('tf-flow-spray');
+    expect(flow).toContain('tf-flow-splash');
+    expect(flow).toContain('tfReflect');
+    expect(flow).not.toContain('bankMud');
+    expect(main).toContain('GROK:water');
     expect(main).not.toContain('syncPhoneFlow');
     expect(terrain).not.toContain('tfFlow');
     expect(rivers).not.toContain('tfFlow');

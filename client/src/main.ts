@@ -1900,7 +1900,7 @@ function frame(now: number) {
     (wantBloomStack || wantContrast)
   );
   artGfx.frame(terrain, water, character.root.position, game.state.quality, gfx.p.soft, grass);
-  syncPhoneWater(water, game.state.quality, gfx.p.soft, location.search); // ==== GROK:water ====
+  syncPhoneWater(water, game.state.quality, gfx.p.soft, location.search, { renderer, scene, camera: camRig.camera }); // ==== GROK:water ====
   syncPhoneGround(terrain, game.state.quality, gfx.p.soft, location.search); // ==== GROK:ground ====
   composerActive = useComposer;
   // ==== WORLD begin ====

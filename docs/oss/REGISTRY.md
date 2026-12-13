@@ -410,3 +410,6 @@
 2026-12-13 | GROK | phone rivers+lakes (GX-FLOW) | in-repo WATER_FRAG + world2 RIVER_FRAG | MIT (ours) | 0–1 draw | ADOPT | depth Beer-Lambert, pano sample + sun glint, flow noise, mud foam; patch live ShaderMaterials
 2026-12-13 | GROK | phone rivers+lakes (GX-FLOW) | screen-space reflection / planar reflect | MIT | extra pass | REJECT | EffectComposer already blacks many mobile GPUs; fake pano is 0 extra passes
 2026-12-13 | GROK | cheap rapids (GX-FLOW) | mesh waterfalls / extra particle foam | various | many draws | REJECT | one InstancedMesh of ≤8 cards on steep ribbon segments; hide with ?flow=0
+2026-12-13 | GROK | scene mirror in the water (GX-FLOW2) | three/examples/jsm/objects/Reflector.js | MIT | 0 (already in three) | ADOPT | virtual-camera + texture matrix copied into phone-flow; half-res RT; not the Reflector mesh (it would recurse into water)
+2026-12-13 | GROK | scene mirror in the water (GX-FLOW2) | EffectComposer SSR / ReflectorForSSRPass | MIT | extra pass + composer | REJECT | composer already paints a black frame on many phone GPUs; the mirror is a plain renderer.render into a target
+2026-12-13 | GROK | rapid whitewater (GX-FLOW2) | GPU particles / flipbook atlas | various | textures + draws | READ | tumbling sheet, spray quads and a splash ring are shader-animated meshes; a real flipbook atlas can wait until an art texture exists
