@@ -20,3 +20,11 @@ Carry nest LA **82** / SPINE **12** → torso **0.106** (under ±139). Mount HAN
 Gates unchanged: framing PASS · contact HOLD · toast FIXED · device UNKNOWN · legacy-tack geometry plateau ACK.
 
 Evidence: `mount-holdend-*-uiclean` / `*-tack0` · `carry-*-956x440`. H16 tests **15/15**. No Pages.
+
+## Refresh 2026-12-13T12:03:59.434109Z — tip `836913e30`
+
+Rein short-arc fix: segs **3** / meshes **6** (8 segs were bead-like at REIN_RADIUS 0.07 over ~0.28m). Evidence refreshed `mount-holdend-*-uiclean` / `*-tack0`.
+
+Metrics held: clearSaddle **0.198** · withers **0.284** · carry **0.106/0.245** · gather **0.076** · craft **0.075**.
+
+Gates: framing PASS · contact HOLD · toast FIXED · device UNKNOWN. Plateaus ACKed. No Pages.
