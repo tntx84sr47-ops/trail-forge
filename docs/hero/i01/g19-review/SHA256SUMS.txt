@@ -1,0 +1,10 @@
+a72b4aca54fd0cfd4ea30f07e83fe5e795ddc7f67e2cf05a7652c4c15fac3b37  hero-h04-g19-review-NOT-EXPORT.blend
+7ec82bf195d239a5f7379089d01ae8ce288d1c922cedee799f4086e6b9c59450  views/g19-candidate-back.png
+d7554363213d0ed52ea088a47e985cdd290a6270c5df4d5417f5456a65622c0d  views/g19-candidate-front.png
+6f25de39e1d935331806afed3e7bb5f3b90c21da4e2b63e5279245f54b026e01  views/g19-candidate-hand-l-front.png
+6fa10ec83a3c461f6684fe7a39015d7aad1d60274ed0149d68676c3f6937fb36  views/g19-candidate-hand-l-rear.png
+dc24314dc7961b3ccea2844a39b1266f08e08e5962c3003f5efce3d7b54104a0  views/g19-candidate-hand-r-front.png
+2999e1dd10a44b4fc4da5a546835198e5850c405657d66ce6c882f57c95dc91d  views/g19-candidate-hand-r-rear.png
+9523395e0614bcd2bf070348da9cb7f03abd9039072620d0b64edd161f1183b6  views/g19-candidate-head.png
+471f6f5f2f6c39efaab014ee87d90e59e7ddb39154204d0bdb59b216bff40dea  views/g19-candidate-side.png
+4bc16a35ce7c17c4637df270ff23c955227a53e09dbf2f0965239560e1edf85e  views/g19-candidate-three-quarter.png
