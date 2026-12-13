@@ -21,9 +21,13 @@ Do not retune past:
 - `contact-rollup.json` — live metrics
 - `BATCH-SESSION-20261213.json` — this long batch
 - `ERROR-TOAST-FIX-20261213.json` — toast root cause
-- `H16-INDEPENDENT-REVIEW-ASK.json` — ask for independent judge
+- `H16-INDEPENDENT-REVIEW-ASK.md` — ask for independent judge
 - `mount-hold-end-shots-receipt.json` — LoopOnce hold-end shots
 - `TIP-RESIDUAL-PLATEAU-ACK.json` — gather/craft tip plateau
+- `CARRY-NEST-PLATEAU-ACK.json` — carry LA82/SPINE12 nest under ±139
+- `MOUNT-ARM-POSE-PLATEAU-ACK.json` — mount HAND/LOWERARM/UPPERARM free pose
+- `LEGACY-TACK-GEOMETRY-PLATEAU-ACK.json` — stop further saddle box chase
+- `REIN-SEGS8-20261213.json` — rein tube 8 segs / 16 meshes
 
 ## Measure scripts
 ```bash
