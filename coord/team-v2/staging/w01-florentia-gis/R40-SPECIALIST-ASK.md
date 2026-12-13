@@ -62,3 +62,6 @@ Artifacts: `R40-CDN-PROBE-20261213.json`, `R40-VENDOR-PROBE2-20261213.json`, `R4
         ],
         "delta_E_m": 22
 ```
+
+## Lead residual note
+Lead residual echoes continue through **ex** on hist-geo only. R40 still HOLD — specialist path required. No main GIS. No Pages.
