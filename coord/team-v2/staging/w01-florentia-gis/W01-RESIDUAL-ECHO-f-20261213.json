@@ -1,0 +1,9 @@
+{
+  "utc": "2026-12-13T11:39:19.748180Z",
+  "echo": "f",
+  "branch": "cursor/w01-hist-geo-gis-d20c",
+  "R40": "HOLD \u2014 no specialist/licensed grid yet; ballpark ~76m REJECT remains",
+  "main_touch": false,
+  "pages_dispatch": false,
+  "note": "residual echo only; Florentia DTM/archaeology path unchanged; FLOR-B01 design exclusion stays design-only"
+}

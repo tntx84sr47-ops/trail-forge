@@ -11,5 +11,8 @@
     "install R40 gsb via specialist path",
     "re-run crs_probe residuals",
     "only then local origin"
-  ]
+  ],
+  "last_residual_echo": "f",
+  "last_echo_utc": "2026-12-13T11:39:19.748180Z",
+  "R40": "HOLD"
 }
