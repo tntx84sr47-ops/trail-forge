@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:35:40Z",
-  "tip": "196f76e7b",
+  "utc": "2026-12-13T12:37:19Z",
+  "tip": "1fdafc8a1",
   "check_fast": "OK",
   "root_three_guard": "no root test reaches three statically",
   "h16_vitest": "16/16",

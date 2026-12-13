@@ -1,14 +1,53 @@
 {
-  "utc": "2026-12-13T12:38:10Z",
-  "tip": "10e099ad4",
+  "utc": "2026-12-13T12:37:19Z",
+  "tip": "1fdafc8a1",
   "gates": {
-    "framing": { "status": "PASS", "evidence": ["h16-tip-holdend-side.png", "h16-tip-seat-tack0.png"] },
-    "contact_wrap": { "status": "HOLD", "evidence": ["CONTACT-HOLD-FOR-INDEPENDENT-REVIEW.json", "TIP-CONTACT-HOLD-ROLLUP-196f76e7b.json"] },
-    "opaque_fade": { "status": "PASS", "evidence": ["h16-opaque*"] },
-    "error_toast": { "status": "FIXED", "evidence": ["ERROR-TOAST-FIX-20261213.json"] },
-    "rein_short_arc": { "status": "PASS", "evidence": ["h16-rein-close-segs3.png", "REIN-SHORT-ARC-SEGS-20261213.json"] },
-    "check_fast": { "status": "OK", "evidence": ["CHECK-FAST-OK-20261213.json"] },
-    "h16_vitest": { "status": "16/16", "suites": ["h16-*.test.ts", "lead-carry-fit.test.ts"] }
+    "framing": {
+      "status": "PASS",
+      "evidence": [
+        "h16-tip-holdend-side.png",
+        "h16-tip-seat-tack0.png"
+      ]
+    },
+    "contact_wrap": {
+      "status": "HOLD",
+      "evidence": [
+        "CONTACT-HOLD-FOR-INDEPENDENT-REVIEW.json",
+        "TIP-CONTACT-HOLD-ROLLUP-196f76e7b.json"
+      ]
+    },
+    "opaque_fade": {
+      "status": "PASS",
+      "evidence": [
+        "h16-opaque*"
+      ]
+    },
+    "error_toast": {
+      "status": "FIXED",
+      "evidence": [
+        "ERROR-TOAST-FIX-20261213.json"
+      ]
+    },
+    "rein_short_arc": {
+      "status": "PASS",
+      "evidence": [
+        "h16-rein-close-segs3.png",
+        "REIN-SHORT-ARC-SEGS-20261213.json"
+      ]
+    },
+    "check_fast": {
+      "status": "OK",
+      "evidence": [
+        "CHECK-FAST-OK-20261213.json"
+      ]
+    },
+    "h16_vitest": {
+      "status": "16/16",
+      "suites": [
+        "h16-*.test.ts",
+        "lead-carry-fit.test.ts"
+      ]
+    }
   },
   "metrics": {
     "clearSaddleM": 0.198,
