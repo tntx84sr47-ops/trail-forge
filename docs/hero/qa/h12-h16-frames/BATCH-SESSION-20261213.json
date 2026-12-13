@@ -1,11 +1,20 @@
 {
-  "utc": "2026-12-13T12:07:46.178618Z",
-  "tip": "266e2dd1d",
-  "full_remasure": "held",
+  "utc": "2026-12-13T12:10:58.585202Z",
+  "tip": "651d4fc49",
+  "status": "plateaus ACKed; contact HOLD for independent review; rein short-arc PASS",
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",
-    "toast": "FIXED"
+    "toast": "FIXED",
+    "rein_short_arc": "PASS"
   },
+  "plateaus": [
+    "LEGACY_TACK_GEOMETRY",
+    "CARRY_NEST",
+    "MOUNT_ARM_POSE",
+    "TIP_RESIDUAL",
+    "MOUNT_FOOT_POSE"
+  ],
+  "tests_h16": "16/16",
   "pages_dispatch": false
 }
