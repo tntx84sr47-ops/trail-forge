@@ -10,6 +10,7 @@ import { npcHash, npcTool, pickShownVillagers, turnToward, villagerToolIn, villa
 import { villagerFaceArt } from './npc-face-live'; // ==== LEAD ==== NPC face art in the game
 import { villagerCostume } from './npc-costume-live'; // ==== LEAD ==== NPC profession costume in the game
 import { batchRig, batchableMaterial, batchKey } from '../render/world2/rig-batch'; // W10: the whole villager in 1-2 draw calls
+import { GARMENT_COLOR, bodyKind, bodyScale, garmentFor, lodFaceDetail, lodLatheSegments, lodRadial, type PeopleLod } from './people-motion';
 
 /**
  * WORLD N1 — village people that read as people. Same joint skeleton and draw-call budget as the old capsule villager
@@ -84,6 +85,28 @@ function lathe(profile: [number, number][], seg = 14): THREE.LatheGeometry {
     profile.map(([r, y]) => new THREE.Vector2(r, y)),
     seg,
   );
+}
+
+/** Frontier garment on the shared torso. A few boxes, or a short coat, so the silhouette changes at play distance. */
+function addGarment(torsoP: THREE.Object3D, kind: ReturnType<typeof garmentFor>, female: boolean, lod: PeopleLod) {
+  const color = GARMENT_COLOR[kind];
+  if (kind === 'vest') {
+    into(torsoP,
+      mesh(new THREE.BoxGeometry(0.11, 0.34, 0.025), color, -0.075, 1.18, 0.155),
+      mesh(new THREE.BoxGeometry(0.11, 0.34, 0.025), color, 0.075, 1.18, 0.155));
+  } else if (kind === 'coat') {
+    const coat = mesh(lathe([[0, 0.56], [female ? 0.29 : 0.27, 0.56], [0.25, 0.9], [0.23, 1.22], [0.16, 1.38], [0, 1.4]], lodLatheSegments(lod)), color);
+    coat.scale.set(1.08, 1, 0.8);
+    into(torsoP, coat);
+  } else if (kind === 'neckerchief') {
+    const knot = mesh(new THREE.BoxGeometry(0.18, 0.09, 0.02), color, 0, 1.4, 0.145);
+    knot.rotation.x = 0.45;
+    into(torsoP, knot, mesh(new THREE.BoxGeometry(0.045, 0.18, 0.016), color, 0, 1.28, 0.15));
+  } else {
+    into(torsoP,
+      mesh(new THREE.BoxGeometry(0.028, 0.46, 0.02), color, -0.08, 1.15, 0.15),
+      mesh(new THREE.BoxGeometry(0.028, 0.46, 0.02), color, 0.08, 1.15, 0.15));
+  }
 }
 
 /** Build a single merged ground prop with existing vertex-color material.
@@ -189,7 +212,7 @@ function makeTool(kind: NpcTool, handY: number): THREE.Group {
  * Build a villager: returns the same contract FaunaView expects from createNpcMesh —
  * userData.{torsoMat, baseCloth, role, mood, hips, tool, cargoMeshes, poser} — plus userData.joints and userData.look for npc-life.
  */
-export function createVillager(n: NpcState, restOnly = false): THREE.Group {
+export function createVillager(n: NpcState, restOnly = false, lod: PeopleLod = 'near'): THREE.Group {
   const g = new THREE.Group();
   const ownedMaterials = new Set<THREE.Material>();
   g.userData.npcOwnedMaterials = ownedMaterials;
@@ -203,8 +226,9 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   const h2 = npcHash(key, 2);
   const h3 = npcHash(key, 3);
   const scale = child ? 0.62 : elder ? 0.92 : 1;
+  const shape = bodyScale(bodyKind(h2, child, elder));
   const hips = new THREE.Group();
-  hips.scale.setScalar(scale);
+  hips.scale.set(scale * shape.x, scale * shape.y, scale * shape.z);
 
   const skin = pal.skin;
   const cloth = shade(pal.cloth, 0.85 + h1 * 0.35);
@@ -221,10 +245,11 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   const headP = joint(torsoP, NECK, HIP);
 
   // ---- torso: tunic (waist → chest → shoulders), skirt flare over the hips, belt with pouch, collar
+  const tunicSeg = lodLatheSegments(lod);
   const tunic = mesh(
     lathe(female
       ? [[0.0, 0.66], [0.25, 0.66], [0.22, 0.8], [0.17, 0.95], [0.165, 1.02], [0.19, 1.2], [0.2, 1.3], [0.18, 1.41], [0.09, 1.48], [0.0, 1.49]]
-      : [[0.0, 0.7], [0.23, 0.7], [0.205, 0.82], [0.18, 0.95], [0.185, 1.05], [0.205, 1.22], [0.215, 1.33], [0.19, 1.42], [0.09, 1.48], [0.0, 1.49]]),
+      : [[0.0, 0.7], [0.23, 0.7], [0.205, 0.82], [0.18, 0.95], [0.185, 1.05], [0.205, 1.22], [0.215, 1.33], [0.19, 1.42], [0.09, 1.48], [0.0, 1.49]], tunicSeg),
     cloth,
   );
   tunic.scale.set(1, 1, 0.74);
@@ -239,6 +264,7 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   hem.rotation.x = Math.PI / 2;
   hem.scale.set(1, 0.74, 1);
   into(torsoP, tunic, belt, buckle, pouch, collar, hem);
+  addGarment(torsoP, garmentFor(h3, female, elder), female, lod);
   // ==== LEAD begin ==== profession costume (one vertex-coloured mesh, hip-local frame), ART-INT-1
   const costume = villagerCostume(n, key, { female });
   if (costume) {
@@ -292,7 +318,7 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
     headParts.push(beard);
   }
   // ==== LEAD begin ==== art face (one batchable mesh) instead of the primitive head parts; headwear below stays
-  const artFace = villagerFaceArt(n, key, { skin, hair, cloth, female, child, elder });
+  const artFace = villagerFaceArt(n, key, { skin, hair, cloth, female, child, elder, detail: lodFaceDetail(lod) });
   if (artFace) {
     headParts.length = 0; artFace.position.set(0, 1.5, 0); headParts.push(artFace);
     if (!Array.isArray(artFace.material)) ownedMaterials.add(artFace.material);
@@ -322,18 +348,19 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   if (child) headP.scale.setScalar(1.18);
 
   // ---- arms: shoulder cap + sleeve on the upper arm, cuff + forearm + hand on the elbow
-  const SH_X = 0.27;
+  const SH_X = 0.27 * shape.shoulder;
+  const armRad = lodRadial(lod);
   const mkArm = (sx: number) => {
     const shAbs: [number, number, number] = [sx * SH_X, 1.39, 0];
     const elAbs: [number, number, number] = [sx * (SH_X + 0.02), 1.12, 0];
     const sp = joint(torsoP, shAbs, HIP);
     const ep = joint(sp, elAbs, shAbs);
-    const capS = mesh(new THREE.SphereGeometry(0.075, 10, 8), cloth, sx * SH_X, 1.385, 0);
-    const sleeve = mesh(new THREE.CapsuleGeometry(0.062, 0.17, 4, 9), cloth, sx * (SH_X + 0.01), 1.255, 0);
+    const capS = mesh(new THREE.SphereGeometry(0.075, armRad, 6), cloth, sx * SH_X, 1.385, 0);
+    const sleeve = mesh(new THREE.CapsuleGeometry(0.062, 0.17, 3, armRad), cloth, sx * (SH_X + 0.01), 1.255, 0);
     into(sp, capS, sleeve);
-    const cuff = mesh(new THREE.CylinderGeometry(0.058, 0.06, 0.06, 9), clothDark, sx * (SH_X + 0.02), 1.08, 0.005);
-    const fore = mesh(new THREE.CapsuleGeometry(0.046, 0.16, 4, 8), skin, sx * (SH_X + 0.02), 0.97, 0.01);
-    const hand = mesh(new THREE.SphereGeometry(0.052, 9, 7), skin, sx * (SH_X + 0.02), 0.85, 0.02);
+    const cuff = mesh(new THREE.CylinderGeometry(0.058, 0.06, 0.06, armRad), clothDark, sx * (SH_X + 0.02), 1.08, 0.005);
+    const fore = mesh(new THREE.CapsuleGeometry(0.046, 0.16, 3, armRad), skin, sx * (SH_X + 0.02), 0.97, 0.01);
+    const hand = mesh(new THREE.SphereGeometry(0.052, armRad, 6), skin, sx * (SH_X + 0.02), 0.85, 0.02);
     hand.scale.set(0.8, 1.1, 0.95);
     into(ep, cuff, fore, hand);
     // Persistent center marker: mesh batching may remove the original hand mesh.
@@ -350,18 +377,21 @@ export function createVillager(n: NpcState, restOnly = false): THREE.Group {
   const mkLeg = (sx: number) => {
     const x = sx * 0.1;
     const hipAbs: [number, number, number] = [x, 0.86, 0];
-    const kneeAbs: [number, number, number] = [x, 0.46, 0];
+    const kneeAbs: [number, number, number] = [x, 0.48, 0];
+    const footAbs: [number, number, number] = [x, 0.08, 0];
     const hp = joint(body, hipAbs);
     const kp = joint(hp, kneeAbs, hipAbs);
-    into(hp, mesh(new THREE.CapsuleGeometry(0.083, 0.26, 4, 9), trousers, x, 0.66, 0));
-    const shin = mesh(new THREE.CapsuleGeometry(0.068, 0.22, 4, 8), trousers, x, 0.3, 0);
-    const shaft = mesh(new THREE.CylinderGeometry(0.074, 0.07, 0.17, 9), boots, x, 0.1, 0);
-    const foot = mesh(new THREE.SphereGeometry(0.075, 9, 7), boots, x, 0.04, 0.045);
-    foot.scale.set(0.95, 0.55, 1.65);
-    const cuffB = mesh(new THREE.TorusGeometry(0.074, 0.014, 5, 12), shade(boots, 1.3), x, 0.185, 0);
+    const fp = joint(kp, footAbs, kneeAbs);
+    const rad = lodRadial(lod);
+    into(hp, mesh(new THREE.CapsuleGeometry(0.083, 0.24, 3, rad), trousers, x, 0.67, 0));
+    into(kp, mesh(new THREE.CapsuleGeometry(0.062, 0.2, 3, rad), trousers, x, 0.28, 0));
+    const shaft = mesh(new THREE.CylinderGeometry(0.074, 0.068, 0.12, rad), boots, x, 0.1, 0.02);
+    const foot = mesh(new THREE.SphereGeometry(0.075, rad, 6), boots, x, 0.03, 0.055);
+    foot.scale.set(0.95, 0.5, 1.7);
+    const cuffB = mesh(new THREE.TorusGeometry(0.072, 0.012, 4, rad + 4), shade(boots, 1.3), x, 0.155, 0);
     cuffB.rotation.x = Math.PI / 2;
-    into(kp, shin, shaft, foot, cuffB);
-    return { hip: hp, knee: kp };
+    into(fp, shaft, foot, cuffB);
+    return { hip: hp, knee: kp, foot: fp };
   };
   const legL = mkLeg(-1);
   const legR = mkLeg(1);
@@ -537,7 +567,7 @@ function farMeshFor(n: NpcState): THREE.Mesh {
   const key = villagerFarLookKey(n);
   let geo = farGeo.get(key);
   if (!geo) {
-    const full = createVillager(n, true);
+    const full = createVillager(n, true, 'far');
     const flat = flattenProp(full) as THREE.Mesh;
     geo = flat.isMesh ? flat.geometry : new THREE.BufferGeometry();
     releaseFarRepresentation(full);
@@ -614,7 +644,7 @@ function prepareMidMaterials(root: THREE.Object3D): boolean {
 }
 function farRepresentationFor(n: NpcState, mid: boolean): THREE.Object3D {
   if (mid) {
-    const rig = createVillager(n, true);
+    const rig = createVillager(n, true, 'mid');
     const batch = prepareMidMaterials(rig) ? batchRig(rig) : null;
     let visibleMeshes = 0;
     rig.traverseVisible(o => { if ((o as THREE.Mesh).isMesh && o.layers.isEnabled(0)) visibleMeshes++; });

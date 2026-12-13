@@ -30,7 +30,8 @@ describe('agent07 distant residents',()=>{
   });
   it('uses rest-only construction before allocating active props or poser',()=>{
     const src=readFileSync('client/src/actors/npc-look.ts','utf8');
-    expect(src).toContain('createVillager(n, true)');
+    expect(src).toContain("createVillager(n, true, 'far')");
+    expect(src).toContain("createVillager(n, true, 'mid')");
     const early=src.indexOf('if (restOnly)');
     expect(early).toBeGreaterThan(src.indexOf('const armR = mkArm(1)'));
     expect(early).toBeLessThan(src.indexOf('const toolKind = npcTool(n)'));

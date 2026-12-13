@@ -3,6 +3,7 @@ import type {PoseVec,RigJoints} from './pose';
 import {actionDuration,actionForEvent,actionSample,type ActionKind,type MotionEvent,type ActionSample} from './action-motion';
 import {angleDelta,clamp,smooth} from './locomotion';
 import {animationGround} from './grounding';
+import {PeopleBlend,addSamples,armsAreSet,gestureAt,peopleGait,peopleGesture,peopleIdle,peopleLook,peopleOn,peopleTurn,profileScale} from './people-motion';
 const WORK = new Set(['work','chop','mine','swing_axe','swing_pick','use_tool','harvest']);
 /** Event-driven overlays retain the original shared simulation as the source of truth. */
 export class CharacterMotion {
@@ -10,6 +11,7 @@ export class CharacterMotion {
   private kind:ActionKind|null=null;private elapsed=0;private duration=.8;private hit=false;
   private workT=-1;private workCycle=1;private craftT=-1;private lastAnim='idle';private idleTime=0;private gazeT=0;private yaw=0;private pitch=0;
   private readonly sample:ActionSample={windup:0,strike:0,recovery:0,weight:0};
+  private readonly people=new PeopleBlend();private lifeT=0;private prevYawP=0;private haveYaw=false;
   private readonly hair:THREE.Object3D|undefined;private hairRest=0;private hairV=0;private hairAngle=0;
   private bag:THREE.Object3D|undefined;private bagRest=0;private bagAngle=0;
   private readonly root:THREE.Object3D;private readonly profile:'adult'|'child'|'toddler';
@@ -28,8 +30,10 @@ export class CharacterMotion {
     if(anim==='ride_horse'&&prev!=='ride_horse')this.start('mount');else if(prev==='ride_horse'&&anim!=='ride_horse')this.start('dismount');
     if(anim==='idle'&&speed<.15)this.idleTime+=dt;else this.idleTime=0;
     this.freeFeet=this.profile==='toddler'&&this.idleTime>=8&&((this.idleTime-8)%12)/12<.2;
-    this.gazeT+=dt;if(this.gazeT>=.2){this.gazeT=0;const g=animationGround();const interest=g?.interest?.(this.root.position.x,this.root.position.z);if(interest){this.yaw=clamp(angleDelta(Math.atan2(interest.x-this.root.position.x,interest.z-this.root.position.z),this.root.rotation.y),-.65,.65);this.pitch=clamp(-Math.atan2(interest.y-this.root.position.y-1.3,Math.hypot(interest.x-this.root.position.x,interest.z-this.root.position.z)),-.25,.25);}else{this.yaw=0;this.pitch=0;}}
-    if(anim==='idle'||anim==='walk'){target.headRY+=this.yaw;target.headRX+=this.pitch;}
+    this.gazeT+=dt;if(this.gazeT>=.2){this.gazeT=0;const g=animationGround();const interest=g?.interest?.(this.root.position.x,this.root.position.z);if(interest){this.yaw=clamp(angleDelta(Math.atan2(interest.x-this.root.position.x,interest.z-this.root.position.z),this.root.rotation.y),-1.05,1.05);this.pitch=clamp(-Math.atan2(interest.y-this.root.position.y-1.3,Math.hypot(interest.x-this.root.position.x,interest.z-this.root.position.z)),-.35,.35);}else{this.yaw=0;this.pitch=0;}}
+    // Villagers own look-at in npc-life (same peopleLook). The player shares the split here.
+    if(!this.root.userData.look&&(anim==='idle'||anim==='walk'||anim==='talk')){const L=peopleLook(this.yaw,this.pitch);target.headRY+=L.headRY;target.headRX+=L.headRX;target.torsoRY+=L.torsoRY;target.torsoRX+=L.torsoRX;}
+    if(anim!=='ride_horse'&&!this.kind&&peopleOn(typeof location==='undefined'?'':location.search))this.applyPeople(target,anim,phase,speed,dt);
     if(this.idleTime>=8){const p=((this.idleTime-8)%12)/12;const u=Math.sin(Math.PI*smooth(p*5));if(p<.2){if(this.profile==='toddler'){target.bodyY-=.24*u;target.hLx-=1.2*u;target.hRx-=1.2*u;target.kLx+=1.4*u;target.kRx+=1.4*u;}else{target.sLx-=1.65*u;target.sRx-=1.65*u;target.torsoRX-=.12*u;}}else if(p<.45)target.headRY+=.45*Math.sin(p*28);}
     if(this.profile==='toddler'&&(anim==='walk'||anim==='run'||anim==='sprint')){target.torsoRZ+=.11*Math.sin(phase);target.sLz+=.20;target.sRz-=.20;target.bodyY+=.028*Math.abs(Math.sin(phase));}
     if(this.profile==='child'&&(anim==='run'||anim==='sprint')){target.bodyY+=.04*Math.abs(Math.sin(phase));target.torsoRZ+=.025*Math.cos(phase);}
@@ -49,6 +53,38 @@ export class CharacterMotion {
       else if(k==='mount'||k==='dismount'){const u=Math.sin(Math.PI*p);target.torsoRX+=.28*u;target.hLz+=.45*u;target.hRx-=.5*u;target.bodyY+=.12*u;}
     }
     const immediate=this.hit;this.hit=false;this.elapsed+=dt;
+    return this.finishMotion(phase,speed,dt,immediate);
+  }
+  /** Idle breath / weight shift, gait arms, turn-in-place, talk gestures. Feet stay with Grounding. */
+  private applyPeople(target:PoseVec,anim:string,phase:number,speed:number,dt:number):void {
+    this.lifeT+=dt;
+    const yaw=this.root.rotation.y;
+    const turnRate=this.haveYaw&&dt>0?angleDelta(yaw,this.prevYawP)/dt:0;
+    this.prevYawP=yaw;this.haveYaw=true;
+    const scale=profileScale(this.profile);
+    const seed=(this.root.userData.look as {seed?:number}|undefined)?.seed??0.4;
+    let clip=anim;
+    let sample;
+    if(anim==='walk'||anim==='run'||anim==='sprint') sample=peopleGait(phase,speed,anim,scale);
+    else if(anim==='talk'){const g=gestureAt(this.lifeT,seed);clip='talk:'+g;sample=peopleGesture(g,this.lifeT,seed);}
+    else if(anim==='idle'||anim==='interact') sample=peopleIdle(this.lifeT,seed,scale);
+    else return;
+    if((anim==='idle'||anim==='talk')&&Math.abs(turnRate)>0.85&&speed<0.35){
+      sample=addSamples(sample,peopleTurn(turnRate,scale));
+      if(anim==='idle') clip='turn';
+    }
+    const blended=this.people.step(clip,dt,sample);
+    target.torsoY=blended.breath;
+    target.torsoRX+=blended.torsoRX;target.torsoRY+=blended.torsoRY;target.torsoRZ+=blended.torsoRZ;
+    target.headRX+=blended.headRX;target.headRY+=blended.headRY;
+    if(armsAreSet(clip)||armsAreSet(anim)){
+      target.sLx=blended.sLx;target.sRx=blended.sRx;target.sLz=blended.sLz;target.sRz=blended.sRz;
+      target.eLx=blended.eLx;target.eRx=blended.eRx;
+    }else{
+      target.sLz+=blended.sLz;target.sRz+=blended.sRz;
+    }
+  }
+  private finishMotion(phase:number,speed:number,dt:number,immediate:boolean):boolean {
     const force=clamp(speed/6,0,1)*Math.sin(phase)*.09;this.hairV+=(force-this.hairAngle)*dt*40;this.hairV*=Math.exp(-dt*7);this.hairAngle+=this.hairV*dt;
     if(this.hair)this.hair.rotation.x=this.hairRest+this.hairAngle;
     this.bagAngle+=(force-this.bagAngle)*Math.min(1,dt*8);if(this.bag)this.bag.rotation.x=this.bagRest+this.bagAngle;

@@ -18,17 +18,24 @@ const BY_JOB: Record<string, string[]> = {
 };
 const ELDERS_F = ['elder_lakeside', 'elder_meadow', 'elder_coast'];
 const ELDERS_M = ['elder_forest', 'elder_ridge'];
+const POOL_M = ['resident_farmer', 'resident_lumberjack', 'resident_miner', 'resident_smith', 'resident_sailor', 'resident_trader', 'resident_marketman', 'resident_fisher', 'resident_horsekeeper'];
+const POOL_F = ['resident_herbalist', 'resident_farmer', 'resident_trader', 'resident_sailor', 'resident_marketman'];
 
 export function faceIdFor(n: Pick<NpcState, 'profession' | 'role' | 'gender'>, h: number): string {
   const female = n.gender === 'f';
   if (n.role === 'child' || n.profession === 'child') return female ? 'resident_child_girl' : 'resident_child_boy';
   if (n.role === 'elder' || n.profession === 'elder') { const l = female ? ELDERS_F : ELDERS_M; return l[Math.floor(h * l.length) % l.length]!; }
+  // Same job, different skull: past the job face, pick from the gender pool so a village is not one face.
+  if (h > 0.42) {
+    const pool = female ? POOL_F : POOL_M;
+    return pool[Math.floor(h * pool.length) % pool.length]!;
+  }
   const l = BY_JOB[n.profession] ?? ['resident_farmer'];
   return l[Math.floor(h * l.length) % l.length]!;
 }
 
 /** The art head for this villager, chin at local y = 0 (place at the chin height of the rig), or null when the art is off / unknown. */
-export function villagerFaceArt(n: NpcState, key: string, look: { skin: string; hair: string; cloth: string; female: boolean; child: boolean; elder: boolean }): THREE.Mesh | null {
+export function villagerFaceArt(n: NpcState, key: string, look: { skin: string; hair: string; cloth: string; female: boolean; child: boolean; elder: boolean; detail?: 'near' | 'far' }): THREE.Mesh | null {
   if (!npcFacesOn()) return null;
   const base = FACE_ART.find((f) => f.id === faceIdFor(n, npcHash(key, 5)));
   if (!base) return null;
@@ -36,7 +43,7 @@ export function villagerFaceArt(n: NpcState, key: string, look: { skin: string; 
   if (look.female) { f.beard = 'none'; if (f.style === 'short' || f.style === 'buzz' || f.style === 'bald') f.style = npcHash(key, 6) < 0.5 ? 'bun' : 'long'; }
   else if (f.style === 'long' || f.style === 'bun') f.style = 'short';
   if (look.elder && !look.female && npcHash(key, 7) < 0.5 && f.beard === 'none') f.beard = 'short';
-  const mesh = npcFaceArt(f, 'near') as THREE.Mesh;
+  const mesh = npcFaceArt(f, look.detail === 'far' ? 'far' : 'near') as THREE.Mesh;
   // a NAMED part is skipped by mergeStatic, which would otherwise re-colour it flat (a face merged with a hat lost its vertex colours); batchRig keeps vertex colours
   mesh.name = 'npc-face-art';
   return mesh;

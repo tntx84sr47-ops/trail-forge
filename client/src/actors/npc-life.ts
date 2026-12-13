@@ -7,6 +7,7 @@ import { socialPartner, socialNod, type SocialResident } from './npc-social';
 import { domesticActivity, domesticPose, domesticProp, mealBowlOffset, mealSupportPose, waterDrawPose } from './npc-domestic';
 import { npcVisualDelta } from './npc-visual-live'; // ==== LEAD ====
 import { fidgetAt, greetStep, takeGreetStarted, villagerWorkForClip, villagerScene, type Fidget, type GreetState } from './npc-style';
+import { gestureAt, peopleGesture, peopleLook } from './people-motion';
 
 /**
  * WORLD N1 — a thin "alive" layer on top of the shared Poser for villagers (the hero's poses are untouched).
@@ -126,10 +127,11 @@ export function npcLife(
   s.fid += (fw - s.fid) * k;
   const w = s.fid;
 
-  let headY = P.headRY + s.look * 0.75;
-  let headX = P.headRX + s.lookP;
-  let torsoY = P.torsoRY + s.look * 0.25;
-  let torsoX = P.torsoRX;
+  const gaze = peopleLook(s.look, s.lookP);
+  let headY = P.headRY + gaze.headRY;
+  let headX = P.headRX + gaze.headRX;
+  let torsoY = P.torsoRY + gaze.torsoRY;
+  let torsoX = P.torsoRX + gaze.torsoRX;
   let torsoZ = P.torsoRZ;
   let sLx = P.sLx, sLz = P.sLz, sRx = P.sRx, sRz = P.sRz, sRy = P.sRy, sLy = P.sLy;
   let eLx = P.eLx, eRx = P.eRx;
@@ -203,13 +205,16 @@ export function npcLife(
     sLx = -.18; sLy = 0; sLz = .10; eLx = -.42;
     sRx = -.22; sRy = 0; sRz = -.10; eRx = -.46;
   } else if (anim === 'talk' && !work) {
-    // both hands speak: palms open toward the listener in turns, now and then a point toward the village
+    // Shared dialogue gestures (open hand, nod, point, shrug), sized by this villager's manner.
     const manner = s.manner;
-    const beat = Math.sin(s.t * 2.2 * manner.talkTempo + look.seed) * manner.talkAmplitude;
-    const point = Math.max(0, Math.sin(s.t * 0.37 * manner.talkTempo + look.seed) - 0.75) * 4 * manner.talkAmplitude; // a short point every ~17 s
-    sLx = -0.75 + Math.max(0, -beat) * 0.35; sLy = 0.35; sLz = 0.25 + manner.sideBias; eLx = -1.1 - Math.max(0, -beat) * 0.2;
-    sRx = -0.8 + Math.max(0, beat) * 0.35 - point * 0.6; sRy = -0.35 + point * 0.35; sRz = -0.25 - point * 0.2 + manner.sideBias; eRx = -1.05 + point * 0.8;
-    headX += Math.sin(s.t * 3.1 * manner.talkTempo + look.seed) * manner.nodAmplitude; // nods while speaking
+    const g = peopleGesture(gestureAt(s.t * manner.talkTempo, look.seed), s.t * manner.talkTempo, look.seed);
+    const amp = 0.75 + manner.talkAmplitude * 0.35;
+    sLx = g.sLx * amp; sLy = manner.sideBias; sLz = g.sLz * amp + manner.sideBias; eLx = g.eLx * amp;
+    sRx = g.sRx * amp; sRy = -manner.sideBias; sRz = g.sRz * amp; eRx = g.eRx * amp;
+    headX += g.headRX * amp + Math.sin(s.t * 3.1 * manner.talkTempo + look.seed) * manner.nodAmplitude * 4;
+    headY += g.headRY;
+    torsoX += g.torsoRX;
+    torsoY += g.torsoRY;
   }
 
   // ---- walk variety: elders swing their arms less, children skip
