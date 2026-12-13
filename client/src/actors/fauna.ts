@@ -531,6 +531,9 @@ export function npcClip(n: NpcState): string {
   return villagerClipIn(n); // ==== WORLD ==== N2/N3 (npc-style.ts: job motions, talk, sit / sleep at night)
 }
 
+/** H16 seat lock — do not retune past clearSaddle/withers trade. */
+export const RIDER_LIFT = 1.90;
+
 export class FaunaView {
   readonly group = new THREE.Group();
   private animals = new Map<string, THREE.Group>();
@@ -541,7 +544,6 @@ export class FaunaView {
   /** 0..3: raised by the draw-call governor to thin out NPCs/animals when the frame is over budget */
   pressure = 0;
 
-  /** Consume pending villager-greet positions (soft hello SFX). */
   // ==== LEAD begin: rider seat (owner: "the hero sits INSIDE the horse") ====
   private rideMesh: THREE.Group | null = null;
   /** Extra metres the ridden hero is lifted so the hips sit on the saddle.
@@ -549,13 +551,14 @@ export class FaunaView {
   riderLift(heroScaleY: number): number {
     const m = this.rideMesh;
     if (!m) return 0;
-    return Math.max(0, 1.90 * m.scale.y + 0.02 - 1.42 * heroScaleY);
+    return Math.max(0, RIDER_LIFT * m.scale.y + 0.02 - 1.42 * heroScaleY);
   }
   /** Mounted horse mesh (H16: keep opaque under camera fade for seat/rein reads). */
   riddenMesh(): THREE.Group | null {
     return this.rideMesh;
   }
   // ==== LEAD end ====
+  /** Consume pending villager-greet positions (soft hello SFX). */
   drainGreetPings(): { x: number; y: number; z: number }[] {
     if (!this.greetPings.length) return [];
     const q = this.greetPings;
