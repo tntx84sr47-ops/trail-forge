@@ -6,14 +6,16 @@
  * Lake reed beds stay with createReeds. This does not add meadow grass, flowers, shrubs, trees or sky.
  */
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { createHeightContext } from '@shared/terrain.ts';
 import type { MapId } from '@shared/types.ts';
-import { texture } from '../assets/loader.ts';
 import { applyWind } from './wind.ts';
 import {
   GROUND_FRAG,
   GROUND_NORM,
-  ROCK_FRAG,
+  GROUND_VERT,
+  REED_M,
   groundCaps,
   isSoftwareRenderer,
   pickGroundViews,
@@ -31,6 +33,7 @@ const MOVE = 14;
 export interface TerrainGroundHost {
   scene: THREE.Object3D;
   camera?: THREE.Camera;
+  drawCalls?: () => number;
   game: {
     state: {
       quality: string;
@@ -55,6 +58,7 @@ export interface TerrainGroundSnap {
   boulders: number;
   pebbles: number;
   reeds: number;
+  rocks: number;
   views: CamView[];
 }
 
@@ -66,61 +70,54 @@ export interface TerrainGround {
 
 const tmp = new THREE.Vector3();
 
-function rockGeometry(): THREE.BufferGeometry {
-  const g = new THREE.IcosahedronGeometry(1, 1);
-  const p = g.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i);
-    const y = p.getY(i);
-    const z = p.getZ(i);
-    const n = Math.abs(Math.sin(x * 8.2 + z * 6.4) * Math.cos(y * 5.1 + 1.7));
-    const s = 0.82 + n * 0.38;
-    const y2 = y < -0.15 ? y * 0.35 : y * (0.72 + n * 0.2);
-    p.setXYZ(i, x * s, y2, z * s * (0.9 + n * 0.2));
-  }
-  g.computeVertexNormals();
-  return g;
+const ROCK_FILES = ['./assets/ground/rocks/rock_09.glb', './assets/ground/rocks/rock_07.glb', './assets/ground/rocks/moon_rock_02.glb'];
+const STONE_MAX = 36;
+
+function cattailTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 256;
+  const g = c.getContext('2d');
+  if (!g) return new THREE.CanvasTexture(c);
+  g.clearRect(0, 0, 64, 256);
+  g.lineCap = 'round';
+  g.strokeStyle = '#2f6a34';
+  g.lineWidth = 5;
+  g.beginPath();
+  g.moveTo(30, 250);
+  g.quadraticCurveTo(38, 160, 28, 36);
+  g.stroke();
+  g.strokeStyle = '#4c8f3e';
+  g.lineWidth = 3;
+  g.beginPath();
+  g.moveTo(30, 210);
+  g.quadraticCurveTo(52, 160, 56, 88);
+  g.stroke();
+  g.beginPath();
+  g.moveTo(30, 190);
+  g.quadraticCurveTo(12, 150, 8, 100);
+  g.stroke();
+  g.fillStyle = '#6b4424';
+  g.beginPath();
+  g.ellipse(28, 30, 6, 18, -0.15, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = '#8a6238';
+  g.beginPath();
+  g.ellipse(28, 22, 4, 6, 0, 0, Math.PI * 2);
+  g.fill();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.needsUpdate = true;
+  return t;
 }
 
-function reedGeometry(): THREE.BufferGeometry {
-  const g = new THREE.CylinderGeometry(0.045, 0.07, 1.45, 5);
-  g.translate(0, 0.72, 0);
-  const p = g.attributes.position as THREE.BufferAttribute;
-  const col = new Float32Array(p.count * 3);
-  for (let i = 0; i < p.count; i++) {
-    const tip = p.getY(i) > 1.05;
-    col[i * 3] = tip ? 0.36 : 0.18;
-    col[i * 3 + 1] = tip ? 0.28 : 0.46;
-    col[i * 3 + 2] = tip ? 0.1 : 0.14;
-  }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  return g;
-}
-
-function shadeRock(mat: THREE.MeshStandardMaterial): void {
-  mat.customProgramCacheKey = () => 'tf-ground-rock';
-  mat.onBeforeCompile = (shader) => {
-    THREE.Material.prototype.onBeforeCompile.call(mat, shader, undefined as never);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 tfW;\nvarying vec3 tfNw;')
-      .replace(
-        '#include <project_vertex>',
-        `
-        #ifdef USE_INSTANCING
-          vec4 tfLocal = instanceMatrix * vec4(transformed, 1.0);
-          tfNw = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);
-        #else
-          vec4 tfLocal = vec4(transformed, 1.0);
-          tfNw = normalize(mat3(modelMatrix) * objectNormal);
-        #endif
-        tfW = (modelMatrix * tfLocal).xyz;
-        #include <project_vertex>
-        `,
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 tfW;\nvarying vec3 tfNw;')
-      .replace('#include <map_fragment>', ROCK_FRAG);
-  };
+function reedCards(): THREE.BufferGeometry {
+  const a = new THREE.PlaneGeometry(0.42, 1.55, 1, 3);
+  a.translate(0, 0.78, 0);
+  const b = new THREE.PlaneGeometry(0.36, 1.4, 1, 3);
+  b.rotateY(Math.PI / 2);
+  b.translate(0, 0.7, 0);
+  return mergeGeometries([a, b], false) ?? a;
 }
 
 export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
@@ -151,33 +148,32 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
 
   // Built on the first enabled frame. Low / software / ?ground=0 never add a mesh or patch the terrain shader.
   let group: THREE.Group | null = null;
-  let stones: THREE.InstancedMesh | null = null;
+  let stones: THREE.BatchedMesh | null = null;
+  let stoneIds: number[] = [];
+  let stoneGeos: number[] = [];
+  let rocks = 0;
   let reedMesh: THREE.InstancedMesh | null = null;
-  let stoneGeo: THREE.BufferGeometry | null = null;
   let reedGeo: THREE.BufferGeometry | null = null;
-  let stoneMat: THREE.MeshStandardMaterial | null = null;
   let reedMat: THREE.MeshStandardMaterial | null = null;
+  let reedTex: THREE.Texture | null = null;
   const dummy = new THREE.Object3D();
 
   const ensureMeshes = () => {
-    if (group && stones && reedMesh) return;
+    if (group && reedMesh) return;
     group = new THREE.Group();
     group.name = 'tf-terrain-ground';
-    const rockTex = texture('./assets/ground/rock_diff.jpg', { wrap: true, anisotropy: 4 });
-    stoneGeo = rockGeometry();
-    stoneMat = new THREE.MeshStandardMaterial({ color: 0x9a8d7c, map: rockTex, roughness: 0.96, metalness: 0.02 });
-    shadeRock(stoneMat);
-    stones = new THREE.InstancedMesh(stoneGeo, stoneMat, 64 + 72);
-    stones.name = 'tf-ground-stones';
-    stones.count = 0;
-    stones.castShadow = false;
+    const stoneMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.94, metalness: 0.02 });
+    stones = new THREE.BatchedMesh(STONE_MAX, 2200, 8000, stoneMat);
+    stones.name = 'glb-rocks';
+    stones.castShadow = true;
     stones.receiveShadow = true;
     stones.frustumCulled = false;
     stones.raycast = () => {};
-    reedGeo = reedGeometry();
-    reedMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.96 });
-    applyWind(reedMat, { height: 1.2, amp: 0.16 });
-    reedMesh = new THREE.InstancedMesh(reedGeo, reedMat, 36 * 3);
+    reedGeo = reedCards();
+    reedTex = cattailTexture();
+    reedMat = new THREE.MeshStandardMaterial({ map: reedTex, alphaTest: 0.4, roughness: 0.92, side: THREE.DoubleSide, color: 0xffffff });
+    applyWind(reedMat, { height: 1.5, amp: 0.22 });
+    reedMesh = new THREE.InstancedMesh(reedGeo, reedMat, 24 * 4);
     reedMesh.name = 'tf-ground-reeds';
     reedMesh.count = 0;
     reedMesh.castShadow = false;
@@ -186,6 +182,23 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     reedMesh.raycast = () => {};
     group.add(stones, reedMesh);
     ctx.scene.add(group);
+    const loader = new GLTFLoader();
+    void Promise.all(ROCK_FILES.map((url) => loader.loadAsync(url)))
+      .then((gltfs) => {
+        if (!stones) return;
+        for (const gltf of gltfs) {
+          let geo: THREE.BufferGeometry | null = null;
+          gltf.scene.traverse((o) => {
+            const m = o as THREE.Mesh;
+            if (m.isMesh && !geo) geo = m.geometry;
+          });
+          if (geo) stoneGeos.push(stones.addGeometry(geo));
+        }
+        rocks = stoneGeos.length;
+        for (let i = 0; i < STONE_MAX; i++) stoneIds.push(stones.addInstance(stoneGeos[i % stoneGeos.length]!));
+        built = false;
+      })
+      .catch((e) => console.warn('terrain-ground rocks', e));
   };
 
   const ensureQuery = (): GroundQuery => {
@@ -233,6 +246,10 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
         .replace('uniform float uDetail;', 'uniform float uDetail;\n        uniform float uTfGround;')
         .replace(FRAG_NEEDLE, `${GROUND_FRAG}\n        ${FRAG_NEEDLE}`)
         .replace(NORM_NEEDLE, `${NORM_NEEDLE}\n          ${GROUND_NORM}`);
+      if (shader.fragmentShader.includes('#define TF_W2')) shader.vertexShader = '#define TF_W2 1\n' + shader.vertexShader;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', `#include <common>\nuniform float uTfGround;\n#ifdef TF_W2\nuniform sampler2D uGround;\nuniform float uGroundHalf;\n#endif`)
+        .replace('#include <project_vertex>', `${GROUND_VERT}\n#include <project_vertex>`);
       patched = true;
     };
     m.needsUpdate = true;
@@ -255,38 +272,58 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
       off,
     });
 
-  const fill = (meshI: THREE.InstancedMesh, props: GroundProp[], blades: boolean) => {
+  const placeStone = (p: GroundProp, slot: number) => {
+    if (!stones || slot >= stoneIds.length || !stoneGeos.length) return;
+    const id = stoneIds[slot]!;
+    dummy.position.set(p.x, p.y, p.z);
+    dummy.rotation.set(p.tilt, p.yaw, p.tilt * 0.35);
+    dummy.scale.set(p.sx, p.sy, p.sz);
+    dummy.updateMatrix();
+    stones.setMatrixAt(id, dummy.matrix);
+    stones.setVisibleAt(id, true);
+  };
+
+  const fillReeds = (props: GroundProp[], x: number, z: number) => {
+    if (!reedMesh) return;
     let n = 0;
-    const limit = meshI.instanceMatrix.count;
+    const limit = reedMesh.instanceMatrix.count;
     for (const p of props) {
-      const copies = blades ? 3 : 1;
-      for (let c = 0; c < copies && n < limit; c++) {
-        const yaw = p.yaw + c * 2.094;
-        const oxp = blades ? Math.cos(yaw) * 0.16 : 0;
-        const ozp = blades ? Math.sin(yaw) * 0.16 : 0;
-        dummy.position.set(p.x + oxp, p.y, p.z + ozp);
-        dummy.rotation.set(p.tilt, yaw, p.tilt * 0.35);
-        dummy.scale.set(p.sx * (blades ? 0.85 + c * 0.08 : 1), p.sy * (blades ? 0.8 + c * 0.12 : 1), p.sz);
+      if ((p.x - x) ** 2 + (p.z - z) ** 2 > REED_M * REED_M) continue;
+      for (let c = 0; c < 4 && n < limit; c++) {
+        const yaw = p.yaw + c * 1.4;
+        dummy.position.set(p.x + Math.cos(yaw) * 0.22, p.y, p.z + Math.sin(yaw) * 0.22);
+        dummy.rotation.set(p.tilt * 0.4, yaw, 0);
+        const s = p.sy * (0.75 + c * 0.1);
+        dummy.scale.set(s, s, s);
         dummy.updateMatrix();
-        meshI.setMatrixAt(n++, dummy.matrix);
+        reedMesh.setMatrixAt(n++, dummy.matrix);
       }
     }
-    meshI.count = n;
-    meshI.visible = n > 0;
-    meshI.instanceMatrix.needsUpdate = true;
+    reedMesh.count = n;
+    reedMesh.visible = n > 0;
+    reedMesh.instanceMatrix.needsUpdate = true;
+    reeds = props.filter((p) => (p.x - x) ** 2 + (p.z - z) ** 2 <= REED_M * REED_M).length;
   };
 
   const rebuild = (x: number, z: number) => {
     const caps = groundCaps(ctx.game.state.quality);
     const props = planGroundProps(ensureQuery(), x, z, caps, (ctx.game.state.seed ?? 42) | 0);
-    const bs = props.filter((p) => p.kind === 'boulder');
-    const ps = props.filter((p) => p.kind === 'pebble');
+    const near = (p: GroundProp) => (p.x - x) ** 2 + (p.z - z) ** 2;
+    const bs = props.filter((p) => p.kind === 'boulder').sort((a, b) => near(a) - near(b)).slice(0, 22);
+    const ps = props.filter((p) => p.kind === 'pebble').sort((a, b) => near(a) - near(b)).slice(0, 12);
     const rs = props.filter((p) => p.kind === 'reed');
     boulders = bs.length;
     pebbles = ps.length;
-    reeds = rs.length;
-    if (stones) fill(stones, [...bs, ...ps], false);
-    if (reedMesh) fill(reedMesh, rs, true);
+    const shown = [...bs, ...ps].slice(0, STONE_MAX);
+    if (stones && stoneIds.length) {
+      for (let i = 0; i < stoneIds.length; i++) {
+        const p = shown[i];
+        if (p) placeStone(p, i);
+        else stones.setVisibleAt(stoneIds[i]!, false);
+      }
+      stones.visible = shown.length > 0;
+    }
+    fillReeds(rs, x, z);
     ox = x;
     oz = z;
     built = true;
@@ -301,17 +338,33 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     return { x: p.x, z: p.z };
   };
 
+  // wire.update runs before the frame snaps the free camera, so the scatter follows the camera after this
+  // frame returns (the position the picture is actually drawn from).
+  let pending = false;
+  const follow = () => {
+    pending = false;
+    if (!want()) return;
+    ensureMeshes();
+    bindMesh();
+    if (group) group.visible = true;
+    const f = focus();
+    if (!built || (f.x - ox) ** 2 + (f.z - oz) ** 2 > MOVE * MOVE) rebuild(f.x, f.z);
+    // One batched shadow. The draw governor's shadow-keep drops the 'rock' category first when the
+    // camp is over 146 calls, so this stays only while the frame has room.
+    const calls = ctx.drawCalls?.() ?? 0;
+    if (stones && calls > 0) stones.castShadow = calls < 132;
+  };
+
   const apply = (on: boolean) => {
     uniform.value = on ? 1 : 0;
     if (!on) {
       if (group) group.visible = false;
       return;
     }
-    ensureMeshes();
-    bindMesh();
-    if (group) group.visible = true;
-    const f = focus();
-    if (!built || (f.x - ox) ** 2 + (f.z - oz) ** 2 > MOVE * MOVE) rebuild(f.x, f.z);
+    if (!pending) {
+      pending = true;
+      queueMicrotask(follow);
+    }
   };
 
   const api: TerrainGround = {
@@ -326,10 +379,11 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     },
     dispose() {
       group?.removeFromParent();
-      stoneGeo?.dispose();
+      stones?.geometry.dispose();
+      (stones?.material as THREE.Material | undefined)?.dispose();
       reedGeo?.dispose();
-      stoneMat?.dispose();
       reedMat?.dispose();
+      reedTex?.dispose();
     },
     snapshot() {
       const mat = mesh?.material as THREE.Material | undefined;
@@ -341,6 +395,7 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
         boulders,
         pebbles,
         reeds,
+        rocks,
         views: views ?? [],
       };
     },
@@ -366,6 +421,9 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     },
     get reeds() {
       return reeds;
+    },
+    get rocks() {
+      return rocks;
     },
     get views() {
       return (views ??= pickGroundViews(ensureQuery()));

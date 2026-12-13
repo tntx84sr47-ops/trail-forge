@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createHeightContext } from '../shared/terrain.ts';
 import {
   GROUND_FRAG,
   GROUND_NORM,
-  ROCK_FRAG,
+  GROUND_VERT,
+  REED_M,
   bankSeeds,
   groundCaps,
   isSoftwareRenderer,
@@ -58,14 +60,16 @@ describe('terrain ground policy', () => {
 describe('terrain ground shader', () => {
   it('keeps the detail behind the uniform and avoids GLSL reserved words', () => {
     const banned = /\b(patch|sample|input|output|filter)\b/;
-    for (const src of [GROUND_FRAG, GROUND_NORM, ROCK_FRAG]) expect(src).not.toMatch(banned);
+    for (const src of [GROUND_FRAG, GROUND_NORM, GROUND_VERT]) expect(src).not.toMatch(banned);
     expect(GROUND_FRAG.trimStart().startsWith('if (uTfGround > 0.5)')).toBe(true);
-    expect(GROUND_NORM).toContain('uTfGround');
-    expect(GROUND_FRAG).toContain('tgCliff');
-    expect(GROUND_FRAG).toContain('tgPeb');
-    expect(GROUND_FRAG).toContain('tgReed');
-    expect(GROUND_FRAG).toContain('tgR1');
-    expect(GROUND_FRAG).toContain('texture2D(map, wp / 27.0)');
+    expect(GROUND_FRAG).not.toContain('wp / 27.0');
+    expect(GROUND_VERT).toContain('tgSteep');
+    expect(GROUND_VERT).toContain('smoothstep(0.16, 0.28');
+    expect(GROUND_VERT).not.toContain('texture2D');
+    expect(GROUND_FRAG).not.toContain('tfNoise');
+    expect(GROUND_NORM).not.toContain('tfNoise');
+    expect(GROUND_FRAG).not.toContain('tgR1');
+    expect(REED_M).toBe(40);
   });
 });
 
@@ -157,9 +161,29 @@ describe('terrain ground cameras', () => {
     expect(nearRoad).toBeTruthy();
     expect(nearRoad!.d).toBeLessThan(nearRoad!.road.halfWidth + 8);
     const cliff = views[3]!;
-    expect(slopeAt(q, cliff.at[0], cliff.at[2], 2)).toBeGreaterThan(0.28);
+    expect(slopeAt(q, cliff.at[0], cliff.at[2], 1.5)).toBeGreaterThan(0.28);
+    expect(road.eye[1] - q.heightAt(road.eye[0], road.eye[2])).toBeCloseTo(1.6, 1);
     const shore = views[2]!;
+    const nearReeds = planGroundProps(q, shore.eye[0], shore.eye[2], groundCaps('high'), 42).filter(
+      (p) => p.kind === 'reed' && Math.hypot(p.x - shore.eye[0], p.z - shore.eye[2]) <= REED_M,
+    );
+    expect(nearReeds.length).toBeGreaterThan(3);
     const bank = w.riverAt(shore.at[0], shore.at[2]);
     expect(bank && bank.d < bank.river.width).toBe(true);
+  });
+});
+
+describe('scanned rocks', () => {
+  it('ships three CC0 photoscans, each cut down for the phone', () => {
+    const src = JSON.parse(readFileSync('client/public/assets/ground/rocks/sources.json', 'utf8')) as {
+      rocks: { id: string; licence: string; tris: number; source: string }[];
+    };
+    expect(src.rocks.length).toBeGreaterThanOrEqual(3);
+    for (const r of src.rocks) {
+      expect(r.licence).toBe('CC0-1.0');
+      expect(r.source).toContain('polyhaven.com');
+      expect(r.tris).toBeGreaterThan(200);
+      expect(r.tris).toBeLessThanOrEqual(800);
+    }
   });
 });

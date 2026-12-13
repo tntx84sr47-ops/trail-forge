@@ -1,0 +1,33 @@
+{
+  "baked": "2026-12-13",
+  "targetTris": 700,
+  "rocks": [
+    {
+      "id": "rock_09",
+      "file": "rock_09.glb",
+      "author": "Jenelle van Heerden",
+      "licence": "CC0-1.0",
+      "source": "https://polyhaven.com/a/rock_09",
+      "tris": 700,
+      "error": 0.0098
+    },
+    {
+      "id": "rock_07",
+      "file": "rock_07.glb",
+      "author": "Jenelle van Heerden",
+      "licence": "CC0-1.0",
+      "source": "https://polyhaven.com/a/rock_07",
+      "tris": 700,
+      "error": 0.0143
+    },
+    {
+      "id": "moon_rock_02",
+      "file": "moon_rock_02.glb",
+      "author": "Rico Cilliers, Greg Zaal, Jenelle van Heerden",
+      "licence": "CC0-1.0",
+      "source": "https://polyhaven.com/a/moon_rock_02",
+      "tris": 700,
+      "error": 0.0116
+    }
+  ]
+}
