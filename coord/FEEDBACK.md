@@ -41,3 +41,33 @@ Append-only. One block per stage: what the owner will actually see, what is stil
 2. If the owner accepts ~20k more triangles, a second ring of needle cards would close the pine into a cone.
 3. Put the harvest-tree shadow back once something else in the camp drops two draws (the tent is still several).
 4. Let #1495 land; these cards are still on `tfwind-f-7-`.
+
+## 2026-12-13 — GROK — GX-FOREST fx (stacked on #1529)
+
+**What changed.** Still the phone path, Medium and above. `?forestfx=0` keeps the photographed trees and turns off the four additions. Nothing new is drawn for the wind.
+
+1. Wind. Trunks and branches bend, and the leaves shiver, in the vertex shader on the existing material. Rain makes the bend smaller and the shiver larger. A leaf card rotates as one piece, so a gust does not tear it into sparkles.
+2. Shadows. Lake alders and the trees you chop still do not cast a real shadow (that was the draw that paid for the alder mesh). They share one instanced dark disc on the ground. This camp frame had 17 of them, and the draw count went up by 1.
+3. Undergrowth. Ferns (ambientCG Leaf003), moss (ambientCG Moss001, new tile on the bottom of the atlas), fallen leaves, sticks and a bush are merged into the existing forest-dress mesh. No new material and no new draw. This view: 4 ferns, 4 moss patches, 4 leaf litters, 3 sticks, 2 logs, 1 stump, 19 saplings, 3 bushes.
+4. Close leaves. A tight sun-through term lights only the leaves aimed at the sky disc, and a per-tree hue shifts the greens. The first try lit the whole grove neon; this one does not.
+
+**Measured** at 956×440, `?gpu=1`, High, v2 seed 42, SwiftShader (not an iPhone frame time).
+
+- Blob crowns (`?forest=0`) → this forest: grove pixels moved **39.7%**, **22.4%** brighter, **9.9%** darker, sky corner **0**. Draws **172 → 179**. Triangles **870,043 → 754,387** (under the #1523 on number 767,573, and under 180 draws).
+- Wind, two frames, `state.wind` held at 1: **9.6%** of the grove moved, **3.8%** brighter, **3.1%** darker, draws stayed **179**. That is the vertex shader.
+- `?forestfx=0` → on: draws **176 → 177** (the disc), triangles **762,387 → 762,753** (the floor). Pixels moved **40.7%**, **18.2%** brighter, **13.4%** darker. Two page loads also move clouds, animals and the wind phase, so that share is larger than the floor and the discs alone.
+
+Shots: `docs/shots/forest-fx-off-956x440.png`, `docs/shots/forest-fx-on-956x440.png`, `docs/shots/forest-fx-close-956x440.png`.
+
+**Still weak.**
+- From the tent the floor does not read. The grass (another lane) is taller than the ferns, and a camera pushed at the slope went into the terrain, so I am not showing that frame. The counts are real; the camp picture is not a fern glade.
+- The shadow discs are under that same grass. The birch by the tent still casts a real shadow. You will not see the new discs until you stand at an alder or a tree you can chop, and even then the grass covers the centre of the disc.
+- Sun-through is a narrow cone on purpose. In the close shot the sun sits behind a birch and the leaves stay the photograph. On SwiftShader they do not glow. I would rather that than the neon grove.
+- Pines are still sprays of needles, not a timber wall.
+- Not seen on a real iPhone. The meadow is still purple here.
+
+**Proposals.**
+1. Shorten or part the grass in a metre around a trunk so the moss, the litter and the shadow disc can show. That is the grass lane's mesh, not this one.
+2. A CC0 needle photograph, if one turns up, still replaces the fan cut from Leaf001.
+3. Rain is in the shader (heavier bend, faster shiver) and in the unit curve. A rain screenshot needs the sky pinned, or the clouds move more than the leaves.
+4. Look at `?forestfx=0` against the default on a phone, at the camp birch and again under a pine. If the shiver feels like the whole crown twisting, the next change is a smaller leaf angle, not more cards.

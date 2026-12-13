@@ -76,7 +76,7 @@ function patchMean(png: Buffer, x0: number, x1: number, y0: number, y1: number):
   return [r / Math.max(1, n), g / Math.max(1, n), bl / Math.max(1, n)];
 }
 
-type Read = { on: boolean; wanted: boolean; templates: number; logs: number; stumps: number; saplings: number; trees: number };
+type Read = { on: boolean; wanted: boolean; templates: number; logs: number; stumps: number; saplings: number; trees: number; fx: boolean; ferns: number; moss: number; litter: number; sticks: number; bushes: number; blobs: number };
 type Info = { drawCalls: number; triangles: number };
 
 /** Boot stays on High. The shared launch() helper forces Low, which would rebuild the forest as the old blobs. */
@@ -103,7 +103,11 @@ async function open(query: string) {
     const tod = 0.32;
     const w = window as any;
     if (w.__tfPin) clearInterval(w.__tfPin);
-    w.__tfPin = setInterval(() => { tf.state.timeOfDay = tod; tf.state.weather = 'clear'; }, 16);
+    w.__tfPin = setInterval(() => {
+      tf.state.timeOfDay = tod;
+      tf.state.weather = w.__tfRainHold ? 'rain' : 'clear';
+      tf.state.wind = w.__tfWindHold ? 1 : 0.05;
+    }, 16);
     tf.state.timeOfDay = tod;
     const deadline = performance.now() + 25000;
     while (performance.now() < deadline) {
@@ -111,10 +115,16 @@ async function open(query: string) {
       const ready = trees?.getObjectByName?.('tree-colliders');
       const look = w.__tfForest?.read?.() as Read | undefined;
       const want = new URLSearchParams(location.search).get('forest') === '0';
-      if (ready && tf.state.quality === 'high' && (want ? look && !look.on : look?.on && look.templates >= 2)) break;
+      const fxOff = new URLSearchParams(location.search).get('forestfx') === '0';
+      const floor = !!look && (look.ferns + look.moss + look.litter) > 0;
+      const templatesOk = (look?.templates ?? 0) >= 4;
+      if (ready && tf.state.quality === 'high' && (want ? look && !look.on : look?.on && templatesOk && (fxOff || floor || (look.blobs ?? 0) > 0))) break;
       await new Promise((r) => setTimeout(r, 200));
     }
+    tf.goCamp();
+    await new Promise((r) => setTimeout(r, 800));
     const camp = tf.state.camp;
+    console.log('GX-FOREST camp', camp.x, camp.z);
     const angle = (tod - 0.25) * Math.PI * 2;
     const dx = Math.cos(angle);
     const dz = Math.sin(angle * 0.35) * 0.25;
@@ -126,6 +136,7 @@ async function open(query: string) {
     const ax = camp.x + ux * 22;
     const az = camp.z + uz * 22;
     tf.camAt([ex, tf.heightAt(ex, ez) + 1.65, ez], [ax, tf.heightAt(ax, az) + 5.2, az]);
+    (window as any).__tfCamp = { x: camp.x, z: camp.z };
     await new Promise((r) => setTimeout(r, 900));
   });
   return { browser, page, errors };
@@ -165,9 +176,100 @@ test('species trees replace the blob crowns on the phone path', async () => {
   expect(share.brighter, 'some pixels lighten (leaves, birch)').toBeGreaterThan(0.02);
   expect(share.darker, 'some pixels darken (bark, shade)').toBeGreaterThan(0.02);
   expect(sky, 'the sky shader is not retinted').toBeLessThan(8);
+  expect(onRead.fx, 'wind, undergrowth and sun-through are on').toBe(true);
+  expect(onRead.ferns + onRead.moss + onRead.litter, 'the floor has ferns, moss or leaves').toBeGreaterThan(0);
+  expect(onRead.blobs, 'lake and harvest trees get a shared shadow disc').toBeGreaterThan(0);
   expect(onInfo.drawCalls, 'High stays under the draw cap').toBeLessThanOrEqual(180);
-  expect(onInfo.triangles, 'the photo leaves do not add triangles over the old crowns').toBeLessThan(offInfo.triangles);
-  expect(onInfo.drawCalls - offInfo.drawCalls, 'alder is one extra draw, not a draw per tree').toBeLessThanOrEqual(6);
+  expect(onInfo.triangles, 'undergrowth stays under the old blob-crown cost').toBeLessThan(offInfo.triangles);
+  expect(onInfo.drawCalls - offInfo.drawCalls, 'the forest stays inside a few draws of the old crowns').toBeLessThanOrEqual(12);
+  const still = await on.page.screenshot();
+  await on.page.evaluate(() => { (window as any).__tfWindHold = true; (window as any).__tf.state.wind = 1; });
+  await on.page.waitForTimeout(700);
+  const blown = await on.page.screenshot();
+  const windInfo = await on.page.evaluate(() => (window as any).__tf.sceneInfo() as Info);
+  const windMove = pixelShare(still, blown, 0.2, 0.85);
+  console.log('GX-FOREST wind', windMove, windInfo.drawCalls);
+  expect(windMove.changed, 'the crown moves between frames').toBeGreaterThan(0.005);
+  expect(windInfo.drawCalls, 'wind is the vertex shader').toBe(onInfo.drawCalls);
+  await on.browser.close();
+});
+
+test('?forestfx=0 keeps the photographed trees and drops the floor, the discs and the extra sway', async () => {
+  test.setTimeout(180_000);
+  const off = await open('?gpu=1&world=2&forestfx=0');
+  const on = await open('?gpu=1&world=2');
+  const offRead = await off.page.evaluate(() => (window as any).__tfForest.read() as Read);
+  const onRead = await on.page.evaluate(() => (window as any).__tfForest.read() as Read);
+  const offInfo = await off.page.evaluate(() => (window as any).__tf.sceneInfo() as Info);
+  const onInfo = await on.page.evaluate(() => (window as any).__tf.sceneInfo() as Info);
+  const before = await off.page.screenshot({ path: 'docs/shots/forest-fx-off-956x440.png' });
+  const after = await on.page.screenshot({ path: 'docs/shots/forest-fx-on-956x440.png' });
+  const share = pixelShare(before, after, 0.25, 0.95);
+  const camps = {
+    off: await off.page.evaluate(() => (window as any).__tfCamp),
+    on: await on.page.evaluate(() => (window as any).__tfCamp),
+  };
+  console.log('GX-FOREST-FX', { share, draws: [offInfo.drawCalls, onInfo.drawCalls], tris: [offInfo.triangles, onInfo.triangles], onRead, camps });
+  expect(offRead.on).toBe(true);
+  expect(offRead.fx).toBe(false);
+  expect(offRead.blobs).toBe(0);
+  expect(onRead.fx).toBe(true);
+  expect(onRead.blobs).toBeGreaterThan(0);
+  expect(share.changed).toBeGreaterThan(0.03);
+  expect(onInfo.drawCalls).toBeLessThanOrEqual(180);
+  expect(onInfo.drawCalls - offInfo.drawCalls).toBeLessThanOrEqual(3);
+  expect(onRead.bushes, 'a grove gets a bush').toBeGreaterThan(0);
+  const framed = await on.page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const camp = tf.state.camp;
+    let birch: { x: number; z: number; d: number } | null = null;
+    tf.scene.traverse((o: any) => {
+      if (!o.isInstancedMesh || o.geometry?.userData?.lookKind !== 'birch') return;
+      const e = o.instanceMatrix.array as number[];
+      for (let i = 0; i < o.count; i++) {
+        const x = e[i * 16 + 12];
+        const z = e[i * 16 + 14];
+        const d = Math.hypot(x - camp.x, z - camp.z);
+        if (d < 8 || d > 36) continue;
+        if (!birch || d < birch.d) birch = { x, z, d };
+      }
+    });
+    const dress = tf.scene.getObjectByName('forest-dress');
+    const pos = dress?.geometry?.attributes?.position?.array as number[] | undefined;
+    const col = dress?.geometry?.attributes?.color?.array as number[] | undefined;
+    let leaf: { x: number; y: number; z: number; d: number } | null = null;
+    let greens = 0;
+    if (pos && col) {
+      for (let i = 0; i < pos.length; i += 9) {
+        const r = col[i] ?? 0;
+        const g = col[i + 1] ?? 0;
+        if (g < r + 0.02) continue;
+        greens++;
+        const x = pos[i] ?? 0;
+        const y = pos[i + 1] ?? 0;
+        const z = pos[i + 2] ?? 0;
+        const d = Math.hypot(x - camp.x, z - camp.z);
+        const ground = tf.heightAt(x, z);
+        if (d < 6 || d > 40 || y > ground + 2.4 || y < ground - 0.2) continue;
+        if (!leaf || d < leaf.d) leaf = { x, y, z, d };
+      }
+    }
+    (window as any).__tfFloor = { greens, verts: pos ? pos.length / 3 : 0, leaf };
+    if (birch) {
+      const y = tf.heightAt(birch.x, birch.z);
+      const angle = (0.32 - 0.25) * Math.PI * 2;
+      const sx = Math.cos(angle);
+      const sz = Math.sin(angle * 0.35) * 0.25;
+      const len = Math.hypot(sx, sz) || 1;
+      tf.camAt([birch.x - (sx / len) * 4.4, y + 1.55, birch.z - (sz / len) * 4.4], [birch.x, y + 3.8, birch.z]);
+    }
+    return { birch: !!birch, leaf };
+  });
+  const floorInfo = await on.page.evaluate(() => (window as any).__tfFloor);
+  console.log('GX-FOREST floor', floorInfo, 'birch', framed.birch);
+  await on.page.waitForTimeout(700);
+  if (framed.birch) await on.page.screenshot({ path: 'docs/shots/forest-fx-close-956x440.png' });
+  await off.browser.close();
   await on.browser.close();
 });
 

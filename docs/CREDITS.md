@@ -11,6 +11,7 @@ Every shipped art asset used by graphics pass **G**. Prefer CC0; fonts are OFL.
 | Nature trees / palms / bushes / rocks / plants / flowers GLB | `client/public/assets/nature/*.glb` | Quaternius Ultimate Nature Pack (trebeljahr mirror) | CC0 1.0 |
 | Forest bark colour + normal (pine) | `client/public/assets/textures/forest-atlas.png`, `forest-atlas_nor.png` | Poly Haven `pine_bark` 1k diff + nor_gl, checked 2026-12-13, https://polyhaven.com/a/pine_bark | CC0 1.0 |
 | Forest leaf photos (oak / birch / alder / palm / needle colour) | same atlas | ambientCG Leaf001, Leaf002, Leaf003 1K color + opacity, checked 2026-12-13, https://ambientcg.com/view?id=Leaf001 (Leaf002, Leaf003) | CC0 1.0 |
+| Forest moss (floor tile) | same atlas, bottom-left | ambientCG Moss001 1K color, checked 2026-12-13, https://ambientcg.com/view?id=Moss001 | CC0 1.0 |
 | Deer, Fox, Stag, Horse GLB | `client/public/assets/fauna/` | Quaternius Animals Pack | CC0 1.0 |
 | Adventurer / casual character GLB | `client/public/assets/characters/glb/` | Quaternius Modular Women | CC0 1.0 |
 | Jacqueline / Adam stylized portraits & clothes | `client/public/assets/characters/*` | Project original paint | CC0 via project |
