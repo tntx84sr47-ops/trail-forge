@@ -379,3 +379,4 @@
 2026-12-13 | LIVEOPS | test-order guard (module switches reset between tests) | @vitest/eslint-plugin (npm) | MIT | ~200 KB + eslint | REJECT | no rule for module state set in a test; the repo has no eslint; a 1 s TypeScript-API scan in check:fast + one vitest file instead |
 2026-12-13 | LIVEOPS | test-order guard | vitest unstubGlobals / restoreMocks (built in) | MIT | 0 | READ | resets vi.stubGlobal / vi.spyOn only, not our set*() switches; worth turning on if a lane starts stubbing globals |
 2026-12-13 | ITEMS | item provenance («bought in» on the card) | — (an existing optional field, no library fits a one-line mark) | — | 0 | n/a | no candidate needed |
+2026-12-13 | LIVEOPS | habitat triangle budget / far plants | three.js BatchedMesh + per-instance LOD (built in, r159+) | MIT | 0 | READ | a later far-plant ring (8–18 m) could use cheap billboards in one BatchedMesh; today InstancedMesh count + nearest-first trim is enough |
