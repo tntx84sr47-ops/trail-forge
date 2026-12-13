@@ -1,0 +1,92 @@
+{
+  "utc": "2026-12-13T12:16:24.566Z",
+  "opac": {
+    "translucent": [
+      {
+        "name": "quest-site-markers",
+        "opacity": [
+          0.75
+        ],
+        "parent": ""
+      },
+      {
+        "name": "",
+        "opacity": [
+          0.4
+        ],
+        "parent": ""
+      },
+      {
+        "name": "blob-shadow",
+        "opacity": [
+          0.32
+        ],
+        "parent": ""
+      },
+      {
+        "name": "blob-shadow",
+        "opacity": [
+          0.32
+        ],
+        "parent": ""
+      },
+      {
+        "name": "signpost-ghost",
+        "opacity": [
+          0.6
+        ],
+        "parent": "signposts"
+      },
+      {
+        "name": "smoke-0",
+        "opacity": [
+          0.10259549999999996
+        ],
+        "parent": "campfire"
+      },
+      {
+        "name": "smoke-1",
+        "opacity": [
+          0.07259549999999992
+        ],
+        "parent": "campfire"
+      },
+      {
+        "name": "smoke-2",
+        "opacity": [
+          0.04259549999999991
+        ],
+        "parent": "campfire"
+      },
+      {
+        "name": "smoke-3",
+        "opacity": [
+          0.012595500000000022
+        ],
+        "parent": "campfire"
+      },
+      {
+        "name": "flame",
+        "opacity": [
+          0.85
+        ],
+        "parent": "campfire"
+      }
+    ],
+    "count": 10
+  },
+  "pages_dispatch": false,
+  "verdict": "PASS \u2014 translucent are markers/shadows/ghosts only; no ridden horse/hero body fade",
+  "translucent_names": [
+    "quest-site-markers",
+    "",
+    "blob-shadow",
+    "blob-shadow",
+    "signpost-ghost",
+    "smoke-0",
+    "smoke-1",
+    "smoke-2",
+    "smoke-3",
+    "flame"
+  ]
+}
