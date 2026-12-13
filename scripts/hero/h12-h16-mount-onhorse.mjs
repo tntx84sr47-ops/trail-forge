@@ -156,6 +156,42 @@ const stats = await page.evaluate(() => ({
   playerMounted: window.__tf.state.player.mounted,
   ropes: window.__tfRopes ?? null,
 }));
+const seatProbe = await page.evaluate(() => {
+  const tf = window.__tf;
+  const st = tf.state;
+  const root = tf.scene.getObjectByName('char-hero-adult');
+  const h = st.horses.find((x) => x.mounted) ?? st.horses[0];
+  if (!root || !h) return null;
+  const wpos = (n) => {
+    const o = root.getObjectByName(n);
+    if (!o) return null;
+    return {
+      x: Math.round(o.matrixWorld.elements[12] * 1000) / 1000,
+      y: Math.round(o.matrixWorld.elements[13] * 1000) / 1000,
+      z: Math.round(o.matrixWorld.elements[14] * 1000) / 1000,
+    };
+  };
+  const pelvis = wpos('pelvis');
+  const thighL = wpos('thigh_l');
+  const thighR = wpos('thigh_r');
+  const calfL = wpos('calf_l');
+  const calfR = wpos('calf_r');
+  const footL = wpos('foot_l');
+  const footR = wpos('foot_r');
+  const barrelTopY = Math.round((h.y + 1.64) * 1000) / 1000;
+  const clearPelvis = pelvis ? Math.round((pelvis.y - barrelTopY) * 1000) / 1000 : null;
+  const kneeSpread = (calfL && calfR) ? Math.round(Math.abs(calfL.x - calfR.x) * 1000) / 1000 : null;
+  const thighSpread = (thighL && thighR) ? Math.round(Math.abs(thighL.x - thighR.x) * 1000) / 1000 : null;
+  return {
+    pelvis, thighL, thighR, calfL, calfR, footL, footR,
+    horseY: Math.round(h.y * 1000) / 1000,
+    barrelTopY,
+    clearPelvisM: clearPelvis,
+    kneeSpreadM: kneeSpread,
+    thighSpreadM: thighSpread,
+    riderLiftNote: '1.72',
+  };
+});
 const reinProbe = await page.evaluate(() => {
   const tf = window.__tf;
   const st = tf.state;
@@ -195,12 +231,13 @@ await writeFile(
     ropeStats,
     stats,
     reinProbe,
+    seatProbe,
     shots: ['mid', 'close', 'side', 'front', 'thigh'],
-    seat: 'astride + riderLift 1.72; horse back-offset 0.18; thigh Y56 (mid-barrel) + wide thigh/calf wrap',
+    seat: 'astride + riderLift 1.72; back-offset 0.18; thigh X62/Y66 kneeSpread 0.233 (wrap)',
     reins: 'short palm→withers tubes clamped to 0.16m (held-grip read)',
     fade: 'ridden horse skipped in fadeNearBodies (opaque seat read)',
     pages_dispatch: false,
   }, null, 2) + '\n',
 );
-console.log(JSON.stringify({ mounted, ropeStats, stats, reinProbe, pos }));
+console.log(JSON.stringify({ mounted, ropeStats, stats, reinProbe, seatProbe, pos }));
 await browser.close();

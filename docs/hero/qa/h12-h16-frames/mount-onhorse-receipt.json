@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T05:47:44.028Z",
+  "utc": "2026-12-13T06:19:53.609Z",
   "mounted": {
     "playerMounted": true,
     "horseMounted": true,
@@ -32,11 +32,54 @@
     }
   },
   "reinProbe": {
-    "gapHandLWithersM": 0.338,
-    "gapHandRWithersM": 0.338,
+    "gapHandLWithersM": 0.339,
+    "gapHandRWithersM": 0.339,
     "reinTubeLM": 0.16,
     "reinTubeRM": 0.16,
     "maxTubeM": 0.16
+  },
+  "seatProbe": {
+    "pelvis": {
+      "x": 42,
+      "y": 16.457,
+      "z": 38.006
+    },
+    "thighL": {
+      "x": 42.117,
+      "y": 16.445,
+      "z": 37.996
+    },
+    "thighR": {
+      "x": 41.883,
+      "y": 16.445,
+      "z": 37.996
+    },
+    "calfL": {
+      "x": 41.97,
+      "y": 16.027,
+      "z": 37.889
+    },
+    "calfR": {
+      "x": 42.203,
+      "y": 16.13,
+      "z": 37.9
+    },
+    "footL": {
+      "x": 41.892,
+      "y": 15.589,
+      "z": 37.762
+    },
+    "footR": {
+      "x": 42.471,
+      "y": 15.769,
+      "z": 37.781
+    },
+    "horseY": 14.643,
+    "barrelTopY": 16.283,
+    "clearPelvisM": 0.174,
+    "kneeSpreadM": 0.233,
+    "thighSpreadM": 0.234,
+    "riderLiftNote": "1.72"
   },
   "shots": [
     "mid",
@@ -45,7 +88,7 @@
     "front",
     "thigh"
   ],
-  "seat": "astride + riderLift 1.72; horse back-offset 0.18; thigh Y56 (mid-barrel) + wide thigh/calf wrap",
+  "seat": "astride + riderLift 1.72; back-offset 0.18; thigh X62/Y66 kneeSpread 0.233 (wrap)",
   "reins": "short palm→withers tubes clamped to 0.16m (held-grip read)",
   "fade": "ridden horse skipped in fadeNearBodies (opaque seat read)",
   "pages_dispatch": false

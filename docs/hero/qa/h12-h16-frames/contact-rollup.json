@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T07:20:00.000Z",
-  "tip": "23dd512fb",
+  "utc": "2026-12-13T06:20:00.000Z",
+  "tip": "PENDING_MOUNT_WRAP",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -25,17 +25,22 @@
     },
     "mount": {
       "reinProbe": {
-        "gapHandLWithersM": 0.338,
-        "gapHandRWithersM": 0.338,
+        "gapHandLWithersM": 0.339,
+        "gapHandRWithersM": 0.339,
         "reinTubeLM": 0.16,
         "reinTubeRM": 0.16,
         "maxTubeM": 0.16
       },
-      "note": "riderLift 1.72 seat clear + thigh Y56; withers traded vs 0.265"
+      "seatProbe": {
+        "clearPelvisM": 0.174,
+        "kneeSpreadM": 0.233,
+        "thighSpreadM": 0.234
+      },
+      "note": "riderLift 1.72 + thigh X62/Y66 wrap (knee 0.348\u21920.233); withers held 0.339"
     }
   },
   "pages_dispatch": false,
-  "note": "Pose session: carry under2 shelf; mount riderLift 1.72 clears barrel clip. Contact HOLD for H16.",
+  "note": "Pose session: carry under2 shelf; mount seat clear + thigh wrap X62/Y66. Contact HOLD for H16.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
