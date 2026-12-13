@@ -6,7 +6,7 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-gather.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-gather-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-gather-h12.glb",
-  "sha256": "89fff326f6fbe6fa85d687dcf14d54ca46d9660eac056044890f296a1e6d69c7",
+  "sha256": "e972e20c6e6c671356a141e9024614804d1f19968994e2ad9ff6c0e5e2b21975",
   "bytes": 3955472,
   "authoring": {
     "frame0": 0.0,
@@ -108,7 +108,7 @@
       {
         "bone": "index_01_r",
         "delta_deg": [
-          100.0,
+          108.0,
           0.0,
           0.0
         ],
@@ -118,7 +118,7 @@
       {
         "bone": "index_02_r",
         "delta_deg": [
-          94.0,
+          100.0,
           0.0,
           0.0
         ],
@@ -128,7 +128,7 @@
       {
         "bone": "index_03_r",
         "delta_deg": [
-          84.0,
+          92.0,
           0.0,
           0.0
         ],
@@ -138,7 +138,7 @@
       {
         "bone": "middle_01_r",
         "delta_deg": [
-          102.0,
+          104.0,
           0.0,
           0.0
         ],
@@ -148,7 +148,7 @@
       {
         "bone": "middle_02_r",
         "delta_deg": [
-          96.0,
+          98.0,
           0.0,
           0.0
         ],
@@ -158,7 +158,7 @@
       {
         "bone": "middle_03_r",
         "delta_deg": [
-          84.0,
+          88.0,
           0.0,
           0.0
         ],
@@ -168,7 +168,7 @@
       {
         "bone": "ring_01_r",
         "delta_deg": [
-          98.0,
+          100.0,
           0.0,
           0.0
         ],
@@ -178,7 +178,7 @@
       {
         "bone": "ring_02_r",
         "delta_deg": [
-          92.0,
+          94.0,
           0.0,
           0.0
         ],
@@ -188,7 +188,7 @@
       {
         "bone": "ring_03_r",
         "delta_deg": [
-          80.0,
+          84.0,
           0.0,
           0.0
         ],
@@ -198,7 +198,7 @@
       {
         "bone": "pinky_01_r",
         "delta_deg": [
-          92.0,
+          94.0,
           0.0,
           0.0
         ],
@@ -208,7 +208,7 @@
       {
         "bone": "pinky_02_r",
         "delta_deg": [
-          86.0,
+          88.0,
           0.0,
           0.0
         ],
@@ -218,7 +218,7 @@
       {
         "bone": "pinky_03_r",
         "delta_deg": [
-          76.0,
+          78.0,
           0.0,
           0.0
         ],
@@ -228,8 +228,8 @@
       {
         "bone": "thumb_01_r",
         "delta_deg": [
-          60.0,
-          78.0,
+          62.0,
+          80.0,
           24.0
         ],
         "mode": "quaternion_fcurve",
@@ -238,7 +238,7 @@
       {
         "bone": "thumb_02_r",
         "delta_deg": [
-          70.0,
+          72.0,
           18.0,
           0.0
         ],
@@ -248,7 +248,7 @@
       {
         "bone": "thumb_03_r",
         "delta_deg": [
-          62.0,
+          64.0,
           0.0,
           0.0
         ],

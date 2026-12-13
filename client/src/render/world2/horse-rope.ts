@@ -211,7 +211,7 @@ export class HorseRopes {
           const tz = witZ + rz * side * 0.08;
           const dx = tx - hand.x, dy = ty - hand.y, dz = tz - hand.z;
           const len = Math.hypot(dx, dy, dz) || 1;
-          const maxLen = 0.25; // short held rein — never a long float to the muzzle
+          const maxLen = 0.24; // short held rein — never a long float to the muzzle
           const s = Math.min(1, maxLen / len);
           return { x: hand.x + dx * s, y: hand.y + dy * s, z: hand.z + dz * s };
         };

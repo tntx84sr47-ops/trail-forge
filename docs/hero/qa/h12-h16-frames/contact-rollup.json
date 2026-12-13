@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T01:09:24.000Z",
-  "tip": "580e2a875",
+  "utc": "2026-12-13T02:15:13.000Z",
+  "tip": "PENDING",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -8,34 +8,34 @@
   },
   "clips": {
     "gather": {
-      "gapPalmSocketM": 0.082,
-      "tipIndex03": 0.017,
-      "tipMiddle03": 0.015
+      "gapPalmSocketM": 0.081,
+      "tipIndex03": 0.014,
+      "tipMiddle03": 0.016
     },
     "craft": {
-      "gapPalmSocketM": 0.077,
-      "tipIndex03": 0.016,
-      "tipMiddle03": 0.01
+      "gapPalmSocketM": 0.078,
+      "tipIndex03": 0.014,
+      "tipMiddle03": 0.011
     },
     "carry": {
       "gapHandAdamLegs": 0.142,
       "gapHandAdamTorso": 0.238,
       "gapHandAdam": 0.281,
-      "spreadNote": "support-shelf \u00b1136; BACK 0.006; legs 0.142; rear/side/3-4 cams"
+      "spreadNote": "support-shelf \u00b1136; BACK 0.006; legs 0.142"
     },
     "mount": {
       "reinProbe": {
         "gapHandLWithersM": 0.298,
         "gapHandRWithersM": 0.298,
-        "reinTubeLM": 0.25,
-        "reinTubeRM": 0.25,
-        "maxTubeM": 0.25
+        "reinTubeLM": 0.24,
+        "reinTubeRM": 0.24,
+        "maxTubeM": 0.24
       },
-      "note": "midline reins; clamp 0.25"
+      "note": "midline reins held; clamp 0.24; forward-reach attempt reverted"
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs~0.14 support-shelf + rear/side/3-4; W01 exclusion rules 45affb388; contact HOLD.",
+  "note": "Gather tips~1.4\u20131.6cm palm~8.1; craft tips~1.1\u20131.4; carry legs~0.14; reins clamp 0.24; contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
