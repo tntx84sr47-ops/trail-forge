@@ -19,6 +19,12 @@ export type ReinHands = {
   r: { x: number; y: number; z: number };
 };
 
+/** H16 held-rein max length — short grip read (was end-on paddles below ~0.22). */
+export const REIN_CLAMP_M = 0.40;
+export const REIN_WITHERS_Y = 1.78;
+export const REIN_WITHERS_FWD = 0.41;
+
+
 export class HorseRopes {
   readonly group = new THREE.Group();
   readonly stats = { segments: 0, rails: 0, reins: 0 };
@@ -192,9 +198,9 @@ export class HorseRopes {
         const rx = Math.cos(yaw), rz = -Math.sin(yaw); // right vector on XZ
         const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
         // Withers target — fwd 0.41 / y 1.78 after riderLift 1.90; tubes clamp 0.40
-        const witX = h.x + hy * 0.41;
-        const witY = h.y + 1.78;
-        const witZ = h.z + hz * 0.41;
+        const witX = h.x + hy * REIN_WITHERS_FWD;
+        const witY = h.y + REIN_WITHERS_Y;
+        const witZ = h.z + hz * REIN_WITHERS_FWD;
         let left = reinHands?.l;
         let right = reinHands?.r;
         if (!left || !right) {
@@ -211,7 +217,7 @@ export class HorseRopes {
           const tz = witZ + rz * side * 0.08;
           const dx = tx - hand.x, dy = ty - hand.y, dz = tz - hand.z;
           const len = Math.hypot(dx, dy, dz) || 1;
-          const maxLen = 0.40; // short held rein — never a long float to the muzzle
+          const maxLen = REIN_CLAMP_M; // short held rein — never a long float to the muzzle
           const s = Math.min(1, maxLen / len);
           return { x: hand.x + dx * s, y: hand.y + dy * s, z: hand.z + dz * s };
         };
