@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { assetUrl } from '../ui/art';
 import { texture, loadTexture } from '../assets/loader';
+import { bindPhoneClimate, climateU, syncPhoneClimate } from './phone-climate.ts';
+import { fx } from './fx.ts';
+import { windU } from './wind.ts';
 
 export interface SkyRig {
   group: THREE.Group;
@@ -30,6 +33,9 @@ export const SKY_GLSL = /* glsl */ `
   uniform float wNight, wDawn, wDay, wSunset, wStorm;
   uniform float offDawn, offSunset, offOther;
   uniform sampler2D texNight, texDawn, texDay, texSunset, texStorm;
+  uniform float tfSkyCloud;
+  uniform vec2 tfSkyWind;
+  uniform float tfSkyTime;
   vec3 tfSkyColor(vec3 n) {
     float h = n.y;
     float t = max(pow(max(h + offset, 0.0), exponent), 0.0);
@@ -54,6 +60,18 @@ export const SKY_GLSL = /* glsl */ `
       if (wStorm > 0.002) pano += texture2D(texStorm, vec2(u + offOther, v)).rgb * wStorm;
       float k = smoothstep(-0.02, 0.1, h) * 0.92;
       col = mix(col, pano, k);
+    }
+    // GX-CLIMATE: drifting cloud layer in the dome (ALU, 0 extra draws). Off when tfSkyCloud is 0.
+    if (tfSkyCloud > 0.001) {
+      vec2 cuv = n.xz / max(abs(n.y) + 0.12, 0.16);
+      cuv += tfSkyWind * tfSkyTime * 0.02;
+      float n1 = sin(cuv.x * 1.65 + cuv.y * 1.05) * 0.52 + sin(cuv.x * 2.9 - cuv.y * 1.8 + 1.4) * 0.38;
+      float n2 = sin(cuv.x * 5.4 + cuv.y * 4.2 + tfSkyTime * 0.08) * 0.22;
+      float cover = smoothstep(-0.05, 0.42, n1 + n2);
+      float layer = cover * smoothstep(-0.02, 0.08, h) * tfSkyCloud;
+      vec3 cCol = mix(col * vec3(0.55, 0.60, 0.68), col * vec3(1.12, 1.06, 0.98) + sunColor * 0.12, 0.28 + 0.5 * glow);
+      col *= 1.0 - layer * 0.62;
+      col = mix(col, cCol, clamp(layer * 0.35, 0.0, 0.55));
     }
     return col;
   }
@@ -151,6 +169,9 @@ export function createSky(scene: THREE.Scene): SkyRig {
       texDay: { value: null },
       texSunset: { value: null },
       texStorm: { value: null },
+      tfSkyCloud: climateU.cloud,
+      tfSkyWind: climateU.wind,
+      tfSkyTime: climateU.time,
     },
     vertexShader: `
       varying vec3 vWorld;
@@ -249,6 +270,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
   // Exponential fog tinted to sky bottom — atmospheric haze, not grey soup
   scene.fog = new THREE.FogExp2(0xd2e4c8, 0.00078);
   scene.add(group);
+  bindPhoneClimate(skyMat);
 
   return {
     group,
@@ -259,6 +281,8 @@ export function createSky(scene: THREE.Scene): SkyRig {
     uniforms: skyMat.uniforms,
     celestial,
     update(timeOfDay, cameraPos, quality: 'low' | 'medium' | 'high' | 'ultra' = 'high', weather = 'clear') {
+      const search = typeof location !== 'undefined' ? location.search : '';
+      syncPhoneClimate(quality, weather, timeOfDay, fx.wet.value, fx.rain.value, search, quality === 'low');
       const angle = (timeOfDay - 0.25) * Math.PI * 2;
       const sunDist = 180;
       const sx = Math.cos(angle) * sunDist;
@@ -357,11 +381,13 @@ export function createSky(scene: THREE.Scene): SkyRig {
       U.offOther.value = timeOfDay * 0.35;
 
       const showClouds = quality !== 'low' && day > 0.12;
+      const windAng = Math.atan2(windU.dir.value.y, windU.dir.value.x);
+      const drift = climateU.cloud.value > 0.001 ? fx.time.value * (0.06 + 0.12 * windU.str.value) + windAng : timeOfDay * 0.4;
       for (let i = 0; i < clouds.length; i++) {
         const c = clouds[i]!;
         c.visible = showClouds && cloudReady[i]!;
         if (!c.visible) continue;
-        const ang = (i / clouds.length) * Math.PI * 2 + timeOfDay * 0.4;
+        const ang = (i / clouds.length) * Math.PI * 2 + drift;
         c.position.set(
           cameraPos.x + Math.cos(ang) * (240 + (i % 4) * 40),
           cameraPos.y + 75 + (i % 5) * 10,

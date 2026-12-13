@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { fx } from './fx.ts';
 import { phoneWater } from './phone-water-model.ts';
+import { bindWaterClimate } from './phone-climate.ts';
 
 const U = { art: { value: 0 } };
 const hooked = new WeakSet<THREE.ShaderMaterial>();
@@ -31,13 +32,14 @@ export function installPhoneWater(water: THREE.Group): void {
   if (!f.includes(BODY) || !f.includes(FRES) || !f.includes(DAY)) return;
   hooked.add(m);
   m.uniforms.tfWater = U.art;
+  bindWaterClimate(m);
   m.fragmentShader =
-    'uniform float tfWater;\n' +
+    'uniform float tfWater;\nuniform float tfClimaRain;\n' +
     f
       .replace(FRES, `fres = mix(clamp(fres + 0.06, 0.0, 1.0), 0.0204 + 0.9796 * pow(1.0 - max(dot(n, v), 0.0), 5.0), tfWater);`)
       .replace(
         BODY,
-        `${BODY} if (tfWater > 0.5) { vec3 tr = exp(-vec3(0.32, 0.14, 0.07) * depth); body = uShallow * tr + uDeep * (vec3(1.0) - tr); }`,
+        `${BODY} if (tfWater > 0.5) { vec3 tr = exp(-vec3(0.32, 0.14, 0.07) * depth); body = uShallow * tr + uDeep * (vec3(1.0) - tr); } body *= 1.0 - 0.16 * tfClimaRain;`,
       )
       .replace(
         DAY,
