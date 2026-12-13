@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T10:00:00.000Z",
-  "tip": "c6a516d01",
+  "utc": "2026-12-13T09:42:53.000Z",
+  "tip": "a3cd85be7",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -46,7 +46,7 @@
   "liveVisual": {
     "seat": "PASS-ish at 1.90 (thighs visible; was sunk at 1.72/1.78)",
     "reins": "PASS lines at clamp 0.40 (was end-on paddles at 0.16-0.22)",
-    "errorToast": "unreproduced in headless mount path; live click still shows toast intermittently"
+    "errorToast": "FIXED \u2014 setPointerCapture InvalidStateError on lookPad/stick/orbs (CDP/synthetic); try/catch + __tfLastError"
   },
   "wrapEvidence": [
     "mount-live-rein40-side.png",
@@ -57,7 +57,17 @@
   "batchSession": true,
   "w01": {
     "branch": "cursor/w01-hist-geo-gis-d20c",
-    "tip": "4d4c0d01",
-    "r40": "HOLD"
+    "tip": "aca742c84",
+    "r40": "HOLD \u2014 specialist ask + HOLD snapshot"
+  },
+  "errorToastFix": {
+    "rootCause": "InvalidStateError: setPointerCapture on lookPad/stickZone/orbs under CDP/synthetic pointerdown",
+    "wasNot": "setFromMatrixPosition null matrixWorld (that path was defensive-only)",
+    "files": [
+      "client/src/ui/hud.ts",
+      "client/src/main.ts",
+      "client/src/actors/hero-glb-live.ts"
+    ],
+    "verify": "playwright click grid \u2014 toastHidden true, pageerrors []"
   }
 }
