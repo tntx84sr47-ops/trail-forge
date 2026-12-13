@@ -388,3 +388,5 @@
 2026-12-13 | LIVEOPS | hero/horse art distance LOD (HERO-TRIS) | gltf-transform simplify (meshoptimizer) | MIT | dev-only | READ | offline mid/far levels for GLB art if LEAD/HERO want baked LODs |
 2026-12-13 | LIVEOPS | phone sun shadows (GFX-SHADOW-KEEP) | three.js CSM (examples/jsm/csm) | MIT | in three | READ | crisper near shadows but one shadow pass per cascade = more draw calls; the phone needs fewer |
 2026-12-13 | LIVEOPS | phone sun shadows (GFX-SHADOW-KEEP) | pmndrs postprocessing (SSAO/N8AO) | Zlib/MIT | ~60 KB | READ | contact-shadow feel, but needs a composer, which phones (mobileUa) do not run |
+2026-12-13 | ITEMS/GFX | film grade (GFX-1) | three.js CustomToneMapping (ShaderChunk tonemapping_pars_fragment) | MIT | in three | ADOPT | split-tone + vibrance + S-curve after ACES inside the tone mapping: 0 extra passes or draws, runs on the phone, where no composer runs |
+2026-12-13 | ITEMS/GFX | film grade (GFX-1) | pmndrs postprocessing LUT3DEffect / three LUTPass | Zlib/MIT | ~60 KB + LUT | READ | a 3D LUT needs a composer pass and a texture; the phone runs no composer |

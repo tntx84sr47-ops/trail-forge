@@ -151,6 +151,7 @@ import { lastPlayedWorld, newestAutosaveCode, setAutosaveWorld } from './save/id
 import { craftStyle, craftTool } from './actors/craft-motion'; // ==== ITEMS ==== OD-2c
 import { setVillagerScene } from './actors/npc-style'; // N3
 import { questSpeaker } from './actors/npc-speaker'; // ==== LEAD ==== D-2b
+import { installFilmGrade, filmGradeActive } from './render/film-grade.ts'; // ==== ITEMS ==== GFX-1 film grade
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -414,6 +415,7 @@ const isSoftware =
   !forceGpuPath &&
   (/swiftshader|llvmpipe|software/i.test(String(gl.getParameter(gl.RENDERER) || '')) ||
     navigator.userAgent.includes('HeadlessChrome'));
+installFilmGrade(renderer, location.search); // ==== ITEMS ==== GFX-1: ACES + film grade in the tone mapping (0 passes / draws); ?grade=0 off
 
 let composer: EffectComposer | null = null;
 let ssaoPass: SSAOPass | null = null;
@@ -1870,7 +1872,7 @@ function frame(now: number) {
     ssaoPass?.enabled &&
     !mobileUa
   );
-  const cStr = contrastStrength(game.state.quality, gfx.p.soft);
+  const cStr = contrastStrength(game.state.quality, gfx.p.soft) * (filmGradeActive() ? 0 : 1); // ==== ITEMS ==== GFX-1: the grade's S-curve replaces the linear contrast (magenta shade)
   const wantContrast = cStr > 0 && !isSoftware && !game.state.batterySaver && !mobileUa;
   // G182: phone skips ShaderPass — CSS contrast on the canvas instead
   const phoneContrast = mobileUa && cStr > 0 && !game.state.batterySaver;
