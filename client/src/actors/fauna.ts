@@ -497,8 +497,8 @@ export function createHorseMesh(): THREE.Group {
   breast.position.set(0.35, 1.15, 0);
   const bagL = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.26, 0.2, 2, 2, 2), M(0x4a3020)));
   const bagR = bagL.clone();
-  bagL.position.set(-0.45, 1.4, 0.32);
-  bagR.position.set(-0.45, 1.4, -0.32);
+  bagL.position.set(-0.45, 1.4, 0.26);
+  bagR.position.set(-0.45, 1.4, -0.26);
   const bedroll = addShadow(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.55, 10), M(0x5a6a4a)));
   bedroll.rotation.z = Math.PI / 2;
   bedroll.position.set(-0.55, 1.72, 0);
