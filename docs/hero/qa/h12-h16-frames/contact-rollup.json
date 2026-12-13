@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T08:50:00.000Z",
-  "tip": "8e12ec031",
+  "utc": "2026-12-13T09:05:00.000Z",
+  "tip": "PENDING",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -27,22 +27,23 @@
     },
     "mount": {
       "reinProbe": {
-        "gapHandLWithersM": 0.276,
-        "gapHandRWithersM": 0.276,
+        "gapHandLWithersM": 0.27,
+        "gapHandRWithersM": 0.27,
         "reinTubeLM": 0.16,
         "reinTubeRM": 0.16,
         "maxTubeM": 0.16
       },
       "seatProbe": {
-        "clearPelvisM": 0.174,
+        "clearPelvisM": 0.233,
+        "clearSaddleM": 0.08,
         "kneeSpreadM": 0.233,
         "footSpreadM": 0.276
       },
-      "note": "witY 1.62; thigh X62/Y66; calf X-40; pelvis 0; LoopOnce hold"
+      "note": "riderLift 1.78 (~8cm saddle clear; 1.72 was ~2cm); witY 1.70; thicker reins 0.048; thigh/calf/pelvis pack held"
     }
   },
   "pages_dispatch": false,
-  "note": "Long batch: carry shelf+lean; mount seat/wrap/calf/pelvis/withers/hold. Contact HOLD for H16 visual.",
+  "note": "Live visual: 1.72 sunk in saddle. Raised to 1.78 + brighter thicker reins. Contact HOLD for H16.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
@@ -56,5 +57,10 @@
     "branch": "cursor/w01-hist-geo-gis-d20c",
     "tip": "792c7f695",
     "r40": "HOLD"
-  }
+  },
+  "liveEvidence": [
+    "mount-live-side34-956.png",
+    "mount-live-reins-crop.png",
+    "mount-live-reins-fp.png"
+  ]
 }

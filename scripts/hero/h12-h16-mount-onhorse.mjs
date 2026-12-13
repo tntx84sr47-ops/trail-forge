@@ -179,17 +179,21 @@ const seatProbe = await page.evaluate(() => {
   const footL = wpos('foot_l');
   const footR = wpos('foot_r');
   const barrelTopY = Math.round((h.y + 1.64) * 1000) / 1000;
+  const saddleTopY = Math.round((h.y + 1.66 * 1.08) * 1000) / 1000;
   const clearPelvis = pelvis ? Math.round((pelvis.y - barrelTopY) * 1000) / 1000 : null;
+  const clearSaddle = pelvis ? Math.round((pelvis.y - saddleTopY) * 1000) / 1000 : null;
   const kneeSpread = (calfL && calfR) ? Math.round(Math.abs(calfL.x - calfR.x) * 1000) / 1000 : null;
   const thighSpread = (thighL && thighR) ? Math.round(Math.abs(thighL.x - thighR.x) * 1000) / 1000 : null;
   return {
     pelvis, thighL, thighR, calfL, calfR, footL, footR,
     horseY: Math.round(h.y * 1000) / 1000,
     barrelTopY,
+    saddleTopY,
     clearPelvisM: clearPelvis,
+    clearSaddleM: clearSaddle,
     kneeSpreadM: kneeSpread,
     thighSpreadM: thighSpread,
-    riderLiftNote: '1.72',
+    riderLiftNote: '1.78',
   };
 });
 const reinProbe = await page.evaluate(() => {
@@ -200,7 +204,7 @@ const reinProbe = await page.evaluate(() => {
   if (!root || !h) return null;
   const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
   // Match horse-rope withers target (closer seat — was 0.55/1.5)
-  const wit = { x: h.x + hy * 0.41, y: h.y + 1.62, z: h.z + hz * 0.41 };
+  const wit = { x: h.x + hy * 0.41, y: h.y + 1.7, z: h.z + hz * 0.41 };
   const handLen = (bone) => {
     const o = root.getObjectByName(bone);
     if (!o) return null;

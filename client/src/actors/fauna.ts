@@ -549,7 +549,7 @@ export class FaunaView {
   riderLift(heroScaleY: number): number {
     const m = this.rideMesh;
     if (!m) return 0;
-    return Math.max(0, 1.72 * m.scale.y + 0.02 - 1.42 * heroScaleY);
+    return Math.max(0, 1.78 * m.scale.y + 0.02 - 1.42 * heroScaleY);
   }
   /** Mounted horse mesh (H16: keep opaque under camera fade for seat/rein reads). */
   riddenMesh(): THREE.Group | null {
