@@ -91,3 +91,19 @@ Owner approved the parallel split at 12:11 ET. Six independent Dot workers start
 - W04 isolated actor seam: 2/2 Family/Hardcore with full constructor reloads, one actual craft, and wrong-map/actor/range refusals. Test-only actor, not registered NPC.
 - W02 local approach: native non-builder arrival passes at 0.59 m and refuses at 0.61 m. This is not player talk/craft authority or GPS.
 - ART deer: changing scale alone worsened modeled foot slip in both detail tiers at the existing game speed. Keep asset candidate held rather than shipping the scale-only change.
+
+
+## Expanded map, art and suggestion production — 2026-12-13
+
+Owner requested a larger throughput batch at 12:18 ET, building on the prior dispatch. Dot assigned six actual independent workers; the lane names below identify where production handoff belongs, not which external chats are running. Reuse the existing suggestion IDs, canonical status files and project owners. Scan official statuses and recent source before each item. No new master assets, new tracker, duplicate W10 work, or production `main` writes.
+
+| Block | Deliverable | Acceptance |
+|---|---|---|
+| WORLD / map navigation | `S-88da906` staged straw-target touch-to-walk plus `S-bc4f44a` village crate provenance label. | Actual child map/touch, hidden target cannot trigger, stable/companion and map goal control; crate label derives from existing known origin, unknown stays unknown. |
+| ART / visual quality | `S-85bb0f8` near-house surface pilot, `S-54a036b` Golden comparison, `S-07c7e30` readable size, `S-cbc4ab3` icon-led legend. | Matched camera/lighting and capture, actual 956×440; 24/48px check with a text alternative; separate review-only B01 render from engine placement, no new terrain shader. |
+| G6 / phone framing | `S-a16d815` camp arrival/obstruction, `S-08589ca` mobile readability/Skip/co-op state, `S-222746a` Goal card safe band. | Real-seed visible overlays, no forced autoplay/hidden controls; actual touch hit-test and matched captions/safe band. Keep owner-paused story policy intact. |
+| W04 / optional family play | `S-bb2781b` feeding Lakeside, `S-9554508` comparing stall prices, existing economy only. | Explore an authoritative feeding event and one-time quest credit without approving reward or cost. Price view only from comparable live offers for the same item/grade. No new inventory, economy, animal AI, or save schema. |
+| W01/W02 / atlas expansion | Florentia city approach and theatre interpretation, then a period-matched Varignano expansion candidate. | Produce a provenance/route evidence overlay or exact portable test; separate known/unknown and Roman reception from medieval/geographic assumptions. R40 and ground placement still gated. |
+| I02 / suggestion and Family QA | Audit the 11 canonical suggestions for duplicates, completed work and ownership; add two candidate next items only when source proves distinct. | Link exact evidence and success conditions; independently diagnose live Family runner stage, not infer device/room success from units. |
+
+Each block delivers one executable packet with exact result, test and remaining owner step. When a historical/owner/device gate prevents implementation, run the independent part in the same block rather than assigning another owner a duplicate. Existing first-route acceptance continues; production approval and merge stay with Cursor Lead.
