@@ -18,27 +18,29 @@
       "adamCalls": 0,
       "error": ""
     },
+    "frameDraws": 1,
     "errors": []
   },
   "after": {
     "hero": {
-      "tris": 32224,
+      "tris": 31376,
       "calls": 16
     },
     "adam": {
-      "tris": 32849,
+      "tris": 32150,
       "calls": 16
     },
     "look": {
       "hero": "ready",
       "adam": "ready",
       "tier": "near",
-      "heroTris": 32224,
-      "adamTris": 32849,
+      "heroTris": 31376,
+      "adamTris": 32150,
       "heroCalls": 16,
       "adamCalls": 16,
       "error": ""
     },
+    "frameDraws": 1,
     "errors": []
   }
 }

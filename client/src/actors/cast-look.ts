@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import type { CharacterRig } from './character.ts';
-import { castLookOn, castTier, talkOpen, type CastTier } from './cast-look-model.ts';
+import { castLookOn, castTier, gazeYaw, talkOpen, visemeOf, type CastTier } from './cast-look-model.ts';
 import { questWho } from './npc-speaker.ts';
 
 export { castLookOn };
@@ -141,6 +141,10 @@ const jawDelta = new THREE.Quaternion();
 const jawAxis = new THREE.Vector3(1, 0, 0);
 const fingerDelta = new THREE.Quaternion();
 const fingerAxis = new THREE.Vector3(1, 0, 0);
+const spreadAxis = new THREE.Vector3(0, 0, 1);
+const gazeFrom = new THREE.Vector3();
+const gazeTo = new THREE.Vector3();
+const gazeUp = new THREE.Vector3(0, 1, 0);
 
 function dressMaterial(m: THREE.MeshStandardMaterial): THREE.Material {
   const n = m.name;
@@ -169,13 +173,14 @@ function dressMaterial(m: THREE.MeshStandardMaterial): THREE.Material {
     const cut = n.startsWith('H_HairCards') || n.startsWith('H_Brows') || n.startsWith('H_Lashes');
     const hair = new THREE.MeshPhysicalMaterial({
       map: m.map,
-      color: m.color,
+      color: n.startsWith('H_HairCards') ? m.color.clone().multiplyScalar(0.72) : m.color,
       roughness: cut ? 0.72 : 0.55,
       metalness: 0,
       anisotropy: cut ? 0.28 : 0.12,
       anisotropyRotation: 1.2,
       transparent: false,
-      alphaTest: cut ? 0.35 : 0,
+      alphaTest: cut ? 0.22 : 0,
+      alphaToCoverage: cut,
       side: THREE.DoubleSide,
       name: m.name,
     });
@@ -224,16 +229,27 @@ function dressMaterial(m: THREE.MeshStandardMaterial): THREE.Material {
   return m;
 }
 
-function curlFingers(model: THREE.Object3D): void {
-  // Local +X is the bend axis on this rig (bone +Y runs toward the fingertip).
+function poseHands(model: THREE.Object3D): void {
+  // A relaxed open hand, turned out from the vest. Local +X bends the finger; local Z spreads it.
+  const spread: Record<string, number> = { index: 0.2, middle: 0.02, ring: -0.14, pinky: -0.28, thumb: 0.42 };
   for (const side of ['l', 'r']) {
-    for (const name of ['index', 'middle', 'ring', 'pinky', 'thumb']) {
+    const sign = side === 'l' ? 1 : -1;
+    const hand = model.getObjectByName(`hand_${side}`) as THREE.Bone | undefined;
+    if (hand?.isBone) {
+      fingerDelta.setFromAxisAngle(spreadAxis, 0.42 * sign);
+      hand.quaternion.multiply(fingerDelta);
+    }
+    for (const name of Object.keys(spread)) {
       for (let i = 1; i <= 3; i++) {
         const bone = model.getObjectByName(`${name}_0${i}_${side}`) as THREE.Bone | undefined;
         if (!bone?.isBone) continue;
-        const bend = name === 'thumb' ? 0.32 : 0.18 + i * 0.16;
-        fingerDelta.setFromAxisAngle(fingerAxis, bend);
+        const curl = name === 'thumb' ? 0.1 : 0.04 + i * 0.03;
+        fingerDelta.setFromAxisAngle(fingerAxis, curl);
         bone.quaternion.multiply(fingerDelta);
+        if (i === 1) {
+          fingerDelta.setFromAxisAngle(spreadAxis, spread[name] * sign);
+          bone.quaternion.multiply(fingerDelta);
+        }
       }
     }
   }
@@ -249,29 +265,60 @@ function upgradePeopleMaterials(model: THREE.Object3D): void {
   });
 }
 
+function spokenLine(): string {
+  if (typeof document !== 'undefined') {
+    const el = document.querySelector('.story-subs');
+    const text = el?.textContent?.trim();
+    if (text) return text;
+  }
+  const key = (window as unknown as { __tf?: { state?: { dialog?: { lineKey?: string } } } }).__tf?.state?.dialog?.lineKey;
+  return typeof key === 'string' ? key : '';
+}
+
 function lifeOn(model: THREE.Object3D, now: number, who: 'hero' | 'adam'): void {
   const speaker = questWho();
   const dialogOn = typeof window !== 'undefined' && !!(window as unknown as { __tf?: { state?: { dialog?: unknown } } }).__tf?.state?.dialog;
   const speaking = speaker === who;
-  const listening = !speaking && dialogOn && (who === 'hero' || speaker == null);
+  const listening = !speaking && dialogOn;
   const period = speaking ? 2200 : 4200;
   const blink = (now % period) / 1000;
   const shut = blink > period / 1000 - 0.28 && blink < period / 1000 - 0.04
     ? Math.sin((blink - (period / 1000 - 0.28)) / 0.24 * Math.PI) : 0;
   lid.value = shut;
+  const vis = speaking ? visemeOf(spokenLine(), now) : { jaw: talkOpen(speaking, listening, now), brow: 0 };
   const jaw = model.getObjectByName('jaw');
   if (jaw) {
     const rest = (jaw.userData.restQ ?? (jaw.userData.restQ = jaw.quaternion.clone())) as THREE.Quaternion;
-    jawDelta.setFromAxisAngle(jawAxis, talkOpen(speaking, listening, now));
+    jawDelta.setFromAxisAngle(jawAxis, vis.jaw);
     jaw.quaternion.copy(rest).multiply(jawDelta);
   }
-  // A small side glance while this person has the line. Idle eyes stay at rest.
-  const glance = speaking ? Math.sin(now / 700) * 0.12 : 0;
+  for (const side of ['l', 'r']) {
+    const brow = model.getObjectByName(`brow_${side}`);
+    if (!brow) continue;
+    const rest = (brow.userData.restQ ?? (brow.userData.restQ = brow.quaternion.clone())) as THREE.Quaternion;
+    jawDelta.setFromAxisAngle(fingerAxis, vis.brow);
+    brow.quaternion.copy(rest).multiply(jawDelta);
+  }
+  let yaw = 0;
+  if (speaking || listening) {
+    let root: THREE.Object3D | null = model;
+    while (root.parent) root = root.parent;
+    const other = root.getObjectByName(who === 'hero' ? 'cast-adam' : 'cast-hero');
+    const theirHead = other?.getObjectByName('head');
+    const myHead = model.getObjectByName('head');
+    if (theirHead && myHead) {
+      myHead.getWorldPosition(gazeFrom);
+      theirHead.getWorldPosition(gazeTo);
+      gazeTo.sub(gazeFrom);
+      const e = myHead.matrixWorld.elements;
+      yaw = gazeYaw(e[8], e[10], gazeTo.x, gazeTo.z);
+    }
+  }
   for (const name of ['eye_l', 'eye_r']) {
     const eye = model.getObjectByName(name);
     if (!eye) continue;
     const rest = (eye.userData.restQ ?? (eye.userData.restQ = eye.quaternion.clone())) as THREE.Quaternion;
-    jawDelta.setFromAxisAngle(jawAxis, glance);
+    jawDelta.setFromAxisAngle(gazeUp, yaw);
     eye.quaternion.copy(rest).multiply(jawDelta);
   }
 }
@@ -316,7 +363,7 @@ function wire(model: THREE.Object3D, j: Joints, who: 'hero' | 'adam'): Mounted {
     hands.push({ socket: sock, wrist: hand });
   }
   upgradePeopleMaterials(model);
-  curlFingers(model);
+  poseHands(model);
   const counted = countMesh(model);
   return { model, links, hands, ...counted };
 }

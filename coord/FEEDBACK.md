@@ -80,3 +80,34 @@ Proposals:
 3. Pose the fingers open for a hand close-up. The curl hides Adam's hand against the vest.
 4. Drive the same jaw and blink from `people-motion.ts` when that file exists. The amount is `talkOpen` in `cast-look-model.ts`.
 5. Look at the front close-up on a real iPhone before calling the skin finished.
+
+## 2026-12-13 — strands, an open hand, pores, and a night series
+
+Hair cards no longer share one wide strip of the strand texture. Each card takes a narrow window and is pushed sideways, and the alpha test is lower so the edge of a strand can show. Adam's hair stops above the brow: the forehead and the eyes are skin (`docs/shots/cast-adam-close-after-956x440.png`). The crown is still a clump of cards, not a groom.
+
+The fist is an open hand. The fingers spread and barely curl, and the wrist turns out from the vest. The father's hand close-up shows the thumb and four fingers (`docs/shots/cast-hero-hands-after-956x440.png`). Adam's hand still lies against the body, so that frame is the sleeve and the side of the hand. Nails are painted into the skin map, not a new mesh, so they do not add a draw.
+
+Pores, a few forehead lines, cheek blush and a smoother nose and forehead are painted into the existing skin scan. No ninth image. The eye texture now has a harder catch-light, a second smaller one, a bright line under the iris and a shadow from the lid across the top of it.
+
+While a line is on screen, the jaw follows the letter (`visemeOf`: vowels open, M/B/P close) and the brow bones lift or drop. The eyes turn toward the other person (`gazeYaw`), clamped so they do not roll. With no line on screen the face stays at a small idle.
+
+Phone path, 956x440, both on the near mesh:
+
+| | before | after |
+|---|---|---|
+| hero | 35,852 tris / 20 draws | 31,376 tris / 16 draws |
+| Adam | 18,320 tris / 6 draws | 32,150 tris / 16 draws |
+
+Baked levels: hero 31,376 / 8,294 / 1,899, Adam 32,150 / 8,536 / 2,051. The pair is 32 draws against the old 26. The 146 figure is the whole camp frame, not this character; this pass does not add a material. The hooked renderer did not report a trustworthy camp total (it returned 1), so I am not claiming the frame is under 146.
+
+Day and night, front, three-quarter, profile and hands: `docs/shots/cast-{hero,adam}-{close,quarter,profile,hands}-after-956x440.png` and the same names with `-night-`. Before frames are the old meshes. Night is `timeOfDay` 0.05.
+
+Still not a film character. The hair on the crown clumps, the blush is a soft stamp, and the visemes only move the jaw and the brow bones. SwiftShader, not an iPhone.
+
+Proposals:
+
+1. Grow the crown cards from a guide curve so two locks never occupy the same ribbon.
+2. Swing Adam's upper arm a few degrees out. The open fingers are hidden against the vest.
+3. A scanned pore normal, if a CC0 one exists for this UV. This pass is still procedural on the Toigo albedo.
+4. Lip blend shapes. The jaw bone cannot make an "oo" or an "ee" by itself.
+5. Measure the camp frame on a real iPhone against the 146 cap. The character pair is 32 draws.

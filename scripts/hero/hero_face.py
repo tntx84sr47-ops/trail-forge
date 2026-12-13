@@ -115,11 +115,20 @@ def eye_color(theta, phi, iris_rgb, seed=7):
     iris = iris * (1 - 0.72 * smoothstep_arr(t, 0.78, 1.0))[..., None]  # darker limbal ring
     # soft inner brightening near pupil
     iris = iris * (1 + 0.18 * (1 - smoothstep_arr(t, 0.15, 0.45)))[..., None]
+    # the upper lid throws a soft shadow onto the top of the iris (phi +Z is up)
+    lid = smoothstep_arr(np.sin(ph), 0.05, 0.9)
+    iris = iris * (1 - 0.34 * lid * (th < r_iris))[..., None]
     img = np.where((th < r_iris)[..., None], iris, img)
     # soft pupil edge (not a hard disc)
     pupil_w = 1 - smoothstep_arr(th, r_pupil * 0.85, r_pupil * 1.15)
     img = img * (1 - pupil_w)[..., None] + np.array([0.012, 0.010, 0.010]) * pupil_w[..., None]
-    # catch-light upper-left of pupil (screen-facing -Y)
-    cl = np.hypot(th * np.cos(ph + 0.9) - 0.12, th * np.sin(ph + 0.9) - 0.18)
-    img = np.where((cl < 0.07)[..., None], np.minimum(1.0, img + 0.48), img)
+    # wet catch-light, plus a smaller one, upper-left of the pupil
+    cl = np.hypot(th * np.cos(ph + 0.9) - 0.10, th * np.sin(ph + 0.9) - 0.16)
+    img = np.where((cl < 0.045)[..., None], np.minimum(1.0, img + 0.9), img)
+    cl2 = np.hypot(th * np.cos(ph + 0.4) - 0.16, th * np.sin(ph + 0.4) - 0.08)
+    img = np.where((cl2 < 0.03)[..., None], np.minimum(1.0, img + 0.35), img)
+    # tear line: a bright meniscus along the lower rim of the iris
+    lower = np.clip(-np.sin(ph), 0, 1)
+    tear = np.exp(-((th - r_iris * 1.02) / 0.035) ** 2) * lower
+    img = np.clip(img + (tear * 0.55)[..., None] * np.array([0.85, 0.92, 1.0]), 0, 1)
     return np.clip(img, 0, 1)

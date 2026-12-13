@@ -46,6 +46,28 @@ export function talkOpen(speaking: boolean, listening: boolean, nowMs: number): 
   return amp * Math.abs(Math.sin(nowMs / rate));
 }
 
+/** A jaw and a brow from the letter on screen. Vowels open, M/B/P close. */
+export function visemeOf(text: string, nowMs: number): { jaw: number; brow: number } {
+  const letters = text.toLowerCase().match(/[a-zа-яё]/g);
+  if (!letters?.length) return { jaw: 0.04, brow: 0 };
+  const ch = letters[Math.floor(nowMs / 110) % letters.length];
+  if ('aаoоуuэеяёы'.includes(ch)) return { jaw: 0.3, brow: 0.02 };
+  if ('eеиiы'.includes(ch)) return { jaw: 0.14, brow: 0.12 };
+  if ('bmpбпм'.includes(ch)) return { jaw: 0.02, brow: -0.05 };
+  if ('fvфв'.includes(ch)) return { jaw: 0.06, brow: 0 };
+  return { jaw: 0.1, brow: 0.02 };
+}
+
+/** How far the eyes turn toward someone, clamped so they never roll. */
+export function gazeYaw(forwardX: number, forwardZ: number, toX: number, toZ: number): number {
+  const fl = Math.hypot(forwardX, forwardZ) || 1;
+  const tl = Math.hypot(toX, toZ) || 1;
+  const dot = (forwardX / fl) * (toX / tl) + (forwardZ / fl) * (toZ / tl);
+  const cross = (forwardZ / fl) * (toX / tl) - (forwardX / fl) * (toZ / tl);
+  const ang = Math.atan2(cross, Math.max(-1, Math.min(1, dot)));
+  return Math.max(-0.35, Math.min(0.35, ang * 0.7));
+}
+
 export function castTier(distance: number, prev: CastTier, low: boolean): CastTier {
   if (low) return 'far';
   if (!Number.isFinite(distance)) return 'near';

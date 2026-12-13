@@ -449,6 +449,60 @@ def add_lash_cards(body, eyes) -> None:
     bm.free()
 
 
+def bind_brows(body, arm, eyes) -> None:
+    """Brow cards follow their own bones, so a line can lift them without moving the whole head."""
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.mode_set(mode="EDIT")
+    head = arm.data.edit_bones["head"]
+    for side, c in eyes.items():
+        name = f"brow_{side}"
+        if name in arm.data.edit_bones:
+            continue
+        bone = arm.data.edit_bones.new(name)
+        bone.head = Vector((c.x, c.y, c.z + 0.02))
+        bone.tail = bone.head + Vector((0.02 if c.x > 0 else -0.02, -0.004, 0.004))
+        bone.parent = head
+    bpy.ops.object.mode_set(mode="OBJECT")
+    me = body.data
+    idx = next((i for i, m in enumerate(me.materials) if m and m.name.split(".")[0] == "H_Brows"), None)
+    if idx is None:
+        return
+    for side in ("l", "r"):
+        if body.vertex_groups.get(f"brow_{side}") is None:
+            body.vertex_groups.new(name=f"brow_{side}")
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    deform = bm.verts.layers.deform.verify()
+    gi = {g.name: g.index for g in body.vertex_groups}
+    head_i = gi.get("head")
+    for v in bm.verts:
+        if not any(f.material_index == idx for f in v.link_faces):
+            continue
+        side = "r" if v.co.x > 0 else "l"
+        if head_i is not None and head_i in v[deform]:
+            del v[deform][head_i]
+        v[deform][gi[f"brow_{side}"]] = 1.0
+    bm.to_mesh(me)
+    bm.free()
+
+
+def clear_forehead(body, eyes) -> None:
+    """Drop hair that hangs over the brow. Adam's fringe was a curtain on the eyes."""
+    ec = (Vector(eyes["l"]) + Vector(eyes["r"])) * 0.5
+    me = body.data
+    names = {i: (m.name.split(".")[0] if m else "") for i, m in enumerate(me.materials)}
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    kill = [f for f in bm.faces
+            if names.get(f.material_index) in ("H_Hair", "H_HairCards")
+            and f.calc_center_median().y < ec.y - 0.002
+            and f.calc_center_median().z < ec.z + 0.012]
+    if kill:
+        bmesh.ops.delete(bm, geom=kill, context="FACES")
+    bm.to_mesh(me)
+    bm.free()
+
+
 def add_teeth(body) -> bpy.types.Object | None:
     me = body.data
     src = teeth_faces("helper-upper-teeth") + teeth_faces("helper-lower-teeth")
@@ -851,21 +905,130 @@ def meshes_of(arm) -> list:
     return [o for o in bpy.data.objects if o.type == "MESH" and o.parent == arm]
 
 
+def _stamp(mask: np.ndarray, u: float, v: float, radius: int, amount: float) -> None:
+    h, w = mask.shape
+    x = int(np.clip(u, 0, 1) * (w - 1))
+    y = int(np.clip(v, 0, 1) * (h - 1))
+    y0, y1 = max(0, y - radius), min(h, y + radius + 1)
+    x0, x1 = max(0, x - radius), min(w, x + radius + 1)
+    yy, xx = np.ogrid[y0:y1, x0:x1]
+    d = np.sqrt((yy - y) ** 2 + (xx - x) ** 2) / max(1, radius)
+    k = np.clip(1.0 - d, 0, 1) ** 2 * amount
+    mask[y0:y1, x0:x1] = np.maximum(mask[y0:y1, x0:x1], k)
+
+
+def paint_skin_detail(objects) -> None:
+    """Pores, forehead wrinkles, cheek blush, nail colour and a shinier nose. Painted into the existing scan, no extra image."""
+    alb = bpy.data.images.get("PeopleSkinA")
+    nor = bpy.data.images.get("PeopleSkinN")
+    if alb is None or nor is None:
+        return
+    w, h = alb.size
+    if (nor.size[0], nor.size[1]) != (w, h):
+        return
+    ap = np.array(alb.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    npx = np.array(nor.pixels[:], dtype=np.float32).reshape(h, w, 4)
+    face = np.zeros((h, w), np.float32)
+    blush = np.zeros((h, w), np.float32)
+    spec = np.zeros((h, w), np.float32)
+    wrinkle = np.zeros((h, w), np.float32)
+    nail = np.zeros((h, w), np.float32)
+    for obj in objects:
+        if obj.type != "MESH":
+            continue
+        kind = obj.name.split(".")[0]
+        if kind not in ("H_Skin", "H_Hands"):
+            continue
+        me = obj.data
+        if not me.uv_layers:
+            continue
+        uv = me.uv_layers[0].data
+        gi = {g.name: g.index for g in obj.vertex_groups}
+        tops = [v.co.z for v in me.vertices]
+        if not tops:
+            continue
+        top = max(tops)
+        deform = None
+        for poly in me.polygons:
+            c = poly.center
+            front = c.y < -0.01
+            on_head = c.z > top - 0.16 and front
+            region = None
+            if on_head and abs(c.x) < 0.045 and c.z > top - 0.045:
+                region = "forehead"
+            elif on_head and abs(c.x) < 0.018 and c.z > top - 0.09:
+                region = "nose"
+            elif on_head and 0.02 < abs(c.x) < 0.07 and c.z < top - 0.03:
+                region = "cheek"
+            for li in poly.loop_indices:
+                u, v = uv[li].uv
+                if region == "forehead":
+                    _stamp(face, u, v, 2, 1.0)
+                    _stamp(spec, u, v, 2, 0.55)
+                    if math.sin(c.z * 220.0) > 0.65:
+                        _stamp(wrinkle, u, v, 1, 0.8)
+                elif region == "nose":
+                    _stamp(face, u, v, 2, 1.0)
+                    _stamp(spec, u, v, 2, 1.0)
+                elif region == "cheek":
+                    _stamp(face, u, v, 3, 0.7)
+                    _stamp(blush, u, v, 3, 0.85)
+                elif on_head:
+                    _stamp(face, u, v, 1, 0.35)
+        if kind != "H_Hands":
+            continue
+        tips = [n for n in gi if n.endswith("_03_l") or n.endswith("_03_r")]
+        if not tips:
+            continue
+        # Fingertip loops: the nail is the pale crescent. No extra material, so no extra draw.
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        layer = bm.verts.layers.deform.active
+        bm.verts.ensure_lookup_table()
+        bm.faces.ensure_lookup_table()
+        tip_ids = [gi[n] for n in tips]
+        for face_ in bm.faces:
+            wsum = 0.0
+            for v in face_.verts:
+                wsum += sum(v[layer].get(i, 0.0) for i in tip_ids)
+            if wsum / max(1, len(face_.verts)) < 0.55:
+                continue
+            for loop in face_.loops:
+                u, v = loop[bm.loops.layers.uv.active].uv
+                _stamp(nail, u, v, 2, 1.0)
+        bm.free()
+    rng = np.random.default_rng(11)
+    pore = rng.standard_normal((h, w)).astype(np.float32)
+    pore = pore - 0.25 * (np.roll(pore, 1, 0) + np.roll(pore, -1, 0) + np.roll(pore, 1, 1) + np.roll(pore, -1, 1))
+    ap[:, :, 0] = np.clip(ap[:, :, 0] + blush * 0.07 + nail * 0.18, 0, 1)
+    ap[:, :, 1] = np.clip(ap[:, :, 1] + blush * 0.025 + nail * 0.16, 0, 1)
+    ap[:, :, 2] = np.clip(ap[:, :, 2] + nail * 0.14 - blush * 0.02, 0, 1)
+    npx[:, :, 0] = np.clip(npx[:, :, 0] + pore * face * 0.035 - wrinkle * 0.06, 0, 1)
+    npx[:, :, 1] = np.clip(npx[:, :, 1] + np.roll(pore, 2, 0) * face * 0.035, 0, 1)
+    if npx.shape[2] > 3:
+        npx[:, :, 3] = np.clip(npx[:, :, 3] - spec * 0.28, 0.18, 0.9)
+    alb.pixels.foreach_set(ap.reshape(-1))
+    nor.pixels.foreach_set(npx.reshape(-1))
+    alb.pack()
+    nor.pack()
+
+
 def build_master(who: str, preset: str) -> Path:
     hh.add_stubble = lambda *a, **k: 0
 
     def fewer(*a, **k):
         # Cards lie on the scalp (low lift) and overlap. Standing them up read as spikes.
         if who == "adam":
-            k["count"] = 340
-            k["fringe"] = 64
-            k["low"] = 110
-            k["style"] = dict(top_len=0.085, side_len=0.042, front_len=0.048, sweep_deg=16.0, lift=0.004, width=0.009)
+            # No fringe over the eyes. The forehead stays skin; hair sits on the crown and the nape.
+            k["count"] = 280
+            k["fringe"] = 0
+            k["low"] = 90
+            k["style"] = dict(top_len=0.07, side_len=0.03, front_len=0.01, sweep_deg=18.0, lift=0.008, width=0.006, spread=0.012)
         else:
-            k["count"] = 520
-            k["fringe"] = 90
-            k["low"] = 160
-            k["style"] = dict(top_len=0.16, side_len=0.07, front_len=0.062, sweep_deg=22.0, lift=0.006, width=0.011)
+            k["count"] = 420
+            k["fringe"] = 36
+            k["low"] = 120
+            k["style"] = dict(top_len=0.13, side_len=0.05, front_len=0.028, sweep_deg=26.0, lift=0.01, width=0.007, spread=0.014)
         return hh_cards(*a, **k)
 
     hh_cards = hh.add_hair_cards
@@ -897,7 +1060,10 @@ def build_master(who: str, preset: str) -> Path:
         g.add_underlayer_and_eyes(body, arm, height, eyes, fspec, "starter")
     finally:
         hh.add_hair_cards = hh_cards
+    if who == "adam":
+        clear_forehead(body, eyes)
     add_vest_and_hat(body)
+    bind_brows(body, arm, eyes)
     weight_eyes(body)
     flip_brow_uvs(body)
     add_lash_cards(body, eyes)
@@ -905,6 +1071,7 @@ def build_master(who: str, preset: str) -> Path:
     parts = split_materials(body)
     parts = split_hands(parts)
     tile_cloth_uvs(parts)
+    paint_skin_detail(parts)
     master = Path(f"/tmp/people-{who}.blend")
     bpy.ops.wm.save_as_mainfile(filepath=str(master), compress=True)
     return master
@@ -936,7 +1103,7 @@ def lod_export(who: str, master: Path, tier: str, ratio: float, edge: int, drop:
 
 def write_rig(bone_names: list[str]) -> None:
     fingers = [n for n in bone_names if any(n.startswith(p) for p in ("thumb_", "index_", "middle_", "ring_", "pinky_"))]
-    face = [n for n in bone_names if n in ("jaw", "eye_l", "eye_r", "head", "neck_01")]
+    face = [n for n in bone_names if n in ("jaw", "eye_l", "eye_r", "head", "neck_01", "brow_l", "brow_r")]
     doc = {
         "id": "people-game-engine",
         "note": "Same skeleton for the hero, Adam, and later NPCs. people-motion.ts should drive these bone names. Body chains match hero-glb-live (spine_01..03, neck_01, head, upperarm_*, lowerarm_*, thigh_*, calf_*, foot_*).",

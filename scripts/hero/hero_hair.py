@@ -159,6 +159,10 @@ def add_hair_cards(bm, bvh, shell_faces, deform, head_idx, mat_index, eye_center
         t = (t * math.cos(ang) + nrm.cross(t) * math.sin(ang)).normalized()
         base_w = st.get("width")
         width = ((base_w if base_w else 0.020) + (0.004 if base_w else 0.010) * rng.random()) * (0.8 + 0.5 * up)
+        spread = float(st.get("spread") or 0.0)
+        lat = (rng.random() - 0.5) * 2.0 * spread
+        u0 = 0.04 + rng.random() * 0.62
+        u_span = 0.14 + 0.06 * rng.random()
         K = 3 if length < 0.03 else 5
         pts = []
         pos, tt = p.copy(), t.copy()
@@ -167,8 +171,13 @@ def add_hair_cards(bm, bvh, shell_faces, deform, head_idx, mat_index, eye_center
             s = k / K
             loc, nrm_k, _i, _d = bvh.find_nearest(pos)
             # Fringe sits closer / more broken over the forehead; top cards keep shell clearance.
-            h = ((0.008 + 0.010 * rng.random()) if is_fringe else 0.0235) + lift * s ** 1.4
-            ctr = loc + nrm_k * h
+            h = ((0.006 + 0.006 * rng.random()) if is_fringe else 0.016 + 0.008 * rng.random()) + lift * s ** 1.4
+            side_k = nrm_k.cross(tt)
+            if side_k.length < 1e-6:
+                side_k = Vector((1.0, 0.0, 0.0))
+            else:
+                side_k.normalize()
+            ctr = loc + nrm_k * h + side_k * lat
             pts.append((ctr, nrm_k, tt.copy()))
             pos = loc + nrm_k * 0.004 + tt * step  # march along the head, then re-project at the next step
             tt = (tt - nrm_k * tt.dot(nrm_k)).normalized() if k < K else tt
@@ -182,7 +191,7 @@ def add_hair_cards(bm, bvh, shell_faces, deform, head_idx, mat_index, eye_center
             f.smooth = True
             for lp in f.loops:
                 vi = [verts[k][0], verts[k][1], verts[k + 1][1], verts[k + 1][0]].index(lp.vert)
-                lp[uvl].uv = (vi in (1, 2), (k + (vi in (2, 3))) / K)
+                lp[uvl].uv = (u0 + (u_span if vi in (1, 2) else 0.0), (k + (vi in (2, 3))) / K)
         for a_, b_ in verts:
             for vv in (a_, b_):
                 vv[deform][head_idx] = 1.0

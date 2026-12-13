@@ -51,6 +51,8 @@
     "eye_l",
     "eye_r",
     "jaw",
+    "brow_l",
+    "brow_r",
     "thigh_l",
     "calf_l",
     "foot_l",
@@ -97,6 +99,8 @@
     "head",
     "eye_l",
     "eye_r",
-    "jaw"
+    "jaw",
+    "brow_l",
+    "brow_r"
   ]
 }

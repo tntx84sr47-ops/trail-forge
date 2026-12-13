@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAST_BUDGET, castLookOn, castTier, talkOpen } from '../client/src/actors/cast-look-model.ts';
+import { CAST_BUDGET, castLookOn, castTier, gazeYaw, talkOpen, visemeOf } from '../client/src/actors/cast-look-model.ts';
 
 describe('cast look', () => {
   it('is the default, and stays off for the old sculpt and the hero-review URLs', () => {
@@ -20,6 +20,15 @@ describe('cast look', () => {
     expect(castTier(10, 'far', false)).toBe('mid');
     expect(castTier(5, 'mid', false)).toBe('near');
     expect(castTier(3, 'near', true)).toBe('far');
+  });
+
+  it('shapes the mouth from the letter and turns the eyes toward a person', () => {
+    expect(visemeOf('', 0).jaw).toBeLessThan(0.06);
+    expect(visemeOf('a', 0).jaw).toBeGreaterThan(visemeOf('m', 0).jaw);
+    expect(visemeOf('e', 0).brow).toBeGreaterThan(0);
+    expect(gazeYaw(0, 1, 0, 1)).toBe(0);
+    expect(gazeYaw(0, 1, 1, 0)).toBeGreaterThan(0.2);
+    expect(Math.abs(gazeYaw(0, 1, -1, -1))).toBeLessThanOrEqual(0.35);
   });
 
   it('opens the jaw while someone is speaking and keeps a small idle otherwise', () => {

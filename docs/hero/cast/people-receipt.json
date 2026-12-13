@@ -1,8 +1,8 @@
 {
   "hero-near": {
     "file": "hero-near.glb",
-    "bytes": 4235272,
-    "tris": 32224,
+    "bytes": 4153036,
+    "tris": 31376,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -22,12 +22,12 @@
       "H_Vest"
     ],
     "ktx2": 8,
-    "bones": 56
+    "bones": 58
   },
   "hero-mid": {
     "file": "hero-mid.glb",
-    "bytes": 1203184,
-    "tris": 8559,
+    "bytes": 1163992,
+    "tris": 8294,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -47,11 +47,11 @@
       "H_Vest"
     ],
     "ktx2": 8,
-    "bones": 56
+    "bones": 58
   },
   "hero-far": {
     "file": "hero-far.glb",
-    "bytes": 310252,
+    "bytes": 310800,
     "tris": 1899,
     "meshes": [
       "H_Belt",
@@ -70,12 +70,12 @@
       "H_Vest"
     ],
     "ktx2": 8,
-    "bones": 56
+    "bones": 58
   },
   "adam-near": {
     "file": "adam-near.glb",
-    "bytes": 4178688,
-    "tris": 32849,
+    "bytes": 4120340,
+    "tris": 32150,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -95,12 +95,12 @@
       "H_Vest"
     ],
     "ktx2": 8,
-    "bones": 56
+    "bones": 58
   },
   "adam-mid": {
     "file": "adam-mid.glb",
-    "bytes": 1163404,
-    "tris": 8754,
+    "bytes": 1133856,
+    "tris": 8536,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -120,12 +120,12 @@
       "H_Vest"
     ],
     "ktx2": 8,
-    "bones": 56
+    "bones": 58
   },
   "adam-far": {
     "file": "adam-far.glb",
-    "bytes": 316280,
-    "tris": 2058,
+    "bytes": 316560,
+    "tris": 2051,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -143,6 +143,6 @@
       "H_Vest"
     ],
     "ktx2": 8,
-    "bones": 56
+    "bones": 58
   }
 }
