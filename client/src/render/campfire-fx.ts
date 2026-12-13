@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { addHabitatKeepOut } from './habitat-budget';
-import { EMBER_COUNT, FLAME_CARDS, SMOKE_COUNT, fireFxOff, particleSeeds, smokeLight } from './campfire-fx-model';
+import { BUILT_FIRE, EMBER_COUNT, FLAME_CARDS, SMOKE_COUNT, fireFxOff, particleSeeds, smokeLight } from './campfire-fx-model';
 
 /**
  * GFX-CAMPFIRE-FX (LIVEOPS) — the home campfire as a living fire instead of an orange cone + 4 grey balls.
@@ -83,7 +83,7 @@ void main(){
 
 const EMBER_VERT = /* glsl */ `
 attribute vec4 aSeed;
-uniform float uTime, uPx;
+uniform float uTime, uPx, uScale;
 varying float vA, vHot;
 void main(){
   float life = fract(uTime*(.28 + aSeed.y*.22) + aSeed.x);
@@ -95,7 +95,7 @@ void main(){
   float blink = .6 + .4*sin(uTime*(9. + aSeed.z*7.) + aSeed.x*20.);
   vA = (1. - life)*smoothstep(0., .08, life)*blink;
   vHot = 1. - life;
-  gl_PointSize = clamp(uPx*(.028 + .02*aSeed.w)/max(.5, -mv.z), 1.5, 24.);
+  gl_PointSize = clamp(uPx*uScale*(.028 + .02*aSeed.w)/max(.5, -mv.z), 1.5, 24.);
 }`;
 
 const EMBER_FRAG = /* glsl */ `
@@ -111,7 +111,7 @@ void main(){
 
 const SMOKE_VERT = /* glsl */ `
 attribute vec4 aSeed;
-uniform float uTime, uPx;
+uniform float uTime, uPx, uScale;
 varying float vA, vLife, vRot, vSeed;
 void main(){
   float life = fract(uTime*(.085 + aSeed.y*.05) + aSeed.x);
@@ -120,7 +120,7 @@ void main(){
   p.xz += wind*life*life*1.6;
   vec4 mv = modelViewMatrix*vec4(p,1.);
   gl_Position = projectionMatrix*mv;
-  gl_PointSize = clamp(uPx*(.4 + life*1.7)/max(.5, -mv.z), 2., 220.);
+  gl_PointSize = clamp(uPx*uScale*(.4 + life*1.7)/max(.5, -mv.z), 2., 220.);
   vA = smoothstep(0., .18, life)*(1. - life)*(1. - life);
   vLife = life; vSeed = aSeed.z*17.;
   vRot = aSeed.z*6.28 + uTime*.25*(aSeed.y - .5);
@@ -145,54 +145,92 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
+let flameGeo: THREE.BufferGeometry | null = null;
+let flameMat: THREE.ShaderMaterial | null = null;
+const pointGeo = new Map<string, THREE.BufferGeometry>();
+const pointMat = new Map<string, THREE.ShaderMaterial>();
+
+/** Effects never cast: the builds sync sets castShadow on every mesh of a near building, so the setter is a no-op. */
+function noShadow(o: THREE.Object3D): void {
+  Object.defineProperty(o, 'castShadow', { get: () => false, set: () => {}, configurable: true });
+  o.raycast = () => {};
+}
+
 function flameMesh(): THREE.Mesh {
-  const parts = FLAME_CARDS.map(([x, w, h, seed]) => {
-    const g = new THREE.PlaneGeometry(1, 1, 1, 1);
-    g.translate(0, 0.5, 0);
-    g.deleteAttribute('normal');
-    const card = new Float32Array(4 * 4);
-    for (let i = 0; i < 4; i++) card.set([x, w, h, seed], i * 4);
-    g.setAttribute('aCard', new THREE.BufferAttribute(card, 4));
-    return g;
-  });
-  const geo = mergeGeometries(parts, false)!;
-  for (const p of parts) p.dispose();
-  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.7, 0), 1.3);
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { uTime: shared.uTime },
-    vertexShader: FLAME_VERT,
-    fragmentShader: FLAME_FRAG,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    side: THREE.DoubleSide,
-  });
-  const m = new THREE.Mesh(geo, mat);
+  if (!flameGeo) {
+    const parts = FLAME_CARDS.map(([x, w, h, seed]) => {
+      const g = new THREE.PlaneGeometry(1, 1, 1, 1);
+      g.translate(0, 0.5, 0);
+      g.deleteAttribute('normal');
+      const card = new Float32Array(4 * 4);
+      for (let i = 0; i < 4; i++) card.set([x, w, h, seed], i * 4);
+      g.setAttribute('aCard', new THREE.BufferAttribute(card, 4));
+      return g;
+    });
+    flameGeo = mergeGeometries(parts, false)!;
+    for (const p of parts) p.dispose();
+    flameGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.7, 0), 1.3);
+    flameMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: shared.uTime },
+      vertexShader: FLAME_VERT,
+      fragmentShader: FLAME_FRAG,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide,
+    });
+  }
+  // own copy (16 vertices): world/builds.ts disposes the geometry of every mesh of a dropped building
+  const m = new THREE.Mesh(flameGeo.clone(), flameMat!);
   m.name = 'flame';
   m.position.y = 0.06;
   m.renderOrder = 2;
   m.onBeforeRender = tick as never;
+  noShadow(m);
   return m;
 }
 
-function particles(name: string, count: number, salt: number, vert: string, frag: string, additive: boolean, sphere: THREE.Sphere): THREE.Points {
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
-  geo.setAttribute('aSeed', new THREE.BufferAttribute(particleSeeds(count, salt), 4));
-  geo.boundingSphere = sphere;
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { uTime: shared.uTime, uPx: shared.uPx, uLight: shared.uLight },
-    vertexShader: vert,
-    fragmentShader: frag,
-    transparent: true,
-    depthWrite: false,
-    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
-  });
+function particles(name: string, count: number, salt: number, vert: string, frag: string, additive: boolean, sphere: THREE.Sphere, scale: number): THREE.Points {
+  let geo = pointGeo.get(name);
+  if (!geo) {
+    geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(count * 3), 3));
+    geo.setAttribute('aSeed', new THREE.BufferAttribute(particleSeeds(count, salt), 4));
+    geo.boundingSphere = sphere;
+    pointGeo.set(name, geo);
+  }
+  const key = `${name}@${scale}`;
+  let mat = pointMat.get(key);
+  if (!mat) {
+    // one material per (kind, scale): same GLSL → three reuses the compiled program; only uScale differs
+    mat = new THREE.ShaderMaterial({
+      uniforms: { uTime: shared.uTime, uPx: shared.uPx, uLight: shared.uLight, uScale: { value: scale } },
+      vertexShader: vert,
+      fragmentShader: frag,
+      transparent: true,
+      depthWrite: false,
+      blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+    });
+    pointMat.set(key, mat);
+  }
   const p = new THREE.Points(geo, mat);
   p.name = name;
   p.raycast = () => {};
   p.onBeforeRender = tick as never;
   return p;
+}
+
+/** Flame + embers + smoke (3 draws) at `scale` (1 = the home campfire, 1.35 m flame). Shares geometry and programs. */
+export function createFireFx(scale = 1): THREE.Group {
+  const g = new THREE.Group();
+  g.name = 'fire-fx';
+  const smoke = particles('campfire-smoke', SMOKE_COUNT, 23, SMOKE_VERT, SMOKE_FRAG, false, new THREE.Sphere(new THREE.Vector3(0.6, 3, 0), 3.4), scale);
+  smoke.renderOrder = 1;
+  const embers = particles('campfire-embers', EMBER_COUNT, 7, EMBER_VERT, EMBER_FRAG, true, new THREE.Sphere(new THREE.Vector3(0, 1.6, 0), 1.9), scale);
+  embers.renderOrder = 3;
+  g.add(flameMesh(), embers, smoke);
+  g.scale.setScalar(scale);
+  return g;
 }
 
 function charLogs(): THREE.Mesh {
@@ -258,9 +296,16 @@ export function upgradeCampfire(fire: THREE.Object3D): void {
     m.geometry?.dispose();
     (m.material as THREE.Material)?.dispose();
   }
-  const smoke = particles('campfire-smoke', SMOKE_COUNT, 23, SMOKE_VERT, SMOKE_FRAG, false, new THREE.Sphere(new THREE.Vector3(0.6, 3, 0), 3.4));
-  smoke.renderOrder = 1;
-  const embers = particles('campfire-embers', EMBER_COUNT, 7, EMBER_VERT, EMBER_FRAG, true, new THREE.Sphere(new THREE.Vector3(0, 1.6, 0), 1.9));
-  embers.renderOrder = 3;
-  fire.add(charLogs(), flameMesh(), embers, smoke);
+  fire.add(charLogs(), createFireFx(1));
+}
+
+/** GFX-BUILT-FIRE hook for world/builds.ts playerMesh: a finished built campfire burns like the home one (3 draws). */
+export function attachBuiltFire(mesh: THREE.Object3D, b: { id: string; x: number; z: number }, partial: boolean): void {
+  if (b.id !== 'campfire' || partial) return;
+  if (typeof location !== 'undefined' && fireFxOff(location.search)) return;
+  addHabitatKeepOut(b.x, b.z, BUILT_FIRE.keepOut);
+  const fx = createFireFx(BUILT_FIRE.scale);
+  fx.position.y = BUILT_FIRE.y;
+  fx.name = 'built-fire-fx';
+  mesh.add(fx);
 }

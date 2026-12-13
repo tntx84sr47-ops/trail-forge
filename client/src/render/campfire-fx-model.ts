@@ -70,3 +70,10 @@ export function smokeLight(sunIntensity: number): number {
 export function fireFxOff(search: string): boolean {
   return /[?&]firefx=0(&|$)/.test(search);
 }
+
+/**
+ * GFX-BUILT-FIRE: a campfire the family builds (data/buildables.json size [1, 0.4, 1]; world/builds.ts centres the
+ * mesh, so the ground is at -h/2 = -0.2 and the crossed logs top out at +0.08). The fire sits on the logs at 0.6 scale
+ * (0.81 m flame) and keeps habitat plants 0.7 m away.
+ */
+export const BUILT_FIRE = { scale: 0.6, y: -0.08, keepOut: 0.7 } as const;
