@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T17:13:06Z",
-  "tip": "6448e1ada",
+  "utc": "2026-12-13T17:14:53Z",
+  "tip": "d100d3b88",
   "status": "CONTACT_HOLD",
   "locks_drift": "NO_DRIFT",
   "h16_vitest": "16/16",
@@ -36,7 +36,9 @@
     "TIP-SYNC-POST-1483-W01-WX-20261213.json",
     "H16-VITEST-REAFFIRM-POST-1483-20261213.json",
     "TIP-SYNC-POST-1487-W01-AMX-20261213.json",
-    "H16-VITEST-REAFFIRM-POST-1487-20261213.json"
+    "H16-VITEST-REAFFIRM-POST-1487-20261213.json",
+    "TIP-SYNC-W01-BGP-20261213.json",
+    "H16-VITEST-REAFFIRM-CONTACT-HOLD-20261213j.json"
   ],
   "plateaus": [
     "CARRY-NEST-PLATEAU-ACK.json",
@@ -53,7 +55,7 @@
   ],
   "w01": {
     "R40": "HOLD",
-    "residual": "f\u2013z + aa\u2013az + ba\u2013zz + ca\u2013zz + aaa\u2013awt",
+    "residual": "f\u2013z + aa\u2013az + ba\u2013zz + ca\u2013zz + aaa\u2013bgp",
     "branch": "cursor/w01-hist-geo-gis-d20c"
   },
   "i02": "off main",
