@@ -30,6 +30,8 @@ Do not retune past:
 - `LEGACY-TACK-GEOMETRY-PLATEAU-ACK.json` — stop further saddle box chase
 - `REIN-SHORT-ARC-SEGS-20261213.json` — rein tube **segs 3** / 6 meshes (8 was bead-like)
 - `mount-rein-close-segs3.png` — withers rein-close evidence
+- `CONTACT-HOLD-FOR-INDEPENDENT-REVIEW.json` — formal contact HOLD packet
+- `CHECK-FAST-OK-20261213.json` — check:fast / root-three guard OK
 
 ## Measure scripts
 ```bash
