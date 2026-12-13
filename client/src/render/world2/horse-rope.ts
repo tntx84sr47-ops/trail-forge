@@ -227,8 +227,9 @@ export class HorseRopes {
         };
         const lEnd = toward(left, -1);
         const rEnd = toward(right, 1);
-        this.drawReinTube(left.x, left.y, left.z, lEnd.x, lEnd.y, lEnd.z, 0.12);
-        this.drawReinTube(right.x, right.y, right.z, rEnd.x, rEnd.y, rEnd.z, 0.12);
+        // H16: sag 0.16 (was 0.12) — clearer leather arc in review frames; clamp/radius/color locks untouched
+        this.drawReinTube(left.x, left.y, left.z, lEnd.x, lEnd.y, lEnd.z, 0.16);
+        this.drawReinTube(right.x, right.y, right.z, rEnd.x, rEnd.y, rEnd.z, 0.16);
         this.stats.reins = 2;
         n += 2; // count toward segments so QA receipts stay comparable
       }

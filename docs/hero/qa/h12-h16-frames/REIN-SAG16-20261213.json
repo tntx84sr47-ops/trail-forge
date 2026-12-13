@@ -1,0 +1,17 @@
+{
+  "utc": "2026-12-13T11:22:13.186786Z",
+  "rein_tube_sag": 0.16,
+  "was": 0.12,
+  "locks_intact": [
+    "REIN_CLAMP_M",
+    "REIN_RADIUS",
+    "REIN_COLOR",
+    "REIN_WITHERS_Y",
+    "REIN_WITHERS_FWD"
+  ],
+  "frames": [
+    "mount-reinsag16-side.png",
+    "mount-reinsag16-reins.png"
+  ],
+  "pages_dispatch": false
+}
