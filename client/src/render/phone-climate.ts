@@ -19,6 +19,7 @@ import {
   type Weather,
 } from './phone-climate-model.ts';
 import { installPhoneAtmo, syncPhoneAtmo } from './phone-atmo.ts';
+import { bindPhoneNight } from './phone-night.ts';
 import { installPhoneWet } from './phone-wet.ts';
 import { bindPhoneSkyfit } from './phone-skyfit.ts';
 
@@ -74,6 +75,7 @@ export function bindPhoneClimate(skyMat: THREE.ShaderMaterial): void {
   skyMat.uniforms.tfSkyWind = climateU.wind;
   skyMat.uniforms.tfSkyTime = climateU.time;
   bindPhoneSkyfit(skyMat);
+  bindPhoneNight(skyMat);
   skyMat.needsUpdate = true;
 }
 
@@ -83,6 +85,7 @@ export function bindWaterClimate(mat: THREE.ShaderMaterial): void {
   mat.uniforms.tfSkyTime = climateU.time;
   mat.uniforms.tfClimaRain = climateU.waterRain;
   bindPhoneSkyfit(mat);
+  bindPhoneNight(mat);
 }
 
 export function syncPhoneClimate(

@@ -13,7 +13,7 @@ export const SOUNDS = {
   'animal-deer':[.35,160,120,.65], 'animal-bird':[.32,2300,2900,.03,[0,4,2]], 'animal-ibis':[.35,420,220,.18],
   'animal-heron':[.30,510,290,.42], 'animal-pelican':[.26,210,110,.45], 'animal-flamingo':[.45,330,230,.30],
   'animal-peacock':[.40,650,470,.14], 'animal-spoonbill':[.24,430,210,.40], 'animal-crane':[.55,620,850,.10],
-  'animal-osprey':[.35,1700,1100,.10], 'animal-frog':[.36,110,150,.28,[0,2,0]], 'animal-crocodile':[.5,350,140,.94],
+  'animal-osprey':[.35,1700,1100,.10], 'animal-frog':[.36,110,150,.28,[0,2,0]], 'animal-cricket':[.14,3800,3200,.08,[0,0]], 'animal-owl':[.55,420,280,.35], 'animal-crocodile':[.5,350,140,.94],
   'animal-lizard':[.24,1500,700,.95], 'animal-manatee':[.42,300,100,.9], 'animal-wolf':[1.3,230,320,.03],
   'animal-small':[.22,420,280,.65], 'animal-fear':[.27,600,330,.18], 'capture':[.72,523,523,.02,[0,4,7,12]],
   'dart':[.19,1600,350,.6], 'net':[.33,800,150,.78], 'lasso':[.40,1000,230,.62],

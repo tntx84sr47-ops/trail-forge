@@ -90,6 +90,15 @@ export function installPhoneLight(): void {
   }
 }
 
+export function peekPhoneLightU(): {
+  wrap: { value: number };
+  rim: { value: number };
+  warm: { value: number };
+  sky: { value: THREE.Color };
+} {
+  return { wrap: U.wrap, rim: U.rim, warm: U.warm, sky: U.sky };
+}
+
 export function syncPhoneLight(
   q: 'low' | 'medium' | 'high' | 'ultra',
   soft: boolean,

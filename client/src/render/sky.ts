@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { assetUrl } from '../ui/art';
 import { texture, loadTexture } from '../assets/loader';
 import { bindPhoneClimate, climateU, syncPhoneClimate } from './phone-climate.ts';
+import { applyNightLight, syncPhoneNight } from './phone-night.ts';
+import { peekPhoneLightU } from './phone-light.ts';
 import { skyfitU, syncPhoneSkyfit } from './phone-skyfit.ts';
 import { fx } from './fx.ts';
 import { windU } from './wind.ts';
@@ -40,6 +42,10 @@ export const SKY_GLSL = /* glsl */ `
   uniform float tfSkyFit;
   uniform float tfSkyShaft;
   uniform float tfSkyDens;
+  uniform float tfNightStar;
+  uniform float tfNightMilk;
+  uniform float tfMoonPhase;
+  uniform float tfMoonPath;
   vec3 tfSkyColor(vec3 n) {
     float h = n.y;
     float t = max(pow(max(h + offset, 0.0), exponent), 0.0);
@@ -90,6 +96,31 @@ export const SKY_GLSL = /* glsl */ `
       float holes = 1.0 - cover * 0.5;
       float band = exp(-abs(h - 0.06) * 5.5);
       col += sunColor * along * spokes * holes * band * tfSkyShaft * 0.72;
+    }
+    // GX-NIGHT: stars / milky way / moon phase + glitter path (after SKYFIT; lake shares this).
+    if (tfNightStar > 0.001 && h > 0.02) {
+      float cell = floor(n.x * 48.0) + floor(n.y * 36.0) * 57.0 + floor(n.z * 48.0) * 131.0;
+      float hsh = fract(sin(cell * 12.9898) * 43758.5453);
+      float tw = 0.65 + 0.35 * sin(tfSkyTime * (2.2 + hsh * 5.0) + hsh * 6.28);
+      float star = step(0.973, hsh) * tw * smoothstep(0.02, 0.25, h);
+      col += vec3(0.85, 0.90, 1.0) * star * tfNightStar;
+      float gal = exp(-pow(n.x * 0.55 + n.z * 0.35 - 0.08, 2.0) * 14.0) * smoothstep(0.05, 0.55, h);
+      float gN = fract(sin(dot(n.xz * 18.0, vec2(12.1, 78.2))) * 43758.5);
+      col += vec3(0.55, 0.62, 0.95) * gal * (0.18 + 0.22 * gN) * tfNightMilk;
+    }
+    if (tfMoonPhase > 0.001) {
+      vec3 md = normalize(sunDir);
+      float mdn = max(dot(normalize(n), md), 0.0);
+      float disc = pow(mdn, 120.0);
+      float limb = pow(mdn, 28.0);
+      // Phase: 0 new … 0.5 full … 1 new. Soft terminator across the disc.
+      float term = smoothstep(0.15, 0.85, tfMoonPhase);
+      float lit = mix(smoothstep(0.35, 0.75, mdn), 1.0, term);
+      col += sunColor * disc * lit * (0.55 + 0.45 * term);
+      col += sunColor * limb * 0.12 * term;
+      // Long glitter streak used by water reflections (low elevation samples).
+      float path = pow(mdn, 18.0) * exp(-abs(h) * 4.5) * tfMoonPath;
+      col += sunColor * path * 0.55;
     }
     return col;
   }
@@ -193,6 +224,10 @@ export function createSky(scene: THREE.Scene): SkyRig {
       tfSkyFit: skyfitU.fit,
       tfSkyShaft: skyfitU.shaft,
       tfSkyDens: skyfitU.dens,
+      tfNightStar: { value: 0 },
+      tfNightMilk: { value: 0 },
+      tfMoonPhase: { value: 0 },
+      tfMoonPath: { value: 0 },
     },
     vertexShader: `
       varying vec3 vWorld;
@@ -414,6 +449,20 @@ export function createSky(scene: THREE.Scene): SkyRig {
         search,
         quality === 'low',
       );
+      // GX-NIGHT after SKYFIT — stars/moon uniforms + fireflies; cool fill on shared light U.
+      const night = syncPhoneNight(quality, quality === 'low', search, {
+        tod: timeOfDay,
+        weather,
+        cam: cameraPos,
+        scene: group.parent,
+        nearWater: cameraPos.y < 14,
+      });
+      if (night.cool > 0.02) {
+        hemi.color.lerp(new THREE.Color(0x9db6f4), night.cool * 0.28);
+        hemi.intensity = Math.max(hemi.intensity, 0.34 + night.cool * 0.22);
+        ambient.intensity = Math.max(ambient.intensity, 0.3 + night.cool * 0.14);
+        applyNightLight(peekPhoneLightU());
+      }
 
       const showClouds = quality !== 'low' && day > 0.12;
       const windAng = Math.atan2(windU.dir.value.y, windU.dir.value.x);

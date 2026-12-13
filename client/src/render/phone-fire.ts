@@ -9,6 +9,7 @@
  * camp already has one PointLight. This stays ALU-only. See docs/oss/REGISTRY.md.
  */
 import * as THREE from 'three';
+import { nightFireFlick } from './phone-night.ts';
 import { phoneFire } from './phone-fire-model.ts';
 
 const U = {
@@ -101,5 +102,5 @@ export function syncPhoneFire(
   if (frozen) return;
   const enabled = force !== 'off' && !/[?&]fire=0(?:&|$)/.test(search);
   const dist = pos.distanceTo(cam);
-  U.fire.value = phoneFire(q, soft, night, dist, enabled) * (0.88 + 0.12 * flick);
+  U.fire.value = phoneFire(q, soft, night, dist, enabled) * nightFireFlick(0.88 + 0.12 * flick);
 }
