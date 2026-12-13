@@ -191,9 +191,9 @@ export class HorseRopes {
         const yaw = state.player.yaw;
         const rx = Math.cos(yaw), rz = -Math.sin(yaw); // right vector on XZ
         const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
-        // Withers target — closer to seated hands (0.55 overshot full gap); tubes still clamped short
+        // Withers target — fwd 0.41 / y 1.62 after seat lift (was 0.41/1.51); tubes still clamped short
         const witX = h.x + hy * 0.41;
-        const witY = h.y + 1.51;
+        const witY = h.y + 1.62;
         const witZ = h.z + hz * 0.41;
         let left = reinHands?.l;
         let right = reinHands?.r;

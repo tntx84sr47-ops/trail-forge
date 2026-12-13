@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T07:10:00.000Z",
-  "tip": "cc185d259",
+  "utc": "2026-12-13T07:30:00.000Z",
+  "tip": "PENDING_WIT",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -27,8 +27,8 @@
     },
     "mount": {
       "reinProbe": {
-        "gapHandLWithersM": 0.339,
-        "gapHandRWithersM": 0.339,
+        "gapHandLWithersM": 0.281,
+        "gapHandRWithersM": 0.281,
         "reinTubeLM": 0.16,
         "reinTubeRM": 0.16,
         "maxTubeM": 0.16
@@ -76,11 +76,11 @@
         "thighSpreadM": 0.234,
         "riderLiftNote": "1.72"
       },
-      "note": "riderLift 1.72 + thigh X62/Y66; LoopOnce hold-seated while mounted"
+      "note": "witY 1.62 after seat lift (0.339\u21920.281); thigh X62/Y66; LoopOnce hold"
     }
   },
   "pages_dispatch": false,
-  "note": "Pose+playback: carry LA80; mount seat/wrap; mount LoopOnce hold. Contact HOLD. Gather/craft tip plateau.",
+  "note": "Pose+playback+withers: carry LA80; mount wrap+hold; witY 1.62. Contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",

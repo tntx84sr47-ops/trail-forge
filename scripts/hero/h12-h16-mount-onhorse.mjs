@@ -200,7 +200,7 @@ const reinProbe = await page.evaluate(() => {
   if (!root || !h) return null;
   const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
   // Match horse-rope withers target (closer seat — was 0.55/1.5)
-  const wit = { x: h.x + hy * 0.41, y: h.y + 1.51, z: h.z + hz * 0.41 };
+  const wit = { x: h.x + hy * 0.41, y: h.y + 1.62, z: h.z + hz * 0.41 };
   const handLen = (bone) => {
     const o = root.getObjectByName(bone);
     if (!o) return null;

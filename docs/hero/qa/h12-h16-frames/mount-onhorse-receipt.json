@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T07:29:13.427Z",
+  "utc": "2026-12-13T07:40:16.913Z",
   "mounted": {
     "playerMounted": true,
     "horseMounted": true,
@@ -32,8 +32,8 @@
     }
   },
   "reinProbe": {
-    "gapHandLWithersM": 0.339,
-    "gapHandRWithersM": 0.339,
+    "gapHandLWithersM": 0.281,
+    "gapHandRWithersM": 0.281,
     "reinTubeLM": 0.16,
     "reinTubeRM": 0.16,
     "maxTubeM": 0.16
