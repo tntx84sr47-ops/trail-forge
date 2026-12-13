@@ -1,0 +1,75 @@
+--- a/client/src/ui/panels/chapters.ts
++++ b/client/src/ui/panels/chapters.ts
+@@ -4,7 +4,7 @@
+  */
+ import { artIcon } from '../../render/gfx/ui-art-icons.ts'; // ==== LEAD ==== ChatGPT quest marks
+ import type { Game } from '@shared/types.ts';
+-import { chapterRows, type ObjectiveCtx } from './q1-data.ts';
++import { chapterRows, mainTarget, type ObjectiveCtx } from './q1-data.ts';
+ import { questLog, type LogEntry } from './quest-log-data.ts';
+ import { recapList } from '../story-skip.ts';
+ import { L, esc, loc, nameOf } from './text.ts';
+@@ -111,7 +111,7 @@
+         ${e.why ? `<div class="ql-why">${esc(e.why)}</div>` : ''}
+         <ul class="ql-steps">${e.steps.map((st) => `<li class="${st.state}">${st.state === 'done' ? '✓' : st.state === 'now' ? '▶' : '○'} ${esc(st.text)}</li>`).join('')}</ul>
+         ${rew(e)}
+-        ${e.target ? `<button type="button" class="ql-map" data-ql-map="${e.id}">📍 ${L('Показать на карте', 'Show on map')}</button>` : ''}
++        ${e.target ? `<button type="button" class="ql-map" data-ql-map="${esc(e.id)}" data-ql-map-step="${esc(e.steps.find((s) => s.state === 'now')?.id ?? '')}">📍 ${L('Показать на карте', 'Show on map')}</button>` : ''}
+       </div></div>`;
+       const doneRow = (e: LogEntry) => `<div class="q1-ch done" data-quest="${e.id}"><span class="q1-ch-ico">${artIcon('done', 20) /* ==== LEAD ==== */}</span><div><b>${head(e)} · ${esc(e.title)}</b><small>${L('пройдено', 'done')}</small></div></div>`;
+       const recap = recapList();
+@@ -119,7 +119,13 @@
+         ${log.ahead ? `<p class="ql-ahead">${L('Впереди ещё', 'More ahead')}: ${log.ahead}</p>` : ''}
+         ${log.done.length ? `<details class="ql-done"><summary>${L('Пройдено', 'Done')} (${log.done.length})</summary>${log.done.map(doneRow).join('')}</details>` : ''}
+         ${recap.length ? `<details class="ql-recap"><summary>${artIcon('recap', 16)} ${L('Что было раньше', 'Story so far')} (${recap.length})</summary>${recap.slice(-30).reverse().map((r) => `<p><b>${esc(r.who)}</b> ${esc(r.text)}</p>`).join('')}</details>` : ''}`;
+-      list.querySelectorAll('[data-ql-map]').forEach((b) => b.addEventListener('click', () => game.command({ type: 'openPanel', panel: 'craftmap' })));
++      list.querySelectorAll<HTMLElement>('[data-ql-map]').forEach((b) => b.addEventListener('click', () => {
++        const active = mainTarget(game.state);
++        if (!active?.target || active.def.id !== b.dataset.qlMap || active.step.id !== b.dataset.qlMapStep) return;
++        game.command({ type: 'openPanel', panel: null });
++        // Use the existing WORLD event; the quest map uses the live goal, not a persistent coordinate pin.
++        window.dispatchEvent(new CustomEvent('tf:map-show', { detail: { questId: active.def.id, stepId: active.step.id } }));
++      }));
+     },
+   };
+ }
+--- a/client/src/ui/panels/map-v2.ts
++++ b/client/src/ui/panels/map-v2.ts
+@@ -115,6 +115,7 @@
+  * WQ4 A7 — "Show on map" from any panel (e.g. the quest log) without holding the map instance:
+  *   window.dispatchEvent(new CustomEvent(MAP_SHOW_EVENT, { detail: { x, z, label?, icon? } }))
+  * opens the map with that pin (pulsing ring + label) until the map is closed (v2 map, or the v1 map since S-fef2336).
++ * A journal request with { questId, stepId } instead opens on the current validated quest objective, without a fixed pin.
+  */
+ export const MAP_SHOW_EVENT = 'tf:map-show';
+ export interface MapShowDetail {
+@@ -123,6 +124,8 @@
+   label?: string;
+   icon?: string;
+ }
++
++export type MapShowRequest = MapShowDetail | { questId: string; stepId: string };
+ 
+ export interface MapV2Opts {
+   /** T-36 A4: the host (adult, offline) may switch between the family v1 world and the v2 world (separate saves). */
+@@ -1518,8 +1521,18 @@
+   let pin: MapShowDetail | null = null;
+   let pinWorld = '';
+   window.addEventListener(MAP_SHOW_EVENT, (e) => {
+-    const d = (e as CustomEvent<MapShowDetail>).detail;
+-    if (!d || !Number.isFinite(d.x) || !Number.isFinite(d.z)) return; // S-fef2336: v1 shows the pin on its map too
++    const d = (e as CustomEvent<MapShowRequest>).detail;
++    if (!d || typeof d !== 'object') return;
++    if ('questId' in d) {
++      const active = mainTarget(getGame().state);
++      if (!active?.target || active.def.id !== d.questId || active.step.id !== d.stepId) return;
++      pin = null;
++      pinWorld = '';
++      cardMode = false;
++      api.open();
++      return;
++    }
++    if (!Number.isFinite(d.x) || !Number.isFinite(d.z)) return; // S-fef2336: v1 shows the pin on its map too
+     pinWorld = guideWorld(getGame().state);
+     pin = { x: d.x, z: d.z, label: typeof d.label === 'string' ? d.label.slice(0, 60) : undefined, icon: typeof d.icon === 'string' ? d.icon.slice(0, 4) : undefined };
+     api.open();
