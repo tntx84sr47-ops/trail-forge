@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:34:51.241523Z",
-  "tip": "2c49b1eee",
+  "utc": "2026-12-13T12:37:20Z",
+  "tip": "acebfaae1",
   "gather": {
     "palm": 0.076,
     "verdict": "HELD"
@@ -20,6 +20,15 @@
     "rein_segs": 3,
     "verdict": "FRAMING PASS / CONTACT HOLD"
   },
+  "gates": {
+    "framing": "PASS",
+    "contact": "HOLD",
+    "toast": "FIXED",
+    "opaque": "PASS",
+    "rein_short_arc": "PASS"
+  },
   "tests_h16": "16/16",
-  "pages_dispatch": false
+  "check_fast": "OK",
+  "pages_dispatch": false,
+  "awaiting": "independent H16 visual review"
 }
