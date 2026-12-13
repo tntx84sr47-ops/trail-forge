@@ -1,0 +1,32 @@
+{
+  "status": "CANDIDATE_REQUIRES_LEAD_APPROVAL_AUTH_AND_CONTROL_TEST",
+  "scope": "Official alternative to locally installed R40 grid; no requests executed, no coordinate conversion or placement approved.",
+  "sourceCommit": "be91aab9477299ebab502e5fbaf3b9bec95f495b",
+  "sourceBlobs": [
+    "c3e72aba0c1821ab01e7ee1a6a313ed68b40a067",
+    "199c34104ecec5e4f6519df5381c31193b67dbed"
+  ],
+  "officialService": "https://igmi.esercito.difesa.it/servizi/verto-online/",
+  "officialEnglish": "https://igmi.esercito.difesa.it/en/services/verto-online/",
+  "officialManualUrl": "https://igmi.esercito.difesa.it/porta-magna/allegati/manuale-verto-online.pdf",
+  "officialApiEndpointAsIndexed": "https://igmi.esercito.difesa.it/porta-magna/wps/volapi",
+  "verifiedPublicIndex": "Official IGM describes free planar transformation Roma40/ETRF2000. Authentication required since 2026-11-01. Full live terms and manual not retrieved; direct page unavailable in browser. Confirm credentials, terms including permitted redistribution and request limits before use. Do not commit credentials.",
+  "inputEPSG": 3003,
+  "desiredOutputEPSG": 6707,
+  "coordinateOrder": "Read live supported CRS list; if 6707 unsupported use officially supported RDN2008 UTM32 E/N equivalent EPSG:7791 only after axis and datum verification. File convention x=E,y=N; explicit axis conversion.",
+  "stats": {
+    "polygons": 147,
+    "points": 129,
+    "polygonVertexOccurrences": 3099,
+    "totalCoordinateOccurrences": 3228,
+    "uniqueCoordinatePairs": 3079
+  },
+  "plan": [
+    "Lead confirms Verto official service qualifies under existing exact-grid gate and authorizes use/terms; no automatic change to gate.",
+    "Network executor authenticate through authorized account; inspect live service capabilities, supported EPSG, axis order and quota; do not log secrets.",
+    "Use independent official dual-CRS survey control points over crop, not round-trip alone. Document reference provenance, forward residual RMSE/max, target <1m class subject to Lead acceptance; reverse and axis sanity checks supplemental.",
+    "Only after control pass, transform unique source coordinate pairs in allowed batches, preserve occurrence mapping, polygon rings/holes and point IDs. Log response provenance and hashes, source/target CRS, nodata and geometry validity. No reconstructed coordinates or FLOR-B01 anchor.",
+    "Separate modern DTM crop from Roman surface correction. Second Lead/WORLD ACK still required before placement."
+  ],
+  "fallback": "IGM official geodetic product page https://igmi.esercito.difesa.it/descrizione-prodotti/elementi-geodetici/ offers user-area NTv2 grid; request licensed coverage for source crop if API not suitable. No purchase made."
+}
