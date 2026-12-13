@@ -1,0 +1,53 @@
+{
+  "utc": "2026-12-13T10:09:25Z",
+  "tip": "a09874446",
+  "locks": {
+    "RIDER_LIFT": {
+      "value": 1.9,
+      "file": "client/src/actors/fauna.ts",
+      "test": "tests/h16-rider-lift-lock.test.ts"
+    },
+    "REIN_CLAMP_M": {
+      "value": 0.4,
+      "file": "client/src/render/world2/horse-rope.ts",
+      "test": "tests/h16-rein-clamp-lock.test.ts"
+    },
+    "REIN_WITHERS_Y": {
+      "value": 1.78,
+      "file": "client/src/render/world2/horse-rope.ts"
+    },
+    "REIN_WITHERS_FWD": {
+      "value": 0.41,
+      "file": "client/src/render/world2/horse-rope.ts"
+    },
+    "BACK_FRAC": {
+      "value": 0.025,
+      "file": "client/src/actors/carry-fit.ts",
+      "test": "tests/lead-carry-fit.test.ts"
+    },
+    "SHOULDER_FRAC": {
+      "value": 0.66,
+      "file": "client/src/actors/carry-fit.ts"
+    },
+    "LEGS_HANG": {
+      "value": 0.37,
+      "file": "client/src/actors/carry-fit.ts"
+    },
+    "CARRY_ADDUCT_DEG": {
+      "value": 139.0,
+      "file": "scripts/hero/h12_author_carry.py",
+      "test": "tests/h16-carry-adduct-lock.test.ts"
+    }
+  },
+  "also": {
+    "errorToast": "FIXED setPointerCapture (a3cd85be7 lineage)",
+    "mountHold": "LoopOnce clampWhenFinished @ 15.375",
+    "riddenOpaque": "fadeNearBodies forces opacity 1"
+  },
+  "gates": {
+    "framing": "PASS",
+    "contact_wrap": "HOLD",
+    "device": "UNKNOWN"
+  },
+  "pages_dispatch": false
+}
