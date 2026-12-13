@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T10:11:39.000Z",
-  "tip": "9bb92dd2f",
+  "utc": "2026-12-13T10:22:35.000Z",
+  "tip": "5caf0a808",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -47,7 +47,7 @@
   "liveVisual": {
     "seat": "PASS-ish at 1.90 (thighs visible; was sunk at 1.72/1.78)",
     "reins": "PASS lines at clamp 0.40 (was end-on paddles at 0.16-0.22)",
-    "errorToast": "FIXED verified \u2014 click grid toastHidden; artifact h16-no-error-toast-after-clicks.png"
+    "errorToast": "FIXED verified"
   },
   "wrapEvidence": [
     "mount-live-rein40-side.png",
@@ -80,5 +80,10 @@
     "actionTime": 15.375,
     "ok": true
   },
-  "locksManifest": "H16-PRODUCTION-LOCKS.json"
+  "locksManifest": "H16-PRODUCTION-LOCKS.json",
+  "reinVisual": {
+    "radius": 0.055,
+    "color": "0x5c3a1e",
+    "tubes": 12
+  }
 }
