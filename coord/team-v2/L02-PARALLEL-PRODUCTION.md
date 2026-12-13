@@ -67,3 +67,6 @@ Active first slice: [Florentia full production blocks and acceptance](staging/fl
 ## Scheduled production pass 3 — visual assets in WebGL
 - [FAUNA browser evidence](staging/fauna-headless-review/WEBGL-REVIEW.md): existing stock deer request falls back (7 primitives versus cap 3); both prior deer variants use the real browser skin slot and respect boundaries; fog/AI/spawns unchanged. Mid is 916 triangles and looks close at the matched sample. Scale, antler variant and physical device are ART/WORLD gates. Rabbit 2/2 actual web asset load and animation only, no owner registration.
 - [FLOR-B01 actual WebGL PBR review](staging/florentia-first-region/FLOR-B01-WEBGL-REVIEW.md): four matched 1200×675 renders, 11 loaded materials and identical geometry/silhouettes; no production placement. Art and fauna pack privately available for the requested report.
+
+## Scheduled production pass 4 — joint apply and isolated edge tests
+- [Integration surface and remaining owner gates](staging/florentia-first-region/PASS4-INTEGRATION-SURFACE.md): W04 authority then W05 guide, journal, and its focused test apply together on exact actual main blobs. No joint engine test or main change. Authored-map opt-in guard, deer sizing, historical legend and gear timing carry separate evidence and remaining gates.
