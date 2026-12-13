@@ -6,8 +6,8 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-mount.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-mount-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-mount-h12.glb",
-  "sha256": "ee5a23e7f7e076a883a01ad0766e928629eb299841c7330becca479efa1c97b2",
-  "bytes": 3672512,
+  "sha256": "df287db2efe6f9e2ac8dffa061e25cd310c977bc88b22cf2c00370a118aaae43",
+  "bytes": 3666616,
   "authoring": {
     "action": "H12_Mount",
     "frame0": 0.0,
@@ -59,7 +59,7 @@
       {
         "bone": "pelvis",
         "delta_deg": [
-          -5.0,
+          0.0,
           0.0,
           0.0
         ],
@@ -361,70 +361,70 @@
       "frame": 203,
       "foot_l": [
         0.1185,
-        0.1993,
-        0.119
+        0.2749,
+        0.1403
       ],
       "foot_r": [
         0.3962,
-        0.1852,
-        0.2819
+        0.2467,
+        0.3013
       ],
       "hand_r": [
         -0.2544,
-        -0.1808,
-        0.8884
+        -0.1707,
+        0.8736
       ],
       "calf_l": [
         0.007,
-        0.0698,
-        0.5476
+        0.1086,
+        0.5559
       ],
       "calf_r": [
         0.2308,
-        0.0596,
-        0.6939
+        0.0857,
+        0.7008
       ],
       "pelvis": [
         -0.0,
         -0.0062,
         0.9959
       ],
-      "sole_y": 0.1852,
+      "sole_y": 0.2467,
       "knee_spread": 0.2238
     },
     "end": {
       "frame": 369,
       "foot_l": [
         -0.1106,
-        0.4528,
-        0.2534
+        0.5157,
+        0.2963
       ],
       "foot_r": [
         0.1109,
-        0.4528,
-        0.2535
+        0.5157,
+        0.2964
       ],
       "hand_r": [
         -0.2543,
-        -0.2493,
-        0.9645
+        -0.2457,
+        0.9434
       ],
       "calf_l": [
         -0.1063,
-        0.1946,
-        0.6357
+        0.2252,
+        0.6546
       ],
       "calf_r": [
         0.1065,
-        0.1945,
-        0.6358
+        0.2252,
+        0.6547
       ],
       "pelvis": [
         -0.0,
         -0.0062,
         0.9959
       ],
-      "sole_y": 0.4528,
+      "sole_y": 0.5157,
       "knee_spread": 0.2128
     }
   },
