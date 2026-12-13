@@ -1,0 +1,13 @@
+{
+  "utc": "2026-12-13T09:36:14.397Z",
+  "stats": {
+    "clip": "mount",
+    "time": 15.375,
+    "dur": 15.375,
+    "playing": 1,
+    "actionTime": 15.375,
+    "paused": true,
+    "clamp": true
+  },
+  "note": "LoopOnce hold at clip end"
+}

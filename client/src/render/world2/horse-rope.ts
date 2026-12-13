@@ -191,7 +191,7 @@ export class HorseRopes {
         const yaw = state.player.yaw;
         const rx = Math.cos(yaw), rz = -Math.sin(yaw); // right vector on XZ
         const hy = Math.sin(h.yaw), hz = Math.cos(h.yaw);
-        // Withers target — fwd 0.41 / y 1.78 after riderLift 1.90; tubes clamp 0.22
+        // Withers target — fwd 0.41 / y 1.78 after riderLift 1.90; tubes clamp 0.40
         const witX = h.x + hy * 0.41;
         const witY = h.y + 1.78;
         const witZ = h.z + hz * 0.41;
