@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T01:07:33.000Z",
-  "tip": "f42d2a73d",
+  "utc": "2026-12-13T01:09:24.000Z",
+  "tip": "PENDING",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -18,10 +18,10 @@
       "tipMiddle03": 0.01
     },
     "carry": {
-      "gapHandAdamLegs": 0.163,
-      "gapHandAdamTorso": 0.26,
-      "gapHandAdam": 0.289,
-      "spreadNote": "support-shelf tighten \u00b1132 adduct; BACK 0.006; legs 0.163"
+      "gapHandAdamLegs": 0.142,
+      "gapHandAdamTorso": 0.238,
+      "gapHandAdam": 0.281,
+      "spreadNote": "support-shelf \u00b1136; BACK 0.006; legs 0.142; rear/side/3-4 cams"
     },
     "mount": {
       "reinProbe": {
@@ -35,11 +35,14 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry support-shelf legs~0.16; W01 roman triage 556291039; CRS R40 still HOLD; contact HOLD.",
+  "note": "Carry legs~0.14 support-shelf + rear/side/3-4; W01 exclusion rules 45affb388; contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
     "carry-close-956x440.png",
+    "carry-rear-956x440.png",
+    "carry-side-956x440.png",
+    "carry-threequarter-956x440.png",
     "mount-onhorse-thigh-956x440.png"
   ]
 }

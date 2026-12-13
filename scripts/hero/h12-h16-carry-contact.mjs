@@ -187,6 +187,22 @@ await pCam(
   [look.x, look.y + 0.08, look.z],
   'carry-mid-956x440.png',
 );
+// H16-requested opaque natural angles: rear / side / 3-4
+await pCam(
+  [look.x + 0.15, look.y + 0.45, look.z - 2.05],
+  [look.x, look.y + 0.12, look.z],
+  'carry-rear-956x440.png',
+);
+await pCam(
+  [look.x - 2.35, look.y + 0.35, look.z + 0.1],
+  [look.x, look.y + 0.1, look.z],
+  'carry-side-956x440.png',
+);
+await pCam(
+  [look.x - 1.55, look.y + 0.5, look.z - 1.65],
+  [look.x, look.y + 0.08, look.z],
+  'carry-threequarter-956x440.png',
+);
 
 const stats = await page.evaluate(() => ({
   clip: window.__tfHeroV2.h12Clip,
@@ -202,8 +218,8 @@ await writeFile(
     setup,
     probe,
     stats,
-    shots: ['with-companion-mid', 'close', 'mid'],
-    intent: 'Adam carried + H12 carry mid; axe hidden',
+    shots: ['with-companion-mid', 'close', 'mid', 'rear', 'side', 'threequarter'],
+    intent: 'Adam carried + H12 support-shelf; opaque rear/side/3-4 for H16',
     pages_dispatch: false,
   }, null, 2) + '\n',
 );

@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T01:07:28.345Z",
+  "utc": "2026-12-13T01:09:20.998Z",
   "setup": {
     "carried": true,
     "adamVisible": true
@@ -24,13 +24,13 @@
       "z": 29.986260470945993
     },
     "hand": {
-      "x": 35.93821212131034,
-      "y": 15.288248938907214,
-      "z": 29.876003201507892
+      "x": 35.975891335547026,
+      "y": 15.294876138594216,
+      "z": 29.898952975689472
     },
-    "gapHandAdam": 0.289,
-    "gapHandAdamTorso": 0.26,
-    "gapHandAdamLegs": 0.163,
+    "gapHandAdam": 0.281,
+    "gapHandAdamTorso": 0.238,
+    "gapHandAdamLegs": 0.142,
     "carryFit": {
       "scale": 0.6949685873539942,
       "lift": -0.23726072816014965,
@@ -40,14 +40,17 @@
   "stats": {
     "clip": "carry",
     "playing": 1,
-    "time": 11.273,
+    "time": 12.323,
     "carried": true
   },
   "shots": [
     "with-companion-mid",
     "close",
-    "mid"
+    "mid",
+    "rear",
+    "side",
+    "threequarter"
   ],
-  "intent": "Adam carried + H12 carry mid; axe hidden",
+  "intent": "Adam carried + H12 support-shelf; opaque rear/side/3-4 for H16",
   "pages_dispatch": false
 }

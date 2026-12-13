@@ -6,7 +6,7 @@
   "blend": "art-src/hero-v2/anim-actions/hero-g1-father-a-starter-carry.blend",
   "glb": "art-src/hero-v2/anim-actions/references/hero-g1-father-a-starter-carry-h12.glb",
   "public": "client/public/assets/hero-v2/actions/hero-g1-father-a-starter-carry-h12.glb",
-  "sha256": "ed7d6de27f51f16dfc4a32baf1170e318d68fc08160f05f6e5d5cb0423595655",
+  "sha256": "6481eaca7465c7cec0f7909600ef1028a82365a057f469121eb8d7e11e6d7b74",
   "bytes": 3700776,
   "authoring": {
     "frame0": 0.0,
@@ -38,9 +38,9 @@
       {
         "bone": "upperarm_l",
         "delta_deg": [
-          -30.0,
-          -132.0,
-          6.0
+          -32.0,
+          -136.0,
+          5.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 27
@@ -48,9 +48,9 @@
       {
         "bone": "upperarm_r",
         "delta_deg": [
-          -30.0,
-          132.0,
-          -6.0
+          -32.0,
+          136.0,
+          -5.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 27
@@ -58,9 +58,9 @@
       {
         "bone": "lowerarm_l",
         "delta_deg": [
-          50.0,
-          -100.0,
-          5.0
+          52.0,
+          -104.0,
+          4.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 27
@@ -68,9 +68,9 @@
       {
         "bone": "lowerarm_r",
         "delta_deg": [
-          50.0,
-          100.0,
-          -5.0
+          52.0,
+          104.0,
+          -4.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 27
@@ -78,9 +78,9 @@
       {
         "bone": "hand_l",
         "delta_deg": [
-          -5.0,
-          -66.0,
-          -10.0
+          -4.0,
+          -70.0,
+          -8.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 27
@@ -88,9 +88,9 @@
       {
         "bone": "hand_r",
         "delta_deg": [
-          -5.0,
-          66.0,
-          10.0
+          -4.0,
+          70.0,
+          8.0
         ],
         "mode": "quaternion_fcurve",
         "keys": 27
@@ -354,9 +354,9 @@
         0.1047
       ],
       "hand_r": [
-        0.0475,
-        0.0422,
-        1.08
+        0.0767,
+        -0.0006,
+        1.0914
       ],
       "sole_y": -0.012
     },
