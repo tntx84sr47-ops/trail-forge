@@ -11,6 +11,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { createHeightContext } from '@shared/terrain.ts';
 import type { MapId } from '@shared/types.ts';
 import { applyWind } from './wind.ts';
+import { dropInstances } from './world2/sector-cull.ts';
 import {
   GROUND_FRAG,
   GROUND_NORM,
@@ -21,6 +22,9 @@ import {
   pickGroundViews,
   ROCK_NEAR_M,
   campKeepsShadow,
+  groundHash,
+  inWheelTrack,
+  planShelves,
   roadRuts,
   planGroundProps,
   terrainGroundOn,
@@ -28,6 +32,35 @@ import {
   type GroundProp,
   type GroundQuery,
 } from './terrain-ground-model.ts';
+
+/** A shallow channel: raised lips and a darker floor, long axis along local X. One groove, not a plank. */
+function channelGeometry(): THREE.BufferGeometry {
+  const xs = [-1.2, 1.2];
+  const zs = [-0.34, -0.1, 0.1, 0.34];
+  const ys = [0.18, 0.0, 0.0, 0.18];
+  const cols = [
+    [0.16, 0.11, 0.07],
+    [0.04, 0.03, 0.02],
+    [0.04, 0.03, 0.02],
+    [0.16, 0.11, 0.07],
+  ];
+  const pos: number[] = [];
+  const col: number[] = [];
+  for (const x of xs) {
+    for (let i = 0; i < 4; i++) {
+      pos.push(x, ys[i]!, zs[i]!);
+      col.push(cols[i]![0]!, cols[i]![1]!, cols[i]![2]!);
+    }
+  }
+  const idx: number[] = [];
+  for (let i = 0; i < 3; i++) idx.push(i, i + 1, 4 + i, i + 1, 5 + i, 4 + i);
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
+}
 
 const FRAG_NEEDLE = 'vec4 diffuseColor0 = vec4(col, opacity);';
 const NORM_NEEDLE = 'normal = normalize( tbn * mapN );';
@@ -167,6 +200,9 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
   let reedMat: THREE.MeshStandardMaterial | null = null;
   let reedTex: THREE.Texture | null = null;
   let rutMesh: THREE.InstancedMesh | null = null;
+  let shelfMesh: THREE.InstancedMesh | null = null;
+  const mossWater = { value: 0 };
+  const tint = new THREE.Color();
   const dummy = new THREE.Object3D();
 
   const ensureMeshes = () => {
@@ -174,18 +210,28 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     group = new THREE.Group();
     group.name = 'tf-terrain-ground';
     const stoneMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.94, metalness: 0.02 });
-    stoneMat.customProgramCacheKey = () => 'tfmoss1';
+    stoneMat.customProgramCacheKey = () => 'tfmoss2';
     stoneMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTfMossWater = mossWater;
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTfMossN;')
-        .replace('#include <project_vertex>', 'vTfMossN = normalize(mat3(modelMatrix) * objectNormal);\n#include <project_vertex>');
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTfMossN;\nvarying float vTfMossY;')
+        .replace(
+          '#include <project_vertex>',
+          'vTfMossN = normalize(mat3(modelMatrix) * objectNormal);\nvTfMossY = (modelMatrix * vec4(transformed, 1.0)).y;\n#include <project_vertex>',
+        );
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTfMossN;')
+        .replace('#include <common>', '#include <common>\nuniform float uTfMossWater;\nvarying vec3 vTfMossN;\nvarying float vTfMossY;')
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
-          float tgNorth = smoothstep(0.02, 0.42, -vTfMossN.z) * smoothstep(-0.15, 0.35, vTfMossN.y);
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.72, 0.34) + vec3(0.02, 0.05, 0.015), tgNorth * 0.72);`,
+          float tgShade = smoothstep(0.2, -0.55, dot(vTfMossN, vec3(0.42, 0.78, 0.28)));
+          float tgWet = 1.0 - smoothstep(0.25, 2.6, vTfMossY - uTfMossWater);
+          float tgNorth = smoothstep(0.0, 0.5, -vTfMossN.z);
+          float tgMoss = clamp(tgShade * 0.8 + tgWet * 0.75 + tgNorth * 0.22, 0.0, 1.0);
+          tgMoss *= smoothstep(-0.4, 0.2, vTfMossN.y);
+          float tgGrain = sin(vTfMossN.x * 47.0 + vTfMossY * 19.0) * sin(vTfMossN.z * 31.0);
+          diffuseColor.rgb *= 0.9 + 0.1 * tgGrain;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.4, 0.72, 0.32) + vec3(0.02, 0.05, 0.012), tgMoss * 0.78);`,
         );
     };
     stones = new THREE.BatchedMesh(STONE_MAX, 16000, 52000, stoneMat);
@@ -205,8 +251,8 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     reedMesh.receiveShadow = false;
     reedMesh.frustumCulled = false;
     reedMesh.raycast = () => {};
-    const rutGeo = new THREE.BoxGeometry(2.4, 0.03, 0.4);
-    const rutMat = new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 1, metalness: 0 });
+    const rutGeo = channelGeometry();
+    const rutMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 1, metalness: 0 });
     rutMesh = new THREE.InstancedMesh(rutGeo, rutMat, 56);
     rutMesh.name = 'tf-ground-ruts';
     rutMesh.count = 0;
@@ -214,7 +260,16 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     rutMesh.receiveShadow = true;
     rutMesh.frustumCulled = false;
     rutMesh.raycast = () => {};
-    group.add(stones, reedMesh, rutMesh);
+    const shelfGeo = new THREE.BoxGeometry(2.2, 0.1, 0.7);
+    const shelfMat = new THREE.MeshStandardMaterial({ color: 0xb08960, roughness: 0.94, metalness: 0 });
+    shelfMesh = new THREE.InstancedMesh(shelfGeo, shelfMat, 36);
+    shelfMesh.name = 'tf-ground-shelves';
+    shelfMesh.count = 0;
+    shelfMesh.castShadow = false;
+    shelfMesh.receiveShadow = true;
+    shelfMesh.frustumCulled = false;
+    shelfMesh.raycast = () => {};
+    group.add(stones, reedMesh, rutMesh, shelfMesh);
     ctx.scene.add(group);
     const loader = new GLTFLoader();
     const urls = ROCK_PAIRS.flat().map((f) => `./assets/ground/rocks/${f}`);
@@ -232,7 +287,11 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
         for (let i = 0; i < ROCK_PAIRS.length; i++) {
           const far = geoOf(gltfs[i * 2]!);
           const near = geoOf(gltfs[i * 2 + 1]!);
-          if (far && near) stonePairs.push({ far: stones.addGeometry(far), near: stones.addGeometry(near) });
+          if (far && near) {
+            far.computeVertexNormals();
+            near.computeVertexNormals();
+            stonePairs.push({ far: stones.addGeometry(far), near: stones.addGeometry(near) });
+          }
         }
         rocks = stonePairs.length;
         for (let i = 0; i < STONE_MAX; i++) stoneIds.push(stones.addInstance(stonePairs[i % stonePairs.length]!.far));
@@ -323,6 +382,9 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     dummy.scale.set(p.sx, p.sy, p.sz);
     dummy.updateMatrix();
     stones.setMatrixAt(id, dummy.matrix);
+    const h = groundHash(Math.round(p.x * 2), Math.round(p.z * 2), 9);
+    tint.setHSL(0.05 + h * 0.06, 0.08 + h * 0.22, 0.28 + h * 0.34);
+    stones.setColorAt(id, tint);
     stones.setVisibleAt(id, true);
   };
 
@@ -385,6 +447,34 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     }
   };
 
+  const fillShelves = (x: number, z: number) => {
+    if (!shelfMesh) return;
+    const shelves = planShelves(ensureQuery(), x, z, 16);
+    const n = Math.min(shelves.length, shelfMesh.instanceMatrix.count);
+    for (let i = 0; i < n; i++) {
+      const s = shelves[i]!;
+      dummy.position.set(s.x, s.y - 0.1, s.z);
+      dummy.rotation.set(0, s.yaw, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      shelfMesh.setMatrixAt(i, dummy.matrix);
+    }
+    shelfMesh.count = n;
+    shelfMesh.visible = n > 0;
+    shelfMesh.instanceMatrix.needsUpdate = true;
+  };
+
+  const clearRutGrass = (x: number, z: number) => {
+    const samples = roadRuts(ensureQuery().roads, x, z, 40, 1.6);
+    if (!samples.length) return;
+    const grass = ctx.scene.getObjectByName('grass') as THREE.InstancedMesh | undefined;
+    if (!grass?.isInstancedMesh) return;
+    dropInstances(grass, (px, pz) => {
+      if ((px - x) ** 2 + (pz - z) ** 2 > 42 * 42) return false;
+      return inWheelTrack(samples, px, pz);
+    });
+  };
+
   const rebuild = (x: number, z: number) => {
     const caps = groundCaps(ctx.game.state.quality);
     const props = planGroundProps(ensureQuery(), x, z, caps, (ctx.game.state.seed ?? 42) | 0);
@@ -405,6 +495,8 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     }
     fillReeds(rs, x, z);
     fillRuts(x, z, shown);
+    fillShelves(x, z);
+    clearRutGrass(x, z);
     ox = x;
     oz = z;
     built = true;
@@ -460,6 +552,7 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     if (group) group.visible = true;
     const f = focus();
     if (!built || (f.x - ox) ** 2 + (f.z - oz) ** 2 > MOVE * MOVE) rebuild(f.x, f.z);
+    mossWater.value = ctx.game.waterLevel;
     trimCamp();
     // The scanned batch is one extra shadow. Take it only while the previous frame had room under the governor.
     const calls = ctx.drawCalls?.() ?? 0;
@@ -497,6 +590,8 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
       reedTex?.dispose();
       rutMesh?.geometry.dispose();
       (rutMesh?.material as THREE.Material | undefined)?.dispose();
+      shelfMesh?.geometry.dispose();
+      (shelfMesh?.material as THREE.Material | undefined)?.dispose();
     },
     snapshot() {
       const mat = mesh?.material as THREE.Material | undefined;

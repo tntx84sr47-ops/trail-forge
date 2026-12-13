@@ -177,8 +177,11 @@ function pushShore(pebbles: GroundProp[], reeds: GroundProp[], q: GroundQuery, x
       tilt: (h - 0.5) * 0.35,
     });
   }
-  const surface = q.riverAt(x, z)?.surface ?? q.waterY;
-  if (allowReed && bank && y > surface - 0.25 && y < surface + 2.2 && reeds.length < caps.reeds && h > 0.35) {
+  const rvHere = q.riverAt(x, z);
+  const surface = rvHere?.surface ?? q.waterY;
+  const depth = rvHere?.depth ?? 0;
+  // Feet stay on the bank. A stem whose base is under the river surface, or in water deeper than a hand, is not placed.
+  if (allowReed && bank && depth <= 0.1 && y > surface + 0.08 && y < surface + 1.5 && reeds.length < caps.reeds && h > 0.35) {
     const s = 0.75 + h * 0.55;
     reeds.push({
       kind: 'reed',
@@ -430,6 +433,57 @@ export function roadRuts(
  * each cast a shadow. Keep the sun on the family, the tent, the trees and a horse. Everything else drops
  * its shadow while the player is at camp. Names are the mesh plus its parents, joined.
  */
+/** True when (x, z) lies in a wheel groove: about 0.52 m either side of a dirt-road centreline, not the crown. */
+export function inWheelTrack(samples: readonly { x: number; z: number; tx: number; tz: number; px: number; pz: number }[], x: number, z: number, reach = 0.26): boolean {
+  for (const s of samples) {
+    const dx = x - s.x;
+    const dz = z - s.z;
+    const along = dx * s.tx + dz * s.tz;
+    if (along < -1.3 || along > 1.3) continue;
+    const across = Math.abs(dx * s.px + dz * s.pz);
+    if (Math.abs(across - 0.52) < reach) return true;
+  }
+  return false;
+}
+
+export interface Shelf {
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+}
+
+/**
+ * Several geometric shelves on steep ground near the camera. The terrain grid is 4 m, so one displaced
+ * vertex is a single step; these are extra meshes, one per stratum, only where the slope is actually steep.
+ */
+export function planShelves(q: { heightAt(x: number, z: number): number; waterY?: number }, cx: number, cz: number, radius = 14): Shelf[] {
+  const out: Shelf[] = [];
+  const step = 3.2;
+  const water = q.waterY ?? -1e9;
+  const n = Math.ceil(radius / step);
+  for (let j = -n; j <= n; j++) {
+    for (let i = -n; i <= n; i++) {
+      const x = cx + i * step;
+      const z = cz + j * step;
+      if ((x - cx) ** 2 + (z - cz) ** 2 > radius * radius) continue;
+      if (slopeAt(q, x, z, 1.2) < 0.72) continue;
+      const y = q.heightAt(x, z);
+      if (y < water + 1.8) continue;
+      const gx = q.heightAt(x + 1.2, z) - q.heightAt(x - 1.2, z);
+      const gz = q.heightAt(x, z + 1.2) - q.heightAt(x, z - 1.2);
+      const gl = Math.hypot(gx, gz) || 1;
+      const px = -gx / gl;
+      const pz = -gz / gl;
+      // Local +Z of the ledge points downhill, so the box bites the face and the lip sticks out.
+      const yaw = Math.atan2(px, pz);
+      out.push({ x, y, z, yaw });
+      if (out.length >= 36) return out;
+    }
+  }
+  return out;
+}
+
 export function campKeepsShadow(names: string): boolean {
   if (/resource-node|undergrowth|habitat|reed|grass|bush|fern|flower|signpost|glb-rocks|tf-ground|tf-terrain-ground/.test(names)) return false;
   return /char-|hero-|tent-|trees|tree-|horse/.test(names);
@@ -471,15 +525,27 @@ if (uTfGround > 0.5) {
   float tgFarCliff = smoothstep(30.0, 48.0, tgDist) * (1.0 - smoothstep(110.0, 180.0, tgDist));
   float tgAbove = vTfPos.y - uWaterY;
   float tgMoist = (1.0 - smoothstep(0.02, 1.5, tgAbove)) * (1.0 - tgCliff);
-  col *= 0.90 + 0.20 * nLow;
-  col = mix(col, col * vec3(0.70, 0.56, 0.38), tgSoil * (0.35 + 0.40 * nMid));
   float tgBand = vTfPos.y * 2.15;
   float tgFine = fract(vTfPos.y * 6.6);
   float tgLayer = mod(floor(tgBand), 3.0);
   vec3 tgTone = tgLayer < 0.5 ? vec3(0.26, 0.24, 0.22) : (tgLayer < 1.5 ? vec3(0.74, 0.58, 0.38) : vec3(0.60, 0.58, 0.54));
   float tgSeam = smoothstep(0.02, 0.14, fract(tgBand));
   float tgLip = smoothstep(0.0, 0.07, tgFine) * (1.0 - smoothstep(0.07, 0.26, tgFine));
-  col = mix(col, col * tgTone * (0.62 + 0.5 * tgSeam) + vec3(0.05) * tgLip, tgCliff * 0.72);
+  float tgHG = nLow * 0.65 + (1.0 - tgSoil) * 0.55 + (1.0 - tgCliff) * 0.35;
+  float tgHD = nMid * 0.25 + tgSoil * 0.95 + pathK * 0.55;
+  float tgHS = tgMoist * 0.9 + (1.0 - smoothstep(0.15, 1.4, tgAbove)) * (1.0 - tgCliff) * 0.4;
+  float tgHR = tgCliff * 1.2 + tgLip * 0.35;
+  float tgCut = max(max(tgHG, tgHD), max(tgHS, tgHR)) - 0.16;
+  float tgWG = max(tgHG - tgCut, 0.0);
+  float tgWD = max(tgHD - tgCut, 0.0);
+  float tgWS = max(tgHS - tgCut, 0.0);
+  float tgWR = max(tgHR - tgCut, 0.0);
+  float tgWSum = tgWG + tgWD + tgWS + tgWR + 0.001;
+  vec3 tgGrassC = col * (0.92 + 0.16 * nLow);
+  vec3 tgDirtC = vec3(0.40, 0.30, 0.18) * (0.82 + 0.36 * nMid);
+  vec3 tgSandC = vec3(0.64, 0.54, 0.34) * (0.88 + 0.2 * nLow);
+  vec3 tgRockC = tgTone * (0.72 + 0.4 * tgSeam + 0.2 * tgLip);
+  col = (tgGrassC * tgWG + tgDirtC * tgWD + tgSandC * tgWS + tgRockC * tgWR) / tgWSum;
   if (tgCliff > 0.22 && tgNear > 0.15) {
     vec3 tgWn = abs(nn);
     tgWn *= tgWn;

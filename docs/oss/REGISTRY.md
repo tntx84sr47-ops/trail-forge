@@ -402,3 +402,4 @@
 2026-12-13 | GFX | slope boulders, second source | ambientCG rock scans | CC0 | 1-4 MB | READ | Poly Haven 1k glTF baked cleanly; ambientCG stays the next silhouette if three shapes start to repeat
 2026-12-13 | GFX | more boulder silhouettes (GFX-GROUND relief) | Poly Haven rock_01, rock_04 (Rob Tuytel), boulder_01 (Rico Cilliers) plus the three already shipped | CC0-1.0 | ~20-70 KB per LOD | ADOPT | six shapes, each a 2000-tri near mesh and a ~320-tri far mesh, one BatchedMesh; docs/CREDITS.md
 2026-12-13 | GFX | boulder LOD | meshoptimizer simplifyWithAttributes (already used by scripts/bake-ground-rocks.mjs) | MIT | bake only | ADOPT | near mesh only inside 28 m; not a new runtime dependency
+2026-12-13 | GFX | height blend grass/dirt/sand/rock (GFX-GROUND grooves) | three-custom-shader-material, glsl height-blend packages | MIT | ~15 KB | REJECT | the blend is a few lines in the terrain patch already adopted; a package would be a new dependency for one mix

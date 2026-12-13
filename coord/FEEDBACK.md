@@ -112,3 +112,40 @@ Proposals:
 3. Cut the wheel tracks into the road surface when a road ribbon exists, and stop the grass cards on that strip.
 4. One more silhouette if six start to repeat. Keep it in the same batch.
 5. Do not place a reed whose feet are under the river surface.
+
+## 2026-12-13 | GFX (Grok/Cursor) | GFX-GROUND grooves, shelves, blend
+
+What landed. Same gate as before: Medium and up, `?gpu=1`, `?ground=0` off, Low / battery saver / software GL unchanged.
+
+1. Wheel ruts are a channel mesh: two lips and a dark floor, laid along the dirt-road centreline, so from 1.6 m they read as a pair of grooves. Grass blades whose feet fall in those grooves are scaled out of the captured grass buffer, so the sector cull does not grow them back. The crown of the road can still have grass.
+2. Steep ground within about 14 m gets extra shelf meshes, several along a face, sunk into the slope. The 4 m terrain grid still cannot hold a fine step by itself. The lighting groove and the rock texture, including past 36 m, stay.
+3. Boulder normals are smoothed on load, a fine grain breaks the flat facets, and each instance gets its own hue and value. Moss uses shade, height above the water, and the north side together, not north alone.
+4. A reed is not placed when the water there is deeper than about 10 cm, or when its feet would be under the river surface. Covered by a unit test.
+5. Grass, dirt, sand and rock are mixed by a height cut (the highest weight wins, the others fade across a band) instead of a single smooth threshold.
+
+Third-person camp, ground on: 130 draws, 711k triangles, shadows on. Still under 146.
+
+| view | pixels changed | draws on | draws off | triangles on | triangles off |
+|---|---:|---:|---:|---:|---:|
+| meadow | 61% | 91 | 112 | 665k | 772k |
+| road (1.6 m) | 41% | 67 | 88 | 433k | 541k |
+| shore | 75% | 63 | 82 | 354k | 432k |
+| cliff | 36% | 41 | 57 | 232k | 321k |
+
+Sun shadows were on both ways. The on side draws less because the camp shadow trim from the previous stage is still active. Shots: `docs/shots/terrain-ground-{meadow,road,shore,cliff}-{on,off}-956x440.png`. SwiftShader, not a phone frame time.
+
+Still weak:
+
+- The groove is a mesh laid on the road, not a dent in the terrain vertices. The lips catch the light, so a groove can read as a rib as well as a trench. Grass on the crown is intentional.
+- Shelf boxes can sit a little proud of the painted face, because they do not share vertices with the 4 m grid. They are rock-coloured and only on steep dry ground.
+- Smoothed normals and a grain do not turn a 2000-triangle scan into a soft stone. Six shapes still repeat.
+- A reed may stand in a few centimetres of water on the bank. It does not stand in the channel.
+- The height blend is algebraic. It is not a scanned height map, so a boundary can still look soft rather than like real soil creeping over stone.
+
+Proposals:
+
+1. iPhone `?gpu=1&bench=1` at the third-person camp. 130 draws with shadows is the number.
+2. When WORLD next touches the graded grid, a 1 m band on steep faces would let the shelves be the terrain itself.
+3. Cut the wheel channel into a road ribbon and keep the grass mask.
+4. One more silhouette in the same batch if six repeat at the cliff.
+5. A real height map for the grass/dirt/rock blend, one channel, only within 20 m.
