@@ -12,7 +12,7 @@
     "re-run crs_probe residuals",
     "only then local origin"
   ],
-  "last_residual_echo": "x",
-  "last_echo_utc": "2026-12-13T12:19:35.526876Z",
+  "last_residual_echo": "y",
+  "last_echo_utc": "2026-12-13T12:20:18.991521Z",
   "R40": "HOLD"
 }
