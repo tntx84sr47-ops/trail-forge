@@ -56,4 +56,7 @@ Original code, SVGs and procedural audio composed/generated for Trail Frontier. 
 Original code, SVGs and procedural audio composed/generated for Trail Frontier. No external sound samples or third-party art copied into these stages. Existing G4/G5/W1 assets referenced by path or supplied host adapters; preserve their original credits and licenses. Procedural audio is an approximation, not a recording.
 
 | People meshes (hero + Adam, 3 LODs) | `client/public/assets/cast/` | MakeHuman / MPFB2 base mesh, targets, game_engine rig and weights, deformed by `scripts/hero/build_people.py` | CC0 1.0 (data only; GPL code not used) |
+| People skin albedo | `art-src/hero-v2/scans/skin_1024.png` (packed into the cast GLBs) | Toigo, natural male skin, light bronze, MakeHuman UV. https://opengameart.org/content/toigo-natural-male-skin | CC0 1.0 |
+| People linen | `art-src/hero-v2/scans/linen_diff.png`, `linen_nor.png` | Poly Haven `rough_linen` 1k diffuse + nor_gl | CC0 1.0 |
+| People leather | `art-src/hero-v2/scans/leather_diff.png`, `leather_nor.png` | Poly Haven `brown_leather` 1k albedo + nor_gl | CC0 1.0 |
 | Basis Universal transcoder | `client/public/assets/basis/` | three.js 0.187 examples/jsm/libs/basis (Binomial LLC) | Apache-2.0 |

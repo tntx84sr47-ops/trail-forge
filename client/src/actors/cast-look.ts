@@ -135,6 +135,126 @@ const wristWorld = new THREE.Vector3();
 const bodyInv = new THREE.Matrix4();
 const tmp = new THREE.Vector3();
 
+const lid = { value: 0 };
+const jawDelta = new THREE.Quaternion();
+const jawAxis = new THREE.Vector3(1, 0, 0);
+const fingerDelta = new THREE.Quaternion();
+const fingerAxis = new THREE.Vector3(1, 0, 0);
+
+function dressMaterial(m: THREE.MeshStandardMaterial): THREE.Material {
+  const n = m.name;
+  if (n.startsWith('H_Eye')) {
+    const eye = new THREE.MeshPhysicalMaterial({
+      map: m.map,
+      color: m.color,
+      roughness: 0.06,
+      metalness: 0,
+      clearcoat: 1,
+      clearcoatRoughness: 0.05,
+      name: m.name,
+    });
+    eye.onBeforeCompile = (shader) => {
+      shader.uniforms.uLid = lid;
+      shader.fragmentShader = 'uniform float uLid;\n' + shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+         float lidBand = smoothstep(0.42, 0.62, vMapUv.y);
+         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.12, 0.07, 0.05), lidBand * uLid);`,
+      );
+    };
+    return eye;
+  }
+  if (n.startsWith('H_Hair') || n.startsWith('H_Brows') || n.startsWith('H_Lashes')) {
+    const cut = n.startsWith('H_HairCards') || n.startsWith('H_Brows') || n.startsWith('H_Lashes');
+    const hair = new THREE.MeshPhysicalMaterial({
+      map: m.map,
+      color: m.color,
+      roughness: 0.42,
+      metalness: 0,
+      anisotropy: cut ? 0.45 : 0.2,
+      anisotropyRotation: 1.2,
+      transparent: false,
+      alphaTest: cut ? 0.35 : 0,
+      side: THREE.DoubleSide,
+      name: m.name,
+    });
+    return hair;
+  }
+  if (n.startsWith('H_Skin') || n.startsWith('H_Hands')) {
+    m.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          'float dotNL = saturate( dot( geometryNormal, directLight.direction ) );',
+          'float dotNL = saturate( ( dot( geometryNormal, directLight.direction ) + 0.42 ) / 1.42 );',
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+           #ifdef USE_NORMALMAP
+             roughnessFactor = clamp(texture2D(normalMap, vNormalMapUv).a, 0.28, 0.9);
+           #endif`,
+        );
+    };
+    return m;
+  }
+  if (/^H_(Shirt|Vest|Trousers|Boots|Hat|Belt|Sole)/.test(n) && m.map) {
+    const base = m.color.clone();
+    m.onBeforeCompile = (shader) => {
+      shader.uniforms.uCloth = { value: base };
+      shader.fragmentShader = 'uniform vec3 uCloth;\n' + shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+         float fade = smoothstep(0.012, 0.07, fwidth(vMapUv.x));
+         float edge = min(fract(vMapUv.x), 1.0 - fract(vMapUv.x));
+         float backSeam = 1.0 - smoothstep(0.0, 0.02, edge);
+         float frontSeam = 1.0 - smoothstep(0.0, 0.015, abs(fract(vMapUv.x) - 0.5));
+         float seam = max(backSeam, frontSeam) * (1.0 - fade);
+         diffuseColor.rgb = mix(diffuseColor.rgb, uCloth, fade);
+         diffuseColor.rgb *= 1.0 - 0.38 * seam;`,
+      );
+    };
+  }
+  return m;
+}
+
+function curlFingers(model: THREE.Object3D): void {
+  // Local +X is the bend axis on this rig (bone +Y runs toward the fingertip).
+  for (const side of ['l', 'r']) {
+    for (const name of ['index', 'middle', 'ring', 'pinky', 'thumb']) {
+      for (let i = 1; i <= 3; i++) {
+        const bone = model.getObjectByName(`${name}_0${i}_${side}`) as THREE.Bone | undefined;
+        if (!bone?.isBone) continue;
+        const bend = name === 'thumb' ? 0.32 : 0.18 + i * 0.16;
+        fingerDelta.setFromAxisAngle(fingerAxis, bend);
+        bone.quaternion.multiply(fingerDelta);
+      }
+    }
+  }
+}
+
+function upgradePeopleMaterials(model: THREE.Object3D): void {
+  model.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const next = list.map((mat) => mat instanceof THREE.MeshStandardMaterial ? dressMaterial(mat) : mat);
+    mesh.material = Array.isArray(mesh.material) ? next : next[0];
+  });
+}
+
+function lifeOn(model: THREE.Object3D, now: number): void {
+  const blink = (now % 4200) / 1000;
+  const shut = blink > 3.6 && blink < 3.85 ? Math.sin((blink - 3.6) / 0.25 * Math.PI) : 0;
+  lid.value = shut;
+  const jaw = model.getObjectByName('jaw');
+  if (jaw) {
+    const rest = (jaw.userData.restQ ?? (jaw.userData.restQ = jaw.quaternion.clone())) as THREE.Quaternion;
+    const open = Math.max(0, Math.sin(now / 900)) * 0.12;
+    jawDelta.setFromAxisAngle(jawAxis, open);
+    jaw.quaternion.copy(rest).multiply(jawDelta);
+  }
+}
+
 function wire(model: THREE.Object3D, j: Joints, who: 'hero' | 'adam'): Mounted {
   model.name = who === 'hero' ? 'cast-hero' : 'cast-adam';
   model.traverse((o) => {
@@ -174,6 +294,8 @@ function wire(model: THREE.Object3D, j: Joints, who: 'hero' | 'adam'): Mounted {
     if (!sock || !parent || sock.parent !== parent || !hand?.isBone) continue;
     hands.push({ socket: sock, wrist: hand });
   }
+  upgradePeopleMaterials(model);
+  curlFingers(model);
   const counted = countMesh(model);
   return { model, links, hands, ...counted };
 }
@@ -250,6 +372,7 @@ function drive(st: CastState): void {
     }
   }
   for (const mounted of mountsOf(st)) mounted.model.visible = mounted === shown;
+  if (shown) lifeOn(shown.model, performance.now());
 }
 
 function plant(model: THREE.Object3D): void {

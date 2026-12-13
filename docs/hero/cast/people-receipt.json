@@ -1,8 +1,8 @@
 {
   "hero-near": {
     "file": "hero-near.glb",
-    "bytes": 3311796,
-    "tris": 31259,
+    "bytes": 4188032,
+    "tris": 31935,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -10,7 +10,9 @@
       "H_Eye",
       "H_Hair",
       "H_HairCards",
+      "H_Hands",
       "H_Hat",
+      "H_Lashes",
       "H_Metal",
       "H_Shirt",
       "H_Skin",
@@ -19,13 +21,13 @@
       "H_Trousers",
       "H_Vest"
     ],
-    "ktx2": 7,
+    "ktx2": 8,
     "bones": 56
   },
   "hero-mid": {
     "file": "hero-mid.glb",
-    "bytes": 971044,
-    "tris": 8305,
+    "bytes": 1180552,
+    "tris": 8489,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -33,7 +35,9 @@
       "H_Eye",
       "H_Hair",
       "H_HairCards",
+      "H_Hands",
       "H_Hat",
+      "H_Lashes",
       "H_Metal",
       "H_Shirt",
       "H_Skin",
@@ -42,19 +46,20 @@
       "H_Trousers",
       "H_Vest"
     ],
-    "ktx2": 7,
+    "ktx2": 8,
     "bones": 56
   },
   "hero-far": {
     "file": "hero-far.glb",
-    "bytes": 296640,
-    "tris": 2252,
+    "bytes": 310656,
+    "tris": 1913,
     "meshes": [
       "H_Belt",
       "H_Boots",
       "H_Brows",
       "H_Eye",
       "H_Hair",
+      "H_Hands",
       "H_Hat",
       "H_Metal",
       "H_Shirt",
@@ -64,13 +69,13 @@
       "H_Trousers",
       "H_Vest"
     ],
-    "ktx2": 6,
+    "ktx2": 8,
     "bones": 56
   },
   "adam-near": {
     "file": "adam-near.glb",
-    "bytes": 3459340,
-    "tris": 33806,
+    "bytes": 4140624,
+    "tris": 32895,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -78,7 +83,9 @@
       "H_Eye",
       "H_Hair",
       "H_HairCards",
+      "H_Hands",
       "H_Hat",
+      "H_Lashes",
       "H_Metal",
       "H_Shirt",
       "H_Skin",
@@ -87,13 +94,13 @@
       "H_Trousers",
       "H_Vest"
     ],
-    "ktx2": 7,
+    "ktx2": 8,
     "bones": 56
   },
   "adam-mid": {
     "file": "adam-mid.glb",
-    "bytes": 1026684,
-    "tris": 9007,
+    "bytes": 1144932,
+    "tris": 8790,
     "meshes": [
       "H_Belt",
       "H_Boots",
@@ -101,7 +108,9 @@
       "H_Eye",
       "H_Hair",
       "H_HairCards",
+      "H_Hands",
       "H_Hat",
+      "H_Lashes",
       "H_Metal",
       "H_Shirt",
       "H_Skin",
@@ -110,19 +119,20 @@
       "H_Trousers",
       "H_Vest"
     ],
-    "ktx2": 7,
+    "ktx2": 8,
     "bones": 56
   },
   "adam-far": {
     "file": "adam-far.glb",
-    "bytes": 317684,
-    "tris": 2455,
+    "bytes": 319704,
+    "tris": 2116,
     "meshes": [
       "H_Belt",
       "H_Boots",
       "H_Brows",
       "H_Eye",
       "H_Hair",
+      "H_Hands",
       "H_Hat",
       "H_Metal",
       "H_Shirt",
@@ -132,7 +142,7 @@
       "H_Trousers",
       "H_Vest"
     ],
-    "ktx2": 6,
+    "ktx2": 8,
     "bones": 56
   }
 }
