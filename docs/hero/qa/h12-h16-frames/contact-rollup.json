@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-12T23:49:47.755Z",
+  "utc": "2026-12-13T00:44:03.645Z",
   "tip": "268b9e344",
   "gates": {
     "framing": "PASS",
@@ -8,34 +8,34 @@
   },
   "clips": {
     "gather": {
-      "gapPalmSocketM": 0.082,
-      "tipIndex03": 0.019,
+      "gapPalmSocketM": 0.08,
+      "tipIndex03": 0.02,
       "tipMiddle03": 0.015
     },
     "craft": {
-      "gapPalmSocketM": 0.078,
-      "tipIndex03": 0.017,
-      "tipMiddle03": 0.01
+      "gapPalmSocketM": 0.076,
+      "tipIndex03": 0.018,
+      "tipMiddle03": 0.009
     },
     "carry": {
-      "gapHandAdamLegs": 0.152,
-      "gapHandAdamTorso": 0.351,
-      "gapHandAdam": 0.228,
-      "spreadNote": "adduct held; legs gap ~0.15"
+      "gapHandAdamLegs": 0.139,
+      "gapHandAdamTorso": 0.345,
+      "gapHandAdam": 0.219,
+      "spreadNote": "BACK_FRAC 0.012; legs gap ~0.14"
     },
     "mount": {
       "reinProbe": {
         "gapHandLWithersM": 0.298,
         "gapHandRWithersM": 0.298,
-        "reinTubeLM": 0.28,
-        "reinTubeRM": 0.28,
-        "maxTubeM": 0.28
+        "reinTubeLM": 0.27,
+        "reinTubeRM": 0.27,
+        "maxTubeM": 0.27
       },
-      "note": "midline reins; clamp 0.28"
+      "note": "midline reins; clamp 0.27"
     }
   },
   "pages_dispatch": false,
-  "note": "Palm recovery: gather palm~8.2cm tips~1.5–1.9cm; craft palm~7.8cm tips~1.0–1.7cm; legs~0.15; reins 0.28; contact HOLD (device + final wrap).",
+  "note": "Carry legs~0.14 (BACK 0.012); palm~7.6–8.0cm; tips~0.9–2.0cm; reins clamp 0.27; contact HOLD (device + final wrap).",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
