@@ -1,0 +1,452 @@
+diff --git a/tests/world2-w4c-route.test.ts b/tests/world2-w4c-route.test.ts
+index 283117b8872f..4353142999c4 100644
+--- a/tests/world2-w4c-route.test.ts
++++ b/tests/world2-w4c-route.test.ts
+@@ -53,3 +53,37 @@
+     expect(trailRoute(createHeightContext(1, 'moontrail', 1), { x: 0, z: 0 }, { x: 50, z: 0 })).toBeNull();
+   });
+ });
++
++describe('strict strategic preview follows only reachable authored routes', () => {
++  it('links a real v2 camp to an authored village but never draws a line to deep water or outside the map', () => {
++    const c = createHeightContext(42, 'moontrail', 2);
++    const w = c.world2!;
++    const from = { x: c.camp.x + 3, z: c.camp.z - 2 };
++    const village = w.villages.find((v) => v.id === 'meadow')!;
++    const route = trailRoute(c, from, village, { strictPreview: true });
++    expect(route?.[0]).toEqual(from);
++    expect(route?.length).toBeGreaterThan(2);
++    const end = route!.at(-1)!;
++    expect(Math.hypot(end.x - village.x, end.z - village.z)).toBeLessThan(20);
++    expect(trailRoute(c, from, c.lake, { strictPreview: true })).toBeNull();
++    expect(trailRoute(c, from, { x: w.bounds.maxX + 1, z: 0 }, { strictPreview: true })).toBeNull();
++    expect(trailRoute(c, from, c.lake)).not.toBeNull(); // legacy callers unchanged
++  });
++
++  it('does not auto-open an authored story edge to produce a route line', () => {
++    const c = createHeightContext(42, 'moontrail', 2);
++    const w = c.world2!;
++    const a = w.nearestNode(c.camp.x, c.camp.z);
++    const v = w.villages.find((q) => q.id === 'meadow')!;
++    const b = w.nearestNode(v.x, v.z);
++    const calls: boolean[] = [];
++    const locked = { ...c, world2: { ...w, path: (_from: string, _to: string, opts?: { openGates?: boolean }) => {
++      calls.push(!!opts?.openGates);
++      return opts?.openGates ? { nodes: [a.id, b.id], roads: [], length: 450, points: [a, b] } : null;
++    } } };
++    expect(trailRoute(locked, c.camp, v, { strictPreview: true })).toBeNull();
++    expect(calls).toEqual([false]);
++    expect(trailRoute(locked, c.camp, v)).not.toBeNull();
++    expect(calls).toEqual([false, false, true]);
++  });
++});
+diff --git a/shared/world/path.ts b/shared/world/path.ts
+index da0181b1d0fa..fa04520b2f0e 100644
+--- a/shared/world/path.ts
++++ b/shared/world/path.ts
+@@ -413,21 +413,29 @@
+  * (story gates closed first, then open), and a local leg to the goal. Short trips are a plain A*. Cheap enough for a
+  * UI refresh (the trail graph is tiny; the legs are bounded). Null when there is no world v2.
+  */
+-export function trailRoute(c: HeightContext, from: P2, to: P2): P2[] | null {
++export function trailRoute(c: HeightContext, from: P2, to: P2, opts: { strictPreview?: boolean } = {}): P2[] | null {
+   const w = c.world2;
+   if (!w) return null;
+-  const leg = (a: P2, b: P2): P2[] => {
++  if (opts.strictPreview && (to.x < w.bounds.minX || to.x > w.bounds.maxX || to.z < w.bounds.minZ || to.z > w.bounds.maxZ))
++    return null;
++  const leg = (a: P2, b: P2): P2[] | null => {
+     const r = findPath(c, a, b, { margin: 60, maxExpand: 20000 });
+     if (r.ok === true) return r.points;
++    if (opts.strictPreview) return null; // no unplanned straight line to a blocked anchor
+     return r.ok === false && r.partial.length > 1 ? [...r.partial, { x: b.x, z: b.z }] : [{ x: a.x, z: a.z }, { x: b.x, z: b.z }];
+   };
+   const na = w.nearestNode(from.x, from.z);
+   const nb = w.nearestNode(to.x, to.z);
+   if (na.id === nb.id || Math.hypot(to.x - from.x, to.z - from.z) < 120) return leg(from, to);
+-  const mid = w.path(na.id, nb.id, { openGates: false }) ?? w.path(na.id, nb.id, { openGates: true });
+-  if (!mid || mid.points.length < 2) return leg(from, to);
++  const mid = w.path(na.id, nb.id, { openGates: false }) ?? (opts.strictPreview ? null : w.path(na.id, nb.id, { openGates: true }));
++  if (!mid || mid.points.length < 2) return opts.strictPreview ? null : leg(from, to);
+   const head = leg(from, { x: na.x, z: na.z });
+   const tail = leg({ x: nb.x, z: nb.z }, to);
++  if (!head || !tail) return null;
++  if (opts.strictPreview) {
++    const join = head[head.length - 1]!;
++    if (Math.hypot(join.x - na.x, join.z - na.z) > 0.01) return null; // snapped connector does not reach the authored graph
++  }
+   return [...head, ...mid.points.slice(1).map((p) => ({ x: p.x, z: p.z })), ...tail.slice(1)];
+ }
+ 
+diff --git a/client/src/ui/panels/map-v2.ts b/client/src/ui/panels/map-v2.ts
+index 5986ed0b8806..d2ad98a08468 100644
+--- a/client/src/ui/panels/map-v2.ts
++++ b/client/src/ui/panels/map-v2.ts
+@@ -21,7 +21,7 @@
+ import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
+ import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
+ import { getLocale } from '../../i18n';
+-import { labelHits, mapTapToWorld, shortVillage, mapWalkAllowed, placeLabel, placeLabelAt, shortName, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
++import { labelHits, mapDiscoverySignature, mapGuideIntent, mapGuideRoute, mapGuideWalk, mapTapToWorld, shortVillage, mapWalkAllowed, placeLabel, placeLabelAt, shortName, viewTapToWorld, type MapBox, type MapGuideCache, type MapGuideIntent, type MapView } from '@shared/world/map-walk.ts';
+ import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
+ import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } from '@shared/world/map-companions.ts'; // W47
+ import { horseFar } from '@shared/world/minimap-edge.ts'; // W55
+@@ -670,11 +670,12 @@
+   /** W73 (S-56477d6): this frame's shortened door names (tap → the full name) and the doors showing it until when. */
+   let shortDoorHits: { id: string; box: MapBox }[] = [];
+   const fullUntil = new Map<string, number>();
+-  let route: { pts: P2[]; gx: number; gz: number; px: number; pz: number } | null = null;
++  let route: MapGuideCache | null = null;
+   let haulRoute: { pts: P2[]; gx: number; gz: number; px: number; pz: number } | null = null;
+   function draw(): void {
+     const t0 = performance.now();
+     const g = getGame();
++    if (pin && pinWorld !== guideWorld(g.state)) pin = null;
+     if (g.state.worldV !== 2) {
+       drawV1(g); // W23: the child's v1 map
+       return;
+@@ -687,7 +688,7 @@
+     canvas.dataset.cx = canvas.dataset.cz = '0';
+     const st = g.state;
+     const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
+-    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}`; // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
++    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${mapDiscoverySignature(st.discovered)}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}`; // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
+     if (key !== baseKey) {
+       const s0 = performance.now();
+       drawStatic(g, w, geo, found);
+@@ -745,17 +746,19 @@
+     const goal = mainTarget(st)?.target;
+     canvas.dataset.goal = goal ? `${Math.round(goal.x)},${Math.round(goal.z)}` : '';
+     if (!goal) canvas.dataset.goalBox = ''; // W68
+-    // W4c: the way to the goal along trails and over bridges (recomputed when you moved 15 m or the goal changed)
+-    const mePos = st.player.position;
+-    if (goal && (!route || route.gx !== goal.x || route.gz !== goal.z || Math.hypot(mePos.x - route.px, mePos.z - route.pz) > 15)) {
+-      const r0 = performance.now();
+-      const pts = trailRoute(createHeightContext(st.seed, st.mapId, 2), { x: mePos.x, z: mePos.z }, { x: goal.x, z: goal.z });
+-      route = pts ? { pts, gx: goal.x, gz: goal.z, px: mePos.x, pz: mePos.z } : null;
+-      canvas.dataset.routeMs = (performance.now() - r0).toFixed(1);
+-    }
+-    if (!goal) route = null;
+-    canvas.dataset.route = route ? String(route.pts.length) : '0';
+-    if (route) {
++    // W4c: use the same explicit pin / active objective for the guide and the child's Go button.
++    const guide = guideFor(st, goal);
++    route = mapGuideRoute(route, guideWorld(st), guide, st.player.position, (from, to) => {
++      const started = performance.now();
++      const points = trailRoute(findCtx(g), from, to, { strictPreview: true });
++      canvas.dataset.routeMs = (performance.now() - started).toFixed(1);
++      return points;
++    });
++    const points = route?.points;
++    canvas.dataset.route = String(points?.length ?? 0);
++    canvas.dataset.routeKind = guide?.kind ?? '';
++    canvas.dataset.routeTo = guide ? `${Math.round(guide.at.x)},${Math.round(guide.at.z)}` : '';
++    if (points) {
+       ctx.save();
+       ctx.setLineDash([7, 5]);
+       ctx.lineCap = 'round';
+@@ -763,9 +766,9 @@
+       ctx.strokeStyle = 'rgba(255,248,220,0.9)';
+       ctx.lineWidth = 5;
+       ctx.beginPath();
+-      route.pts.forEach((q, i) => (i ? ctx.lineTo(X(q.x), Z(q.z)) : ctx.moveTo(X(q.x), Z(q.z))));
++      points.forEach((q, i) => (i ? ctx.lineTo(X(q.x), Z(q.z)) : ctx.moveTo(X(q.x), Z(q.z))));
+       ctx.stroke();
+-      ctx.strokeStyle = '#d9a400';
++      ctx.strokeStyle = guide?.kind === 'pin' ? '#a93331' : '#d9a400';
+       ctx.lineWidth = 2.5;
+       ctx.stroke();
+       ctx.restore();
+@@ -774,7 +777,7 @@
+     frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // S-fbcf548: 🎯 straw targets
+     drawRegionPop(ctx); // W76 (S-9d9f295)
+     if (goal) drawGoal(ctx, goal, X, Z, side, t);
+-    syncGoBtn(st, goal); // W27
++    syncGoBtn(st, guide); // W27
+     syncHorse(ctx, st, X, Z); // S-f1ed640
+     syncSwim(st, w, side); // W64 (+ W65 placement)
+     if (drinkAt) {
+@@ -1064,7 +1067,10 @@
+     frameAvoid = [...v1Boxes]; // W68 (and the ferry no longer reads the v2 boxes on the v1 map)
+     frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, frameAvoid)); // S-fbcf548: 🎯 straw targets on the child map
+     if (goal) drawGoal(ctx, goal, X, Z, side, performance.now() / 1000); // W27: the quest goal on the v1 child map
+-    syncGoBtn(st, goal);
++    route = null; // v1 shows the goal and Go action, but never reuses the v2 route line
++    canvas.dataset.route = '0';
++    canvas.dataset.routeKind = canvas.dataset.routeTo = '';
++    syncGoBtn(st, guideFor(st, goal));
+     syncHorse(ctx, st, X, Z); // S-f1ed640
+     drawCompanions(ctx, st, X, Z, side); // W47 (S-3c89c35)
+     drawStableHorses(ctx, st, X, Z, side, frameAvoid); // W75 (S-6afaf84): the toddler 🐴 on the v1 child map too
+@@ -1344,14 +1350,18 @@
+     canvas.dataset.goalBox = JSON.stringify([gb.x0, gb.y0, gb.x1, gb.y1].map(Math.round)); // W68 (e2e)
+   }
+   /** W27 (S-4ca26a7): the child's big "go to the goal" button, shown when there is a goal a real walk away. */
+-  let goGoal: { x: number; z: number } | null = null;
+-  function syncGoBtn(st: Game['state'], quest: { x: number; z: number } | null | undefined): void {
+-    const goal = pin ?? quest; // S-7de21a1: a «Show on the map» pin (e.g. the market's nearest village) wins over the quest goal
+-    const show = !!goal && !!st.childMode && mapWalkAllowed(st, st.player.position, goal);
+-    goGoal = show ? { x: goal!.x, z: goal!.z } : null;
++  const guideWorld = (st: Game['state']): string => `${st.worldV ?? 1}|${st.seed}|${st.mapId}`;
++  const guideFor = (st: Game['state'], quest?: { x: number; z: number } | null): MapGuideIntent | null =>
++    mapGuideIntent(quest, pinWorld === guideWorld(st) ? pin : null);
++  let goGuide: MapGuideIntent | null = null;
++  let goWorldKey = '';
++  function syncGoBtn(st: Game['state'], guide: MapGuideIntent | null): void {
++    const show = !!guide && mapWalkAllowed(st, st.player.position, guide.at);
++    goGuide = show ? guide : null;
++    goWorldKey = guideWorld(st);
+     goBtn.style.display = show ? '' : 'none';
+-    goBtn.dataset.to = show && pin ? 'pin' : show ? 'goal' : '';
+-    goBtn.textContent = pin ? L('⭐ Идти туда', '⭐ Walk there') : L('⭐ Идти к цели', '⭐ Go to the goal');
++    goBtn.dataset.to = goGuide?.kind ?? '';
++    goBtn.textContent = guide?.kind === 'pin' ? L('⭐ Идти туда', '⭐ Walk there') : L('⭐ Идти к цели', '⭐ Go to the goal');
+   }
+   /** W64 (S-7ee2a24): «🏊 Go swimming» for a child away from the swimming hole; sits above the goal button when both show. */
+   let swimTo: { x: number; z: number } | null = null;
+@@ -1506,9 +1516,11 @@
+   }
+ 
+   let pin: MapShowDetail | null = null;
++  let pinWorld = '';
+   window.addEventListener(MAP_SHOW_EVENT, (e) => {
+     const d = (e as CustomEvent<MapShowDetail>).detail;
+     if (!d || !Number.isFinite(d.x) || !Number.isFinite(d.z)) return; // S-fef2336: v1 shows the pin on its map too
++    pinWorld = guideWorld(getGame().state);
+     pin = { x: d.x, z: d.z, label: typeof d.label === 'string' ? d.label.slice(0, 60) : undefined, icon: typeof d.icon === 'string' ? d.icon.slice(0, 4) : undefined };
+     api.open();
+   });
+@@ -1545,6 +1557,9 @@
+       syncZoomBtn();
+       cardMode = false; // W31
+       pin = null; // WQ4 A7: a "Show on map" pin lasts until the map is closed
++      pinWorld = '';
++      route = null;
++      goGuide = null;
+       layer.hidden = true;
+       layer.style.display = 'none';
+       window.clearInterval(timer);
+@@ -1676,7 +1691,11 @@
+   goBtn.addEventListener('pointerdown', (e) => {
+     e.preventDefault();
+     e.stopPropagation();
+-    if (goGoal) startWalk(goGoal);
++    const st = getGame().state;
++    const fresh = guideFor(st, mainTarget(st)?.target);
++    const to = mapGuideWalk(st, st.player.position, goGuide, fresh, goWorldKey === guideWorld(st));
++    if (to) startWalk(to);
++    else draw();
+   });
+   swimBtn.addEventListener('pointerdown', (e) => {
+     e.preventDefault();
+diff --git a/shared/world/map-walk.ts b/shared/world/map-walk.ts
+index 7448af277502..bf4bf9e91f6d 100644
+--- a/shared/world/map-walk.ts
++++ b/shared/world/map-walk.ts
+@@ -36,6 +36,36 @@
+   return !!st.childMode && Math.hypot(to.x - from.x, to.z - from.z) >= MAP_WALK_MIN;
+ }
+ 
++export type MapGuidePoint = { x: number; z: number };
++export type MapGuideIntent = { kind: 'goal' | 'pin'; at: MapGuidePoint };
++export type MapGuideCache = { world: string; intent: MapGuideIntent; from: MapGuidePoint; points: MapGuidePoint[] | null };
++const finiteMapPoint = (p?: MapGuidePoint | null): p is MapGuidePoint => !!p && Number.isFinite(p.x) && Number.isFinite(p.z);
++
++/** Only the existing active objective or an explicit Show on map pin can supply a guide. */
++export function mapGuideIntent(goal?: MapGuidePoint | null, pin?: MapGuidePoint | null): MapGuideIntent | null {
++  return finiteMapPoint(pin) ? { kind: 'pin', at: { x: pin.x, z: pin.z } }
++    : finiteMapPoint(goal) ? { kind: 'goal', at: { x: goal.x, z: goal.z } } : null;
++}
++
++export function sameMapGuide(a?: MapGuideIntent | null, b?: MapGuideIntent | null): boolean {
++  return !!a && !!b && a.kind === b.kind && a.at.x === b.at.x && a.at.z === b.at.z;
++}
++
++/** A failed route is cached too: the open map redraws four times per second. */
++export function mapGuideRoute(cache: MapGuideCache | null, world: string, intent: MapGuideIntent | null, from: MapGuidePoint,
++  plan: (from: MapGuidePoint, to: MapGuidePoint) => MapGuidePoint[] | null): MapGuideCache | null {
++  if (!intent || !finiteMapPoint(from)) return null;
++  if (cache && cache.world === world && sameMapGuide(cache.intent, intent) && Math.hypot(cache.from.x - from.x, cache.from.z - from.z) <= 15)
++    return cache;
++  return { world, intent, from: { x: from.x, z: from.z }, points: plan(from, intent.at) };
++}
++
++/** Don't send a stale click to a new objective or to another world before the next draw. */
++export function mapGuideWalk(st: { childMode?: boolean; worldV?: number }, from: MapGuidePoint, shown: MapGuideIntent | null,
++  current: MapGuideIntent | null, sameWorld: boolean): MapGuidePoint | null {
++  return sameWorld && current && sameMapGuide(shown, current) && mapWalkAllowed(st, from, current.at) ? current.at : null;
++}
++
+ /** W23: a square map view centred anywhere (the v1 child map frames the villages, camp and lake, not ±800 m). */
+ export interface MapView {
+   cx: number;
+@@ -72,6 +102,12 @@
+   return { cx, cz, half };
+ }
+ 
++/** Static map fog marks depend on discovery identities, not just how many the current family knows. */
++export function mapDiscoverySignature(discovered: readonly string[] = []): string {
++  const markers = discovered.filter((id) => id.startsWith('poi:') || id.startsWith('rumour:') || id.startsWith('find:'));
++  return JSON.stringify([...new Set(markers)].sort());
++}
++
+ /** A screen rectangle (px) a map label or icon covers. */
+ export interface MapBox {
+   x0: number;
+diff --git a/tests/world-w22-map-walk.test.ts b/tests/world-w22-map-walk.test.ts
+index 30a5d4cb746d..4f3d65b1b90d 100644
+--- a/tests/world-w22-map-walk.test.ts
++++ b/tests/world-w22-map-walk.test.ts
+@@ -1,6 +1,9 @@
+ import { describe, it, expect } from 'vitest';
+ import { createGame } from '../shared/index.ts';
+-import { mapHalf, mapTapToWorld, mapWalkAllowed, MAP_WALK_MIN } from '../shared/world/map-walk.ts';
++import { ensureQuests, emitSignal } from '../shared/quests.ts';
++import { activeSites } from '../shared/quest-sites.ts';
++import { mainTarget } from '../client/src/ui/panels/q1-data.ts';
++import { mapDiscoverySignature, mapGuideIntent, mapGuideRoute, mapGuideWalk, mapHalf, mapTapToWorld, mapWalkAllowed, MAP_WALK_MIN } from '../shared/world/map-walk.ts';
+ 
+ /** WORLD W22 (S-415d853): child mode — tap the world map, the child walks there along the planned route. */
+ describe('W22 map tap → walk (child mode, world v2)', () => {
+@@ -105,3 +108,83 @@
+     expect(s.player.mounted).toBe(true);
+   }, 60_000);
+ });
++
++describe('v2 map static discovery signature', () => {
++  it('invalidates the base for equal-count changes to each kind of visible mark', () => {
++    const a = ['poi:bridge', 'rumour:ford', 'find:lake'];
++    for (const [i, key] of [[0, 'poi:mill'], [1, 'rumour:ridge'], [2, 'find:forest']] as const) {
++      const b = a.map((value, j) => j === i ? key : value);
++      expect(mapDiscoverySignature(b)).not.toBe(mapDiscoverySignature(a));
++    }
++  });
++
++  it('preserves fog differences between a rumour, a discovery, and an empty map', () => {
++    expect(mapDiscoverySignature(['rumour:mill'])).not.toBe(mapDiscoverySignature(['poi:mill']));
++    expect(mapDiscoverySignature(['poi:mill'])).not.toBe(mapDiscoverySignature());
++  });
++
++  it('ignores order, duplicate marks, and unrelated state without altering the supplied list', () => {
++    const a = Object.freeze(['camp', 'poi:mill', 'find:lake', 'poi:mill']);
++    expect(mapDiscoverySignature(a)).toBe(mapDiscoverySignature(['find:lake', 'poi:mill', 'regional-arrival:forest']));
++    expect(a).toEqual(['camp', 'poi:mill', 'find:lake', 'poi:mill']);
++  });
++});
++
++describe('strategic map guide selection', () => {
++  const here = { x: 10, z: -20 };
++  const goal = { x: 60, z: 15 };
++  const pin = { x: -40, z: 28 };
++  it('prioritizes an explicit pin, reverts to the active objective and ignores an invalid pin', () => {
++    expect(mapGuideIntent(goal, pin)).toEqual({ kind: 'pin', at: pin });
++    expect(mapGuideIntent(goal)).toEqual({ kind: 'goal', at: goal });
++    expect(mapGuideIntent(goal, { x: Infinity, z: 20 })).toEqual({ kind: 'goal', at: goal });
++    expect(mapGuideIntent()).toBeNull();
++  });
++
++  it('waits for the real ch7 quest signal; a rumour alone never changes the objective', () => {
++    const g = createGame({ seed: 42, mapId: 'moontrail', worldV: 2 });
++    const q = ensureQuests(g.state);
++    q.active = { ch7_horses: { step: 'arrive', count: 0, since: g.state.simTime } };
++    const first = mapGuideIntent(mainTarget(g.state)?.target)!;
++    const village = g.state.villages.find((v) => v.id === 'meadow')!;
++    expect(first.at).toEqual({ x: village.center.x, z: village.center.z });
++    expect(activeSites(g.state).some((s) => s.signal === 'poi:cart_tracks')).toBe(false);
++    (g.state.discovered ??= []).push('rumour:cart_tracks');
++    expect(mapGuideIntent(mainTarget(g.state)?.target)).toEqual(first);
++    emitSignal(g.state, 'enter:meadow', { events: [] });
++    expect(mainTarget(g.state)?.step.id).toBe('track');
++    const site = activeSites(g.state).find((s) => s.signal === 'poi:cart_tracks')!;
++    const next = mapGuideIntent(mainTarget(g.state)?.target)!;
++    expect(next.at).toEqual({ x: site.x, z: site.z });
++    expect(next.at).not.toEqual(first.at);
++    expect(mapGuideWalk({ childMode: true }, here, first, next, true)).toBeNull();
++  });
++
++  it('caches an unreachable guide until the target, world, or 15 m refresh radius changes', () => {
++    let calls = 0;
++    const plan = () => { calls++; return null; };
++    const selected = mapGuideIntent(goal);
++    const a = mapGuideRoute(null, '2|42|moontrail', selected, here, plan)!;
++    expect(a.points).toBeNull();
++    expect(mapGuideRoute(a, '2|42|moontrail', selected, { x: 25, z: -20 }, plan)).toBe(a);
++    const b = mapGuideRoute(a, '2|42|moontrail', selected, { x: 26, z: -20 }, plan)!;
++    expect(b).not.toBe(a);
++    const c = mapGuideRoute(b, '2|7|moontrail', selected, here, plan)!;
++    expect(c).not.toBe(b);
++    const d = mapGuideRoute(c, '2|7|moontrail', mapGuideIntent(pin), here, plan)!;
++    expect(d).not.toBe(c);
++    expect(mapGuideRoute(d, '2|7|moontrail', null, here, plan)).toBeNull();
++    expect(calls).toBe(4);
++  });
++
++  it('requires the same displayed destination and world, and preserves the family child-distance check', () => {
++    const shown = mapGuideIntent(goal, pin);
++    const st = { childMode: true, worldV: 2 };
++    expect(mapGuideWalk(st, here, shown, shown, true)).toEqual(pin);
++    expect(mapGuideWalk(st, here, shown, mapGuideIntent(goal), true)).toBeNull();
++    expect(mapGuideWalk(st, here, shown, shown, false)).toBeNull();
++    expect(mapGuideWalk(st, pin, shown, shown, true)).toBeNull();
++    expect(mapGuideWalk({ ...st, childMode: false }, here, shown, shown, true)).toBeNull();
++    expect(mapGuideWalk({ ...st, worldV: 1 }, here, shown, shown, true)).toEqual(pin);
++  });
++});
+diff --git a/tests/e2e/world-wq4-a7-show-on-map.spec.ts b/tests/e2e/world-wq4-a7-show-on-map.spec.ts
+index 03bc2dbf9483..fbfd3743b571 100644
+--- a/tests/e2e/world-wq4-a7-show-on-map.spec.ts
++++ b/tests/e2e/world-wq4-a7-show-on-map.spec.ts
+@@ -27,6 +27,9 @@
+   await show(page, { x: -585, z: -415, label: 'Find the miller', icon: '📜' });
+   await expect(page.locator('#mapV2')).toBeVisible();
+   await expect.poll(() => page.evaluate(() => (document.getElementById('mapV2Canvas') as HTMLCanvasElement).dataset.pin)).toBe('-585,-415');
++  await expect(page.locator('#mapV2Canvas')).toHaveAttribute('data-route-kind', 'pin');
++  await expect(page.locator('#mapV2Canvas')).toHaveAttribute('data-route-to', '-585,-415');
++  await expect(page.locator('#mapGoGoal')).toBeHidden(); // adults only preview the route
+   await page.waitForTimeout(400);
+   await page.screenshot({ path: 'docs/shots/world-wq4-a7-show-on-map-956x440.png' });
+   const x = (await page.locator('#mapV2Close').boundingBox())!;
+@@ -37,6 +40,7 @@
+   await page.touchscreen.tap(mm.x + mm.width / 2, mm.y + mm.height / 2);
+   await expect(page.locator('#mapV2')).toBeVisible();
+   await expect.poll(() => page.evaluate(() => (document.getElementById('mapV2Canvas') as HTMLCanvasElement).dataset.pin)).toBe('');
++  await expect(page.locator('#mapV2Canvas')).not.toHaveAttribute('data-route-kind', 'pin');
+   // junk is ignored
+   await show(page, { x: 'a', z: null });
+   await page.waitForTimeout(300);
+@@ -60,3 +64,35 @@
+   await expect(page.locator('#mapV2')).toBeHidden();
+   await browser.close();
+ });
++
++test('v2 child: the minimap opens the guide; a visible pin and Go choose the same destination', async () => {
++  test.setTimeout(240_000);
++  const { browser, page } = await launch({ width: 956, height: 440 }, '?world=2');
++  try {
++    await page.waitForFunction(() => ((window as any).__tf?.state?.villages?.length ?? 0) > 0);
++    const place = await page.evaluate(() => {
++      document.getElementById('tutSkip')?.click();
++      const tf = (window as any).__tf;
++      tf.command({ type: 'setChildMode', on: true });
++      const p = tf.state.player.position;
++      return tf.state.villages.find((v: any) => Math.hypot(v.center.x - p.x, v.center.z - p.z) > 80).center;
++    });
++    await quiet(page);
++    const opener = page.locator('#mapV2Open');
++    await opener.tap();
++    await expect(page.locator('#mapV2')).toBeVisible();
++    await show(page, { ...place, label: 'Village', icon: '🏘' });
++    const expected = `${Math.round(place.x)},${Math.round(place.z)}`;
++    const canvas = page.locator('#mapV2Canvas');
++    await expect(canvas).toHaveAttribute('data-route-kind', 'pin');
++    await expect(canvas).toHaveAttribute('data-route-to', expected);
++    const go = page.locator('#mapGoGoal');
++    await expect(go).toHaveAttribute('data-to', 'pin');
++    expect((await go.boundingBox())!.height).toBeGreaterThanOrEqual(44);
++    await go.tap();
++    await expect(canvas).toHaveAttribute('data-tap', expected);
++    await expect(page.locator('#mapV2')).toBeHidden();
++  } finally {
++    await browser.close();
++  }
++});
