@@ -1,0 +1,1795 @@
+{
+  "scope": "Native source relationship diagnostic only, both source layers declared EPSG:3003. No cross-CRS transform, no FLOR-B01 footprint boolean, no anchor or placement. Not a validated database foreign key or archaeological association.",
+  "sourceCommit": "8ecbbd397b6cd7114bdab10284d185f81fbeafb0",
+  "areaBlob": "c3e72aba0c1821ab01e7ee1a6a313ed68b40a067",
+  "pointBlob": "199c34104ecec5e4f6519df5381c31193b67dbed",
+  "method": "Point in existing native source polygon rings with holes, boundary tolerance 1e-6m, nearest boundary segment distance. Candidate equality id_areasca=area.gid; zero ambiguous, report separately. A mismatch may reflect point generalization, excavation association beyond footprint, missing area in crop or wrong FK. No nearest-area reassignment.",
+  "summary": {
+    "areaCount": 147,
+    "distinctAreaGids": 147,
+    "pointCount": 129,
+    "zeroReference": 10,
+    "nonzeroRefPresent": 119,
+    "nonzeroRefMissing": 0,
+    "nonzeroInside": 110,
+    "nonzeroOutside": 9,
+    "outsideButInsideOther": 0,
+    "zeroInsideArea0": 2,
+    "anyPolygon": 112
+  },
+  "rows": [
+    {
+      "pointGid": 31,
+      "sourceId": 4,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 1,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 7.63,
+      "containingAreaGids": [
+        1
+      ]
+    },
+    {
+      "pointGid": 32,
+      "sourceId": 4,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 1,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 7.5,
+      "containingAreaGids": [
+        1
+      ]
+    },
+    {
+      "pointGid": 33,
+      "sourceId": 4,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 1,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 11.43,
+      "containingAreaGids": [
+        1
+      ]
+    },
+    {
+      "pointGid": 120,
+      "sourceId": 8,
+      "period": "Romano",
+      "definition": "tempio di Iside",
+      "areaRef": 0,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 447.04,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 39,
+      "sourceId": 11,
+      "period": "Romano",
+      "definition": "foro",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 39.63,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 49,
+      "sourceId": 14,
+      "period": "Romano",
+      "definition": "necropoli/sepolture",
+      "areaRef": 0,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 427.6,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 123,
+      "sourceId": 14,
+      "period": "Romano",
+      "definition": "necropoli/sepolture",
+      "areaRef": 0,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 421.97,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 163,
+      "sourceId": 21,
+      "period": "Dubbio",
+      "definition": "domus",
+      "areaRef": 109,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza S. Benedetto, sotterranei ditta Pegna",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.3,
+      "containingAreaGids": [
+        109
+      ]
+    },
+    {
+      "pointGid": 146,
+      "sourceId": 23,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 111,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Vicolo dell'OnestÃ , sotto palazzo Macci",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.75,
+      "containingAreaGids": [
+        111
+      ]
+    },
+    {
+      "pointGid": 52,
+      "sourceId": 24,
+      "period": "Romano",
+      "definition": "edificio non determinabile",
+      "areaRef": 10,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via del Corso",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.77,
+      "containingAreaGids": [
+        10
+      ]
+    },
+    {
+      "pointGid": 128,
+      "sourceId": 25,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 112,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via del Corso angolo via del Presto",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.37,
+      "containingAreaGids": [
+        112
+      ]
+    },
+    {
+      "pointGid": 143,
+      "sourceId": 26,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.5,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 142,
+      "sourceId": 30,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 34.49,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 138,
+      "sourceId": 32,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.35,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 156,
+      "sourceId": 33,
+      "period": "Romano",
+      "definition": "domus/edificio produttivo",
+      "areaRef": 118,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Chiesa di San Gaetano",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 3.25,
+      "containingAreaGids": [
+        118
+      ]
+    },
+    {
+      "pointGid": 160,
+      "sourceId": 34,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 97,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Borgo S.Lorenzo, cantina del negozio Focardi",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.87,
+      "containingAreaGids": [
+        97
+      ]
+    },
+    {
+      "pointGid": 161,
+      "sourceId": 35,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 62,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via Martelli, ingresso del Liceo Galilei",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.61,
+      "containingAreaGids": [
+        62
+      ]
+    },
+    {
+      "pointGid": 169,
+      "sourceId": 36,
+      "period": "Romano",
+      "definition": "edificio non determinabile",
+      "areaRef": 96,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Croce al Trebbio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.82,
+      "containingAreaGids": [
+        96
+      ]
+    },
+    {
+      "pointGid": 157,
+      "sourceId": 37,
+      "period": "Romano",
+      "definition": "edificio produttivo",
+      "areaRef": 116,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Angolo settentrionale di via dei Boni",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.42,
+      "containingAreaGids": [
+        116
+      ]
+    },
+    {
+      "pointGid": 168,
+      "sourceId": 39,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 15.72,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 152,
+      "sourceId": 42,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 45.78,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 153,
+      "sourceId": 42,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 47.5,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 47,
+      "sourceId": 43,
+      "period": "Romano",
+      "definition": "edificio abitativo/buche di palo",
+      "areaRef": 1,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 5.62,
+      "containingAreaGids": [
+        1
+      ]
+    },
+    {
+      "pointGid": 137,
+      "sourceId": 47,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 6.29,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 136,
+      "sourceId": 48,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 115,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via delle Terme, sotto le case deâ Bonciani ed ora Gerini",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 0.34,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 131,
+      "sourceId": 49,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 11.71,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 130,
+      "sourceId": 50,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 114,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza Davanzati",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.15,
+      "containingAreaGids": [
+        114
+      ]
+    },
+    {
+      "pointGid": 148,
+      "sourceId": 51,
+      "period": "Romano",
+      "definition": "edificio non determinabile",
+      "areaRef": 104,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Chiasso di San Biagio",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 1.69,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 170,
+      "sourceId": 52,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 50.08,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 149,
+      "sourceId": 53,
+      "period": "Romano",
+      "definition": "terme",
+      "areaRef": 0,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 318.81,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 122,
+      "sourceId": 54,
+      "period": "Romano",
+      "definition": "edificio non determinabile",
+      "areaRef": 91,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via Ghibellina, angolo via Palmieri",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.41,
+      "containingAreaGids": [
+        91
+      ]
+    },
+    {
+      "pointGid": 30,
+      "sourceId": 55,
+      "period": "Romano",
+      "definition": "edificio non determinabile",
+      "areaRef": 72,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "borgo SS.Apostoli, Piazza S.TRinita",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.02,
+      "containingAreaGids": [
+        72
+      ]
+    },
+    {
+      "pointGid": 144,
+      "sourceId": 61,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 0,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 290.46,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 151,
+      "sourceId": 62,
+      "period": "Romano",
+      "definition": "edificio non determinabile",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 9.79,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 127,
+      "sourceId": 64,
+      "period": "Romano",
+      "definition": "porta/cinta muraria",
+      "areaRef": 88,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Via del Corso",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.12,
+      "containingAreaGids": [
+        88
+      ]
+    },
+    {
+      "pointGid": 145,
+      "sourceId": 65,
+      "period": "Romano",
+      "definition": "edificio abitativo/buche di palo",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 11.86,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 139,
+      "sourceId": 66,
+      "period": "Romano",
+      "definition": "discarica",
+      "areaRef": 72,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "borgo SS.Apostoli, Piazza S.TRinita",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.84,
+      "containingAreaGids": [
+        72
+      ]
+    },
+    {
+      "pointGid": 155,
+      "sourceId": 71,
+      "period": "Romano",
+      "definition": "strada e fognatura",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 78.8,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 121,
+      "sourceId": 72,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 0,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 491.5,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 150,
+      "sourceId": 73,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 118,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Chiesa di San Gaetano",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.97,
+      "containingAreaGids": [
+        118
+      ]
+    },
+    {
+      "pointGid": 134,
+      "sourceId": 74,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 62.38,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 133,
+      "sourceId": 75,
+      "period": "Romano",
+      "definition": "edificio produttivo",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 6.83,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 132,
+      "sourceId": 76,
+      "period": "Romano",
+      "definition": "domus/edificio produttivo",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 32.2,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 48,
+      "sourceId": 88,
+      "period": "Romano",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 0,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 4.28,
+      "containingAreaGids": [
+        0
+      ]
+    },
+    {
+      "pointGid": 140,
+      "sourceId": 89,
+      "period": "Romano",
+      "definition": "struttura in muratura",
+      "areaRef": 0,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 506.98,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 147,
+      "sourceId": 90,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 0,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 647.02,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 154,
+      "sourceId": 91,
+      "period": "Romano",
+      "definition": "fognatura",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 35.76,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 21,
+      "sourceId": 95,
+      "period": "Medioevo",
+      "definition": "fortificazione/torre/Gardingo",
+      "areaRef": 70,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Area Anagrafe Palazzo Vecchio",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 1.27,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 117,
+      "sourceId": 118,
+      "period": "Romano",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 58.55,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 167,
+      "sourceId": 120,
+      "period": "Romano",
+      "definition": "edificio non determinabile/terme?",
+      "areaRef": 61,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "cortile presso piazza Madonna",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.21,
+      "containingAreaGids": [
+        61
+      ]
+    },
+    {
+      "pointGid": 119,
+      "sourceId": 121,
+      "period": "Medioevo",
+      "definition": "cinta muraria",
+      "areaRef": 154,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via covour via dei ginori",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 3.59,
+      "containingAreaGids": [
+        154
+      ]
+    },
+    {
+      "pointGid": 105,
+      "sourceId": 137,
+      "period": "Romano",
+      "definition": "edificio non determinabile",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 11.37,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 104,
+      "sourceId": 139,
+      "period": "Romano",
+      "definition": "edificio non determinabile",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 6.32,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 103,
+      "sourceId": 140,
+      "period": "Romano",
+      "definition": "edificio abitativo",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 18.98,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 102,
+      "sourceId": 143,
+      "period": "Romano",
+      "definition": "fognatura",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.77,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 10,
+      "sourceId": 146,
+      "period": "Medioevo",
+      "definition": "edificio non determinabile",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 6.17,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 11,
+      "sourceId": 146,
+      "period": "Medioevo",
+      "definition": "edificio non determinabile",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 13.32,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 97,
+      "sourceId": 147,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 16.19,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 98,
+      "sourceId": 147,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.11,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 99,
+      "sourceId": 147,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 8.65,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 100,
+      "sourceId": 147,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 6.75,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 101,
+      "sourceId": 147,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 8.19,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 95,
+      "sourceId": 148,
+      "period": "Medioevo",
+      "definition": "sepolture",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 5.28,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 96,
+      "sourceId": 148,
+      "period": "Medioevo",
+      "definition": "sepolture",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 19.6,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 94,
+      "sourceId": 149,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 16.86,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 93,
+      "sourceId": 150,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 21.45,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 91,
+      "sourceId": 151,
+      "period": "Medioevo",
+      "definition": "edificio non determinabile",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 15.63,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 92,
+      "sourceId": 151,
+      "period": "Medioevo",
+      "definition": "edificio non determinabile",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.4,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 90,
+      "sourceId": 157,
+      "period": "Medioevo",
+      "definition": "strada/piazza",
+      "areaRef": 78,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza della Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.47,
+      "containingAreaGids": [
+        78
+      ]
+    },
+    {
+      "pointGid": 89,
+      "sourceId": 165,
+      "period": "Romano",
+      "definition": "strada",
+      "areaRef": 54,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via Dante",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.51,
+      "containingAreaGids": [
+        54
+      ]
+    },
+    {
+      "pointGid": 88,
+      "sourceId": 167,
+      "period": "Romano",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 79,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Firenze, via Dante",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.39,
+      "containingAreaGids": [
+        79
+      ]
+    },
+    {
+      "pointGid": 86,
+      "sourceId": 168,
+      "period": "Medioevo",
+      "definition": "strada",
+      "areaRef": 135,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via del Proconsolo",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.81,
+      "containingAreaGids": [
+        135
+      ]
+    },
+    {
+      "pointGid": 87,
+      "sourceId": 168,
+      "period": "Medioevo",
+      "definition": "strada",
+      "areaRef": 52,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via del Proconsolo",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.52,
+      "containingAreaGids": [
+        52
+      ]
+    },
+    {
+      "pointGid": 84,
+      "sourceId": 178,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 51,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Santa Maria Nuova",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.66,
+      "containingAreaGids": [
+        51
+      ]
+    },
+    {
+      "pointGid": 83,
+      "sourceId": 182,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 131,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Chiesa di San Lorenzo",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.51,
+      "containingAreaGids": [
+        131
+      ]
+    },
+    {
+      "pointGid": 81,
+      "sourceId": 183,
+      "period": "Medioevo",
+      "definition": "strada",
+      "areaRef": 131,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Chiesa di San Lorenzo",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.68,
+      "containingAreaGids": [
+        131
+      ]
+    },
+    {
+      "pointGid": 82,
+      "sourceId": 184,
+      "period": "Romano",
+      "definition": "chiesa di San Lorenzo",
+      "areaRef": 131,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Chiesa di San Lorenzo",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 0,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 77,
+      "sourceId": 186,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 168,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Santa Felicita",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.78,
+      "containingAreaGids": [
+        168
+      ]
+    },
+    {
+      "pointGid": 79,
+      "sourceId": 186,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 169,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Santa Felicita",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.52,
+      "containingAreaGids": [
+        169
+      ]
+    },
+    {
+      "pointGid": 80,
+      "sourceId": 186,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 169,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Santa Felicita",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.45,
+      "containingAreaGids": [
+        169
+      ]
+    },
+    {
+      "pointGid": 78,
+      "sourceId": 188,
+      "period": "Medioevo",
+      "definition": "strada/piazza",
+      "areaRef": 168,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Santa Felicita",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.51,
+      "containingAreaGids": [
+        168
+      ]
+    },
+    {
+      "pointGid": 76,
+      "sourceId": 189,
+      "period": "Medioevo",
+      "definition": "dark layers",
+      "areaRef": 168,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Santa Felicita",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.6,
+      "containingAreaGids": [
+        168
+      ]
+    },
+    {
+      "pointGid": 75,
+      "sourceId": 192,
+      "period": "Romano",
+      "definition": "edificio non determinabile",
+      "areaRef": 166,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Piazza dei Rossi",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.1,
+      "containingAreaGids": [
+        166
+      ]
+    },
+    {
+      "pointGid": 74,
+      "sourceId": 204,
+      "period": "Romano",
+      "definition": "strato alluvionale/alluvione",
+      "areaRef": 85,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via Por Santa Maria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.57,
+      "containingAreaGids": [
+        85
+      ]
+    },
+    {
+      "pointGid": 115,
+      "sourceId": 205,
+      "period": "Medioevo",
+      "definition": "strada",
+      "areaRef": 155,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via Por Santa Maria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.11,
+      "containingAreaGids": [
+        155
+      ]
+    },
+    {
+      "pointGid": 114,
+      "sourceId": 206,
+      "period": "Romano",
+      "definition": "edificio non determinabile",
+      "areaRef": 155,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via Por Santa Maria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.8,
+      "containingAreaGids": [
+        155
+      ]
+    },
+    {
+      "pointGid": 73,
+      "sourceId": 211,
+      "period": "Romano",
+      "definition": "strada",
+      "areaRef": 72,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "borgo SS.Apostoli, Piazza S.TRinita",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.1,
+      "containingAreaGids": [
+        72
+      ]
+    },
+    {
+      "pointGid": 71,
+      "sourceId": 212,
+      "period": "Medioevo",
+      "definition": "strato alluvionale/alluvione",
+      "areaRef": 24,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via delle belle donne",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 4.42,
+      "containingAreaGids": [
+        24
+      ]
+    },
+    {
+      "pointGid": 69,
+      "sourceId": 213,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 24,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via delle belle donne",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 4.7,
+      "containingAreaGids": [
+        24
+      ]
+    },
+    {
+      "pointGid": 68,
+      "sourceId": 214,
+      "period": "Medioevo",
+      "definition": "area produttiva?",
+      "areaRef": 24,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via delle belle donne",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 4.37,
+      "containingAreaGids": [
+        24
+      ]
+    },
+    {
+      "pointGid": 67,
+      "sourceId": 215,
+      "period": "Romano",
+      "definition": "area produttiva?",
+      "areaRef": 24,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via delle belle donne",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 4.07,
+      "containingAreaGids": [
+        24
+      ]
+    },
+    {
+      "pointGid": 66,
+      "sourceId": 216,
+      "period": "Romano",
+      "definition": "area produttiva/scarti di fornace",
+      "areaRef": 24,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via delle belle donne",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 3.86,
+      "containingAreaGids": [
+        24
+      ]
+    },
+    {
+      "pointGid": 63,
+      "sourceId": 226,
+      "period": "Medioevo",
+      "definition": "edificio non determinabile/produttivo?",
+      "areaRef": 17,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Palazzo dell'arte dei Giudici e Notai, via del Proconsolo",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.61,
+      "containingAreaGids": [
+        17
+      ]
+    },
+    {
+      "pointGid": 64,
+      "sourceId": 226,
+      "period": "Medioevo",
+      "definition": "edificio non determinabile/produttivo?",
+      "areaRef": 17,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Palazzo dell'arte dei Giudici e Notai, via del Proconsolo",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.38,
+      "containingAreaGids": [
+        17
+      ]
+    },
+    {
+      "pointGid": 65,
+      "sourceId": 227,
+      "period": "Romano",
+      "definition": "struttura in muratura",
+      "areaRef": 17,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Palazzo dell'arte dei Giudici e Notai, via del Proconsolo",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.27,
+      "containingAreaGids": [
+        17
+      ]
+    },
+    {
+      "pointGid": 62,
+      "sourceId": 230,
+      "period": "Romano",
+      "definition": "paleoalveo/fosso/torrente",
+      "areaRef": 16,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 4.19,
+      "containingAreaGids": [
+        16
+      ]
+    },
+    {
+      "pointGid": 56,
+      "sourceId": 236,
+      "period": "Medioevo",
+      "definition": "strato alluvionale/alluvione",
+      "areaRef": 13,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.39,
+      "containingAreaGids": [
+        13
+      ]
+    },
+    {
+      "pointGid": 55,
+      "sourceId": 237,
+      "period": "Medioevo",
+      "definition": "strada",
+      "areaRef": 13,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.49,
+      "containingAreaGids": [
+        13
+      ]
+    },
+    {
+      "pointGid": 54,
+      "sourceId": 238,
+      "period": "Medioevo",
+      "definition": "edificio abitativo",
+      "areaRef": 12,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.59,
+      "containingAreaGids": [
+        12
+      ]
+    },
+    {
+      "pointGid": 53,
+      "sourceId": 240,
+      "period": "Romano",
+      "definition": "domus",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 64.63,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 44,
+      "sourceId": 241,
+      "period": "Romano",
+      "definition": "strada e fognatura",
+      "areaRef": 10,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via del Corso",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.48,
+      "containingAreaGids": [
+        10
+      ]
+    },
+    {
+      "pointGid": 51,
+      "sourceId": 261,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 49.15,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 50,
+      "sourceId": 269,
+      "period": "Romano",
+      "definition": "strato alluvionale/alluvione",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 32,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 40,
+      "sourceId": 284,
+      "period": "Romano",
+      "definition": "strada e fognatura",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 88.96,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 116,
+      "sourceId": 287,
+      "period": "Romano",
+      "definition": "cinta muraria",
+      "areaRef": 65,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza Duomo-via dell'Oriolo",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.18,
+      "containingAreaGids": [
+        65
+      ]
+    },
+    {
+      "pointGid": 43,
+      "sourceId": 293,
+      "period": "Romano",
+      "definition": "strada",
+      "areaRef": 72,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "borgo SS.Apostoli, Piazza S.TRinita",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.72,
+      "containingAreaGids": [
+        72
+      ]
+    },
+    {
+      "pointGid": 42,
+      "sourceId": 294,
+      "period": "Medioevo",
+      "definition": "strada",
+      "areaRef": 72,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "borgo SS.Apostoli, Piazza S.TRinita",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.65,
+      "containingAreaGids": [
+        72
+      ]
+    },
+    {
+      "pointGid": 41,
+      "sourceId": 295,
+      "period": "Romano",
+      "definition": "strada",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 2.51,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 38,
+      "sourceId": 298,
+      "period": "Romano",
+      "definition": "strada e fognatura",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 38.36,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 37,
+      "sourceId": 299,
+      "period": "Romano",
+      "definition": "strada",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.67,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 36,
+      "sourceId": 300,
+      "period": "Medioevo",
+      "definition": "cinta muraria",
+      "areaRef": 1,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.44,
+      "containingAreaGids": [
+        1
+      ]
+    },
+    {
+      "pointGid": 35,
+      "sourceId": 301,
+      "period": "Romano",
+      "definition": "cinta muraria",
+      "areaRef": 1,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.09,
+      "containingAreaGids": [
+        1
+      ]
+    },
+    {
+      "pointGid": 34,
+      "sourceId": 302,
+      "period": "Romano",
+      "definition": "strada e fognatura",
+      "areaRef": 1,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.27,
+      "containingAreaGids": [
+        1
+      ]
+    },
+    {
+      "pointGid": 29,
+      "sourceId": 304,
+      "period": "Romano",
+      "definition": "necropoli/sepolture",
+      "areaRef": 168,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Santa Felicita",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 4.3,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 28,
+      "sourceId": 305,
+      "period": "Romano",
+      "definition": "arco monumentale/cinta muraria",
+      "areaRef": 153,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Firenze",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 0.41,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 27,
+      "sourceId": 308,
+      "period": "Romano",
+      "definition": "fognatura",
+      "areaRef": 0,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 4.18,
+      "containingAreaGids": [
+        0
+      ]
+    },
+    {
+      "pointGid": 25,
+      "sourceId": 309,
+      "period": "Romano",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 56,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.21,
+      "containingAreaGids": [
+        56
+      ]
+    },
+    {
+      "pointGid": 26,
+      "sourceId": 309,
+      "period": "Romano",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 56,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.5,
+      "containingAreaGids": [
+        56
+      ]
+    },
+    {
+      "pointGid": 24,
+      "sourceId": 310,
+      "period": "Medioevo",
+      "definition": "strada",
+      "areaRef": 56,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza Signoria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.43,
+      "containingAreaGids": [
+        56
+      ]
+    },
+    {
+      "pointGid": 23,
+      "sourceId": 311,
+      "period": "Romano",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 70,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Area Anagrafe Palazzo Vecchio",
+      "insideCandidateArea": false,
+      "edgeDistanceM": 2.48,
+      "containingAreaGids": []
+    },
+    {
+      "pointGid": 22,
+      "sourceId": 312,
+      "period": "Romano",
+      "definition": "edificio produttivo?",
+      "areaRef": 2,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Duomo",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 1.77,
+      "containingAreaGids": [
+        2
+      ]
+    },
+    {
+      "pointGid": 12,
+      "sourceId": 313,
+      "period": "Medioevo",
+      "definition": "area produttiva?",
+      "areaRef": 85,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "via Por Santa Maria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 4.85,
+      "containingAreaGids": [
+        85
+      ]
+    },
+    {
+      "pointGid": 16,
+      "sourceId": 315,
+      "period": "Romano",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 66,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Uffizi",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 6.15,
+      "containingAreaGids": [
+        66
+      ]
+    },
+    {
+      "pointGid": 17,
+      "sourceId": 318,
+      "period": "Medioevo",
+      "definition": "area cimiteriale/sepolture",
+      "areaRef": 66,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Uffizi",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 4.61,
+      "containingAreaGids": [
+        66
+      ]
+    },
+    {
+      "pointGid": 15,
+      "sourceId": 319,
+      "period": "Medioevo",
+      "definition": "strada",
+      "areaRef": 1,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 2.52,
+      "containingAreaGids": [
+        1
+      ]
+    },
+    {
+      "pointGid": 14,
+      "sourceId": 320,
+      "period": "Medioevo",
+      "definition": "strada",
+      "areaRef": 1,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "piazza San Giovanni",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 3.9,
+      "containingAreaGids": [
+        1
+      ]
+    },
+    {
+      "pointGid": 13,
+      "sourceId": 321,
+      "period": "Medioevo",
+      "definition": "strada",
+      "areaRef": 84,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Por Santa Maria",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 0.78,
+      "containingAreaGids": [
+        84
+      ]
+    },
+    {
+      "pointGid": 19,
+      "sourceId": 324,
+      "period": "Medioevo",
+      "definition": "torre",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 20.31,
+      "containingAreaGids": [
+        77
+      ]
+    },
+    {
+      "pointGid": 18,
+      "sourceId": 325,
+      "period": "Medioevo",
+      "definition": "torre",
+      "areaRef": 77,
+      "linkedAreaPresent": true,
+      "linkedAreaLabel": "Intorno al Mercato Vecchio",
+      "insideCandidateArea": true,
+      "edgeDistanceM": 19.14,
+      "containingAreaGids": [
+        77
+      ]
+    }
+  ],
+  "anchor": null
+}
