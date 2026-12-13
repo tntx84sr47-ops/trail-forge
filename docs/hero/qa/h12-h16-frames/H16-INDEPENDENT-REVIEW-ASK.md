@@ -93,3 +93,11 @@ Post-#1479–#1483 tip sync (ITEMS owner brief + LIVEOPS NPC-TRIS — **not** mo
 
 Still judge **visual thigh/barrel wrap** only; contact remains **HOLD**.
 
+## Refresh 2026-12-13T17:12:09Z — tip `a0dd4cbfb`
+
+Post-#1484–#1487 sync (LIVEOPS HERO-TRIS / undergrowth budget — **not** mount pose).
+
+- Toast **FIXED** · seat visual **PASS** · locks **NO_DRIFT** 15/15 · H16 **16/16**
+- W01 residual **aaa–bfn** on hist-geo. I02 off main. **No Pages.**
+- Contact remains **HOLD** — judge visual thigh/barrel wrap only.
+
