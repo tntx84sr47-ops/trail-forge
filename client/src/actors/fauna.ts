@@ -488,9 +488,9 @@ export function createHorseMesh(): THREE.Group {
   // H16: narrower lateral saddle (Z 0.34 was 0.42) so locked thigh wrap clears the box without riderLift chase
   const saddle = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.34, 2, 2, 2), leather));
   saddle.position.set(0.02, 1.66, 0);
-  const pommel = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), leather));
+  const pommel = addShadow(new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 8), leather)); // H16: smaller pommel — less lap intersect
   pommel.position.set(0.22, 1.78, 0);
-  const cantle = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.32, 2, 2, 2), leather));
+  const cantle = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.30, 2, 2, 2), leather)); // H16: lower/narrower cantle
   cantle.position.set(-0.24, 1.78, 0);
   const breast = addShadow(new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.035, 6, 16, Math.PI), leather));
   breast.rotation.x = Math.PI / 2;

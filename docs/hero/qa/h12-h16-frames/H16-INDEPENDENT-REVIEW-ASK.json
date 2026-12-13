@@ -1,8 +1,8 @@
 {
-  "utc": "2026-12-13T11:09:47.180244Z",
+  "utc": "2026-12-13T11:15:09.434423Z",
   "to": "H16 independent reviewer",
   "from": "Cursor Lead",
-  "tip": "2cc707730",
+  "tip": "017d8ca2a",
   "status": {
     "framing": "PASS",
     "contact": "HOLD",
@@ -24,7 +24,8 @@
     "calf-Y 30",
     "legacy saddle Z 0.34",
     "blanket Z 0.48",
-    "bags Z \u00b10.26"
+    "bags Z \u00b10.26",
+    "pommel 0.07 / cantle h0.18"
   ],
   "metrics": {
     "clearSaddleM": 0.198,
@@ -37,9 +38,10 @@
     "craft": 0.075
   },
   "primary_frames": [
-    "mount-bags-inset-side.png",
-    "mount-bags-inset-thigh.png",
-    "mount-live-lift190-reins.png",
+    "mount-pommel07-side.png",
+    "mount-pommel07-seat.png",
+    "mount-pommel07-thigh.png",
+    "mount-pommel07-reins.png",
     "carry-close-956x440.png"
   ],
   "request": "Formal visual contact judgment. Frozen scalars stay frozen. No Pages.",
