@@ -127,3 +127,7 @@ See `R40-SPECIALIST-ASK.md` — licensed/open R40 grid install path needed. Gate
 ## Approach checklist (2026-12-13 Lead)
 
 See `FLOR-B01-APPROACH-CHECKLIST.json` — design-only; GPS still NOT approved.
+
+## Triage×chronology cross-check (2026-12-13 Lead)
+
+See `TRIAGE-CHRONOLOGY-CROSSCHECK.json`.

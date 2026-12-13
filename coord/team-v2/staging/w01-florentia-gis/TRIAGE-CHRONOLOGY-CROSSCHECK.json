@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-13T11:05:00.000Z",
+  "triage_counts": {
+    "later_overlay": 73,
+    "attested_roman_context": 88,
+    "reconstructed_candidate": 33,
+    "unknown": 106
+  },
+  "chronology_keys": [
+    "scope",
+    "sourceCommit",
+    "sourceBlob",
+    "targetYear",
+    "method",
+    "counts",
+    "mixedSourceIds",
+    "acceptedAD130Count",
+    "anchor",
+    "rows"
+  ],
+  "consistency_note": "later_overlay exclusions drive design polygons; attested_roman_context is narrative cue only until R40",
+  "r40": "HOLD",
+  "gps_anchor": "NOT approved",
+  "pages_dispatch": false
+}
