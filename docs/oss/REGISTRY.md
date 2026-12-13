@@ -416,3 +416,7 @@
 2026-12-13 | GROK | cheap water aux (GX-FLOW3) | in-repo Reflector layer + framebuffer blit | MIT (ours / three) | 2 draws + blit | ADOPT | terrain+impostor layer every 2nd frame; bed = previous main frame; no second scene pass
 2026-12-13 | GROK | water caustic + foam atlas (GX-FLOW3) | Poly Haven / ambientCG water caustics | CC0 | 1–4 MB | REJECT (size) | baked our own 256² caustic + 4×4 foam in scripts/gen-flow-tex.mjs (~180 KB total, offline, CC0)
 2026-12-13 | GROK | water caustic + foam atlas (GX-FLOW3) | in-repo procedural bake (scripts/gen-flow-tex.mjs) | CC0 (ours) | ~180 KB | ADOPT | no third-party samples; credits row in client/public/assets/CREDITS.md
+
+2026-12-13 | GROK | wet land / puddles (GX-WET2) | in-repo WeatherFx puddles + FLOW3 mirror share | MIT (ours) | +1 mist draw | ADOPT | terrain ALU wetness; puddles sample flowShare.reflectMap; no new RT
+2026-12-13 | GROK | wet land / puddles (GX-WET2) | dedicated planar puddle Reflector RT | MIT | extra pass | REJECT | phone budget; reuse FLOW3 quarter-res mirror + sky tint
+2026-12-13 | GROK | rapid mist (GX-WET2) | volumetric spray / GPU particles | various | many draws | REJECT | ≤24 soft billboards on FLOW3 splash bases; splash audio sting from bank

@@ -4,6 +4,8 @@ import { windU } from './wind.ts';
 import { lightningEnvelope } from './lightning-model.ts';
 import { rainWetTarget, wetApproach } from './wetness-model.ts';
 import { gfx } from './quality.ts';
+import { flowShare } from './phone-flow-share.ts';
+import { syncPhoneLandwet } from './phone-landwet.ts';
 import { syncPhoneWet, wetU } from './phone-wet.ts';
 
 export { lightningEnvelope } from './lightning-model.ts';
@@ -98,6 +100,10 @@ const PUDDLE_FRAG = /* glsl */ `
   uniform float uWet;
   uniform float uTime;
   uniform vec2 uWind;
+  uniform sampler2D uReflect;
+  uniform float uReflOn;
+  uniform vec2 uView;
+  uniform float uDay;
   varying vec2 vUv;
   void main() {
     vec2 p = vUv * 2.0 - 1.0;
@@ -105,9 +111,19 @@ const PUDDLE_FRAG = /* glsl */ `
     if (r > 1.0) discard;
     float edge = smoothstep(1.0, 0.62, r);
     float ripple = sin(r * 16.0 - uTime * 2.8 + dot(p, uWind) * 3.0) * 0.07;
-    vec3 col = vec3(0.10, 0.14, 0.13) * (0.88 + ripple);
+    vec3 mud = vec3(0.10, 0.14, 0.13) * (0.88 + ripple);
+    vec2 suv = gl_FragCoord.xy / max(uView, vec2(1.0)) + p * 0.04;
+    vec3 sky = vec3(0.38, 0.50, 0.58) * (0.45 + 0.55 * uDay);
+    if (uReflOn > 0.5) {
+      vec4 rp = texture2D(uReflect, clamp(suv, 0.001, 0.999));
+      sky = mix(sky, pow(max(rp.rgb, vec3(0.0)), vec3(2.2)), 0.78 * rp.a);
+    }
+    float fres = pow(max(0.0, 1.0 - r), 2.4);
+    vec3 col = mix(mud, sky, fres * 0.82);
+    float drip = sin(r * 28.0 - uTime * 7.5) * (1.0 - smoothstep(0.15, 0.55, r));
+    col += vec3(0.12, 0.16, 0.18) * max(0.0, drip) * 0.35 * uWet;
     float spec = pow(max(0.0, 1.0 - r), 3.4) * 0.42;
-    gl_FragColor = vec4(col + spec, 0.55 * edge * uWet);
+    gl_FragColor = vec4(col + spec, 0.58 * edge * uWet);
   }
 `;
 
@@ -139,6 +155,10 @@ export class WeatherFx {
     uWet: wetU.wet,
     uTime: fx.time,
     uWind: windU.dir,
+    uReflect: flowShare.reflectMap,
+    uReflOn: flowShare.reflOn,
+    uView: flowShare.viewSize,
+    uDay: fx.day,
   };
   private lightningT = 99;
 
@@ -258,6 +278,7 @@ export class WeatherFx {
   update(dt: number, weather: string, cam: THREE.Vector3, wind: number, rainbowT = 0, streaks = 520) {
     const search = typeof location !== 'undefined' ? location.search : '';
     syncPhoneWet(gfx.p.q, gfx.p.soft, search);
+    syncPhoneLandwet(gfx.p.q, gfx.p.soft, search, { cam, flowOn: flowShare.on.value > 0.5 });
     const rainTarget = weather === 'storm' ? 1 : weather === 'rain' ? 0.65 : 0;
     fx.rain.value += (rainTarget - fx.rain.value) * Math.min(1, dt * 1.5);
     // G167: soak fast, dry slow; fog leaves dew; see wetness-model.ts

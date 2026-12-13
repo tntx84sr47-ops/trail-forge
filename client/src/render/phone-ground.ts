@@ -10,6 +10,7 @@ import { fx } from './fx.ts';
 import { stepSurfaceWetness } from './gfx/surface-moisture.ts';
 import { phoneGround } from './phone-ground-model.ts';
 import { climateU } from './phone-climate.ts';
+import { installPhoneLandwet } from './phone-landwet.ts';
 
 const LAND_MARK = 'vec3 col = grassC * b4.x + dirtC * b4.y + rockC * b4.z + sandC * b4.w;';
 const MAPN = 'mapN.xy *= normalScale;';
@@ -129,6 +130,8 @@ export function syncPhoneGround(
 ): void {
   const gfxOn = /[?&]gfx=1(?:&|$)/.test(search);
   if (!gfxOn) installPhoneGround(terrain);
+  // Landwet terrain inject after ground so the damp-line anchor exists.
+  if (!gfxOn) installPhoneLandwet(terrain.parent ?? terrain, null);
   if (frozenTime !== null) fx.time.value = frozenTime;
   const enabled = force !== 'off' && !/[?&]groundart=0(?:&|$)/.test(search) && !gfxOn;
   U.art.value = phoneGround(q, soft, enabled);

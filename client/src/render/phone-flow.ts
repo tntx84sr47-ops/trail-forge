@@ -10,9 +10,11 @@
 import * as THREE from 'three';
 import { fx } from './fx.ts';
 import { isRapid, MIRROR_MOVE_M, phoneFlow, reflectTier } from './phone-flow-model.ts';
+import { flowShare } from './phone-flow-share.ts';
 import { flowCausticTex, flowFoamAtlas } from './phone-flow-tex.ts';
+import { syncPhoneLandwet } from './phone-landwet.ts';
 
-export const flowU = { on: { value: 0 } };
+export const flowU = { on: flowShare.on };
 
 /** Layer bit for the cheap mirror (terrain + tree impostors only). */
 const REFLECT_LAYER = 3;
@@ -42,15 +44,15 @@ let mirrorForced = false;
 let frameGate = 0;
 const lastCam = new THREE.Vector3(1e9, 1e9, 1e9);
 
-const reflOn = { value: 0 };
+const reflOn = flowShare.reflOn;
 const reflY = { value: 0 };
-const viewSize = { value: new THREE.Vector2(1, 1) };
+const viewSize = flowShare.viewSize;
 const reflMatU = { value: new THREE.Matrix4() };
 const causticU = { value: null as THREE.Texture | null };
 const foamU = { value: null as THREE.Texture | null };
 const fallbackTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
 fallbackTex.needsUpdate = true;
-const reflectMap = { value: fallbackTex as THREE.Texture };
+const reflectMap = flowShare.reflectMap;
 const bedMap = { value: fallbackTex as THREE.Texture };
 
 let reflectRT: THREE.WebGLRenderTarget | null = null;
@@ -730,6 +732,12 @@ export function syncPhoneFlow(
     flowU.on.value = on ? 1 : 0;
   }
   if (rapidGroup) rapidGroup.visible = flowU.on.value > 0.5 && rapidCount > 0;
+  syncPhoneLandwet(q, soft, search, {
+    scene: ctx?.scene ?? lakeGroup.parent ?? lakeGroup,
+    lake: lakeGroup,
+    cam: ctx?.camera.position ?? null,
+    flowOn: flowU.on.value > 0.5,
+  });
   const high = reflectTier(q) && !soft && flowU.on.value > 0.5 && !!ctx;
   if (!high || !ctx) {
     reflOn.value = 0;
