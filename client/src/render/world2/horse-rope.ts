@@ -24,7 +24,7 @@ export const REIN_CLAMP_M = 0.40;
 export const REIN_WITHERS_Y = 1.78;
 export const REIN_WITHERS_FWD = 0.41;
 /** Rein tube radius — readability in H16 frames (was 0.045). */
-export const REIN_RADIUS = 0.055;
+export const REIN_RADIUS = 0.07;
 /** Leather rein color — darker for tan-horse contrast in H16 frames. */
 export const REIN_COLOR = 0x5c3a1e;
 

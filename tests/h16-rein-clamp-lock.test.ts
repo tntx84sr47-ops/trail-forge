@@ -9,7 +9,7 @@ describe('H16 rein locks', () => {
     expect(REIN_CLAMP_M).toBe(0.40);
     expect(REIN_WITHERS_Y).toBe(1.78);
     expect(REIN_WITHERS_FWD).toBe(0.41);
-    expect(REIN_RADIUS).toBe(0.055);
+    expect(REIN_RADIUS).toBe(0.07);
     expect(REIN_COLOR).toBe(0x5c3a1e);
   });
 });
