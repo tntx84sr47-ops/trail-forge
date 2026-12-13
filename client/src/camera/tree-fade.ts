@@ -1,23 +1,14 @@
 /**
- * A tree that stands between the camera and the hero steps out of the line.
- * The forest is one shared material, so one crown cannot go glassy on its own:
- * that would fade every tree of the same kind. The blocking crown shrinks for
- * the frames it covers the hero, then grows back.
+ * Count crowns between the camera and the hero, and teach their shared material
+ * the dither. The material is not cloned per tree, so the instanced batch stays one draw.
+ * A leftover shrink from the previous pass is put back once.
  */
 import * as THREE from 'three';
 import { blocksView } from '@shared/camera-play.ts';
+import { installBasicVeil } from '../render/veil.ts';
 
 const tmp = new THREE.Matrix4();
-const out = new THREE.Matrix4();
 const pos = new THREE.Vector3();
-const quat = new THREE.Quaternion();
-const scl = new THREE.Vector3();
-const tiny = new THREE.Vector3(0.07, 0.07, 0.07);
-
-function colLen(m: THREE.Matrix4): number {
-  const e = m.elements;
-  return Math.hypot(e[0]!, e[1]!, e[2]!);
-}
 
 function tall(mesh: THREE.InstancedMesh): boolean {
   const cached = mesh.userData.camH as number | undefined;
@@ -30,7 +21,17 @@ function tall(mesh: THREE.InstancedMesh): boolean {
   return h > 1.4;
 }
 
-/** Shrink blocking crowns. Returns how many are stepped aside this frame. */
+function restoreShrink(mesh: THREE.InstancedMesh): void {
+  const stash = mesh.userData.camStash as Map<number, THREE.Matrix4> | undefined;
+  if (!stash || stash.size === 0) return;
+  for (const [i, m] of stash) {
+    if (i < mesh.count) mesh.setMatrixAt(i, m);
+  }
+  stash.clear();
+  mesh.instanceMatrix.needsUpdate = true;
+}
+
+/** How many crowns stand on the line. Also arms the dither on their material. */
 export function fadeTreesBetween(
   root: THREE.Object3D,
   cam: THREE.Vector3,
@@ -44,49 +45,18 @@ export function fadeTreesBetween(
     const mesh = o as THREE.InstancedMesh;
     if (!mesh.isInstancedMesh) return;
     if (mesh.name === 'tree-colliders' || mesh.name === 'tree-impostors') return;
-    if (!tall(mesh)) return;
-    const stash = (mesh.userData.camStash ??= new Map<number, THREE.Matrix4>()) as Map<number, THREE.Matrix4>;
-    let dirty = false;
-    const n = mesh.count;
-    for (const i of [...stash.keys()]) {
-      if (i >= n) {
-        stash.delete(i);
-        dirty = true;
-      }
-    }
-    for (let i = 0; i < n; i++) {
+    const mat = mesh.material as THREE.Material;
+    if (!Array.isArray(mat)) installBasicVeil(mat);
+    restoreShrink(mesh);
+    if (!on || !tall(mesh)) return;
+    for (let i = 0; i < mesh.count; i++) {
       mesh.getMatrixAt(i, tmp);
-      const shrunk = colLen(tmp) < 0.2;
-      if (!shrunk && stash.has(i)) stash.delete(i);
-      const base = shrunk ? stash.get(i) : tmp;
-      if (!base) continue;
-      pos.setFromMatrixPosition(base);
+      pos.setFromMatrixPosition(tmp);
       const dx = pos.x - hx;
       const dz = pos.z - hz;
-      const near = dx * dx + dz * dz < 20 * 20;
-      const block = on && near && blocksView(cam.x, cam.y, cam.z, hx, hy, hz, pos.x, pos.y + 1.6, pos.z, 1.7);
-      if (block) {
-        if (!shrunk) stash.set(i, tmp.clone());
-        const src = stash.get(i)!;
-        src.decompose(pos, quat, scl);
-        out.compose(pos, quat, tiny);
-        mesh.setMatrixAt(i, out);
-        dirty = true;
-        faded++;
-      } else if (shrunk && stash.has(i)) {
-        mesh.setMatrixAt(i, stash.get(i)!);
-        stash.delete(i);
-        dirty = true;
-      }
+      if (dx * dx + dz * dz > 20 * 20) continue;
+      if (blocksView(cam.x, cam.y, cam.z, hx, hy, hz, pos.x, pos.y + 1.6, pos.z, 1.7)) faded++;
     }
-    if (!on && stash.size) {
-      for (const [i, m] of stash) {
-        if (i < n) mesh.setMatrixAt(i, m);
-      }
-      stash.clear();
-      dirty = true;
-    }
-    if (dirty) mesh.instanceMatrix.needsUpdate = true;
   });
   return faded;
 }

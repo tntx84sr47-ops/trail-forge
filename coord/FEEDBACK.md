@@ -94,3 +94,27 @@ Proposals:
 3. In a talk, step the camera sideways until the line between the two speakers is clear of crowns.
 4. Put the four switches inside "Look and camera", already open, so a parent does not have to scroll past the profile cards.
 5. When the boom pulls in close, lift the world prompt again. Ninety-six pixels is not always enough when the tree fills the frame.
+
+2026-12-13 | Grok | Glass on the crown in the way, the pinch line, a clear talk, the switches in Look and camera, a closer lift, and a gallop lens that does not jump on a hop or a dismount.
+
+Done from the list above: 1, 2, 3, 4 and 5.
+- A crown on the line between the lens and the hero is dithered (a screen door), on the material the whole forest already shares. The batch stays one draw per mesh. `?cam=0` leaves the uniform off, so the picture is the old one.
+- The first pinch shows "Two fingers zoom the view." once. It is remembered.
+- A talk tries the near side, then further out, then the other side, and takes the first line that is clear of a trunk or a wall.
+- The four switches sit inside Look and camera, under Auto camera behind.
+- A short boom lifts the prompt further (132 px under 3.4 m, 168 px under 2.4 m).
+- Gallop opens the lens by 5 degrees and the boom hangs back a little more. A canter opens it by 2.5. The eye rises and falls at 2.4 m/s, so the hop from #1549 (about 0.58 m) and stepping off the horse do not snap the view in one frame.
+
+Draws at camp, 956×440, low, shadows off: 78 with `?cam=0`, 76 with the new camera. Both under the 146 shadow cap. Tree batches 7 and 7. Triangles 202k and 201k; the gap is the animals in the frame, not a new mesh.
+
+Still rough:
+- The dither is a screen door, not a soft glass. Up close the holes read as a pattern.
+- A crown that only clips the corner of the frame, with its trunk off the line, stays solid.
+- The gallop still and the hop are not the same frame. The hop test is the eye speed: one frame of a 0.58 m rise moves the eye a few centimetres.
+- Not checked on a real iPhone.
+
+Proposals:
+1. A softer dither (a few bigger holes, or a noise that follows the leaves) so it reads as leaves rather than a screen.
+2. The pinch line can sit on the ride hint. Park it under the minimap when the ride hint is up.
+3. While galloping, ease the FOV back in as soon as the horse drops to a trot, a little faster than it opened, so a stop does not stay wide.
+4. The hop from #1549 is on another branch. When that lands, watch one real jump on the phone: the eye cap is 2.4 m/s and may still feel a beat late.

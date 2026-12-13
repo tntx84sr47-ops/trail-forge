@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   blocksView,
+  eyeCatch,
+  gallopFov,
   glideCaption,
   liftPrompt,
   occludeDist,
   orbitReturn,
   pinchDist,
   talkCam,
+  talkClear,
 } from '../shared/camera-play';
 
 describe('camera play', () => {
@@ -42,7 +45,33 @@ describe('camera play', () => {
   it('lifts a prompt that would cover the face, and shows the glide line while the camera is catching up', () => {
     expect(liftPrompt(220, 478, 956, 440)).toBe(124);
     expect(liftPrompt(20, 478, 956, 440)).toBe(20);
+    expect(liftPrompt(220, 478, 956, 440, 2)).toBe(52);
     expect(glideCaption(0.4)).toBe(true);
     expect(glideCaption(0)).toBe(false);
+  });
+
+  it('steps a talk sideways until the speakers are clear of a crown', () => {
+    const blocked = talkClear(0, 1, 0, 4, 0, [{ x: 2, y: 2.3, z: 3.1, r: 1.4 }]);
+    expect(blocked.z).toBeLessThan(0);
+    const open = talkCam(0, 1, 0, 4, 0);
+    expect(open.z).toBeGreaterThan(0);
+  });
+
+  it('a horse hop and a dismount do not move the eye the whole way in one frame', () => {
+    const hop = 0.58;
+    const dt = 1 / 60;
+    const mid = eyeCatch(1.6, 1.6 + hop, dt);
+    expect(mid - 1.6).toBeLessThan(hop * 0.5);
+    expect(mid).toBeGreaterThan(1.6);
+    const down = eyeCatch(2.1, 1.55, dt);
+    expect(2.1 - down).toBeLessThan(0.5);
+    expect(eyeCatch(1, 1.02, dt)).toBeCloseTo(1.02);
+  });
+
+  it('gallop opens the lens a little and walk does not', () => {
+    expect(gallopFov(60, true, 'gallop')).toBe(65);
+    expect(gallopFov(60, true, 'canter')).toBe(62.5);
+    expect(gallopFov(60, true, 'walk')).toBe(60);
+    expect(gallopFov(60, false, 'gallop')).toBe(60);
   });
 });

@@ -7,6 +7,7 @@ import type { Game } from '@shared/index.ts';
 import type { Sphere } from '@shared/camera-play.ts';
 import { camOn } from '../ui/play-flags.ts';
 import { fadeTreesBetween } from './tree-fade.ts';
+import { setVeil } from '../render/veil.ts';
 
 const _m = new THREE.Matrix4();
 const _p = new THREE.Vector3();
@@ -19,6 +20,7 @@ export const camProbe = {
   y: 0,
   z: 0,
   hit: 99,
+  fov: 60,
   tree: null as { x: number; y: number; z: number } | null,
 };
 
@@ -55,7 +57,7 @@ function consider(out: Near[], x: number, y: number, z: number, r: number, hx: n
   out.push({ x, y, z, r, d });
 }
 
-export function syncCamPlay(game: Game, rig: { cover: Sphere[]; camera: THREE.Camera }, trees: THREE.Object3D): void {
+export function syncCamPlay(game: Game, rig: { cover: Sphere[]; camera: THREE.PerspectiveCamera }, trees: THREE.Object3D): void {
   const p = game.state.player.position;
   const on = camOn();
   const cover = rig.cover;
@@ -88,7 +90,9 @@ export function syncCamPlay(game: Game, rig: { cover: Sphere[]; camera: THREE.Ca
     }
   }
   const c = rig.camera.position;
+  setVeil(on, c.x, c.y, c.z, p.x, p.y + 1.3, p.z);
   camProbe.faded = fadeTreesBetween(trees, c, p.x, p.y + 1.3, p.z, on);
+  camProbe.fov = rig.camera.fov;
   camProbe.solids = cover.length;
   camProbe.x = c.x;
   camProbe.y = c.y;

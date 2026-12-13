@@ -12,7 +12,8 @@ import { installTouchRescue } from './touch-rescue.ts';
 import { feelDrag } from '../input/camera-feel.ts'; // ==== GROK ====
 import { promptActOn } from './play-flags.ts'; // ==== GROK ====
 import { noteCam } from '../camera/gestures.ts'; // ==== GROK ====
-import { liftPrompt } from '@shared/camera-play.ts'; // ==== GROK ====
+import { liftPrompt, seenBoom } from '@shared/camera-play.ts'; // ==== GROK ====
+import { showPinchHint } from './pinch-hint.ts'; // ==== GROK ====
 import { mountPlaySettings } from './play-settings.ts'; // ==== GROK ====
 import { installQaTester } from './qa-tester.ts';
 import { exchangeOf } from '@shared/market.ts';
@@ -1305,7 +1306,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     noteCam(e.pointerId, e.clientX, e.clientY, 'down'); // ==== GROK ====
   });
   lookPad.addEventListener('pointermove', (e) => {
-    if (noteCam(e.pointerId, e.clientX, e.clientY, 'move')) return; // ==== GROK ==== pinch
+    if (noteCam(e.pointerId, e.clientX, e.clientY, 'move')) { showPinchHint(); return; } // ==== GROK ==== pinch
     if (e.pointerId !== lookId) return;
     // ==== GROK:buildAim begin ====
     if (isBuildAiming(game)) {
@@ -3610,7 +3611,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
         if (pos.onScreen) {
           worldPrompt.hidden = false;
           worldPrompt.style.left = `${pos.left}px`;
-          worldPrompt.style.top = `${liftPrompt(pos.top, pos.left, window.innerWidth, window.innerHeight)}px`;
+          worldPrompt.style.top = `${liftPrompt(pos.top, pos.left, window.innerWidth, window.innerHeight, seenBoom())}px`;
         } else worldPrompt.hidden = true;
       }
       return;
@@ -3625,7 +3626,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     if (pos.onScreen) {
       worldPrompt.hidden = false;
       worldPrompt.style.left = `${pos.left}px`;
-      worldPrompt.style.top = `${liftPrompt(pos.top, pos.left, window.innerWidth, window.innerHeight)}px`;
+      worldPrompt.style.top = `${liftPrompt(pos.top, pos.left, window.innerWidth, window.innerHeight, seenBoom())}px`;
       worldPrompt.innerHTML = `<span class="wp-ico">${gi('talk')}</span><span class="wp-hold">${t('dialog.talk')}</span>`;
     } else {
       worldPrompt.hidden = true;
@@ -3664,7 +3665,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     if (pos.onScreen) {
       worldPrompt.hidden = false;
       worldPrompt.style.left = `${pos.left}px`;
-      worldPrompt.style.top = `${liftPrompt(pos.top, pos.left, window.innerWidth, window.innerHeight)}px`;
+      worldPrompt.style.top = `${liftPrompt(pos.top, pos.left, window.innerWidth, window.innerHeight, seenBoom())}px`;
       const circ = 2 * Math.PI * 18;
       const off = circ * (1 - done);
       const nearCombat = pos.left > window.innerWidth - 220 && pos.top > window.innerHeight - 220;

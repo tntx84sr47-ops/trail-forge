@@ -129,7 +129,7 @@ test('glide line, toddler card hides the ride hint, settings switches', async ()
   await settings.page.evaluate(() => {
     (window as unknown as { __tf: { command: (c: unknown) => void } }).__tf.command({ type: 'openPanel', panel: 'controls' });
   });
-  const box = settings.page.locator('#tf-play-flags');
+  const box = settings.page.locator('[data-sec="c-look"] #tf-play-flags');
   await expect(box).toBeVisible({ timeout: 8_000 });
   await expect(box.locator('input')).toHaveCount(4);
   await expect(box.locator('[data-play="cam"]')).toBeChecked();
@@ -180,4 +180,65 @@ test('a conversation pulls the camera to the side', async () => {
   });
   expect(side).toBeGreaterThan(1.2);
   await browser.close();
+});
+
+test('the first pinch says two fingers zoom', async () => {
+  test.setTimeout(120_000);
+  const { browser, page } = await boot('?gpu=1&cam=1');
+  const pad = page.locator('#lookPad');
+  const box = await pad.boundingBox();
+  expect(box).toBeTruthy();
+  const x = box!.x + box!.width * 0.7;
+  const y = box!.y + box!.height * 0.4;
+  await page.evaluate(({ x, y }) => {
+    const el = document.getElementById('lookPad')!;
+    const fire = (type: string, id: number, cx: number, cy: number) => {
+      el.dispatchEvent(new PointerEvent(type, { pointerId: id, clientX: cx, clientY: cy, bubbles: true, pointerType: 'touch' }));
+    };
+    fire('pointerdown', 7, x, y);
+    fire('pointerdown', 8, x + 40, y);
+    fire('pointermove', 8, x + 110, y);
+    fire('pointermove', 7, x - 30, y);
+  }, { x, y });
+  const hint = page.locator('#tf-pinch-hint');
+  await expect(hint).toBeVisible({ timeout: 4_000 });
+  await expect(hint).toContainText(/Two fingers|Два пальца/);
+  await page.screenshot({ path: 'docs/shots/cam-pinch-956x440.png' });
+  await browser.close();
+});
+
+test('gallop opens the lens, and the frame stays inside the draw cap', async () => {
+  test.setTimeout(180_000);
+  const off = await boot('?gpu=1&cam=0');
+  await off.page.waitForTimeout(700);
+  const before = await off.page.evaluate(() => (window as unknown as { __tf: { sceneInfo: () => { drawCalls: number; triangles: number; treeBatches: number } } }).__tf.sceneInfo());
+  await off.page.screenshot({ path: 'docs/shots/cam-draws-before-956x440.png' });
+  await off.browser.close();
+
+  const on = await boot('?gpu=1&cam=1');
+  await on.page.waitForTimeout(700);
+  const after = await on.page.evaluate(() => (window as unknown as { __tf: { sceneInfo: () => { drawCalls: number; triangles: number; treeBatches: number } } }).__tf.sceneInfo());
+  await on.page.screenshot({ path: 'docs/shots/cam-draws-after-956x440.png' });
+  console.log(JSON.stringify({ before, after }));
+  expect(before.drawCalls).toBeLessThanOrEqual(146);
+  expect(after.drawCalls).toBeLessThanOrEqual(146);
+  expect(Math.abs(after.drawCalls - before.drawCalls)).toBeLessThanOrEqual(2);
+  expect(Math.abs(after.triangles - before.triangles)).toBeLessThan(3000);
+  expect(after.treeBatches).toBe(before.treeBatches);
+
+  await on.page.evaluate(() => {
+    const tf = (window as unknown as { __tf: { command: (c: unknown) => void; state: { player: { position: { x: number; z: number }; rideGear?: string }; horses: { tamed?: boolean; summoned?: boolean; x: number; z: number; y: number }[] }; game: { heightAt: (x: number, z: number) => number } } }).__tf;
+    const h = tf.state.horses.find((x) => x.tamed) ?? tf.state.horses[0]!;
+    h.tamed = true;
+    h.summoned = true;
+    const p = tf.state.player.position;
+    h.x = p.x + 1.2;
+    h.z = p.z;
+    h.y = tf.game.heightAt(h.x, h.z);
+    tf.command({ type: 'mount' });
+    tf.command({ type: 'rideGear', gear: 'gallop' });
+  });
+  await on.page.waitForFunction(() => (window as unknown as { __tfCam: { fov: number } }).__tfCam.fov > 62, null, { timeout: 8_000 });
+  await on.page.screenshot({ path: 'docs/shots/cam-gallop-956x440.png' });
+  await on.browser.close();
 });
