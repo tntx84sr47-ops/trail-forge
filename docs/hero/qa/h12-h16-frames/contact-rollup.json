@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T09:30:00.000Z",
+  "utc": "2026-12-13T09:40:00.000Z",
   "tip": "3ed9cb131",
   "gates": {
     "framing": "PASS",
@@ -42,7 +42,7 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Live visual forced lift 1.72\u21921.78\u21921.90. Contact HOLD.",
+  "note": "Live PASS: lift 1.90 seat clear; rein clamp 0.40 lines visible. Leather color/tone polish. Contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
@@ -58,10 +58,9 @@
     "r40": "HOLD"
   },
   "liveEvidence": [
-    "mount-live-side34-956.png",
-    "mount-live-reins-crop.png",
-    "mount-live-reins-fp.png",
     "mount-live-lift190-side.png",
-    "mount-live-lift190-reins.png"
+    "mount-live-lift190-reins.png",
+    "mount-live-rein40-side.png",
+    "mount-live-rein40-reins.png"
   ]
 }
