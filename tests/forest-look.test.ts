@@ -9,10 +9,12 @@ import {
   forestSoftware,
   instanceTint,
   kindFromUrl,
+  mossUv,
   recipeFor,
   recipeTris,
   type DressTree,
 } from '../client/src/render/forest-look-model.ts';
+import { forestFxOptOut, forestWind, forestXmit, undergrowthPlan } from '../client/src/render/forest-fx-model.ts';
 
 describe('GX-FOREST silhouettes', () => {
   const pine = recipeFor('pine', 4);
@@ -116,6 +118,40 @@ describe('GX-FOREST tint, edge and floor', () => {
   });
 });
 
+describe('GX-FOREST fx', () => {
+  it('rain weighs the sway and speeds the leaf shiver, and ?forestfx=0 is still', () => {
+    const calm = forestWind({ strength: 0.4, gust: 0, rain: 0, enabled: true });
+    const wet = forestWind({ strength: 0.4, gust: 0, rain: 1, enabled: true });
+    const gale = forestWind({ strength: 1, gust: 1, rain: 0, enabled: true });
+    expect(wet.bend).toBeLessThan(calm.bend);
+    expect(wet.flutter).toBeGreaterThan(calm.flutter);
+    expect(gale.bend).toBeGreaterThan(calm.bend);
+    expect(forestWind({ strength: 1, gust: 1, rain: 1, enabled: false })).toEqual({ bend: 0, flutter: 0 });
+    expect(forestXmit({ enabled: true, day: 1 })).toBeGreaterThan(forestXmit({ enabled: true, day: 0.09 }));
+    expect(forestXmit({ enabled: false, day: 1 })).toBe(0);
+    expect(forestFxOptOut('?forestfx=0')).toBe(true);
+    expect(forestFxOptOut('?gpu=1')).toBe(false);
+    const moss = mossUv();
+    expect(moss[3]).toBeLessThan(0.5);
+  });
+
+  it('puts ferns, moss, litter, sticks and a bush on the floor of a grove, not in the camp', () => {
+    const trees = [];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      trees.push({ x: Math.cos(a) * 8, z: Math.sin(a) * 8 });
+    }
+    const floor = undergrowthPlan(trees, { camp: { x: 200, z: 200 }, focus: { x: 0, z: 0 } });
+    expect(floor.some((i) => i.what === 'fern')).toBe(true);
+    expect(floor.some((i) => i.what === 'moss')).toBe(true);
+    expect(floor.some((i) => i.what === 'litter')).toBe(true);
+    expect(floor.some((i) => i.what === 'stick')).toBe(true);
+    expect(floor.some((i) => i.what === 'bush')).toBe(true);
+    const home = undergrowthPlan(trees, { camp: { x: 0, z: 0 }, focus: { x: 0, z: 0 } });
+    expect(home).toEqual([]);
+  });
+});
+
 describe('GX-FOREST gates', () => {
   const on = { saver: false, soft: false, enabled: true };
 
@@ -152,7 +188,10 @@ describe('GX-FOREST wiring', () => {
     expect(look).toContain('tfwind-f-7-');
     expect(look).toContain('alphaTest');
     expect(look).not.toContain('tfLeafGain');
-    expect(look).not.toContain('totalEmissiveRadiance');
+    expect(look).toContain('totalEmissiveRadiance');
+    expect(look).toContain('tfForestFx');
+    expect(look).toContain('tfLeafAng');
+    expect(look).not.toContain('position.x * 17');
     expect(look).not.toContain('WebGLRenderTarget');
     expect(model).not.toContain('from \'three\'');
     expect(model).not.toContain('tfLeafGain');

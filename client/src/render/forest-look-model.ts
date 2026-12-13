@@ -48,9 +48,20 @@ export interface TreeRecipe {
 
 export const BARK_SIDES = 5;
 
+/** The original sheet sits in the top half of the 1024² atlas. Moss is the bottom-left cell. */
+function liftUv(u: [number, number, number, number]): [number, number, number, number] {
+  return [u[0], 0.5 + u[1] * 0.5, u[2], 0.5 + u[3] * 0.5];
+}
+
 /** Bark cell. u across, v up, matching a flipY image (PNG top is v = 1). */
 export function atlasUv(cell: 0): [number, number, number, number] {
-  return cell === 0 ? [0, 0, 0.34, 1] : [0, 0, 0.34, 1];
+  const raw: [number, number, number, number] = cell === 0 ? [0, 0, 0.34, 1] : [0, 0, 0.34, 1];
+  return liftUv(raw);
+}
+
+/** CC0 moss tile (ambientCG Moss001) in the bottom-left of the atlas. */
+export function mossUv(): [number, number, number, number] {
+  return [0.02, 0.02, 0.48, 0.48];
 }
 
 /**
@@ -63,11 +74,11 @@ export function cardUv(leaf: 1 | 2 | 3 | 4 | 5, slot = 0): [number, number, numb
     const v0 = s ? 0.5 : 0;
     return [u0, v0, u1, v0 + 0.5];
   };
-  if (leaf === 1) return half(0.34, 0.5);
-  if (leaf === 4) return half(0.5, 0.66);
-  if (leaf === 5) return half(0.66, 0.8);
-  if (leaf === 2) return [0.8, 0.5, 1, 1];
-  return [0.8, 0, 1, 0.5];
+  if (leaf === 1) return liftUv(half(0.34, 0.5));
+  if (leaf === 4) return liftUv(half(0.5, 0.66));
+  if (leaf === 5) return liftUv(half(0.66, 0.8));
+  if (leaf === 2) return liftUv([0.8, 0.5, 1, 1]);
+  return liftUv([0.8, 0, 1, 0.5]);
 }
 
 export function kindFromUrl(url: string): LookKind | null {

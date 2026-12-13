@@ -2,21 +2,22 @@
  * GX-FOREST: bark atlas, alpha leaf clusters, and the forest-floor dress.
  *
  * One MeshStandardMaterial, wind height 7, so the cache key stays `tfwind-f-7-…`.
- * GX-LEAF (#1493, #1495) patches that prefix with sun-through-leaf. This file does
- * not add a second transmission term, a render target, or a litter batch.
+ * GX-LEAF (#1493, #1495) is not on this branch. Sun-through-leaf for these cards
+ * lives here, on this one material, and ?forestfx=0 sets the gain to 0.
  * Far trees stay on the existing impostor atlas (ForestLOD). Low, battery saver,
  * software GL, and `?forest=0` never build this mesh.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { regionAt } from '@shared/world2-spawn.ts';
-import { applyWind } from './wind.ts';
+import { applyWind, windU } from './wind.ts';
 import { loadTexture } from '../assets/loader.ts';
 import {
   BARK_SIDES,
   atlasUv,
   cardUv,
   dressPlan,
+  mossUv,
   forestLookWanted,
   forestOptOut,
   forestSoftware,
@@ -26,6 +27,7 @@ import {
   recipeFor,
 } from './forest-look-model.ts';
 import type { Card, DressItem, DressTree, LookKind, Seg, TreeRecipe } from './forest-look-model.ts';
+import { forestFxOptOut, forestWind, forestXmit, undergrowthPlan, type UnderItem } from './forest-fx-model.ts';
 
 const ATLAS = 1024;
 const ATLAS_H = 512;
@@ -129,6 +131,12 @@ function paintFrond(g: CanvasRenderingContext2D, x: number, y: number, w: number
 let mapTex: THREE.Texture | null = null;
 let norTex: THREE.Texture | null = null;
 let lookMat: THREE.MeshStandardMaterial | null = null;
+const fxU = {
+  on: { value: 0 },
+  rain: { value: 0 },
+  xmit: { value: 0 },
+  sun: { value: new THREE.Vector3(0, 1, 0) },
+};
 let atlasPromise: Promise<void> | null = null;
 
 /** Photo atlas (PNG in dev, KTX2 after the client asset build). Must finish before the forest is meshed. */
@@ -175,10 +183,45 @@ export function forestMaterial(): THREE.MeshStandardMaterial {
   applyWind(mat, { height: 7, amp: 0.62 });
   const prev = mat.onBeforeCompile;
   const windKey = mat.customProgramCacheKey?.() ?? 'tfwind-f-7-0.62';
-  mat.customProgramCacheKey = () => `${windKey}|forest-look`;
+  mat.customProgramCacheKey = () => `${windKey}|forest-look|fx`;
   mat.onBeforeCompile = (shader, renderer) => {
     prev.call(mat, shader, renderer);
     if (shader.fragmentShader.includes('tfForestAge')) return;
+    shader.uniforms.tfForestFx = fxU.on;
+    shader.uniforms.tfForestRain = fxU.rain;
+    shader.uniforms.tfForestXmit = fxU.xmit;
+    shader.uniforms.tfForestSun = fxU.sun;
+    shader.vertexShader = 'uniform float tfForestFx;\nuniform float tfForestRain;\n' + shader.vertexShader;
+    shader.fragmentShader = 'uniform float tfForestFx;\nuniform float tfForestXmit;\nuniform vec3 tfForestSun;\n' + shader.fragmentShader;
+    shader.vertexShader = shader.vertexShader.replace(
+      'mvPosition.xyz += tfWindOffset(mvPosition.xyz, vTfH);',
+      `mvPosition.xyz += tfWindOffset(mvPosition.xyz, vTfH);
+      {
+        // Trunk and branches bend with the wind. Leaves, farther from the trunk axis, shiver.
+        // Rain weighs the sway down and speeds the shiver. tfForestFx is 0 on ?forestfx=0.
+        float tfRad = length(position.xz);
+        float tfLeaf = smoothstep(0.12, 0.45, tfRad) * smoothstep(0.25, 0.65, vTfH);
+        float tfBend = pow(clamp(vTfH, 0.0, 1.3), 1.85);
+        float tfGust = tfWindStr * (0.6 + tfWindGust);
+        // One angle per tree and per height band, so a leaf card rotates whole instead of shearing into sparkles.
+        float tfPh = tfTime * (1.15 + tfWindStr * 0.8) + vTfI.x * 0.13 + floor(position.y * 2.0) * 0.4;
+        float tfAng = sin(tfPh) * tfBend * tfGust * (1.0 - 0.28 * tfForestRain) * 0.11;
+        float tfC = cos(tfAng);
+        float tfS = sin(tfAng);
+        vec3 tfArm = vec3(position.x, 0.0, position.z);
+        vec3 tfSpun = vec3(tfArm.x * tfC - tfArm.z * tfS, 0.0, tfArm.x * tfS + tfArm.z * tfC);
+        float tfLeafPh = tfPh * 2.7 + floor(tfRad * 0.8);
+        float tfLeafAng = sin(tfLeafPh) * tfLeaf * (0.16 + 0.34 * tfGust) * (1.0 + 0.85 * tfForestRain);
+        float tfLc = cos(tfLeafAng);
+        float tfLs = sin(tfLeafAng);
+        vec3 tfLeafSpun = vec3(tfSpun.x * tfLc - tfSpun.z * tfLs, 0.0, tfSpun.x * tfLs + tfSpun.z * tfLc);
+        vec3 tfDelta = (tfLeafSpun - tfArm);
+        #ifdef USE_INSTANCING
+          tfDelta = mat3(instanceMatrix) * tfDelta;
+        #endif
+        mvPosition.xyz += tfDelta * tfForestFx * tfSway;
+      }`,
+    );
     shader.fragmentShader = shader.fragmentShader.replace(
       '#include <color_fragment>',
       `#include <color_fragment>
@@ -186,6 +229,20 @@ export function forestMaterial(): THREE.MeshStandardMaterial {
         float tfForestSalt = fract(sin(dot(vTfI, vec2(127.1, 311.7))) * 43758.5453);
         float tfForestAge = mix(1.06, 0.9, smoothstep(0.2, 0.85, tfForestSalt));
         diffuseColor.rgb *= tfForestAge;
+        float tfHue = fract(sin(dot(vTfWorld.xz, vec2(19.1, 73.7))) * 43758.5453);
+        vec3 tfVar = mix(vec3(0.84, 0.97, 0.76), vec3(1.1, 1.06, 0.8), tfHue);
+        diffuseColor.rgb *= mix(vec3(1.0), tfVar, tfForestFx);
+      }`,
+    );
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+      {
+        float tfGreen = smoothstep(0.04, 0.2, diffuseColor.g - diffuseColor.r);
+        vec3 tfToSun = normalize(vTfWorld - cameraPosition);
+        float tfAlign = max(0.0, dot(tfToSun, normalize(tfForestSun)));
+        float tfBack = pow(tfAlign, 4.0);
+        totalEmissiveRadiance += diffuseColor.rgb * vec3(1.55, 1.2, 0.38) * tfBack * tfGreen * tfForestXmit * smoothstep(0.45, 0.9, vTfH);
       }`,
     );
   };
@@ -368,6 +425,13 @@ export interface ForestRead {
   stumps: number;
   saplings: number;
   trees: number;
+  fx: boolean;
+  ferns: number;
+  moss: number;
+  litter: number;
+  sticks: number;
+  bushes: number;
+  blobs: number;
 }
 
 let bound: THREE.Object3D | null = null;
@@ -375,7 +439,84 @@ let snapped: DressTree[] = [];
 let dressMesh: THREE.Mesh | null = null;
 let anchorX = 1e9;
 let anchorZ = 1e9;
-let lastRead: ForestRead = { on: false, wanted: false, templates: 0, logs: 0, stumps: 0, saplings: 0, trees: 0 };
+let lastRead: ForestRead = { on: false, wanted: false, templates: 0, logs: 0, stumps: 0, saplings: 0, trees: 0, fx: false, ferns: 0, moss: 0, litter: 0, sticks: 0, bushes: 0, blobs: 0 };
+let blobMesh: THREE.InstancedMesh | null = null;
+const blobDummy = new THREE.Object3D();
+let blobTex: THREE.CanvasTexture | null = null;
+
+function blobTexture(): THREE.CanvasTexture {
+  if (blobTex) return blobTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  if (g) {
+    const rad = g.createRadialGradient(32, 32, 4, 32, 32, 30);
+    rad.addColorStop(0, 'rgba(12,10,8,0.72)');
+    rad.addColorStop(0.55, 'rgba(12,10,8,0.28)');
+    rad.addColorStop(1, 'rgba(12,10,8,0)');
+    g.fillStyle = rad;
+    g.fillRect(0, 0, 64, 64);
+  }
+  blobTex = new THREE.CanvasTexture(c);
+  blobTex.needsUpdate = true;
+  return blobTex;
+}
+
+function clearBlobs(scene: THREE.Object3D): void {
+  if (!blobMesh) return;
+  scene.remove(blobMesh);
+  blobMesh.geometry.dispose();
+  blobMesh = null;
+}
+
+/** One instanced disc for the trees that do not cast a real shadow (alder, harvest). */
+function syncBlobs(scene: THREE.Object3D, heightAt: (x: number, z: number) => number, on: boolean): number {
+  if (!on) {
+    clearBlobs(scene);
+    return 0;
+  }
+  const spots: { x: number; z: number; s: number }[] = [];
+  scene.traverse((o) => {
+    const m = o as THREE.InstancedMesh;
+    if (!m.isInstancedMesh || m.castShadow) return;
+    const alder = (m.geometry.userData.lookKind as string | undefined) === 'alder';
+    const harvest = typeof m.name === 'string' && m.name.startsWith('resource-nodes:tree');
+    if (!alder && !harvest) return;
+    for (let i = 0; i < m.count && spots.length < 64; i++) {
+      m.getMatrixAt(i, dummyM);
+      const x = dummyM.elements[12] ?? 0;
+      const z = dummyM.elements[14] ?? 0;
+      spots.push({ x, z, s: harvest ? 2.4 : 3.4 });
+    }
+  });
+  if (!spots.length) {
+    clearBlobs(scene);
+    return 0;
+  }
+  if (!blobMesh || blobMesh.instanceMatrix.count < spots.length) {
+    clearBlobs(scene);
+    const geo = new THREE.CircleGeometry(1, 10);
+    geo.rotateX(-Math.PI / 2);
+    const mat = new THREE.MeshBasicMaterial({ map: blobTexture(), transparent: true, depthWrite: false, toneMapped: false });
+    blobMesh = new THREE.InstancedMesh(geo, mat, Math.max(8, spots.length));
+    blobMesh.name = 'forest-blob-shadow';
+    blobMesh.frustumCulled = false;
+    blobMesh.castShadow = false;
+    blobMesh.receiveShadow = false;
+    blobMesh.raycast = () => {};
+    scene.add(blobMesh);
+  }
+  spots.forEach((p, i) => {
+    blobDummy.position.set(p.x, heightAt(p.x, p.z) + 0.12, p.z);
+    blobDummy.rotation.set(0, 0, 0);
+    blobDummy.scale.set(p.s, 1, p.s * 0.72);
+    blobDummy.updateMatrix();
+    blobMesh!.setMatrixAt(i, blobDummy.matrix);
+  });
+  blobMesh.count = spots.length;
+  blobMesh.instanceMatrix.needsUpdate = true;
+  return spots.length;
+}
 const saplingGeo = new Map<LookKind, THREE.BufferGeometry>();
 let logGeo: THREE.BufferGeometry | null = null;
 let stumpGeo: THREE.BufferGeometry | null = null;
@@ -430,6 +571,89 @@ function stumpGeometry(): THREE.BufferGeometry {
   return geo;
 }
 
+function finishGeo(P: number[], N: number[], U: number[], C: number[], T: number[]): THREE.BufferGeometry {
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  geo.setAttribute('tangent', new THREE.Float32BufferAttribute(T, 4));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+  return geo;
+}
+
+function flatCard(leaf: 1 | 4 | 5, w: number, h: number): THREE.BufferGeometry {
+  const P: number[] = []; const N: number[] = []; const U: number[] = []; const C: number[] = []; const T: number[] = [];
+  pushCard(P, N, U, C, T, { x: 0, y: 0.04, z: 0, w, h, yaw: 0.4, pitch: 1.5, leaf, slot: 0, rgb: 0xffffff });
+  return finishGeo(P, N, U, C, T);
+}
+
+let mossGeo: THREE.BufferGeometry | null = null;
+let fernGeo: THREE.BufferGeometry | null = null;
+let litterGeo: THREE.BufferGeometry | null = null;
+let stickGeo: THREE.BufferGeometry | null = null;
+let bushGeo: THREE.BufferGeometry | null = null;
+
+function mossPatch(): THREE.BufferGeometry {
+  if (mossGeo) return mossGeo;
+  mossGeo = flatCard(1, 2.4, 2.4);
+  const uv = mossGeo.getAttribute('uv') as THREE.BufferAttribute;
+  const m = mossUv();
+  const corners = [m[0], m[1], m[2], m[1], m[2], m[3], m[0], m[1], m[2], m[3], m[0], m[3]];
+  uv.array.set(corners);
+  return mossGeo;
+}
+
+function fernClump(): THREE.BufferGeometry {
+  if (fernGeo) return fernGeo;
+  const P: number[] = []; const N: number[] = []; const U: number[] = []; const C: number[] = []; const T: number[] = [];
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.2;
+    pushCard(P, N, U, C, T, {
+      x: Math.cos(a) * 0.22, y: 0.95, z: Math.sin(a) * 0.22,
+      w: 1.35, h: 1.9, yaw: a, pitch: 0.38, leaf: 5, slot: i % 2, rgb: 0xb6e8a8,
+    });
+  }
+  fernGeo = finishGeo(P, N, U, C, T);
+  return fernGeo;
+}
+
+function litterCard(): THREE.BufferGeometry {
+  if (litterGeo) return litterGeo;
+  const P: number[] = []; const N: number[] = []; const U: number[] = []; const C: number[] = []; const T: number[] = [];
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.5;
+    pushCard(P, N, U, C, T, {
+      x: Math.cos(a) * 0.35, y: 0.04, z: Math.sin(a) * 0.35,
+      w: 0.48, h: 0.62, yaw: a, pitch: 1.48, leaf: i % 2 === 0 ? 4 : 1, slot: i % 2, rgb: 0xf0e0b0,
+    });
+  }
+  litterGeo = finishGeo(P, N, U, C, T);
+  return litterGeo;
+}
+
+function deadStick(): THREE.BufferGeometry {
+  if (stickGeo) return stickGeo;
+  const P: number[] = []; const N: number[] = []; const U: number[] = []; const C: number[] = []; const T: number[] = [];
+  pushSeg(P, N, U, C, T, { ax: 0, ay: 0.08, az: -0.95, bx: 0.15, by: 0.1, bz: 0.95, r0: 0.07, r1: 0.04, bark: 0xf0d8c8 });
+  pushSeg(P, N, U, C, T, { ax: 0.2, ay: 0.07, az: 0.1, bx: 0.7, by: 0.12, bz: 0.45, r0: 0.045, r1: 0.02, bark: 0xe4c8a4 });
+  stickGeo = finishGeo(P, N, U, C, T);
+  return stickGeo;
+}
+
+function bushClump(): THREE.BufferGeometry {
+  if (bushGeo) return bushGeo;
+  const P: number[] = []; const N: number[] = []; const U: number[] = []; const C: number[] = []; const T: number[] = [];
+  for (let i = 0; i < 5; i++) {
+    const a = i * 1.25;
+    pushCard(P, N, U, C, T, {
+      x: Math.cos(a) * 0.32, y: 0.58, z: Math.sin(a) * 0.32,
+      w: 1.05, h: 1.05, yaw: a, pitch: 0.32, leaf: 4, slot: i % 2, rgb: 0xd4f0b0,
+    });
+  }
+  bushGeo = finishGeo(P, N, U, C, T);
+  return bushGeo;
+}
+
 function clearDress(scene: THREE.Object3D): void {
   if (!dressMesh) return;
   scene.remove(dressMesh);
@@ -442,6 +666,7 @@ function placeDress(
   items: DressItem[],
   heightAt: (x: number, z: number) => number,
   water: number,
+  under: UnderItem[],
 ): void {
   clearDress(scene);
   const bits: THREE.BufferGeometry[] = [];
@@ -454,6 +679,18 @@ function placeDress(
     dummy.scale.setScalar(it.scale);
     dummy.updateMatrix();
     const src = it.what === 'log' ? lyingLog() : it.what === 'stump' ? stumpGeometry() : saplingGeometry(it.sapling);
+    const g = src.clone();
+    g.applyMatrix4(dummy.matrix);
+    bits.push(g);
+  }
+  for (const it of under) {
+    const y = heightAt(it.x, it.z);
+    if (y < water + 0.35) continue;
+    dummy.position.set(it.x, y, it.z);
+    dummy.rotation.set(0, it.yaw, 0);
+    dummy.scale.setScalar(it.scale);
+    dummy.updateMatrix();
+    const src = it.what === 'fern' ? fernClump() : it.what === 'moss' ? mossPatch() : it.what === 'litter' ? litterCard() : it.what === 'stick' ? deadStick() : bushClump();
     const g = src.clone();
     g.applyMatrix4(dummy.matrix);
     bits.push(g);
@@ -504,7 +741,7 @@ function installTint(mesh: THREE.InstancedMesh): void {
 export function syncForestLook(
   scene: THREE.Object3D,
   game: {
-    state: { quality: string; batterySaver?: boolean; camp: { x: number; z: number } };
+    state: { quality: string; batterySaver?: boolean; camp: { x: number; z: number }; weather?: string; timeOfDay?: number };
     heightAt(x: number, z: number): number;
     waterLevel: number;
   },
@@ -526,7 +763,9 @@ export function syncForestLook(
     clearDress(scene);
     bound = null;
     snapped = [];
-    lastRead = { on: false, wanted, templates: 0, logs: 0, stumps: 0, saplings: 0, trees: 0 };
+    clearBlobs(scene);
+    fxU.on.value = 0;
+    lastRead = { on: false, wanted, templates: 0, logs: 0, stumps: 0, saplings: 0, trees: 0, fx: false, ferns: 0, moss: 0, litter: 0, sticks: 0, bushes: 0, blobs: 0 };
     return lastRead;
   }
   const meshes: THREE.InstancedMesh[] = [];
@@ -535,9 +774,19 @@ export function syncForestLook(
     if (m.isInstancedMesh && m.material && (m.material as THREE.Material).userData?.forestLook) meshes.push(m);
   });
   if (!meshes.length) {
-    lastRead = { on: false, wanted, templates: 0, logs: 0, stumps: 0, saplings: 0, trees: 0 };
+    lastRead = { on: false, wanted, templates: 0, logs: 0, stumps: 0, saplings: 0, trees: 0, fx: false, ferns: 0, moss: 0, litter: 0, sticks: 0, bushes: 0, blobs: 0 };
     return lastRead;
   }
+  const fxOn = wanted && !forestFxOptOut(search);
+  const rain = game.state.weather === 'storm' ? 1 : game.state.weather === 'rain' ? 0.7 : 0;
+  const day = Math.max(0, Math.sin(((game.state.timeOfDay ?? 0.5) - 0.25) * Math.PI * 2));
+  fxU.on.value = fxOn ? 1 : 0;
+  fxU.rain.value = rain;
+  fxU.xmit.value = forestXmit({ enabled: fxOn, day });
+  forestWind({ strength: windU.str.value, gust: windU.gust.value, rain, enabled: fxOn });
+  // The sky disc, not the shadow light: the camp camera looks along this same azimuth.
+  const az = ((game.state.timeOfDay ?? 0.5) - 0.25) * Math.PI * 2;
+  fxU.sun.value.set(Math.cos(az), 0.42 + day * 0.35, Math.sin(az * 0.35) * 0.25).normalize();
   if (group !== bound) {
     bound = group;
     snapped = snapshot(meshes);
@@ -549,7 +798,7 @@ export function syncForestLook(
   let logs = 0;
   let stumps = 0;
   let saplings = 0;
-  if (Math.hypot(fx - anchorX, fz - anchorZ) > 36) {
+  if (Math.hypot(fx - anchorX, fz - anchorZ) > 14) {
     anchorX = fx;
     anchorZ = fz;
     const plan = dressPlan(snapped, { camp: game.state.camp, focus: { x: fx, z: fz } });
@@ -558,11 +807,17 @@ export function syncForestLook(
       else if (it.what === 'stump') stumps++;
       else saplings++;
     }
-    placeDress(scene, plan, (x, z) => game.heightAt(x, z), game.waterLevel);
-    lastRead = { on: true, wanted, templates: meshes.length, logs, stumps, saplings, trees: snapped.length };
+    const under = fxOn ? undergrowthPlan(snapped, { camp: game.state.camp, focus: { x: fx, z: fz } }) : [];
+    placeDress(scene, plan, (x, z) => game.heightAt(x, z), game.waterLevel, under);
+    const tally = (w: UnderItem['what']) => under.filter((i) => i.what === w).length;
+    lastRead = {
+      on: true, wanted, templates: meshes.length, logs, stumps, saplings, trees: snapped.length,
+      fx: fxOn, ferns: tally('fern'), moss: tally('moss'), litter: tally('litter'), sticks: tally('stick'), bushes: tally('bush'), blobs: 0,
+    };
   } else {
-    lastRead = { ...lastRead, on: true, wanted, templates: meshes.length, trees: snapped.length };
+    lastRead = { ...lastRead, on: true, wanted, templates: meshes.length, trees: snapped.length, fx: fxOn };
   }
+  lastRead.blobs = syncBlobs(scene, (x, z) => game.heightAt(x, z), fxOn);
   return lastRead;
 }
 
