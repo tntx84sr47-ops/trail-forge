@@ -1,6 +1,6 @@
 {
   "utc": "2026-12-13T06:25:00.000Z",
-  "tip": "PENDING_LAND",
+  "tip": "9a866018a",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -21,7 +21,7 @@
       "gapHandAdamLegs": 0.091,
       "gapHandAdamTorso": 0.259,
       "gapHandAdam": 0.238,
-      "spreadNote": "±139 lock; LEGS_HANG 0.37; BACK 0.015; SHOULDER 0.685; legs 0.091"
+      "spreadNote": "\u00b1139 lock; LEGS_HANG 0.37; BACK 0.015; SHOULDER 0.685; legs 0.091"
     },
     "mount": {
       "reinProbe": {
@@ -35,7 +35,7 @@
     }
   },
   "pages_dispatch": false,
-  "note": "SHOULDER 0.685 → legs 0.091 / overall 0.238; rein 0.16; tips held; contact HOLD.",
+  "note": "SHOULDER 0.685 \u2192 legs 0.091 / overall 0.238; rein 0.16; tips held; contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
@@ -46,7 +46,7 @@
     "mount-onhorse-thigh-956x440.png"
   ],
   "batchSweeps": {
-    "withers": "peak 0.41/1.51 → 0.267 then drop author → 0.265",
+    "withers": "peak 0.41/1.51 \u2192 0.267 then drop author \u2192 0.265",
     "carryBACK": "0.015 best",
     "shoulder": "0.685 overall win",
     "palmLerp": "base still best sum",
