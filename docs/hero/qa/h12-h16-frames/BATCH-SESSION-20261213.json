@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:53:50Z",
-  "tip": "8e94eb982",
+  "utc": "2026-12-13T12:54:04Z",
+  "tip": "57c9af374",
   "status": "CONTACT_HOLD; live toast PASS reaffirmed",
   "gates": {
     "framing": "PASS",
@@ -21,7 +21,7 @@
   },
   "w01": {
     "R40": "HOLD",
-    "residual": "f\u2013z + aa\u2013az + ba\u2013zz + ca\u2013fb",
+    "residual": "f\u2013z + aa\u2013az + ba\u2013zz + ca\u2013gh",
     "branch": "cursor/w01-hist-geo-gis-d20c"
   },
   "foreign_main": "#1478 coord batch-doc note; H16 locks untouched",
