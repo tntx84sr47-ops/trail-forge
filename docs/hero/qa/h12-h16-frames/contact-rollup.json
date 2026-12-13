@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T03:17:39.000Z",
-  "tip": "d0a4efd6b",
+  "utc": "2026-12-13T03:40:34.000Z",
+  "tip": "PENDING",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -13,15 +13,15 @@
       "tipMiddle03": 0.015
     },
     "craft": {
-      "gapPalmSocketM": 0.075,
+      "gapPalmSocketM": 0.076,
       "tipIndex03": 0.016,
-      "tipMiddle03": 0.012
+      "tipMiddle03": 0.013
     },
     "carry": {
       "gapHandAdamLegs": 0.141,
       "gapHandAdamTorso": 0.222,
       "gapHandAdam": 0.287,
-      "spreadNote": "support-shelf \u00b1139; BACK 0.006; legs 0.141"
+      "spreadNote": "support-shelf \u00b1139 ceiling; BACK 0.006; legs 0.141 (\u00b1140 overshot)"
     },
     "mount": {
       "reinProbe": {
@@ -35,7 +35,7 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Gather tips~1.5cm both; palm~7.5\u20137.6cm; craft~1.2\u20131.6; carry~0.14; withers~0.28; contact HOLD.",
+  "note": "Tips~1.3\u20131.6cm; palm~7.6cm; carry legs 0.141 (\u00b1139 ceiling); withers~0.28; contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",

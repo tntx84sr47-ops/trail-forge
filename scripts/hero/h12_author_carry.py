@@ -69,6 +69,7 @@ def polish_carry(arm) -> dict:
             ("spine_01", (6.0, 0.0, 0.0)),
             ("spine_02", (4.0, 0.0, 0.0)),
             # Shelf + contact: strong adduct restored, elbows forward, forearms under.
+            # Hold ±139 — ±140 overshot Z air (legs gap rose)
             ("upperarm_l", (-33.0, -139.0, 4.0)),
             ("upperarm_r", (-33.0, 139.0, -4.0)),
             ("lowerarm_l", (55.0, -107.0, 3.0)),
