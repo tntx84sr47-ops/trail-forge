@@ -153,6 +153,7 @@ import { craftStyle, craftTool } from './actors/craft-motion'; // ==== ITEMS ===
 import { setVillagerScene } from './actors/npc-style'; // N3
 import { questSpeaker } from './actors/npc-speaker'; // ==== LEAD ==== D-2b
 import { installFilmGrade, filmGradeActive } from './render/film-grade.ts'; // ==== ITEMS ==== GFX-1 film grade
+import { installCloudShadows, updateCloudShadows } from './render/cloud-shadows.ts'; // ==== ITEMS ==== GFX-5 cloud shadows
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -417,6 +418,7 @@ const isSoftware =
   (/swiftshader|llvmpipe|software/i.test(String(gl.getParameter(gl.RENDERER) || '')) ||
     navigator.userAgent.includes('HeadlessChrome'));
 installFilmGrade(renderer, location.search); // ==== ITEMS ==== GFX-1: ACES + film grade in the tone mapping (0 passes / draws); ?grade=0 off
+installCloudShadows(location.search); // ==== ITEMS ==== GFX-5: cloud shade drifting over the land (sun light only, 0 draws); ?clouds=0 off
 
 let composer: EffectComposer | null = null;
 let ssaoPass: SSAOPass | null = null;
@@ -1701,6 +1703,7 @@ function frame(now: number) {
   builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position, game.state, game.heightAt, renderer.info.render.calls);
 
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
+  updateCloudShadows(dt, game.state.weather, game.state.timeOfDay, game.state.wind); // ==== ITEMS ==== GFX-5
   weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks);
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
