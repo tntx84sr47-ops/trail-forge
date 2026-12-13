@@ -1,0 +1,62 @@
+{
+  "status": "isolated review fixture; not installed",
+  "quest": {
+    "id": "w04.florentia.supply",
+    "side": true,
+    "chapter": 0,
+    "requires": [],
+    "when": "flag:w04.florentia.local_fixture",
+    "steps": [
+      {
+        "id": "request",
+        "goal": {
+          "signal": "talk:w04.florentia.manager",
+          "n": 1
+        }
+      },
+      {
+        "id": "craft_cloth",
+        "goal": {
+          "signal": "craft:cloth",
+          "n": 1
+        }
+      },
+      {
+        "id": "report",
+        "goal": {
+          "signal": "talk:w04.florentia.manager",
+          "n": 1
+        }
+      }
+    ]
+  },
+  "copy": {
+    "request": {
+      "ru": "Сотки один отрез ткани и вернись рассказать о работе.",
+      "en": "Weave one length of cloth, then come back and tell me how it went."
+    },
+    "report": {
+      "ru": "Ткань готова. Спасибо за отчёт.",
+      "en": "The cloth is ready. Thanks for reporting back."
+    }
+  },
+  "evidence": {
+    "runtime": "Node v24; isolated Q1 function replay; save state serialized via JSON",
+    "engineSource": "shared/quests.ts",
+    "engineBlob": "66406076bcaf5b90536d1c69c625ad17d8a02baf",
+    "checks": [
+      "default activation off",
+      "wrong NPC / early craft ignored",
+      "repeated talk / wrong item ignored",
+      "correct craft advances after reload",
+      "report closes once after reload; repeated events cannot complete twice"
+    ],
+    "notTested": [
+      "real game entrypoint",
+      "NPC binding",
+      "inventory",
+      "real save serializer"
+    ]
+  },
+  "gate": "WORLD / ITEMS / story approval for binding, files and isolated seed flag. No reward, delivery, consumption, or world coordinates."
+}
