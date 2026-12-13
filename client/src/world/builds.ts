@@ -14,6 +14,7 @@ import { createNativeBuildingMesh, setFallbackVillageNight } from './village-mes
 import { regionalVillageMesh } from './regional-village-live.ts'; // ==== L4 ==== regional village art preview (?regionart=1)
 import { loadModelKit, modelKitReady, paintedMaterial, boxProject, bakeBuildColors, setVillageNight, VILLAGE_MODEL_META, type BuildingModel, type PaintedId } from '../render/models.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { attachBuiltFire } from '../render/campfire-fx'; // ==== LIVEOPS ==== GFX-BUILT-FIRE
 
 const mats = new Map<PaintedId,THREE.MeshStandardMaterial>();
 function material(id:PaintedId){let m=mats.get(id);if(!m){m=paintedMaterial(id);mats.set(id,m);}return m;}
@@ -92,7 +93,7 @@ function playerMesh(b:PlacedBuild):THREE.Mesh {
   const def=BUILDABLES.find(x=>x.id===b.id)!;const partial=b.stage==='plan'||b.stage==='foundation'||b.stage==='frame';
   let g:THREE.BufferGeometry;
   if(b.stage==='plan'||b.stage==='foundation'){g=new THREE.BoxGeometry(def.size[0],.16,def.size[2]);g.translate(0,-def.size[1]/2+.08,0);}else g=makeBoxes(b.id,def.size,partial);
-  boxProject(g);bakeBuildColors(g,b.uid,b.rot,b.mat==='stone');const m=new THREE.Mesh(g,material(partial?'wood_planks':materialId(b.id,b.mat)));m.receiveShadow=true;return m;
+  boxProject(g);bakeBuildColors(g,b.uid,b.rot,b.mat==='stone');const m=new THREE.Mesh(g,material(partial?'wood_planks':materialId(b.id,b.mat)));m.receiveShadow=true;attachBuiltFire(m,b,partial);return m; // ==== LIVEOPS ==== GFX-BUILT-FIRE: attachBuiltFire
 }
 function nativeScaffold(b:PlacedBuild):THREE.Object3D {
   const def=BUILDABLES.find(x=>x.id===b.id)!;const g=new THREE.Group();
