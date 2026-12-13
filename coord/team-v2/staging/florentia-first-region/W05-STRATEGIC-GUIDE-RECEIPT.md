@@ -19,3 +19,10 @@ Preimage/proposed hashes: {"old":{"tests/world2-w4c-route.test.ts":"283117b8872f
 Final checks: programmatic TypeScript root and client (actual compiler, noEmit, exact six preimages verified, in-memory overlay) zero diagnostics; updated Playwright spec TypeScript syntax zero diagnostics. `git apply --check -` against the actual shared checkout passed (no filesystem write). Browser setup still blocked at read-only temp.
 
 Supplemental runtime coverage: 40 camp-to-authored-village route pairs (five villages × four seeds × two map IDs) all returned a strict route matching the legacy point count (52–97). Blocked, off-map and locked-edge negatives remained distinct verified cases. No browser frame/device performance claim.
+
+
+## Scheduled pass 1 — writable client build and browser gate, 2026-12-13
+
+An isolated writable checkout applied the same patch and passed 48/48 Vitest in 13 suites again, client typecheck and Vite production bundle (987 modules). Local Vite served the actual app index and the transformed patched map module with HTTP success. At the checked current main tip `494135292e78f01fb7a573924059f37225f21e9c`, all six patch preimages and nine dependent blobs matched the tested base.
+
+The prior read-only failure is gone. Nine Playwright cases started but stopped at browser launch; no page assertions or screenshots. The system Chromium wrapper has no installed executable and the official pinned Chromium v1255 download returned HTTP 403. The [scratch-only runner](W05-RUN-956X440.sh) launches Vite, checks its HTTP endpoint and runs the five existing specs. Copy into the root of a disposable source checkout with the candidate applied, root and client dependencies installed, and a provisioned Playwright Chromium. If the approved runner supplies Chromium at a different path, set `TF_TEST_CHROMIUM` and add `executablePath: process.env.TF_TEST_CHROMIUM` to `chromium.launch` in the scratch copy of `tests/e2e/helpers/touch.ts` only. Do not claim 956×440 gameplay until tests reach the app. No release or public exposure.
