@@ -187,3 +187,22 @@ export function selfTest(f){const positive=validate(f);const narrow=JSON.parse(J
 const result = selfTest(fixture);
 console.log(JSON.stringify(result,null,2));
 if (!result.pass) process.exitCode=1;
+
+// Exterior-only compatibility receipt: radii from shared/world/village-solids.ts @ f0366a3531f870a4e0d36e01ceb8e4e8d9126d58.
+export function exteriorCheck(f){
+ const radius=f.radius,g=f.grid,n=Math.round(f.size[0]/g),m=Math.round(f.size[1]/g);
+ // Copy of audited SOLID_R values, not a runtime import. Treat the full proposed footprints as closed.
+ const radii={house:2.3,market:2.6,workshop:1.9};
+ const solids=f.buildings.map(b=>({id:b.id,rect:b.rect,center:[(b.rect[0]+b.rect[2])/2,(b.rect[1]+b.rect[3])/2],r:radii[b.type]}));
+ const clear=(x,z)=>x>=radius&&z>=radius&&x<=f.size[0]-radius&&z<=f.size[1]-radius&&solids.every(s=>{const [a,b,c,d]=s.rect;return !(x>a-radius&&x<c+radius&&z>b-radius&&z<d+radius)&&Math.hypot(x-s.center[0],z-s.center[1])>=s.r+radius;});
+ const marks=[{id:"market",at:[5,4.5]},{id:"home",at:[16,4.5]},{id:"workshop",at:[8.5,18]},{id:"yard",at:[12,18]}];
+ const start=f.spawn.map(v=>Math.round(v/g)),key=(x,z)=>z*(n+1)+x,seen=new Set(),q=[];
+ if(clear(start[0]*g,start[1]*g)){seen.add(key(...start));q.push(start);}
+ for(let i=0;i<q.length;i++){const [x,z]=q[i];for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=z+dz,k=key(a,b);if(a<0||b<0||a>n||b>m||seen.has(k)||!clear(a*g,b*g)||!clear((x+a)*g/2,(z+b)*g/2))continue;seen.add(k);q.push([a,b]);}}
+ const exterior=marks.map(p=>{const s=solids.find(s=>s.id===p.id);const centerDistance=s?Math.hypot(p.at[0]-s.center[0],p.at[1]-s.center[1]):null;return {...p,reachable:seen.has(key(...p.at.map(v=>Math.round(v/g)))),centerDistance,withinNativeCenterArrival:s?centerDistance<=s.r+0.45:null};});
+ const interior=f.usePoints.filter(p=>["trader","resident","artisan"].includes(p.id)).map(p=>({id:p.id,blocked:!clear(...p.at)}));
+ return {pass:exterior.every(p=>p.reachable)&&interior.every(p=>p.blocked),exterior,interior,reachableGridNodes:seen.size,scope:"local exterior only; no native steering, asset bounds or interaction acceptance"};
+}
+const exteriorResult = exteriorCheck(fixture);
+console.log(JSON.stringify(exteriorResult,null,2));
+if (!exteriorResult.pass) process.exitCode=1;
