@@ -76,6 +76,8 @@ export class AnimalRigMotion {
     const groundAt=horseGround();
     const ground=groundAt?this.hoofGround:null;
     if(groundAt&&ground)sampleHoofGround(ground,s.x,s.z,s.y,s.yaw,scale,groundAt);
+    const shot=typeof window!=='undefined'?(window as unknown as {__tfHorseShot?:{phase?:number}}).__tfHorseShot:undefined;
+    sim.holdPhase(shot&&typeof shot.phase==='number'?shot.phase:null);
     const pose:HorsePose=sim.update(dt,this.speed,scale,turn,ground,s.fear??0);
     const knees=this.root.userData.horseKnees as number[]|undefined??(this.root.userData.horseKnees=[0,0,0,0]);
     const kneeLegs=this.root.userData.kneeLegs as {knee:THREE.Object3D}[]|undefined;

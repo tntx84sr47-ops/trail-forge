@@ -19,7 +19,7 @@
  * No `three` import: root tests load this file directly.
  */
 export type GaitName = 'walk' | 'trot' | 'canter' | 'gallop';
-export type HorseDetail = 'near' | 'mid';
+export type HorseDetail = 'near' | 'mid' | 'far';
 
 const GAITS: readonly GaitName[] = ['walk', 'trot', 'canter', 'gallop'];
 
@@ -64,13 +64,20 @@ const frac = (x: number) => {
   return f < 0 ? f + 1 : f;
 };
 
-/** `?horsegait=0` keeps the old sine legs. `?horselod=near|mid|0` forces the sculpt detail. */
+/** `?horsegait=0` keeps the old sine legs. `?horselod=near|mid|far` forces a sculpt. `?horselod=0` turns the far LOD off. */
 export function horseQuery(search: string): { gait: boolean; lod: HorseDetail | null } {
   const gait = !/(?:^|[?&])horsegait=0(?:&|$)/.test(search);
   let lod: HorseDetail | null = null;
-  if (/(?:^|[?&])horselod=mid(?:&|$)/.test(search)) lod = 'mid';
-  else if (/(?:^|[?&])horselod=(?:near|0)(?:&|$)/.test(search)) lod = 'near';
+  if (/(?:^|[?&])horselod=far(?:&|$)/.test(search)) lod = 'far';
+  else if (/(?:^|[?&])horselod=mid(?:&|$)/.test(search)) lod = 'mid';
+  else if (/(?:^|[?&])horselod=near(?:&|$)/.test(search)) lod = 'near';
   return { gait, lod };
+}
+
+/** The cheap third sculpt for a horse you are not riding and not looking at. `?horselod=0` keeps near/mid only. */
+export function horseFarOn(search?: string): boolean {
+  const s = search ?? (typeof location === 'undefined' ? '' : location.search);
+  return !/(?:^|[?&])horselod=0(?:&|$)/.test(s);
 }
 
 export function horseGaitOn(): boolean {
@@ -79,19 +86,24 @@ export function horseGaitOn(): boolean {
 }
 
 /**
- * Near sculpt up close and on the horse you are riding; mid past ~16 m so a second horse
- * does not pay the full triangle count. `lite` (Low / battery / software GL) is always mid
- * unless the page forces `horselod=near`.
+ * The horse you ride, and the one you are looking at, stay on the near sculpt.
+ * Any other horse is the far sculpt (a few hundred triangles, no shadow) so two
+ * horses at the camp fit the phone draw budget. `?horselod=0` is the old near/mid
+ * split. `lite` (Low / battery / software GL) drops the focus horse to mid.
  */
-export function horseDetail(distance: number, mounted: boolean, prev: HorseDetail | undefined, lite: boolean, search?: string): HorseDetail {
+export function horseDetail(distance: number, mounted: boolean, prev: HorseDetail | undefined, lite: boolean, search?: string, focus = true): HorseDetail {
   const q = horseQuery(search ?? (typeof location === 'undefined' ? '' : location.search));
-  if (q.lod === 'near') return 'near';
-  if (lite || q.lod === 'mid') return 'mid';
-  if (mounted) return 'near';
-  const d = Number.isFinite(distance) ? distance : 0;
-  if (prev === 'mid') return d < 11 ? 'near' : 'mid';
-  if (prev === 'near') return d > 18 ? 'mid' : 'near';
-  return d > 16 ? 'mid' : 'near';
+  if (q.lod) return q.lod;
+  const far = horseFarOn(search);
+  if (mounted || focus) return lite ? 'mid' : 'near';
+  if (!far) {
+    const d = Number.isFinite(distance) ? distance : 0;
+    if (lite) return 'mid';
+    if (prev === 'mid') return d < 11 ? 'near' : 'mid';
+    if (prev === 'near') return d > 18 ? 'mid' : 'near';
+    return d > 16 ? 'mid' : 'near';
+  }
+  return 'far';
 }
 
 export interface GaitWeights {
@@ -307,6 +319,8 @@ export class HorseGaitSim {
   private time = 0;
   /** +1 right lead, −1 left. Eases; a flying change waits until the feet are off. */
   private lead = 1;
+  /** Screenshot harness: lock the stride phase. Null in play. */
+  private held: number | null = null;
   private leadTarget = 1;
   private readonly weights: GaitWeights = { walk: 0, trot: 0, canter: 0, gallop: 0 };
   private readonly scratch: HoofSample = { forward: 0, lift: 0, stance: true };
@@ -333,6 +347,11 @@ export class HorseGaitSim {
     suspension: 0,
     hooves: this.hooves,
   };
+
+  /** Lock the stride for a still frame. Pass null to run again. */
+  holdPhase(phase: number | null): void {
+    this.held = phase == null || !Number.isFinite(phase) ? null : phase;
+  }
 
   /** `worldSpeed` m/s, `scale` of the mesh, `turn` rad/s, `ground` four local hoof−body heights or null. The returned pose is reused. */
   update(dt: number, worldSpeed: number, scale: number, turn = 0, ground: ArrayLike<number> | null = null, fear = 0): HorsePose {
@@ -394,7 +413,7 @@ export class HorseGaitSim {
     for (const g of GAITS) stride += this.weights[g] * gaitStride(g);
     stride = Math.max(0.4, stride / sum);
     const localSpeed = speed / sc;
-    this.phase = frac(this.phase + (dt * localSpeed) / stride);
+    this.phase = this.held == null ? frac(this.phase + (dt * localSpeed) / stride) : frac(this.held);
     pose.phase = this.phase;
     const mixHoof = (index: number, lead: number) => {
       let forward = 0, lift = 0, stanceW = 0;

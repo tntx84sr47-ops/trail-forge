@@ -12,6 +12,7 @@ import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, 
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { syncHorseAnatomy, disposeHorseAnatomy, swayHorseHair } from './horse-anatomy-live.ts'; // ==== LEAD ==== anatomical horse
 import { publishRiderSeat, riderSeat, setHorseGround } from './horse-gait.ts'; // ==== GROK ==== horse gait seat + hoof ground
+import { riderSeatY } from './horse-fx.ts';
 import { bindHorseHooves, playHorseHoof } from './horse-hoof-sfx.ts'; // ==== GROK ==== hoof on the real footfall
 import { HorseGroundFx, noteHorseHoof, takeHorseMarks, tickHorseFx } from './horse-fx-live.ts';
 import { syncHorseTackArt } from './horse-tack-live.ts'; // ==== LEAD ==== ChatGPT horse tack art seat (?gfx=1 only)
@@ -564,6 +565,7 @@ export class FaunaView {
   }
   private hoovesBound = false;
   private groundFx: HorseGroundFx | null = null;
+  private seatY = 0;
   /** Once: the hoof sound reads ground and weather from the live game. */
   bindHooves(src: () => { state: { weather?: string; builds?: readonly { id: string; mat?: string; x: number; z: number }[] }; waterLevel: number; heightAt(x: number, z: number): number }): void {
     if (this.hoovesBound) return;
@@ -685,12 +687,16 @@ export class FaunaView {
       m.visible = true;
       if (h.mounted) this.rideMesh = m; // ==== LEAD ====
       paintHorse(m, h); // ==== WORLD ==== WQ3 H1a: own coat, marking, size; wild horses carry no tack
-      syncHorseAnatomy(m, h, distance); // ==== LEAD ==== ChatGPT anatomical body/head/legs/mane in the horse's coat
+      const focusId = nearHorses.find((x) => x.h.mounted)?.h.id ?? nearHorses[0]?.h.id;
+      syncHorseAnatomy(m, h, distance, h.id === focusId); // ==== LEAD ==== ChatGPT anatomical body/head/legs/mane; far sculpt when this horse is not the one you are on or looking at
       tickHorseFx(m, dt, gaitSpeed, !!h.mounted, h.x, h.y, h.z, h.yaw);
       swayHorseHair(m, gaitSpeed, dt); // ==== LEAD ==== L5c mane sways, sculpted tail
       if (h.mounted) {
-        const seat = m.userData.horseSeat as { y: number; pitch: number; roll: number; live: boolean } | undefined;
-        if (seat) publishRiderSeat(seat);
+        const seat = m.userData.horseSeat as { y: number; pitch: number; roll: number; loin: number; lead: number; hands: number; live: boolean } | undefined;
+        if (seat) {
+          this.seatY = riderSeatY(this.seatY, seat.y, true, dt);
+          publishRiderSeat({ ...seat, y: this.seatY });
+        }
       }
       const lands = m.userData.horseLandings as { x: number; y: number; z: number }[] | undefined;
       if (lands) for (const hit of lands) {
@@ -700,7 +706,10 @@ export class FaunaView {
       syncHorseTackArt(m, h, distance); // ==== LEAD ==== ?gfx=1: the horse's real worn gear by ChatGPT's tack art
       applyMoveCue(m, h, performance.now() / 1000); // ==== LEAD ==== HORSE-2 4b rear / piaffe
     }
-    if (!this.rideMesh) publishRiderSeat({ y: 0, pitch: 0, roll: 0, loin: 0, lead: 1, hands: 0, live: false }); // ==== GROK ==== no saddle bob on foot
+    if (!this.rideMesh) {
+      this.seatY = riderSeatY(this.seatY, 0, false, dt);
+      publishRiderSeat({ y: this.seatY, pitch: 0, roll: 0, loin: 0, lead: 1, hands: 0, live: false }); // ==== GROK ==== hips ease off the saddle, they do not drop through it
+    }
     if (!this.groundFx) { this.groundFx = new HorseGroundFx(); this.group.add(this.groundFx.group); }
     for (const mark of takeHorseMarks()) this.groundFx.spawn(mark);
     this.groundFx.update(dt);

@@ -9,7 +9,7 @@ import type { HorseAnatomyAnchors } from '../render/gfx/anatomy-binding.ts';
 import { findMane } from './horse-mane-live.ts';
 import { horseGround } from './horse-gait.ts';
 import { audioEngine } from '../audio/engine.ts';
-import { hoofSurfaceAt } from './horse-hoof-sfx.ts';
+import { hoofHeights, hoofSurfaceAt } from './horse-hoof-sfx.ts';
 import {
   brakeSlide,
   hairFlutter,
@@ -17,11 +17,13 @@ import {
   horseFxOn,
   idleLife,
   jumpHeight,
+  lidAngle,
   shouldJump,
+  slopeFrame,
   type HoofMark,
 } from './horse-fx.ts';
 
-export const horseFxStats = { faceTris: 0, batches: 0, tris: 0, marks: 0, sheen: 0 };
+export const horseFxStats = { faceTris: 0, batches: 0, tris: 0, marks: 0, sheen: 0, jump: -1 };
 if (typeof window !== 'undefined') (window as unknown as { __tfHorseFx?: typeof horseFxStats }).__tfHorseFx = horseFxStats;
 
 const wind = { value: 0 };
@@ -164,6 +166,20 @@ export function paintHorseFx(m: THREE.Group, a: HorseAnatomyAnchors): void {
   earR.rotation.z = 0.4;
   const noseL = add(noseGeo, 0.4, -0.05, 0.04);
   const noseR = add(noseGeo, 0.4, -0.05, -0.04);
+  const lidGeo = new THREE.SphereGeometry(0.04, 6, 4, 0, Math.PI * 2, 0, Math.PI * 0.55);
+  paint(lidGeo, [0.42, 0.26, 0.16]);
+  const lids: THREE.Mesh[] = [];
+  for (const eye of [eyeL, eyeR]) {
+    const lid = new THREE.Mesh(lidGeo, mat);
+    lid.name = 'anatomy-art';
+    lid.position.set(0.012, 0.018, 0);
+    lid.rotation.x = lidAngle(0);
+    lid.castShadow = false;
+    eye.add(lid);
+    face.push(lid);
+    lids.push(lid);
+  }
+  m.userData.horseLids = lids;
   m.userData.horseFace = face;
   m.userData.horseEyes = [eyeL, eyeR];
   m.userData.horseEars = [earL, earR];
@@ -192,7 +208,13 @@ export function sheenHorse(m: THREE.Group): void {
 interface FxState { jump: number; rise: number; slide: number; prev: number; dustAt: number; }
 const states = new WeakMap<THREE.Object3D, FxState>();
 
-export interface HorseMark { kind: HoofMark; x: number; y: number; z: number; yaw: number; sand: boolean; }
+export interface HorseMark { kind: HoofMark; x: number; y: number; z: number; yaw: number; sand: boolean; nx: number; ny: number; nz: number; }
+
+interface HorseShot { phase?: number; jump?: number; blink?: number; dust?: boolean; }
+function horseShot(): HorseShot | null {
+  if (typeof window === 'undefined') return null;
+  return (window as unknown as { __tfHorseShot?: HorseShot }).__tfHorseShot ?? null;
+}
 
 /** A footfall or a skid. Queued until the ground fx drains it. */
 export function noteHorseHoof(x: number, y: number, z: number, yaw: number, speed: number, landed: boolean): void {
@@ -200,7 +222,9 @@ export function noteHorseHoof(x: number, y: number, z: number, yaw: number, spee
   const surface = hoofSurfaceAt(x, z) ?? 'grass';
   const kind = hoofMark(surface, speed, landed);
   if (kind === 'none') return;
-  queue.push({ kind, x, y, z, yaw, sand: surface === 'sand' });
+  const h = hoofHeights(x, z);
+  const n = h ? slopeFrame(h.y, h.yx, h.yz) : { x: 0, y: 1, z: 0 };
+  queue.push({ kind, x, y: kind === 'print' && h ? h.y : y, z, yaw, sand: surface === 'sand', nx: n.x, ny: n.y, nz: n.z });
 }
 const queue: HorseMark[] = [];
 export function takeHorseMarks(): HorseMark[] {
@@ -228,7 +252,11 @@ export function tickHorseFx(m: THREE.Group, dt: number, speed: number, mounted: 
   const eyes = m.userData.horseEyes as THREE.Object3D[] | undefined;
   const ears = m.userData.horseEars as THREE.Object3D[] | undefined;
   const nose = m.userData.horseNose as THREE.Object3D[] | undefined;
-  if (eyes) for (const e of eyes) e.scale.y = 1 - 0.85 * life.blink;
+  const lids = m.userData.horseLids as THREE.Object3D[] | undefined;
+  const shot = horseShot();
+  const blink = shot && typeof shot.blink === 'number' ? shot.blink : life.blink;
+  if (eyes) for (const e of eyes) e.scale.set(1, 1, 1);
+  if (lids) for (const lid of lids) lid.rotation.x = lidAngle(blink);
   if (ears) {
     ears[0]!.rotation.z = -0.4 - life.ear;
     ears[1]!.rotation.z = 0.4 + life.ear;
@@ -248,18 +276,21 @@ export function tickHorseFx(m: THREE.Group, dt: number, speed: number, mounted: 
   const st = states.get(m) ?? { jump: -1, rise: 0, slide: 0, prev: speed, dustAt: 0 };
   states.set(m, st);
   const ground = horseGround();
-  if (ground && st.jump < 0) {
+  if (shot && typeof shot.jump === 'number') {
+    st.jump = Math.max(0, Math.min(1, shot.jump));
+    st.rise = 0.4;
+  } else if (ground && st.jump < 0) {
     const ax = x + Math.sin(yaw) * 1.15;
     const az = z + Math.cos(yaw) * 1.15;
     const rise = ground(ax, az) - ground(x, z);
     if (shouldJump(speed, rise)) { st.jump = 0; st.rise = rise; }
   }
   if (st.jump >= 0) {
-    st.jump += step / 0.55;
+    if (!(shot && typeof shot.jump === 'number')) st.jump += step / 0.55;
     const hop = jumpHeight(Math.min(1, st.jump), st.rise);
     m.position.y += hop;
     const seat = m.userData.horseSeat as { y?: number } | undefined;
-    if (seat && mounted) seat.y = (seat.y ?? 0) + hop;
+    if (seat) seat.y = (seat.y ?? 0) + hop;
     const tuck = Math.sin(Math.PI * Math.min(1, st.jump));
     const legs = m.userData.motionLegs as THREE.Object3D[] | undefined;
     const knees = m.userData.kneeLegs as { knee: THREE.Object3D }[] | undefined;
@@ -269,21 +300,30 @@ export function tickHorseFx(m: THREE.Group, dt: number, speed: number, mounted: 
       const knee = knees?.[i]?.knee;
       if (knee) knee.rotation.z = tuck * (hind ? 0.9 : -0.75);
     }
-    if (st.jump >= 1) st.jump = -1;
+    if (!(shot && typeof shot.jump === 'number') && st.jump >= 1) st.jump = -1;
+  }
+  horseFxStats.jump = st.jump;
+  if (typeof window !== 'undefined') {
+    const w = window as unknown as { __tfSeatRaw?: number; __tfFxMounted?: boolean };
+    w.__tfSeatRaw = (m.userData.horseSeat as { y?: number } | undefined)?.y;
+    w.__tfFxMounted = mounted;
   }
   const decel = step > 0 ? (st.prev - speed) / step : 0;
   st.slide = brakeSlide(decel, st.slide, step);
   st.prev = speed;
   if (st.slide > 0.08) {
     m.rotation.z -= st.slide * 0.14;
+    const seat = m.userData.horseSeat as { pitch?: number } | undefined;
+    if (seat && mounted) seat.pitch = (seat.pitch ?? 0) - st.slide * 0.14;
     const legs = m.userData.motionLegs as THREE.Object3D[] | undefined;
     if (legs) for (const leg of legs) leg.rotation.z += st.slide * 0.25;
   }
   const now = performance.now() / 1000;
-  const wantDust = st.slide > 0.25 || speed > 6.2;
-  if (wantDust && now - st.dustAt > 0.06) {
+  const wantDust = !!shot?.dust || st.slide > 0.25 || speed > 6.2;
+  if (shot?.dust || (wantDust && now - st.dustAt > 0.06)) {
     st.dustAt = now;
-    noteHorseHoof(x, y, z, yaw, st.slide > 0.25 ? Math.max(speed, 7) : speed, false);
+    const gy = hoofHeights(x, z)?.y;
+    noteHorseHoof(x, (gy ?? y) + 0.22, z, yaw, shot?.dust || st.slide > 0.25 ? Math.max(speed, 8) : speed, false);
   }
 }
 
@@ -301,6 +341,10 @@ export class HorseGroundFx {
   private readonly moteLife = new Float32Array(MOTES);
   private readonly moteV = new Float32Array(MOTES * 3);
   private readonly dummy = new THREE.Object3D();
+  private readonly up = new THREE.Vector3(0, 1, 0);
+  private readonly normal = new THREE.Vector3();
+  private readonly align = new THREE.Quaternion();
+  private readonly spin = new THREE.Quaternion();
   private cursor = 0;
   private moteCursor = 0;
   constructor() {
@@ -318,7 +362,7 @@ export class HorseGroundFx {
     const pm = new THREE.ShaderMaterial({
       transparent: true,
       depthWrite: false,
-      vertexShader: 'attribute float life; varying float vLife; void main(){vLife=life; vec4 p=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; gl_PointSize=clamp(28./max(1.,-p.z),2.,10.);}',
+      vertexShader: 'attribute float life; varying float vLife; void main(){vLife=life; vec4 p=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*p; gl_PointSize=clamp(46./max(1.,-p.z),3.,16.);}',
       fragmentShader: 'varying float vLife; void main(){float a=max(0.,1.-length(gl_PointCoord-.5)*2.)*vLife*.55; if(a<.02)discard; gl_FragColor=vec4(.72,.6,.42,a);}',
     });
     this.motes = new THREE.Points(pg, pm);
@@ -333,7 +377,12 @@ export class HorseGroundFx {
       const i = this.cursor++ % PRINTS;
       this.life[i] = 1;
       this.dummy.position.set(mark.x, mark.y + 0.03, mark.z);
-      this.dummy.rotation.set(0, mark.yaw, 0);
+      this.normal.set(mark.nx, mark.ny, mark.nz);
+      if (this.normal.lengthSq() < 1e-6) this.normal.set(0, 1, 0);
+      else this.normal.normalize();
+      this.align.setFromUnitVectors(this.up, this.normal);
+      this.spin.setFromAxisAngle(this.normal, mark.yaw);
+      this.dummy.quaternion.copy(this.spin).multiply(this.align);
       this.dummy.scale.set(1, 1, 1);
       this.dummy.updateMatrix();
       this.prints.setMatrixAt(i, this.dummy.matrix);

@@ -43,7 +43,7 @@ export function mountHumanAnatomy(a:HumanAnatomyAnchors,o:HumanSculpt,iris:strin
  * Keep legacy eyes/ears/blaze/mane/tail/tack; don't install on animated GLB.
  * Rebuild on coat/marking changes, and preserve legacy cannon/hoof children
  * for paintHorse's existing positional lookup. Marking support needs QA. */
-export function mountHorseAnatomy(a:HorseAnatomyAnchors,o:HorseAnatomyPalette,detail:'near'|'mid'='near'){
+export function mountHorseAnatomy(a:HorseAnatomyAnchors,o:HorseAnatomyPalette,detail:'near'|'mid'|'far'='near'){
  return replace([{parent:a.body,old:a.bodyParts,fresh:sculptedHorseBody(o,detail)},
  {parent:a.head,old:a.headParts,fresh:sculptedHorseHead(o,detail)},
  ...(a.maneParts?.length?[{parent:a.body,old:a.maneParts,fresh:sculptedHorseMane(o,detail)}]:[]),

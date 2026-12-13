@@ -398,3 +398,4 @@
 2026-12-13 | Grok | horse coat texture | Poly Haven curly teddy / TextureCan animal fur | CC0 / unclear | photo-sized | REJECT | teddy is not a horse coat; TextureCan's licence is not on the allowlist. A 64² grain generated here multiplies the vertex colours and stays in the batch |
 2026-12-13 | Grok | horse hair sheen | three MeshPhysicalMaterial anisotropy | MIT | in three | REJECT | the batch refuses a physical material. The same highlight is a few lines on the batch shader, so the draw count stays 2 |
 2026-12-13 | Grok | hoof dust | three.quarks / particle engines | MIT | tens of KB | REJECT | one instanced print and one point cloud cover prints, dust and splash |
+2026-12-13 | Grok | horse far LOD | meshoptimizer simplify (already READ) | MIT | dev-only | READ | the far horse is the same loft with fewer rings (3,108 tris), not a baked mesh. A simplify pass is still the right tool if the far sculpt has to match the near silhouette exactly |

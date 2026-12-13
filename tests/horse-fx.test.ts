@@ -6,7 +6,10 @@ import {
   horseFxOn,
   idleLife,
   jumpHeight,
+  lidAngle,
+  riderSeatY,
   shouldJump,
+  slopeFrame,
 } from '../client/src/actors/horse-fx.ts';
 
 describe('horse fx', () => {
@@ -77,5 +80,50 @@ describe('horse fx', () => {
     expect(hoofMark('stone', 8, true)).toBe('none');
     expect(hoofMark('water', 3, true)).toBe('splash');
     expect(hoofMark('water', 3, false)).toBe('splash');
+  });
+
+  it('the eyelid closes over the eye instead of squashing it', () => {
+    expect(lidAngle(0)).toBeLessThan(lidAngle(1));
+    expect(lidAngle(1) - lidAngle(0)).toBeGreaterThan(0.8);
+  });
+
+  it('a hoof print lies on the slope, flat ground stays upright', () => {
+    const flat = slopeFrame(2, 2, 2);
+    expect(flat.y).toBeCloseTo(1);
+    expect(Math.abs(flat.x)).toBeLessThan(0.01);
+    const slope = slopeFrame(0, 0.45, 0, 0.45);
+    expect(slope.x).toBeLessThan(-0.4);
+    expect(slope.y).toBeGreaterThan(0.5);
+    const len = Math.hypot(slope.x, slope.y, slope.z);
+    expect(len).toBeCloseTo(1);
+  });
+
+  it('mount, hop and dismount do not yank the rider through the horse', () => {
+    let y = 0;
+    let worst = 0;
+    for (let i = 0; i < 20; i++) {
+      const next = riderSeatY(y, 0.16, true, 1 / 60);
+      worst = Math.max(worst, Math.abs(next - y));
+      y = next;
+    }
+    expect(worst).toBeLessThan(0.05);
+    expect(y).toBeGreaterThan(0.14);
+    const bob = 0.08;
+    for (let i = 0; i <= 36; i++) {
+      const hop = jumpHeight(i / 36, 0.4);
+      const next = riderSeatY(y, bob + hop, true, 1 / 60);
+      expect(Math.abs(next - (bob + hop))).toBeLessThan(0.08);
+      expect(Math.abs(next - y)).toBeLessThan(0.05);
+      y = next;
+    }
+    worst = 0;
+    for (let i = 0; i < 40; i++) {
+      const next = riderSeatY(y, 0, false, 1 / 60);
+      worst = Math.max(worst, Math.abs(next - y));
+      y = next;
+    }
+    expect(worst).toBeLessThan(0.05);
+    expect(y).toBeLessThan(0.02);
+    expect(Number.isFinite(y)).toBe(true);
   });
 });
