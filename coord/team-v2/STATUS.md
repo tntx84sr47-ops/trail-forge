@@ -11,12 +11,12 @@ Refresh 2026-12-13 (America/New_York) (2026-12-13T12:36:15Z)
 Gather 0.076 · Craft 0.075 · Carry **0.103**/0.247 · H16 **16/16**
 
 ## W01
-R40 HOLD · residual **f–z** + **aa–ap**
+R40 HOLD · residual **f–z** + **aa–as**
 
 ## I02
 Off main.
 
 Public release **not** dispatched.
 
-## Lead batch (2026-12-13T12:36:15Z)
-Main tip `acebfaae1`. CONTACT_HOLD tip rollup. Vite :4851 200. Awaiting independent H16 visual review.
+## Lead batch (2026-12-13T12:37:30Z)
+Main tip `10e099ad4`. CONTACT_HOLD tip rollup + contact-rollup sync. Vite :4851 200. Awaiting independent H16 visual review.
