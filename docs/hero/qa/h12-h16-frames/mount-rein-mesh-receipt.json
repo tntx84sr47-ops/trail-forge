@@ -1,0 +1,20 @@
+{
+  "utc": "2026-12-13T10:20:00.000Z",
+  "tip": "44ccd083c",
+  "probe": {
+    "reinTubeMeshes": 12,
+    "ropes": {
+      "segments": 2,
+      "rails": 5,
+      "reins": 2
+    },
+    "material": {
+      "color": "0x9a6b3c",
+      "depthTest": false,
+      "depthWrite": false,
+      "renderOrder": 20
+    },
+    "note": "12 leather rein tube segments present while mounted; clamp REIN_CLAMP_M=0.40"
+  },
+  "pages_dispatch": false
+}
