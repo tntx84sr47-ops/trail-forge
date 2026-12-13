@@ -87,3 +87,24 @@ describe('S-36e7c79: the 🩺 button dot (last level read on this phone)', () =>
     expect(d.title).toContain('больше суток назад');
   });
 });
+
+// E2E-SWEEP-REST: a /health read that lands after ✕ (or after a newer read) must not repaint / remember its level
+describe('E2E-SWEEP-REST: late /health reads are dropped', async () => {
+  const { readGate } = await import('../client/src/ui/server-health-rows');
+  it('only the newest read of an open card counts', () => {
+    const g = readGate();
+    const a = g.begin();
+    const b = g.begin();
+    expect(g.current(a)).toBe(false); // overtaken by b
+    expect(g.current(b)).toBe(true);
+    const c = g.begin();
+    g.close(); // ✕ while c is in flight
+    expect(g.current(c)).toBe(false);
+    expect(g.current(g.begin())).toBe(false); // closed stays closed
+  });
+  it('the card checks the gate after the fetch, in both outcomes, and closes it on ✕', () => {
+    const src = readFileSync('client/src/ui/server-health.ts', 'utf8');
+    expect(src.match(/if \(!gate\.current\(t\)\) return;/g)?.length).toBe(2);
+    expect(src).toMatch(/const off = \(\) => \{\s*gate\.close\(\);/);
+  });
+});

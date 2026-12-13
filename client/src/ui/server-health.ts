@@ -4,7 +4,7 @@
    busyMin24h and worldCapRefusals24h sit side by side (how often it was slow / how often a world was refused).
    Numbers only, like /health itself: no room codes, no players. RU / EN. */
 import { getLocale } from '../i18n';
-import { healthRows, worst, pauseButton, healthDot, parseHealthLast, HEALTH_LAST_KEY, LEVEL_COLOR, type Level } from './server-health-rows';
+import { healthRows, worst, pauseButton, healthDot, parseHealthLast, readGate, HEALTH_LAST_KEY, LEVEL_COLOR, type Level } from './server-health-rows';
 export { countLevel, gapLevel, healthRows, worst, pauseButton, healthDot, parseHealthLast, HEALTH_LAST_KEY, LEVEL_COLOR } from './server-health-rows';
 
 export const REFRESH_MS = 10_000;
@@ -63,6 +63,7 @@ export function installServerHealth(base: string, search = location.search, fetc
   document.body.append(card);
   let timer = 0;
   let paused = false; // S-4a9494b
+  const gate = readGate(); // a read that lands after ✕ or after a newer read is dropped
   const btnCss = 'min-width:36px;min-height:36px;border-radius:10px;border:1px solid #678;background:#232d31;color:inherit;font:600 14px system-ui';
   const pauseHtml = () => {
     const p = pauseButton(paused, L);
@@ -75,9 +76,12 @@ export function installServerHealth(base: string, search = location.search, fetc
       card.innerHTML = head('') + `<div>${T.none[L]}</div>`;
       return;
     }
+    const t = gate.begin();
     try {
       const r = await fetchFn(`${base}/health`, { cache: 'no-store' });
-      const rows = healthRows((await r.json()) as Record<string, unknown>);
+      const body = (await r.json()) as Record<string, unknown>;
+      if (!gate.current(t)) return;
+      const rows = healthRows(body);
       const now = new Date();
       card.style.borderColor = LEVEL_COLOR[worst(rows)];
       card.dataset.level = worst(rows);
@@ -91,6 +95,7 @@ export function installServerHealth(base: string, search = location.search, fetc
           )
           .join('');
     } catch {
+      if (!gate.current(t)) return;
       card.style.borderColor = LEVEL_COLOR.bad;
       card.dataset.level = 'bad';
       remember('bad'); // S-36e7c79: «does not answer» is trouble too
@@ -110,6 +115,7 @@ export function installServerHealth(base: string, search = location.search, fetc
   };
   document.addEventListener('visibilitychange', onVis);
   const off = () => {
+    gate.close();
     window.clearInterval(timer);
     document.removeEventListener('visibilitychange', onVis);
     card.remove();
