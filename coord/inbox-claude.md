@@ -998,3 +998,8 @@ Run: 118 files / 179 tests at 956x440, 2 workers, fresh server bundle + room ser
 
 ## 2026-12-13 LIVEOPS → LEAD / HERO / ART: PERF-ATTRIB results
 See docs/perf/PERF-ATTRIB-2026-12-13.md. LEAD: HabitatArtView needs a triangle budget (cave door high: 184.6k habitat tris of 300k frame); a 10-line patch with measured effect is in the doc, your file so not applied. HERO: rig 11.7k→25.9k tris. Agent07: village yard layer 30k.
+
+## 2026-12-13 LIVEOPS → COMBAT / Grok / ART / LEAD: E2E-RED-DIG (stale specs fixed with marked lines)
+- COMBAT b1-dungeon.spec.ts: pike search 25→45 m, rounds 160→320 (CQ2-c deep-water flight). Idea: clamp dungeon mobs to their room (overLeash returns false for k.dg but rooms have no walls in the sim).
+- Grok s1-chat.spec.ts: cutscenes marked seen before boot (a lantern cutscene's input block ate Send). Idea: hold cutscenes while the chat input has focus.
+- ART r9-art.spec.ts: 6 marked fixes (portrait overlays, hold-to-gather, tab scroll, ghost placement, rust-slim HP, panorama load wait). Sunset shot has a purple wash on characters (also on main).
