@@ -19,6 +19,9 @@ import {
   groundCaps,
   isSoftwareRenderer,
   pickGroundViews,
+  ROCK_NEAR_M,
+  campKeepsShadow,
+  roadRuts,
   planGroundProps,
   terrainGroundOn,
   type CamView,
@@ -70,7 +73,14 @@ export interface TerrainGround {
 
 const tmp = new THREE.Vector3();
 
-const ROCK_FILES = ['./assets/ground/rocks/rock_09.glb', './assets/ground/rocks/rock_07.glb', './assets/ground/rocks/moon_rock_02.glb'];
+const ROCK_PAIRS = [
+  ['rock_09.glb', 'rock_09_near.glb'],
+  ['rock_07.glb', 'rock_07_near.glb'],
+  ['moon_rock_02.glb', 'moon_rock_02_near.glb'],
+  ['rock_01.glb', 'rock_01_near.glb'],
+  ['rock_04.glb', 'rock_04_near.glb'],
+  ['boulder_01.glb', 'boulder_01_near.glb'],
+];
 const STONE_MAX = 36;
 
 function cattailTexture(): THREE.CanvasTexture {
@@ -150,12 +160,13 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
   let group: THREE.Group | null = null;
   let stones: THREE.BatchedMesh | null = null;
   let stoneIds: number[] = [];
-  let stoneGeos: number[] = [];
+  let stonePairs: { far: number; near: number }[] = [];
   let rocks = 0;
   let reedMesh: THREE.InstancedMesh | null = null;
   let reedGeo: THREE.BufferGeometry | null = null;
   let reedMat: THREE.MeshStandardMaterial | null = null;
   let reedTex: THREE.Texture | null = null;
+  let rutMesh: THREE.InstancedMesh | null = null;
   const dummy = new THREE.Object3D();
 
   const ensureMeshes = () => {
@@ -163,7 +174,21 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     group = new THREE.Group();
     group.name = 'tf-terrain-ground';
     const stoneMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.94, metalness: 0.02 });
-    stones = new THREE.BatchedMesh(STONE_MAX, 2200, 8000, stoneMat);
+    stoneMat.customProgramCacheKey = () => 'tfmoss1';
+    stoneMat.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTfMossN;')
+        .replace('#include <project_vertex>', 'vTfMossN = normalize(mat3(modelMatrix) * objectNormal);\n#include <project_vertex>');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTfMossN;')
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          float tgNorth = smoothstep(0.02, 0.42, -vTfMossN.z) * smoothstep(-0.15, 0.35, vTfMossN.y);
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.42, 0.72, 0.34) + vec3(0.02, 0.05, 0.015), tgNorth * 0.72);`,
+        );
+    };
+    stones = new THREE.BatchedMesh(STONE_MAX, 16000, 52000, stoneMat);
     stones.name = 'glb-rocks';
     stones.castShadow = true;
     stones.receiveShadow = true;
@@ -180,22 +205,37 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     reedMesh.receiveShadow = false;
     reedMesh.frustumCulled = false;
     reedMesh.raycast = () => {};
-    group.add(stones, reedMesh);
+    const rutGeo = new THREE.BoxGeometry(2.4, 0.03, 0.4);
+    const rutMat = new THREE.MeshStandardMaterial({ color: 0x1a120c, roughness: 1, metalness: 0 });
+    rutMesh = new THREE.InstancedMesh(rutGeo, rutMat, 56);
+    rutMesh.name = 'tf-ground-ruts';
+    rutMesh.count = 0;
+    rutMesh.castShadow = false;
+    rutMesh.receiveShadow = true;
+    rutMesh.frustumCulled = false;
+    rutMesh.raycast = () => {};
+    group.add(stones, reedMesh, rutMesh);
     ctx.scene.add(group);
     const loader = new GLTFLoader();
-    void Promise.all(ROCK_FILES.map((url) => loader.loadAsync(url)))
+    const urls = ROCK_PAIRS.flat().map((f) => `./assets/ground/rocks/${f}`);
+    const geoOf = (gltf: { scene: THREE.Object3D }) => {
+      let geo: THREE.BufferGeometry | null = null;
+      gltf.scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if (m.isMesh && !geo) geo = m.geometry;
+      });
+      return geo;
+    };
+    void Promise.all(urls.map((url) => loader.loadAsync(url)))
       .then((gltfs) => {
         if (!stones) return;
-        for (const gltf of gltfs) {
-          let geo: THREE.BufferGeometry | null = null;
-          gltf.scene.traverse((o) => {
-            const m = o as THREE.Mesh;
-            if (m.isMesh && !geo) geo = m.geometry;
-          });
-          if (geo) stoneGeos.push(stones.addGeometry(geo));
+        for (let i = 0; i < ROCK_PAIRS.length; i++) {
+          const far = geoOf(gltfs[i * 2]!);
+          const near = geoOf(gltfs[i * 2 + 1]!);
+          if (far && near) stonePairs.push({ far: stones.addGeometry(far), near: stones.addGeometry(near) });
         }
-        rocks = stoneGeos.length;
-        for (let i = 0; i < STONE_MAX; i++) stoneIds.push(stones.addInstance(stoneGeos[i % stoneGeos.length]!));
+        rocks = stonePairs.length;
+        for (let i = 0; i < STONE_MAX; i++) stoneIds.push(stones.addInstance(stonePairs[i % stonePairs.length]!.far));
         built = false;
       })
       .catch((e) => console.warn('terrain-ground rocks', e));
@@ -272,9 +312,12 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
       off,
     });
 
-  const placeStone = (p: GroundProp, slot: number) => {
-    if (!stones || slot >= stoneIds.length || !stoneGeos.length) return;
+  const placeStone = (p: GroundProp, slot: number, cx: number, cz: number) => {
+    if (!stones || slot >= stoneIds.length || !stonePairs.length) return;
     const id = stoneIds[slot]!;
+    const pair = stonePairs[slot % stonePairs.length]!;
+    const close = (p.x - cx) ** 2 + (p.z - cz) ** 2 < ROCK_NEAR_M * ROCK_NEAR_M;
+    stones.setGeometryIdAt(id, close ? pair.near : pair.far);
     dummy.position.set(p.x, p.y, p.z);
     dummy.rotation.set(p.tilt, p.yaw, p.tilt * 0.35);
     dummy.scale.set(p.sx, p.sy, p.sz);
@@ -305,6 +348,43 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     reeds = props.filter((p) => (p.x - x) ** 2 + (p.z - z) ** 2 <= REED_M * REED_M).length;
   };
 
+  const fillRuts = (x: number, z: number, shown: GroundProp[]) => {
+    if (!rutMesh) return;
+    const samples = roadRuts(ensureQuery().roads, x, z);
+    let n = 0;
+    const limit = rutMesh.instanceMatrix.count;
+    for (const s of samples) {
+      const y = ctx.game.heightAt(s.x, s.z);
+      const yaw = Math.atan2(-s.tz, s.tx);
+      for (const side of [-1, 1]) {
+        if (n >= limit) break;
+        dummy.position.set(s.x + s.px * side * 0.52, y + 0.02, s.z + s.pz * side * 0.52);
+        dummy.rotation.set(0, yaw, 0);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        rutMesh.setMatrixAt(n++, dummy.matrix);
+      }
+    }
+    rutMesh.count = n;
+    rutMesh.visible = n > 0;
+    rutMesh.instanceMatrix.needsUpdate = true;
+    if (!stones || !stonePairs.length) return;
+    let slot = shown.length;
+    for (let i = 0; i < samples.length && slot < stoneIds.length; i += 4) {
+      const s = samples[i]!;
+      const side = i % 8 === 0 ? 1 : -1;
+      const px = s.x + s.px * side * 1.2;
+      const pz = s.z + s.pz * side * 1.2;
+      placeStone(
+        { kind: 'pebble', x: px, y: ctx.game.heightAt(px, pz) - 0.04, z: pz, yaw: i * 0.7, sx: 0.32, sy: 0.14, sz: 0.26, tilt: 0.15 },
+        slot,
+        x,
+        z,
+      );
+      slot++;
+    }
+  };
+
   const rebuild = (x: number, z: number) => {
     const caps = groundCaps(ctx.game.state.quality);
     const props = planGroundProps(ensureQuery(), x, z, caps, (ctx.game.state.seed ?? 42) | 0);
@@ -318,12 +398,13 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     if (stones && stoneIds.length) {
       for (let i = 0; i < stoneIds.length; i++) {
         const p = shown[i];
-        if (p) placeStone(p, i);
+        if (p) placeStone(p, i, x, z);
         else stones.setVisibleAt(stoneIds[i]!, false);
       }
       stones.visible = shown.length > 0;
     }
     fillReeds(rs, x, z);
+    fillRuts(x, z, shown);
     ox = x;
     oz = z;
     built = true;
@@ -338,6 +419,36 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     return { x: p.x, z: p.z };
   };
 
+  // Original castShadow for meshes we silenced at camp, so leaving the camp puts them back.
+  const silenced = new Map<THREE.Object3D, boolean>();
+  let atCamp = false;
+  const trimCamp = () => {
+    const st = ctx.game.state;
+    const here = (st.player.position.x - st.camp.x) ** 2 + (st.player.position.z - st.camp.z) ** 2 < 55 * 55;
+    if (!here) {
+      if (atCamp) {
+        for (const [o, cast] of silenced) (o as THREE.Mesh).castShadow = cast;
+        silenced.clear();
+      }
+      atCamp = false;
+      return;
+    }
+    atCamp = true;
+    ctx.scene.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || m === stones) return;
+      const names: string[] = [];
+      for (let p: THREE.Object3D | null = m; p; p = p.parent) if (p.name) names.push(p.name);
+      const keep = campKeepsShadow(names.join(' '));
+      if (keep) return;
+      if (!silenced.has(m)) {
+        if (!m.castShadow) return;
+        silenced.set(m, true);
+      }
+      m.castShadow = false;
+    });
+  };
+
   // wire.update runs before the frame snaps the free camera, so the scatter follows the camera after this
   // frame returns (the position the picture is actually drawn from).
   let pending = false;
@@ -349,10 +460,10 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
     if (group) group.visible = true;
     const f = focus();
     if (!built || (f.x - ox) ** 2 + (f.z - oz) ** 2 > MOVE * MOVE) rebuild(f.x, f.z);
-    // One batched shadow. The draw governor's shadow-keep drops the 'rock' category first when the
-    // camp is over 146 calls, so this stays only while the frame has room.
+    trimCamp();
+    // The scanned batch is one extra shadow. Take it only while the previous frame had room under the governor.
     const calls = ctx.drawCalls?.() ?? 0;
-    if (stones && calls > 0) stones.castShadow = calls < 132;
+    if (stones && calls > 0) stones.castShadow = calls < 130;
   };
 
   const apply = (on: boolean) => {
@@ -384,6 +495,8 @@ export function installTerrainGround(ctx: TerrainGroundHost): TerrainGround {
       reedGeo?.dispose();
       reedMat?.dispose();
       reedTex?.dispose();
+      rutMesh?.geometry.dispose();
+      (rutMesh?.material as THREE.Material | undefined)?.dispose();
     },
     snapshot() {
       const mat = mesh?.material as THREE.Material | undefined;

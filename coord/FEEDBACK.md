@@ -74,3 +74,41 @@ Proposals:
 3. A fourth CC0 silhouette in the same batch if the three start to repeat. Do not add a second draw.
 4. Reject a reed whose feet are under the river surface.
 5. If wheel ruts are wanted back, they need a decal or a rut in the road mesh. Do not put a road-distance texture fetch in the terrain vertex shader.
+
+## 2026-12-13 | GFX (Grok/Cursor) | GFX-GROUND finer rock, ruts, camp draws
+
+What landed, on top of the two sections above. Same gate: Medium and up, `?gpu=1`, `?ground=0` off, Low / battery saver / software GL unchanged.
+
+1. Cliff. The big shelves are still a vertex push, only above about 33° and only within 36 m. Finer layers are a lighting groove on every steep face (including past 36 m) plus a parallax shift of the rock texture within 36 m. Past 36 m the same strata continue with one rock tap, not three, so a distant cliff does not go smooth and the camp meadow does not pay for triplanar fills.
+2. Boulders. Six CC0 scans instead of three (`rock_09`, `rock_07`, `moon_rock_02`, `rock_01`, `rock_04`, `boulder_01`). Each has a 2000-triangle mesh used within 28 m and a ~320-triangle mesh farther out, still one batched draw. North-facing, upward faces pick up a moss tint (world north is −Z, the same convention as the building baker).
+3. Roads. Two dark strips sit in the wheel paths, built along the dirt-road centreline, so they read from 1.6 m as a pair of tracks. The packed centre stays darker, the shoulder turns from grass to dirt with a ragged edge, and a few stones sit on that shoulder. Heel-shaped stamps darken footpaths. No per-vertex texture read.
+4. Camp draws. While the player is at the home camp, shadows stay on the family, the tent, the trees and horses. Small casters (resource nodes, undergrowth, grass, signposts, the rock batch unless the frame is already under 130) drop their shadow. The ordinary third-person camera measured 130 draws with the sun still on.
+
+956×440, iPhone user agent, `?world=2&gpu=1`, seed 42, clear noon, SwiftShader. Not a phone frame time. Sun shadows were on in the third-person camp and in every shot.
+
+Third-person camp, ground on: 130 draws, 718k triangles, shadows on. That view was over 146 before, and the governor then turned every sun shadow off.
+
+| view | pixels changed | draws on | draws off | triangles on | triangles off |
+|---|---:|---:|---:|---:|---:|
+| meadow | 59% | 91 | 111 | 670k | 779k |
+| road (1.6 m) | 43% | 68 | 86 | 433k | 542k |
+| shore | 76% | 63 | 81 | 358k | 434k |
+| cliff | 26% | 40 | 56 | 232k | 322k |
+
+The on side has fewer draws because the camp shadow trim is active (the player is standing at camp for these cameras too). `?ground=0` does not trim. Shadows stayed on both sides. Shots: `docs/shots/terrain-ground-{meadow,road,shore,cliff}-{on,off}-956x440.png`.
+
+Still weak:
+
+- The fine cliff layers are a normal and a parallax shift. The mesh itself is still a 4 m grid, so the geometric shelf is one big step. Past 36 m there is no displacement, only the texture.
+- Two thousand triangles is smoother than three hundred, and a boulder in the middle distance is still angular. Six shapes will repeat on a long slope. Moss only shows on the north side; a view from the south is bare rock.
+- The wheel tracks are dark strips laid on the road, not a groove cut into the terrain. Grass blades still cross them, and a join can show where two strips meet. They are visible as a pair, which the painted lines were not.
+- The camp is under 146 because small things lost their shadows. The family, tent and trees still cast. SwiftShader frames stay at the shadow meter's 100 ms cap, so this does not prove the phone holds 55 fps.
+- Some cattails can still stand in the water.
+
+Proposals:
+
+1. On an iPhone, `?gpu=1&bench=1` at the third-person camp. 130 draws with these shadows is the number to compare.
+2. A 1 m strip of vertices on steep faces, so the big shelf is not the only real geometry.
+3. Cut the wheel tracks into the road surface when a road ribbon exists, and stop the grass cards on that strip.
+4. One more silhouette if six start to repeat. Keep it in the same batch.
+5. Do not place a reed whose feet are under the river surface.
