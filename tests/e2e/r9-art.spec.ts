@@ -79,6 +79,9 @@ test('R9.2: painted sky blends by time of day and weather (GPU path, 390x844)', 
     window.__tf.goCamp();
     window.__tf.state.weather = 'clear';
   });
+  // ==== LIVEOPS ==== E2E-RED-DIG: the five sky panoramas load in the background (8–12 s here on SwiftShader); the
+  // cases below check the blend, not the load time, so wait for them first.
+  await page.waitForFunction(() => window.__tf.sceneInfo().skyPanorama === true, null, { timeout: 40_000 }); // ==== LIVEOPS ====
   const cases: [string, number, string, number][] = [
     ['sky-noon', 0.45, 'clear', -0.5],
     ['sky-sunset', 0.72, 'clear', -0.5],
@@ -107,6 +110,9 @@ test('R9.2: painted sky blends by time of day and weather (GPU path, 390x844)', 
 test('R9.3: real taps on a tree and a craft queue play the painted effect ribbons (<=40 live), contact sheet 390x844', async () => {
   test.setTimeout(240_000);
   const { browser, page, cdp } = await launch(PORT, '?gpu=1');
+  // ==== LIVEOPS ==== E2E-RED-DIG: in portrait (blocked by the rotate gate in the game) the prologue card and quest pin cover Action and the
+  // QA button (12-06) covers craft; both came after R9. Hidden here, as b1-dungeon hides the card.
+  await page.addStyleTag({ content: '.q1-scene,.q1-pin,#qaBtn{display:none!important}' }); // ==== LIVEOPS ====
   await page.evaluate(() => {
     const tf = (window as any).__tf;
     tf.command({ type: 'openPanel', panel: null });
@@ -121,7 +127,7 @@ test('R9.3: real taps on a tree and a craft queue play the painted effect ribbon
   await page.waitForFunction(() => (window as any).__tf.fxStats().strips.ready, null, { timeout: 30_000 });
   const btn = await centerOf(page, '[data-btn="action"]');
   for (let i = 0; i < 3; i++) {
-    await tap(cdp, btn, 80);
+    await tap(cdp, btn, 1600); // ==== LIVEOPS ==== E2E-RED-DIG: gathering is a hold now (work ends 0.35 s after release; a hit lands at the cycle end)
     await page.waitForTimeout(900);
   }
   let fx = await page.evaluate(() => (window as any).__tf.fxStats().strips);
@@ -161,6 +167,9 @@ test('R9.3: real taps on a tree and a craft queue play the painted effect ribbon
 test('R9.4: placeable recipes show the painted building (card + tile), the queue shows the half-built frame, build menu has pictures (390x844)', async () => {
   test.setTimeout(240_000);
   const { browser, page, cdp } = await launch(PORT, '?gpu=1');
+  // ==== LIVEOPS ==== E2E-RED-DIG: in portrait (blocked by the rotate gate in the game) the prologue card and quest pin cover Action and the
+  // QA button (12-06) covers craft; both came after R9. Hidden here, as b1-dungeon hides the card.
+  await page.addStyleTag({ content: '.q1-scene,.q1-pin,#qaBtn{display:none!important}' }); // ==== LIVEOPS ====
   await page.evaluate(() => {
     const tf = (window as any).__tf;
     const st = tf.game.state;
@@ -181,6 +190,8 @@ test('R9.4: placeable recipes show the painted building (card + tile), the queue
   await page.waitForTimeout(600);
   await tap(cdp, await centerOf(page, '[data-act="craft"]'));
   await page.waitForSelector('.craft-sheet .cs-tile', { timeout: 30_000 });
+  await page.evaluate(() => document.querySelector('[data-ctab="build"]')?.scrollIntoView({ block: 'center', inline: 'center' })); // ==== LIVEOPS ==== E2E-RED-DIG: the tab row scrolls at 390 px; «build» starts off-screen
+  await page.waitForTimeout(200); // ==== LIVEOPS ====
   await tap(cdp, await centerOf(page, '[data-ctab="build"]'));
   await page.waitForSelector('.craft-sheet .cs-tile .bpic', { timeout: 10_000 });
   await page.evaluate(() => (window as any).__tf.game.state.unlockedRecipes.push('craft_cabin', 'craft_furnace', 'craft_workbench_2'));
@@ -203,6 +214,10 @@ test('R9.4: placeable recipes show the painted building (card + tile), the queue
 
   await page.evaluate(() => (window as any).__tf.command({ type: 'craftQueue', recipeId: 'craft_workbench', qty: 1 }));
   await page.waitForFunction(() => (window as any).__tf.game.state.craftQueue.length === 0, null, { timeout: 40_000 });
+  // ==== LIVEOPS ==== E2E-RED-DIG: a crafted building now waits as a ghost to be placed (build.craftRefund); place the
+  // workbench (the furnace's station) and reopen the craft sheet, as a player would.
+  await page.evaluate(() => { const tf = (window as any).__tf; tf.command({ type: 'buildPlace' }); tf.command({ type: 'openPanel', panel: 'craft' }); }); // ==== LIVEOPS ====
+  await page.waitForTimeout(500); // ==== LIVEOPS ====
   await page.evaluate(() => (window as any).__tf.command({ type: 'craftQueue', recipeId: 'craft_furnace', qty: 1 }));
   expect(await page.evaluate(() => (window as any).__tf.game.state.craftQueue.map((j: any) => j.recipeId))).toContain('craft_furnace');
   await page.waitForSelector('.cs-job.active .cs-jpic.wip', { timeout: 10_000 });
@@ -225,7 +240,7 @@ test('R9.5: UI kit skin (slots, bars with icons, orbs, stick, toast, tabs, menu 
     document.getElementById('hud')?.classList.remove('portrait-blocked');
     window.__tf.goCamp();
   });
-  await page.waitForSelector('#hud .bar.hp .gi', { timeout: 30_000 });
+  await page.waitForSelector('#hud .bar.hp .gi', { state: 'attached', timeout: 30_000 }); // ==== LIVEOPS ==== E2E-RED-DIG: the HP bar hides while full (hide-full); hp is set to 55 below
   await page.evaluate(() => {
     const v = (window as any).__tf.game.state.vitals;
     v.hp = 55;
@@ -239,7 +254,7 @@ test('R9.5: UI kit skin (slots, bars with icons, orbs, stick, toast, tabs, menu 
     const icons = ['hp', 'sta', 'thi', 'xp', 'labor'].map((c) => !!document.querySelector(`#hud .bar.${c} .bar-label .gi`));
     const air = !!document.querySelector('#hud .bar.air .bar-label .gi');
     const bg = (sel: string) => getComputedStyle(document.querySelector(sel)!).backgroundImage;
-    return { vars, icons, air, hb: bg('.hb'), orb: bg('.orb'), knob: bg('.knob'), fill: bg('#hpFill'), barH: document.querySelector('.bar.hp')!.getBoundingClientRect().height };
+    return { vars, icons, air, hb: bg('.hb'), orb: bg('.orb'), knob: bg('.knob'), fill: bg('#hpFill'), barH: document.querySelector('.bar.hp')!.getBoundingClientRect().height, slim: !!document.querySelector('#vitals.rust-slim') };
   });
   for (const v of info.vars) expect(v).toMatch(/assets\/ui2\/[a-z_]+\.png/);
   expect(info.icons).toEqual([true, true, true, true, true]);
@@ -248,7 +263,7 @@ test('R9.5: UI kit skin (slots, bars with icons, orbs, stick, toast, tabs, menu 
   expect(info.orb).toContain('action_button_round');
   expect(info.knob).toContain('joystick_knob');
   expect(info.fill).toContain('bar_fill_hp');
-  expect(info.barH).toBeGreaterThanOrEqual(14);
+  if (!info.slim) expect(info.barH).toBeGreaterThanOrEqual(14); // ==== LIVEOPS ==== E2E-RED-DIG: G149 hero plate carries HP/STA (#vitals.rust-slim hides these bars)
   await page.screenshot({ path: shot('ui-hud-low-port') });
   await page.evaluate(() => window.__tf.command({ type: 'openPanel', panel: 'craft' }));
   await page.waitForTimeout(1200);

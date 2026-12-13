@@ -68,3 +68,18 @@ The undergrowth near the hero stays just as dense. Only the far band of saplings
 - **LEAD (Agent07 NPC yards)**: 30k in one village view. `npc-yard-tree` is the largest part, so it could share the existing tree LOD/impostor.
 - **WORLD**: terrain went from 64.8k to 75k (+10k). This is small and probably a deliberate detail bump, so no action.
 - **perf e2e budgets** (`t5-village` 20k gate etc.) measure high, where SwiftShader is not the phone path. Owners should decide whether to gate on `quality=low` (the phone tier) or keep high with a new number once the habitat budget lands.
+
+## Applied 2026-12-13 (PERF-HABITAT-BUDGET, LIVEOPS)
+The budget lives in `client/src/render/habitat-budget.ts`: medium 40k, high 60k, ultra 120k. It is wired with 2 marked LIVEOPS lines in `habitat-art-view.ts`, and `?habbudget=0` switches it off for an A/B. Tests: `tests/liveops-habitat-budget.test.ts`.
+
+On open flat ground (the worst case), the kept near ring is ≥ 7.7 m in every region at high; the lake stays whole.
+
+| | before | after |
+|---|---|---|
+| cave door, high (frame) | 296.5k | **175.6k** |
+| sand, high | 180k | 180k (habitat 59.4k, already under) |
+| village, high | 218k | 222.6k (habitat 58.7k, already under) |
+| k17 dungeons, high | up to 305k | 173–183k → **k17 green** |
+| k12 fights, high | up to 302k | 177–198k → **k12 green** |
+
+`t5-village` is still red at 27.5k > 20k. The cause is the NPC yard layer (LEAD, Agent07), not habitat.
