@@ -1,5 +1,5 @@
 {
-  "utc": "2026-12-13T12:43:32Z",
+  "utc": "2026-12-13T12:43:46Z",
   "branch": "cursor/w01-hist-geo-gis-d20c",
   "tip": "6883e8d05",
   "gates": {
@@ -12,10 +12,10 @@
     "re-run crs_probe residuals",
     "only then local origin"
   ],
-  "last_residual_echo": "jf",
-  "last_echo_utc": "2026-12-13T12:43:32Z",
+  "last_residual_echo": "jv",
+  "last_echo_utc": "2026-12-13T12:43:46Z",
   "R40": "HOLD",
-  "residual_series": "f..z + aa..az + ba..jf",
+  "residual_series": "f..z + aa..az + ba..jv",
   "main_touch": false,
   "pages_dispatch": false
 }
