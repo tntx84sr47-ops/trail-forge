@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-13 (America/New_York) (2026-12-13T10:54:58Z)
+Refresh 2026-12-13 (America/New_York) (2026-12-13T10:56:11Z)
 
 ## Live visual PASS
 - Seat: riderLift **1.90** · clearSaddleM **0.198** · calf-Y 30 + foot tuck (thigh locks frozen)
@@ -14,5 +14,5 @@ R40 HOLD · `db8406b41`
 
 Public release **not** dispatched.
 
-## Lead batch (2026-12-13T10:54:58Z)
-Main tip `d3ca99aad` — review ask refreshed. Contact HOLD. Framing PASS. Toast FIXED. W01 R40 HOLD.
+## Lead batch (2026-12-13T10:56:11Z)
+Main tip `a17358056` — opaque fade evidence + review ask. Contact HOLD. Framing PASS. Toast FIXED. W01 R40 HOLD.
