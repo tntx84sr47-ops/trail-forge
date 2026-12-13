@@ -32,7 +32,7 @@ async function rigCost(page: Page, name: string) {
 }
 
 test('cast look before and after at 956x440', async () => {
-  test.setTimeout(600_000);
+  test.setTimeout(720_000);
   const budget: Record<string, unknown> = {};
   for (const [tag, query] of [['before', '?gpu=1&castlook=0'], ['after', '?gpu=1']] as const) {
     const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -63,7 +63,9 @@ test('cast look before and after at 956x440', async () => {
       document.getElementById('hud')?.classList.remove('portrait-blocked');
       document.getElementById('tutSkip')?.click();
       const tf = (window as any).__tf;
-      setInterval(() => { tf.state.quests.scenes.length = 0; tf.state.timeOfDay = 0.42; tf.state.weather = 'clear'; }, 100);
+      let tod = 0.42;
+      (window as any).__castTod = (v) => { tod = v; tf.state.timeOfDay = v; };
+      setInterval(() => { tf.state.quests.scenes.length = 0; tf.state.timeOfDay = tod; tf.state.weather = 'clear'; }, 100);
       tf.command({ type: 'setQuality', q: 'high' });
       tf.goCamp();
       const p = tf.state.player.position;
@@ -113,6 +115,12 @@ test('cast look before and after at 956x440', async () => {
     });
     await page.waitForTimeout(500);
     await page.screenshot({ path: `docs/shots/cast-play-${tag}-956x440.png` });
+    const frameDraws = await page.evaluate(() => {
+      const rs = (window as any).__pa?.renderers ?? [];
+      let best = 0;
+      for (const r of rs) best = Math.max(best, r.info?.render?.calls ?? 0);
+      return best;
+    });
     const hero = await rigCost(page, 'char-hero-adult');
     const adam = await rigCost(page, 'char-adam');
     const look = await page.evaluate(() => (window as any).__tfCastLook ?? null);
@@ -158,7 +166,19 @@ test('cast look before and after at 956x440', async () => {
     await shoot('char-adam', `docs/shots/cast-adam-close-${tag}-956x440.png`, 'head', 0, 0.48);
     await shoot('char-adam', `docs/shots/cast-adam-quarter-${tag}-956x440.png`, 'head', 0.65, 0.52);
     await shoot('char-adam', `docs/shots/cast-adam-hands-${tag}-956x440.png`, 'hands', 0.9, 0.85);
-    budget[tag] = { hero, adam, look, errors: errs };
+    await shoot('char-hero-adult', `docs/shots/cast-hero-profile-${tag}-956x440.png`, 'head', 1.5, 0.8);
+    await shoot('char-adam', `docs/shots/cast-adam-profile-${tag}-956x440.png`, 'head', 1.5, 0.55);
+    await page.evaluate(() => (window as any).__castTod(0.05));
+    await page.waitForTimeout(700);
+    await shoot('char-hero-adult', `docs/shots/cast-hero-close-night-${tag}-956x440.png`, 'head', 0, 0.72);
+    await shoot('char-hero-adult', `docs/shots/cast-hero-quarter-night-${tag}-956x440.png`, 'head', 0.7, 0.78);
+    await shoot('char-hero-adult', `docs/shots/cast-hero-profile-night-${tag}-956x440.png`, 'head', 1.5, 0.8);
+    await shoot('char-hero-adult', `docs/shots/cast-hero-hands-night-${tag}-956x440.png`, 'hands', 0.4, 0.42);
+    await shoot('char-adam', `docs/shots/cast-adam-close-night-${tag}-956x440.png`, 'head', 0, 0.48);
+    await shoot('char-adam', `docs/shots/cast-adam-quarter-night-${tag}-956x440.png`, 'head', 0.65, 0.52);
+    await shoot('char-adam', `docs/shots/cast-adam-profile-night-${tag}-956x440.png`, 'head', 1.5, 0.55);
+    await shoot('char-adam', `docs/shots/cast-adam-hands-night-${tag}-956x440.png`, 'hands', 0.9, 0.85);
+    budget[tag] = { hero, adam, look, frameDraws, errors: errs };
     expect(errs, errs.join('\n')).toEqual([]);
     await browser.close();
   }
