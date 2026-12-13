@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import type { GameState } from '../../../shared/types.ts';
 import type { FelledLog } from '../../../shared/world/logs.ts';
+import { forestFelledLog } from '../render/forest-look'; // ==== GROK:forest ====
 
 const BARK = new THREE.MeshLambertMaterial({ color: 0x6a4a34 });
 const CUT = new THREE.MeshLambertMaterial({ color: 0xd8b07a });
@@ -17,6 +18,8 @@ const QR = new THREE.Quaternion();
 const POS = new THREE.Vector3();
 
 function makeLog(l: FelledLog): THREE.Group {
+  const looked = forestFelledLog(l); // ==== GROK:forest ==== photo bark log + real leaves
+  if (looked) return looked;
   const g = new THREE.Group();
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(l.r * 0.7, l.r, l.len, 8), BARK);
   g.add(trunk);

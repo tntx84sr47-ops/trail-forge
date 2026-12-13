@@ -30,7 +30,7 @@ function makeTree(): THREE.Group {
   if (treeTemplates.length) {
     const t = treeTemplates[Math.floor(Math.random() * treeTemplates.length)]!;
     const mesh = new THREE.Mesh(t.geo, t.mat);
-    mesh.castShadow = true;
+    mesh.castShadow = !t.mat.userData?.forestLook; // ==== GROK:forest ==== the grove still casts; this pays for the alder mesh
     mesh.scale.setScalar(1.0);
     g.add(mesh);
     return g;

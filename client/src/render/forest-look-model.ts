@@ -13,7 +13,7 @@
  * A second broadleaf mesh would be another draw call on a budget that is already over.
  */
 
-export type LookKind = 'pine' | 'birch' | 'oak' | 'palm';
+export type LookKind = 'pine' | 'birch' | 'oak' | 'alder' | 'palm';
 export type TreeAge = 'sapling' | 'mature';
 
 export interface Seg {
@@ -31,8 +31,10 @@ export interface Card {
   yaw: number;
   /** Droop: positive tips the top of the card outward along yaw. */
   pitch: number;
-  /** 1 broad leaf, 2 needle fan, 3 palm frond */
-  leaf: 1 | 2 | 3;
+  /** 1 oak photo, 2 needle fan, 3 palm frond, 4 birch photo, 5 alder/cottonwood photo */
+  leaf: 1 | 2 | 3 | 4 | 5;
+  /** Which leaf in the cell (0 or 1). */
+  slot: number;
   rgb: number;
 }
 
@@ -46,15 +48,30 @@ export interface TreeRecipe {
 
 export const BARK_SIDES = 5;
 
-/** Atlas cells. u across, v up, matching a flipY canvas (see forest-look.ts). */
-export function atlasUv(cell: 0 | 1 | 2 | 3): [number, number, number, number] {
-  if (cell === 0) return [0, 0, 0.34, 1];
-  if (cell === 1) return [0.34, 0, 0.67, 1];
-  if (cell === 2) return [0.67, 0.5, 1, 1];
-  return [0.67, 0, 1, 0.5];
+/** Bark cell. u across, v up, matching a flipY image (PNG top is v = 1). */
+export function atlasUv(cell: 0): [number, number, number, number] {
+  return cell === 0 ? [0, 0, 0.34, 1] : [0, 0, 0.34, 1];
+}
+
+/**
+ * One photographed leaf (or the needle fan / palm frond) inside the atlas.
+ * Oak, birch and alder each have two photos stacked in their column.
+ */
+export function cardUv(leaf: 1 | 2 | 3 | 4 | 5, slot = 0): [number, number, number, number] {
+  const s = slot & 1;
+  const half = (u0: number, u1: number): [number, number, number, number] => {
+    const v0 = s ? 0.5 : 0;
+    return [u0, v0, u1, v0 + 0.5];
+  };
+  if (leaf === 1) return half(0.34, 0.5);
+  if (leaf === 4) return half(0.5, 0.66);
+  if (leaf === 5) return half(0.66, 0.8);
+  if (leaf === 2) return [0.8, 0.5, 1, 1];
+  return [0.8, 0, 1, 0.5];
 }
 
 export function kindFromUrl(url: string): LookKind | null {
+  if (/alder:/i.test(url)) return 'alder';
   if (/PineTree/i.test(url)) return 'pine';
   if (/BirchTree/i.test(url)) return 'birch';
   if (/CommonTree/i.test(url)) return 'oak';
@@ -124,10 +141,11 @@ function roots(segs: Seg[], n: number, rad: number, len: number, bark: number, r
   }
 }
 
-const PINE_BARK = 0x5c3a28;
-const BIRCH_BARK = 0xd5cbb8;
-const OAK_BARK = 0x6a4a32;
-const PALM_BARK = 0x8a6844;
+const PINE_BARK = 0xf0d8c8;
+const BIRCH_BARK = 0xf7f3ee;
+const OAK_BARK = 0xe4c8a4;
+const PALM_BARK = 0xecd4b0;
+const ALDER_BARK = 0xf2e2c8;
 const PINE_LEAF = [0x4e9a44, 0x3d8840, 0x62ae52];
 const BIRCH_LEAF = [0x8cbc58, 0xa4cc68, 0xd4c46a];
 const OAK_LEAF = [0x5aa044, 0x6eb252, 0x468838];
@@ -170,8 +188,8 @@ function pine(seed: number, age: TreeAge): TreeRecipe {
       const w = rad * 1.15;
       const h = (1.45 + (1 - level / levels) * 0.55) * s;
       const rgb = pick(rnd, PINE_LEAF);
-      cards.push({ x, y, z, w, h, yaw: a, pitch: 0.62, leaf: 2, rgb });
-      cards.push({ x, y: y + 0.1 * s, z, w: w * 0.88, h: h * 0.85, yaw: a + Math.PI / 2, pitch: 0.36, leaf: 2, rgb: pick(rnd, PINE_LEAF) });
+      cards.push({ x, y, z, w, h, yaw: a, pitch: 0.62, leaf: 2, slot: 0, rgb });
+      cards.push({ x, y: y + 0.1 * s, z, w: w * 0.88, h: h * 0.85, yaw: a + Math.PI / 2, pitch: 0.36, leaf: 2, slot: 0, rgb: pick(rnd, PINE_LEAF) });
     }
   }
   return { kind: 'pine', age, height: H, segs, cards };
@@ -201,10 +219,10 @@ function birch(seed: number, age: TreeAge): TreeRecipe {
     segs.push({ ax: ox, ay: y, az: 0, bx: mx, by: y + (ey - y) * 0.45, bz: mz, r0: 0.05 * s, r1: 0.03 * s, bark: BIRCH_BARK });
     segs.push({ ax: mx, ay: y + (ey - y) * 0.45, az: mz, bx: ex, by: ey, bz: ez, r0: 0.03 * s, r1: 0.012 * s, bark: BIRCH_BARK });
     const rgb = pick(rnd, BIRCH_LEAF);
-    cards.push({ x: ex, y: ey, z: ez, w: 2.2 * s, h: 1.7 * s, yaw: a, pitch: 0.25, leaf: 1, rgb });
-    cards.push({ x: ex, y: ey + 0.1 * s, z: ez, w: 1.85 * s, h: 1.45 * s, yaw: a + Math.PI / 2, pitch: 0.12, leaf: 1, rgb: pick(rnd, BIRCH_LEAF) });
+    cards.push({ x: ex, y: ey, z: ez, w: 1.15 * s, h: 1.55 * s, yaw: a, pitch: 0.2, leaf: 4, slot: i % 2, rgb });
+    cards.push({ x: ex, y: ey + 0.08 * s, z: ez, w: 0.95 * s, h: 1.3 * s, yaw: a + Math.PI / 2, pitch: 0.08, leaf: 4, slot: (i + 1) % 2, rgb: pick(rnd, BIRCH_LEAF) });
     if (age === 'mature') {
-      cards.push({ x: mx, y: y + 0.35 * s, z: mz, w: 0.85 * s, h: 0.7 * s, yaw: a + 0.4, pitch: 0.15, leaf: 1, rgb });
+      cards.push({ x: mx, y: y + 0.35 * s, z: mz, w: 0.7 * s, h: 0.95 * s, yaw: a + 0.4, pitch: 0.12, leaf: 4, slot: i % 2, rgb });
     }
   }
   return { kind: 'birch', age, height: H, segs, cards };
@@ -236,14 +254,14 @@ function oak(seed: number, age: TreeAge): TreeRecipe {
     segs.push({ ax: mx, ay: my, az: mz, bx: ex, by: ey, bz: ez, r0: 0.06 * s, r1: 0.02 * s, bark: OAK_BARK });
     const w = (3.05 + rnd() * 0.55) * s;
     const rgb = pick(rnd, OAK_LEAF);
-    cards.push({ x: ex, y: ey, z: ez, w, h: w * 0.7, yaw: a, pitch: 0.2, leaf: 1, rgb });
-    cards.push({ x: ex, y: ey + 0.1 * s, z: ez, w: w * 0.85, h: w * 0.58, yaw: a + Math.PI / 2, pitch: 0.08, leaf: 1, rgb: pick(rnd, OAK_LEAF) });
-    cards.push({ x: ex, y: ey - 0.08 * s, z: ez, w: w * 0.72, h: w * 0.5, yaw: a + 0.9, pitch: 0.5, leaf: 1, rgb: pick(rnd, OAK_LEAF) });
-    cards.push({ x: mx, y: my + 0.15 * s, z: mz, w: w * 0.7, h: w * 0.5, yaw: a + 0.3, pitch: 0.12, leaf: 1, rgb: pick(rnd, OAK_LEAF) });
+    const leaf = 1 as const;
+    cards.push({ x: ex, y: ey, z: ez, w: w * 0.55, h: w * 0.85, yaw: a, pitch: 0.15, leaf, slot: i % 2, rgb });
+    cards.push({ x: ex, y: ey + 0.05 * s, z: ez, w: w * 0.48, h: w * 0.72, yaw: a + 1.1, pitch: 0.35, leaf, slot: (i + 1) % 2, rgb: pick(rnd, OAK_LEAF) });
+    cards.push({ x: mx, y: my + 0.1 * s, z: mz, w: w * 0.42, h: w * 0.62, yaw: a + 0.4, pitch: 0.1, leaf, slot: i % 2, rgb: pick(rnd, OAK_LEAF) });
   }
   if (age === 'mature') {
-    cards.push({ x: 0.15, y: H * 0.82, z: 0.05, w: 2.6, h: 1.8, yaw: 0.4, pitch: 0.12, leaf: 1, rgb: OAK_LEAF[0]! });
-    cards.push({ x: -0.1, y: H * 0.86, z: -0.08, w: 2.2, h: 1.6, yaw: 1.3, pitch: 0.08, leaf: 1, rgb: OAK_LEAF[1]! });
+    cards.push({ x: 0.1, y: H * 0.8, z: 0, w: 1.3, h: 1.7, yaw: 0.3, pitch: 0.1, leaf: 1, slot: 0, rgb: OAK_LEAF[0]! });
+    cards.push({ x: -0.05, y: H * 0.84, z: 0.05, w: 1.15, h: 1.5, yaw: 1.4, pitch: 0.08, leaf: 1, slot: 1, rgb: OAK_LEAF[1]! });
   }
   return { kind: 'oak', age, height: H, segs, cards };
 }
@@ -269,16 +287,46 @@ function palm(seed: number, age: TreeAge): TreeRecipe {
       yaw: a,
       pitch: 0.85,
       leaf: 3,
+      slot: 0,
       rgb: pick(rnd, PALM_LEAF),
     });
   }
   return { kind: 'palm', age, height: H, segs, cards };
 }
 
+/** Lake and coast broadleaf: taller than an oak, narrower, leaves hanging. Cottonwood / alder. */
+function alder(seed: number, age: TreeAge): TreeRecipe {
+  const s = age === 'sapling' ? 0.42 : 1;
+  const rnd = rng(seed ^ 0xa1d);
+  const H = 9.4 * s;
+  const spread = 2.7 * s;
+  const segs: Seg[] = [];
+  const cards: Card[] = [];
+  trunk(segs, age === 'sapling' ? 4 : 6, 0.72, H, 0.32 * s, 0.2 * s, 0.16 * s, ALDER_BARK);
+  if (age === 'mature') roots(segs, 4, 0.32, 0.9, ALDER_BARK, rnd);
+  const n = age === 'sapling' ? 4 : 7;
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.399963 + rnd() * 0.2;
+    const t = 0.48 + 0.32 * (i / Math.max(1, n - 1));
+    const y = H * t;
+    const L = spread * (0.7 + rnd() * 0.25);
+    const ox = Math.sin(t * 1.8) * 0.12 * s;
+    const ex = ox + Math.cos(a) * L;
+    const ez = Math.sin(a) * L;
+    const ey = y + L * 0.08;
+    segs.push({ ax: ox, ay: y, az: 0, bx: ex, by: ey, bz: ez, r0: 0.06 * s, r1: 0.02 * s, bark: ALDER_BARK });
+    const rgb = pick(rnd, BIRCH_LEAF);
+    cards.push({ x: ex, y: ey, z: ez, w: 0.7 * s, h: 1.15 * s, yaw: a, pitch: 0.55, leaf: 5, slot: i % 2, rgb });
+    cards.push({ x: ex, y: ey - 0.05 * s, z: ez, w: 0.6 * s, h: 1.0 * s, yaw: a + 1.2, pitch: 0.7, leaf: 5, slot: (i + 1) % 2, rgb });
+  }
+  return { kind: 'alder', age, height: H, segs, cards };
+}
+
 export function recipeFor(kind: LookKind, seed = 1, age: TreeAge = 'mature'): TreeRecipe {
   if (kind === 'pine') return pine(seed, age);
   if (kind === 'birch') return birch(seed, age);
   if (kind === 'palm') return palm(seed, age);
+  if (kind === 'alder') return alder(seed, age);
   return oak(seed, age);
 }
 
@@ -324,7 +372,7 @@ export function instanceTint(kind: LookKind, region: string, salt: number): { r:
     g *= 1 - j * 0.35;
     b *= 1 + j * 0.25;
   }
-  if (kind === 'oak' && (region === 'lake' || region === 'lighthouse')) {
+  if ((kind === 'oak' || kind === 'alder') && (region === 'lake' || region === 'lighthouse')) {
     r *= 1.14; g *= 1.08; b *= 0.88;
   } else if (kind === 'oak' && region === 'meadow') {
     r *= 1.05; g *= 1.03;

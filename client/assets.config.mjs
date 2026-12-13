@@ -57,6 +57,9 @@ export default {
     { match: /^assets\/painted\/(materials|crops)\/.+\.(jpg|png)$/, mode: 'etc1s', quality: 200 },
     // G4 particle flipbooks (fx/gpu-particles.ts): soft alpha → UASTC; no mips (frames would bleed into each other)
     { match: /^assets\/fx\/g4_.+\.png$/, mode: 'uastc', mips: false },
+    // GX-FOREST photo atlas: UASTC keeps the leaf alpha from smearing; the normal is linear.
+    { match: /^assets\/textures\/forest-atlas_nor\.png$/, mode: 'uastc', normal: true, maxPx: 1024 },
+    { match: /^assets\/textures\/forest-atlas\.png$/, mode: 'uastc', maxPx: 1024 },
     // anything new dropped into these folders is a WebGL texture too
     { match: /^assets\/(textures|terrain)\/.+\.(jpg|png)$/, mode: 'etc1s', quality: 200 },
   ],

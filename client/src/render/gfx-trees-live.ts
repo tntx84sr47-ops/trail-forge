@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildTreeArt } from './gfx/tree-art';
 import type { Species } from './gfx/tree-art-data.mjs';
-import { forestLookActive, lookTreeParts } from './forest-look'; // ==== GROK:forest ====
+import { forestLookActive, lookTreeParts, whenForestAtlas } from './forest-look'; // ==== GROK:forest ====
 
 /** LEAD (owner 2026-12-10: integrate everything ChatGPT made): the branched tree art (gfx/tree-art.ts: trunk + branches + crown clumps, palm fronds) replaces the
  *  Quaternius tree templates of the forest (pine, birch, common/oak, palm). Same instancing, same wind material, same impostors, same colliders and placement:
@@ -13,7 +13,7 @@ export const treeArtOn = (): boolean => typeof location === 'undefined' || new U
 const SPECIES: [RegExp, Species][] = [[/PineTree/i, 'pine'], [/BirchTree/i, 'birch'], [/CommonTree/i, 'oak'], [/PalmTree/i, 'palm']];
 const cache = new Map<string, { geo: THREE.BufferGeometry; mat: THREE.Material }[]>();
 
-export function artTreeParts(url: string, glb: { geo: THREE.BufferGeometry; mat: THREE.Material }[]): { geo: THREE.BufferGeometry; mat: THREE.Material }[] {
+export async function artTreeParts(url: string, glb: { geo: THREE.BufferGeometry; mat: THREE.Material }[]): Promise<{ geo: THREE.BufferGeometry; mat: THREE.Material }[]> {
   if (!treeArtOn()) return glb;
   const hit = SPECIES.find(([re]) => re.test(url));
   if (!hit || !glb.length) return glb;
@@ -26,6 +26,7 @@ export function artTreeParts(url: string, glb: { geo: THREE.BufferGeometry; mat:
     for (const ch of url) seed = (seed * 31 + ch.charCodeAt(0)) | 0;
     const n = Math.abs(seed) % 9973 + 1;
     if (look) {
+      await whenForestAtlas(); // ==== GROK:forest ==== photo atlas before the impostor bake
       const built = lookTreeParts(url, glb, n); // ==== GROK:forest ====
       if (built) {
         cache.set(key, built);

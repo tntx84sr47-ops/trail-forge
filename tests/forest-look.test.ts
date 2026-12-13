@@ -30,12 +30,11 @@ describe('GX-FOREST silhouettes', () => {
   });
 
   it('bark and leaves match the species', () => {
-    expect(barkLuma(birch)).toBeGreaterThan(0.65);
-    expect(barkLuma(pine)).toBeLessThan(0.4);
-    expect(barkLuma(oak)).toBeLessThan(barkLuma(birch));
+    expect(barkLuma(birch)).toBeGreaterThan(barkLuma(pine));
+    expect(barkLuma(birch)).toBeGreaterThan(barkLuma(oak));
     expect(pine.cards.every((c) => c.leaf === 2)).toBe(true);
     expect(oak.cards.every((c) => c.leaf === 1)).toBe(true);
-    expect(birch.cards.every((c) => c.leaf === 1)).toBe(true);
+    expect(birch.cards.every((c) => c.leaf === 4)).toBe(true);
     expect(palm.cards.every((c) => c.leaf === 3)).toBe(true);
     expect(palm.cards.length).toBeGreaterThan(8);
     expect(pine.segs.length).toBeGreaterThan(6);
@@ -56,6 +55,11 @@ describe('GX-FOREST silhouettes', () => {
     expect(kindFromUrl('./assets/nature/BirchTree_1.glb')).toBe('birch');
     expect(kindFromUrl('./assets/nature/CommonTree_1.glb')).toBe('oak');
     expect(kindFromUrl('./assets/nature/PalmTree_1.glb')).toBe('palm');
+    expect(kindFromUrl('alder://cottonwood')).toBe('alder');
+    const alder = recipeFor('alder', 4);
+    expect(alder.height).toBeGreaterThan(oak.height);
+    expect(crownRadius(alder)).toBeLessThan(crownRadius(oak));
+    expect(alder.cards.every((c) => c.leaf === 5)).toBe(true);
     expect(kindFromUrl('./assets/nature/Rock_1.glb')).toBeNull();
     expect(kindFromUrl('./assets/nature/Bush_1.glb')).toBeNull();
   });
@@ -158,7 +162,8 @@ describe('GX-FOREST wiring', () => {
     expect(wire).toContain('syncForestLook(');
     expect(wire).toContain('GROK:forest');
     expect(main).not.toContain('forest-look');
-    expect(live).toContain('lookTreeParts');
+    expect(live).toContain('whenForestAtlas');
+    expect(readFileSync('client/src/physics/logs-render.ts', 'utf8')).toContain('forestFelledLog');
     expect(live).toContain('forestLookActive');
     expect(glb).toContain('forestLook');
   });
