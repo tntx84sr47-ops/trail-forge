@@ -1,12 +1,13 @@
 {
-  "utc": "2026-12-13T12:09:14.051246Z",
-  "tip": "92888e3ba",
+  "utc": "2026-12-13T12:16:49.630794Z",
+  "tip": "a1e49c38e",
   "lead_judgment": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
     "toast": "FIXED",
     "device": "UNKNOWN",
-    "rein_short_arc": "PASS segs=3 meshes=6"
+    "rein_short_arc": "PASS segs=3",
+    "opaque": "PASS"
   },
   "metrics": {
     "clearSaddleM": 0.198,
