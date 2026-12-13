@@ -11,7 +11,7 @@ Refresh 2026-12-13 (America/New_York) (2026-12-13T17:18:15Z)
 Gather 0.076 · Craft 0.075 · Carry **0.103**/0.247 · H16 **16/16**
 
 ## W01
-R40 HOLD · residual **f–z** + **aa–az** + **ba–zz** + **ca–zz** + **aaa–ckd**
+R40 HOLD · residual **f–z** + **aa–az** + **ba–zz** + **ca–zz** + **aaa–cpb**
 
 ## Foreign tip
 #1484–#1488 LIVEOPS — mount CONTACT_HOLD unchanged
@@ -22,4 +22,4 @@ Off main.
 Public release **not** dispatched.
 
 ## Lead batch (2026-12-13T17:18:15Z)
-Main tip `769205d65`. CONTACT_HOLD. Vite :4851 200. Awaiting independent H16 visual review.
+Main tip `a97524644`. CONTACT_HOLD. Vite :4851 200. Awaiting independent H16 visual review.
