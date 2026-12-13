@@ -51,3 +51,32 @@ Proposals:
 3. `people-motion.ts` still is not in the tree. The blink, jaw and finger curl live in `cast-look.ts` on the names in `people-rig.json`.
 4. If the camp frame is over budget, use the mid LOD (~8.5k) past 8 m. The play camera stays on near so the face does not vanish.
 5. Check the same close-up on a real iPhone. SwiftShader's KTX2 path is not the phone's ASTC path.
+
+## 2026-12-13 — the see-through face, and real close-ups
+
+The giant translucent child on Adam's close-up was the old painted portrait. It is a transparent card that turns to face the camera. Cast look hid it once, then `setVisibleBody(true)` turned it back on every frame, so it floated in front of the new head and filled the picture. The card now stays hidden while cast look is on, and comes back with `?castlook=0`.
+
+The close camera was also standing behind the body. It now stands on the eye-bone's forward axis, so the shots are the face from the front and from a three-quarter, plus the hero's hand. Adam's hand sits against the vest, so that frame is the sleeve and the side of the hand rather than an open palm.
+
+The hat is no longer a copy of the scalp. It is its own crown and brim. Hair cards are longer and narrower, so they read as strands around the brim instead of a second helmet. The skin normal is a soft high-pass (the hard one blotched the cheek) and the light wraps with a warm scatter in the shadow. Eyes keep the baked iris. While a line is on screen, that person's jaw chats and they blink faster; a dialog the hero is only listening to opens the jaw a little.
+
+Phone path, 956x440, both on the near mesh:
+
+| | before | after |
+|---|---|---|
+| hero | 35,852 tris / 20 draws | 32,224 tris / 16 draws |
+| Adam | 18,320 tris / 6 draws | 32,849 tris / 16 draws |
+
+Baked levels: hero 32,224 / 8,559 / 1,899, Adam 32,849 / 8,754 / 2,058.
+
+Shots: `docs/shots/cast-hero-close-after-956x440.png` (front), `cast-hero-quarter-after-956x440.png`, `cast-hero-hands-after-956x440.png`, and the same three for Adam, plus the play pair.
+
+Still not a film character. The strands clump, Adam's fringe is heavy, and the scatter is a wrap in the shader, not a skin profile from a scan. These frames are SwiftShader.
+
+Proposals:
+
+1. A groom pass that keeps the eyes clear: shorter fringe, cards only at the sides and nape.
+2. A real scanned skin normal. This one is still derived, only gentler.
+3. Pose the fingers open for a hand close-up. The curl hides Adam's hand against the vest.
+4. Drive the same jaw and blink from `people-motion.ts` when that file exists. The amount is `talkOpen` in `cast-look-model.ts`.
+5. Look at the front close-up on a real iPhone before calling the skin finished.

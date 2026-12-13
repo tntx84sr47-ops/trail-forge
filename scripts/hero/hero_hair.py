@@ -157,7 +157,8 @@ def add_hair_cards(bm, bvh, shell_faces, deform, head_idx, mat_index, eye_center
         t.normalize()
         ang = 0.0 if is_low else math.radians(st["sweep_deg"]) * (0.4 + 0.6 * smoothstep((crown.y - p.y) / 0.10)) + math.radians(rng.uniform(-12, 12))
         t = (t * math.cos(ang) + nrm.cross(t) * math.sin(ang)).normalized()
-        width = (0.020 + 0.010 * rng.random()) * (0.8 + 0.5 * up)
+        base_w = st.get("width")
+        width = ((base_w if base_w else 0.020) + (0.004 if base_w else 0.010) * rng.random()) * (0.8 + 0.5 * up)
         K = 3 if length < 0.03 else 5
         pts = []
         pos, tt = p.copy(), t.copy()

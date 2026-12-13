@@ -201,9 +201,9 @@ def skin_normal_from(albedo) -> object:
     px = np.array(albedo.pixels[:], dtype=np.float32).reshape(h, w, 4)
     lum = px[:, :, :3].mean(axis=2)
     blur = lum.copy()
-    for shift in (2, 4, 8):
+    for shift in (4, 10, 24):
         blur = 0.5 * blur + 0.25 * np.roll(blur, shift, 0) + 0.25 * np.roll(blur, shift, 1)
-    height = np.clip((lum - blur) * 4.0, -1, 1)
+    height = np.clip((lum - blur) * 0.9, -0.35, 0.35)
     # Pore roughness in alpha (same image). Smooth skin stays lower, pores higher.
     rough = np.clip(0.38 + np.abs(height) * 0.55, 0.32, 0.82)
     return _image("PeopleSkinN", _normal_from(height), "Non-Color", rough)
@@ -229,7 +229,7 @@ def apply_pbr(who: str, _maps: dict | None = None) -> None:
             paint_pbr(mat, color, leather_n, 0.55, 0.0, 0.4)
             _albedo(mat, leather)
         elif base in ("H_Skin", "H_Hands") and color:
-            paint_pbr(mat, color, skin_n, 0.48, 0.0, 0.32)
+            paint_pbr(mat, color, skin_n, 0.48, 0.0, 0.12)
             _albedo(mat, skin)
         elif base == "H_Teeth" and color:
             paint_pbr(mat, color, skin_n, 0.32, 0.0, 0.05)
@@ -528,7 +528,6 @@ def add_vest_and_hat(body) -> None:
     me = body.data
     idx = {m.name.split(".")[0]: i for i, m in enumerate(me.materials) if m}
     shirt = idx.get("H_Shirt")
-    hair = idx.get("H_Hair")
     if shirt is None:
         return
     vest_mat = g.material("H_Vest", (0.29, 0.17, 0.10, 1), 0.8)
@@ -551,34 +550,68 @@ def add_vest_and_hat(body) -> None:
             for v in f.verts:
                 v.co += v.normal * 0.016
         # Closed vest. An open centre was the pale shirt stripe.
-    if hair is not None:
-        hair_faces = [f for f in bm.faces if f.material_index == hair]
-        if len(hair_faces) > 30:
-            before = set(bm.faces)
-            bmesh.ops.duplicate(bm, geom=hair_faces)
-            newf = [f for f in bm.faces if f not in before]
-            boundary = set()
-            for f in newf:
-                f.material_index = hi
-                for v in f.verts:
-                    v.co += v.normal * 0.012
-                for e in f.edges:
-                    if e.is_boundary:
-                        boundary.add(e)
-            # A short brim: extrude the lower boundary outward.
-            zs = sorted(v.co.z for f in newf for v in f.verts)
-            z_cut = zs[len(zs) // 4]
-            brim_edges = [e for e in boundary if e.is_valid and (e.verts[0].co.z + e.verts[1].co.z) * 0.5 < z_cut]
-            if len(brim_edges) > 6:
-                ret = bmesh.ops.extrude_edge_only(bm, edges=brim_edges)
-                extruded = [e for e in ret["geom"] if isinstance(e, bmesh.types.BMVert)]
-                for v in extruded:
-                    v.co.z -= 0.004
-                    v.co.y -= 0.035 * (1 if v.co.y < 0 else 0.4)
-                    v.co.x *= 1.15
-                for f in bm.faces:
-                    if f.is_valid and any(v in extruded for v in f.verts) and f.material_index != hi:
-                        f.material_index = hi
+    # A separate crown and brim. Copying the scalp made a second hair helmet.
+    deform = bm.verts.layers.deform.verify()
+    head_i = {g.name: g.index for g in body.vertex_groups}.get("head")
+    scalp = [v.co for v in bm.verts if head_i is not None and v[deform].get(head_i, 0.0) > 0.6]
+    if len(scalp) > 30:
+        top = max(c.z for c in scalp)
+        cap = [c for c in scalp if c.z > top - 0.025]
+        cx = sum(c.x for c in cap) / len(cap)
+        cy = sum(c.y for c in cap) / len(cap)
+        child = top < 1.2
+        crown_r = 0.055 if child else 0.092
+        crown_h = 0.038 if child else 0.058
+        brim_r = 0.095 if child else 0.168
+        drop = 0.012 if child else 0.018
+        base_z = top - 0.008
+        segs = 18
+        made = []
+        def ring(rad: float, z: float):
+            out = []
+            for i in range(segs):
+                a = (i / segs) * math.tau
+                v = bm.verts.new((cx + math.cos(a) * rad, cy + math.sin(a) * rad, z))
+                if head_i is not None:
+                    v[deform][head_i] = 1.0
+                out.append(v)
+                made.append(v)
+            return out
+        low = ring(crown_r * 0.96, base_z)
+        mid = ring(crown_r, base_z + crown_h * 0.5)
+        high = ring(crown_r * 0.62, base_z + crown_h)
+        tip = bm.verts.new((cx, cy, base_z + crown_h + 0.01))
+        if head_i is not None:
+            tip[deform][head_i] = 1.0
+        made.append(tip)
+        brim = []
+        for i in range(segs):
+            a = (i / segs) * math.tau
+            # Blender front is -Y, so the brim dips toward the face.
+            face = max(0.0, -math.sin(a))
+            v = bm.verts.new((cx + math.cos(a) * brim_r, cy + math.sin(a) * brim_r, base_z - drop * (0.25 + face)))
+            if head_i is not None:
+                v[deform][head_i] = 1.0
+            brim.append(v)
+            made.append(v)
+        hat_faces = []
+        def quad(a, b, c, d):
+            f = bm.faces.new((a, b, c, d))
+            f.material_index = hi
+            hat_faces.append(f)
+        for i in range(segs):
+            j = (i + 1) % segs
+            quad(low[i], low[j], mid[j], mid[i])
+            quad(mid[i], mid[j], high[j], high[i])
+            f = bm.faces.new((high[i], high[j], tip))
+            f.material_index = hi
+            hat_faces.append(f)
+            quad(low[i], brim[i], brim[j], low[j])
+        bm.normal_update()
+        centre = Vector((cx, cy, base_z + crown_h * 0.4))
+        for f in hat_faces:
+            if f.normal.dot(f.calc_center_median() - centre) < 0:
+                f.normal_flip()
     bm.to_mesh(me)
     bm.free()
 
@@ -824,15 +857,15 @@ def build_master(who: str, preset: str) -> Path:
     def fewer(*a, **k):
         # Cards lie on the scalp (low lift) and overlap. Standing them up read as spikes.
         if who == "adam":
-            k["count"] = 260
-            k["fringe"] = 48
-            k["low"] = 80
-            k["style"] = dict(top_len=0.055, side_len=0.028, front_len=0.032, sweep_deg=14.0, lift=0.006)
+            k["count"] = 340
+            k["fringe"] = 64
+            k["low"] = 110
+            k["style"] = dict(top_len=0.085, side_len=0.042, front_len=0.048, sweep_deg=16.0, lift=0.004, width=0.009)
         else:
-            k["count"] = 460
-            k["fringe"] = 80
-            k["low"] = 140
-            k["style"] = dict(top_len=0.105, side_len=0.048, front_len=0.052, sweep_deg=20.0, lift=0.010)
+            k["count"] = 520
+            k["fringe"] = 90
+            k["low"] = 160
+            k["style"] = dict(top_len=0.16, side_len=0.07, front_len=0.062, sweep_deg=22.0, lift=0.006, width=0.011)
         return hh_cards(*a, **k)
 
     hh_cards = hh.add_hair_cards
@@ -872,18 +905,6 @@ def build_master(who: str, preset: str) -> Path:
     parts = split_materials(body)
     parts = split_hands(parts)
     tile_cloth_uvs(parts)
-    if who == "adam":
-        cap = next((o for o in parts if o.name.split(".")[0] == "H_Hat"), None)
-        if cap and cap.type == "MESH":
-            # A small cap, not a sphere. Ginger hair stays visible at the nape.
-            me = cap.data
-            zs = [v.co.z for v in me.vertices]
-            if zs:
-                top = max(zs)
-                for v in me.vertices:
-                    v.co.x *= 0.82
-                    v.co.y *= 0.72
-                    v.co.z = top - (top - v.co.z) * 0.55
     master = Path(f"/tmp/people-{who}.blend")
     bpy.ops.wm.save_as_mainfile(filepath=str(master), compress=True)
     return master
@@ -897,7 +918,7 @@ def lod_export(who: str, master: Path, tier: str, ratio: float, edge: int, drop:
     objects = meshes_of(arm)
     if drop:
         objects = drop_named(objects, drop)
-    protect = {"H_Eye", "H_Teeth", "H_Brows", "H_Hands", "H_Lashes"} if tier == "near" else set()
+    protect = {"H_Eye", "H_Teeth", "H_Brows", "H_Hands", "H_Lashes", "H_Hat"} if tier == "near" else set()
     decimate_all(objects, ratio, protect)
     scale_images(edge)
     objects = meshes_of(arm)

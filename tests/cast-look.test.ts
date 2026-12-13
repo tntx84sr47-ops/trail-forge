@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CAST_BUDGET, castLookOn, castTier } from '../client/src/actors/cast-look-model.ts';
+import { CAST_BUDGET, castLookOn, castTier, talkOpen } from '../client/src/actors/cast-look-model.ts';
 
 describe('cast look', () => {
   it('is the default, and stays off for the old sculpt and the hero-review URLs', () => {
@@ -20,6 +20,13 @@ describe('cast look', () => {
     expect(castTier(10, 'far', false)).toBe('mid');
     expect(castTier(5, 'mid', false)).toBe('near');
     expect(castTier(3, 'near', true)).toBe('far');
+  });
+
+  it('opens the jaw while someone is speaking and keeps a small idle otherwise', () => {
+    expect(talkOpen(false, false, 0)).toBe(0);
+    expect(talkOpen(true, false, 236)).toBeGreaterThan(0.2);
+    expect(talkOpen(false, true, 596)).toBeGreaterThan(0.05);
+    expect(talkOpen(false, true, 596)).toBeLessThan(talkOpen(true, false, 236));
   });
 
   it('caps the near hero inside the phone band and under the old play-camera art', () => {

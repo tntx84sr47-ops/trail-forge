@@ -577,11 +577,12 @@ export function createHeroStylized(textures?: HeroTextures): CharacterRig {
     poser,
     setVisibleBody(v) {
       hips.visible = v;
-      if (faceBillboard) faceBillboard.visible = v;
+      // The painted portrait is a camera-facing card. Cast look hides it; do not turn it back on.
+      if (faceBillboard && !faceBillboard.userData.castHidden) faceBillboard.visible = v;
     },
     update(dt, camera) {
       poser.update(dt);
-      if (faceBillboard && camera && faceBillboard.visible) {
+      if (faceBillboard && camera && faceBillboard.visible && !faceBillboard.userData.castHidden) {
         headC.set(0, 0.1, 0);
         headP.localToWorld(headC);
         root.worldToLocal(headC);
@@ -795,11 +796,12 @@ export function createAdamCompanion(textures?: AdamTextures): CharacterRig {
     },
     setVisibleBody(v) {
       hips.visible = v;
-      if (faceBillboard) faceBillboard.visible = v;
+      // The painted portrait is a camera-facing card. Cast look hides it; do not turn it back on.
+      if (faceBillboard && !faceBillboard.userData.castHidden) faceBillboard.visible = v;
     },
     update(dt, camera) {
       poser.update(dt);
-      if (faceBillboard && camera && faceBillboard.visible) {
+      if (faceBillboard && camera && faceBillboard.visible && !faceBillboard.userData.castHidden) {
         headC.set(0, 0.08, 0);
         headP.localToWorld(headC);
         root.worldToLocal(headC);
