@@ -378,3 +378,45 @@ Shots: `docs/shots/phone-night-sky-{on,off}-956x440.png`, `phone-night-lake-*`, 
 2. WORLD meadow firefly sockets.
 3. Keep forest air on the ART lane.
 4. Scissor FLOW3 mirror to water AABB (FLOW3 leftover).
+
+# GFX phone living world (GX-LIFE) — 2026-12-13
+
+Stacked on #1547 (NIGHT). Toggle `?life=0`. No NPC humans / forest / WORLD terrain. 0 new `main.ts` lines (sky.ts hook after NIGHT).
+
+## What changed
+
+1. **Bird flocks.** One InstancedMesh boid flock (day birds / night bats). Flush from bushes when hero or horse comes within 11 m; chirp sting on flush. Hide in rain/storm.
+2. **Lake life.** Episodic fish jump + RingGeometry splash (FLOW3-friendly, not a second water pass); splash bank sting. Day dragonflies/butterflies as Points near water and meadows (night fireflies stay on NIGHT).
+3. **Distant fauna.** Low-poly deer/hares InstancedMesh; flee beyond 28 m approach. Day meadows; rare night silhouette; hide in rain.
+4. **Tod / weather / sound.** Pure gates in `phone-life-model.ts`; existing animal-bird / splash banks (owl path via NIGHT bats). Soft / Low / `?life=0` off.
+
+## Costs (956×440, `?gpu=1&world=2`, High)
+
+| Shot | On draws/tris | Off draws/tris | Shift |
+|---|---|---|---|
+| Day meadow (flock+insects+fauna) | 123 / 769406 | 115 / 767988 | 1.13 |
+| Lake fish jump | 63 / 273398 | 60 / 273744 | 2.18 |
+| Night bats | 64 / 273914 | 62 / 273858 | 0.96 |
+
+Steady life extras = **≤3 draws** (flock + insects + fauna); fish ring is episodic (+1 while the splash lives). Reported extraDraws=3 / extraTris≈104.
+
+## Still weak
+
+1. Birds are triangle silhouettes, not wing-flap skinned meshes.
+2. Fish jump is a ring + audio, not a leaping mesh.
+3. Fauna are low-poly impostors without authored meadow sockets.
+4. Owl hoot rides the NIGHT bank; bats reuse the flock mesh with a dark tint.
+
+## How to see it
+
+High, `?gpu=1`, clear day near bushes — a flock lifts when you walk up; insects near the lake. Clear night — bats in the sky. Add `?life=0`.
+
+Shots: `docs/shots/phone-life-day-{on,off}-956x440.png`, `phone-life-fish-*`, `phone-life-night-*`.
+
+## Suggestions
+
+1. Authored bush flush sockets from WORLD undergrowth points.
+2. A 2-tri wing flap atlas when art lands (still 1 draw).
+3. Keep NPC humans and forest air on their lanes — do not merge into LIFE.
+4. Scissor FLOW3 mirror to water AABB (FLOW3 leftover).
+5. Soft looping meadow amb bed when an asset exists.
