@@ -1,21 +1,41 @@
 {
+<<<<<<< HEAD
   "utc": "2026-12-13T01:12:00.000Z",
   "executor": "Cursor Lead (direct; cloud GIS Task not visible)",
   "files": {
+=======
+  "utc": "2026-12-13T01:05:00.000Z",
+  "workBranch": "cursor/w01-hist-geo-gis-d20c",
+  "downloads_offrepo": {
+>>>>>>> e998c2d03 (w01: Florentia GIS receipt — municipal downloads, hashes, REJECT R40 placement)
     "scavi_archeologici.zip": {
       "url": "https://datigis.comune.fi.it/shp/scavi_archeologici.zip",
       "http": 200,
       "bytes": 2526290,
       "sha256": "d16a6e32086ae1b7c3244fc0e8ff4ec55ce787aa22f147f5af21f687f8bc20e7",
+<<<<<<< HEAD
       "catalogueBytesMatch": true,
       "catalogueHashNote": "catalogue listed c1eadf14… — different digest family; independent sha256 above"
+=======
+      "sha1": "c1eadf14ee0359c7c7871b74113610a1a0500b34",
+      "catalogue_hash_match": true,
+      "committed": false,
+      "local_path": "/tmp/w01-florentia-gis/downloads/scavi_archeologici.zip"
+>>>>>>> e998c2d03 (w01: Florentia GIS receipt — municipal downloads, hashes, REJECT R40 placement)
     },
     "scavi_archeologici.kmz": {
       "url": "https://datigis.comune.fi.it/kml/scavi_archeologici.kmz",
       "http": 200,
       "bytes": 1896371,
       "sha256": "ad3271061ae024b4bd8dc41a58132379438f3e40b81c956eaacb5f5880535433",
+<<<<<<< HEAD
       "catalogueBytesMatch": true
+=======
+      "sha1": "a736cc9ac924cde7464ce057dd013c96f6c82752",
+      "catalogue_hash_match": true,
+      "committed": false,
+      "local_path": "/tmp/w01-florentia-gis/downloads/scavi_archeologici.kmz"
+>>>>>>> e998c2d03 (w01: Florentia GIS receipt — municipal downloads, hashes, REJECT R40 placement)
     },
     "MDT_LIDAR_2023_ASCII.zip": {
       "url": "https://datigis.comune.fi.it/grid/MDT_LIDAR_2023_ASCII.zip",
@@ -23,7 +43,46 @@
       "bytes": 922675701,
       "sha256": "0b9cf01ac0a194b65f3270230d59a055bf154d6665f1e1af03382e57b53db66d",
       "committed": false,
+<<<<<<< HEAD
       "reason": "bulk ASCII grid kept off-repo"
+=======
+      "local_path": "/tmp/w01-florentia-gis/downloads/MDT_LIDAR_2023_ASCII.zip",
+      "note": "Bulk DTM \u2014 hashes only in git"
+    }
+  },
+  "staging_committed": {
+    "LEAD-PATH-ACK.md": {
+      "bytes": 1872,
+      "sha256": "7ea3421966582ad201d24dd27fbf8dbb268ed934ef6b749190583169ab49ae1e"
+    },
+    "SOURCES.json": {
+      "bytes": 2768,
+      "sha256": "74a78c4c98e3f5bb9a1ebf7a241509c6c4255e6cc65e594ba138e97087a5fb56"
+    },
+    "crs_probe.json": {
+      "bytes": 4500,
+      "sha256": "26d774ac4f49a2a917d705a8afe7010f5912ef35ac27d39d43bad3f35c1a7d69"
+    },
+    "dtm_florentia_core_tile_ids.json": {
+      "bytes": 1342,
+      "sha256": "0816d12c613054077349eb03f8c2e482bae5bb620e423ed405c0f9cffee04224"
+    },
+    "slices/scavi_archeologici_florentia_core_epsg3003.geojson": {
+      "bytes": 491993,
+      "sha256": "0efb1f763fb426005ab1a90eb3f3ff76ca55521a1c7806f95de8151ff0de9031"
+    },
+    "slices/scavi_aree_florentia_core_epsg3003.geojson": {
+      "bytes": 387834,
+      "sha256": "f667ff5dea83dc05f7c3afd1e44dc50d1f73af09a72fd6b3018fc6d430d0551d"
+    },
+    "slices/scavi_punti_florentia_core_epsg3003.geojson": {
+      "bytes": 105572,
+      "sha256": "319cd084ee84ab840e2adb981c1c9a15bc9dccefcb5e791abcdfab4d9da914d5"
+    },
+    "RECEIPT.md": {
+      "bytes": 4735,
+      "sha256": "afb5218d0012ab34ee290231992140c6cff383c0fcb69959fbf212b0fa59c0c2"
+>>>>>>> e998c2d03 (w01: Florentia GIS receipt — municipal downloads, hashes, REJECT R40 placement)
     }
   }
 }

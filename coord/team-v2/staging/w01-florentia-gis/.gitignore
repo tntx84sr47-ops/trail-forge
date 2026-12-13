@@ -1,0 +1,14 @@
+# Never commit bulk municipal rasters / raw archives
+*.zip
+*.ASC
+*.asc
+*.kmz
+*.shp
+*.shx
+*.dbf
+*.prj
+*.qpj
+*.tif
+*.tiff
+raw/
+downloads/

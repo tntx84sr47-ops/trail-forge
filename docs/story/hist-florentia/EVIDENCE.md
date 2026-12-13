@@ -1,0 +1,26 @@
+# hist-florentia — evidence ledger (W01)
+
+**Branch:** `cursor/w01-hist-geo-gis-d20c`  
+**Epoch (proposed canon):** 117–145 CE · FLOR-B01 design snapshot AD130 (**movable**, not surveyed)
+
+## GIS receipts
+
+Primary download/CRS receipt:  
+`coord/team-v2/staging/w01-florentia-gis/RECEIPT.md`
+
+| Dataset | Licence | Native CRS | Staging |
+|---|---|---|---|
+| Comune FI archaeology D.6407 | CC BY 4.0 | EPSG:3003 | `…/slices/*_epsg3003.geojson` |
+| Comune FI DTM LiDAR 2023 D.7683 | CC BY 4.0 | EPSG:6707 (file X=E Y=N) | tile IDs + zip sha256 only |
+
+## Dating / tags
+
+- Municipal archaeology catalogue: publications **through 2007**.
+- Source DBF `crono_*` = modern excavation years → exported features tagged `epoch_tag=unknown` until a Roman-period attribution pass.
+- Modern LiDAR DTM is a **base surface only**; Roman surface correction is a separate layer (not in this receipt).
+
+## Placement status
+
+- EPSG:3003↔6707 authoritative grid `35160622_47161840_R40_F00.gsb`: **missing** → `best_available=False`.
+- Ballpark residual class **~75.95 m** → **REJECTED** for FLOR-B01 anchoring.
+- **No invented GPS anchors.** Second Lead ACK required before any fixed survey tie.
