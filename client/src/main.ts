@@ -101,6 +101,7 @@ import { watchSaveVersionLine } from './ui/save-version-line'; // ==== LIVEOPS =
 import { Ambience } from './audio/ambience';
 import { atmosphere, installHeightFog, updateFireGlow, fireGlowVisible, timeGrade, updateGrade, updateSunGlow, gradeState } from './render/atmosphere';
 import { installPhoneLight, syncPhoneLight } from './render/phone-light.ts'; // ==== GROK:light ====
+import { installPhoneFire, syncPhoneFire } from './render/phone-fire.ts'; // ==== GROK:fire ====
 import { syncPhoneWater } from './render/phone-water.ts'; // ==== GROK:water ====
 import { syncPhoneGround } from './render/phone-ground.ts'; // ==== GROK:ground ====
 import { fx } from './render/fx';
@@ -439,9 +440,11 @@ let lastGovQuality = '';
 
 installHeightFog();
 installPhoneLight(); // ==== GROK:light ==== silhouette rim + ground wrap, no extra pass (?light=0 off)
+installPhoneFire(); // ==== GROK:fire ==== campfire fill in the same lighting chunk (?fire=0 off)
 
 /** R5 lighting/atmosphere (valley fog, golden-hour palette, fire glow, softer sun shadows): off on Low and in battery saver. */
 const fireWorld = new THREE.Vector3();
+const fireFillPos = new THREE.Vector3();
 function atmosphereOn(): boolean {
   return gfx.p.atmosphere;
 }
@@ -1835,6 +1838,9 @@ function frame(now: number) {
       flame.scale.set(flick, 0.85 + flick * 0.3, flick);
       const tod = game.state.timeOfDay;
       const duskK = tod < 0.22 || tod > 0.78 ? 1 : tod < 0.32 || tod > 0.68 ? 0.5 : 0;
+      fire.getWorldPosition(fireFillPos);
+      fireFillPos.y += 0.55;
+      syncPhoneFire(game.state.quality, gfx.p.soft, timeGrade(tod, game.state.weather).night, fireFillPos, camRig.camera.position, flick, location.search); // ==== GROK:fire ====
       let glowScreen: { x: number; y: number; scale: number } | null = null;
       if (atmosphereOn()) {
         fire.getWorldPosition(fireWorld);
