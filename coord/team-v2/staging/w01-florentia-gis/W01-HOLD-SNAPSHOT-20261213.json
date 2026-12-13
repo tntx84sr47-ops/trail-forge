@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-13T10:45Z",
+  "branch": "cursor/w01-hist-geo-gis-d20c",
+  "tip": "493884a28c58d1410f73b3ac9ce8e34b15f0bc48",
+  "gates": {
+    "R40_grid": "HOLD \u2014 specialist ask staged",
+    "FLOR_B01_GPS": "NOT approved",
+    "design_overlays": "present movable AD130 fiction"
+  },
+  "next": [
+    "install R40 gsb via specialist path",
+    "re-run crs_probe residuals",
+    "only then local origin"
+  ]
+}
