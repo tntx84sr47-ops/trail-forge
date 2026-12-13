@@ -1,0 +1,44 @@
+[
+  {
+    "url": "https://cdn.proj.org/it_ign_R40.json",
+    "ok": false,
+    "status": 404,
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "url": "https://cdn.proj.org/it_ign_R40.tif",
+    "ok": false,
+    "status": 404,
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "url": "https://github.com/OSGeo/PROJ-data/raw/master/it_ign/it_ign_R40.tif",
+    "ok": false,
+    "status": 404,
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "url": "https://raw.githubusercontent.com/OSGeo/PROJ-data/master/it_ign/it_ign_R40.tif",
+    "ok": false,
+    "status": 404,
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "url": "https://cdn.jsdelivr.net/gh/OSGeo/PROJ-data@master/it_ign/it_ign_R40.tif",
+    "ok": false,
+    "status": 404,
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "url": "https://media.githubusercontent.com/media/OSGeo/PROJ-data/master/it_ign/it_ign_R40.tif",
+    "ok": false,
+    "status": 404,
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "url": "https://api.github.com/repos/OSGeo/PROJ-data/contents/it_ign",
+    "ok": false,
+    "status": 404,
+    "error": "HTTP Error 404: Not Found"
+  }
+]

@@ -85,3 +85,11 @@ Extended CDN/vendor path sweep (Regione Toscana Geoscopio DTM/R40, geoportale.re
 - Artifact: `R40-VENDOR-PROBE2-20261213.json`.
 - Gate unchanged: missing `35160622_47161840_R40_F00.gsb` → FLOR-B01 GPS **NOT** approved (~76m ballpark REJECT).
 
+## R40 PROJ-data / cdn.proj probe 3 (2026-12-13 Lead)
+
+- `cdn.proj.org/it_ign_R40.{json,tif}` → **404**
+- `OSGeo/PROJ-data` `it_ign/` path → **404** (directory absent on master)
+- jsDelivr / raw.githubusercontent / media.githubusercontent mirrors → **404**
+- Artifact: `R40-PROJDATA-PROBE-20261213.json`
+- Gate unchanged: FLOR-B01 GPS **NOT** approved.
+
