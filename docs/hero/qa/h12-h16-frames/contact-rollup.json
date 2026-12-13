@@ -1,6 +1,6 @@
 {
   "utc": "2026-12-13T05:45:00.000Z",
-  "tip": "PENDING_LAND",
+  "tip": "fc2215a57",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -21,7 +21,7 @@
       "gapHandAdamLegs": 0.101,
       "gapHandAdamTorso": 0.247,
       "gapHandAdam": 0.249,
-      "spreadNote": "±139 lock; LEGS_HANG 0.37; BACK_FRAC 0.015; legs 0.101"
+      "spreadNote": "\u00b1139 lock; LEGS_HANG 0.37; BACK_FRAC 0.015; legs 0.101"
     },
     "mount": {
       "reinProbe": {
@@ -35,7 +35,7 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Sweep: withers 0.267 @ 0.41/1.51; rein 0.17; BACK 0.015 → legs 0.101; contact HOLD.",
+  "note": "Sweep: withers 0.267 @ 0.41/1.51; rein 0.17; BACK 0.015 \u2192 legs 0.101; contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
