@@ -483,7 +483,7 @@ export function createHorseMesh(): THREE.Group {
   placeLeg(-0.5, -0.24, 3, true);
 
   // Western trail tack (turnaround)
-  const blanket = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.58, 2, 2, 2), blanketC));
+  const blanket = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.07, 0.48, 2, 2, 2), blanketC)); // H16: slightly narrower under saddle
   blanket.position.set(-0.05, 1.55, 0);
   // H16: narrower lateral saddle (Z 0.34 was 0.42) so locked thigh wrap clears the box without riderLift chase
   const saddle = addShadow(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.34, 2, 2, 2), leather));
