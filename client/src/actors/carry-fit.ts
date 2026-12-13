@@ -20,7 +20,7 @@ export const LEGS_HANG = 0.37; // pair with LA80 — raise child into under-fore
 /** Metres behind facing as a fraction of carrier height.
  * Pose owns cradle contact now — mild behind-neck seat (keep 0.006; 0.005 did not help legs). */
 /** Mild behind-neck seat — 0.015 best torso/legs in sweep; 0.0145 plateau. */
-const BACK_FRAC = 0.02; // with LA80 shelf — pull child into under-forearm nest
+const BACK_FRAC = 0.025; // with LA80 shelf — deeper nest (0.02→0.025)
 
 
 
