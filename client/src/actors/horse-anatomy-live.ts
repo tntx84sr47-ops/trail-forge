@@ -39,11 +39,11 @@ function palette(coat: string): HorseAnatomyPalette {
 
 /** Mount (or re-mount after a coat change) on one horse mesh; `coat` null = identity unknown (bay).
  *  `distance` picks the phone LOD (mid past ~16 m). The horse you are riding stays on the near sculpt. */
-export function mountOn(m: THREE.Group, coat: string | null = null, socks = false, distance = 0, mounted = false): void {
+export function mountOn(m: THREE.Group, coat: string | null = null, socks = false, distance = 0, mounted = false, focus = true): void {
   if (!on()) return;
   const a = m.userData.anatomyAnchors as HorseAnatomyAnchors | undefined;
   if (!a) return;
-  const detail = horseDetail(distance, mounted, m.userData.horseDetail as HorseDetail | undefined, artLite());
+  const detail = horseDetail(distance, mounted, m.userData.horseDetail as HorseDetail | undefined, artLite(), undefined, focus);
   m.userData.horseDetail = detail;
   const key = `${coat ?? 'bay'}${socks ? '|socks' : ''}|${detail}`;
   if (m.userData.anatomyKey === key) return;
@@ -71,11 +71,16 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   }
   if (socks) paintSocks(a);
   articulateLegs(m, a);
-  splitLoin(m);
+  if (detail !== 'far') splitLoin(m);
   rigHorseHair(m, a, palette(coat ?? 'bay')); // ==== LEAD ==== L5c mane sway + sculpted tail
-  paintHorseFx(m, a);
+  if (detail !== 'far') paintHorseFx(m, a);
+  else clearHorseFace(m);
+  if (detail === 'far') m.traverse((o) => { const me = o as THREE.Mesh; if (me.isMesh) me.castShadow = false; });
   batchRig(m);
-  sheenHorse(m);
+  if (detail === 'far') {
+    const batch = m.userData.rigBatch as { meshes?: { castShadow: boolean }[] } | undefined;
+    for (const sk of batch?.meshes ?? []) sk.castShadow = false;
+  } else sheenHorse(m);
   horseAnatomyStats.mounted++;
   horseAnatomyStats.detail = detail;
   let tris = 0;
@@ -90,6 +95,10 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   m.userData.horseTris = tris;
   const batch = m.userData.rigBatch as { meshes?: unknown[] } | undefined;
   horseAnatomyStats.batches = batch?.meshes?.length ?? 0;
+  if (typeof window !== 'undefined') {
+    const bag = ((window as unknown as { __tfHorseLods?: Record<string, { tris: number; batches: number }> }).__tfHorseLods ??= {});
+    bag[detail] = { tris, batches: horseAnatomyStats.batches };
+  }
   if (m.userData.rigBatch) horseAnatomyStats.rebuilt++;
 }
 
@@ -296,10 +305,10 @@ function flexKnees(m: THREE.Group): void {
 }
 
 /** After paintHorse, once per horse per frame (cheap: a key compare). `distance` is metres to the camera. */
-export function syncHorseAnatomy(m: THREE.Group, h: HorseState, distance = 0): void {
+export function syncHorseAnatomy(m: THREE.Group, h: HorseState, distance = 0, focus = true): void {
   if (!on()) return;
   const id = horseIdentityFor(h);
-  mountOn(m, id?.coat ?? null, id?.marking === 'socks', distance, !!h.mounted);
+  mountOn(m, id?.coat ?? null, id?.marking === 'socks', distance, !!h.mounted, focus);
   const a = m.userData.anatomyAnchors as HorseAnatomyAnchors | undefined;
   if (a && m.userData.anatomyKey) wetCoat(m, a, Math.min(0.1, Math.max(0.001, (performance.now() - ((m.userData.wetAt as number | undefined) ?? performance.now() - 16)) / 1000)));
   m.userData.wetAt = performance.now();

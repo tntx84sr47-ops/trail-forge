@@ -6,6 +6,7 @@ import {
   gaitWeights,
   hoofAt,
   horseDetail,
+  horseFarOn,
   horseQuery,
   leadOffset,
   riderHands,
@@ -248,15 +249,23 @@ describe('horse gaits', () => {
     expect(horseDetail(4, true, undefined, false, '')).toBe('near');
     expect(horseDetail(30, true, undefined, false, '')).toBe('near');
     expect(horseDetail(6, false, undefined, false, '')).toBe('near');
-    expect(horseDetail(22, false, undefined, false, '')).toBe('mid');
-    expect(horseDetail(14, false, 'mid', false, '')).toBe('mid');
-    expect(horseDetail(8, false, 'mid', false, '')).toBe('near');
+    expect(horseDetail(22, false, undefined, false, '')).toBe('near');
+    expect(horseDetail(22, false, undefined, false, '', false)).toBe('far');
+    expect(horseDetail(14, false, 'mid', false, '?horselod=0', false)).toBe('mid');
+    expect(horseDetail(8, false, 'mid', false, '?horselod=0', false)).toBe('near');
     expect(horseDetail(4, true, undefined, true, '')).toBe('mid');
     expect(horseDetail(4, true, undefined, true, '?horselod=near')).toBe('near');
     expect(horseQuery('?horsegait=0').gait).toBe(false);
     expect(horseQuery('').gait).toBe(true);
     expect(horseQuery('?horselod=mid').lod).toBe('mid');
-    expect(horseQuery('?horselod=0').lod).toBe('near');
+    expect(horseQuery('?horselod=far').lod).toBe('far');
+    expect(horseQuery('?horselod=0').lod).toBe(null);
+    expect(horseFarOn('')).toBe(true);
+    expect(horseFarOn('?horselod=0')).toBe(false);
+    expect(horseDetail(6, false, undefined, false, '', false)).toBe('far');
+    expect(horseDetail(6, false, undefined, false, '', true)).toBe('near');
+    expect(horseDetail(6, false, undefined, false, '?horselod=0', false)).toBe('near');
+    expect(horseDetail(22, false, undefined, false, '?horselod=0', false)).toBe('mid');
   });
 
   it('a left lead mirrors canter and gallop, and a turn eases into it', () => {

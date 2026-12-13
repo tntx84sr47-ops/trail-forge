@@ -5,7 +5,8 @@ import type {Surface} from './anatomy-surface.ts';
 import {actorSurfaceMaterial,splitAngularUVSeam} from './actor-surface-material.ts';
 import type {ActorSurfaceKind} from './actor-surface-maps.ts';
 type Detail='near'|'mid';
-export function anatomicalMesh(s:Surface,roughness=.83,kind?:ActorSurfaceKind,detail:Detail='near'):THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>{
+type HorseDetail='near'|'mid'|'far';
+export function anatomicalMesh(s:Surface,roughness=.83,kind?:ActorSurfaceKind,detail:HorseDetail='near'):THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>{
  const g=new THREE.BufferGeometry();
  g.setAttribute('position',new THREE.Float32BufferAttribute(s.positions,3));
  g.setAttribute('uv',new THREE.Float32BufferAttribute(s.uv,2));
@@ -13,7 +14,7 @@ export function anatomicalMesh(s:Surface,roughness=.83,kind?:ActorSurfaceKind,de
  const c=new THREE.Color();
  for(let i=0;i<colors.length;i+=3){c.setRGB(s.colors[i]!,s.colors[i+1]!,s.colors[i+2]!,THREE.SRGBColorSpace);colors.set([c.r,c.g,c.b],i);}
  g.setAttribute('color',new THREE.BufferAttribute(colors,3));g.setIndex(s.indices);g.computeVertexNormals();if(kind&&detail==='near')splitAngularUVSeam(g);g.computeBoundingSphere();
- const m=new THREE.Mesh(g,kind?actorSurfaceMaterial(kind,detail):new THREE.MeshStandardMaterial({vertexColors:true,roughness,metalness:0}));
+ const m=new THREE.Mesh(g,kind?actorSurfaceMaterial(kind,detail==='far'?'mid':detail):new THREE.MeshStandardMaterial({vertexColors:true,roughness,metalness:0}));
  m.name='anatomy-art';m.castShadow=true;m.receiveShadow=true;return m;
 }
 /** Query front skin at a given x,y from the actual sampled rings.
@@ -99,11 +100,11 @@ export function sculptedFaceGroup(o:HumanSculpt,detail:Detail='near',iris='#5646
 }
 export function sculptedHumanTorso(o:HumanSculpt,detail:Detail='near'){return anatomicalMesh(humanTorso(o,detail),.83,'linen',detail);}
 export function sculptedHumanLimb(o:HumanSculpt,kind:Parameters<typeof humanLimb>[1],detail:Detail='near'){return anatomicalMesh(humanLimb(o,kind,detail),.83,'linen',detail);}
-export function sculptedHorseBody(o:HorseAnatomyPalette=BAY,detail:Detail='near'){return anatomicalMesh(horseBody(o,detail),.78,'coat',detail);}
-export function sculptedHorseHead(o:HorseAnatomyPalette=BAY,detail:Detail='near'){return anatomicalMesh(horseHead(o,detail),.78,'coat',detail);}
-export function sculptedHorseLeg(hind:boolean,o:HorseAnatomyPalette=BAY,detail:Detail='near'){return anatomicalMesh(horseLeg(hind,o,detail),.79,'coat',detail);}
-export function sculptedHorseMane(o:HorseAnatomyPalette=BAY,detail:Detail='near'){return anatomicalMesh(horseMane(o,detail),.91,'hair',detail);}
-export function sculptedHorseTail(o:HorseAnatomyPalette=BAY,detail:Detail='near'){return anatomicalMesh(horseTail(o,detail),.91,'hair',detail);}
+export function sculptedHorseBody(o:HorseAnatomyPalette=BAY,detail:HorseDetail='near'){return anatomicalMesh(horseBody(o,detail),.78,'coat',detail);}
+export function sculptedHorseHead(o:HorseAnatomyPalette=BAY,detail:HorseDetail='near'){return anatomicalMesh(horseHead(o,detail),.78,'coat',detail);}
+export function sculptedHorseLeg(hind:boolean,o:HorseAnatomyPalette=BAY,detail:HorseDetail='near'){return anatomicalMesh(horseLeg(hind,o,detail),.79,'coat',detail);}
+export function sculptedHorseMane(o:HorseAnatomyPalette=BAY,detail:HorseDetail='near'){return anatomicalMesh(horseMane(o,detail),.91,'hair',detail);}
+export function sculptedHorseTail(o:HorseAnatomyPalette=BAY,detail:HorseDetail='near'){return anatomicalMesh(horseTail(o,detail),.91,'hair',detail);}
 export function disposeAnatomy(root:THREE.Object3D){
  root.traverse(o=>{if(o instanceof THREE.Mesh){o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose();}});root.removeFromParent();
 }

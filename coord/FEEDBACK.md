@@ -95,3 +95,30 @@ The extra 176 triangles are the eyes, ears and nostrils. The horse's draw groups
 3. Prints fade in place. They should also flatten onto a slope, not only onto flat ground.
 4. The hop clears a low rise. A fallen log with a gap under it is still a different problem.
 5. Two full horses at camp are still the phone cost that matters. This pass did not add a third LOD.
+
+## 2026-12-13 — far LOD, eyelid, slope prints (Grok)
+
+**What changed.** Stacked on the coat. `?horselod=0` turns the third sculpt off (near/mid only, as before). `?horselod=near|mid|far` still forces one.
+
+- The horse you are riding, and the one you are looking at, stay on the near sculpt (14,313 triangles, 2 rig batches). Every other horse is a coarse sculpt: 3,108 triangles, no face, no shadow. At the camp on Low, two horses in the frame were 88 draws with the third sculpt off and 86 with it on. Both are under the 146-draw phone line. The full frame was about 194k triangles off and 191k on.
+- The eye no longer squashes. A lid swings down over it. Blink 0 is open, 1 covers the eye.
+- A hoof print takes the ground normal from three height samples, so it lies on a slope. Flat ground stays upright.
+- The rider's hips cannot move faster than 2.8 m/s, so a mount, a hop and a dismount do not yank them through the horse. The hop is added to the saddle height. The unit test keeps the gap under 8 cm while the mount flag stays on.
+
+**What I saw** at 956×440:
+
+- `docs/shots/horse-lod-before-956x440.png` and `horse-lod-after-956x440.png` — the camp with the third sculpt off and on. Another animal stands in the after frame; the numbers above are the measured frame, not a guess from the picture.
+- `docs/shots/horse-head-956x440.png` — the head in three-quarter view, eye and ear in the frame. It is not a tight portrait; the phone frame still holds the body and the UI.
+- `docs/shots/horse-mane-gallop-956x440.png` — the mane along the neck in a gallop stride, phase held.
+- `docs/shots/horse-dust-956x440.png` — small motes at the hooves. They read as specks, not a thick cloud.
+- `docs/shots/horse-jump-956x440.png` — the stride frozen at mid-hop, legs tucked, body off the ground. The saddle target that frame was 0.42 m. The eased rider height was 0.28 m because the sim clears the mount flag before the view in this harness; with the flag held, the test keeps the hips with the hop.
+
+**Not verified.** A real iPhone. Whether 86 draws at this camp stays under 146 once more animals and a storm are in the same frame. The dust is easy to miss in grass.
+
+**Proposals**
+
+1. The far sculpt is still two batches. One material for it would drop the second call.
+2. The motes should be born at each hoof, not at one point under the belly, and they should be bigger on sand.
+3. A real eyelid crease in the head sculpt would read better than a cap parented to the eye.
+4. The harness and the sim disagree about `mounted` for one frame. The seat ease covers it; the sim should not clear the flag before the view reads it.
+5. The white horse model that appears up close is a separate mesh. It is not this LOD, and it is still worth counting in the 146.

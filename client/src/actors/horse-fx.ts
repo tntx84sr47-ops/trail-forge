@@ -77,6 +77,33 @@ export function brakeSlide(decel: number, prev: number, dt: number): number {
   return clamp(prev + (target - prev) * k, 0, 1);
 }
 
+/**
+ * Seat height the rider is allowed this frame. A hop is followed (about 2.8 m/s);
+ * a mount, dismount or a one-frame snap cannot move the hips faster than that.
+ */
+/** Lid angle, radians. 0 blink is open; 1 covers the eye. The eye itself does not squash. */
+export function lidAngle(blink: number): number {
+  return 0.15 + clamp(blink, 0, 1) * 1.15;
+}
+
+export function riderSeatY(prev: number, target: number, live: boolean, dt: number): number {
+  const goal = live ? (Number.isFinite(target) ? target : prev) : 0;
+  const from = Number.isFinite(prev) ? prev : 0;
+  const step = Math.max(0, Math.min(0.05, Number.isFinite(dt) ? dt : 0));
+  const lim = 2.8 * step;
+  const d = goal - from;
+  return from + Math.max(-lim, Math.min(lim, d));
+}
+
+/** Unit slope normal from three ground samples. `yx` is height at +X, `yz` at +Z. */
+export function slopeFrame(y: number, yx: number, yz: number, step = 0.45): { x: number; y: number; z: number } {
+  const s = Math.max(0.05, step);
+  const nx = -((Number.isFinite(yx) ? yx : y) - y) / s;
+  const nz = -((Number.isFinite(yz) ? yz : y) - y) / s;
+  const len = Math.hypot(nx, 1, nz) || 1;
+  return { x: nx / len, y: 1 / len, z: nz / len };
+}
+
 export type HoofMark = 'print' | 'dust' | 'splash' | 'none';
 
 /** What the hoof leaves behind. Prints only on mud and sand. Dust at a gallop. Splash in water. */

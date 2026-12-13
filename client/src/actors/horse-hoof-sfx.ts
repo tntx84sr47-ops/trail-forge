@@ -22,6 +22,13 @@ export function bindHorseHooves(src: (() => HoofWorld) | null): void {
   source = src;
 }
 
+/** Three heights for the print's slope: here, +X and +Z. Null when the probe is not bound. */
+export function hoofHeights(x: number, z: number, step = 0.45): { y: number; yx: number; yz: number } | null {
+  const world = source?.();
+  if (!world) return null;
+  return { y: world.heightAt(x, z), yx: world.heightAt(x + step, z), yz: world.heightAt(x, z + step) };
+}
+
 /** Ground under a hoof, or null when the world probe is not bound. */
 export function hoofSurfaceAt(x: number, z: number): Surface | null {
   const world = source?.();
