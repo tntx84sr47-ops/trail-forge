@@ -420,3 +420,45 @@ Shots: `docs/shots/phone-life-day-{on,off}-956x440.png`, `phone-life-fish-*`, `p
 3. Keep NPC humans and forest air on their lanes — do not merge into LIFE.
 4. Scissor FLOW3 mirror to water AABB (FLOW3 leftover).
 5. Soft looping meadow amb bed when an asset exists.
+
+# GFX phone budget (GX-BUDGET) — 2026-12-13
+
+Stacked on #1548 (LIFE). Toggle `?budget=0`. Cap **146 draws**. Sheds FLOW…LIFE (then fauna/decor/Medium) by priority — **never kills sun shadows**. 0 new WORLD/NPC/forest files.
+
+## What changed
+
+1. **Measure.** Five cameras (camp / forest / lake / river-rain / night) with draws/tris/texMB before (`budget` forced off) vs after (ladder). Table in `docs/perf/PHONE_BUDGET.md` + `phone-budget-scenes.json`.
+2. **Governor.** Soft 138 / hard 146 / FPS 42 (real devices only). Ladder: life → night-flies → atmo → landwet → flow-rapids → flow-mirror → wet → fauna-thin → decor-thin → quality-medium.
+3. **Shadows.** `DrawGovernor.shadowsOff` is ignored while budget is active; sun map stays on.
+4. **E2e.** `tests/e2e/phone-budget.spec.ts` fails if any after-scene > 146 or shadows off.
+
+## Costs (956×440 High)
+
+| Camera | Before | After | Level |
+|---|---|---|---|
+| Camp | 131 | 145 | 1 |
+| Forest | 210 | 140 | 0* |
+| Lake | 177 | 101 | 0* |
+| River rain | 55 | 57 | 0 |
+| Night | 199 | **143** | 9 |
+
+## Still weak
+
+1. Night still needs decor-thin (undergrowth/reeds) to clear 146 — hero/shadow casters remain the long pole (W10).
+2. Forest/lake after can read under-cap at level 0 from cull timing; night is the honest ladder proof.
+3. Material merge across GX meshes not done (each layer already ≤1–3 draws).
+4. Tex MB on SwiftShader (~158) is not the iPhone Safari figure (~74).
+
+## How to see it
+
+High, `?gpu=1&world=2`. Overdraw scenes keep shadows; add `?budget=0` to compare the old shadow-kill. Checklist for a real phone: `docs/perf/PHONE_BUDGET.md`.
+
+Shots: `docs/shots/phone-budget-*-{before,after}-956x440.png`.
+
+## Suggestions
+
+1. WORLD/LEAD: caster merge / shadow-keep so night does not need decor-thin.
+2. Scissor FLOW3 mirror (FLOW leftover).
+3. Keep NPC humans / forest air off this ladder.
+4. Device re-bench WD-1 after merge (camp/forest/night 120 s).
+5. Optional: painted cloud atlas instead of 8 billboards.

@@ -10,6 +10,11 @@ import { fx } from './fx.ts';
 import { windU } from './wind.ts';
 
 let lifeLastMs = performance.now();
+/** GX-BUDGET decor-thin: keep sun, hide soft cloud billboards. */
+let skyCloudsBudgetOff = false;
+export function setSkyCloudsBudgetOff(off: boolean): void {
+  skyCloudsBudgetOff = off;
+}
 
 export interface SkyRig {
   group: THREE.Group;
@@ -303,6 +308,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
   const clouds: THREE.Mesh[] = [];
   for (let i = 0; i < 8; i++) {
     const c = new THREE.Mesh(new THREE.PlaneGeometry(64 + (i % 5) * 12, 30 + (i % 3) * 6), cloudMat.clone());
+    c.name = `sky-cloud-${i}`; // GX-BUDGET: decor-thin can hide these without killing the sun
     const ang = (i / 8) * Math.PI * 2;
     c.position.set(Math.cos(ang) * (220 + (i % 4) * 40), 70 + (i % 5) * 12, Math.sin(ang) * (220 + (i % 3) * 35));
     c.lookAt(0, 40, 0);
@@ -485,7 +491,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
       const drift = climateU.cloud.value > 0.001 ? fx.time.value * (0.06 + 0.12 * windU.str.value) + windAng : timeOfDay * 0.4;
       for (let i = 0; i < clouds.length; i++) {
         const c = clouds[i]!;
-        c.visible = showClouds && cloudReady[i]!;
+        c.visible = showClouds && cloudReady[i]! && !skyCloudsBudgetOff;
         if (!c.visible) continue;
         const ang = (i / clouds.length) * Math.PI * 2 + drift;
         c.position.set(

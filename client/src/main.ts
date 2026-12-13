@@ -104,6 +104,7 @@ import { installPhoneLight, syncPhoneLight } from './render/phone-light.ts'; // 
 import { installPhoneFire, syncPhoneFire } from './render/phone-fire.ts'; // ==== GROK:fire ====
 import { syncPhoneWater } from './render/phone-water.ts'; // ==== GROK:water ====
 import { syncPhoneGround } from './render/phone-ground.ts'; // ==== GROK:ground ====
+import { syncPhoneBudget, phoneBudgetProtectsShadows } from './render/phone-budget.ts'; // ==== GROK:budget ====
 import { fx } from './render/fx';
 import { Bench, benchRequested, pickSpots, placeOnSpot, type Spot } from './render/bench';
 import { instrumentGl, memRequested, gpuMemory } from './render/gpu-mem';
@@ -713,6 +714,15 @@ function refreshTfApi() {
         textures: info.memory.textures,
         quality: game.state.quality,
       };
+    },
+    /** GX-BUDGET: thin fauna LOD without killing sun shadows. */
+    setFaunaPressure(n: number) {
+      fauna.pressure = Math.max(0, Math.min(3, n | 0));
+    },
+    /** GX-BUDGET: last-resort High→Medium (still keeps shadows per profile). */
+    setBudgetQuality(q: 'medium' | 'high') {
+      game.command({ type: 'setQuality', q });
+      applyQuality();
     },
     fastForward(days = 1) {
       game.fastForward(days);
@@ -1915,19 +1925,27 @@ function frame(now: number) {
   frameProbe(now, game.state.player.position, character.root.position, camRig.camera.position, game.heightAt(game.state.player.position.x, game.state.player.position.z), !!game.state.player.mounted); // ==== LEAD ==== ?probe=1 measurement only
   bench?.sample(now, renderer.info, performance.now() - cpu0, renderer.getPixelRatio()); // ==== LEAD ==== WD-1
   {
+    // ==== GROK:budget begin ====
+    const bud = syncPhoneBudget(game.state.quality, gfx.p.soft, location.search, {
+      now,
+      calls: renderer.info.render.calls,
+      fps: lastFps > 0 ? lastFps : null,
+    });
     const g = drawGov.update(now, renderer.info.render.calls, {
       shadowsOn: renderer.shadowMap.enabled,
       composer: useComposer,
       pressure: fauna.pressure,
     });
     fauna.pressure = g.pressure;
-    if (g.shadowsOff) {
+    // Prefer shedding GX layers over killing sun shadows (GX-BUDGET).
+    if (g.shadowsOff && !bud.protectShadows && !phoneBudgetProtectsShadows()) {
       renderer.shadowMap.enabled = false;
       scene.traverse((o) => {
         const mat = (o as THREE.Mesh).material as THREE.Material | THREE.Material[] | undefined;
         for (const mm of Array.isArray(mat) ? mat : mat ? [mat] : []) mm.needsUpdate = true;
       });
     }
+    // ==== GROK:budget end ====
   }
   flashEl.style.opacity = weather.flash > 0 ? (weather.flash * 0.5).toFixed(2) : '0';
   {
