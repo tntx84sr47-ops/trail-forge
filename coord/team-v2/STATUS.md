@@ -15,4 +15,4 @@ R40 HOLD · FLOR-B01 GPS **NOT** approved
 Public release **not** dispatched.
 
 ## Lead batch (2026-12-13T09:43:00Z)
-Main tip `a3cd85be7` — Error toast FIXED (setPointerCapture). W01 `c4aec67c1` HOLD. Contact still HOLD; framing PASS.
+Main tip `a3cd85be7` — Error toast FIXED (setPointerCapture). W01 `7a0266063` HOLD. Contact still HOLD; framing PASS.
