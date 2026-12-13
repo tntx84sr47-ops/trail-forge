@@ -1,0 +1,289 @@
+{
+  "version": "review/1",
+  "title": "Florentia",
+  "era": "Около 130 г. н. э. · проектный срез 117–145",
+  "worldAnchor": null,
+  "geographicTransform": null,
+  "productionGate": "hold",
+  "sources": {
+    "crossing": {
+      "title": "C. Hardie — The Origin and Plan of Roman Florence",
+      "url": "https://doi.org/10.2307/297435",
+      "claim": "Via Cassia, альтернативные береговые трассы и римская переправа; точный ход и датировка дискуссионны."
+    },
+    "forum": {
+      "title": "Comune di Firenze — scavi di piazza della Repubblica",
+      "url": "https://www.comune.firenze.it/novita/notizie/visite-guidate-agli-scavi-di-piazza-della-repubblica",
+      "claim": "Форум на пересечении cardo и decumanus."
+    },
+    "theatre": {
+      "title": "Comune di Firenze — scavi del teatro romano",
+      "url": "https://cultura.comune.firenze.it/pagina/musei-civici-fiorentini/museo-di-palazzo-vecchio/visita-il-museo",
+      "claim": "Остатки римского театра. Музей относит расширение к I–II вв."
+    },
+    "dataset": {
+      "title": "Comune di Firenze — Dati archeologici",
+      "url": "https://opendata.comune.fi.it/page_dataset_show?id=92dd6b30-72eb-48e1-bd1d-d0b5219d8479",
+      "claim": "CC BY 4.0. Археологический набор фиксирует раскопы и находки, не состояние города на определённую дату."
+    },
+    "w01": {
+      "title": "W01 chronology review",
+      "url": "https://github.com/tntx84sr47-ops/trail-forge/blob/8ecbbd397b6cd7114bdab10284d185f81fbeafb0/coord/team-v2/staging/w01-florentia-gis/AD130-CHRONOLOGY-REVIEW.json",
+      "claim": "Запись форума gid 39 / id 11, широкий диапазон. Ни одна запись не утверждена как точная на 130 г.; R40 HOLD."
+    },
+    "w02": {
+      "title": "W02: local 24 m blockout",
+      "url": "https://github.com/tntx84sr47-ops/trail-forge/blob/f4f59395e26b282861d944c33ec9e040201ccbdd/coord/team-v2/staging/w02-flor-b01-review/FLOR-B01.gltf",
+      "claim": "Локальный съёмный блок без якоря, геймплейной привязки или исторических контуров."
+    },
+    "w04": {
+      "title": "W04 textile encounter fixture",
+      "url": "https://github.com/tntx84sr47-ops/trail-forge/blob/644cafd441ae2c2c62f577b44b6a9d63a985bec1/coord/team-v2/staging/w04-local-encounter/QUEST-FIXTURE.json",
+      "claim": "Три существующих шага SCOPE REVIEW. Актёр/мастерская ещё не привязаны в игре."
+    }
+  },
+  "scales": [
+    "corridor",
+    "district",
+    "block"
+  ],
+  "defaultScale": "corridor",
+  "topology": [
+    {
+      "scope": "corridor",
+      "type": "attested relation",
+      "nodes": [
+        "Arno",
+        "Florentia",
+        "Roman river crossing"
+      ],
+      "sources": [
+        "crossing"
+      ]
+    },
+    {
+      "scope": "corridor",
+      "type": "hypothesis alternatives",
+      "nodes": [
+        "Via Cassia",
+        "Arretium",
+        "Faesulae",
+        "Florentia",
+        "Luca"
+      ],
+      "sources": [
+        "crossing"
+      ]
+    },
+    {
+      "scope": "district",
+      "type": "attested relation",
+      "nodes": [
+        "Forum",
+        "Cardo",
+        "Decumanus"
+      ],
+      "sources": [
+        "forum",
+        "w01"
+      ]
+    },
+    {
+      "scope": "district",
+      "type": "attested site existence",
+      "nodes": [
+        "Roman theatre"
+      ],
+      "sources": [
+        "theatre"
+      ]
+    },
+    {
+      "scope": "district",
+      "type": "hypothesis, not survey",
+      "nodes": [
+        "Forum",
+        "Roman river crossing"
+      ],
+      "sources": [
+        "crossing",
+        "forum"
+      ]
+    },
+    {
+      "scope": "block",
+      "type": "local review only",
+      "nodes": [
+        "market",
+        "workshop"
+      ],
+      "sources": [
+        "w02",
+        "w04"
+      ]
+    }
+  ],
+  "audit": {
+    "records": 129,
+    "acceptedAD130": 0,
+    "forum": {
+      "gid": 39,
+      "id": 11,
+      "areaRef": 77,
+      "sourcePeriod": "Romano",
+      "sourcePeriodCode": "r3/r4",
+      "definition": "foro",
+      "location": "piazza della Repubblica/Mercato Vecchio",
+      "datingStart": "fine I secolo a.C.",
+      "datingEnd": "IV-V secolo (l'area rimase uno spazio commerciale in età medievale)",
+      "reviewStatus": "roman_source_period_review_AD130",
+      "reviewBucket": "broad_range_spans_AD130_review",
+      "acceptedAD130": false
+    }
+  },
+  "block": {
+    "id": "FLOR-B01",
+    "bounds": [
+      24,
+      24
+    ],
+    "street": [
+      0,
+      0,
+      24,
+      4
+    ],
+    "spine": [
+      8,
+      4,
+      10,
+      24
+    ],
+    "lane": [
+      8,
+      14,
+      22,
+      16
+    ],
+    "yard": [
+      10,
+      16,
+      22,
+      22
+    ],
+    "buildings": [
+      {
+        "id": "market",
+        "type": "market",
+        "rect": [
+          2,
+          5,
+          8,
+          10
+        ]
+      },
+      {
+        "id": "home",
+        "type": "house",
+        "rect": [
+          10,
+          5,
+          22,
+          14
+        ]
+      },
+      {
+        "id": "workshop",
+        "type": "workshop",
+        "rect": [
+          2,
+          15,
+          8,
+          21
+        ]
+      }
+    ],
+    "approaches": {
+      "market": [
+        5,
+        4.25
+      ],
+      "workshop": [
+        8.75,
+        18
+      ]
+    },
+    "route": [
+      [
+        5,
+        4.25
+      ],
+      [
+        5,
+        3
+      ],
+      [
+        9,
+        3
+      ],
+      [
+        9,
+        18
+      ],
+      [
+        8.75,
+        18
+      ]
+    ],
+    "routeStatement": "Геометрически проверенная линия предпросмотра по W02; маршрут W04 из произвольной игровой позиции не протестирован. Точки NPC также не привязаны."
+  },
+  "quest": {
+    "id": "w04.florentia.supply",
+    "when": "flag:w04.florentia.local_fixture",
+    "activation": "off, mock map review only",
+    "steps": [
+      {
+        "id": "request",
+        "signal": "talk:w04.florentia.manager",
+        "n": 1,
+        "title": "Взять поручение",
+        "description": "Сотки один отрез ткани и вернись рассказать о работе."
+      },
+      {
+        "id": "craft_cloth",
+        "signal": "craft:cloth",
+        "n": 1,
+        "title": "Соткать отрез ткани",
+        "description": "Мастерская показывает предполагаемую цель, а не установленное место производства."
+      },
+      {
+        "id": "report",
+        "signal": "talk:w04.florentia.manager",
+        "n": 1,
+        "title": "Вернуться с отчётом",
+        "description": "Ткань готова. Спасибо за отчёт."
+      }
+    ],
+    "candidateRef": {
+      "source": "W04 five-stage authority review, positional POI + craft + save fixture",
+      "registered": false,
+      "sequence": [
+        "talk:w04.florentia.manager",
+        "poi:fixture.florentia.forum",
+        "craft:cloth",
+        "poi:fixture.florentia.theatre",
+        "talk:w04.florentia.manager"
+      ]
+    }
+  },
+  "routeIntent": {
+    "stops": [
+      "fullery",
+      "forum",
+      "craft",
+      "theatre",
+      "report"
+    ],
+    "statement": "Scale changes preserve the staged journey. Candidate W04 fixture has five evidence-gated steps. Three-step fallback treats forum/theatre as orientation only. No production POI or actor bindings."
+  }
+}
