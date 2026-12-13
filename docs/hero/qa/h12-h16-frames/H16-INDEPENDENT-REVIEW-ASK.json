@@ -1,8 +1,8 @@
 {
-  "utc": "2026-12-13T11:15:09.434423Z",
+  "utc": "2026-12-13T11:19:51.778233Z",
   "to": "H16 independent reviewer",
   "from": "Cursor Lead",
-  "tip": "017d8ca2a",
+  "tip": "15763f239",
   "status": {
     "framing": "PASS",
     "contact": "HOLD",
@@ -38,12 +38,13 @@
     "craft": 0.075
   },
   "primary_frames": [
-    "mount-pommel07-side.png",
+    "mount-hand20-side.png",
+    "mount-hand20-reins.png",
+    "mount-hand20-thigh.png",
     "mount-pommel07-seat.png",
-    "mount-pommel07-thigh.png",
-    "mount-pommel07-reins.png",
     "carry-close-956x440.png"
   ],
   "request": "Formal visual contact judgment. Frozen scalars stay frozen. No Pages.",
-  "pages_dispatch": false
+  "pages_dispatch": false,
+  "geometry_plateau": true
 }

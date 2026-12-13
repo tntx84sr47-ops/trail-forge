@@ -1,0 +1,24 @@
+{
+  "utc": "2026-12-13T11:19:51.778233Z",
+  "tip": "15763f239",
+  "role": "LEAD",
+  "ack": "LEGACY_TACK_GEOMETRY_PLATEAU",
+  "meaning": "Further micro on legacy saddle/blanket/bags/pommel/cantle stopped pending independent H16 visual review. Frozen pose/runtime scalars untouched.",
+  "held": {
+    "clearSaddleM": 0.198,
+    "withers": 0.282,
+    "carry": [
+      0.115,
+      0.236
+    ],
+    "gather": 0.076,
+    "craft": 0.075
+  },
+  "gates": {
+    "framing": "PASS",
+    "contact": "HOLD",
+    "device": "UNKNOWN",
+    "toast": "FIXED"
+  },
+  "pages_dispatch": false
+}
