@@ -14,6 +14,7 @@
     "check:photos": "node scripts/check-no-photos.mjs",
     "check:fast": "node scripts/check-fast.mjs",
     "check:setters": "node scripts/check-setter-reset.mjs",
+    "check:three": "node scripts/check-root-three.mjs",
     "test:legacy": "node scripts/test-moontrail.mjs && node scripts/test-homestead.mjs && node scripts/test-science.mjs && node scripts/test-living.mjs && node scripts/test-gear.mjs && node scripts/test-horses.mjs && node scripts/test-frontier.mjs",
     "test:vitest": "vitest run",
     "test:science": "node scripts/test-science.mjs",

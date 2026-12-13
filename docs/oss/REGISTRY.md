@@ -380,3 +380,5 @@
 2026-12-13 | LIVEOPS | test-order guard | vitest unstubGlobals / restoreMocks (built in) | MIT | 0 | READ | resets vi.stubGlobal / vi.spyOn only, not our set*() switches; worth turning on if a lane starts stubbing globals |
 2026-12-13 | ITEMS | item provenance («bought in» on the card) | — (an existing optional field, no library fits a one-line mark) | — | 0 | n/a | no candidate needed |
 2026-12-13 | LIVEOPS | habitat triangle budget / far plants | three.js BatchedMesh + per-instance LOD (built in, r159+) | MIT | 0 | READ | a later far-plant ring (8–18 m) could use cheap billboards in one BatchedMesh; today InstancedMesh count + nearest-first trim is enough |
+2026-12-13 | LIVEOPS | root-test import guard (three in CI) | dependency-cruiser | MIT | ~5 MB w/ deps | READ | could state the rule in config, but the TS compiler API walk (scripts/check-root-three.mjs) is ~100 lines with no new dep |
+2026-12-13 | LIVEOPS | root-test import guard (three in CI) | madge | MIT | ~2 MB | REJECT | no type-only import distinction → false alarms on `import type` |

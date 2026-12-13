@@ -32,6 +32,7 @@ run('photo guard', 'node', ['scripts/check-no-photos.mjs']);
 run('i18n audit (L1)', 'node', ['scripts/i18n-audit.mjs']);
 run('e2e spec list', 'npx', ['playwright', 'test', '--list']);
 run('setter guard (LIVEOPS)', 'node', ['scripts/check-setter-reset.mjs']); // ==== LIVEOPS ==== a test that flips module state must reset it (1 s)
+run('root-three guard (LIVEOPS)', 'node', ['scripts/check-root-three.mjs']); // ==== LIVEOPS ==== a root test must not reach three (CI root deps only, #1472)
 // `vitest related` follows the whole import graph: a change in shared/create-game.ts or anything it imports relates to
 // nearly every test (measured: >8 min), so it is no quick loop. Direct importers only: tests that name a changed module
 // in an import, plus changed test files themselves. Wider breakage is the full run's job (and CI's).
