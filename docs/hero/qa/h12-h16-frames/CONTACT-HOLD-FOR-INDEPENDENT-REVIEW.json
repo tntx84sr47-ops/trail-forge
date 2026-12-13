@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:52:23Z",
-  "tip": "5fa499465",
+  "utc": "2026-12-13T15:48:40Z",
+  "tip": "ddf101c36",
   "status": "CONTACT_HOLD",
   "reason": "thigh/barrel wrap imperfect under frozen THIGH_X62/Y66 + CALF_X-40; free pose plateaus exhausted",
   "framing": "PASS",
@@ -29,5 +29,6 @@
   "live_toast_evidence": "LIVE-TOAST-PASS-20261213.json",
   "seat_visual": "PASS",
   "contact": "HOLD",
-  "awaiting": "independent H16 visual review"
+  "awaiting": "independent H16 visual review",
+  "foreign_tip": "#1479\u2013#1483 (ITEMS/LIVEOPS \u2014 not mount pose)"
 }

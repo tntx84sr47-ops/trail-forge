@@ -82,3 +82,14 @@ Live computerUse reaffirm under CONTACT_HOLD:
 - W01 residual **f–z** + **aa–az** + **ba–zz** + **ca–df** on hist-geo. I02 off main. **No Pages.**
 
 Still judge **visual thigh/barrel wrap** only; contact remains **HOLD**.
+
+## Refresh 2026-12-13T15:48:40Z — tip `ddf101c36`
+
+Post-#1479–#1483 tip sync (ITEMS owner brief + LIVEOPS NPC-TRIS — **not** mount pose).
+
+- Toast **FIXED** · seat visual **PASS** · locks **NO_DRIFT** 15/15 · H16 **16/16** · check:fast OK
+- Metrics held: clearSaddle **0.198** · withers **0.284** · carry **0.103/0.247** · gather **0.076** · craft **0.075**
+- W01 residual **f–z** + **aa–az** + **ba–zz** + **ca–wx** on hist-geo. I02 off main. **No Pages.**
+
+Still judge **visual thigh/barrel wrap** only; contact remains **HOLD**.
+

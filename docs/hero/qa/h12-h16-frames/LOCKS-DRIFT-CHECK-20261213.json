@@ -1,116 +1,102 @@
 {
-  "utc": "2026-12-13T12:52:01Z",
-  "tip": "f259d0c78",
+  "utc": "2026-12-13T15:47:44Z",
+  "tip": "ddf101c36",
   "status": "NO_DRIFT",
   "checks": [
     {
       "name": "REIN_TUBE_SEGS",
       "got": "3",
       "want": 3,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     },
     {
       "name": "REIN_TUBE_SAG",
       "got": "0.16",
       "want": 0.16,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     },
     {
       "name": "REIN_CLAMP_M",
       "got": "0.40",
       "want": 0.4,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     },
     {
       "name": "REIN_RADIUS",
       "got": "0.07",
       "want": 0.07,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     },
     {
       "name": "REIN_WITHERS_Y",
       "got": "1.78",
       "want": 1.78,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     },
     {
       "name": "REIN_WITHERS_FWD",
       "got": "0.41",
       "want": 0.41,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     },
     {
       "name": "toneMapped_false",
       "got": true,
       "want": true,
-      "ok": true,
-      "note": "reuse_prior_got"
+      "ok": true
     },
     {
       "name": "MOUNT_THIGH_X",
       "got": "62.0",
       "want": 62.0,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     },
     {
       "name": "MOUNT_THIGH_Y",
       "got": "66.0",
       "want": 66.0,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     },
     {
       "name": "MOUNT_CALF_X",
       "got": "-40.0",
       "want": -40.0,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     },
     {
       "name": "CARRY_ADDUCT_DEG",
       "got": "139",
       "want": 139.0,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     },
     {
       "name": "RIDER_LIFT",
       "got": "1.90",
       "want": 1.9,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     },
     {
       "name": "BACK_FRAC",
       "got": "0.025",
       "want": 0.025,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     },
     {
       "name": "SHOULDER_FRAC",
       "got": "0.66",
       "want": 0.66,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     },
     {
       "name": "LEGS_HANG",
       "got": "0.37",
       "want": 0.37,
-      "ok": true,
-      "note": "rescanned"
+      "ok": true
     }
   ],
   "frozen_ok": "15/15",
   "contact": "HOLD",
   "pages_dispatch": false,
-  "live_toast": "PASS FIXED"
+  "live_toast": "PASS FIXED",
+  "foreign_tip": "#1479\u2013#1483"
 }

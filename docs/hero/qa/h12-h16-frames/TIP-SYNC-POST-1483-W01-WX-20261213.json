@@ -1,0 +1,20 @@
+{
+  "utc": "2026-12-13T15:48:40Z",
+  "tip": "ddf101c36",
+  "foreign": [
+    "#1479",
+    "#1480",
+    "#1481",
+    "#1482",
+    "#1483"
+  ],
+  "w01_residual": "f\u2013z + aa\u2013az + ba\u2013zz + ca\u2013wx",
+  "R40": "HOLD",
+  "contact": "HOLD",
+  "live_toast": "PASS FIXED",
+  "locks": "NO_DRIFT 15/15",
+  "tests_h16": "16/16",
+  "check_fast": "OK",
+  "pages_dispatch": false,
+  "note": "ITEMS I-H16 owner brief is economy \u2014 not mount CONTACT_HOLD"
+}
