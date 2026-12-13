@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T01:05:00.000Z",
-  "tip": "PENDING",
+  "utc": "2026-12-13T01:06:00.000Z",
+  "tip": "90bdbaa25",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -35,7 +35,7 @@
     }
   },
   "pages_dispatch": false,
-  "note": "Carry legs 0.12 (BACK -0.002); palm~7.7–8.2cm; tips~1.0–1.7cm; reins clamp 0.25; contact HOLD (device + final wrap).",
+  "note": "Carry legs 0.12 (BACK -0.002); palm~7.7\u20138.2cm; tips~1.0\u20131.7cm; reins clamp 0.25; contact HOLD (device + final wrap).",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
