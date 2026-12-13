@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T12:16:49.630794Z",
-  "tip": "a1e49c38e",
+  "utc": "2026-12-13T12:36:10Z",
+  "tip": "196f76e7b",
   "status": "CONTACT_HOLD",
   "reason": "thigh/barrel wrap imperfect under frozen THIGH_X62/Y66 + CALF_X-40; free pose plateaus exhausted",
   "framing": "PASS",
@@ -10,11 +10,19 @@
   "metrics": {
     "clearSaddleM": 0.198,
     "withers": 0.284,
-    "carry_torso": 0.106,
-    "carry_legs": 0.245,
+    "carry_torso": 0.103,
+    "carry_legs": 0.247,
     "gather": 0.076,
     "craft": 0.075
   },
+  "locks_frozen": [
+    "RIDER_LIFT 1.90",
+    "carry adduct ±139",
+    "THIGH_X62/Y66",
+    "CALF_X-40",
+    "REIN_CLAMP/RADIUS/COLOR/WITHERS",
+    "BACK/SHOULDER/LEGS"
+  ],
   "ask": "H16-INDEPENDENT-REVIEW-ASK.md",
   "pages_dispatch": false
 }

@@ -1,0 +1,39 @@
+{
+  "utc": "2026-12-13T12:36:10Z",
+  "tip": "196f76e7b",
+  "parent_items": "0ad153509 (#1475 ITEMS I-H15)",
+  "status": "CONTACT_HOLD",
+  "gates": {
+    "framing": "PASS",
+    "contact": "HOLD",
+    "toast": "FIXED",
+    "opaque": "PASS",
+    "rein_short_arc": "PASS",
+    "vite_4851": "200"
+  },
+  "metrics": {
+    "mount_clearSaddleM": 0.198,
+    "mount_withers": 0.284,
+    "carry_torso": 0.103,
+    "carry_legs": 0.247,
+    "gather": 0.076,
+    "craft": 0.075
+  },
+  "plateaus_acked": [
+    "CARRY-NEST",
+    "MOUNT-ARM-POSE",
+    "MOUNT-FOOT-POSE",
+    "TIP-RESIDUAL",
+    "LEGACY-TACK-GEOMETRY"
+  ],
+  "no_chase": [
+    "±139 adduct",
+    "RIDER_LIFT 1.90",
+    "THIGH_X62/Y66",
+    "CALF_X-40",
+    "REIN clamp/radius/color",
+    "free pose/geometry after plateaus"
+  ],
+  "pages_dispatch": false,
+  "awaiting": "independent H16 visual review"
+}

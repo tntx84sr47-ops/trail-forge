@@ -1,7 +1,7 @@
 {
-  "utc": "2026-12-13T12:34:51.241523Z",
-  "tip": "2c49b1eee",
-  "status": "CONTACT_HOLD; remasure held; carry torso 0.103",
+  "utc": "2026-12-13T12:36:10Z",
+  "tip": "196f76e7b",
+  "status": "CONTACT_HOLD; remasure held; carry torso 0.103; tip rollup synced",
   "gates": {
     "framing": "PASS",
     "contact": "HOLD",
@@ -9,9 +9,22 @@
     "opaque": "PASS",
     "rein_short_arc": "PASS"
   },
+  "metrics": {
+    "clearSaddleM": 0.198,
+    "withers": 0.284,
+    "carry_torso": 0.103,
+    "carry_legs": 0.247,
+    "gather": 0.076,
+    "craft": 0.075,
+    "h16_vitest": "16/16",
+    "check_fast": "OK"
+  },
   "w01": {
     "R40": "HOLD",
-    "residual": "f\u2013z + aa\u2013am"
+    "residual": "f–z + aa–ap",
+    "branch": "cursor/w01-hist-geo-gis-d20c"
   },
-  "pages_dispatch": false
+  "foreign_main": "#1475 ITEMS I-H15 (no H16 scalar touch)",
+  "pages_dispatch": false,
+  "awaiting": "independent H16 visual review"
 }
