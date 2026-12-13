@@ -82,3 +82,17 @@ vec3 CustomToneMapping( vec3 color ) { return tfFilmGrade( ACESFilmicToneMapping
 
 /** Off with ?grade=0. */
 export const filmGradeOn = (search: string): boolean => new URLSearchParams(search).get('grade') !== '0';
+
+/**
+ * GFX-2: how the #tf-grade time-of-day overlay (atmosphere.ts updateGrade) blends over the canvas while the grade is on.
+ * With normal blending its flat rgba lifts every pixel toward the tint: at blue hour rgba(181,192,255,.28) turns the scene into
+ * lavender fog (mean luma 61→93, contrast and saturation down). soft-light tints mid-tones and keeps blacks and highlights, so
+ * the golden / blue-hour / night mood stays without the haze. '' = leave the overlay as it is (?gradeblend=0 or ?grade=0).
+ */
+export function gradeBlendMode(search: string): '' | 'soft-light' {
+  const q = new URLSearchParams(search);
+  return q.get('grade') === '0' || q.get('gradeblend') === '0' ? '' : 'soft-light';
+}
+
+/** The CSS injected for the overlay blend (one rule, no layout change). */
+export const gradeBlendCss = (mode: string): string => (mode ? `#tf-grade{mix-blend-mode:${mode}}` : '');
