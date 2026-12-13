@@ -40,6 +40,14 @@ The same steps with real taps at 956x440: e2e `items-w207-first-sale`, `items-w2
    - 5 wood fall from 52–66 to 3–5 coins.
    - Options: cap self-production, raise village demand, or keep it (s6 table).
 3. **Mastery reward size.** A master's Legendary waxed boots earn +30 coins per 10 over the counter-bought inputs at a deep flood. This is designed, throttled by trader saturation; keep or tune.
+4. **Village fiber stock jumps (I-H13, 2026-12-13).** (Hide did not move by ≥ 0.5 in the same run.)
+   - A hub's fiber stock can jump 10 → 51 in 40 s, and the counter price follows (5.6 → 1.0 coins).
+   - Measured on 5 room worlds × 10 min, all hubs: who moves fiber in `shared/villages/sim.ts` (WORLD's file).
+     - Caravans between villages: up to 20 units arrive or leave at once. In all: +138 on 15 arrivals, −95 on 11 departures.
+     - Builds: chunks for the next stage, −200 on 40 takes.
+     - Villagers' gathering: small steps, +193 on 127 trips.
+   - Since I-H10 (PR #1445) the exchange caravan follows these jumps at once, so they are no longer a free profit loop.
+   - Options: (a) keep it (lively prices); (b) WORLD splits a caravan load into a few smaller deliveries; (c) the counter price reads a short running average of the stock instead of the stock itself (ITEMS can do it in `shared/market.ts`, a price change).
 
 ## Open blockers and findings, by owner
 | Owner | What | Where it is filed |
@@ -48,7 +56,7 @@ The same steps with real taps at 956x440: e2e `items-w207-first-sale`, `items-w2
 | Story lane | The New Life origin (14-year-old hero, half a sack of potatoes, 0 coins) is not in the code. Its receipt cannot be run; legacy start grants are untouched. | receipt stage 3 |
 | Grok / Cursor | The coin pill (`hud-wallet.ts`) does not redraw on the RU/EN switch: «150 coins · Score» stays English until the purse changes. | inbox-grok NOTE 2026-12-11 |
 | #06 HUD | «Ride» / «Trader 100%» bubbles cover the right quest chip and the minimap edge. The near-action column covers the woodcutter rank label in villages. | inbox-claude NOTE 2026-12-11 |
-| ITEMS (later) | A hammer bought from a village is a plain unit; a crafted one is a unique row. Unifying them is a save migration. | receipt stage 3 |
+| ITEMS (done) | A hammer bought from a village was a plain unit; a crafted one a unique row. Fixed: I-H2 (PR #1326), audit of the other paths I-H3 (PR #1330). | receipt stage 3 |
 | ITEMS / owner | The first tree takes about 28 s of held Action; a «keep holding» cue would help the kids. The gather ring lives in hud.ts (hot), so this needs a LEAD hook. | receipt stage 7 |
 
 ## Definition of done (packet) — status
