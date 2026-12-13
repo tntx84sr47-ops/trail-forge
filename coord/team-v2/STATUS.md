@@ -1,25 +1,25 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-13 (America/New_York) (2026-12-13T17:12:52Z)
+Refresh 2026-12-13 (America/New_York) (2026-12-13T17:13:15Z)
 
 ## Live visual PASS
 - Seat: riderLift **1.90** · clearSaddleM **0.198** · withers **0.284**
 - Reins: SEGS **3** · toneMapped **false** · short-arc PASS
 - Opaque PASS · Framing PASS · Toast **FIXED** (live) · H16 **16/16** · check:fast OK
-- Locks **NO_DRIFT** · Contact **HOLD** · `LIVE-TOAST-PASS-20261213.json`
+- Locks **NO_DRIFT** · Contact **HOLD** · 
 
 ## Metrics
 Gather 0.076 · Craft 0.075 · Carry **0.103**/0.247 · H16 **16/16**
 
 ## W01
-R40 HOLD · residual **f–z** + **aa–az** + **ba–zz** + **ca–zz** + **aaa–arv**
+R40 HOLD · residual **f–z** + **aa–az** + **ba–zz** + **ca–zz** + **aaa–awt**
 
 ## Foreign tip
-#1484–#1488 LIVEOPS (HERO-TRIS / undergrowth / rig batch) — mount CONTACT_HOLD unchanged
+#1484–#1488 LIVEOPS — mount CONTACT_HOLD unchanged
 
 ## I02
 Off main.
 
 Public release **not** dispatched.
 
-## Lead batch (2026-12-13T17:12:52Z)
-Main tip `6448e1ada`. CONTACT_HOLD. Vite :4851 200. Awaiting independent H16 visual review.
+## Lead batch (2026-12-13T17:13:15Z)
+Main tip . CONTACT_HOLD. Vite :4851 200. Awaiting independent H16 visual review.
