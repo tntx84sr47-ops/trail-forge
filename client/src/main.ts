@@ -869,6 +869,8 @@ scene.add(signpostLayer.group);
   });
 }
 const projVec = new THREE.Vector3();
+const reinPalmTmp = new THREE.Vector3();
+const reinPalmTmp2 = new THREE.Vector3();
 hud.setProjector((x, y, z) => {
   const cam = camRig.camera;
   cam.updateMatrixWorld();
@@ -1746,14 +1748,17 @@ function frame(now: number) {
         const th = character.root.getObjectByName(`thumb_01_${side}`) ?? character.root.getObjectByName(`thumb_02_${side}`);
         const hand = character.root.getObjectByName(`hand_${side}`);
         if (mid && th) {
-          mid.getWorldPosition(projVec);
-          const x = projVec.x, y = projVec.y, z = projVec.z;
-          th.getWorldPosition(projVec);
-          return { x: x * 0.55 + projVec.x * 0.45, y: y * 0.55 + projVec.y * 0.45, z: z * 0.55 + projVec.z * 0.45 };
+          mid.getWorldPosition(reinPalmTmp);
+          th.getWorldPosition(reinPalmTmp2);
+          return {
+            x: reinPalmTmp.x * 0.55 + reinPalmTmp2.x * 0.45,
+            y: reinPalmTmp.y * 0.55 + reinPalmTmp2.y * 0.45,
+            z: reinPalmTmp.z * 0.55 + reinPalmTmp2.z * 0.45,
+          };
         }
         if (!hand) return null;
-        hand.getWorldPosition(projVec);
-        return { x: projVec.x, y: projVec.y, z: projVec.z };
+        hand.getWorldPosition(reinPalmTmp);
+        return { x: reinPalmTmp.x, y: reinPalmTmp.y, z: reinPalmTmp.z };
       };
       const l = palm('l');
       const r = palm('r');
