@@ -1,6 +1,6 @@
 {
   "utc": "2026-12-13T06:55:00.000Z",
-  "tip": "PENDING_LAND",
+  "tip": "ff2847dfc",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -21,7 +21,7 @@
       "gapHandAdamLegs": 0.222,
       "gapHandAdamTorso": 0.14,
       "gapHandAdam": 0.373,
-      "spreadNote": "POSE under2 UA-42/LA75/hand±80 ±139 lock; SHOULDER 0.66 nest; visual shelf under seat (legs proxy traded)"
+      "spreadNote": "POSE under2 UA-42/LA75/hand\u00b180 \u00b1139 lock; SHOULDER 0.66 nest; visual shelf under seat (legs proxy traded)"
     },
     "mount": {
       "reinProbe": {
@@ -35,7 +35,7 @@
     }
   },
   "pages_dispatch": false,
-  "note": "H16 pose pivot: carry support-shelf under2 + SHOULDER 0.66 — hands under seat visually; contact HOLD pending H16 re-review.",
+  "note": "H16 pose pivot: carry support-shelf under2 + SHOULDER 0.66 \u2014 hands under seat visually; contact HOLD pending H16 re-review.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
