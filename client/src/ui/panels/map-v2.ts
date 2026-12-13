@@ -9,6 +9,7 @@ import { createHeightContext } from '@shared/terrain.ts';
 import { mainTarget } from './q1-data';
 import { findsByRegion, findsClaimed } from '@shared/world/region-packs.ts';
 import { regionList, type World2Model } from '@shared/world/index.ts';
+import { mapRegionFill } from '../../render/region-colour.ts';
 import { trailRoute, type P2 } from '@shared/world/path.ts';
 import { world2Spaces } from '@shared/world/spaces.ts';
 import {
@@ -55,13 +56,6 @@ const REGION_NAME: Record<string, [string, string]> = {
   meadow: ['Луга', 'Meadows'],
   ridge: ['Хребет', 'Ridge'],
   lighthouse: ['Побережье', 'Coast'],
-};
-const REGION_FILL: Record<string, string> = {
-  lake: '#b9d3b0',
-  forest: '#8fb27f',
-  meadow: '#d7d79a',
-  ridge: '#bdb6a6',
-  lighthouse: '#e6d6a6',
 };
 const ROAD_COLOR: Record<string, string> = {
   stone: '#7d776d',
@@ -364,7 +358,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.beginPath();
       r.polygon.forEach(([x, z], i) => (i ? ctx.lineTo(X(x), Z(z)) : ctx.moveTo(X(x), Z(z))));
       ctx.closePath();
-      ctx.fillStyle = REGION_FILL[r.id] ?? '#d8cfa8';
+      ctx.fillStyle = mapRegionFill(r.id, location.search);
       ctx.fill();
       ctx.strokeStyle = 'rgba(90,70,40,.35)';
       ctx.lineWidth = 1;

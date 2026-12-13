@@ -231,3 +231,76 @@ export class ForestLOD {
     (this.mesh.material as THREE.Material).dispose();
   }
 }
+
+/**
+ * The same ortho-tile bake ForestLOD uses for far trees, for a row of meshes.
+ * One front view per mesh, framed to that mesh, lit flat so the pixels are albedo
+ * (the card is a standard material and the scene lights it, same as the near plant).
+ * Returns CPU pixels so the caller can drop the renderer that drew them.
+ */
+export function renderAlbedoAtlas(
+  renderer: THREE.WebGLRenderer,
+  geos: THREE.BufferGeometry[],
+): { pixels: Uint8Array; width: number; height: number; size: { w: number; h: number }[] } {
+  const tileW = 128;
+  const tileH = 192;
+  const width = Math.max(1, geos.length) * tileW;
+  const height = tileH;
+  const target = new THREE.WebGLRenderTarget(width, height, { depthBuffer: true });
+  target.texture.minFilter = THREE.LinearFilter;
+  target.texture.magFilter = THREE.LinearFilter;
+  target.texture.generateMipmaps = false;
+  const scene = new THREE.Scene();
+  const mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const prevTarget = renderer.getRenderTarget();
+  const prevClear = new THREE.Color();
+  renderer.getClearColor(prevClear);
+  const prevAlpha = renderer.getClearAlpha();
+  const prevShadow = renderer.shadowMap.enabled;
+  const prevTone = renderer.toneMapping;
+  const prevSpace = renderer.outputColorSpace;
+  renderer.shadowMap.enabled = false;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  renderer.setClearColor(0x000000, 0);
+  renderer.setRenderTarget(target);
+  renderer.clear();
+  target.scissorTest = true;
+  const size: { w: number; h: number }[] = [];
+  geos.forEach((geo, i) => {
+    geo.computeBoundingBox();
+    const box = geo.boundingBox ?? new THREE.Box3(new THREE.Vector3(), new THREE.Vector3(0.2, 0.4, 0.2));
+    const w = Math.max(box.max.x - box.min.x, box.max.z - box.min.z, 0.05) * 1.04;
+    const h = Math.max(box.max.y - Math.min(0, box.min.y), 0.05) * 1.04;
+    size.push({ w, h });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(-(box.min.x + box.max.x) / 2, -Math.min(0, box.min.y), -(box.min.z + box.max.z) / 2);
+    scene.add(mesh);
+    const cam = new THREE.OrthographicCamera(-w / 2, w / 2, h, 0, 0.05, 30);
+    cam.position.set(0, h * 0.42, 8);
+    cam.lookAt(0, h * 0.42, 0);
+    cam.updateMatrixWorld();
+    const x = i * tileW;
+    target.viewport.set(x, 0, tileW, tileH);
+    target.scissor.set(x, 0, tileW, tileH);
+    renderer.setRenderTarget(target);
+    renderer.setViewport(x, 0, tileW, tileH);
+    renderer.setScissor(x, 0, tileW, tileH);
+    renderer.setScissorTest(true);
+    renderer.clear(false, true, false);
+    renderer.render(scene, cam);
+    scene.remove(mesh);
+  });
+  const pixels = new Uint8Array(width * height * 4);
+  renderer.readRenderTargetPixels(target, 0, 0, width, height, pixels);
+  target.scissorTest = false;
+  renderer.setScissorTest(false);
+  renderer.setRenderTarget(prevTarget);
+  renderer.setClearColor(prevClear, prevAlpha);
+  renderer.shadowMap.enabled = prevShadow;
+  renderer.toneMapping = prevTone;
+  renderer.outputColorSpace = prevSpace;
+  mat.dispose();
+  target.dispose();
+  return { pixels, width, height, size };
+}

@@ -19,8 +19,11 @@ import { habitatPatch, type HabitatQuality, type HabitatRegion, type HabitatSamp
 import { budgetPoints, plantTris } from './habitat-budget';
 import { habitatPlantGeometry } from './gfx/habitat-plant-art';
 import { roadsideCtx } from './world2/roadside-mesh';
+import { renderAlbedoAtlas } from './impostors';
 import {
   BB_CAP,
+  BB_KINDS,
+  billboardAtlasOptOut,
   billboardCards,
   billboardSoftware,
   billboardSunGain,
@@ -33,6 +36,7 @@ import {
 } from './habitat-billboard-model.ts';
 
 const VERT_PRELUDE = /* glsl */ `
+#define BB_COLS ${BB_KINDS.length.toFixed(1)}
 attribute float aBbKind;
 attribute float aBbVar;
 uniform vec2 tfWindDir;
@@ -70,6 +74,9 @@ vBbKind = aBbKind;
 vBbVar = aBbVar;
 vBbWorld = bbWorld;
 vBbUv = uv;
+#ifdef USE_MAP
+  vMapUv = vec2((aBbKind + clamp(uv.x, 0.02, 0.98)) / BB_COLS, clamp(uv.y, 0.02, 0.98));
+#endif
 vec3 bbN = normalize(vec3(bbFwd.x * 0.35, 1.2, bbFwd.z * 0.35));
 vNormal = normalize(mat3(viewMatrix) * bbN);
 vec4 mvPosition = viewMatrix * vec4(bbWorld, 1.0);
@@ -190,9 +197,13 @@ export interface BillboardStats {
   /** Triangles the trimmed meshes would have added. The batch replaces them. */
   replaced: number;
   kept: number;
+  /** 1 when the cards show the baked real meshes. */
+  atlas: number;
+  /** Opaque texels in the bake. 0 means the photograph failed. */
+  opaque: number;
 }
 
-const stats: BillboardStats = { active: false, instances: 0, triangles: 0, calls: 0, replaced: 0, kept: 0 };
+const stats: BillboardStats = { active: false, instances: 0, triangles: 0, calls: 0, replaced: 0, kept: 0, atlas: 0, opaque: 0 };
 const U = {
   sun: { value: new THREE.Vector3(0.4, 0.8, 0.2) },
   gain: { value: 0 },
@@ -202,9 +213,15 @@ const dummy = new THREE.Object3D();
 const color = new THREE.Color();
 
 let mesh: THREE.InstancedMesh | null = null;
+let procedural: THREE.Material | null = null;
+let atlasMat: THREE.MeshStandardMaterial | null = null;
+let atlasTex: THREE.DataTexture | null = null;
+let kindSize: { w: number; h: number }[] = [];
+let lastCards: BillboardCard[] = [];
 let kindAttr: THREE.InstancedBufferAttribute | null = null;
 let varAttr: THREE.InstancedBufferAttribute | null = null;
 let force: 'auto' | 'off' = 'auto';
+let atlasMode: 'auto' | 'off' = 'auto';
 let glName: string | null = null;
 let cx = 1e9;
 let cz = 1e9;
@@ -227,6 +244,64 @@ function quadGeometry(): THREE.BufferGeometry {
   g.setAttribute('aBbVar', varAttr);
   g.computeBoundingSphere();
   return g;
+}
+
+function wantAtlas(search: string): boolean {
+  return atlasMode !== 'off' && !billboardAtlasOptOut(search) && !!atlasTex;
+}
+
+/** Photograph the 12 real plants once, the way far trees are photographed. A second context is dropped before we return. */
+function bakeAtlas(): void {
+  if (atlasTex) return;
+  const canvas = document.createElement('canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, premultipliedAlpha: false, stencil: false });
+  try {
+    const geos = BB_KINDS.map((k) => habitatPlantGeometry(k));
+    renderer.setPixelRatio(1);
+    renderer.setSize(BB_KINDS.length * 128, 192, false);
+    const baked = renderAlbedoAtlas(renderer, geos);
+    for (const g of geos) g.dispose();
+    let opaque = 0;
+    for (let i = 3; i < baked.pixels.length; i += 4) if (baked.pixels[i]! > 40) opaque++;
+    const tex = new THREE.DataTexture(baked.pixels, baked.width, baked.height, THREE.RGBAFormat);
+    tex.colorSpace = THREE.LinearSRGBColorSpace;
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearFilter;
+    tex.wrapS = THREE.ClampToEdgeWrapping;
+    tex.wrapT = THREE.ClampToEdgeWrapping;
+    tex.generateMipmaps = false;
+    tex.needsUpdate = true;
+    atlasTex = tex;
+    kindSize = baked.size;
+    stats.opaque = opaque;
+  } finally {
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }
+}
+
+function atlasMaterial(): THREE.MeshStandardMaterial {
+  const mat = new THREE.MeshStandardMaterial({
+    map: atlasTex,
+    roughness: 0.92,
+    metalness: 0,
+    side: THREE.DoubleSide,
+    alphaTest: 0.35,
+  });
+  mat.customProgramCacheKey = () => 'tf-hab-bb-atlas-v1';
+  mat.onBeforeCompile = (shader) => {
+    THREE.Material.prototype.onBeforeCompile.call(mat, shader, undefined as never);
+    shader.uniforms.tfWindDir = windU.dir;
+    shader.uniforms.tfWindStr = windU.str;
+    shader.uniforms.tfWindGust = windU.gust;
+    shader.uniforms.tfSway = windU.sway;
+    shader.uniforms.tfTime = fx.time;
+    shader.uniforms.tfBbSun = U.sun;
+    shader.uniforms.tfBbGain = U.gain;
+    shader.vertexShader = VERT_PRELUDE + shader.vertexShader.replace('#include <project_vertex>', VERT_BODY);
+  };
+  mat.needsUpdate = true;
+  return mat;
 }
 
 function cardMaterial(): THREE.MeshStandardMaterial {
@@ -260,7 +335,8 @@ function cardMaterial(): THREE.MeshStandardMaterial {
 
 function ensure(scene: THREE.Object3D): THREE.InstancedMesh {
   if (mesh) return mesh;
-  const m = new THREE.InstancedMesh(quadGeometry(), cardMaterial(), BB_CAP);
+  procedural = cardMaterial();
+  const m = new THREE.InstancedMesh(quadGeometry(), procedural, BB_CAP);
   m.name = 'habitat-billboards';
   m.count = 0;
   m.visible = false;
@@ -290,20 +366,36 @@ if (typeof window !== 'undefined') {
         builtQ = '';
       }
     },
+    atlas: (mode: 'auto' | 'off') => {
+      atlasMode = mode;
+      if (mesh && lastCards.length) paint(lastCards, wantAtlas(''));
+    },
   };
 }
 
-function paint(cards: readonly BillboardCard[]): void {
+function paint(cards: readonly BillboardCard[], useAtlas: boolean): void {
   if (!mesh || !kindAttr || !varAttr) return;
+  lastCards = cards as BillboardCard[];
+  if (useAtlas && atlasTex) {
+    if (!atlasMat) atlasMat = atlasMaterial();
+    mesh.material = atlasMat;
+    stats.atlas = 1;
+  } else if (procedural) {
+    mesh.material = procedural;
+    stats.atlas = 0;
+  }
   const n = Math.min(cards.length, BB_CAP);
   for (let i = 0; i < n; i++) {
     const c = cards[i]!;
-    dummy.position.set(c.x, c.y + 0.03, c.z);
+    const baked = useAtlas ? kindSize[c.kindId] : undefined;
+    const w = baked ? baked.w * c.scale : c.width;
+    const h = baked ? baked.h * c.scale : c.height;
+    dummy.position.set(c.x, c.y + 0.02, c.z);
     dummy.rotation.set(0, 0, 0);
-    dummy.scale.set(c.width, c.height, 1);
+    dummy.scale.set(w, h, 1);
     dummy.updateMatrix();
     mesh.setMatrixAt(i, dummy.matrix);
-    color.setHex(c.hex);
+    color.setHex(useAtlas ? 0xffffff : c.hex);
     mesh.setColorAt(i, color);
     kindAttr.setX(i, c.kindId);
     varAttr.setX(i, c.variant);
@@ -382,6 +474,7 @@ export function syncHabitatBillboards(ctx: BillboardCtx, search: string): void {
     stats.triangles = 0;
     stats.calls = 0;
     stats.replaced = 0;
+    stats.atlas = 0;
     builtQ = '';
     return;
   }
@@ -409,7 +502,11 @@ export function syncHabitatBillboards(ctx: BillboardCtx, search: string): void {
   const keptPts = budgetPoints(all, quality, habitatPlantGeometry);
   const cards = billboardCards(all, keptPts.length);
   ensure(ctx.scene);
-  paint(cards);
+  const atlasOn = atlasMode !== 'off' && !billboardAtlasOptOut(typeof location !== 'undefined' ? location.search : '');
+  if (atlasOn && !atlasTex) {
+    try { bakeAtlas(); } catch (e) { console.warn('habitat atlas', String(e)); }
+  }
+  paint(cards, atlasOn && !!atlasTex);
   stats.active = true;
   stats.kept = keptPts.length;
   stats.replaced = replacedTris(cards, (k) => plantTris(k, habitatPlantGeometry));
@@ -419,9 +516,16 @@ export function disposeHabitatBillboards(): void {
   if (!mesh) return;
   mesh.removeFromParent();
   mesh.geometry.dispose();
-  (mesh.material as THREE.Material).dispose();
+  procedural?.dispose();
+  atlasMat?.dispose();
+  atlasTex?.dispose();
   mesh.dispose();
   mesh = null;
+  procedural = null;
+  atlasMat = null;
+  atlasTex = null;
+  kindSize = [];
+  lastCards = [];
   kindAttr = null;
   varAttr = null;
   builtQ = '';

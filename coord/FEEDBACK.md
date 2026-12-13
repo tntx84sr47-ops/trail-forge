@@ -16,3 +16,17 @@ What would reach the goal faster:
 4. **Realistic world map:** `map-v2.ts` paints regions with its own flat fills (forest `#8fb27f`, meadow `#d7d79a`) while the ground under the player is a 4-layer splat. One shared region colour, used by the map fill and the terrain tint, makes the map look like the place the player is standing in. A second map renderer does not.
 5. **Realism is a measured frame.** Every graphics change should publish draw calls and triangles both ways on `?gpu=1` at 956×440, and the share of pixels that moved. The phone High frame is still far over the 200k triangle lite budget. After the flowers, the next slices are the hero's near art in the play camera (about 43k) and the two anatomical horses (46.6k each). A new post pass before those is the wrong order.
 6. **Shorter loop.** `check:fast` plus the one GPU spec while the shader is changing. The full vitest run (here 1,376 files, 4,789 tests, about 6 minutes) once, at the PR.
+
+## 2026-12-13 — GROK, baked habitat cards and one region colour (GX-ATLAS)
+
+The bake does the thing the lollipops could not. Photographing the 12 real meshes, the way far trees are photographed, and putting that photo on the same two-triangle card removes the round crowns. On the phone path the atlas and the hand-drawn cards are the same budget: 76 draws and 297,324 triangles either way, and 18% of the frame changes. The sky does not. The ground tint numbers did not move, so the world underfoot is the same forest; the map now takes its fill from that tint. Forest on the map is `#91a563` instead of the old `#8fb27f`, and 15.7% of the map canvas is that colour. The two map shots differ by 28% of the frame.
+
+Honest limits. A card is still a photo facing the camera, not the mesh. A plant seen edge-on at 8 m can still pop, because only the front was baked. Past 18 m the patch ends and the ground is bare again; that edge is the budget, not a seam in the plants. The map fill is the tint plus rock, dirt and sand. It is the same hue family as the ground, not a photograph of the lit grass, which the shader also brightens. `?mapcolour=0` and `?bbatlas=0` are there so the old pictures stay comparable.
+
+What would reach the goal faster from here:
+
+1. Leave the camp flower spheres to the wildflower agent. They are still the biggest unclaimed look-and-triangle slice (about 33.6k, flat orange balls).
+2. Land the claimed film grade on phone-light, these cards and the kept shadows, then one phone shot of all four together. Do not start another pass before that shot exists.
+3. If the 8 m edge still pops on a plant seen from the side, bake the side view too. Do not go back to hand-drawn shapes.
+4. The hero's near art in the play camera (about 43k) and the two anatomical horses (46.6k each) are the next triangle slices after the flowers.
+5. Keep publishing draws, triangles and the share of pixels that moved, both ways, on `?gpu=1` at 956×440. This stage's win was a picture that changed 18% with zero extra triangles.
