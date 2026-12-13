@@ -59,3 +59,14 @@ Tip rollup + gates index ready for independent contact judge:
 - W01 R40 HOLD on hist-geo only (residual ba–bd+). I02 off main. **No Pages.**
 
 Judge **visual thigh/barrel wrap** only; do not chase free-pose scalars past plateaus.
+
+
+## Refresh 2026-12-13T12:40:01Z — tip 
+
+Locks drift check **NO_DRIFT** (15/15 frozen scalars match sources). H16 vitest **16/16**, check:fast OK.
+
+Gates unchanged: framing PASS · contact **HOLD** · toast FIXED · opaque PASS · rein short-arc PASS.
+
+Metrics held: clearSaddle **0.198** · withers **0.284** · carry **0.103/0.247** · gather **0.076** · craft **0.075**.
+
+Index:  · . W01 R40 HOLD (hist-geo). I02 off main. **No Pages.**
