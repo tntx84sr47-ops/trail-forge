@@ -1,0 +1,39 @@
+# H16 / H12 evidence (father-a starter)
+
+Lead-maintained contact evidence for one-character H12/H16. **Not** an independent PASS.
+
+## Gates
+- framing: PASS
+- contact_wrap: HOLD (independent review asked)
+- device: UNKNOWN
+- error toast: FIXED (`setPointerCapture` InvalidStateError)
+
+## Locks
+See `H16-PRODUCTION-LOCKS.json` and unit tests `tests/h16-*.test.ts`.
+
+Do not retune past:
+- carry adduct ±139
+- riderLift 1.90
+- BACK_FRAC 0.025
+- rein clamp 0.40
+
+## Key receipts
+- `contact-rollup.json` — live metrics
+- `BATCH-SESSION-20261213.json` — this long batch
+- `ERROR-TOAST-FIX-20261213.json` — toast root cause
+- `H16-INDEPENDENT-REVIEW-ASK.json` — ask for independent judge
+- `mount-hold-end-shots-receipt.json` — LoopOnce hold-end shots
+- `TIP-RESIDUAL-PLATEAU-ACK.json` — gather/craft tip plateau
+
+## Measure scripts
+```bash
+# Vite must be on :4851
+node scripts/hero/h12-h16-gather-close.mjs
+node scripts/hero/h12-h16-craft-station.mjs
+node scripts/hero/h12-h16-carry-contact.mjs
+node scripts/hero/h12-h16-mount-onhorse.mjs
+node scripts/hero/h12-h16-mount-holdend-shots.mjs
+```
+
+## W01
+Florentia GIS stays on `cursor/w01-hist-geo-gis-d20c` only. R40 HOLD. No GPS on main.
