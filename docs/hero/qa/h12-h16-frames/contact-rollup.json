@@ -1,88 +1,35 @@
 {
-  "utc": "2026-12-13T10:32:01.000Z",
-  "tip": "381d54303",
-  "gates": {
-    "framing": "PASS",
-    "contact_wrap": "HOLD",
-    "device": "UNKNOWN"
+  "utc": "2026-12-13T10:41:58.942610Z",
+  "tip": "237a5170c",
+  "chrome": "ui-root force-hidden in measure scripts",
+  "gather": {
+    "palm": 0.076,
+    "tip_index": 0.015,
+    "tip_middle": 0.015,
+    "verdict": "PLATEAU HELD"
   },
-  "clips": {
-    "gather": {
-      "gapPalmSocketM": 0.076,
-      "tipIndex03": 0.015,
-      "tipMiddle03": 0.015,
-      "note": "plateau held"
-    },
-    "craft": {
-      "gapPalmSocketM": 0.075,
-      "tipIndex03": 0.015,
-      "tipMiddle03": 0.011,
-      "note": "plateau held"
-    },
-    "carry": {
-      "gapHandAdamLegs": 0.238,
-      "gapHandAdamTorso": 0.112,
-      "gapHandAdam": 0.392,
-      "spreadNote": "held after rein visual \u2014 \u00b1139/BACK 0.025"
-    },
-    "mount": {
-      "reinProbe": {
-        "gapHandLWithersM": 0.282,
-        "gapHandRWithersM": 0.282,
-        "reinTubeLM": 0.282,
-        "reinTubeRM": 0.282,
-        "maxTubeM": 0.4
-      },
-      "seatProbe": {
-        "clearSaddleM": 0.198,
-        "clearPelvisM": 0.351,
-        "kneeSpreadM": 0.233,
-        "thighSpreadM": 0.234
-      },
-      "note": "held after rein visual \u2014 lift 1.90 rein clamp 0.40"
-    }
+  "craft": {
+    "palm": 0.075,
+    "tip_index": 0.015,
+    "tip_middle": 0.011,
+    "verdict": "PLATEAU HELD"
   },
-  "pages_dispatch": false,
-  "liveVisual": {
-    "seat": "PASS-ish at 1.90 (thighs visible; was sunk at 1.72/1.78)",
-    "reins": "PASS lines visible at hold-end (radius 0.07 / color 0x5c3a1e)",
-    "errorToast": "FIXED verified"
+  "carry": {
+    "torso": 0.115,
+    "legs": 0.236,
+    "adduct_lock": 139,
+    "verdict": "HELD"
   },
-  "wrapEvidence": [
-    "mount-live-rein40-side.png",
-    "mount-live-rein40-reins.png",
-    "carry-side-956x440.png",
-    "mount-onhorse-thigh-956x440.png"
-  ],
-  "batchSession": true,
-  "w01": {
-    "branch": "cursor/w01-hist-geo-gis-d20c",
-    "tip": "7a0266063",
-    "r40": "HOLD"
+  "mount": {
+    "riderLift": 1.9,
+    "hold_end": 15.375,
+    "rein_clamp": 0.4,
+    "rein_radius": 0.07,
+    "clearSaddle_ref": 0.198,
+    "withers_ref": 0.282,
+    "ui_clean_frames": true,
+    "verdict": "FRAMING PASS / CONTACT HOLD"
   },
-  "errorToastFix": {
-    "rootCause": "InvalidStateError: setPointerCapture on lookPad/stickZone/orbs under CDP/synthetic pointerdown",
-    "wasNot": "setFromMatrixPosition null matrixWorld (that path was defensive-only)",
-    "files": [
-      "client/src/ui/hud.ts",
-      "client/src/main.ts",
-      "client/src/actors/hero-glb-live.ts"
-    ],
-    "verify": "playwright click grid \u2014 toastHidden true, pageerrors []"
-  },
-  "independentReviewAsk": "H16-INDEPENDENT-REVIEW-ASK.json",
-  "tipPlateauAck": "TIP-RESIDUAL-PLATEAU-ACK.json",
-  "mountHoldEnd": {
-    "receipt": "mount-hold-end-receipt.json",
-    "clampWhenFinished": true,
-    "loopOnce": 2200,
-    "actionTime": 15.375,
-    "ok": true
-  },
-  "locksManifest": "H16-PRODUCTION-LOCKS.json",
-  "reinVisual": {
-    "radius": 0.055,
-    "color": "0x5c3a1e",
-    "tubes": 12
-  }
+  "error_toast": "FIXED",
+  "pages_dispatch": false
 }
