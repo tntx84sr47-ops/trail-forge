@@ -1,0 +1,82 @@
+diff --git a/shared/create-game.ts b/shared/create-game.ts
+--- a/shared/create-game.ts
++++ b/shared/create-game.ts
+@@ -862,8 +862,9 @@
+     } else if (r.qty > 0) {
+       addItem(state.inventory, r.output, r.qty * qty);
+     }
++    const event: GameEvent = { type: 'craft', item: outId, icon, qty: r.qty > 0 ? r.qty * qty : 1, x: pp.x, y: pp.y + 0.6, z: pp.z };
+     pending.push(
+-      { type: 'craft', item: outId, icon, qty: r.qty > 0 ? r.qty * qty : 1, x: pp.x, y: pp.y + 0.6, z: pp.z },
++      event,
+       { type: 'toast', key: toastKey, args: { item: outId, qty: r.qty > 0 ? r.qty * qty : 1 } },
+     );
+     journalCrafted(state, pending, state.activeId, outId); // ==== LEAD ==== CRAFT-2 §6.2 journal
+@@ -873,6 +874,7 @@
+       state.tradePack = { packed: true, value: 40 + (r.meta?.labor ?? 0) };
+       pending.push({ type: 'toast', key: 'toast.pack_ready' });
+     }
++    return event;
+   }
+   function bagCap(): number {
+     return levelStats(state.vitals.level).bagSlots + skillEffects(state).bagSlots + Math.floor(gearStat('bagSlots') + 1e-9);
+@@ -1017,6 +1019,7 @@
+   let discTimer = 0;
+ 
+   let questScan = 0;
++  const questTimedCrafts = new WeakSet<GameEvent>();
+   const storyEnv = () => ({ events: pending, day: Math.floor(state.simTime / DAY_SEC) });
+   const econ = economyHooks({ tickMarket: (s, env) => tickMarket(s, env), ...opts.economy }); // ==== ITEMS ==== I-C8 injectable economy (offline: NPC-only traders); defaults = online
+   const marketEnv = () => econ.marketEnv({ // ==== ITEMS ==== I-C8
+@@ -1231,7 +1234,7 @@
+     return out as unknown as Json;
+   };
+   type TickScope = 'all' | 'world' | 'player';
+-  const tickScoped = (dt: number, scope: TickScope): void => {
++  const tickScoped = (dt: number, scope: TickScope, completedCrafts?: GameEvent[]): void => {
+       // ==== WORLD begin ====
+       if (worldV === 2 && !(dt > 0)) return; // client's first rAF dt can be negative (-6 s on v2 load) = 110 m/s launch; v1 untouched
+       if (worldV === 2) syncLiveTerrain(state, terrainLive); // T-36 WE10d: guest phone takes the room's newer ground
+@@ -1776,7 +1779,10 @@
+       tickCompanions(state, dt, { events: pending, heightAt }); // ==== COMBAT ==== K9 companions help calm / retreat
+       tickBosses(state, dt, { events: pending, heightAt });
+       tickLandmarks(state, dt);
+-      for (; questScan < pending.length; questScan++) questOnEvent(state, pending[questScan]!, { events: pending });
++      for (; questScan < pending.length; questScan++) {
++        const event = pending[questScan]!;
++        if (!questTimedCrafts.has(event)) questOnEvent(state, event, { events: pending });
++      }
+       tickQuests(state, dt, { events: pending });
+       tickQuestSites(state, dt, { events: pending });
+       discTimer += dt;
+@@ -1847,7 +1853,10 @@
+         if (job.progress >= job.duration) {
+           const r = RECIPES.find((x) => x.id === job.recipeId);
+           state.craftQueue.shift();
+-          if (r) completeRecipe(r, job.qty, 'toast.craft_done', focusBonus(job)); // ==== LEAD ==== CRAFT-2 6
++          if (r) {
++            const event = completeRecipe(r, job.qty, 'toast.craft_done', focusBonus(job)); // ==== LEAD ==== CRAFT-2 6
++            completedCrafts?.push(event);
++          }
+           if (r) benchXp(state, pending, r.id, job.qty); // ==== LEAD ==== CRAFT-2 mentor bonus XP
+         }
+       } else craftStrokeTs[state.activeId] = 0;
+@@ -4136,9 +4145,16 @@
+     },
+     tick(dt) {
+       applyCompanionFeature(state.companions?.jacqueline); // ==== LEAD ==== owner 2026-12-07: companion off for now
+-      tickScoped(dt, 'all');
++      const completedCrafts: GameEvent[] = [];
++      tickScoped(dt, 'all', completedCrafts);
+       for (const m of Object.values(state.players)) {
+-        if (m.id !== state.activeId && m.online) withPlayer(m.id, () => tickScoped(dt, 'player'));
++        if (m.id !== state.activeId && m.online) withPlayer(m.id, () => tickScoped(dt, 'player', completedCrafts));
++      }
++      // Timed jobs finish after Q1's world phase. Count them before the next server frame or drain,
++      // with the host slice restored. Separate online playerTick prediction never enters this path.
++      for (const event of completedCrafts) {
++        questTimedCrafts.add(event);
++        questOnEvent(state, event, { events: pending });
+       }
+     },
+     worldTick(dt) {
