@@ -98,6 +98,12 @@
       "value": 14.0,
       "file": "scripts/hero/h12_author_mount.py",
       "frozen": false
+    },
+    "REIN_TUBE_SAG": {
+      "value": 0.16,
+      "file": "client/src/render/world2/horse-rope.ts",
+      "frozen": false,
+      "note": "visual arc only"
     }
   },
   "also": {

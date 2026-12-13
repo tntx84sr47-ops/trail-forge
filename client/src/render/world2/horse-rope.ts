@@ -27,6 +27,8 @@ export const REIN_WITHERS_FWD = 0.41;
 export const REIN_RADIUS = 0.07;
 /** Leather rein color — darker for tan-horse contrast in H16 frames. */
 export const REIN_COLOR = 0x5c3a1e;
+/** Rein tube sag metres — visual arc only (not a contact clamp lock). */
+export const REIN_TUBE_SAG = 0.16;
 
 
 export class HorseRopes {
@@ -227,9 +229,9 @@ export class HorseRopes {
         };
         const lEnd = toward(left, -1);
         const rEnd = toward(right, 1);
-        // H16: sag 0.16 (was 0.12) — clearer leather arc in review frames; clamp/radius/color locks untouched
-        this.drawReinTube(left.x, left.y, left.z, lEnd.x, lEnd.y, lEnd.z, 0.16);
-        this.drawReinTube(right.x, right.y, right.z, rEnd.x, rEnd.y, rEnd.z, 0.16);
+        // H16: REIN_TUBE_SAG — clearer leather arc; clamp/radius/color locks untouched
+        this.drawReinTube(left.x, left.y, left.z, lEnd.x, lEnd.y, lEnd.z, REIN_TUBE_SAG);
+        this.drawReinTube(right.x, right.y, right.z, rEnd.x, rEnd.y, rEnd.z, REIN_TUBE_SAG);
         this.stats.reins = 2;
         n += 2; // count toward segments so QA receipts stay comparable
       }
