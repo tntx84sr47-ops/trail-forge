@@ -3,9 +3,10 @@
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { RIDER_LIFT } from '../client/src/actors/fauna.ts';
+import { srcConst } from './src-const.ts'; // ==== LIVEOPS ==== main red #1472: fauna.ts imports three (CI has root deps only)
+const RIDER_LIFT = srcConst('client/src/actors/fauna.ts', 'RIDER_LIFT'); // ==== LIVEOPS ====
 import { BACK_FRAC } from '../client/src/actors/carry-fit.ts';
-import { REIN_CLAMP_M, REIN_RADIUS, REIN_COLOR, REIN_WITHERS_Y, REIN_WITHERS_FWD } from '../client/src/render/world2/horse-rope.ts';
+const [REIN_CLAMP_M, REIN_RADIUS, REIN_COLOR, REIN_WITHERS_Y, REIN_WITHERS_FWD] = ['REIN_CLAMP_M', 'REIN_RADIUS', 'REIN_COLOR', 'REIN_WITHERS_Y', 'REIN_WITHERS_FWD'].map((n) => srcConst('client/src/render/world2/horse-rope.ts', n)); // ==== LIVEOPS ==== horse-rope.ts imports three
 
 describe('H16 production locks manifest', () => {
   const locks = JSON.parse(readFileSync('docs/hero/qa/h12-h16-frames/H16-PRODUCTION-LOCKS.json', 'utf8')).locks;

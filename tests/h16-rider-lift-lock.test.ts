@@ -2,7 +2,8 @@
  * H16: riderLift 1.90 lock — 1.72/1.78 clipped; 1.92+ trades withers air.
  */
 import { describe, it, expect } from 'vitest';
-import { RIDER_LIFT } from '../client/src/actors/fauna.ts';
+import { srcConst } from './src-const.ts'; // ==== LIVEOPS ==== main red #1472: fauna.ts imports three (CI has root deps only)
+const RIDER_LIFT = srcConst('client/src/actors/fauna.ts', 'RIDER_LIFT'); // ==== LIVEOPS ====
 import { readFileSync } from 'node:fs';
 
 describe('H16 riderLift lock', () => {
