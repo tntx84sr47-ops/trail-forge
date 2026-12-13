@@ -131,3 +131,7 @@ See `FLOR-B01-APPROACH-CHECKLIST.json` — design-only; GPS still NOT approved.
 ## Triage×chronology cross-check (2026-12-13 Lead)
 
 See `TRIAGE-CHRONOLOGY-CROSSCHECK.json`.
+
+## Next actions board (2026-12-13 Lead)
+
+See `W01-NEXT-ACTIONS.json`.

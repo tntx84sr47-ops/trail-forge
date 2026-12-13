@@ -1,0 +1,25 @@
+{
+  "utc": "2026-12-13T11:20:00.000Z",
+  "branch": "cursor/w01-hist-geo-gis-d20c",
+  "tip": "c4aec67c1",
+  "blocked_on": [
+    "R40 grid install (specialist ask)"
+  ],
+  "ready_design_only": [
+    "FLOR-B01-EXCLUSION-RULES.json",
+    "FLOR-B01-DESIGN-OVERLAY-SUMMARY.json",
+    "FLOR-B01-APPROACH-CHECKLIST.json",
+    "TRIAGE-CHRONOLOGY-CROSSCHECK.json"
+  ],
+  "do_not": [
+    "GPS anchor on main/saves",
+    "Bake overlays into Baelo/Moontrail",
+    "Approve FLOR-B01 geographic placement"
+  ],
+  "after_R40": [
+    "Re-run crs_probe residuals",
+    "Only then consider local origin",
+    "W02 approach markers after WORLD/ART contract"
+  ],
+  "pages_dispatch": false
+}
