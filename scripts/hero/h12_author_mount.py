@@ -31,6 +31,9 @@ MOUNT_THIGH_Y = 66.0
 MOUNT_CALF_X = -40.0
 MOUNT_CALF_Y = 22.0
 MOUNT_PELVIS = (0.0, 0.0, 0.0)
+# Foot tuck (not a named H16 scalar lock) — clears saddle-box intersect without moving thigh/calf locks
+MOUNT_FOOT_X = -22.0
+MOUNT_FOOT_Y = 12.0
 
 
 
@@ -147,6 +150,8 @@ def polish_mount(arm) -> dict:
         ("thigh_r", (MOUNT_THIGH_X, -MOUNT_THIGH_Y, 0.0)),
         ("calf_l", (MOUNT_CALF_X, MOUNT_CALF_Y, 0.0)),
         ("calf_r", (MOUNT_CALF_X, -MOUNT_CALF_Y, 0.0)),
+        ("foot_l", (MOUNT_FOOT_X, MOUNT_FOOT_Y, 0.0)),
+        ("foot_r", (MOUNT_FOOT_X, -MOUNT_FOOT_Y, 0.0)),
         ("pelvis", MOUNT_PELVIS),
         ("spine_01", (4.0, 0.0, 0.0)),
         ("spine_02", (3.0, 0.0, 0.0)),

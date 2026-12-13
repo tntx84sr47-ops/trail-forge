@@ -1,0 +1,16 @@
+{
+  "utc": "2026-12-13T10:51:51.505486Z",
+  "change": "MOUNT_FOOT_X=-22 MOUNT_FOOT_Y=\u00b112 under locked thigh/calf",
+  "clearSaddleM": 0.198,
+  "withers": 0.282,
+  "kneeSpreadM": 0.233,
+  "locks_breached": false,
+  "visual": "seat/thigh wrap still HOLD for independent review; foot micro only",
+  "frames": [
+    "mount-foottuck-side.png",
+    "mount-foottuck-thigh.png",
+    "mount-foottuck-feet.png",
+    "mount-foottuck-seat.png"
+  ],
+  "pages_dispatch": false
+}
