@@ -1,5 +1,5 @@
 # TEAM V2 — current coordination status
-Refresh 2026-12-13 (America/New_York) (2026-12-13T12:55:16Z)
+Refresh 2026-12-13 (America/New_York) (2026-12-13T12:55:34Z)
 
 ## Live visual PASS
 - Seat: riderLift **1.90** · clearSaddleM **0.198** · withers **0.284**
@@ -11,12 +11,12 @@ Refresh 2026-12-13 (America/New_York) (2026-12-13T12:55:16Z)
 Gather 0.076 · Craft 0.075 · Carry **0.103**/0.247 · H16 **16/16**
 
 ## W01
-R40 HOLD · residual **f–z** + **aa–az** + **ba–zz** + **ca–kp**
+R40 HOLD · residual **f–z** + **aa–az** + **ba–zz** + **ca–lv**
 
 ## I02
 Off main.
 
 Public release **not** dispatched.
 
-## Lead batch (2026-12-13T12:55:16Z)
-Main tip `0e1bb0f65`. CONTACT_HOLD. Vite :4851 200. Awaiting independent H16 visual review.
+## Lead batch (2026-12-13T12:55:34Z)
+Main tip `d9226c292`. CONTACT_HOLD. Vite :4851 200. Awaiting independent H16 visual review.
