@@ -1,6 +1,6 @@
 {
-  "utc": "2026-12-13T03:55:00.000Z",
-  "tip": "627b7b1a3",
+  "utc": "2026-12-13T04:05:00.000Z",
+  "tip": "PENDING_LAND",
   "gates": {
     "framing": "PASS",
     "contact_wrap": "HOLD",
@@ -21,21 +21,21 @@
       "gapHandAdamLegs": 0.141,
       "gapHandAdamTorso": 0.222,
       "gapHandAdam": 0.287,
-      "spreadNote": "support-shelf \u00b1139 ceiling locked; BACK 0.006; legs 0.141"
+      "spreadNote": "support-shelf ±139 ceiling locked; BACK 0.006; legs 0.141"
     },
     "mount": {
       "reinProbe": {
-        "gapHandLWithersM": 0.283,
-        "gapHandRWithersM": 0.283,
-        "reinTubeLM": 0.22,
-        "reinTubeRM": 0.22,
-        "maxTubeM": 0.22
+        "gapHandLWithersM": 0.276,
+        "gapHandRWithersM": 0.276,
+        "reinTubeLM": 0.21,
+        "reinTubeRM": 0.21,
+        "maxTubeM": 0.21
       },
-      "note": "withers 0.38/1.47; clamp 0.22 (was 0.23)"
+      "note": "elbow flex seat; withers 0.38/1.47; clamp 0.21"
     }
   },
   "pages_dispatch": false,
-  "note": "Craft palm 7.5cm + tips 1.5/1.1cm (open index + hand reach); gather tips 1.5cm; rein tube 0.22; carry \u00b1139 lock; contact HOLD.",
+  "note": "Mount withers 0.276 / tube 0.21; craft tips 1.5/1.1 palm 7.5; gather tips 1.5; carry ±139 lock; contact HOLD.",
   "wrapEvidence": [
     "gather-wrap-956x440.png",
     "craft-station-wrap-956x440.png",
