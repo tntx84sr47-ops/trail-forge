@@ -15,6 +15,7 @@ import { horseDetail, type HorseDetail } from './horse-gait.ts';
 import { horseIdentityFor, horseWeatherNow } from '../render/world2/horse-coat.ts';
 import { batchRig } from '../render/world2/rig-batch.ts';
 import { rigHorseHair, unrigHorseHair } from './horse-mane-live.ts'; // ==== LEAD ==== L5c mane + tail
+import { clearHorseFace, paintHorseFx, sheenHorse } from './horse-fx-live.ts';
 import * as THREE_ from 'three';
 
 const hex = (n: number) => `#${n.toString(16).padStart(6, '0')}`;
@@ -47,6 +48,7 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   const key = `${coat ?? 'bay'}${socks ? '|socks' : ''}|${detail}`;
   if (m.userData.anatomyKey === key) return;
   removeKnees(m);
+  clearHorseFace(m);
   unrigHorseHair(m); // ==== LEAD ==== L5c: unwrap the mane before the anatomy cleanup disposes it
   (m.userData.anatomyCleanup as (() => void) | undefined)?.();
   m.userData.anatomyCleanup = undefined;
@@ -71,7 +73,9 @@ export function mountOn(m: THREE.Group, coat: string | null = null, socks = fals
   articulateLegs(m, a);
   splitLoin(m);
   rigHorseHair(m, a, palette(coat ?? 'bay')); // ==== LEAD ==== L5c mane sway + sculpted tail
+  paintHorseFx(m, a);
   batchRig(m);
+  sheenHorse(m);
   horseAnatomyStats.mounted++;
   horseAnatomyStats.detail = detail;
   let tris = 0;
@@ -304,6 +308,7 @@ export function syncHorseAnatomy(m: THREE.Group, h: HorseState, distance = 0): v
 export { swayHorseHair } from './horse-mane-live.ts'; // ==== LEAD ==== L5c
 
 export function disposeHorseAnatomy(m: THREE.Group): void {
+  clearHorseFace(m);
   removeKnees(m);
   unrigHorseHair(m); // ==== LEAD ==== L5c
   (m.userData.anatomyCleanup as (() => void) | undefined)?.();

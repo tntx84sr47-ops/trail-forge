@@ -9,6 +9,7 @@
  */
 import * as THREE from 'three';
 import type { HorseAnatomyAnchors } from '../render/gfx/anatomy-binding.ts';
+import { hairFlutter, horseFxOn } from './horse-fx.ts';
 import type { HorseAnatomyPalette } from '../render/gfx/horse-anatomy-model.ts';
 import { sculptedHorseTail } from '../render/gfx/anatomy-mesh.ts';
 
@@ -120,8 +121,10 @@ export function swayHorseHair(m: THREE.Group, speed: number, dt: number): void {
   const k = 1 - Math.exp(-Math.max(0, dt) * 5);
   r.pitch += (t.pitch - r.pitch) * k;
   r.roll += (t.roll - r.roll) * k;
-  r.pivot.rotation.z = r.pitch;
-  r.pivot.rotation.x = r.roll;
+  const gait = (m.userData.horseGait as { gait?: string } | undefined)?.gait ?? '';
+  const flutter = horseFxOn() ? hairFlutter(speed, performance.now() / 1000, gait) : 0;
+  r.pivot.rotation.z = r.pitch + flutter;
+  r.pivot.rotation.x = r.roll + flutter * 0.35;
   horseHairStats.swaying++;
   horseHairStats.maxPitch = Math.max(horseHairStats.maxPitch, Math.abs(r.pitch));
   horseHairStats.maxRoll = Math.max(horseHairStats.maxRoll, Math.abs(r.roll));

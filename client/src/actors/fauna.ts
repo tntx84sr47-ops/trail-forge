@@ -13,6 +13,7 @@ import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { syncHorseAnatomy, disposeHorseAnatomy, swayHorseHair } from './horse-anatomy-live.ts'; // ==== LEAD ==== anatomical horse
 import { publishRiderSeat, riderSeat, setHorseGround } from './horse-gait.ts'; // ==== GROK ==== horse gait seat + hoof ground
 import { bindHorseHooves, playHorseHoof } from './horse-hoof-sfx.ts'; // ==== GROK ==== hoof on the real footfall
+import { HorseGroundFx, noteHorseHoof, takeHorseMarks, tickHorseFx } from './horse-fx-live.ts';
 import { syncHorseTackArt } from './horse-tack-live.ts'; // ==== LEAD ==== ChatGPT horse tack art seat (?gfx=1 only)
 import { applyMoveCue } from './horse-move-cue.ts'; // ==== LEAD ==== HORSE-2 4b rear / piaffe cue
 import { horseDrawCap, paintHorse } from '../render/world2/horse-coat.ts'; // ==== WORLD ==== WQ3 H1a (H3: draw cap)
@@ -562,6 +563,7 @@ export class FaunaView {
     return s.live ? s.y : 0;
   }
   private hoovesBound = false;
+  private groundFx: HorseGroundFx | null = null;
   /** Once: the hoof sound reads ground and weather from the live game. */
   bindHooves(src: () => { state: { weather?: string; builds?: readonly { id: string; mat?: string; x: number; z: number }[] }; waterLevel: number; heightAt(x: number, z: number): number }): void {
     if (this.hoovesBound) return;
@@ -684,17 +686,24 @@ export class FaunaView {
       if (h.mounted) this.rideMesh = m; // ==== LEAD ====
       paintHorse(m, h); // ==== WORLD ==== WQ3 H1a: own coat, marking, size; wild horses carry no tack
       syncHorseAnatomy(m, h, distance); // ==== LEAD ==== ChatGPT anatomical body/head/legs/mane in the horse's coat
+      tickHorseFx(m, dt, gaitSpeed, !!h.mounted, h.x, h.y, h.z, h.yaw);
       swayHorseHair(m, gaitSpeed, dt); // ==== LEAD ==== L5c mane sways, sculpted tail
       if (h.mounted) {
         const seat = m.userData.horseSeat as { y: number; pitch: number; roll: number; live: boolean } | undefined;
         if (seat) publishRiderSeat(seat);
       }
       const lands = m.userData.horseLandings as { x: number; y: number; z: number }[] | undefined;
-      if (lands) for (const hit of lands) playHorseHoof(hit.x, hit.y, hit.z);
+      if (lands) for (const hit of lands) {
+        playHorseHoof(hit.x, hit.y, hit.z);
+        noteHorseHoof(hit.x, hit.y, hit.z, h.yaw, gaitSpeed, true);
+      }
       syncHorseTackArt(m, h, distance); // ==== LEAD ==== ?gfx=1: the horse's real worn gear by ChatGPT's tack art
       applyMoveCue(m, h, performance.now() / 1000); // ==== LEAD ==== HORSE-2 4b rear / piaffe
     }
     if (!this.rideMesh) publishRiderSeat({ y: 0, pitch: 0, roll: 0, loin: 0, lead: 1, hands: 0, live: false }); // ==== GROK ==== no saddle bob on foot
+    if (!this.groundFx) { this.groundFx = new HorseGroundFx(); this.group.add(this.groundFx.group); }
+    for (const mark of takeHorseMarks()) this.groundFx.spawn(mark);
+    this.groundFx.update(dt);
     const alive = new Set(npcs.map((n) => n.id));
     for (const [id, m] of this.npcs) {
       if (!alive.has(id)) {
