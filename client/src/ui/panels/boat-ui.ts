@@ -5,20 +5,27 @@
  * WQ3 B2: on a pier "⛴ Ferry · 1 coin" while the ferry waits there, otherwise "⛴ Ferry in N s" (taps explain the wait).
  * W6a: riding up on your horse the chip reads "⛴ Ferry + horse · 2 coins" (the horse crosses with you).
  * W6b: horses on your rope come too: "⛴ Ferry + 3 horses · 4 coins".
+ * W86 (S-40a6759): in the last FERRY_CALL_S seconds before it casts off the chip calls "⛴ All aboard! Ferry · 1 coin" and pulses.
  */
 
-/** The pier you stand on (from the piers the ferry carries), with the seconds until the ferry waits there. */
-function atPier(game: Game): { eta: number } | null {
+/** W86: seconds before the ferry casts off when its chip starts calling «All aboard!». */
+export const FERRY_CALL_S = 5;
+
+/** The pier you stand on (from the piers the ferry carries), with the seconds until the ferry waits there and, while it
+ *  waits, the seconds until it casts off (W86). */
+function atPier(game: Game): { eta: number; leave: number } | null {
   const st = game.state;
   const f = st.boats?.find((b) => b.id === FERRY_ID);
   const p = st.player.position;
   const q = f?.piers?.find((r) => Math.hypot(r.moor.x - p.x, r.moor.z - p.z) <= FERRY.boardM || Math.hypot(r.shore.x - p.x, r.shore.z - p.z) <= 4);
-  return q && f?.piers ? { eta: Math.ceil(ferryEta(f.piers, st.simTime, q.id)) } : null;
+  if (!q || !f?.piers) return null;
+  const eta = Math.ceil(ferryEta(f.piers, st.simTime, q.id));
+  return { eta, leave: eta === 0 ? Math.ceil(ferryAt(f.piers, st.simTime).next) : 0 };
 }
 import type { Game } from '@shared/types.ts';
 import { plainTotal } from '@shared/inventory.ts';
 import { BOAT, boardable, boatOf } from '@shared/world/boats.ts';
-import { FERRY, FERRY_ID, ferryEta, ferryTicket } from '@shared/world/docks.ts';
+import { FERRY, FERRY_ID, ferryAt, ferryEta, ferryTicket } from '@shared/world/docks.ts';
 import { L } from './text.ts';
 
 
@@ -70,6 +77,9 @@ export function mountBoatUi(root: HTMLElement, getGame: () => Game): { update(ga
     #tf-boat-chips button { pointer-events: auto; min-height: 44px; padding: 4px 14px; border-radius: 999px; border: 1px solid #9cc7d9; background: #2f5a6b; color: #eef8fb;
       font: 700 15px Outfit, system-ui, sans-serif; box-shadow: 0 4px 16px rgba(0,0,0,.5); touch-action: manipulation; }
     @media (max-width: 420px) { #tf-boat-chips button { min-height: 40px; font-size: 13px; padding: 4px 10px; } }
+    #tf-boat-chips button.tf-ferry-call { background: #b8742a; border-color: #ffd58a; animation: tf-ferry-call 0.8s ease-in-out infinite alternate; } /* W86 */
+    @keyframes tf-ferry-call { from { transform: scale(1); } to { transform: scale(1.07); } }
+    @media (prefers-reduced-motion: reduce) { #tf-boat-chips button.tf-ferry-call { animation: none; } }
   `;
   const box = document.createElement('div');
   box.id = 'tf-boat-chips';
@@ -100,7 +110,8 @@ export function mountBoatUi(root: HTMLElement, getGame: () => Game): { update(ga
       const horses = ticket.horses;
       const b = inBoat || pier || covered ? null : boardable(st);
       const build = !covered && !inBoat && !b && !pier && !st.player.mounted && plainTotal(st.inventory, 'plank') >= BOAT.planks && nearLake(game);
-      const next = `${inBoat?.id ?? ''}|${inBoat?.rower === st.activeId}|${b?.id ?? ''}|${build}|${pier?.eta ?? ''}|${horses}|${ticket.fare}`;
+      const call = !!pier && pier.eta === 0 && pier.leave <= FERRY_CALL_S; // W86
+      const next = `${inBoat?.id ?? ''}|${inBoat?.rower === st.activeId}|${b?.id ?? ''}|${build}|${pier?.eta ?? ''}|${horses}|${ticket.fare}|${call}`;
       if (next === sig) return;
       sig = next;
       box.innerHTML = inBoat
@@ -108,7 +119,7 @@ export function mountBoatUi(root: HTMLElement, getGame: () => Game): { update(ga
           ? '' // the ferryman rows; riders step off at the other pier
           : `<button type="button" data-boat="leave">${L('Выйти из лодки', 'Get out')}</button>`
         : pier
-          ? `<button type="button" data-boat="ferry" data-eta="${pier.eta}">⛴ ${pier.eta === 0 ? `${ferryLabel(horses, ticket.cart)} · ${coins(ticket.fare)}` : `${L('Паром через', 'Ferry in')} ${pier.eta} ${L('с', 's')}`}</button>`
+          ? `<button type="button" data-boat="ferry" data-eta="${pier.eta}"${call ? ' data-call="1" class="tf-ferry-call"' : ''}>⛴ ${call ? `${L('Отплываем!', 'All aboard!')} ` : ''}${pier.eta === 0 ? `${ferryLabel(horses, ticket.cart)} · ${coins(ticket.fare)}` : `${L('Паром через', 'Ferry in')} ${pier.eta} ${L('с', 's')}`}</button>`
           : b
           ? `<button type="button" data-boat="board" data-id="${b.id}">🚣 ${b.owner === st.activeId ? L('Сесть на вёсла', 'Row') : L('Сесть в лодку', 'Sit in')}</button>`
           : build

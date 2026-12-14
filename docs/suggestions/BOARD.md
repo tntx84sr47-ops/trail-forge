@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5199** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4036** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 131
-- next (P0) 0 · open 3631 · claimed 2 · done 345 · rejected 32 · dup 2
+- **5218** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4049** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 58
+- next (P0) 0 · open 3644 · claimed 1 · done 346 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 09:18 | LIVEOPS GFX-SNOWFALL: rain falls as snow above the snowline (?snowfall=0 off) (#1587) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-14 08:22 | GFX-9: what the player carries shows on the back (1 merged mesh, ?load=0 off) (#1573) |
+| ChatGPT/art | 2026-12-14 10:19 | GFX-10: a carried trade pack shows on the back (replaces the bundle) (#1599) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-40a6759 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: the ferryman could wave / call «All aboard!» (RU «Отплываем!») 5 s before it casts off |
 
 ## P1 by lane
 
@@ -129,7 +128,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 127
+## Waiting for the owner (Viktor) — top 40 of 128
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -169,19 +168,19 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
+| S-f542659 | ASK | 6 | WORLD | open | 1 | 2026-12-14 | WORLD: the existing ferry bell could ring once at the call, only if the owner wants (no new sound) |
 | S-00b0796 | ASK | 6 | LEAD | open | 1 | 2026-12-12 | owner picks the face A/B/C (hair colours differ) |
 | S-9b48d9a | ASK | 6 | ITEMS | open | 1 | 2026-12-12 | owner (W2-07 list): village fiber/hide stock swings ±40 in a minute — the village production loop may want smoothing so counter prices do not jump 5× |
 | S-275dd5f | ASK | 6 | ITEMS | open | 1 | 2026-12-11 | owner: decide village income (a)/(b) and the raw-price collapse (cap / demand / keep) |
-| S-605d350 | ASK | 6 | LEAD | open | 1 | 2026-12-11 | owner: decide on village self-production (cap / more demand / keep) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 26 | 165 | 1628 |
-| WORLD | 9 | 15 | 415 |
-| COMBAT | 1 | 11 | 251 |
-| ITEMS | 16 | 23 | 397 |
-| ART | 4 | 18 | 259 |
-| AUDIO | 0 | 3 | 42 |
+| LEAD | 26 | 163 | 1635 |
+| WORLD | 9 | 15 | 421 |
+| COMBAT | 1 | 13 | 249 |
+| ITEMS | 16 | 23 | 398 |
+| ART | 4 | 19 | 258 |
+| AUDIO | 0 | 2 | 43 |
 | LIVEOPS | 2 | 2 | 49 |
 | Grok | 2 | 3 | 163 |

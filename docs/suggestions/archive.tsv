@@ -5198,3 +5198,22 @@ S-8206fd7	S-8206fd7	2026-12-14	COMBAT	coord/HANDOFF.md:3361	Murk: low mist
 S-143fec6	S-143fec6	2026-12-14	COMBAT	coord/HANDOFF.md:3361	Turtle: lanterns brighten)
 S-c7a512d	S-c7a512d	2026-12-14	COMBAT	coord/HANDOFF.md:3361	far LOD as a single impostor card beyond 260 m so lairs read on the horizon
 S-b8b6bf5	S-b8b6bf5	2026-12-14	COMBAT	coord/HANDOFF.md:3361	ART lane: swap primitives for CC0 GLBs per kind behind addProp()
+S-9e50596	S-9e50596	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	draw OTHER players' packs (remote rigs) — in Hardcore you see who carries loot
+S-a3df30d	S-a3df30d	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	a heavier walk while carrying a pack (actors lane: PACK_SPEED_FOOT 0.6 already slows the speed)
+S-6fe1330	S-6fe1330	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	the pack on the horse's back when mounted (PACK_SPEED_MOUNTED)
+S-567da29	S-567da29	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	a village-coloured cloth tag on the crate (from → to) so a family sees which route a pack is for
+S-1769e82	S-1769e82	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	the "state without a view" audit script (FEEDBACK)
+S-f542659	S-f542659	2026-12-14	WORLD	coord/HANDOFF.md:3362	WORLD: the existing ferry bell could ring once at the call, only if the owner wants (no new sound)
+S-9db77e1	S-9db77e1	2026-12-14	WORLD	coord/HANDOFF.md:3362	LEAD/QA: a CI check that fails a PR touching coord/*.md with conflict markers (FEEDBACK.md had 6 on main)
+S-40fabad	S-40fabad	2026-12-14	WORLD	coord/HANDOFF.md:3362	WORLD: the same call on the map ferry counter («now!» → «leaving!»)
+S-12a3861	S-12a3861	2026-12-14	COMBAT	coord/HANDOFF.md:3363	dungeon doors could get the same per-boss dressing (8 doors)
+S-daeeaf9	S-daeeaf9	2026-12-14	COMBAT	coord/HANDOFF.md:3363	the lair landmark could react to an awake boss (Squall: dust swirl
+S-8206fd7	S-8206fd7	2026-12-14	COMBAT	coord/HANDOFF.md:3363	Murk: low mist
+S-143fec6	S-143fec6	2026-12-14	COMBAT	coord/HANDOFF.md:3363	Turtle: lanterns brighten)
+S-c7a512d	S-c7a512d	2026-12-14	COMBAT	coord/HANDOFF.md:3363	far LOD as a single impostor card beyond 260 m so lairs read on the horizon
+S-b8b6bf5	S-b8b6bf5	2026-12-14	COMBAT	coord/HANDOFF.md:3363	ART lane: swap primitives for CC0 GLBs per kind behind addProp()
+S-d2c1497	S-d2c1497	2026-12-14	WORLD	coord/HANDOFF.md:3364	512² relief for the zoomed big map
+S-9a60b03	S-9a60b03	2026-12-14	WORLD	coord/HANDOFF.md:3364	forest stipple from tree density on both maps
+S-11878f1	S-11878f1	2026-12-14	WORLD	coord/HANDOFF.md:3364	scale bar (100 m) on the big map
+S-b55db2a	S-b55db2a	2026-12-14	WORLD	coord/HANDOFF.md:3364	village roof dots on the minimap tile
+S-0c14df0	S-0c14df0	2026-12-14	WORLD	coord/HANDOFF.md:3364	tap «С» to toggle north-up
