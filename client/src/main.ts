@@ -164,6 +164,7 @@ import { Mangroves } from './render/mangroves.ts'; // ==== LIVEOPS ==== GFX-MANG
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
+import { CaravanView } from './world/caravan-view.ts'; // ==== ITEMS ==== GFX-13 village caravans
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -583,6 +584,7 @@ scene.add(fauna.group, builds.group, resources.group);
 const storeGoods = new StoreGoods(scene); // ==== ITEMS ==== GFX-7: a crate shows what it holds (4 instanced draws, ?goods=0 off)
 const carryLoad = new CarryLoad(); // ==== ITEMS ==== GFX-9: what the player carries shows on the back (1 merged mesh, ?load=0 off)
 const remotePacks = new RemotePacks(); // ==== ITEMS ==== GFX-11: other players' trade packs show on their avatars
+const caravanView = new CaravanView(scene); // ==== ITEMS ==== GFX-13: village caravans walk the world (?caravans=0 off)
 const storyWorld = createStoryWorld(scene, game);
 /** Test API (P2): window.__tf — state / command / sceneInfo */
 function refreshTfApi() {
@@ -1701,6 +1703,7 @@ function frame(now: number) {
   // ==== WORLD end ====
   // ==== GROK:horseAa begin ==== hide dismissed (unsummoned) mounts like ArcheAge
   fauna.sync(game.state.animals, game.state.horses.filter((h) => h.summoned !== false), game.state.npcs, dt, p.position);
+  caravanView.sync(game.state, dt, p.position, game.heightAt); // ==== ITEMS ==== GFX-13
   // G207: soft hello when a villager starts waving (Claude N3 ask)
   for (const g of fauna.drainGreetPings()) sfx.play('npc-greet', g);
   // ==== GROK:horseAa end ====
