@@ -29,7 +29,23 @@ export function drawKidV1Base(
   dpr: number,
   villageName: (id: string) => string,
   campLabel: string,
+  relief: HTMLCanvasElement | null = null, // MAP-REAL-2: the realistic relief of this view (built in the background)
 ): void {
+  const { cx, cz, half } = view;
+  const x0 = cx - half;
+  const z0 = cz - half;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  if (relief) {
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(relief, 0, 0, ctx.canvas.width, ctx.canvas.height);
+  } else drawFlatShade(ctx, g, view);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  labelsV1(ctx, g, x0, z0, side / (2 * half), side, villageName, campLabel);
+}
+
+/** The pre-MAP-REAL-2 base: a quick 128² shading (still used until the relief is ready, and with ?relief=0). */
+function drawFlatShade(ctx: CanvasRenderingContext2D, g: Game, view: MapView): void {
   const st = g.state;
   const c = createHeightContext(st.seed, st.mapId, 1);
   const { cx, cz, half } = view;
@@ -75,11 +91,20 @@ export function drawKidV1Base(
   const tmp = document.createElement('canvas');
   tmp.width = tmp.height = RES;
   tmp.getContext('2d')!.putImageData(img, 0, 0);
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.imageSmoothingEnabled = true;
   ctx.drawImage(tmp, 0, 0, ctx.canvas.width, ctx.canvas.height);
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const k = side / (2 * half);
+}
+
+function labelsV1(
+  ctx: CanvasRenderingContext2D,
+  g: Game,
+  x0: number,
+  z0: number,
+  k: number,
+  side: number,
+  villageName: (id: string) => string,
+  campLabel: string,
+): void {
+  const st = g.state;
   const X = (x: number) => (x - x0) * k;
   const Z = (z: number) => (z - z0) * k;
   ctx.textAlign = 'center';

@@ -1,12 +1,13 @@
 /**
- * WORLD MAP-REAL: the realistic relief base of the v2 world map (shared/world/map-relief.ts does the maths).
+ * WORLD MAP-REAL: the realistic relief base of the world map — v2 (whole world) and, since MAP-REAL-2, the v1 family
+ * map (its framed view) — shared/world/map-relief.ts does the maths.
  *
  * The terrain grid is sampled in the background in 3 ms slices (one every 33 ms) (never in one go when the map opens) and cached per
  * world; when it is complete the shaded relief is painted once into an offscreen canvas and `onReady` callbacks fire
  * so the map redraws its cached base. ?relief=0 keeps the old flat region base.
  */
 import type { World2Model } from '@shared/world/index.ts';
-import { createReliefJob, shadeRelief, type ReliefJob, type Rgb } from '@shared/world/map-relief.ts';
+import { createReliefJob, shadeRelief, type ReliefJob, type Rgb, type ShadeOpts } from '@shared/world/map-relief.ts';
 
 const SLICE_MS = 3;
 const GAP_MS = 33; // one slice every other frame at 60 FPS: the game keeps its frame time
@@ -21,10 +22,11 @@ function hex(c: string): Rgb {
 
 let job: ReliefJob | null = null;
 let jobKey = '';
-let canvas: HTMLCanvasElement | null = null;
 let timer = 0;
 let t0 = 0;
 const waiting = new Set<() => void>();
+/** Finished reliefs by key (a family switching between its v1 and v2 world keeps both). */
+const done = new Map<string, HTMLCanvasElement>();
 
 export function reliefEnabled(): boolean {
   const on = typeof location === 'undefined' || new URLSearchParams(location.search).get('relief') !== '0';
@@ -32,9 +34,72 @@ export function reliefEnabled(): boolean {
   return on;
 }
 
+type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number };
+
 /**
- * The relief canvas of this world, or null while it is still being built (the build starts on the first call).
- * `regionFill` gives the region colours mixed into the elevation tint; `lake` is the open water disc.
+ * The finished relief for `key`, or null while it is built in the background (started by the first call; a call with
+ * another key replaces the build in progress, finished ones stay cached).
+ */
+function relief(key: string, heightAt: (x: number, z: number) => number, bounds: Bounds, shade: () => ShadeOpts): HTMLCanvasElement | null {
+  if (!reliefEnabled()) return null;
+  const have = done.get(key);
+  if (have) return have;
+  if (key === jobKey) return null;
+  window.clearTimeout(timer);
+  jobKey = key;
+  job = createReliefJob(heightAt, bounds, RES);
+  reliefStats.key = key;
+  reliefStats.rows = 0;
+  reliefStats.slices = 0;
+  reliefStats.readyMs = -1;
+  reliefStats.shadeMs = 0;
+  t0 = performance.now();
+  const shadeOpts = shade();
+  let px: Uint8ClampedArray | null = null;
+  let shadeRow = 0;
+  const run = (): void => {
+    if (!job || jobKey !== key) return;
+    if (!job.done) {
+      const fin = job.step(SLICE_MS);
+      reliefStats.rows = job.rows;
+      reliefStats.slices++;
+      if (!fin) {
+        timer = window.setTimeout(run, GAP_MS); // one slice every other frame: the game keeps its frame time
+        return;
+      }
+    }
+    // shade in row slices too (regionAt per pixel would be one ~100 ms block)
+    if (!px) px = new Uint8ClampedArray(RES * RES * 4);
+    const s0 = performance.now();
+    while (shadeRow < RES && performance.now() - s0 < SLICE_MS) {
+      shadeRelief(job.grid, shadeOpts, px, shadeRow, shadeRow + 8);
+      shadeRow += 8;
+    }
+    reliefStats.shadeMs += performance.now() - s0;
+    reliefStats.slices++;
+    if (shadeRow < RES) {
+      timer = window.setTimeout(run, GAP_MS);
+      return;
+    }
+    const c = document.createElement('canvas');
+    c.width = c.height = RES;
+    c.getContext('2d')!.putImageData(new ImageData(px as Uint8ClampedArray<ArrayBuffer>, RES, RES), 0, 0);
+    if (done.size >= 3) done.delete(done.keys().next().value!);
+    done.set(key, c);
+    jobKey = '';
+    job = null;
+    reliefStats.shadeMs = Math.round(reliefStats.shadeMs);
+    reliefStats.readyMs = Math.round(performance.now() - t0);
+    for (const f of [...waiting]) f();
+    waiting.clear();
+  };
+  timer = window.setTimeout(run, 0);
+  return null;
+}
+
+/**
+ * v2: the relief of the whole world square. `regionFill` gives the region colours mixed into the elevation tint;
+ * `lake` is the open water disc.
  */
 export function reliefCanvas(
   key: string,
@@ -43,63 +108,37 @@ export function reliefCanvas(
   lake: { x: number; z: number; r: number },
   regionFill: Record<string, string>,
 ): HTMLCanvasElement | null {
-  if (!reliefEnabled()) return null;
-  if (key !== jobKey) {
-    window.clearTimeout(timer);
-    jobKey = key;
-    canvas = null;
-    job = createReliefJob((x, z) => w.heightAt(x, z), w.bounds, RES);
-    reliefStats.key = key;
-    reliefStats.rows = 0;
-    reliefStats.slices = 0;
-    reliefStats.readyMs = -1;
-    t0 = performance.now();
+  return relief(`v2|${key}`, (x, z) => w.heightAt(x, z), w.bounds, () => {
     const fills: Record<string, Rgb> = {};
     for (const [id, c] of Object.entries(regionFill)) fills[id] = hex(c);
-    const shadeOpts = {
+    return {
       waterLevel,
       baseAt: (x: number, z: number) => fills[w.regionAt(x, z).id] ?? null,
       isWater: (x: number, z: number) => Math.hypot(x - lake.x, z - lake.z) < lake.r,
     };
-    let px: Uint8ClampedArray | null = null;
-    let shadeRow = 0;
-    reliefStats.shadeMs = 0;
-    const run = (): void => {
-      if (!job || jobKey !== key) return;
-      if (!job.done) {
-        const done = job.step(SLICE_MS);
-        reliefStats.rows = job.rows;
-        reliefStats.slices++;
-        if (!done) {
-          timer = window.setTimeout(run, GAP_MS);
-          return;
-        }
-      }
-      // shade in row slices too (regionAt per pixel would be one ~100 ms block)
-      if (!px) px = new Uint8ClampedArray(RES * RES * 4);
-      const s0 = performance.now();
-      while (shadeRow < RES && performance.now() - s0 < SLICE_MS) {
-        shadeRelief(job.grid, shadeOpts, px, shadeRow, shadeRow + 8);
-        shadeRow += 8;
-      }
-      reliefStats.shadeMs += performance.now() - s0;
-      reliefStats.slices++;
-      if (shadeRow < RES) {
-        timer = window.setTimeout(run, GAP_MS);
-        return;
-      }
-      const c = document.createElement('canvas');
-      c.width = c.height = RES;
-      c.getContext('2d')!.putImageData(new ImageData(px as Uint8ClampedArray<ArrayBuffer>, RES, RES), 0, 0);
-      canvas = c;
-      reliefStats.shadeMs = Math.round(reliefStats.shadeMs);
-      reliefStats.readyMs = Math.round(performance.now() - t0);
-      for (const f of [...waiting]) f();
-      waiting.clear();
-    };
-    timer = window.setTimeout(run, 0);
-  }
-  return canvas;
+  });
+}
+
+/**
+ * MAP-REAL-2, v1 (the family world): the relief of the framed view square (centre ± half), from the game's heightAt
+ * (earthworks as they are when it is built), no regions in v1: elevation tint only.
+ */
+export function reliefCanvasV1(
+  key: string,
+  heightAt: (x: number, z: number) => number,
+  view: { cx: number; cz: number; half: number },
+  waterLevel: number,
+  lake: { x: number; z: number; r: number },
+): HTMLCanvasElement | null {
+  const b = { minX: view.cx - view.half, maxX: view.cx + view.half, minZ: view.cz - view.half, maxZ: view.cz + view.half };
+  return relief(`v1|${key}`, heightAt, b, () => ({
+    waterLevel,
+    isWater: (x: number, z: number) => Math.hypot(x - lake.x, z - lake.z) < lake.r,
+    // a v1 world is gentle (~25 m from lake bed to hilltop over the view): finer contours (index line every 10 m)
+    // and more vertical exaggeration, so its hills read like the v2 ones
+    contour: 2,
+    zFactor: 4,
+  }));
 }
 
 /** Calls `f` once when the relief being built becomes ready (not called if it is ready already). */
