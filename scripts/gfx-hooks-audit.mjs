@@ -171,12 +171,33 @@ export function render(hooks) {
   return lines.join('\n') + '\n';
 }
 
+/** Hooks that have no row in the generated map (same module and target on one line). Warn only: the map is docs. */
+export function staleHooks(hooks, mapText) {
+  const head = { chunk: 'Global chunk', uniform: 'Uniforms', 'global-obc': 'Global onBeforeCompile', obc: 'Per-material' };
+  const sections = mapText.split('\n## ');
+  return hooks.filter((h) => {
+    const sec = sections.find((x) => x.startsWith(head[h.kind] ?? '\u0000')) ?? '';
+    const byTarget = h.kind === 'chunk' || h.kind === 'uniform';
+    return !sec.split('\n').some((l) => l.includes(`\`${h.file}\``) && (!byTarget || l.includes(`\`${h.target}\``)));
+  });
+}
+
+function readMap() {
+  try {
+    return readFileSync(join(ROOT, 'docs', 'gfx', 'SHADER-HOOKS.md'), 'utf8');
+  } catch {
+    return '';
+  }
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const hooks = scan().map((h) => ({ ...h, lane: `${h.lane} · last: ${lastEdit(h.file)}` }));
   const c = conflicts(hooks);
   if (process.argv.includes('--check')) {
     for (const x of c) console.error(`CONFLICT ${x.chunk}: ${x.files.join(', ')}`);
     console.log(`${hooks.length} hooks, ${c.length} conflicts`);
+    const stale = staleHooks(hooks, readMap());
+    if (stale.length) console.warn(`WARN docs/gfx/SHADER-HOOKS.md is stale (${stale.length} hooks missing): run node scripts/gfx-hooks-audit.mjs`);
     process.exit(c.length ? 1 : 0);
   }
   const out = join(ROOT, 'docs', 'gfx', 'SHADER-HOOKS.md');
