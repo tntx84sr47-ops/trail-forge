@@ -34,6 +34,7 @@ import { bondCallMax } from '@shared/horse-bond.ts'; // ==== LEAD ==== HORSE-2 4
 import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 import { drawMapStraw, strawHits } from './map-straw'; // S-fbcf548 + W81
+import { drawMapLairs } from '../../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -772,6 +773,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     frameAvoid = [...v2Boxes]; // W68
     frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // S-fbcf548: 🎯 straw targets
+    frameAvoid.push(...drawMapLairs(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // ==== COMBAT ==== MAP-LAIRS boss lairs
     drawRegionPop(ctx); // W76 (S-9d9f295)
     if (goal) drawGoal(ctx, goal, X, Z, side, t);
     syncGoBtn(st, goal); // W27

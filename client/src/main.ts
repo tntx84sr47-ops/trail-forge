@@ -155,6 +155,7 @@ import { questSpeaker } from './actors/npc-speaker'; // ==== LEAD ==== D-2b
 import { installFilmGrade, filmGradeActive } from './render/film-grade.ts'; // ==== ITEMS ==== GFX-1 film grade
 import { installCloudShadows, updateCloudShadows } from './render/cloud-shadows.ts'; // ==== ITEMS ==== GFX-5 cloud shadows
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
+import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -565,6 +566,7 @@ const builds = new BuildView();
 const resources = new ResourceView();
 scene.add(fauna.group, builds.group, resources.group);
 const storeGoods = new StoreGoods(scene); // ==== ITEMS ==== GFX-7: a crate shows what it holds (4 instanced draws, ?goods=0 off)
+const carryLoad = new CarryLoad(); // ==== ITEMS ==== GFX-9: what the player carries shows on the back (1 merged mesh, ?load=0 off)
 const storyWorld = createStoryWorld(scene, game);
 /** Test API (P2): window.__tf — state / command / sceneInfo */
 function refreshTfApi() {
@@ -1495,6 +1497,7 @@ function frame(now: number) {
   character.poser?.setWork(p.work?.t ?? -1, p.work?.cycle ?? 1, game.state.craftQueue[0]?.progress ?? -1);
   { const cj = game.state.craftQueue[0]; character.poser?.setCraft(p.anim === 'craft' && cj ? craftStyle(cj.recipeId) : null, cj?.progress, cj?.duration); character.poser?.setGather(p.work?.kind); } // ==== ITEMS ==== OD-2c
   character.setSlots?.(p.slots);
+  carryLoad.update(character.root, game.state.inventory, !!game.state.equipment?.bag); // ==== ITEMS ==== GFX-9
   // crafting: the hero holds a hammer while the craft queue runs
   const toolHeld = p.anim === 'craft' ? craftTool(craftStyle(game.state.craftQueue[0]?.recipeId)) : character.poser?.flashTool() ?? game.state.hotbar[game.state.hotbarIndex]; // ==== ITEMS ==== OD-2c tool per craft / repair gesture
   const tool = p.mounted && toolHeld && !MOUNTED_TOOLS.has(toolHeld) ? null : toolHeld; // ==== LEAD ==== a rider does not hold an axe out in front of the horse (acceptance frame 05); weapons stay

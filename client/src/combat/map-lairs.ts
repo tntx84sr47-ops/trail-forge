@@ -1,0 +1,128 @@
+/**
+ * MAP-LAIRS (COMBAT) — the open-world boss lairs on the v2 world map (adult and child), model: shared/combat/lair-marks.ts.
+ *
+ * One round mark per known lair with the boss's own picture (🌳 Breakwood, 🌑 Murk Guardian, 🌪️ Squall, 🦌 White
+ * Elk, 🐢 Lost Lights Turtle), its ring coloured by state, and a short line under it:
+ * - wild (never finished): dark amber ring, the name;
+ * - awake (up right now): red ring that pulses with the map's redraw, «awake!»;
+ * - calmed ×N (Hardcore: beaten ×N): green ring + ✓ badge, ready for a rematch;
+ * - resting (rematch wait): grey ring + 💤, minutes left.
+ * Read-only: nothing is stored. The line keeps off the marks / names already drawn (`avoid`): below, above, right or left of
+ * its mark, else it is dropped; the mark itself always shows.
+ */
+import type { Game } from '@shared/index.ts';
+import { lairMarks, type LairMark } from '@shared/combat/lair-marks.ts';
+import { gentle } from '@shared/combat/rules.ts';
+import { labelHits, shortName, type MapBox } from '@shared/world/map-walk.ts';
+import { BOSS_TITLES } from './boss-encounter';
+import { getLocale } from '../i18n';
+
+const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
+
+export const LAIR_ICON: Readonly<Record<string, string>> = {
+  boss_breakwood: '🌳',
+  boss_murk_guardian: '🌑',
+  boss_squall: '🌪️',
+  boss_white_elk: '🦌',
+  boss_lost_lights_turtle: '🐢',
+};
+
+const RING: Record<LairMark['state'], string> = { wild: '#c98a1b', awake: '#d6402b', calmed: '#3f9d5a', resting: '#8a8a8a' };
+
+/** The line under a mark (RU / EN). Family / Classic say «calmed», Hardcore «beaten». */
+export function lairLine(m: LairMark, gentleWorld: boolean, kid: boolean): string {
+  const t = BOSS_TITLES[m.id];
+  const full = t ? L(t[0], t[1]) : m.id;
+  const name = kid ? shortName(full) : full;
+  if (m.state === 'awake') return `${name} — ${L('не спит!', 'awake!')}`;
+  if (m.state === 'resting') return `${name} · 💤 ${Math.max(1, Math.ceil(m.restSec / 60))} ${L('мин', 'min')}`;
+  if (m.state === 'calmed') return `${name} ✓${m.wins > 1 ? '×' + m.wins : ''}${kid ? '' : ' ' + (gentleWorld ? L('успокоен', 'calmed') : L('побеждён', 'beaten'))}`;
+  return name;
+}
+
+/** QA: what the last map draw showed. */
+export const mapLairStats = { drawn: 0, labels: 0, last: '' };
+
+/** World map: one mark per known lair; returns the boxes drawn (later marks keep off them). */
+export function drawMapLairs(
+  ctx: CanvasRenderingContext2D,
+  g: Game,
+  X: (x: number) => number,
+  Z: (z: number) => number,
+  side: number,
+  avoid: readonly MapBox[],
+): MapBox[] {
+  const st = g.state;
+  const r = Math.max(8, side / 54);
+  const out: MapBox[] = [];
+  const shown: string[] = [];
+  let labels = 0;
+  const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 160);
+  const marks = lairMarks(st);
+  ctx.save();
+  for (const m of marks) {
+    const x = X(m.x);
+    const y = Z(m.z);
+    if (x < r || y < r || x > side - r || y > side - r) continue; // off this map (the kid v1 view is a window)
+    ctx.fillStyle = 'rgba(40,28,18,.88)';
+    ctx.strokeStyle = RING[m.state];
+    ctx.lineWidth = m.state === 'awake' ? 2.5 + 1.5 * pulse : 2.5;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    if (m.state === 'awake') {
+      ctx.globalAlpha = 0.55 * (1 - pulse);
+      ctx.beginPath();
+      ctx.arc(x, y, r + 3 + 5 * pulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.font = `${Math.round(r * 1.15)}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(LAIR_ICON[m.id] ?? '👑', x, y + 1);
+    if (m.state === 'calmed' || m.state === 'resting') {
+      const bx = x + r * 0.78;
+      const by = y - r * 0.78;
+      ctx.fillStyle = m.state === 'calmed' ? '#3f9d5a' : '#6d6d6d';
+      ctx.beginPath();
+      ctx.arc(bx, by, r * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = `700 ${Math.round(r * 0.62)}px system-ui`;
+      ctx.fillText(m.state === 'calmed' ? '✓' : 'z', bx, by + 0.5);
+    }
+    const box = { x0: x - r - 2, y0: y - r - 2, x1: x + r + 2, y1: y + r + 2 };
+    out.push(box);
+    shown.push(`${m.id}:${m.state}`);
+    // the line under it
+    const line = lairLine(m, gentle(st), !!st.childMode);
+    ctx.font = `600 ${Math.round(side / 56)}px system-ui`;
+    const w = ctx.measureText(line).width + 6;
+    const h = Math.round(side / 56) + 4;
+    const busy = [...avoid, ...out];
+    // only right next to its mark (below, above, right, left): a line far away would name the wrong mark
+    const tries: [number, number][] = [
+      [x, y + r + h / 2 + 2],
+      [x, y - r - h / 2 - 2],
+      [x + r + w / 2 + 3, y],
+      [x - r - w / 2 - 3, y],
+    ];
+    const at = tries.map(([ax, ay]) => ({ x: ax, y: ay })).find((q) => !labelHits(q.x, q.y, w, h, busy) && q.x - w / 2 >= 1 && q.x + w / 2 <= side - 1 && q.y - h / 2 >= 1 && q.y + h / 2 <= side - 1);
+    if (!at) continue;
+    ctx.fillStyle = 'rgba(255,248,230,.9)';
+    ctx.fillRect(at.x - w / 2, at.y - h / 2, w, h);
+    ctx.fillStyle = m.state === 'awake' ? '#9b2416' : '#3a2a18';
+    ctx.fillText(line, at.x, at.y + 0.5);
+    out.push({ x0: at.x - w / 2, y0: at.y - h / 2, x1: at.x + w / 2, y1: at.y + h / 2 });
+    labels++;
+  }
+  ctx.restore();
+  mapLairStats.drawn = shown.length;
+  mapLairStats.labels = labels;
+  mapLairStats.last = shown.join(';');
+  ctx.canvas.dataset.lairs = mapLairStats.last; // QA / e2e
+  return out;
+}

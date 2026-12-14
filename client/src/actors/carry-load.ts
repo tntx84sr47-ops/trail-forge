@@ -1,0 +1,82 @@
+/**
+ * GFX-9 (ITEMS/GFX): the load on the back (carry-load-model.ts). ONE merged mesh with vertex colours, rebuilt only when the
+ * bundle changes, child of the hero's `gear-bag` socket (torso space, so it leans and turns with the body). No shadow
+ * casting (budget). Off with ?load=0.
+ */
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { geometry } from '../world/store-goods.ts';
+import { loadKey, loadLayout } from './carry-load-model.ts';
+import type { GoodsShape } from '../world/store-goods-model.ts';
+
+type Row = { id: string; qty: number; g?: number; dur?: number; uid?: string };
+
+export function loadOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
+  return new URLSearchParams(search).get('load') !== '0';
+}
+
+export class CarryLoad {
+  readonly mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 }));
+  private key = '';
+  private host: THREE.Object3D | null = null;
+  private root: THREE.Object3D | null = null;
+  private on = loadOn();
+  private base = new Map<GoodsShape, THREE.BufferGeometry>();
+  /** e2e A/B: false = hidden, null = normal. */
+  forced: false | null = null;
+  pieces = 0;
+
+  constructor() {
+    this.mesh.name = 'carry-load';
+    this.mesh.castShadow = false;
+    this.mesh.receiveShadow = true;
+    this.mesh.raycast = () => {};
+    this.mesh.frustumCulled = false;
+    (globalThis as { __tfCarry?: CarryLoad }).__tfCarry = this;
+  }
+
+  /** Once a frame: the hero's root, the active player's bag rows, and whether a backpack is worn. */
+  update(root: THREE.Object3D | undefined, inv: ReadonlyArray<Row>, bagWorn: boolean): void {
+    if (!this.on || !root) return;
+    if (root !== this.root) {
+      this.root = root;
+      this.host = root.getObjectByName('gear-bag') ?? null;
+      this.key = '';
+    }
+    // The gear system clears the bag socket when the worn bag changes: put the bundle back.
+    if (this.host && this.mesh.parent !== this.host) this.host.add(this.mesh);
+    this.mesh.visible = this.forced ?? true;
+    const key = loadKey(inv, bagWorn);
+    if (key === this.key) return;
+    this.key = key;
+    this.rebuild(loadLayout(inv, bagWorn));
+  }
+
+  private rebuild(pieces: ReturnType<typeof loadLayout>): void {
+    this.mesh.geometry.dispose();
+    this.pieces = pieces.length;
+    if (!pieces.length) {
+      this.mesh.geometry = new THREE.BufferGeometry();
+      return;
+    }
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const e = new THREE.Euler();
+    const c = new THREE.Color();
+    const parts = pieces.map((p) => {
+      let g0 = this.base.get(p.shape);
+      if (!g0) this.base.set(p.shape, (g0 = geometry(p.shape).toNonIndexed()));
+      const g = g0.clone();
+      g.deleteAttribute('uv');
+      g.applyMatrix4(m.compose(new THREE.Vector3(p.x, p.y, p.z), q.setFromEuler(e.set(0, p.ry, p.rz)), new THREE.Vector3(p.s, p.s, p.s)));
+      c.setHex(p.color);
+      const n = g.getAttribute('position').count;
+      const col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      return g;
+    });
+    this.mesh.geometry = mergeGeometries(parts) ?? new THREE.BufferGeometry();
+    for (const g of parts) g.dispose();
+  }
+}
