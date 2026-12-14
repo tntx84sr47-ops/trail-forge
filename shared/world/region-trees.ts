@@ -98,3 +98,17 @@ export function densityAt(seed: number, x: number, z: number): number {
   const n = 0.65 * noise2(x / 140, z / 140, s) + 0.35 * noise2(x / 55, z / 55, s + 7);
   return Math.max(0, Math.min(1, base * (0.45 + 1.1 * n)));
 }
+
+/**
+ * MAP-REAL-9 «family-world woods»: the v1 world (no regions) gets woods and clearings instead of a uniform scatter —
+ * two octaves of low-frequency noise (~120 m and ~45 m) through a soft threshold: groves of trees with open glades
+ * between them, plus a thin 8 % of lone trees everywhere. Used by the v1 decorative forest (client glb-forest.ts) to
+ * accept a spot, and by the v1 map woods, so the family map shows where the trees really stand. Pure, deterministic.
+ */
+export const V1_LONE_TREES = 0.08;
+export function v1WoodsDensity(seed: number, x: number, z: number): number {
+  const s = (seed ^ 0x3c51a9) | 0;
+  const n = 0.6 * noise2(x / 120, z / 120, s) + 0.4 * noise2(x / 45, z / 45, s + 3);
+  const t = Math.max(0, Math.min(1, (n - 0.4) / 0.22));
+  return V1_LONE_TREES + (1 - V1_LONE_TREES) * t * t * (3 - 2 * t);
+}

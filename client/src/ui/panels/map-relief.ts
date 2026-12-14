@@ -58,6 +58,16 @@ function woodsOn(): boolean {
   return typeof location === 'undefined' || new URLSearchParams(location.search).get('woods') !== '0';
 }
 
+/** Counts the pixels that show woods (for the e2e). */
+function countWoods(f?: (x: number, z: number) => number): ((x: number, z: number) => number) | undefined {
+  if (!f) return undefined;
+  return (x, z) => {
+    const v = f(x, z);
+    if (v > 0) reliefStats.woodsPx++;
+    return v;
+  };
+}
+
 type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number };
 
 /**
@@ -145,15 +155,7 @@ export function reliefCanvas(
       waterLevel,
       baseAt: (x: number, z: number) => fills[w.regionAt(x, z).id] ?? null,
       isWater: (x: number, z: number) => Math.hypot(x - lake.x, z - lake.z) < lake.r,
-      // MAP-REAL-5 (counted for the e2e: how many pixels show woods)
-      woodsAt:
-        woodsOn() && woodsAt
-          ? (x: number, z: number) => {
-              const v = woodsAt(x, z);
-              if (v > 0) reliefStats.woodsPx++;
-              return v;
-            }
-          : undefined,
+      woodsAt: woodsOn() ? countWoods(woodsAt) : undefined, // MAP-REAL-5
     };
   }, res);
 }
@@ -168,6 +170,7 @@ export function reliefCanvasV1(
   view: { cx: number; cz: number; half: number },
   waterLevel: number,
   lake: { x: number; z: number; r: number },
+  woodsAt?: (x: number, z: number) => number,
 ): HTMLCanvasElement | null {
   const b = { minX: view.cx - view.half, maxX: view.cx + view.half, minZ: view.cz - view.half, maxZ: view.cz + view.half };
   return relief(`v1|${key}`, heightAt, b, () => ({
@@ -177,6 +180,7 @@ export function reliefCanvasV1(
     // and more vertical exaggeration, so its hills read like the v2 ones
     contour: 2,
     zFactor: 4,
+    woodsAt: woodsOn() ? countWoods(woodsAt) : undefined, // MAP-REAL-9: the family world's woods and glades
   }));
 }
 

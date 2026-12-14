@@ -7,6 +7,7 @@ import { applyWind } from './wind.ts';
 import { ForestLOD, type Species } from './impostors.ts';
 import { artTreeParts } from './gfx-trees-live'; // ==== LEAD ==== ChatGPT tree art
 import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts'; // ==== WORLD ==== T-33 T33c region trees
+import { v1WoodsDensity } from '@shared/world/region-trees.ts'; // ==== WORLD ==== MAP-REAL-9
 
 const loader = new GLTFLoader();
 const partsCache = new Map<string, MeshPart[]>();
@@ -173,7 +174,9 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
   let guard = 0;
   while (n < count && guard < count * 30) {
     guard++;
-    tryPlace((rnd() - 0.5) * 1100, (rnd() - 0.5) * 1100);
+    const sx = (rnd() - 0.5) * 1100, sz = (rnd() - 0.5) * 1100; // ==== WORLD ==== MAP-REAL-9: v1 woods and glades
+    if (game.state.worldV !== 2 && rnd() >= v1WoodsDensity(game.state.seed, sx, sz)) continue; // ==== WORLD ==== MAP-REAL-9
+    tryPlace(sx, sz);
   }
 
   const trunkGeo = new THREE.CylinderGeometry(0.2, 0.3, 6, 5);
