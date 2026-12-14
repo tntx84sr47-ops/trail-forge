@@ -4,7 +4,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **5323** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4131** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 66
+- possibly already done (a later commit matches; check before taking): 64
 - next (P0) 0 · open 3725 · claimed 1 · done 347 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 15:37 | WORLD: claim W91 PRINT-WEATHERING (#1639) |
+| WORLD | 2026-12-14 15:54 | WORLD W91 PRINT-WEATHERING: waves and rain wear footprints (#1643) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
