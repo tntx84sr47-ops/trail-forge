@@ -1703,7 +1703,7 @@ function frame(now: number) {
     game.state.build.mat,
   );
   builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position, game.state, game.heightAt, renderer.info.render.calls);
-  storeGoods.sync(game.state, p.position, renderer.info.render.calls); // ==== ITEMS ==== GFX-7
+  storeGoods.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-7/8
 
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
   updateCloudShadows(dt, game.state.weather, game.state.timeOfDay, game.state.wind); // ==== ITEMS ==== GFX-5
