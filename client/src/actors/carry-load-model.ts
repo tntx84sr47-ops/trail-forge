@@ -8,7 +8,8 @@
 import { unitWeight } from '@shared/weight.ts';
 import { lookOf, type GoodsShape } from '../world/store-goods-model.ts';
 
-export type LoadPiece = { shape: GoodsShape; color: number; x: number; y: number; z: number; ry: number; rz: number; s: number };
+/** `sv` = per-axis scale (crate parts of a trade pack); when absent, the uniform `s`. */
+export type LoadPiece = { shape: GoodsShape; color: number; x: number; y: number; z: number; ry: number; rz: number; s: number; sv?: [number, number, number] };
 type Row = { id: string; qty: number; g?: number; dur?: number; uid?: string };
 
 /** Pieces for a kind that weighs `kg`: none under 4 kg, 3 at 10 kg, 6 from 40 kg on. */
