@@ -677,3 +677,4 @@ date	id	status	by	target	note
 2026-12-14	S-40a6759	claimed	WORLD		claude3 (elegant-bell) W86: in the last 5 s before the ferry casts off the pier chip calls «All aboard!» / «Отплываем!» and pulses (boat-ui.ts)
 2026-12-14	LAIR-ART	done	COMBAT		each open-world boss lair has its own landmark in the world; wildflowers once finished
 2026-12-14	S-40a6759	done	WORLD		claude3 W86: in the last 5 s before the ferry casts off, the pier chip calls «⛴ All aboard!» / «⛴ Отплываем!» in amber and pulses (still one tap to board)
+2026-12-14	LAIR-ART-2	claimed	claude5	COMBAT	a lair landmark comes alive while its boss is awake (Squall dust swirl, Murk low mist, Breakwood falling leaves and bark, White Elk frost glitter, Turtle lanterns brighten) + a far horizon card beyond 260 m

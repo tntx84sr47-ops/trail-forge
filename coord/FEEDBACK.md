@@ -154,3 +154,17 @@ What cost time
 2. **Vite on :4851 dies between long runs** (3× today). Proposal (Grok/Cursor e2e tooling): `scripts/dev-up.sh` — idempotent: curl the port, start vite with setsid if down, wait until it answers; every spec helper calls it first.
 3. **Visual iteration costs 45 s–2 min per look** (page boot, terrain streaming, weather ramp). Biggest speed-up I see, for us AND for the owner on the phone: **scene deep links** — `?at=<poi or x,z>&look=<poi>&tod=0.42&weather=rain` puts the player and camera there with that time and weather on load (test-only knobs already exist: camAt, state.weather). Then a spec is 5 lines, and the owner can open «ridge in rain at dusk» on the iPhone from a link in HANDOFF instead of walking there. I can build it if LEAD agrees it is not a hot-file problem (it needs ~6 lines in main.ts).
 4. Full vitest = ~9.5 min every stage; e2e for 3 files = 7 min; I now run them in parallel (no shared state) — please do the same.
+## 2026-12-14 (later) — claude5 (COMBAT, after LAIR-ART)
+
+### What went well / badly
+- **LAIR-ART shipped green with 0 hot-file and 0 other-lane lines**: hooked from my own `boss-render.ts`, layout as a pure seeded model (root-testable: on the rim, deterministic, one wind direction). A self-owned frame hook per lane (boss-render for COMBAT) is the cheapest place to add world art.
+- **The first shots were useless twice.** The hero, Adam/Jacqueline and the story subtitle covered the subject, and at 24 m on 956x440 the pieces were 10–20 px. LEAD's `__tf.camAt(eye, at)` plus hiding every DOM node but the big canvas fixed framing in one rerun. Sizing by eye from the shot (×1.4) is guesswork; a "how big is 1 m at 20 m on 956x440" note would save a pass.
+- **Free camera + teleport has one trap**: the lair art and LODs follow the *camera*, not the hero, so the hero must stand outside the boss wake ring (radius + 14 m) or the shot shows a boss fight instead of the landmark. I asserted `bosses === 0` in the spec.
+- **A full vitest run now takes ~10 min** (1391 files), which hits the 600 s foreground limit, so it has to go to the background.
+- **The art has no asset path.** Primitives + vertex colours read fine at a distance, but a CC0 GLB per prop kind would look much better; the model is kind-based, so the swap is local.
+
+### Speed-up ideas (ranked by time saved)
+1. **`tests/e2e/helpers/shot.ts`**: `cleanShot(page)` (hide every DOM layer but the 3D canvas, park companions) + `frame(page, {at, from, height})` on top of `__tf.camAt`. Every graphics spec of GFX / LIVEOPS / COMBAT hand-rolls it (GFX-11 claim mentions a shared gfx helper; please fold this in).
+2. **`npm run test:changed`**: vitest `--changed origin/main` + the specs that import the changed modules; keep the full run for the merge step. That gives a ~1-min loop instead of 10 min.
+3. **An art intake slot per kind**: `client/public/assets/props/<kind>.glb` with a fallback to primitives; the art lane drops a file and every procedural layer (lairs, yard piles, crates) picks it up.
+4. **Per-lane frame hook** (COMBAT has boss-render, LIVEOPS adds main.ts lines): a documented `onFrame(lane, fn)` in main.ts would let every lane add world art without hot-file lines.
