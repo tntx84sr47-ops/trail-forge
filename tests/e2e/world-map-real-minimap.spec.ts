@@ -93,6 +93,22 @@ test('MAP-REAL-3: the minimap shows the terrain relief (v1 + v2), rebuilt after 
   console.log('MAP-REAL-4 ru', JSON.stringify(ru));
   expect(ru.north.startsWith('С@'), 'RU: «С» (север)').toBe(true);
   await page.screenshot({ path: 'docs/shots/world-map-real-minimap-v2-ru-956x440.png' });
+  // MAP-REAL-6: in Old Pinewood the tile is wooded (woodland green + canopy dots); camp's tile has far fewer woods
+  const woodsCamp = s2.woodsPx as number;
+  const b2 = await page.evaluate(() => (window as any).__tfMiniRelief.builds as number);
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const p = tf.state.player.position;
+    p.x = -320;
+    p.z = -255;
+    p.y = tf.game.heightAt(p.x, p.z) + 0.2;
+  });
+  await page.waitForFunction((b) => (window as any).__tfMiniRelief.builds > b && (window as any).__tfMiniRelief.ready, b2, { timeout: 90_000, polling: 250 });
+  await page.waitForTimeout(600);
+  const sf = await page.evaluate(() => (window as any).__tfMiniRelief);
+  console.log('MAP-REAL-6 forest', woodsCamp, JSON.stringify(sf));
+  expect(sf.woodsPx, 'woods in the forest tile').toBeGreaterThan(8000);
+  await page.screenshot({ path: 'docs/shots/world-map-real-minimap-forest-956x440.png' });
   await browser.close();
 
   // flat disc

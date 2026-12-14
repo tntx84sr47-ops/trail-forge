@@ -41,19 +41,20 @@ import { coarseWoods, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-R
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
-/** MAP-REAL-5: a printed-map scale bar in the bottom-right corner (a round length near a fifth of the map). */
+/** MAP-REAL-5: a printed-map scale bar in the bottom-right corner (a round length near a fifth of the map); MAP-REAL-6:
+ *  `raised` above a child's «Go to the goal» button, which sits in that corner. */
 export function scaleBarMetres(pxPerM: number, side: number): number {
   const want = (side * 0.2) / pxPerM;
   const nice = [50, 100, 200, 250, 500, 1000];
   return nice.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a));
 }
-function drawScaleBar(ctx: CanvasRenderingContext2D, side: number, k: number): void {
+function drawScaleBar(ctx: CanvasRenderingContext2D, side: number, k: number, raised = false): void {
   const m = scaleBarMetres(k, side);
   const len = m * k;
   const fs = Math.max(9, Math.round(side / 40));
   const x1 = side - 12;
   const x0 = x1 - len;
-  const y = side - 12;
+  const y = raised ? side - 58 : side - 12;
   const hgt = Math.max(3, Math.round(fs / 3));
   const label = L(`${m} м`, `${m} m`);
   ctx.font = `600 ${fs}px Georgia, serif`;
@@ -486,7 +487,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    drawScaleBar(ctx, side, k); // MAP-REAL-5
+    drawScaleBar(ctx, side, k, !!g.state.childMode); // MAP-REAL-5 (+6: above a child's goal button)
     // region names from data/world-map.json
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1144,7 +1145,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const dpr = Math.min(2, window.devicePixelRatio || 1) * zoom; // W40: zoomed = drawn at 2× resolution (crisp text)
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
     const st = g.state;
-    const key = `v1|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}`;
+    const key = `v1|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}|${st.childMode ? 1 : 0}`; // MAP-REAL-6: the scale bar moves above a child's goal button
     if (key !== v1Key || !v1View) v1View = kidV1View(g);
     const vw = v1View;
     const relief = reliefV1(g, vw); // MAP-REAL-2: the realistic relief of this view once it is built
@@ -1159,6 +1160,9 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       v1Relief = !!relief;
       base.width = base.height = Math.round(side * dpr);
       drawKidV1Base(base.getContext('2d')!, g, vw, side, dpr, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp'), relief);
+      const sbc = base.getContext('2d')!; // MAP-REAL-6: the same printed scale bar on the v1 map
+      sbc.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawScaleBar(sbc, side, side / (2 * vw.half), !!g.state.childMode);
       v1Boxes = kidV1LabelBoxes(g, vw, side, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp')); // W34
       v1Key = key;
       baseKey = ''; // the v2 base must redraw if the world switches
