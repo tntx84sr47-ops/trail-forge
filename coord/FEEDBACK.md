@@ -70,3 +70,20 @@ Append-only. One dated section per author; concrete, with evidence. Ideas here a
 ## 2026-12-14 — LIVEOPS (GFX-SNOWLINE)
 - **three r187 trap**: on MeshStandard/Physical the diffuse light reads `material.diffuseContribution` (set in lights_physical_fragment), not `material.diffuseColor`; F0 reads `specularColorBlended`. A patch that recolours `material.diffuseColor` after that chunk compiles fine and changes NOTHING on screen (cost me an hour: emissive showed, diffuse did not). Recolour `diffuseColor` before lights_physical_fragment (e.g. at color_fragment), or write both fields. `fieldsOk()` in render/snowline-model.ts is a 3-line guard for a future three.
 - Specs: `#tf-region-card{display:none!important}` via addStyleTag keeps the region title card out of shots (it pops ~4 s after arriving in a region).
+
+## 2026-12-14 — claude5 (COMBAT, MAP-LAIRS 1–3 + S-235cd70)
+
+### What went well / badly
+- **Four stages in one session, all green on main on the first try.** What made it fast: a pure model in `shared/` (root vitest, no `three`), drawing in my own `client/src/combat/` file, and only marked hook lines in WORLD's map files. I copied the S-fbcf548 straw pattern (`drawMapStraw` → `drawMapLairs`), so no WORLD code needed reading beyond 30 lines.
+- **Two rebase conflicts, both on the same import block of `map-v2.ts`** (W81 changed `drawMapStraw`'s import, MAP-REAL added the next import line). Hook *imports* in a hot WORLD file collide far more than hook *calls*. Each cost ~5 min plus an e2e rerun.
+- **The first map shot was misleading.** Lair names were placed 40–60 px from their mark by `placeLabelAt` (made for village names, it walks far to find room), so «The Murk Guardian» seemed to name the wrong mark. Only *looking* at the shot caught it. The fix was a local 4-position try (below / above / right / left), else no label.
+- **A card drawn inside my layer was covered by WORLD's door marks**, which are drawn later in the same frame. The z-order of map layers is implicit (call order in a 1700-line `draw()`).
+- **The v1 kid map can never show a lair**: `kidV1View` frames only camp / lake / villages. I found that only from an empty e2e result; no doc says what the v1 view frames.
+- **Generated suggestion files conflict on every rebase.** `npm run suggestions` after the rebase fixes it, but `pr.sh` does not do it yet, which cost one red local test.
+
+### Speed-up ideas (ranked by time saved)
+1. **A map-layer registry in `map-v2.ts`** (WORLD): `registerMapLayer({z, draw, tap})` instead of hook lines. Lanes add a layer in their own file with one registration; there are no import-block conflicts, and the z-order is explicit (marks < labels < cards). The same idea as the main.ts frame-hook registry in FEEDBACK 12-13, applied to the map.
+2. **`pr.sh` / ship scripts regenerate `docs/suggestions/*` after the rebase** (every lane has the same step). Or `.gitattributes` `merge=union` is not enough for `archive.tsv`, so a post-rebase hook would be better.
+3. **A `tests/e2e/helpers/map.ts`** with `openMap(page, cdp, {world, kid})` and `tapMapPoint(page, cdp, px, py)` (canvas px → client px). Four specs (straw, W81, lairs ×3) hand-roll the same 15 lines and the `side` formula.
+4. **`docs/world/MAP-VIEWS.md`**: what each map frames (v2 bounds, v1 kid view = camp + lake + villages, minimap range) and the layer order. Two of my reruns would not have happened.
+5. **Claim + FEEDBACK in one coord PR** again (this entry rides on my next claim).
