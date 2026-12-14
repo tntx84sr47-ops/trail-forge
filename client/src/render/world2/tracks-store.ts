@@ -6,8 +6,11 @@
 
 export interface TrailDot { x: number; z: number; /** 0..1, follows the print's fade */ a: number }
 
-/** The live list (rewritten by the print layer a few times a second). */
-export const trail: { dots: TrailDot[] } = { dots: [] };
+/** W96: a fresh wild-animal print (species, heading it went along, seconds old). */
+export interface AnimalPrint { x: number; z: number; sp: string; yaw: number; age: number }
+
+/** The live lists (rewritten by the print layer a few times a second). */
+export const trail: { dots: TrailDot[]; animals: AnimalPrint[] } = { dots: [], animals: [] };
 
 export const TRAIL = {
   /** dot radius on the minimap (px) and its colour (cream, like the minimap's horse disc) */
@@ -44,3 +47,37 @@ export function minimapDots(dots: readonly TrailDot[], px: number, pz: number, y
   }
   return out;
 }
+
+/** W96 TRACKS-CHIP: how close the hero must stand to a fresh animal print to read it. */
+export const WHOSE = { reachM: 2.5 } as const;
+
+/** The freshest animal print within WHOSE.reachM of (x, z), or null. */
+export function whoseTracks(prints: readonly AnimalPrint[], x: number, z: number): AnimalPrint | null {
+  let best: AnimalPrint | null = null;
+  for (const a of prints) {
+    if ((a.x - x) ** 2 + (a.z - z) ** 2 > WHOSE.reachM ** 2) continue;
+    if (!best || a.age < best.age) best = a;
+  }
+  return best;
+}
+
+/**
+ * Clockwise screen rotation (radians, 0 = up) of an arrow showing world heading `yaw` (atan2(dx, dz)) on a heading-up view
+ * of a hero facing `heroYaw` — the minimap's basis (forward = (sin, cos), screen-right = (−cos, sin)).
+ */
+export const arrowTurn = (yaw: number, heroYaw: number): number => Math.atan2(-Math.sin(yaw - heroYaw), Math.cos(yaw - heroYaw));
+
+/** Emoji and the RU (genitive: «Следы оленя») / EN names of every animal that leaves W93 tracks. */
+export const TRACK_NAMES: Record<string, { e: string; ru: string; en: string }> = {
+  deer: { e: '🦌', ru: 'оленя', en: 'Deer' },
+  elk: { e: '🫎', ru: 'лося', en: 'Elk' },
+  boar: { e: '🐗', ru: 'кабана', en: 'Boar' },
+  wolf: { e: '🐺', ru: 'волка', en: 'Wolf' },
+  fox: { e: '🦊', ru: 'лисы', en: 'Fox' },
+  rabbit: { e: '🐇', ru: 'зайца', en: 'Rabbit' },
+  bobcat: { e: '🐈', ru: 'рыси', en: 'Bobcat' },
+  raccoon: { e: '🦝', ru: 'енота', en: 'Raccoon' },
+  opossum: { e: '🐾', ru: 'опоссума', en: 'Opossum' },
+  otter: { e: '🦦', ru: 'выдры', en: 'Otter' },
+  armadillo: { e: '🐾', ru: 'броненосца', en: 'Armadillo' },
+};
