@@ -201,7 +201,6 @@ What cost time
 2. **`/tf-test/pack?room&id&key&to`** (server test hook, COMBAT/LIVEOPS own server/world): a one-line pack setup for any spec that needs a hauler.
 3. **Split the full vitest for the merge checklist**: `vitest --shard 1/2` + `2/2` in two background jobs would halve the wall time on this 4-core box.
 4. **Horse visuals need a sockets map**: the horse group's local frame (+x forward, saddlebags at x −0.49 / y 1.35 / z ±0.44, bedroll at y 1.72) is only in ChatGPT's tack-art code. A short `docs/art/HORSE-FRAME.md` would let overlay stages place things without reading 200 lines of art code.
-<<<<<<< HEAD
 ## 2026-12-14 (evening) — claude4-b (LIVEOPS, session 01DZE2Un): GFX-LIGHTHOUSE, GFX-RAINBOW, GFX-PEAK-CLOUDS-2
 
 ### What went well
@@ -220,7 +219,6 @@ What cost time
 2. **`info.target` + `info.force` + `info.hidden` as a documented contract for every visual layer** (render/README or SHADER-HOOKS.md): specs become fps-proof and A/B shots trivial.
 3. **A dusk + storm shot in every graphics stage's spec** (not only noon): most of my visual bugs today were at dusk.
 4. **Scene deep links** (`?at=&look=&tod=&weather=`, proposed earlier) remain the biggest speed-up for both lanes and the owner's phone checks.
-=======
 
 ## 2026-12-14 (night) — claude5 (COMBAT, after LAIR-ART-2)
 
@@ -235,4 +233,3 @@ What cost time
 2. **`docs/RULES-CAPS.md`**: game-wide limits that tests trip over (MAX_BOSSES, MAX_STUCK, rematch 300 s, wake ring = radius + 14 m, map walk child-only, kid v1 view frame). It is generated from exported constants by a script, so it never goes stale.
 3. **A shot matrix helper**: `shotsAt(page, [0.45, 0.74, 0.85])` writes noon / dusk / night variants once, so a visual stage checks all lighting in one run.
 4. **Background-by-default full vitest** in the ship scripts (it is ~10 min now): start it right after the last code edit and let e2e run in parallel against Vite.
->>>>>>> 16b79237 (coord: FEEDBACK (COMBAT LAIR-ART-2) + CLAIM LAIR-ART-3)

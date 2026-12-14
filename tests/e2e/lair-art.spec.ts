@@ -122,3 +122,60 @@ test('LAIR-ART-2: the landmark comes alive while its boss is awake; far silhouet
   expect(far.farTris).toBeLessThan(400);
   await browser.close();
 });
+
+test('LAIR-ART-3: Murk mist lingers in fog while asleep; a peace burst at the finish', async () => {
+  test.setTimeout(300_000);
+  const { browser, page } = await launch({ width: 956, height: 440 }, '?world=2');
+  await page.addStyleTag({ content: '#tf-region-card{display:none!important}' });
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    document.getElementById('tutSkip')?.click();
+    if (tf.state.story) tf.state.story.card = null;
+    tf.state.timeOfDay = 0.45;
+    const keep = new Set<Element>();
+    for (const c of document.querySelectorAll('canvas')) { if ((c as HTMLCanvasElement).width < 400) continue; let e: Element | null = c; while (e) { keep.add(e); e = e.parentElement; } }
+    for (const e of document.querySelectorAll('body *')) if (!keep.has(e)) (e as HTMLElement).style.visibility = 'hidden';
+  });
+  const frame = async (id: string, inside: boolean, weather: string) =>
+    page.evaluate(async ([id, shared, inside, weather]) => {
+      const tf = (window as any).__tf;
+      const st = tf.state;
+      st.weather = weather;
+      if (st.combat) st.combat.bosses = [];
+      const arena = (await import(/* @vite-ignore */ shared + '/combat/lair-marks.ts')).allLairs(st).find((a: any) => a.id === id);
+      const h = (await import(/* @vite-ignore */ shared + '/combat/lair-art-model.ts')).lairArt(arena).heart;
+      const ox = h.x - arena.x;
+      const oz = h.z - arena.z;
+      const d = Math.hypot(ox, oz) || 1;
+      const p = st.player.position;
+      const k = inside ? 20 : 70;
+      p.x = arena.x + (ox / d) * k; p.z = arena.z + (oz / d) * k; p.y = tf.game.heightAt(p.x, p.z) + 0.1;
+      const ex = h.x + (ox / d) * 17 + (oz / d) * 5;
+      const ez = h.z + (oz / d) * 17 - (ox / d) * 5;
+      tf.camAt([ex, tf.game.heightAt(ex, ez) + 4, ez], [h.x, tf.game.heightAt(h.x, h.z) + 2, h.z]);
+      await new Promise((r) => setTimeout(r, 3000));
+      return { ...(window as any).__tfB1.lairArt };
+    }, [id, SHARED, inside, weather] as const);
+
+  const m = await frame('boss_murk_guardian', false, 'fog');
+  console.log('LAIR-ART-3 murk fog asleep', JSON.stringify({ awake: m.awake, fx: m.fx, mist: m.mist }));
+  expect(m.awake).toBe('');
+  expect(m.mist).toBeGreaterThan(0);
+  expect(m.fx).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/lair-murk-fog-956x440.png' });
+
+  const e = await frame('boss_white_elk', true, 'clear');
+  expect(e.awake).toContain('boss_white_elk');
+  const b = await page.evaluate(async () => {
+    const st = (window as any).__tf.state;
+    const before = (window as any).__tfB1.lairArt.bursts;
+    for (const x of st.combat.bosses) if (x.id === 'boss_white_elk') x.mode = 'calmed';
+    await new Promise((r) => setTimeout(r, 900));
+    return { before, ...(window as any).__tfB1.lairArt };
+  });
+  console.log('LAIR-ART-3 burst', JSON.stringify({ before: b.before, bursts: b.bursts, now: b.burstNow }));
+  expect(b.bursts).toBe(b.before + 1);
+  expect(b.burstNow).toBe('boss_white_elk');
+  await page.screenshot({ path: 'docs/shots/lair-peace-burst-956x440.png' });
+  await browser.close();
+});

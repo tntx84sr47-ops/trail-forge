@@ -11,12 +11,13 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GameState } from '@shared/types.ts';
 import { allLairs, lairMarks } from '@shared/combat/lair-marks.ts';
-import { LAIR_ART_RANGE, LAIR_FAR_RANGE, LAIR_FX, lairArt, lairFxAt, type LairArt, type LairProp } from '@shared/combat/lair-art-model.ts';
+import { BURST_N, BURST_SEC, LAIR_ART_RANGE, LAIR_FAR_RANGE, LAIR_FX, lairArt, lairBurstAt, lairFxAt, mistOpacity, type LairArt, type LairProp } from '@shared/combat/lair-art-model.ts';
+import { gentle } from '@shared/combat/rules.ts';
 
 type H = (x: number, z: number) => number;
 
 /** QA (`__tfB1.lairArt`): lairs built / shown now, pieces and triangles of the shown ones, flowers shown. */
-export const lairArtStats = { built: 0, shown: 0, pieces: 0, tris: 0, flowers: 0, ids: '', awake: '', fx: 0, far: '', farTris: 0 };
+export const lairArtStats = { built: 0, shown: 0, pieces: 0, tris: 0, flowers: 0, ids: '', awake: '', fx: 0, far: '', farTris: 0, bursts: 0, burstNow: '', mist: 0, wind: 0 };
 
 const C = (hex: string) => new THREE.Color(hex);
 const mix = (a: string, b: string, t: number) => C(a).lerp(C(b), t);
@@ -222,6 +223,12 @@ interface View {
   /** LAIR-ART-2: the lantern glass (own material: brightens while awake). */
   glow?: THREE.Mesh;
   fx?: THREE.Points;
+  /** LAIR-ART-3: the finish burst (built on the first finish seen) and when it started (s), gentle or not. */
+  burst?: THREE.Points;
+  burstT?: number;
+  burstGentle?: boolean;
+  /** LAIR-ART-3: was the boss awake last frame (a finish = awake → calmed / defeated). */
+  wasUp?: boolean;
   tris: number;
   pieces: number;
 }
@@ -298,11 +305,28 @@ export class LairArtLayer {
       // LAIR-ART-2: the landmark comes alive while its boss is awake
       const up = awake.has(v.art.id);
       if (v.glow) (v.glow.material as THREE.MeshBasicMaterial).color.setScalar(up ? 1.9 : 1);
-      if (up && !v.fx) v.fx = this.makeFx(v);
+      // LAIR-ART-3: the Murk mist also lingers (faintly) in fog while the guardian sleeps; thicker in fog when awake
+      const kind = LAIR_FX[v.art.id]?.kind;
+      const mist = kind === 'mist' ? mistOpacity(state.weather, up) : 0;
+      const live = up || mist > 0;
+      if (live && !v.fx) v.fx = this.makeFx(v);
       if (v.fx) {
-        v.fx.visible = up;
-        if (up) fxN += this.stepFx(v, t);
+        v.fx.visible = live;
+        if (kind === 'mist') {
+          (v.fx.material as THREE.PointsMaterial).opacity = mist;
+          lairArtStats.mist = mist;
+        }
+        if (live) fxN += this.stepFx(v, t, state.wind);
       }
+      // LAIR-ART-3: the finish moment — awake last frame, now calmed / defeated
+      const done = (state.combat?.bosses ?? []).find((b) => b.id === v.art.id && (b.mode === 'calmed' || b.mode === 'defeated'));
+      if (v.wasUp && !up && done) {
+        v.burstT = t;
+        v.burstGentle = gentle(state);
+        lairArtStats.bursts++;
+      }
+      v.wasUp = up;
+      this.stepBurst(v, t);
       const peace = (recs?.[v.art.id]?.wins ?? 0) > 0;
       if (v.flowers) v.flowers.visible = peace;
       shown++;
@@ -377,13 +401,54 @@ export class LairArtLayer {
     return p;
   }
 
-  private stepFx(v: View, t: number): number {
+  /** LAIR-ART-3: run the finish burst while it lasts (1 Points call, hidden otherwise). */
+  private stepBurst(v: View, t: number): void {
+    const age = v.burstT === undefined ? Infinity : t - v.burstT;
+    const on = age < BURST_SEC;
+    if (on && !v.burst && v.group) {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(BURST_N * 3), 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(BURST_N * 3), 3));
+      v.burst = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.42, map: dotTex(), vertexColors: true, transparent: true, depthWrite: false, sizeAttenuation: true }));
+      v.burst.frustumCulled = false;
+      v.burst.name = `lair-burst:${v.art.id}`;
+      v.group.add(v.burst);
+    }
+    if (!v.burst) return;
+    v.burst.visible = on;
+    if (!on) {
+      if (lairArtStats.burstNow === v.art.id) lairArtStats.burstNow = '';
+      return;
+    }
+    lairArtStats.burstNow = v.art.id;
+    const petals = [C('#f6d24a'), C('#f08cba'), C('#ffffff'), C('#ffb46a'), C('#b9a8ff')];
+    const dust = C('#a89a86');
+    const pos = v.burst.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const col = v.burst.geometry.getAttribute('color') as THREE.BufferAttribute;
+    for (let i = 0; i < BURST_N; i++) {
+      const q = lairBurstAt(v.art, i, age, !!v.burstGentle);
+      pos.setXYZ(i, q.x, this.heightAt(q.x, q.z) + q.y, q.z);
+      const c = v.burstGentle ? petals[i % petals.length]! : dust;
+      col.setXYZ(i, c.r * q.b, c.g * q.b, c.b * q.b);
+    }
+    const bm = v.burst.material as THREE.PointsMaterial;
+    const blend = v.burstGentle ? THREE.AdditiveBlending : THREE.NormalBlending;
+    if (bm.blending !== blend) {
+      bm.blending = blend;
+      bm.needsUpdate = true;
+    }
+    pos.needsUpdate = true;
+    col.needsUpdate = true;
+  }
+
+  private stepFx(v: View, t: number, wind = 0): number {
+    lairArtStats.wind = wind;
     const pts = v.fx!;
     const pos = pts.geometry.getAttribute('position') as THREE.BufferAttribute;
     const col = pts.geometry.getAttribute('color') as THREE.BufferAttribute;
     const n = pos.count;
     for (let i = 0; i < n; i++) {
-      const q = lairFxAt(v.art, i, t);
+      const q = lairFxAt(v.art, i, t, wind);
       pos.setXYZ(i, q.x, this.heightAt(q.x, q.z) + q.y, q.z);
       col.setXYZ(i, q.b, q.b, q.b);
     }
