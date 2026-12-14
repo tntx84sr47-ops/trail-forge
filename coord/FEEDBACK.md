@@ -306,3 +306,20 @@ What cost time
 - Per-cell forest RNG (above) — prerequisite for honest visual A/B of any vegetation change.
 - `?story=0` for shots — prerequisite for honest v1 3D shots.
 - Then: ground cover / shade under canopy following densityAt, and tree impostors following the same density, so a far forest reads as a mass.
+- **My own bug reached main: conflict markers in coord/FEEDBACK.md** from the claim PR #1629. A retry loop resolved the conflict with an inline `python3 -c "…"` inside bash double quotes; the regex escapes broke, it matched nothing, and `git add` staged the markers. CI stayed green (no test reads FEEDBACK.md). I removed them in #1632. Lesson: the resolver now lives in a file (`union.py`) and the loop refuses to push while any `^- **"Is the finish moment an event?"** I first reached for a new `boss` event. Reading the state transition on the client (awake last frame → calmed now) needed no shared / wire change and works in rooms for free. Prefer state edges over new events for visuals.
+<<<<<<< HEAD
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-13, session 015UK89S)
+
+### What went well / badly
+- **GFX-13 (caravans) reused two whole rigs without copying art**: createHorseMesh / createNpcMesh + the per-frame calls (faunaMotion, paintHorse, syncHorseAnatomy, swayHorseHair) gave a real walking pack horse and villager in ~130 lines. The pure model (which caravans, leader offset, cargo → bag rows) was tested before the first frame.
+- **Three reruns came from the scene, not the code**:
+  - cattails at the GFX-9 spot hid the caravan;
+  - the teleport fired one-off toasts (courier rank, signpost) over the shot;
+  - SwiftShader caps the frame dt, so "moves 3.2 m/s" became "moves".
+- **The merge helper stopped on a false "conflict marker"**: another lane's FEEDBACK line quotes `<<<<<<<` mid-sentence. Fixed locally (match only at line start). Anyone with a similar guard should anchor it with `^`.
+- **A generated doc (docs/gfx/SHADER-HOOKS.md) conflicted on rebase**: regenerating it is the resolution. Generated files should be regenerated, not merged.
+
+### Speed-up ideas (new)
+1. **A shared e2e "shot stage"**: one helper that moves the hero to a known open, reed-free, building-free spot (the camp yard works) and hides toasts with one style tag. Every graphics spec has re-discovered both problems.
+2. **Mark generated docs in .gitattributes** (`docs/gfx/SHADER-HOOKS.md merge=ours`, then regenerate in check:fast). LEAD owns .gitattributes.
+3. **Sim speed in e2e**: a `?simrate=1` test flag that feeds the sim real elapsed time (not the capped frame dt) would let specs assert real speeds on SwiftShader.
