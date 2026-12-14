@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5351** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4148** distinct after merging repeats (`map.tsv`)
+- **5356** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4152** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 65
-- next (P0) 0 · open 3742 · claimed 1 · done 347 · rejected 32 · dup 2
+- next (P0) 0 · open 3746 · claimed 1 · done 347 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -50,6 +50,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c264214)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b2796)_ |
+| S-e6e6f43 | P1 | 8 | LEAD | open | 1 | 2026-12-14 | a «whose tracks?» card for the 9-year-old: tap a fresh print → the animal's name and picture (journal / album hook) |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-7eb08a0 | P1 | 8 | LEAD | open | 1 | 2026-12-11 | 1) S-e090f20: show the hint again right after the first world is saved (the moment «your worlds stay safe» means most) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
@@ -66,13 +67,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3cab987 | P1 | 7 | LEAD | open | 2 | 2026-12-11 | the same once-hint for the lasso on PC |
 | S-4ce1eee | P1 | 7 | LEAD | open | 2 | 2026-12-11 | left-hand mode check of the ring at 844x390 |
 | S-585f939 | P1 | 7 | LEAD | open | 1 | 2026-12-11 | make H04 executor explicit, freeze joined UV before bakes, no global skin brightening or default change |
-| S-c77c84d | P1 | 7 | LEAD | open | 1 | 2026-12-11 | the rematch tier pips in the ring too. Also: #1340 wrote a non-allowed status word ('dropped') and turned main red for one run — fixed by #1342 ('rejected'); I will use o |
 
 ### WORLD (13)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-cb09ee2 | P1 | 11 | WORLD | open | 1 | 2026-12-12 | WORLD: horse trust is earned by the host only (tickHorseTrust is host-gated) — the child cannot win a wild horse's trust in a room; maybe intended, worth an owner look |
-| S-0606372 | P1 | 8 | WORLD | open | 3 | 2026-12-14 | prints show on the minimap as a faint trail for the toddler |
+| S-0606372 | P1 | 9 | WORLD | open | 4 | 2026-12-14 | prints show on the minimap as a faint trail for the toddler |
 | S-13619ae | P1 | 8 | WORLD | open | 3 | 2026-12-14 | 'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room |
 | S-5fe79b7 | P1 | 8 | WORLD | open | 3 | 2026-12-14 | an edge arrow on the v1 kid map toward a known lair |
 | S-a7de8c7 | P1 | 8 | WORLD | open | 1 | 2026-12-14 | The weather owner could start storms over the ridge first (caps darken and flicker before rain reaches the camp) as a natural «storm coming» warning for kids |
@@ -176,7 +176,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 155 | 1677 |
+| LEAD | 24 | 155 | 1681 |
 | WORLD | 13 | 26 | 454 |
 | COMBAT | 2 | 15 | 251 |
 | ITEMS | 13 | 23 | 403 |
