@@ -6,6 +6,7 @@
  * dark damp sand / mud on a shore), alpha-blended with a per-print fade attribute (no texture, no depth write), so an old
  * print simply melts away. (W88: multiply blending did not show on the v1 render path; plain alpha works on both.)
  * 0 draw calls with no print around; off with battery saver and ?tracks=0. `window.__tfTracks` for tests.
+ * W89: the other family members in a room (state.slices) leave footprints like the hero.
  * W88 SHORE-TRACKS: prints also on lake beaches and river banks (snow-tracks-model shoreAt + shared waterAt), with or
  * without the snowline.
  */
@@ -136,6 +137,13 @@ export class SnowTracks {
     // the hero on foot (a rider's horse prints instead); not while swimming
     if (!st.player.mounted && !(st.player as { swimming?: boolean }).swimming && near(p.x, p.z)) this.walk('hero', game, p.x, p.z, 'foot', line, frost);
     else this.walkers.delete('hero');
+    // W89: every other family member in the room (their slice), on foot and near the camera, leaves footprints too
+    for (const [id, sl] of Object.entries(st.slices ?? {})) {
+      const op = sl?.player;
+      const key = 'p:' + id;
+      if (op && !op.mounted && !(op as { swimming?: boolean }).swimming && near(op.position.x, op.position.z)) this.walk(key, game, op.position.x, op.position.z, 'foot', line, frost);
+      else this.walkers.delete(key);
+    }
     for (const h of st.horses) {
       if (near(h.x, h.z)) this.walk('h:' + h.id, game, h.x, h.z, 'hoof', line, frost);
       else this.walkers.delete('h:' + h.id);
