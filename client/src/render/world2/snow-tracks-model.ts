@@ -20,6 +20,12 @@ export const TRACKS = {
   /** print size (metres, across × along) */
   foot: [0.16, 0.33] as const,
   hoof: [0.21, 0.23] as const,
+  /** W92: cart wheel ruts — metres rolled between two rut pieces, rut width × the overlap added to each piece's length (a
+   *  piece spans the distance rolled, so the rut is continuous) and each wheel's offset from the axle centre (the family
+   *  cart model: wheels at ±0.43 × its 1.4 m depth) */
+  strideWheel: 0.45,
+  wheel: [0.13, 0.1] as const,
+  wheelHalf: 0.6,
   /** seconds a print stays fully dark, then fades out */
   holdS: 60,
   fadeS: 90,
@@ -38,7 +44,7 @@ export const TRACKS = {
   nearM: 70,
 } as const;
 
-export type Kind = 'foot' | 'hoof';
+export type Kind = 'foot' | 'hoof' | 'wheel';
 
 export interface Walker {
   /** last point a print was laid (or where the track started) */
@@ -57,21 +63,23 @@ export const startWalker = (x: number, z: number): Walker => ({ lx: x, lz: z, px
  * One frame for one walker. Returns the print to lay (centre x/z, yaw along the step) or null; mutates the walker.
  * The print lies half a stride back toward the last one, offset to the current side, and the side flips each print.
  */
-export function stepWalker(w: Walker, x: number, z: number, kind: Kind): { x: number; z: number; yaw: number } | null {
+export function stepWalker(w: Walker, x: number, z: number, kind: Kind): { x: number; z: number; yaw: number; len: number } | null {
   if (Math.hypot(x - w.px, z - w.pz) > TRACKS.teleportM) {
     Object.assign(w, startWalker(x, z));
     return null;
   }
   w.px = x;
   w.pz = z;
-  const stride = kind === 'foot' ? TRACKS.strideFoot : TRACKS.strideHoof;
+  const stride = kind === 'foot' ? TRACKS.strideFoot : kind === 'hoof' ? TRACKS.strideHoof : TRACKS.strideWheel;
   const dx = x - w.lx, dz = z - w.lz;
   const d = Math.hypot(dx, dz);
   if (d < stride) return null;
   const ux = dx / d, uz = dz / d;
-  const side = kind === 'foot' ? TRACKS.sideFoot : TRACKS.sideHoof;
+  const side = kind === 'foot' ? TRACKS.sideFoot : kind === 'hoof' ? TRACKS.sideHoof : 0; // a wheel pair rolls on the axle line
   // perpendicular (right of the heading) = (uz, -ux)
-  const out = { x: x - ux * stride * 0.5 + uz * side * w.side, z: z - uz * stride * 0.5 - ux * side * w.side, yaw: Math.atan2(ux, uz) };
+  // W92: a wheel rut piece spans the whole distance rolled since the last one (centred on it), so the rut has no gaps at any frame rate
+  const back = kind === 'wheel' ? d * 0.5 : stride * 0.5;
+  const out = { x: x - ux * back + uz * side * w.side, z: z - uz * back - ux * side * w.side, yaw: Math.atan2(ux, uz), len: d };
   w.lx = x;
   w.lz = z;
   w.side = w.side === 1 ? -1 : 1;
@@ -183,4 +191,10 @@ export function washAt(x: number, z: number, groundY: number, water: WaterProbe)
 export function wearRate(wash: boolean, weather: string | undefined): number {
   const sky = weather === 'storm' ? WEAR.storm : weather === 'rain' ? WEAR.rain : 1;
   return wash ? Math.max(WEAR.wash, sky) : sky;
+}
+
+/** W92: the two wheel points of an axle at (x, z) heading along yaw (atan2(ux, uz), as stepWalker returns it). */
+export function wheelPair(x: number, z: number, yaw: number): [{ x: number; z: number }, { x: number; z: number }] {
+  const ux = Math.sin(yaw), uz = Math.cos(yaw), h = TRACKS.wheelHalf;
+  return [{ x: x + uz * h, z: z - ux * h }, { x: x - uz * h, z: z + ux * h }];
 }
