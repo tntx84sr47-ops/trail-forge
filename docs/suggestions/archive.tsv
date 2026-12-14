@@ -5105,3 +5105,18 @@ S-4869f2f	S-4869f2f	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3328	WORLD: comment on
 S-1a2d4e3	S-1a2d4e3	2026-12-14	WORLD	coord/HANDOFF.md:3334	on arrival face the target (yaw) like the swim stone (W69)
 S-1ce6abb	S-1ce6abb	2026-12-14	WORLD	coord/HANDOFF.md:3334	a toddler 🎯 could carry a soft ring while a sling is in the hotbar
 S-b264c20	S-b264c20	2026-12-14	WORLD	coord/HANDOFF.md:3334	the reader card on a 🎯 tap could say «Straw target — practise here»
+S-87e3e16	S-87e3e16	2026-12-14	COMBAT	coord/HANDOFF.md:3334	tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern)
+S-41b903a	S-41b903a	2026-12-14	COMBAT	coord/HANDOFF.md:3334	lair mark on the minimap within range
+S-6d4848c	S-6d4848c	2026-12-14	COMBAT	coord/HANDOFF.md:3334	fx/action-fx.ts + main.ts projections: updateMatrixWorld before project (LEAD/Grok)
+S-c8e41c3	S-c8e41c3	2026-12-14	COMBAT	coord/HANDOFF.md:3334	a dungeon door mark could show its boss's ✓ too
+S-5fe79b7	S-5fe79b7	2026-12-14	COMBAT	coord/HANDOFF.md:3334	an edge arrow on the v1 kid map toward a known lair
+S-1e7487c	S-1e7487c	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3335	the same bundle on a pack-saddled horse (horse lane + my pack_saddle)
+S-90b4874	S-90b4874	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3335	a slight forward lean when 'heavy' (actors lane)
+S-3c6cd61	S-3c6cd61	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3335	companions (Adam/Jac) show their own bags in a room
+S-e7460c9	S-e7460c9	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3335	art lane: CC0 strapped-log/basket meshes
+S-9bb3c58	S-9bb3c58	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3335	`__tfLoad` is the asset loader's global — new test globals should be listed somewhere (docs/TEST-API.md)
+S-87e3e16	S-87e3e16	2026-12-14	COMBAT	coord/HANDOFF.md:3336	tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern)
+S-41b903a	S-41b903a	2026-12-14	COMBAT	coord/HANDOFF.md:3336	lair mark on the minimap within range
+S-6d4848c	S-6d4848c	2026-12-14	COMBAT	coord/HANDOFF.md:3336	fx/action-fx.ts + main.ts projections: updateMatrixWorld before project (LEAD/Grok)
+S-c8e41c3	S-c8e41c3	2026-12-14	COMBAT	coord/HANDOFF.md:3336	a dungeon door mark could show its boss's ✓ too
+S-5fe79b7	S-5fe79b7	2026-12-14	COMBAT	coord/HANDOFF.md:3336	an edge arrow on the v1 kid map toward a known lair

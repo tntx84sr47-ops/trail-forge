@@ -74,6 +74,7 @@ export class CalmMarks {
   update(dt: number, cam: THREE.Camera): void {
     const w = window.innerWidth;
     const h = window.innerHeight;
+    if (this.marks.length) cam.updateMatrixWorld(); // S-235cd70: the rig moved the camera this frame; project with this frame's view, not last frame's
     for (let i = this.marks.length - 1; i >= 0; i--) {
       const m = this.marks[i]!;
       m.t -= dt;
