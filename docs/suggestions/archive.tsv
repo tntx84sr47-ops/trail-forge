@@ -5168,3 +5168,12 @@ S-1903509	S-1903509	2026-12-14	COMBAT	coord/HANDOFF.md:3346	the same card on a d
 S-13619ae	S-13619ae	2026-12-14	COMBAT	coord/HANDOFF.md:3346	'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room
 S-5268506	S-5268506	2026-12-14	COMBAT	coord/HANDOFF.md:3346	a lair card line «who calmed it» (family member names) once arena records keep them
 S-03a031a	S-03a031a	2026-12-14	WORLD	coord/HANDOFF.md:3347	(1) LEAD/QA: a shared e2e helper `clearStory(page)` (skip + clear scenes) so specs that teleport do not each re-learn this
+S-03a031a	S-03a031a	2026-12-14	WORLD	coord/HANDOFF.md:3348	(1) LEAD/QA: a shared e2e helper `clearStory(page)` (skip + clear scenes) so specs that teleport do not each re-learn this
+S-1688fe5	S-1688fe5	2026-12-14	LIVEOPS	coord/HANDOFF.md:3349	Grok/Cursor (audio): the rain sound could soften to wind above the line (window.__tfSnowfall.share)
+S-d67571b	S-d67571b	2026-12-14	LIVEOPS	coord/HANDOFF.md:3349	LEAD/Cursor GX-WET: wet-ground darkening should stop where it snows (share or the snow cover)
+S-2ffc5fb	S-2ffc5fb	2026-12-14	LIVEOPS	coord/HANDOFF.md:3349	WORLD: footprints in the snow on the ridge (the hoof/foot print layers of the horse PRs) would sell it
+S-84f844f	S-84f844f	2026-12-14	LIVEOPS	coord/HANDOFF.md:3349	GFX: a small snow burst when a tree is felled on the ridge
+S-634bc86	S-410c464	2026-12-14	WORLD	coord/HANDOFF.md:3350	the zoomed map (2×) could build the relief at 512² for crisper hills
+S-92ecf58	S-92ecf58	2026-12-14	WORLD	coord/HANDOFF.md:3350	woods as woods: a tree stipple from the real tree nodes / habitat density
+S-5ac57d8	S-5ac57d8	2026-12-14	WORLD	coord/HANDOFF.md:3350	a tiny compass rose and a scale bar («100 m») in a map corner
+S-899857d	S-899857d	2026-12-14	WORLD	coord/HANDOFF.md:3350	the minimap could use the same relief (a 64² crop around the player) instead of its dark flat disc
