@@ -10,6 +10,7 @@
  * W88 SHORE-TRACKS: prints also on lake beaches and river banks (snow-tracks-model shoreAt + shared waterAt), with or
  * without the snowline.
  * W90 MUD-TRACKS: in rain and for MUD.dampS after it, open gentle ground (not floors) takes dark mud prints too.
+ * W91 PRINT-WEATHERING: a print ages by wearRate — waves wash swash-zone prints out in seconds, rain wears all prints faster.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
@@ -17,13 +18,13 @@ import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
 import { waterAt } from '@shared/world/water.ts';
 import { snowlineActive, snowUniform } from '../snowline.ts';
 import { groundFix } from '../mesh-ground.ts';
-import { MUD, TRACKS, dryingFor, muddy, onFloor, printGone, printShade, shoreAt, snowyAt, startWalker, stepWalker, tracksOn, type Ground, type Kind, type Walker } from './snow-tracks-model.ts';
+import { MUD, TRACKS, dryingFor, washAt, wearRate, muddy, onFloor, printGone, printShade, shoreAt, snowyAt, startWalker, stepWalker, tracksOn, type Ground, type Kind, type Walker } from './snow-tracks-model.ts';
 
-interface Print { x: number; y: number; z: number; t: number; kind: Kind; yaw: number; nx: number; ny: number; nz: number; ground: Ground }
+interface Print { x: number; y: number; z: number; t: number; kind: Kind; yaw: number; nx: number; ny: number; nz: number; ground: Ground; age: number; wash: boolean }
 
 export class SnowTracks {
   readonly group = Object.assign(new THREE.Group(), { name: 'snow-tracks' });
-  readonly stats = { prints: 0, laid: 0, on: false, snow: 0, shore: 0, mud: 0, steep: 0, dry: 0, floor: 0, wet: false };
+  readonly stats = { prints: 0, laid: 0, on: false, snow: 0, shore: 0, mud: 0, steep: 0, dry: 0, floor: 0, wet: false, washing: 0, rate: 1, clock: 0 };
   /** W90: seconds since the last rain (starts dry) */
   private drying = Infinity;
   /** W88: the world's height / water context (cached per world). */
@@ -96,6 +97,7 @@ export class SnowTracks {
     const n = this.normal(game, x, z);
     const snow = snowlineActive() && snowUniform.value.w > 0 && snowyAt(x, y, z, n.y, line, frost);
     let ground: Ground = 'snow';
+    let wash = false;
     if (!snow) {
       const c = this.water(game);
       const probe = (px: number, pz: number): number | null => {
@@ -106,11 +108,11 @@ export class SnowTracks {
       };
       if (n.y < 0.75) { this.stats.steep++; return; } // a steep bank sheds no print
       if (onFloor(x, z, game.state.builds)) { this.stats.floor++; return; } // W90: a floor takes no print
-      if (shoreAt(x, z, y, probe)) { ground = 'shore'; this.stats.shore++; }
+      if (shoreAt(x, z, y, probe)) { ground = 'shore'; this.stats.shore++; wash = washAt(x, z, y, probe); }
       else if (this.stats.wet && n.y >= MUD.minUp && probe(x, z) === null) { ground = 'mud'; this.stats.mud++; }
       else { this.stats.dry++; return; }
     } else this.stats.snow++;
-    const pr: Print = { x, y: y + groundFix(this.terrain, game.heightAt, x, z), z, t: this.time, kind, yaw, nx: n.x, ny: n.y, nz: n.z, ground };
+    const pr: Print = { x, y: y + groundFix(this.terrain, game.heightAt, x, z), z, t: this.time, kind, yaw, nx: n.x, ny: n.y, nz: n.z, ground, age: 0, wash };
     if (this.prints.length < TRACKS.cap) this.prints.push(pr);
     else this.prints[this.head] = pr;
     this.head = (this.head + 1) % TRACKS.cap;
@@ -132,6 +134,7 @@ export class SnowTracks {
     this.stats.on = on;
     this.time += dt;
     this.drying = dryingFor(this.drying, st.weather, dt);
+    this.stats.clock = this.time;
     this.stats.wet = muddy(this.drying);
     if (!on) {
       if (this.mesh.count) { this.prints.length = 0; this.head = 0; this.mesh.count = 0; this.stats.prints = 0; }
@@ -156,6 +159,15 @@ export class SnowTracks {
       if (near(h.x, h.z)) this.walk('h:' + h.id, game, h.x, h.z, 'hoof', line, frost);
       else this.walkers.delete('h:' + h.id);
     }
+    // W91: age every print by its place and the weather (waves at the water's edge, rain)
+    const sky = wearRate(false, st.weather);
+    this.stats.rate = sky;
+    let washing = 0;
+    for (const pr of this.prints) {
+      pr.age += dt * (pr.wash ? wearRate(true, st.weather) : sky);
+      if (pr.wash && !printGone(pr.age)) washing++;
+    }
+    this.stats.washing = washing;
     // age: drop the gone ones (oldest first in ring order), recolour the rest a few times a second
     if (this.prints.length && (this.dirty || Math.floor(this.time * 4) !== Math.floor((this.time - dt) * 4))) this.write();
   }
@@ -164,7 +176,7 @@ export class SnowTracks {
     this.dirty = false;
     let i = 0;
     for (const pr of this.prints) {
-      const age = this.time - pr.t;
+      const age = pr.age;
       if (printGone(age)) continue;
       const [w, l] = pr.kind === 'foot' ? TRACKS.foot : TRACKS.hoof;
       this.q.setFromUnitVectors(this.up, this.n.set(pr.nx, pr.ny, pr.nz));
