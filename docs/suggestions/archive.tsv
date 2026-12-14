@@ -5385,3 +5385,8 @@ S-65ca039	S-65ca039	2026-12-15	COMBAT	coord/HANDOFF.md:3426	Hardcore: blood-free
 S-b6c79cb	S-b6c79cb	2026-12-15	COMBAT	coord/HANDOFF.md:3426	the Squall's dive leaves a wind-swept fan in snow
 S-b9bcfdd	S-b9bcfdd	2026-12-15	COMBAT	coord/HANDOFF.md:3426	Python King leaves a sinuous slide line on mud
 S-b6a3a87	S-b6a3a87	2026-12-15	COMBAT	coord/HANDOFF.md:3426	tracks of captured companions follow the hero
+S-47d0c9a	S-47d0c9a	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3427	WORLD/LEAD: the cart's wheels are merged into the build mesh and do not turn when towed — a separate wheel pair spinning by distance would sell the motion
+S-048fb43	S-048fb43	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3427	a tarp over a full cart in rain (weather lane)
+S-708de19	S-708de19	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3427	village carts in the market yards with their stock
+S-ac0d073	S-ac0d073	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3427	freight jobs could show their crate in the cart (needs a 'freight' look)
+S-2f4eb7e	S-2f4eb7e	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3427	the HUD cart line could show a mini bed icon of the same layout
