@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 17:01 | WORLD W94 BOAT-MOORING: rowing boats tied at the pier (#1652) |
+| WORLD | 2026-12-14 17:06 | WORLD: claim W95 MINIMAP-TRAIL (S-0606372) (#1653) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
@@ -37,7 +37,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-0606372 | P0 | 10 | WORLD | claimed (WORLD) | 5 | 2026-12-14 | prints show on the minimap as a faint trail for the toddler |
+| S-0606372 | P0 | 10 | WORLD | claimed (WORLD) | 5 | 2026-12-14 | prints show on the minimap as a faint trail for the toddler _(maybe done: dddd2996e)_ |
 
 ## P1 by lane
 
