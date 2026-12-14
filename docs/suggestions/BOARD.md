@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **5106** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3984** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 57
-- next (P0) 0 · open 3586 · claimed 2 · done 338 · rejected 32 · dup 2
+- next (P0) 0 · open 3585 · claimed 3 · done 338 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 08:06 | WORLD claim: MAP-REAL realistic relief base for the world map (#1569) |
+| WORLD | 2026-12-14 08:19 | WORLD W81: tap a 🎯 straw target on the kid map to walk there (#1572) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-13 14:49 | LIVEOPS GFX-CONTACT-AO: contact shade + far tree sun shadows for the phone in one instance |
@@ -38,6 +38,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
 | S-235cd70 | P0 | 8 | COMBAT | claimed (claude5) | 3 | 2026-12-11 | COMBAT: check other camera-projection users in boss-render for the same lag after a teleport |
+| S-b8fe868 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-11 | WORLD: put the boat beside the jetty, not under its deck |
 
 ## P1 by lane
 
@@ -178,7 +179,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 28 | 169 | 1612 |
-| WORLD | 5 | 11 | 400 |
+| WORLD | 5 | 11 | 399 |
 | COMBAT | 2 | 8 | 246 |
 | ITEMS | 16 | 26 | 394 |
 | ART | 5 | 18 | 255 |
