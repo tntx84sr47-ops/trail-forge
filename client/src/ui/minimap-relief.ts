@@ -9,6 +9,8 @@ import type { Game } from '@shared/index.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { CARTO_BRIDGE, CARTO_RIVER, CARTO_ROAD, cartoMarkAt, createReliefJob, shadeRelief, type ReliefJob } from '@shared/world/map-relief.ts';
 import { getLocale } from '../i18n';
+import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-6
+import { coarseWoods, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-6
 
 const HALF = 320; // m: minimap range (180) + rebuild drift (100) + margin
 const RES = 160; // 4 m per pixel
@@ -30,7 +32,7 @@ const START_AFTER_MS = 8000;
 const GAIN: readonly [number, number, number] = [0.32, 0.42, 0.32];
 const LIFT: readonly [number, number, number] = [8, 12, 8];
 
-export const miniReliefStats = { builds: 0, ready: false, cx: 0, cz: 0, slices: 0, enabled: true, tileMean: 0, tileSd: 0, roadPx: 0, riverPx: 0, north: '' };
+export const miniReliefStats = { builds: 0, ready: false, cx: 0, cz: 0, slices: 0, enabled: true, tileMean: 0, tileSd: 0, roadPx: 0, riverPx: 0, north: '', woodsPx: 0 };
 
 /** MAP-REAL-4: trail / river / bridge colours on the dim tile (bright enough to read, softer than the marks). */
 const CARTO_RGB: Record<number, readonly [number, number, number]> = {
@@ -45,6 +47,7 @@ let job: { j: ReliefJob; cx: number; cz: number; world: string; px: Uint8Clamped
 let timer = 0;
 let ctxKey = '';
 let hctx: ReturnType<typeof createHeightContext> | null = null;
+let wctx: ReturnType<typeof treeCtx> | null = null; // MAP-REAL-6: tree placement context of this world (v2)
 let enabled: boolean | null = null;
 
 function on(): boolean {
@@ -60,18 +63,29 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
   if (ck !== ctxKey || !hctx) {
     hctx = createHeightContext(st.seed, st.mapId, v);
     ctxKey = ck;
+    wctx = v === 2 ? treeCtx(st.seed, hctx, st.villages.map((vl) => ({ center: vl.center, radius: vl.radius }))) : null;
   }
   const c = hctx;
   cancelSlice();
   const j = createReliefJob((x, z) => g.heightAt(x, z), { minX: cx - HALF, maxX: cx + HALF, minZ: cz - HALF, maxZ: cz + HALF }, RES);
   job = { j, cx, cz, world, px: null, mask: null, row: 0 };
   const w2 = v === 2 ? c.world2 ?? null : null; // MAP-REAL-4: v2 has trails and rivers (v1 has neither)
+  const wc = wctx;
+  const woodsOff = typeof location !== 'undefined' && new URLSearchParams(location.search).get('woods') === '0';
+  const woods = wc && !woodsOff ? coarseWoods((x, z) => woodsCoverAt(wc, x, z), j.grid.cell * 2) : null;
+  miniReliefStats.woodsPx = 0;
   const opts = {
     waterLevel: c.waterLevel,
     isWater: (x: number, z: number) => Math.hypot(x - c.lake.x, z - c.lake.z) < c.lakeRadius,
     contour: v === 2 ? 10 : 2,
     zFactor: v === 2 ? 2.2 : 4,
     grain: 0,
+    // MAP-REAL-6: the same woods as the world map (once per 2 × 2 pixels), so Old Pinewood looks wooded here too
+    woodsAt: woods ? (x: number, z: number) => {
+      const wv = woods(x, z);
+      if (wv > 0) miniReliefStats.woodsPx++;
+      return wv;
+    } : undefined,
   };
   const run = (): void => {
     const b = job;
