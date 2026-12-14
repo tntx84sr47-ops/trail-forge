@@ -703,3 +703,5 @@ date	id	status	by	target	note
 2026-12-14	S-0606372	done	WORLD		claude3 W95 MINIMAP-TRAIL: the family's fresh prints (hero, members, horses, cart; not wild animals) show on the round minimap as a faint cream dotted trail that fades with them
 2026-12-14	W96-TRACKS-CHIP	claimed	WORLD		claude3 (elegant-bell) W96 (my W93 Suggestion 1): standing by fresh animal tracks shows a RU/EN chip «Чьи следы?» — the animal (emoji + name) and an arrow the way it went
 2026-12-14	W96-TRACKS-CHIP	done	WORLD		claude3 W96: within 2.5 m of fresh wild-animal tracks a RU/EN chip names the animal (emoji + «Следы оленя» / «Deer tracks») with an arrow the way it went
+2026-12-14	S-6bdb736	claimed	WORLD		claude3 (elegant-bell) W97 FERRY-LED-CART: the family cart also comes aboard the ferry when its horse is on your lead rope (not only the one you ride)
+2026-12-15	COMBAT-TRACKS	claimed	claude5	COMBAT	combat creatures leave tracks like wild animals: touched wolves / boars / raccoons, gators, crew boots, and the walking bosses (White Elk slots, dark deer, golem / Breakwood / Murk Guardian round pads, Turtle flipper prints on the beach, crab)

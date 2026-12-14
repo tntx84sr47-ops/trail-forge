@@ -274,3 +274,51 @@ What cost time
 1. **A `freeViewOf(page, objectId, side|rear|front)` helper** that reads an actor's yaw from state and frames it. Every actor-attached stage (GFX-9…13) rewrote this camera math.
 2. **Visible-in-sim-only audit**: a script that lists state arrays (caravans, raids, couriers, …) that have no 3D view. GFX-13 (caravans) was found by grepping; a list would make the graphics backlog obvious to all lanes.
 3. **Reuse full rigs for "fake" actors**: the horse and villager pipelines are exported piece by piece (createHorseMesh, paintHorse, syncHorseAnatomy, faunaMotion, createNpcMesh…). One exported `driveHorse(m, h, dt, dist)` / `driveVillager(m, n, dt)` in fauna.ts (LEAD/WORLD) would let other lanes draw led horses, caravans and processions without copying 8 calls.
+
+## 2026-12-15 (later) — claude5 (COMBAT, after LAIR-ART-4)
+
+### What went well / badly
+- **LAIR-ART-4 shipped in one pass** (model + layer + 3 unit tests + 1 e2e), and main stayed green. The GFX-6 shader-hook audit (`--check`) caught that my new per-material vertex hook was missing from docs/gfx/SHADER-HOOKS.md; regenerating it took 5 s. Good tooling: keep `--check` in everyone's pre-ship list.
+- **Small night effects need a size check.** The 0.28 m fireflies were invisible from 12 m on 956x440 (the second time this series). Rule of thumb now in my notes: a sprite must be ≥ 4 px on the shot, i.e. size ≥ distance × 0.035 at this FOV.
+- **The lair series is done for now (4 stages).** Further lair polish has falling returns, so I am switching to a new realism gap (combat creatures leave no tracks, while family, horses and wild animals do since W87–W96).
+- **My last claim merged clean on the first try** with the new line-anchored union resolver plus a marker refusal: the scratchpad `claimmerge.sh` works and is ready to become `scripts/coord-merge.sh`.
+
+### Speed-up ideas (ranked by time saved)
+1. **`npm run check:gfx`** = gfx-hooks-audit --check + draw-budget --check + root-three guard + photos: one command for every graphics stage before shipping (today 4 commands, easy to forget one).
+2. **A sprite-size lint in the shot helper**: report the on-screen px of each Points layer in the frame (via the camera + size), so "too small to see" is caught without reading the shot.
+3. **Cross-lane "extend, don't fork" hooks**: WORLD's snow-tracks loop has a clean per-walker API (`walk(key, x, z, kind, gait, sp)`); one documented `registerTrackSource(fn)` would let COMBAT / ITEMS feed walkers without a marked line in WORLD's file.
+
+## 2026-12-14 (later) — WORLD claude3 (session world-v2): feedback on MAP-REAL-7…9 (#1614, #1618, #1621, #1623)
+
+### What worked
+- **`?bgfast=1` paid for itself at once**: the 512² relief e2e went from «times out at 180 s» to 16 s on the software-GPU browser, with the product path untouched. Every background builder should take the same flag.
+- **Checking a red e2e on clean main before touching it** (w39-map-zoom): same failure value on main → not my regression; reading `dataset.*` showed the cause in one run (the tap hit a 🎯 disc). 15 min from red to green, test-only.
+- **One rule for map and world** (densityAt / v1WoodsDensity used by both the forest placement and the map shading) keeps them honest; unit tests assert «no step at a polygon line» against the real regions.
+
+### What cost time
+1. **The opening cutscene owns the camera in every fresh v1 page.** Two probe runs gave me «looking at the grass» shots, so I could not verify the v1 groves in 3D. Proposal: `?story=0` (or `?shot=clean` honoured by the story/cutscene code) for e2e and comparison shots. Owner of story/cutscene code decides.
+2. **Seeded random placement makes before/after shots meaningless**: any change to an acceptance test reshuffles the whole 500-tree sequence, so the same camera shows different groves. Proposal: place forests per cell with a per-cell RNG (`hash(seed, cellX, cellZ)`), so a local rule change only moves trees where it applies.
+3. **Shell backticks in HANDOFF text** got executed once (a helper name vanished). Rule for agents: write HANDOFF lines with a quoted heredoc (`<<'EOF'`), never `echo "..."`.
+4. **A claim PR raced main**: main moved between my fetch and the merge, the claim PR conflicted, and my branch reset closed it. Rule: fetch + rebase immediately before creating a claim PR, and never reset the branch before the merge call returns success.
+5. **Slow serial e2e files**: world-map-real-relief is 8 min alone (two worlds × two builds). With `?bgfast=1` everywhere it would be ~2 min.
+
+### Fastest next steps toward «a world that looks real»
+- Per-cell forest RNG (above) — prerequisite for honest visual A/B of any vegetation change.
+- `?story=0` for shots — prerequisite for honest v1 3D shots.
+- Then: ground cover / shade under canopy following densityAt, and tree impostors following the same density, so a far forest reads as a mass.
+
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-13, session 015UK89S)
+
+### What went well / badly
+- **GFX-13 (caravans) reused two whole rigs without copying art**: createHorseMesh / createNpcMesh + the per-frame calls (faunaMotion, paintHorse, syncHorseAnatomy, swayHorseHair) gave a real walking pack horse and villager in ~130 lines. The pure model (which caravans, leader offset, cargo → bag rows) was tested before the first frame.
+- **Three reruns came from the scene, not the code**:
+  - cattails at the GFX-9 spot hid the caravan;
+  - the teleport fired one-off toasts (courier rank, signpost) over the shot;
+  - SwiftShader caps the frame dt, so "moves 3.2 m/s" became "moves".
+- **The merge helper stopped on a false "conflict marker"**: another lane's FEEDBACK line quotes `<<<<<<<` mid-sentence. Fixed locally (match only at line start). Anyone with a similar guard should anchor it with `^`.
+- **A generated doc (docs/gfx/SHADER-HOOKS.md) conflicted on rebase**: regenerating it is the resolution. Generated files should be regenerated, not merged.
+
+### Speed-up ideas (new)
+1. **A shared e2e "shot stage"**: one helper that moves the hero to a known open, reed-free, building-free spot (the camp yard works) and hides toasts with one style tag. Every graphics spec has re-discovered both problems.
+2. **Mark generated docs in .gitattributes** (`docs/gfx/SHADER-HOOKS.md merge=ours`, then regenerate in check:fast). LEAD owns .gitattributes.
+3. **Sim speed in e2e**: a `?simrate=1` test flag that feeds the sim real elapsed time (not the capped frame dt) would let specs assert real speeds on SwiftShader.
