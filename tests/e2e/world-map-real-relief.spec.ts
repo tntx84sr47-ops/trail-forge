@@ -59,6 +59,7 @@ test('MAP-REAL-2: the v1 family map draws the same relief over its framed view; 
   console.log('MAP-REAL-2 v1 relief', JSON.stringify(info));
   expect(info.relief).toBe('1');
   expect(String(info.stats.key).startsWith('v1|')).toBe(true);
+  expect(info.stats.woodsPx, 'MAP-REAL-9: the family map shows its woods').toBeGreaterThan(1000);
   const sc1 = await page.evaluate(() => (window as any).__tfMapScale);
   console.log('MAP-REAL-6 v1 scale', JSON.stringify(sc1));
   expect([50, 100, 200, 250], 'MAP-REAL-6: the v1 map has the scale bar too').toContain(sc1.m);

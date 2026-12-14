@@ -7,7 +7,7 @@
  * shows as a clear line.
  */
 import { okGround, type World2Ctx } from '../world2-spawn.ts';
-import { densityAt } from './region-trees.ts';
+import { densityAt, v1WoodsDensity } from './region-trees.ts';
 
 /** MAP-REAL-8: the same natural-edge density as the 3D forest (densityAt), 0 where a tree may not stand. */
 export function woodsCoverAt(ctx: World2Ctx, x: number, z: number): number {
@@ -33,4 +33,19 @@ export function coarseWoods(f: (x: number, z: number) => number, cell: number): 
     }
     return v;
   };
+}
+
+/** MAP-REAL-9: v1 map woods — the v1 forest's own rule: the 5.5–22 m band, off the lake and the camp core. */
+export function v1WoodsCoverAt(
+  seed: number,
+  heightAt: (x: number, z: number) => number,
+  camp: { x: number; z: number },
+  lake: { x: number; z: number },
+  x: number,
+  z: number,
+): number {
+  if (Math.hypot(x - camp.x, z - camp.z) < 10 || Math.hypot(x - lake.x, z - lake.z) < 98) return 0;
+  const y = heightAt(x, z);
+  if (y < 5.5 || y > 22) return 0;
+  return v1WoodsDensity(seed, x, z);
 }

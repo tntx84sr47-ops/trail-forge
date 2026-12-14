@@ -37,7 +37,7 @@ import { drawMapStraw, strawHits } from './map-straw'; // S-fbcf548 + W81
 import { drawLairCard, drawMapLairs, lairCardTap, lairTapTo } from '../../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS (+ MAP-LAIRS-2 tap, -3 card)
 import { onReliefReady, reliefCanvas, reliefCanvasV1, RES, RES_ZOOM } from './map-relief'; // MAP-REAL (+ MAP-REAL-2 v1, -7 zoom)
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
-import { coarseWoods, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5
+import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1)
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -1231,7 +1231,9 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (v1Ctx?.key !== ck) v1Ctx = { key: ck, c: createHeightContext(st.seed, st.mapId, 1) };
     const c = v1Ctx.c;
     const key = `${ck}|${Math.round(vw.cx)}|${Math.round(vw.cz)}|${Math.round(vw.half)}`;
-    return reliefCanvasV1(key, (x, z) => g.heightAt(x, z), vw, c.waterLevel, { x: c.lake.x, z: c.lake.z, r: c.lakeRadius });
+    const st1 = g.state;
+    const woods1 = coarseWoods((x, z) => v1WoodsCoverAt(st1.seed, (hx, hz) => g.heightAt(hx, hz), st1.camp, st1.lake, x, z), ((2 * vw.half) / RES) * 2); // MAP-REAL-9
+    return reliefCanvasV1(key, (x, z) => g.heightAt(x, z), vw, c.waterLevel, { x: c.lake.x, z: c.lake.z, r: c.lakeRadius }, woods1);
   }
   function drawV1(g: Game): void {
     const dpr = Math.min(2, window.devicePixelRatio || 1) * zoom; // W40: zoomed = drawn at 2× resolution (crisp text)
