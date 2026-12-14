@@ -1280,7 +1280,7 @@ S-4869f2f	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	WORLD: comment
 S-5166679	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	peek* getters in shared (no creating getters in render)		player recent		coord/HANDOFF.md:3328
 S-6598d7d	P3	4	work	ART	open		1	2026-12-14	2026-12-14	ITEMS/GFX	new GFX effects via per-material hooks instead of global chunks		player recent		coord/HANDOFF.md:3325
 S-6c3c907	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	show crate fill on the minimap tooltip		player recent		coord/HANDOFF.md:3326
-S-6dc5c85	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: mooring ropes from the ferry to the deck posts while it waits	52850508 WORLD W82: the ferry waits beside/off the end of the pier deck, not through it (	player recent		coord/HANDOFF.md:3340
+S-6dc5c85	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: mooring ropes from the ferry to the deck posts while it waits	ba8dfa97 WORLD W82: the ferry waits beside the pier deck, not through it (S-b8fe868) (#15	player recent		coord/HANDOFF.md:3340
 S-85785e2	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	woodpile next to a crate when wood > 99		player recent		coord/HANDOFF.md:3326
 S-8f93606	P3	4	work	ART	open		1	2026-12-14	2026-12-14	ITEMS/GFX	art lane: real log-pile/sack meshes for the 4 shapes		player recent		coord/HANDOFF.md:3328
 S-ae7e254	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	migrate atmosphere.ts fog from replace to extend		player recent		coord/HANDOFF.md:3325

@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 08:54 | WORLD claim: MAP-REAL-2 relief under the v1 family map (#1582) |
+| WORLD | 2026-12-14 09:09 | WORLD W82: the ferry waits beside the pier deck, not through it (S-b8fe868) (#1584) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 08:45 | LIVEOPS GFX-SNOWLINE: snow on the high ridge, line moves with rain and sun (?snow=0 off) ( |
