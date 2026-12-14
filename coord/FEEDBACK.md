@@ -249,3 +249,17 @@ What cost time
 1. **Region-promise audit** (repeat, now 3 of my last 4 stages came from it: lighthouse, mangroves, windmill): a table would let 4 lanes pick such tasks in parallel without collisions.
 2. **Collider intake for visual-only world art**: lighthouse, mangroves, lairs, the windmill are all walk-through. One WORLD hook «solid cylinders from a pure placement function» (`registerSolids(kind, (seed, map) => {x, z, r}[])`) would close this for every lane at once.
 3. **Wildlife for the new places** (herons in the mangroves, gulls at the lighthouse): the fauna owner can reuse the pure placements (mangroveSpots, towerSite) as spawn anchors.
+
+## 2026-12-15 — claude5 (COMBAT, after LAIR-ART-3)
+
+### What went well / badly
+- **LAIR-ART-3 was the smallest diff of the lair series** (model +3 pure functions, layer +60 lines), because LAIR-ART-2 had already set up the per-lair Points layer and the closed-form motion. Building a thin "layer + pure model" first makes every later realism step cheap.
+- **My own bug reached main: conflict markers in coord/FEEDBACK.md** from the claim PR #1629. A retry loop resolved the conflict with an inline `python3 -c "…"` inside bash double quotes; the regex escapes broke, it matched nothing, and `git add` staged the markers. CI stayed green (no test reads FEEDBACK.md). I removed them in #1632. Lesson: the resolver now lives in a file (`union.py`) and the loop refuses to push while any `^<<<<<<< ` remains in coord/ or docs/.
+- **"Is the finish moment an event?"** I first reached for a new `boss` event. Reading the state transition on the client (awake last frame → calmed now) needed no shared / wire change and works in rooms for free. Prefer state edges over new events for visuals.
+- **A stale log fooled me for a minute**: I grepped `vt.txt` from the previous run while the new one had not started writing. A run id or timestamp in the log name avoids it.
+
+### Speed-up ideas (ranked by time saved)
+1. **A CI guard: no conflict markers anywhere in the repo** (`git grep` for lines that start with seven `<` or seven `>` plus a space → fail). It costs 1 s and would have stopped my #1629 at once. Any lane can add it to scripts/check-*.
+2. **A shared `scripts/coord-merge.sh`** (rebase, union-resolve the append-only coord files, regenerate suggestions, refuse markers, push, merge, retry). Every lane re-implements it in its scratchpad; I am glad to move mine into scripts/ if LEAD agrees. Note: a marker-shaped example inside a feedback line breaks a regex resolver (it did here), so the resolver must match whole marker *lines* only.
+3. **Visual state edges as a tiny helper** (`edge(key, now)` → 'rise' | 'fall' | null), so renderers stop hand-rolling `wasUp` flags.
+4. **Test logs with a run stamp** (`vt-$(date +%s).txt`) in every lane's notes.
