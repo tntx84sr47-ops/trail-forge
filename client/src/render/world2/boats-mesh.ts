@@ -7,6 +7,8 @@
  * W23 (draw-call budget): a boat's hull, floor and thwart are baked into one mesh (oars stay separate: they move), and
  * all piers are baked into one mesh — a ferry and its two piers went from 9 draw calls to 4.
  * W23b (elegant-bell's W25 draft): every oar of every boat is one InstancedMesh — n boats + piers = n + 2 calls.
+ * W94 BOAT-MOORING (S-722b7c9): a player's rowing boat left empty at a pier is tied by one rope (bow or stern cleat →
+ * the nearest bollard / deck-edge post top within reach; boat-mooring-model.ts), drawn with the ferry ropes.
  * W84: while the ferry waits at its berth (W82) two sagging mooring ropes tie its hull corners nearest the deck end to
  * the two bollards on the deck's water end (baked into the pier mesh) — one InstancedMesh for every rope (+1 draw call,
  * only while a ferry is tied up).
@@ -16,6 +18,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GameState } from '@shared/index.ts';
 import { mergeStaticProp } from './static-merge';
+import { mooringLine, MOOR, type Tie } from './boat-mooring-model.ts';
 
 const L = 3.6;
 const W = 1.25;
@@ -24,6 +27,7 @@ export const ROPE = { cleatX: 0.9, cleatZ: 2.5, cleatY: 0.45, bollardX: 0.8, bol
 /** W85 gangplank: width, thickness, how far onto the deck it starts and how far from the ferry's centre it may reach. */
 export const PLANK = { w: 0.62, t: 0.05, onDeck: 0.08, reach: 2.7, boatY: 0.38 } as const;
 const ROPE_CAP = 20; // (2 ropes × 2 segments + 1 plank) × up to 4 ferries
+const MOOR_CAP = 16; // W94: 2 segments × up to 8 moored player boats
 const ROPE_COLOR = new THREE.Color(0xcdb98c);
 const PLANK_COLOR = new THREE.Color(0x9a6a3e);
 
@@ -43,7 +47,7 @@ function hullGeo(): THREE.BufferGeometry {
 
 export class BoatView {
   readonly group = Object.assign(new THREE.Group(), { name: 'boats' });
-  readonly stats = { boats: 0, piers: 0, ropes: 0, planks: 0 };
+  readonly stats = { boats: 0, piers: 0, ropes: 0, planks: 0, moored: 0 };
   private hull = hullGeo();
   private floor = new THREE.BoxGeometry(W * 0.7, 0.04, L * 0.7);
   private thwart = new THREE.BoxGeometry(W * 0.95, 0.06, 0.22);
@@ -57,12 +61,14 @@ export class BoatView {
   private m = new THREE.Matrix4();
   /** W84: bollard tops of every pier (world), for the mooring ropes. */
   private bollards = new Map<string, THREE.Vector3[]>();
+  /** W94: every tie point of every pier (bollard tops + deck-edge post tops), for player boats left at a pier. */
+  private ties: Tie[] = [];
   private ropeGeo = new THREE.CylinderGeometry(0.03, 0.03, 1, 5).translate(0, 0.5, 0);
   private ropeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }); // W85: colour per instance
   /** W85: deck top height of every pier, for the gangplank. */
   private deckY = new Map<string, number>();
   private ropeMesh = (() => {
-    const im = new THREE.InstancedMesh(this.ropeGeo, this.ropeMat, ROPE_CAP);
+    const im = new THREE.InstancedMesh(this.ropeGeo, this.ropeMat, ROPE_CAP + MOOR_CAP);
     im.name = 'ferry-ropes';
     im.count = 0;
     im.visible = false;
@@ -120,11 +126,13 @@ export class BoatView {
       g.add(deck);
       // W8: all posts of a pier in one mesh (was one draw call per post: 10 a pier)
       const posts: THREE.BufferGeometry[] = [];
+      const tieAt: [number, number][] = [];
       for (let k = -len / 2 + 0.6; k <= len / 2; k += 2.5) {
         for (const side of [-1, 1]) {
           const post = new THREE.CylinderGeometry(0.11, 0.13, 2.6, 6);
           post.translate(side * 1.0, -1.2, k);
           posts.push(post);
+          tieAt.push([side * 1.0, k]); // W94: the post top just shows above the deck edge
         }
       }
       // W84: two bollards on the deck's water end for the ferry's mooring ropes (same wood mesh: no extra draw call)
@@ -138,6 +146,9 @@ export class BoatView {
         tops.push(new THREE.Vector3(g.position.x + uz * side * ROPE.bollardX + ux * kb, waterY + 0.5 + 0.07 + ROPE.bollardH - 0.06, g.position.z - ux * side * ROPE.bollardX + uz * kb));
       }
       this.bollards.set(q.id, tops);
+      // W94: tie points in world space (local side x, along k → world, like the bollard tops)
+      for (const [lx, k] of tieAt) this.ties.push({ x: g.position.x + uz * lx + ux * k, y: waterY + 0.5 + 0.1, z: g.position.z - ux * lx + uz * k });
+      for (const t of tops) this.ties.push({ x: t.x, y: t.y, z: t.z });
       this.deckY.set(q.id, waterY + 0.5 + 0.07);
       const merged = mergeGeometries(posts, false);
       for (const q2 of posts) q2.dispose();
@@ -276,6 +287,23 @@ export class BoatView {
         }
       }
     }
+    // W94: player boats left at a pier: one sagging rope, cleat → nearest tie point
+    let moored = 0;
+    for (const b of state.boats ?? []) {
+      if (i + 2 > ROPE_CAP + MOOR_CAP) break;
+      const ml = this.ties.length ? mooringLine(b, this.ties) : null;
+      if (!ml) continue;
+      const bob = Math.sin(this.t * 1.7 + b.x) * 0.03; // the hull bobs (update); the rope follows it
+      const a = new THREE.Vector3(ml.cleat.x, (b.y ?? 0) + 0.05 + bob + MOOR.cleatY, ml.cleat.z);
+      const post = new THREE.Vector3(ml.tie.x, ml.tie.y, ml.tie.z);
+      const mid = this.v[0].addVectors(a, post).multiplyScalar(0.5);
+      mid.y -= Math.min(ROPE.sagMax, ROPE.sag * a.distanceTo(post) + 0.08);
+      const m2 = mid.clone();
+      this.one(i++, a, m2);
+      this.one(i++, m2, post);
+      moored++;
+    }
+    this.stats.moored = moored;
     this.ropeMesh.count = i;
     this.ropeMesh.visible = i > 0;
     this.stats.ropes = ropes;
