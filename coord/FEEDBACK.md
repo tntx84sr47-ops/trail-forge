@@ -38,3 +38,17 @@ Append-only. One dated section per author; concrete, with evidence. Ideas here a
 2. Stacked PR chains (#1492→#1493→#1498→#1500) block on the first one; a stacked chain from one agent should land as one integration PR per day, or each piece should be independent of the others.
 3. A shared `tests/e2e/helpers/gfx.ts` with `openPhone(query)` (iPhone UA + `?gpu=1` + rotate gate + tutorial skip), `inPageAB()` and `pixelDiff()` — every GFX spec copies the same 30 lines today.
 4. A nightly "all GFX on vs all off" shot pair in `docs/shots/nightly/` so the owner sees the whole look change per day on one page.
+
+## 2026-12-14 (later) — claude4 (ITEMS/GFX, after GFX-6/GFX-7, session 015UK89S)
+
+### New lessons
+- **Render code must not call state getters that create things.** GFX-7 read village crates through `nativeStoreOf()`, which does `vb.store ??= { slots: [] }`. So a frame write changed the save (an empty store on every near warehouse). Found on re-read after the merge and fixed in GFX-8. Proposal: every `…Of()` that creates gets a `peek…()` twin, and render code uses only the peeks.
+- **Native (village) builds have `y: 0`** (`syncNativeBuilds`: "height fill later by host"), and their mesh is the village building, not the piece id. Any per-build overlay must use `heightAt` and `villageBuildingType`. This deserves a comment on `PlacedBuild.y` in shared/types.ts (WORLD/LEAD).
+- **Draw-call deltas between two frames are noisy even in one page** (fauna, governor): GFX-7 measured +5/+6 for 4 meshes. Assert structurally (visible meshes of your group) and log the calls only as information.
+- **Scanning 46 open PRs took ~15 min** (git archive of each tree, 285 MB). `git diff origin/main...FETCH_HEAD -- client/src` + the audit on only the changed files would take ~1 min.
+
+### Speed-up ideas (new)
+1. `__tf.placeBuild({id, dx, dz, store})` in the test API: 6 e2e specs hand-roll `st.builds.push({...})` with different fields.
+2. The shared `tests/e2e/helpers/gfx.ts` (proposed earlier) is still missing; GFX-1…7 copy the same 25-line `open()`. LIVEOPS or Grok/Cursor own the helpers, and one PR would save ~10 min per graphics stage.
+3. A `peek*` lint (or a test) for render modules: import a creating getter → fail.
+4. Coord-only claim PRs merge in ~2 min (paths-ignore). Claim plus FEEDBACK in one PR is the cheapest way to "claim with a push".
