@@ -13,16 +13,16 @@ other patch of the same chunk then depends on module order (tests/gfx-hooks-audi
 | `fog_pars_vertex` | replace | `render/atmosphere.ts` | unlisted (see last edit) · last: COMBAT | — |
 | `fog_vertex` | replace | `render/atmosphere.ts` | unlisted (see last edit) · last: COMBAT | — |
 | `lights_fragment_begin` | extend | `render/cloud-shadows.ts` | ITEMS/GFX · last: GFX-5 | `?clouds=0` |
-| `lights_fragment_begin` | extend | `render/snowline.ts` | ITEMS/GFX · last: ? | `?snow=0` |
+| `lights_fragment_begin` | extend | `render/snowline.ts` | LIVEOPS · last: LIVEOPS | `?snow=0` |
 | `lights_pars_begin` | extend | `render/cloud-shadows.ts` | ITEMS/GFX · last: GFX-5 | `?clouds=0` |
-| `lights_pars_begin` | extend | `render/snowline.ts` | ITEMS/GFX · last: ? | `?snow=0` |
+| `lights_pars_begin` | extend | `render/snowline.ts` | LIVEOPS · last: LIVEOPS | `?snow=0` |
 | `tonemapping_pars_fragment` | extend | `render/film-grade.ts` | ITEMS/GFX · last: GFX-2 | `?grade=0` `?gradeblend=0` |
 
 ## Uniforms added to ShaderLib (every built-in material of that kind)
 | uniform | ShaderLib entries | module | lane (hint) | off switch (file or its direct imports) |
 | --- | --- | --- | --- | --- |
 | `tfCloud` | standard, physical, lambert, phong, toon | `render/cloud-shadows.ts` | ITEMS/GFX · last: GFX-5 | `?clouds=0` |
-| `tfSnow` | standard, physical, lambert, phong, toon | `render/snowline.ts` | ITEMS/GFX · last: ? | `?snow=0` |
+| `tfSnow` | standard, physical, lambert, phong, toon | `render/snowline.ts` | LIVEOPS · last: LIVEOPS | `?snow=0` |
 
 ## Global onBeforeCompile (Material.prototype)
 | module | lane (hint) | off switch (file or its direct imports) |

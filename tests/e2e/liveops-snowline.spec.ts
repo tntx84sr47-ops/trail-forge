@@ -13,6 +13,9 @@ type TF = { state: any; heightAt(x: number, z: number): number; command(c: unkno
 type Snow = { u: { x: number; y: number; z: number; w: number }; force(line: number | null): void; frost(k: number): void };
 const PEAK = { x: -725, z: -650 }; // the ridge top on the seeds tried (~196–202 m)
 
+/** The region title card (ui/panels/region-card.ts) pops over the peak on arrival: keep it out of the shots. */
+const HIDE_CARD = '#tf-region-card{display:none!important}';
+
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
   const context = await browser.newContext({ viewport: VP, hasTouch: true, isMobile: true, userAgent: IPHONE_UA });
@@ -21,6 +24,7 @@ async function open(query: string) {
   page.on('console', (m) => { if (m.type() === 'error' && /shader|webgl|program/i.test(m.text())) errors.push(m.text().slice(0, 300)); });
   await page.goto(APP + query, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => !!(window as unknown as { __tf?: TF }).__tf?.camAt, null, { timeout: 90_000 });
+  await page.addStyleTag({ content: HIDE_CARD });
   await page.waitForTimeout(1500);
   return { browser, page, errors };
 }
@@ -45,8 +49,6 @@ const view = (page: import('@playwright/test').Page, tod: number, weather: strin
     tf.state.timeOfDay = tt;
     tf.state.weather = w;
     document.querySelectorAll('.q1-scene,.q1-foot,#storyCard,#pwaHint').forEach((e) => e.remove());
-    // the «Stone Ridge» region title card covers the peak: hide its box
-    for (const e of document.querySelectorAll('h1,h2,h3,div,b,strong')) if (e.children.length === 0 && /^(Stone Ridge|Каменный хребет)$/.test(e.textContent ?? '')) { const box = e.parentElement; if (box) box.style.display = 'none'; }
     const p = tf.state.player.position;
     const k = pk as { x: number; z: number };
     tf.camAt([p.x + 30, p.y + 28, p.z + 40], [k.x, tf.heightAt(k.x, k.z) - 25, k.z]);
@@ -57,7 +59,7 @@ test('GFX-SNOWLINE: snow on the ridge, line drops in rain, ?snow=0 off', async (
   const { browser, page, errors } = await open('?gpu=1&world=2');
   await page.waitForTimeout(4000); // sky and far terrain settle
   // from the home camp: the ridge ~1 km away, default line (a fresh page starts mid-way)
-  for (const [tag, line] of [['camp-off', 999], ['camp', 158]] as const) {
+  for (const [tag, line] of [['camp', 158], ['camp-off', 999]] as const) {
     await page.evaluate(([l, pk]) => {
       const s = (window as unknown as { __tfSnow: Snow }).__tfSnow; s.force(l as number); s.frost(0);
       const tf = (window as unknown as { __tf: TF }).__tf;
@@ -68,7 +70,7 @@ test('GFX-SNOWLINE: snow on the ridge, line drops in rain, ?snow=0 off', async (
       const p = tf.state.player.position;
       tf.camAt([p.x + 8, p.y + 14, p.z + 8], [k.x, tf.heightAt(k.x, k.z) - 40, k.z]);
     }, [line, PEAK] as const);
-    await page.waitForTimeout(700);
+    await page.waitForTimeout(2500); // the sky eases to the new time of day
     await page.screenshot({ path: `docs/shots/liveops-snowline-${tag}-956x440.png` });
   }
   const where = await goRidge(page);
