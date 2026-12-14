@@ -1343,8 +1343,13 @@ S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap 
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
+S-048fb43	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	a tarp over a full cart in rain (weather lane)		player recent		coord/HANDOFF.md:3428
+S-2f4eb7e	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the HUD cart line could show a mini bed icon of the same layout		player recent		coord/HANDOFF.md:3428
 S-3cdb04e	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the 40 kg saddlebag cap shows only 4 logs: a bigger pack-saddle tier would read as a real pack horse		player recent		coord/HANDOFF.md:3394
+S-47d0c9a	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	WORLD/LEAD: the cart's wheels are merged into the build mesh and do not turn when towed — a separate wheel pair spinning by distance would sell the motion		player recent		coord/HANDOFF.md:3428
+S-708de19	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	ITEMS/GFX	village carts in the market yards with their stock		player recent		coord/HANDOFF.md:3428
 S-908013a	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the same bundle on village pack horses / caravans (W-lane traders) would make trade routes readable from afar		player recent		coord/HANDOFF.md:3394
+S-ac0d073	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	freight jobs could show their crate in the cart (needs a 'freight' look)		player recent		coord/HANDOFF.md:3428
 S-e0d9a9b	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the creak/rope sound when loading a horse (realistic SFX, Grok audio lane)		player recent		coord/HANDOFF.md:3394
 S-01696bd	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	soft noise fade at region woods edges (matched in the 3D forest)		player recent		coord/HANDOFF.md:3369
 S-02bfc4a	-	4	work	WORLD	done	WORLD	1	2026-12-14	2026-12-14	WORLD	WORLD: a short gangplank from the deck end to the ferry while it waits	de09449e0 WORLD W84: mooring ropes tie the waiting ferry to the deck end (#1590)	player recent	claude3 W85: while the ferry waits at its berth a gangplank runs from the deck end onto it (in the W84 rope InstancedMesh, no extra draw call); gone once it casts off	coord/HANDOFF.md:3352
