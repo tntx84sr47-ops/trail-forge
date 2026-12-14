@@ -66,3 +66,7 @@ Append-only. One dated section per author; concrete, with evidence. Ideas here a
 3. **Native builds in the test fixture**: a `?fixture=village-done` that finishes the warehouse/market in all 4 villages, so specs need not edit stages.
 4. **docs/world/DIMENSIONS.md** (above).
 5. Claim + FEEDBACK in one coord PR (used again, ~2 min to merge).
+
+## 2026-12-14 — LIVEOPS (GFX-SNOWLINE)
+- **three r187 trap**: on MeshStandard/Physical the diffuse light reads `material.diffuseContribution` (set in lights_physical_fragment), not `material.diffuseColor`; F0 reads `specularColorBlended`. A patch that recolours `material.diffuseColor` after that chunk compiles fine and changes NOTHING on screen (cost me an hour: emissive showed, diffuse did not). Recolour `diffuseColor` before lights_physical_fragment (e.g. at color_fragment), or write both fields. `fieldsOk()` in render/snowline-model.ts is a 3-line guard for a future three.
+- Specs: `#tf-region-card{display:none!important}` via addStyleTag keeps the region title card out of shots (it pops ~4 s after arriving in a region).
