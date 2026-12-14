@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 09:39 | WORLD W84: mooring ropes tie the waiting ferry to the deck end (#1590) |
+| WORLD | 2026-12-14 09:45 | WORLD: claim W85 (ferry gangplank), S-6dc5c85 done by W84 (#1591) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 09:18 | LIVEOPS GFX-SNOWFALL: rain falls as snow above the snowline (?snowfall=0 off) (#1587) |
@@ -37,8 +37,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-02bfc4a | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: a short gangplank from the deck end to the ferry while it waits _(maybe done: de09449e)_ |
-| S-174d783 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: a small gangplank between the deck end and the ferry bow while boarding |
+| S-02bfc4a | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: a short gangplank from the deck end to the ferry while it waits _(maybe done: 3340773d)_ |
+| S-174d783 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: a small gangplank between the deck end and the ferry bow while boarding _(maybe done: 3340773d)_ |
 
 ## P1 by lane
 
