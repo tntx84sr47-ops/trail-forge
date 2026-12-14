@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5187** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4030** distinct after merging repeats (`map.tsv`)
+- **5192** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4035** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 58
-- next (P0) 0 · open 3625 · claimed 2 · done 345 · rejected 32 · dup 2
+- next (P0) 0 · open 3630 · claimed 2 · done 345 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,12 +17,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 10:10 | WORLD claim: MAP-REAL-4 trails, rivers and north on the minimap (#1598) |
+| WORLD | 2026-12-14 10:16 | WORLD: claim W86 (ferry «All aboard!» call) (#1593) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 09:18 | LIVEOPS GFX-SNOWFALL: rain falls as snow above the snowline (?snowfall=0 off) (#1587) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-14 08:22 | GFX-9: what the player carries shows on the back (1 merged mesh, ?load=0 off) (#1573) |
+| ChatGPT/art | 2026-12-14 10:19 | GFX-10: a carried trade pack shows on the back (replaces the bundle) (#1599) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -37,7 +37,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-40a6759 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: the ferryman could wave / call «All aboard!» (RU «Отплываем!») 5 s before it casts off |
+| S-40a6759 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: the ferryman could wave / call «All aboard!» (RU «Отплываем!») 5 s before it casts off _(maybe done: 5bb8c275)_ |
 
 ## P1 by lane
 
@@ -177,10 +177,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 26 | 165 | 1627 |
-| WORLD | 9 | 15 | 414 |
+| LEAD | 26 | 165 | 1630 |
+| WORLD | 9 | 15 | 415 |
 | COMBAT | 1 | 11 | 248 |
-| ITEMS | 16 | 23 | 397 |
+| ITEMS | 16 | 23 | 398 |
 | ART | 4 | 18 | 258 |
 | AUDIO | 0 | 3 | 42 |
 | LIVEOPS | 2 | 2 | 49 |

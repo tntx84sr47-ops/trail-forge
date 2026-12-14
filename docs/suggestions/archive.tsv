@@ -5186,3 +5186,8 @@ S-0c8946f	S-0c8946f	2026-12-14	WORLD	coord/HANDOFF.md:3359	roads as thin lines o
 S-c973f6b	S-c973f6b	2026-12-14	WORLD	coord/HANDOFF.md:3359	the river ribbons too (v2)
 S-dd2a505	S-dd2a505	2026-12-14	WORLD	coord/HANDOFF.md:3359	a north tick on the bronze rim (the minimap turns with you, children lose north)
 S-dedebdb	S-dedebdb	2026-12-14	WORLD	coord/HANDOFF.md:3359	a tiny scale bar («50 m») under the minimap for the adults
+S-9e50596	S-9e50596	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	draw OTHER players' packs (remote rigs) — in Hardcore you see who carries loot
+S-a3df30d	S-a3df30d	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	a heavier walk while carrying a pack (actors lane: PACK_SPEED_FOOT 0.6 already slows the speed)
+S-6fe1330	S-6fe1330	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	the pack on the horse's back when mounted (PACK_SPEED_MOUNTED)
+S-567da29	S-567da29	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	a village-coloured cloth tag on the crate (from → to) so a family sees which route a pack is for
+S-1769e82	S-1769e82	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	the "state without a view" audit script (FEEDBACK)
