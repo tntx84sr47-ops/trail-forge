@@ -694,3 +694,4 @@ date	id	status	by	target	note
 2026-12-14	W91-PRINT-WEATHERING	done	WORLD		claude3 W91: prints age by place and weather — shore prints in the swash zone (water within 1.5 m, ground ≤ 0.3 m above it) are washed out in ~7 s, rain wears every print 2×, a storm 3×
 2026-12-14	W92-CART-RUTS	claimed	WORLD		claude3 (elegant-bell) W92 (my W91 Suggestion 1): the moving family cart leaves two wheel ruts in snow, on shores and in mud after rain, same W87 layer
 2026-12-15	LAIR-ART-4	done	COMBAT		flowers grow in at the finish, wet leaves in rain, calmed lairs glow softly at night
+2026-12-14	W92-CART-RUTS	done	WORLD		claude3 W92: the moving family cart rolls two continuous wheel ruts (±0.6 m from the axle) in snow, on shores and in mud after rain; worn like prints
