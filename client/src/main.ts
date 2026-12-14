@@ -155,6 +155,7 @@ import { questSpeaker } from './actors/npc-speaker'; // ==== LEAD ==== D-2b
 import { installFilmGrade, filmGradeActive } from './render/film-grade.ts'; // ==== ITEMS ==== GFX-1 film grade
 import { installCloudShadows, updateCloudShadows } from './render/cloud-shadows.ts'; // ==== ITEMS ==== GFX-5 cloud shadows
 import { installSnowline, updateSnowline } from './render/snowline.ts'; // ==== LIVEOPS ==== GFX-SNOWLINE
+import { Snowfall } from './render/snowfall.ts'; // ==== LIVEOPS ==== GFX-SNOWFALL
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 // ==== WORLD end ====
@@ -500,6 +501,7 @@ scene.add(questSiteMarkers.group);
 const sky = createSky(scene);
 const weather = new WeatherFx();
 scene.add(weather.group);
+const snowfall = new Snowfall(scene, location.search); // ==== LIVEOPS ==== GFX-SNOWFALL: rain falls as snow above the snowline (1 instanced draw while it does); ?snowfall=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1714,6 +1716,7 @@ function frame(now: number) {
   updateCloudShadows(dt, game.state.weather, game.state.timeOfDay, game.state.wind); // ==== ITEMS ==== GFX-5
   updateSnowline(dt, game.state.weather, game.state.timeOfDay); // ==== LIVEOPS ==== GFX-SNOWLINE
   weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks);
+  snowfall.update(weather.rain, game.state.weather, character.root.position, camRig.camera.position, game.state.wind, gfx.p.rainStreaks); // ==== LIVEOPS ==== GFX-SNOWFALL
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {
