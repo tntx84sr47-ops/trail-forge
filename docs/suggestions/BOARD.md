@@ -4,7 +4,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **5371** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4161** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 65
+- possibly already done (a later commit matches; check before taking): 66
 - next (P0) 0 · open 3752 · claimed 2 · done 349 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 17:47 | WORLD W96 TRACKS-CHIP: «whose tracks?» names the animal and points the way (#1656) |
+| WORLD | 2026-12-14 17:54 | WORLD: claim W97 FERRY-LED-CART (S-6bdb736) (#1657) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
@@ -37,7 +37,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-6bdb736 | P0 | 5 | WORLD | claimed (WORLD) | 2 | 2026-12-08 | a led horse could pull the cart aboard too (not only the ridden one) |
+| S-6bdb736 | P0 | 5 | WORLD | claimed (WORLD) | 2 | 2026-12-08 | a led horse could pull the cart aboard too (not only the ridden one) _(maybe done: c8234df9a)_ |
 
 ## P1 by lane
 
