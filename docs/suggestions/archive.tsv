@@ -5317,3 +5317,8 @@ S-8de3b50	S-8de3b50	2026-12-14	WORLD	coord/HANDOFF.md:3401	cart wheel ruts in sn
 S-43577f1	S-43577f1	2026-12-14	WORLD	coord/HANDOFF.md:3401	NPC villagers leave prints in village snow / mud
 S-4aa4f95	S-4aa4f95	2026-12-14	WORLD	coord/HANDOFF.md:3401	puddles collect in fresh hoof prints during a storm
 S-9ad6f11	S-9ad6f11	2026-12-14	WORLD	coord/HANDOFF.md:3401	rain softens old prints faster (fade × 2 while raining)
+S-1e1cde1	S-1e1cde1	2026-12-14	WORLD	coord/HANDOFF.md:3405	cart wheel ruts in snow and mud (caravans / player carts)
+S-43577f1	S-43577f1	2026-12-14	WORLD	coord/HANDOFF.md:3405	NPC villagers leave prints in village snow / mud
+S-40b7454	S-40b7454	2026-12-14	WORLD	coord/HANDOFF.md:3405	fresh snowfall fills snow prints (fade × 3 while it snows above the line)
+S-5eb4e08	S-5eb4e08	2026-12-14	WORLD	coord/HANDOFF.md:3405	a deer / wolf trail the child can follow to find animals (calm capture)
+S-0606372	S-0606372	2026-12-14	WORLD	coord/HANDOFF.md:3405	prints show on the minimap as a faint trail for the toddler

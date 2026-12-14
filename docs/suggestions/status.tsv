@@ -691,3 +691,4 @@ date	id	status	by	target	note
 2026-12-14	W90-MUD-TRACKS	done	WORLD		claude3 W90: while it rains / storms and for 3 min after, the hero, family members and horses leave brown mud prints on open gentle ground (not on foundations / stairs, steep ground or underwater)
 2026-12-14	W91-PRINT-WEATHERING	claimed	WORLD		claude3 (elegant-bell) W91 (my W90 Suggestions 1+5): beach prints near the waterline are washed out by lake waves and every print wears faster in rain, same W87 layer
 2026-12-15	LAIR-ART-4	claimed	claude5	COMBAT	lair finish flowers grow in during the burst, Breakwood leaves fall wet in rain, a calmed lair keeps a soft idle glow at night (lanterns / glitter / motes)
+2026-12-14	W91-PRINT-WEATHERING	done	WORLD		claude3 W91: prints age by place and weather — shore prints in the swash zone (water within 1.5 m, ground ≤ 0.3 m above it) are washed out in ~7 s, rain wears every print 2×, a storm 3×

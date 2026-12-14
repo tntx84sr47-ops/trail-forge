@@ -151,3 +151,36 @@ export function onFloor(x: number, z: number, builds: readonly { id: string; x: 
 }
 
 export type Ground = 'snow' | 'shore' | 'mud';
+
+/**
+ * W91 PRINT-WEATHERING: a print ages by place and weather, not only by time. Lake / river waves wash a print at the water's
+ * edge out in seconds; rain and storms wear every print faster (snow is beaten down, sand and mud run).
+ */
+export const WEAR = {
+  /** a shore print this close to the water and this little above it lies in the swash zone */
+  washReachM: 1.5,
+  washAboveM: 0.3,
+  /** ageing speed in the swash zone (× normal): 150 s of life gone in ~7.5 s */
+  wash: 20,
+  /** ageing speed in rain / storm (× normal) */
+  rain: 2,
+  storm: 3,
+} as const;
+
+/** Does a shore print at (x, z) lie in the swash zone (water within WEAR.washReachM, ground ≤ WEAR.washAboveM above it)? */
+export function washAt(x: number, z: number, groundY: number, water: WaterProbe): boolean {
+  for (const r of [WEAR.washReachM * 0.5, WEAR.washReachM]) {
+    for (let i = 0; i < SHORE.samples; i++) {
+      const a = (i / SHORE.samples) * Math.PI * 2;
+      const surf = water(x + Math.sin(a) * r, z + Math.cos(a) * r);
+      if (surf !== null && groundY - surf <= WEAR.washAboveM) return true;
+    }
+  }
+  return false;
+}
+
+/** How many seconds of a print's life pass in one second, for a print in the swash zone or not, in this weather. */
+export function wearRate(wash: boolean, weather: string | undefined): number {
+  const sky = weather === 'storm' ? WEAR.storm : weather === 'rain' ? WEAR.rain : 1;
+  return wash ? Math.max(WEAR.wash, sky) : sky;
+}
