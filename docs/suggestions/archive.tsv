@@ -5130,3 +5130,9 @@ S-41b903a	S-41b903a	2026-12-14	COMBAT	coord/HANDOFF.md:3337	lair mark on the min
 S-6d4848c	S-6d4848c	2026-12-14	COMBAT	coord/HANDOFF.md:3337	fx/action-fx.ts + main.ts projections: updateMatrixWorld before project (LEAD/Grok)
 S-c8e41c3	S-c8e41c3	2026-12-14	COMBAT	coord/HANDOFF.md:3337	a dungeon door mark could show its boss's ✓ too
 S-5fe79b7	S-5fe79b7	2026-12-14	COMBAT	coord/HANDOFF.md:3337	an edge arrow on the v1 kid map toward a known lair
+S-b2600ba	S-b2600ba	2026-12-14	COMBAT	coord/HANDOFF.md:3338	an adult's tap on a lair could show a small card (name, state, best time CQ4-7) since adults have no map walk
+S-b2e1db4	S-b2e1db4	2026-12-14	COMBAT	coord/HANDOFF.md:3338	the lair ring on the minimap edge (W54 edge arrow) when a known awake boss is beyond range
+S-9cede84	S-9cede84	2026-12-14	COMBAT	coord/HANDOFF.md:3338	the dungeon door marks could show the boss ✓ as well
+S-b2600ba	S-b2600ba	2026-12-14	COMBAT	coord/HANDOFF.md:3339	an adult's tap on a lair could show a small card (name, state, best time CQ4-7) since adults have no map walk
+S-b2e1db4	S-b2e1db4	2026-12-14	COMBAT	coord/HANDOFF.md:3339	the lair ring on the minimap edge (W54 edge arrow) when a known awake boss is beyond range
+S-9cede84	S-9cede84	2026-12-14	COMBAT	coord/HANDOFF.md:3339	the dungeon door marks could show the boss ✓ as well
