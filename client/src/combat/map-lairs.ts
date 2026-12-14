@@ -11,7 +11,7 @@
  * its mark, else it is dropped; the mark itself always shows.
  */
 import type { Game } from '@shared/index.ts';
-import { lairMarks, type LairMark } from '@shared/combat/lair-marks.ts';
+import { lairApproach, lairMarks, type LairMark } from '@shared/combat/lair-marks.ts';
 import { gentle } from '@shared/combat/rules.ts';
 import { labelHits, shortName, type MapBox } from '@shared/world/map-walk.ts';
 import { BOSS_TITLES } from './boss-encounter';
@@ -40,8 +40,22 @@ export function lairLine(m: LairMark, gentleWorld: boolean, kid: boolean): strin
   return name;
 }
 
-/** QA: what the last map draw showed. */
-export const mapLairStats = { drawn: 0, labels: 0, last: '' };
+/** QA: what the last map draw showed (`minimap`: marks on the minimap, `tap`: the last lair a child tapped). */
+export const mapLairStats = { drawn: 0, labels: 0, last: '', minimap: 0, tap: '', at: {} as Record<string, [number, number]> };
+
+/** MAP-LAIRS-2: the marks of the last map draw, for the tap handler (canvas px). */
+let hits: { id: string; px: number; py: number; r: number; m: LairMark }[] = [];
+
+/**
+ * MAP-LAIRS-2 (map-v2 tap hook): a tap on a lair mark → where to walk (just outside the lair's wake ring, on the
+ * player's side); null when the tap is not on a mark or they already stand that close.
+ */
+export function lairTapTo(px: number, py: number, me: { x: number; z: number }): { x: number; z: number } | null {
+  const h = hits.find((q) => Math.hypot(px - q.px, py - q.py) <= q.r + 4);
+  if (!h) return null;
+  mapLairStats.tap = h.id;
+  return lairApproach(h.m, me);
+}
 
 /** World map: one mark per known lair; returns the boxes drawn (later marks keep off them). */
 export function drawMapLairs(
@@ -59,6 +73,7 @@ export function drawMapLairs(
   let labels = 0;
   const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 160);
   const marks = lairMarks(st);
+  hits = [];
   ctx.save();
   for (const m of marks) {
     const x = X(m.x);
@@ -94,6 +109,7 @@ export function drawMapLairs(
       ctx.font = `700 ${Math.round(r * 0.62)}px system-ui`;
       ctx.fillText(m.state === 'calmed' ? '✓' : 'z', bx, by + 0.5);
     }
+    hits.push({ id: m.id, px: x, py: y, r, m });
     const box = { x0: x - r - 2, y0: y - r - 2, x1: x + r + 2, y1: y + r + 2 };
     out.push(box);
     shown.push(`${m.id}:${m.state}`);
@@ -123,6 +139,42 @@ export function drawMapLairs(
   mapLairStats.drawn = shown.length;
   mapLairStats.labels = labels;
   mapLairStats.last = shown.join(';');
+  mapLairStats.at = Object.fromEntries(hits.map((h) => [h.id, [Math.round(h.px), Math.round(h.py)]]));
   ctx.canvas.dataset.lairs = mapLairStats.last; // QA / e2e
   return out;
+}
+
+/** MAP-LAIRS-2 — minimap (heading-up, `range` m to the rim; same basis as hud.ts drawMinimap): each known lair inside it. */
+export function drawMinimapLairs(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {
+  const st = g.state;
+  const p = st.player.position;
+  const yaw = st.player.yaw;
+  const scale = (w * 0.46) / range;
+  const r = Math.max(6, w * 0.05);
+  let n = 0;
+  ctx.save();
+  for (const m of lairMarks(st)) {
+    const dx = m.x - p.x;
+    const dz = m.z - p.z;
+    if (Math.hypot(dx, dz) > range * 0.92) continue;
+    const rx = -dx * Math.cos(yaw) + dz * Math.sin(yaw);
+    const rz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    const x = w / 2 + rx * scale;
+    const y = w / 2 - rz * scale;
+    ctx.fillStyle = 'rgba(40,28,18,.88)';
+    ctx.strokeStyle = RING[m.state];
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = `${Math.round(r * 1.15)}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(LAIR_ICON[m.id] ?? '👑', x, y + 1);
+    n++;
+  }
+  ctx.restore();
+  mapLairStats.minimap = n;
+  ctx.canvas.dataset.lairs = String(n);
 }

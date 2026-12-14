@@ -1,8 +1,8 @@
 // MAP-LAIRS (COMBAT): open-world boss lairs on the world map — pure model (shared/combat/lair-marks.ts).
 import { describe, expect, test } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
-import { KNOWN_NEAR, allLairs, lairMarks } from '../shared/combat/lair-marks.ts';
-import { REMATCH_SEC, arenaRecords } from '../shared/combat/arenas.ts';
+import { APPROACH_GAP, KNOWN_NEAR, allLairs, lairApproach, lairMarks } from '../shared/combat/lair-marks.ts';
+import { ARENA_TRIGGER_MARGIN, REMATCH_SEC, arenaRecords } from '../shared/combat/arenas.ts';
 import { ensureCombat } from '../shared/combat/mobs.ts';
 
 const OPEN = ['boss_breakwood', 'boss_murk_guardian', 'boss_squall', 'boss_white_elk', 'boss_lost_lights_turtle'];
@@ -59,5 +59,17 @@ describe('MAP-LAIRS lair marks', () => {
     const before = JSON.stringify(st);
     expect(lairMarks(st)).toHaveLength(5);
     expect(JSON.stringify(st)).toBe(before);
+  });
+
+  test('MAP-LAIRS-2: a map walk stops just outside the wake ring, on the walker\'s side', () => {
+    const l = { x: 100, z: -50, radius: 32 };
+    const stop = l.radius + ARENA_TRIGGER_MARGIN + APPROACH_GAP;
+    const to = lairApproach(l, { x: 100, z: 400 })!;
+    expect(to.x).toBeCloseTo(100);
+    expect(to.z).toBeCloseTo(-50 + stop);
+    expect(Math.hypot(to.x - l.x, to.z - l.z)).toBeGreaterThan(l.radius + ARENA_TRIGGER_MARGIN);
+    expect(lairApproach(l, { x: 100 + stop - 1, z: -50 }), 'already that close: no walk').toBeNull();
+    const g = createGame({ seed: 7, worldV: 2 } as never);
+    for (const a of allLairs(g.state)) expect(a.radius).toBeGreaterThan(0);
   });
 });

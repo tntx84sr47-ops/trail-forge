@@ -5,9 +5,11 @@
 import type { Game } from '@shared/index.ts';
 import { minimapEdgeMark } from '@shared/world/minimap-edge.ts';
 import { drawMinimapStraw } from './panels/map-straw.ts';
+import { drawMinimapLairs } from '../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS-2
 
 export function drawMinimapHorse(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {
   drawMinimapStraw(ctx, g, w, range); // S-fbcf548: 🎯 straw targets inside the minimap range (under the horse / Adam marks)
+  drawMinimapLairs(ctx, g, w, range); // ==== COMBAT ==== MAP-LAIRS-2 known boss lairs inside the minimap range
   const st = g.state;
   const h = st.player.mounted ? undefined : st.horses.find((x) => x.tamed && !x.mounted);
   const p = st.player.position;

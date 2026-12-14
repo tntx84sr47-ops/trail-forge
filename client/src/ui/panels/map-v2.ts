@@ -34,7 +34,7 @@ import { bondCallMax } from '@shared/horse-bond.ts'; // ==== LEAD ==== HORSE-2 4
 import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 import { drawMapStraw, strawHits } from './map-straw'; // S-fbcf548 + W81
-import { drawMapLairs } from '../../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS
+import { drawMapLairs, lairTapTo } from '../../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS (+ MAP-LAIRS-2 tap)
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -1655,6 +1655,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     // W81 (S-88da906): a tap on a 🎯 straw target walks to stand in front of it (the disc may be pushed off the village)
     const tg = pal || sh ? null : strawHits.find((h) => Math.hypot(px - h.px, py - h.py) <= h.r);
     if (tg) canvas.dataset.strawTap = `${Math.round(tg.to.x)},${Math.round(tg.to.z)}`;
+    const lt = pal || sh || tg || !w ? null : lairTapTo(px, py, me); // ==== COMBAT ==== MAP-LAIRS-2: a lair mark → stand just outside its wake ring
+    if (lt && mapWalkAllowed(g.state, me, lt)) { e.preventDefault(); e.stopPropagation(); startWalk(lt); return; } // ==== COMBAT ==== MAP-LAIRS-2
     const to = pal ? besideCompanion(pal, me.x, me.z) : sh ? sh.gate : tg ? tg.to : w ? mapTapToWorld(w.bounds, side, px, py) : viewTapToWorld(v1View ?? kidV1View(g), side, px, py); // W23: v1 too
     if (!to || !mapWalkAllowed(g.state, g.state.player.position, to)) return;
     e.preventDefault();
