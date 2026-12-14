@@ -36,8 +36,49 @@ import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 import { drawMapStraw, strawHits } from './map-straw'; // S-fbcf548 + W81
 import { drawLairCard, drawMapLairs, lairCardTap, lairTapTo } from '../../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS (+ MAP-LAIRS-2 tap, -3 card)
 import { onReliefReady, reliefCanvas, reliefCanvasV1 } from './map-relief'; // MAP-REAL (+ MAP-REAL-2 v1)
+import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
+import { coarseWoods, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
+
+/** MAP-REAL-5: a printed-map scale bar in the bottom-right corner (a round length near a fifth of the map). */
+export function scaleBarMetres(pxPerM: number, side: number): number {
+  const want = (side * 0.2) / pxPerM;
+  const nice = [50, 100, 200, 250, 500, 1000];
+  return nice.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a));
+}
+function drawScaleBar(ctx: CanvasRenderingContext2D, side: number, k: number): void {
+  const m = scaleBarMetres(k, side);
+  const len = m * k;
+  const fs = Math.max(9, Math.round(side / 40));
+  const x1 = side - 12;
+  const x0 = x1 - len;
+  const y = side - 12;
+  const hgt = Math.max(3, Math.round(fs / 3));
+  const label = L(`${m} м`, `${m} m`);
+  ctx.font = `600 ${fs}px Georgia, serif`;
+  ctx.fillStyle = 'rgba(246,238,214,.78)'; // paper backing, so it reads on any relief
+  ctx.fillRect(x0 - 6, y - hgt - fs - 6, len + 12, hgt + fs + 10);
+  for (let i = 0; i < 4; i++) {
+    ctx.fillStyle = i % 2 ? '#f6eed6' : '#3b2c1a';
+    ctx.fillRect(x0 + (len / 4) * i, y - hgt, len / 4, hgt);
+  }
+  ctx.strokeStyle = '#3b2c1a';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x0, y - hgt, len, hgt);
+  ctx.fillStyle = '#3b2c1a';
+  ctx.textBaseline = 'bottom';
+  ctx.textAlign = 'left';
+  ctx.fillText('0', x0, y - hgt - 2);
+  ctx.textAlign = 'right';
+  ctx.fillText(label, x1, y - hgt - 2);
+  canvas2dScale.m = m;
+  canvas2dScale.px = Math.round(len);
+  canvas2dScale.label = label;
+}
+/** MAP-REAL-5 test hook (window.__tfMapScale). */
+export const canvas2dScale = { m: 0, px: 0, label: '' };
+if (typeof window !== 'undefined') (window as unknown as { __tfMapScale?: unknown }).__tfMapScale = canvas2dScale;
 
 /** G133: short door labels for the 8 COMBAT dungeons (map-v2 markers). */
 const DUNGEON_NAME: Record<string, [string, string]> = {
@@ -359,13 +400,24 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let shortVillageHits: { id: string; full: string; x: number; y: number; font: string; align: CanvasTextAlign; box: MapBox }[] = [];
   /** MAP-REAL: this world's relief canvas, or null while it is built in the background (then the base redraws). */
   function reliefFor(g: Game, w: World2Model): HTMLCanvasElement | null {
-    const c = reliefCanvas(modelKey, w, waterLevel, { x: g.state.lake.x, z: g.state.lake.z, r: lakeR }, REGION_FILL);
+    const c = reliefCanvas(modelKey, w, waterLevel, { x: g.state.lake.x, z: g.state.lake.z, r: lakeR }, REGION_FILL, woodsFor(g, w)); // MAP-REAL-5 woods
     if (!c) onReliefReady(resetBase);
     return c;
   }
   const resetBase = (): void => {
     baseKey = '';
   };
+  /** MAP-REAL-5: tree cover per map pixel, by the same rule as the 3D forest (camp grove core and villages clear). */
+  let woodsCtx: { key: string; c: ReturnType<typeof treeCtx> } | null = null;
+  function woodsFor(g: Game, w: World2Model): (x: number, z: number) => number {
+    if (woodsCtx?.key !== modelKey) {
+      const vs = g.state.villages.map((v) => ({ center: v.center, radius: v.radius }));
+      woodsCtx = { key: modelKey, c: treeCtx(g.state.seed, findCtx(g), vs) };
+    }
+    const wc = woodsCtx.c;
+    const cell = ((w.bounds.maxX - w.bounds.minX) / 256) * 2; // 2 × 2 relief pixels per sample
+    return coarseWoods((x, z) => woodsCoverAt(wc, x, z), cell);
+  }
   // MAP-REAL: build the relief in the background once a v2 world is running, so the first map open already has it
   let v1Prewarm = '';
   window.setInterval(() => {
@@ -434,6 +486,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.stroke();
       ctx.setLineDash([]);
     }
+    drawScaleBar(ctx, side, k); // MAP-REAL-5
     // region names from data/world-map.json
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';

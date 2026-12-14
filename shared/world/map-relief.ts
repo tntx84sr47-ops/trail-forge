@@ -142,6 +142,22 @@ export interface ShadeOpts {
   zFactor?: number;
   /** Paper grain strength (0..1, fraction of brightness). */
   grain?: number;
+  /** MAP-REAL-5: how wooded a cell is (0..1): woodland green and canopy dots, like a printed topo map. */
+  woodsAt?: (x: number, z: number) => number;
+}
+
+/** MAP-REAL-5: the woodland green mixed into wooded ground (at full cover, `WOODS_MIX` of the colour). */
+export const WOODS_RGB: Rgb = [78, 112, 62];
+export const WOODS_MIX = 0.42;
+/** Share of the cells under full cover that get a darker canopy dot (a tree crown). */
+export const CANOPY_DOTS = 0.5;
+
+/** Deterministic per-pixel value in [0, 1) for the canopy dots (not correlated with the grain). */
+export function canopyHash(i: number, j: number): number {
+  let h = (i * 73856093) ^ (j * 19349663) ^ 0x5bd1e995;
+  h = Math.imul(h ^ (h >>> 15), 2246822507);
+  h = Math.imul(h ^ (h >>> 13), 3266489909);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
 /**
@@ -184,6 +200,13 @@ export function shadeRelief(g: ReliefGrid, o: ShadeOpts, out = new Uint8ClampedA
         gg = gg * (1 - mix) + base[1] * mix;
         bb = bb * (1 - mix) + base[2] * mix;
       }
+      const wd = o.woodsAt ? o.woodsAt(x, z) : 0;
+      if (wd > 0) {
+        const m = WOODS_MIX * wd;
+        r = r * (1 - m) + WOODS_RGB[0] * m;
+        gg = gg * (1 - m) + WOODS_RGB[1] * m;
+        bb = bb * (1 - m) + WOODS_RGB[2] * m;
+      }
       // flat ground keeps its colour (k = 1); slopes facing the light go lighter, the far side darker
       // (clamped: a shaded slope never goes so dark that a name on it gets hard to read)
       let k = Math.max(0.55, Math.min(1.3, 1 + (shade - FLAT_LIT) * 1.1));
@@ -194,6 +217,7 @@ export function shadeRelief(g: ReliefGrid, o: ShadeOpts, out = new Uint8ClampedA
         const l0 = Math.ceil(lo / ci);
         if (l0 * ci <= hi && hi - lo < ci * 2.5) k *= l0 % 5 === 0 ? 0.8 : 0.9;
       }
+      if (wd > 0 && canopyHash(i, j) < wd * CANOPY_DOTS) k *= 0.8; // a tree crown
       k *= 1 + grain(i, j) * gr;
       out[p] = r * k;
       out[p + 1] = gg * k;
