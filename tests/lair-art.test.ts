@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
 import { allLairs } from '../shared/combat/lair-marks.ts';
-import { RIM_IN, RIM_OUT, lairArt } from '../shared/combat/lair-art-model.ts';
+import { LAIR_FX, RIM_IN, RIM_OUT, lairArt, lairFxAt } from '../shared/combat/lair-art-model.ts';
 
 const KINDS: Record<string, string> = {
   boss_breakwood: 'log',
@@ -48,6 +48,29 @@ describe('LAIR-ART layout', () => {
       const yaws = lairArt(lairs.find((l) => l.id === id)!).props.filter((p) => p.k === k).map((p) => p.yaw);
       const spread = Math.max(...yaws) - Math.min(...yaws);
       expect(spread, id).toBeLessThan(0.6);
+    }
+  });
+
+  test('LAIR-ART-2: awake motion is a closed form of time, stays near its lair, every lair has one', () => {
+    for (const l of lairs) {
+      const a = lairArt(l);
+      const fx = LAIR_FX[l.id]!;
+      expect(fx, l.id).toBeTruthy();
+      for (const t of [0, 3.7, 61.2, 1234.5]) {
+        for (let i = 0; i < fx.n; i += 7) {
+          const q = lairFxAt(a, i, t);
+          expect(q).toEqual(lairFxAt(a, i, t));
+          expect(Math.hypot(q.x - a.centre.x, q.z - a.centre.z), `${l.id} #${i}`).toBeLessThan(a.radius * 1.6);
+          expect(q.y).toBeGreaterThanOrEqual(-0.1);
+          expect(q.y).toBeLessThan(10);
+          expect(q.b).toBeGreaterThanOrEqual(0);
+          expect(q.b).toBeLessThanOrEqual(1.0001);
+        }
+      }
+      // it moves
+      const p0 = lairFxAt(a, 3, 10);
+      const p1 = lairFxAt(a, 3, 11);
+      expect(Math.hypot(p1.x - p0.x, p1.y - p0.y, p1.z - p0.z), l.id).toBeGreaterThan(0.001);
     }
   });
 });

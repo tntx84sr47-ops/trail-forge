@@ -52,6 +52,9 @@ function rng(id: string): () => number {
 
 export interface LairArt {
   id: string;
+  /** The arena centre (the boss's spot). */
+  centre: { x: number; z: number };
+  radius: number;
   /** The heart of the landmark (cairn / shell / tallest stone). */
   heart: { x: number; z: number };
   props: LairProp[];
@@ -118,5 +121,79 @@ export function lairArt(l: { id: string; x: number; z: number; radius: number })
     const d = 1.6 + r() * 4.2;
     flowers.push({ k: 'flower', x: heart.x + Math.sin(a) * d, z: heart.z + Math.cos(a) * d, yaw: r() * 6.28, s: 0.7 + r() * 0.6, lean: 0, tone: r() });
   }
-  return { id: l.id, heart, props, flowers };
+  return { id: l.id, centre: { x: l.x, z: l.z }, radius: R, heart, props, flowers };
+}
+
+/** LAIR-ART-2: far LOD — beyond LAIR_ART_RANGE and up to this (m) a known lair shows as one low silhouette. */
+export const LAIR_FAR_RANGE = 700;
+
+/** LAIR-ART-2: how each lair's landmark comes alive while its boss is awake. */
+export type LairFxKind = 'swirl' | 'mist' | 'fall' | 'glitter' | 'rise';
+export const LAIR_FX: Readonly<Record<string, { kind: LairFxKind; n: number; size: number; color: string; opacity: number }>> = {
+  boss_squall: { kind: 'swirl', n: 140, size: 0.35, color: '#c9bfa8', opacity: 0.85 },
+  boss_murk_guardian: { kind: 'mist', n: 46, size: 9, color: '#8d96a3', opacity: 0.22 },
+  boss_breakwood: { kind: 'fall', n: 90, size: 0.48, color: '#d08a3a', opacity: 0.95 },
+  boss_white_elk: { kind: 'glitter', n: 110, size: 0.32, color: '#e9f6ff', opacity: 1 },
+  boss_lost_lights_turtle: { kind: 'rise', n: 48, size: 0.6, color: '#ffd27a', opacity: 1 },
+};
+
+/** Stable per-particle random 0..1. */
+const hash = (i: number, k: number) => {
+  const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+
+/**
+ * LAIR-ART-2: where particle `i` of an awake lair is at time `t` (s) — a closed form of time, so nothing is stored,
+ * every device shows the same motion and a frame skip never bunches the particles. `y` is metres above the ground
+ * under (x, z); `b` is brightness 0..1 (twinkle / fade).
+ */
+export function lairFxAt(a: LairArt, i: number, t: number): { x: number; z: number; y: number; b: number } {
+  const fx = LAIR_FX[a.id];
+  const r1 = hash(i, 1);
+  const r2 = hash(i, 2);
+  const r3 = hash(i, 3);
+  switch (fx?.kind) {
+    case 'swirl': {
+      // grit swirling around the dead trees: an orbit around the heart, faster low down, rising and falling
+      const rad = 2 + r1 * 11;
+      const ang = r2 * Math.PI * 2 + t * (1.6 - rad * 0.08);
+      return { x: a.heart.x + Math.sin(ang) * rad, z: a.heart.z + Math.cos(ang) * rad, y: 0.8 + r3 * 4 + Math.sin(t * 0.9 + r1 * 9) * 0.6, b: 1 };
+    }
+    case 'mist': {
+      // low mist drifting slowly between the standing stones (inside the ring, along it)
+      const ang = r1 * Math.PI * 2 + t * 0.025 * (r2 > 0.5 ? 1 : -1);
+      const rad = a.radius * (0.35 + r2 * 0.6);
+      return { x: a.centre.x + Math.sin(ang) * rad, z: a.centre.z + Math.cos(ang) * rad, y: 0.6 + r3 * 1.2 + Math.sin(t * 0.3 + r1 * 7) * 0.25, b: 0.7 + 0.3 * Math.sin(t * 0.4 + r3 * 6) };
+    }
+    case 'fall': {
+      // leaves and bark chips falling around the windfall, fluttering; each loops on its own 5–8 s cycle
+      const T = 5 + r3 * 3;
+      const u = (t / T + r1) % 1;
+      const ang = r2 * Math.PI * 2;
+      const rad = 1 + r1 * a.radius * 0.45;
+      return {
+        x: a.heart.x + Math.sin(ang) * rad + Math.sin(t * 2.1 + r3 * 9) * 0.7,
+        z: a.heart.z + Math.cos(ang) * rad + Math.cos(t * 1.7 + r2 * 9) * 0.7,
+        y: 9 * (1 - u),
+        b: u < 0.9 ? 1 : (1 - u) * 10,
+      };
+    }
+    case 'glitter': {
+      // frost glitter hanging in the air around the cairn, twinkling
+      const ang = r1 * Math.PI * 2;
+      const rad = 1.5 + r2 * 9;
+      return { x: a.heart.x + Math.sin(ang) * rad, z: a.heart.z + Math.cos(ang) * rad, y: 0.4 + r3 * 4 + Math.sin(t * 0.6 + r1 * 5) * 0.3, b: Math.max(0, Math.sin(t * (3 + r2 * 4) + r3 * 20)) };
+    }
+    case 'rise': {
+      // small lights rising from the lanterns and fading
+      const lamps = a.props.filter((p) => p.k === 'lantern');
+      const l = lamps.length ? lamps[i % lamps.length]! : { x: a.heart.x, z: a.heart.z };
+      const T = 4 + r3 * 3;
+      const u = (t / T + r1) % 1;
+      return { x: l.x + Math.sin(t * 1.3 + r2 * 9) * 0.5 * u, z: l.z + Math.cos(t * 1.1 + r3 * 9) * 0.5 * u, y: 1.8 + u * 7, b: 1 - u };
+    }
+    default:
+      return { x: a.heart.x, z: a.heart.z, y: 1, b: 0 };
+  }
 }

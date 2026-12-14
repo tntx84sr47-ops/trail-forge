@@ -10,13 +10,13 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GameState } from '@shared/types.ts';
-import { allLairs } from '@shared/combat/lair-marks.ts';
-import { LAIR_ART_RANGE, lairArt, type LairArt, type LairProp } from '@shared/combat/lair-art-model.ts';
+import { allLairs, lairMarks } from '@shared/combat/lair-marks.ts';
+import { LAIR_ART_RANGE, LAIR_FAR_RANGE, LAIR_FX, lairArt, lairFxAt, type LairArt, type LairProp } from '@shared/combat/lair-art-model.ts';
 
 type H = (x: number, z: number) => number;
 
 /** QA (`__tfB1.lairArt`): lairs built / shown now, pieces and triangles of the shown ones, flowers shown. */
-export const lairArtStats = { built: 0, shown: 0, pieces: 0, tris: 0, flowers: 0, ids: '' };
+export const lairArtStats = { built: 0, shown: 0, pieces: 0, tris: 0, flowers: 0, ids: '', awake: '', fx: 0, far: '', farTris: 0 };
 
 const C = (hex: string) => new THREE.Color(hex);
 const mix = (a: string, b: string, t: number) => C(a).lerp(C(b), t);
@@ -169,10 +169,59 @@ function addProp(p: LairProp, h: H, body: Parts, glow: Parts): void {
 const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, flatShading: true });
 const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 
+/** LAIR-ART-2: one soft round dot for every lair particle (made once). */
+let dot: THREE.Texture | null = null;
+function dotTex(): THREE.Texture {
+  if (dot) return dot;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const x = c.getContext('2d')!;
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.45, 'rgba(255,255,255,.55)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
+  dot = new THREE.CanvasTexture(c);
+  return dot;
+}
+
+/** LAIR-ART-2 far LOD: one low silhouette per lair kind (local, +y up). */
+function farShape(a: LairArt, h: H, out: Parts): void {
+  const x = a.heart.x;
+  const z = a.heart.z;
+  const y = h(x, z);
+  const col = C('#3c3a36');
+  switch (a.id) {
+    case 'boss_murk_guardian':
+      for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * Math.PI * 2;
+        const px = a.centre.x + Math.sin(ang) * a.radius * 0.95;
+        const pz = a.centre.z + Math.cos(ang) * a.radius * 0.95;
+        out.add(new THREE.BoxGeometry(1.6, 4.4, 1), V(px, h(px, pz) + 2, pz), ang, 0.1, S(1), col);
+      }
+      break;
+    case 'boss_squall':
+      out.add(new THREE.CylinderGeometry(0.2, 0.5, 9, 4), V(x, y + 4, z), 0, 0.3, S(1), C('#8a8378'));
+      break;
+    case 'boss_white_elk':
+      out.add(new THREE.ConeGeometry(1.6, 5, 5), V(x, y + 2.4, z), 0, 0, S(1), C('#b9c2c7'));
+      break;
+    case 'boss_lost_lights_turtle':
+      out.add(new THREE.SphereGeometry(5, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2), V(x, y - 0.3, z), 0, 0, V(1, 0.62, 1.25), C('#55603a'));
+      break;
+    default:
+      out.add(new THREE.CylinderGeometry(0.5, 0.8, 3, 5), V(x, y + 1.4, z), 0, 0, S(1), C('#55412e'));
+  }
+}
+
 interface View {
   art: LairArt;
   group: THREE.Group | null;
   flowers: THREE.Mesh | null;
+  /** LAIR-ART-2: the lantern glass (own material: brightens while awake). */
+  glow?: THREE.Mesh;
+  fx?: THREE.Points;
   tris: number;
   pieces: number;
 }
@@ -204,7 +253,10 @@ export class LairArtLayer {
       v.tris += bg.getAttribute('position').count / 3;
     }
     const gg = glow.merge();
-    if (gg) g.add(new THREE.Mesh(gg, glowMat));
+    if (gg) {
+      v.glow = new THREE.Mesh(gg, glowMat.clone());
+      g.add(v.glow);
+    }
     const fl = new Parts();
     for (const p of v.art.flowers) addProp(p, this.heightAt, fl, fl);
     const fg = fl.merge();
@@ -227,6 +279,10 @@ export class LairArtLayer {
       this.key = key;
     }
     const recs = (state.combat as { arenas?: Record<string, { wins?: number }> } | undefined)?.arenas;
+    const awake = new Set((state.combat?.bosses ?? []).filter((b) => b.mode !== 'calmed' && b.mode !== 'defeated').map((b) => b.id));
+    const t = performance.now() / 1000;
+    let fxN = 0;
+    if (++this.frame % 30 === 1) this.known = new Set(lairMarks(state).map((m) => m.id));
     let shown = 0;
     let pieces = 0;
     let tris = 0;
@@ -239,6 +295,14 @@ export class LairArtLayer {
       if (!v.group) continue;
       v.group.visible = near;
       if (!near) continue;
+      // LAIR-ART-2: the landmark comes alive while its boss is awake
+      const up = awake.has(v.art.id);
+      if (v.glow) (v.glow.material as THREE.MeshBasicMaterial).color.setScalar(up ? 1.9 : 1);
+      if (up && !v.fx) v.fx = this.makeFx(v);
+      if (v.fx) {
+        v.fx.visible = up;
+        if (up) fxN += this.stepFx(v, t);
+      }
       const peace = (recs?.[v.art.id]?.wins ?? 0) > 0;
       if (v.flowers) v.flowers.visible = peace;
       shown++;
@@ -252,6 +316,80 @@ export class LairArtLayer {
     lairArtStats.tris = Math.round(tris);
     lairArtStats.flowers = flowers;
     lairArtStats.ids = ids.join(';');
+    lairArtStats.awake = [...awake].filter((id) => ids.includes(id)).join(';');
+    lairArtStats.fx = fxN;
+    this.updateFar(c);
+  }
+
+  private frame = 0;
+  private known = new Set<string>();
+  private far: THREE.Mesh | null = null;
+  private farKey = '';
+
+  /** LAIR-ART-2: known lairs between LAIR_ART_RANGE and LAIR_FAR_RANGE as one merged low silhouette mesh (1 call). */
+  private updateFar(c: THREE.Vector3): void {
+    const far = this.views.filter((v) => {
+      const d = Math.hypot(v.art.heart.x - c.x, v.art.heart.z - c.z);
+      return this.known.has(v.art.id) && d >= LAIR_ART_RANGE && d < LAIR_FAR_RANGE;
+    });
+    const key = far.map((v) => v.art.id).join(';');
+    if (key !== this.farKey) {
+      this.farKey = key;
+      if (this.far) {
+        this.root.remove(this.far);
+        this.far.geometry.dispose();
+        this.far = null;
+      }
+      const parts = new Parts();
+      for (const v of far) farShape(v.art, this.heightAt, parts);
+      const g = parts.merge();
+      if (g) {
+        this.far = new THREE.Mesh(g, bodyMat);
+        this.far.name = 'lair-art:far';
+        this.root.add(this.far);
+      }
+      lairArtStats.far = key;
+      lairArtStats.farTris = g ? Math.round(g.getAttribute('position').count / 3) : 0;
+    }
+  }
+
+  private makeFx(v: View): THREE.Points | undefined {
+    const fx = LAIR_FX[v.art.id];
+    if (!fx || !v.group) return undefined;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(fx.n * 3), 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(fx.n * 3), 3));
+    const mat = new THREE.PointsMaterial({
+      size: fx.size,
+      map: dotTex(),
+      color: C(fx.color),
+      vertexColors: true,
+      transparent: true,
+      opacity: fx.opacity,
+      depthWrite: false,
+      blending: fx.kind === 'rise' || fx.kind === 'glitter' ? THREE.AdditiveBlending : THREE.NormalBlending,
+      sizeAttenuation: true,
+    });
+    const p = new THREE.Points(geo, mat);
+    p.frustumCulled = false;
+    p.name = `lair-fx:${v.art.id}`;
+    v.group.add(p);
+    return p;
+  }
+
+  private stepFx(v: View, t: number): number {
+    const pts = v.fx!;
+    const pos = pts.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const col = pts.geometry.getAttribute('color') as THREE.BufferAttribute;
+    const n = pos.count;
+    for (let i = 0; i < n; i++) {
+      const q = lairFxAt(v.art, i, t);
+      pos.setXYZ(i, q.x, this.heightAt(q.x, q.z) + q.y, q.z);
+      col.setXYZ(i, q.b, q.b, q.b);
+    }
+    pos.needsUpdate = true;
+    col.needsUpdate = true;
+    return n;
   }
 
   /** QA: where a lair's heart is (e2e camera placement). */
