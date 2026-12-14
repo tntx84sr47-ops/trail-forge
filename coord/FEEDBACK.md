@@ -185,3 +185,19 @@ What cost time
 ### Toward the owner's goal («graphics / world map / realism») faster
 - The ~50 open Cursor graphics PRs (water, ground, sky, forest, wet, night) cover most shading work but are not merged; the free areas left for lanes are **world objects and life** (ferry, lairs, loads, tracks). A short table in TASKS.md «graphics areas → open PR / lane» would save each lane ~20 min of scanning PR titles (I did it again today).
 - Every visual we ship is SwiftShader-only. One iPhone bench + 3 phone shots per day from Viktor would tell us which of these layers actually reads on the phone.
+
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-11, session 015UK89S)
+
+### What went well / badly
+- **GFX-11 (other players' packs) was the first two-client graphics stage.** The logic took ~15 min (the GFX-10 geometry was ready); the 2-client e2e took ~40 min:
+  - no `tf-test` endpoint for packs, so the spec drives the real `packBuy` on the server after funding both villages with `/tf-test/stock`;
+  - the first camera landed under the hearth's lean-to at the village centre;
+  - the Vite dev server died between runs (again).
+- **The shared helper paid off within the same stage**: `tests/e2e/helpers/look.ts` (`openPhone`, `cleanUi`, `freeView`) replaced ~40 lines in gfx-carry-load, and `freeView` (8 directions, the eye farthest from any building) fixed the remote shot on the first try.
+- **The full vitest now takes 8+ min locally (4906 tests)** and was pushed past the 10-min foreground limit once; running it in the background and polling for the summary line works.
+
+### Speed-up ideas (new)
+1. **Keep Vite alive between specs**: a `scripts/dev-keepalive.sh` (or a Playwright `webServer` entry with `reuseExistingServer`) would stop the "ERR_CONNECTION_REFUSED → restart → rerun" loop that costs ~2 min per stage. LEAD/Grok own playwright.config.
+2. **`/tf-test/pack?room&id&key&to`** (server test hook, COMBAT/LIVEOPS own server/world): a one-line pack setup for any spec that needs a hauler.
+3. **Split the full vitest for the merge checklist**: `vitest --shard 1/2` + `2/2` in two background jobs would halve the wall time on this 4-core box.
+4. **Horse visuals need a sockets map**: the horse group's local frame (+x forward, saddlebags at x −0.49 / y 1.35 / z ±0.44, bedroll at y 1.72) is only in ChatGPT's tack-art code. A short `docs/art/HORSE-FRAME.md` would let overlay stages place things without reading 200 lines of art code.
