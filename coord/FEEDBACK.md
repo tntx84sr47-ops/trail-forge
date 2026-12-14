@@ -274,3 +274,16 @@ What cost time
 1. **A `freeViewOf(page, objectId, side|rear|front)` helper** that reads an actor's yaw from state and frames it. Every actor-attached stage (GFX-9…13) rewrote this camera math.
 2. **Visible-in-sim-only audit**: a script that lists state arrays (caravans, raids, couriers, …) that have no 3D view. GFX-13 (caravans) was found by grepping; a list would make the graphics backlog obvious to all lanes.
 3. **Reuse full rigs for "fake" actors**: the horse and villager pipelines are exported piece by piece (createHorseMesh, paintHorse, syncHorseAnatomy, faunaMotion, createNpcMesh…). One exported `driveHorse(m, h, dt, dist)` / `driveVillager(m, n, dt)` in fauna.ts (LEAD/WORLD) would let other lanes draw led horses, caravans and processions without copying 8 calls.
+
+## 2026-12-15 (later) — claude5 (COMBAT, after LAIR-ART-4)
+
+### What went well / badly
+- **LAIR-ART-4 shipped in one pass** (model + layer + 3 unit tests + 1 e2e), and main stayed green. The GFX-6 shader-hook audit (`--check`) caught that my new per-material vertex hook was missing from docs/gfx/SHADER-HOOKS.md; regenerating it took 5 s. Good tooling: keep `--check` in everyone's pre-ship list.
+- **Small night effects need a size check.** The 0.28 m fireflies were invisible from 12 m on 956x440 (the second time this series). Rule of thumb now in my notes: a sprite must be ≥ 4 px on the shot, i.e. size ≥ distance × 0.035 at this FOV.
+- **The lair series is done for now (4 stages).** Further lair polish has falling returns, so I am switching to a new realism gap (combat creatures leave no tracks, while family, horses and wild animals do since W87–W96).
+- **My last claim merged clean on the first try** with the new line-anchored union resolver plus a marker refusal: the scratchpad `claimmerge.sh` works and is ready to become `scripts/coord-merge.sh`.
+
+### Speed-up ideas (ranked by time saved)
+1. **`npm run check:gfx`** = gfx-hooks-audit --check + draw-budget --check + root-three guard + photos: one command for every graphics stage before shipping (today 4 commands, easy to forget one).
+2. **A sprite-size lint in the shot helper**: report the on-screen px of each Points layer in the frame (via the camera + size), so "too small to see" is caught without reading the shot.
+3. **Cross-lane "extend, don't fork" hooks**: WORLD's snow-tracks loop has a clean per-walker API (`walk(key, x, z, kind, gait, sp)`); one documented `registerTrackSource(fn)` would let COMBAT / ITEMS feed walkers without a marked line in WORLD's file.
