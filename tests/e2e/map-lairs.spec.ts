@@ -29,7 +29,7 @@ async function open(q: string, kid: boolean) {
     const c = document.getElementById('mapV2Canvas')!;
     return { lairs: c.dataset.lairs ?? '', labels: c.dataset.labelBoxes ?? '[]' };
   });
-  return { browser, page, d };
+  return { browser, page, d, cdp };
 }
 
 test('MAP-LAIRS: open-world boss lairs on the v2 map and the kid map', async () => {
@@ -51,5 +51,44 @@ test('MAP-LAIRS: open-world boss lairs on the v2 map and the kid map', async () 
   console.log('MAP-LAIRS kid', JSON.stringify(d.lairs));
   expect(d.lairs.split(';').filter(Boolean).length).toBe(5);
   await page.screenshot({ path: 'docs/shots/map-lairs-kid-956x440.png' });
+  await browser.close();
+});
+
+test('MAP-LAIRS-2: a child taps a lair → walks to just outside it; the lair shows on the minimap nearby', async () => {
+  test.setTimeout(240_000);
+  const { browser, page, cdp } = await open('?world=2', true);
+  const pt = await page.evaluate(() => {
+    const at = (window as any).__tfB1.mapLairs.at as Record<string, [number, number]>;
+    const c = document.getElementById('mapV2Canvas')!;
+    const r = c.getBoundingClientRect();
+    const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
+    const [px, py] = at.boss_white_elk!;
+    return { x: r.left + (px * r.width) / side, y: r.top + (py * r.height) / side };
+  });
+  await tap(cdp, pt);
+  await page.waitForTimeout(400);
+  const t = await page.evaluate(() => {
+    const c = document.getElementById('mapV2Canvas')!;
+    return { tap: c.dataset.tap ?? '', lair: (window as any).__tfB1.mapLairs.tap };
+  });
+  console.log('MAP-LAIRS-2 tap', JSON.stringify(t));
+  expect(t.lair).toBe('boss_white_elk');
+  const [tx, tz] = t.tap.split(',').map(Number);
+  const d = Math.hypot(tx! - -815, tz! - -345);
+  expect(d, 'stops outside the wake ring (radius + 14 m), about +6 m').toBeGreaterThan(46);
+  expect(d).toBeLessThan(60);
+  // minimap: stand 80 m from the elk lair
+  await page.waitForTimeout(900); // the map closes after a walk tap
+  const n = await page.evaluate(async () => {
+    const tf = (window as any).__tf;
+    tf.command({ type: 'setChildMode', on: false });
+    const p = tf.state.player.position;
+    p.x = -815 + 80; p.z = -345; p.y = tf.game.heightAt(p.x, p.z) + 0.1;
+    await new Promise((r) => setTimeout(r, 1500));
+    return { n: Number(document.getElementById('minimap')!.dataset.lairs ?? '0'), stat: (window as any).__tfB1.mapLairs.minimap };
+  });
+  console.log('MAP-LAIRS-2 minimap', JSON.stringify(n));
+  expect(n.n).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/map-lairs-minimap-956x440.png' });
   await browser.close();
 });

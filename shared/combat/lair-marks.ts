@@ -16,7 +16,7 @@
  */
 import type { GameState } from '../types.ts';
 import { BOSS_DEFS, bossesOf } from './bosses.ts';
-import { REMATCH_SEC, arenaRecords } from './arenas.ts';
+import { ARENA_TRIGGER_MARGIN, REMATCH_SEC, arenaRecords } from './arenas.ts';
 import { spawnProvider } from './spawn-provider.ts';
 import { playersOf } from './mobs.ts';
 
@@ -29,6 +29,8 @@ export interface LairMark {
   id: string;
   x: number;
   z: number;
+  /** Arena radius (m); the boss wakes when someone comes within radius + ARENA_TRIGGER_MARGIN. */
+  radius: number;
   region: string;
   state: LairState;
   /** Finishes so far (calmed in Family / Classic, beaten in Hardcore). */
@@ -38,14 +40,14 @@ export interface LairMark {
 }
 
 /** Every open-world lair of this world, known or not (tests / QA). */
-export function allLairs(state: GameState): { id: string; x: number; z: number; region: string }[] {
-  const out: { id: string; x: number; z: number; region: string }[] = [];
+export function allLairs(state: GameState): { id: string; x: number; z: number; radius: number; region: string }[] {
+  const out: { id: string; x: number; z: number; radius: number; region: string }[] = [];
   for (const a of spawnProvider().arenas(state)) {
     const space = (a as { space?: string }).space;
     if (space && space !== 'surface') continue;
     const def = BOSS_DEFS[a.id];
     if (!def || def.driver === 'story' || a.driver === 'story') continue;
-    out.push({ id: a.id, x: a.x, z: a.z, region: a.region });
+    out.push({ id: a.id, x: a.x, z: a.z, radius: a.radius, region: a.region });
   }
   return out;
 }
@@ -69,4 +71,21 @@ export function lairMarks(state: GameState): LairMark[] {
     out.push({ ...a, state: st, wins, restSec: st === 'resting' ? Math.ceil(rest) : 0 });
   }
   return out;
+}
+
+/** MAP-LAIRS-2: metres outside the wake ring where a map walk to a lair stops. */
+export const APPROACH_GAP = 6;
+
+/**
+ * MAP-LAIRS-2: where a child's map tap on a lair walks them — on their own side of the lair, APPROACH_GAP m outside
+ * the ring that wakes the boss, so the walk never starts the fight by itself (they step in when they choose).
+ * Already inside that spot's distance: stay where they are (null).
+ */
+export function lairApproach(l: { x: number; z: number; radius: number }, from: { x: number; z: number }): { x: number; z: number } | null {
+  const stop = l.radius + ARENA_TRIGGER_MARGIN + APPROACH_GAP;
+  const dx = from.x - l.x;
+  const dz = from.z - l.z;
+  const d = Math.hypot(dx, dz);
+  if (d <= stop) return null;
+  return { x: l.x + (dx / d) * stop, z: l.z + (dz / d) * stop };
 }
