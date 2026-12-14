@@ -50,7 +50,10 @@ export function minimapDots(dots: readonly TrailDot[], px: number, pz: number, y
 }
 
 /** W96 TRACKS-CHIP: how close the hero must stand to a fresh animal print to read it. */
-export const WHOSE = { reachM: 2.5 } as const;
+export const WHOSE = { reachM: 2.5, /** W99: tracks younger than this read «fresh» (the animal is close) */ freshS: 15 } as const;
+
+/** W99: are these tracks fresh (the animal passed moments ago)? */
+export const freshTracks = (age: number): boolean => age < WHOSE.freshS;
 
 /** The freshest animal print within WHOSE.reachM of (x, z), or null. */
 export function whoseTracks(prints: readonly AnimalPrint[], x: number, z: number): AnimalPrint | null {

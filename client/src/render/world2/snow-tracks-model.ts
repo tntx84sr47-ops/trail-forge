@@ -75,7 +75,7 @@ export function stepWalker(w: Walker, x: number, z: number, kind: Kind, gait?: G
   const d = Math.hypot(dx, dz);
   if (d < stride) return null;
   const ux = dx / d, uz = dz / d;
-  const side = kind === 'foot' ? TRACKS.sideFoot : kind === 'hoof' ? TRACKS.sideHoof : kind === 'wheel' ? 0 : (gait ?? GAIT.fox).side; // a wheel pair rolls on the axle line
+  const side = kind === 'foot' ? TRACKS.sideFoot : kind === 'hoof' ? TRACKS.sideHoof : kind === 'wheel' || gait?.hop ? 0 : (gait ?? GAIT.fox).side; // a wheel pair rolls on the axle line; a hop lands on it (W99)
   // perpendicular (right of the heading) = (uz, -ux)
   // W92: a wheel rut piece spans the whole distance rolled since the last one (centred on it), so the rut has no gaps at any frame rate
   const back = kind === 'wheel' ? d * 0.5 : stride * 0.5;
@@ -193,18 +193,21 @@ export function wearRate(wash: boolean, weather: string | undefined): number {
   return wash ? Math.max(WEAR.wash, sky) : sky;
 }
 
-/** W92: the two wheel points of an axle at (x, z) heading along yaw (atan2(ux, uz), as stepWalker returns it). */
-export function wheelPair(x: number, z: number, yaw: number): [{ x: number; z: number }, { x: number; z: number }] {
-  const ux = Math.sin(yaw), uz = Math.cos(yaw), h = TRACKS.wheelHalf;
+/** Two points `h` either side of (x, z) across the heading yaw (atan2(ux, uz), as stepWalker returns it). */
+export function sidePair(x: number, z: number, yaw: number, h: number): [{ x: number; z: number }, { x: number; z: number }] {
+  const ux = Math.sin(yaw), uz = Math.cos(yaw);
   return [{ x: x + uz * h, z: z - ux * h }, { x: x - uz * h, z: z + ux * h }];
 }
+
+/** W92: the two wheel points of an axle at (x, z) heading along yaw. */
+export const wheelPair = (x: number, z: number, yaw: number) => sidePair(x, z, yaw, TRACKS.wheelHalf);
 
 /**
  * W93 ANIMAL-TRACKS: the wild land mammals' tracks — cloven slots (deer, elk, boar) and paw prints (wolf, fox, rabbit and the
  * Florida mammals), each with the species' print size (across × along), stride and straddle. Birds, reptiles and fish leave
  * none (they fly, are too light, or swim). A child can follow the trail to the animal.
  */
-export interface Gait { kind: 'slot' | 'paw'; size: readonly [number, number]; stride: number; side: number }
+export interface Gait { kind: 'slot' | 'paw'; size: readonly [number, number]; stride: number; side: number; /** W99: hops — both hind feet land side by side (`side` apart from the line), a hop apart */ hop?: boolean }
 
 export const GAIT: Record<string, Gait> = {
   deer: { kind: 'slot', size: [0.06, 0.09], stride: 0.6, side: 0.07 },
@@ -212,7 +215,7 @@ export const GAIT: Record<string, Gait> = {
   boar: { kind: 'slot', size: [0.06, 0.07], stride: 0.4, side: 0.09 },
   wolf: { kind: 'paw', size: [0.09, 0.11], stride: 0.75, side: 0.05 },
   fox: { kind: 'paw', size: [0.05, 0.06], stride: 0.45, side: 0.02 }, // a fox walks almost on one line
-  rabbit: { kind: 'paw', size: [0.05, 0.1], stride: 0.55, side: 0.06 },
+  rabbit: { kind: 'paw', size: [0.05, 0.1], stride: 0.55, side: 0.06, hop: true },
   bobcat: { kind: 'paw', size: [0.05, 0.05], stride: 0.4, side: 0.04 },
   raccoon: { kind: 'paw', size: [0.07, 0.08], stride: 0.3, side: 0.06 },
   opossum: { kind: 'paw', size: [0.05, 0.05], stride: 0.25, side: 0.05 },

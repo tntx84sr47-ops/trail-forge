@@ -10,6 +10,7 @@
  * W88 SHORE-TRACKS: prints also on lake beaches and river banks (snow-tracks-model shoreAt + shared waterAt), with or
  * without the snowline.
  * W90 MUD-TRACKS: in rain and for MUD.dampS after it, open gentle ground (not floors) takes dark mud prints too.
+ * W99: a rabbit hops — its hind prints land in pairs side by side.
  * W96 TRACKS-CHIP: fresh wild-animal prints (species, heading) are handed over too, for the «whose tracks?» chip.
  * W95 MINIMAP-TRAIL (S-0606372): the family's prints are handed to the minimap (tracks-store.ts) as a faint trail.
  * W93 ANIMAL-TRACKS: the nearest wild land mammals leave their species' slots / paw prints on the same grounds.
@@ -23,7 +24,7 @@ import { waterAt } from '@shared/world/water.ts';
 import { snowlineActive, snowUniform } from '../snowline.ts';
 import { groundFix } from '../mesh-ground.ts';
 import { trail } from './tracks-store.ts';
-import { MUD, TRACKS, dryingFor, washAt, wearRate, muddy, onFloor, printGone, printShade, shoreAt, snowyAt, startWalker, stepWalker, tracksOn, wheelPair, ANIMAL_TRACKS, gaitOf, type Gait, type Ground, type Kind, type Walker } from './snow-tracks-model.ts';
+import { MUD, TRACKS, dryingFor, washAt, wearRate, muddy, onFloor, printGone, printShade, shoreAt, snowyAt, startWalker, stepWalker, tracksOn, sidePair, wheelPair, ANIMAL_TRACKS, gaitOf, type Gait, type Ground, type Kind, type Walker } from './snow-tracks-model.ts';
 import { combatTrackers } from '../../combat/combat-tracks.ts'; // ==== COMBAT ==== COMBAT-TRACKS
 
 interface Print { x: number; y: number; z: number; t: number; kind: Kind; yaw: number; nx: number; ny: number; nz: number; ground: Ground; age: number; wash: boolean; len: number; size?: readonly [number, number]; sp?: string }
@@ -135,6 +136,7 @@ export class SnowTracks {
     const pr = stepWalker(w, x, z, kind, gait);
     if (!pr) return;
     if (kind === 'wheel') for (const q of wheelPair(pr.x, pr.z, pr.yaw)) this.lay(game, q.x, q.z, pr.yaw, kind, line, frost, pr.len);
+    else if (gait?.hop) for (const q of sidePair(pr.x, pr.z, pr.yaw, gait.side)) this.lay(game, q.x, q.z, pr.yaw, kind, line, frost, 0, gait.size, sp); // W99: both hind feet
     else this.lay(game, pr.x, pr.z, pr.yaw, kind, line, frost, 0, gait?.size, sp);
   }
 
