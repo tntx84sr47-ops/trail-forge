@@ -4,7 +4,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **5308** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4121** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 63
+- possibly already done (a later commit matches; check before taking): 64
 - next (P0) 0 · open 3715 · claimed 1 · done 347 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 14:39 | WORLD W88 SHORE-TRACKS: footprints on lake beaches and river banks (#1634) |
+| WORLD | 2026-12-14 14:46 | WORLD: claim W89 FAMILY-TRACKS (#1635) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
