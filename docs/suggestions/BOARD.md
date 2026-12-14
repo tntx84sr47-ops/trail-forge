@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **4959** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3837** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 62
-- next (P0) 0 · open 3441 · claimed 1 · done 337 · rejected 32 · dup 2
+- **5103** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3981** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 57
+- next (P0) 0 · open 3584 · claimed 2 · done 337 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -16,13 +16,13 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 ## Lanes — last commit on main (idle lanes leave their P0 waiting)
 | lane | last commit | what |
 |---|---|---|
-| LEAD | 2026-12-10 19:40 | LEAD: property tests round 2 (inventory model, invariants + save stability) (#1258) |
-| WORLD | 2026-12-10 16:58 | WORLD S-fbcf548: village straw targets as 🎯 on the maps and minimap (#1232) |
-| COMBAT | 2026-12-11 14:18 | COMBAT S-53cbdc9: the boss ring pulses when the boss leaves the view (#1355) |
-| ITEMS | 2026-12-10 22:39 | ITEMS: fix main red — items-i10 loads each historic save into its own world version (#1305 |
-| LIVEOPS | 2026-12-11 14:13 | LIVEOPS: RELEASE-CHECKLIST line 12 PASS — restore-world dry-run on the real worker code (# |
+| LEAD | none in last 400 |  |
+| WORLD | none in last 400 |  |
+| COMBAT | none in last 400 |  |
+| ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
+| LIVEOPS | 2026-12-13 14:49 | LIVEOPS GFX-CONTACT-AO: contact shade + far tree sun shadows for the phone in one instance |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-11 16:09 | ChatGPT Agent07 snapshot 2 (yard props, trader trays, social attention, far LOD) + Ride bu |
+| ChatGPT/art | 2026-12-13 22:18 | GFX-8: village yards show their stock; fix GFX-7 on village crates (#1566) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -37,10 +37,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-88da906 | P0 | 8 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | tap the 🎯 on the kid map to walk to the target (like the 🐴 stables) |
 
 ## P1 by lane
 
-### LEAD (29)
+### LEAD (27)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
@@ -57,6 +58,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
+| S-f2faa08 | P1 | 7 | LEAD | open | 1 | 2026-12-13 | the card could abort the in-flight fetch on ✕ (AbortController) to save a request |
+| S-fdf5f89 | P1 | 7 | LEAD | open | 1 | 2026-12-13 | H16: lead-carry-fit is red on every commit where BACK_FRAC ≤ 0 (740d874 was) — keep it > 0 or move the assertion with the tuning |
 | S-067a7b0 | P1 | 7 | LEAD | open | 1 | 2026-12-11 | FIN-4: add a v2 autosave with a finished project to the old-save fixtures |
 | S-0b2ed22 | P1 | 7 | LEAD | open | 2 | 2026-12-11 | LEAD: the one-time 'Click the game to take the mouse' card overlaps the bow stats line at 956x440 — move it down 30 px |
 | S-3cab987 | P1 | 7 | LEAD | open | 2 | 2026-12-11 | the same once-hint for the lasso on PC |
@@ -68,17 +71,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-71662b0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | extend the sweep to Family mode screens |
 | S-774b9fb | P1 | 7 | LEAD | open | 2 | 2026-12-10 | LEAD: show each family member's best round in the family sheet |
 | S-bb2781b | P1 | 7 | LEAD | open | 2 | 2026-12-10 | kid quest «feed Lakeside 3 times» with a small reward |
-| S-c00b235 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | the Nightly live red is the likeliest release blocker |
-| S-c488e18 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | RENDER: a small 💢 over an angry villager's head so kids see who is cross |
-| S-d1014a0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a small "⇄ Signpost" chip on Action when both a node and a post are in reach, so the child can pick |
-| S-d48c931 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | a toddler-short version of both lines |
 
 ### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-cb09ee2 | P1 | 11 | WORLD | open | 1 | 2026-12-12 | WORLD: horse trust is earned by the host only (tickHorseTrust is host-gated) — the child cannot win a wild horse's trust in a room; maybe intended, worth an owner look |
 | S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
-| S-88da906 | P1 | 8 | WORLD | open | 1 | 2026-12-10 | tap the 🎯 on the kid map to walk to the target (like the 🐴 stables) |
 | S-a16d815 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
@@ -109,18 +108,20 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6587829 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | locked/broken icons for grade-locked and broken gear rows |
 | S-6e3d993 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | a bought hammer should arrive as a like-new unique row (save migration, ITEMS) |
 
-### ART (4)
+### ART (5)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-281373f | P1 | 9 | ART | open | 1 | 2026-12-13 | fx/world-emitters (LEAD/Grok): with GFX-CAMPFIRE-FX on, its flipbook fire/smoke at campfires is redundant (same-frame A/B: almost no visual difference) — could be skipped |
 | S-54a036b | P1 | 9 | ART | open | 1 | 2026-12-08 | freeze a shared Golden Scene camera/action replay contract for matched visual and frame-time comparison |
 | S-07c7e30 | P1 | 9 | ART | open | 6 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 | S-cbc4ab3 | P1 | 8 | ART | open | 3 | 2026-12-08 | the toddler profile: an icon-only legend (👣 out of the circle) |
 | S-85bb0f8 | P1 | 7 | ART | open | 2 | 2026-12-10 | then L4 follow-up packets: ?regionart=1 preview reading b.mat, near-house surface-art pilot with a phone memory check |
 
-### LIVEOPS (1)
+### LIVEOPS (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-bc1e64f | P1 | 8 | LIVEOPS | open | 1 | 2026-12-10 | 1) S-80aa971 (try 'Restore a family world' on a throwaway room) waits for the owner's OK: it restarts the live server |
+| S-b49193e | P1 | 7 | LIVEOPS | open | 1 | 2026-12-12 | LIVEOPS/COMBAT: other per-state WeakMap runtimes ticked inside withPlayer may share the same bug — grep `new WeakMap<GameState` (ITEMS checked repair.ts only) |
 
 ### Grok (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -128,7 +129,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 123
+## Waiting for the owner (Viktor) — top 40 of 127
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -138,6 +139,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-a447dd3 | ASK | 9 | LEAD | open | 1 | 2026-12-11 | owner: the festival could favour the unskilled more (it now gives them +8 % / −10 %), a design choice, not a bug |
 | S-12f0b19 | ASK | 9 | ITEMS | open | 1 | 2026-12-09 | crafting journal (first craft of each recipe, date, maker) needs a GameState field + save slice: an ITEMS/save-owner call |
 | S-9b3fb75 | ASK | 9 | LEAD | open | 2 | 2026-12-07 | mirror P0 + ASK to GitHub Issues so Viktor sees them on the phone |
+| S-10df78a | ASK | 8 | LEAD | open | 1 | 2026-12-13 | Viktor: check on the iPhone at sunset that the colours feel right and FPS holds |
+| S-88ee3d7 | ASK | 8 | LEAD | open | 1 | 2026-12-13 | Viktor: check FPS on the iPhone on a big meadow (if it drops, ?clouds=0 and tell me — I can make it High/Ultra only) |
 | S-3ece726 | ASK | 8 | LEAD | open | 1 | 2026-12-12 | owner: pick the face A/B/C and report phone speed |
 | S-669e050 | ASK | 8 | LEAD | open | 1 | 2026-12-12 | owner: confirm the CC0 MakeHuman-derived family bodies or name another source, and pick the style |
 | S-37b3627 | ASK | 8 | LEAD | open | 1 | 2026-12-10 | if refusals are common: let a family raise the cap to 8 from the parent menu (owner decision) |
@@ -167,20 +170,18 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
 | S-00b0796 | ASK | 6 | LEAD | open | 1 | 2026-12-12 | owner picks the face A/B/C (hair colours differ) |
+| S-9b48d9a | ASK | 6 | ITEMS | open | 1 | 2026-12-12 | owner (W2-07 list): village fiber/hide stock swings ±40 in a minute — the village production loop may want smoothing so counter prices do not jump 5× |
 | S-275dd5f | ASK | 6 | ITEMS | open | 1 | 2026-12-11 | owner: decide village income (a)/(b) and the raw-price collapse (cap / demand / keep) |
 | S-605d350 | ASK | 6 | LEAD | open | 1 | 2026-12-11 | owner: decide on village self-production (cap / more demand / keep) |
-| S-e1b7d22 | ASK | 6 | LEAD | open | 1 | 2026-12-11 | if a villager looks odd, tell which village and time of day — there is no off-switch yet, add `?npcindiv=0` if the owner wants one |
-| S-eaa7a71 | ASK | 6 | LEAD | open | 1 | 2026-12-11 | owner: with resets gone, treasuries really never refill — option (a) village income matters now |
-| S-3d90151 | ASK | 6 | LEAD | open | 1 | 2026-12-10 | owner brief: village income (a) vs bigger treasuries (b) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 29 | 172 | 1536 |
-| WORLD | 5 | 13 | 372 |
-| COMBAT | 3 | 8 | 241 |
-| ITEMS | 16 | 24 | 381 |
-| ART | 4 | 18 | 244 |
-| AUDIO | 0 | 2 | 41 |
-| LIVEOPS | 1 | 1 | 45 |
-| Grok | 2 | 2 | 158 |
+| LEAD | 27 | 169 | 1611 |
+| WORLD | 5 | 11 | 400 |
+| COMBAT | 3 | 7 | 246 |
+| ITEMS | 16 | 27 | 393 |
+| ART | 5 | 18 | 255 |
+| AUDIO | 0 | 3 | 42 |
+| LIVEOPS | 2 | 2 | 49 |
+| Grok | 2 | 3 | 161 |

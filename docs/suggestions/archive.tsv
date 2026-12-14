@@ -4958,3 +4958,147 @@ S-4fed8af	S-4fed8af	2026-12-12	LEAD	coord/HANDOFF.md:3240	long hair for the moth
 S-3ece726	S-3ece726	2026-12-12	LEAD	coord/HANDOFF.md:3241	owner: pick the face A/B/C and report phone speed
 S-e4c5f45	S-e4c5f45	2026-12-12	LEAD	coord/HANDOFF.md:3241	hide baked sleeves when a jacket is worn
 S-d376d60	S-d376d60	2026-12-12	LEAD	coord/HANDOFF.md:3241	persist the flag in settings instead of the URL once the owner approves
+S-93262e0	S-93262e0	2026-12-12	LIVEOPS	coord/HANDOFF.md:3244	nightly-live (claude5 s2) could add `npm run restore:dry-run:node` — no wrangler, ~35 s
+S-671a38a	S-671a38a	2026-12-12	LIVEOPS	coord/HANDOFF.md:3244	Node /admin/invariants answers err:'token' while the new routes say 'bad_token' — unify on the next room-invariants touch
+S-4b552b9	S-4b552b9	2026-12-12	LIVEOPS	coord/HANDOFF.md:3244	a tiny scripts/restore-node.sh for self-hosters (list/restore by code)
+S-eb60966	S-eb60966	2026-12-12	ITEMS	coord/HANDOFF.md:3245	LEAD: RELEASE-CHECKLIST line 7 could add `tests/e2e/items-*.spec.ts` (PASS on this main except flaky b4-transfer)
+S-8ecb211	S-8ecb211	2026-12-12	ITEMS	coord/HANDOFF.md:3245	a shared e2e helper `openCraftAll(page)` so specs stop depending on the default tab
+S-76f3d05	S-76f3d05	2026-12-12	ITEMS	coord/HANDOFF.md:3245	hud-clear could expose `__tf.hud.closeTop()` for specs
+S-a79c6ed	S-a79c6ed	2026-12-12	ITEMS	coord/HANDOFF.md:3245	two-phone specs need a room-ready helper that waits for both members' first snapshot before any tap
+S-b49193e	S-b49193e	2026-12-12	ITEMS	coord/HANDOFF.md:3247	LIVEOPS/COMBAT: other per-state WeakMap runtimes ticked inside withPlayer may share the same bug — grep `new WeakMap<GameState` (ITEMS checked repair.ts only)
+S-a703eba	S-a703eba	2026-12-12	ITEMS	coord/HANDOFF.md:3247	e2e that use server/dist could rebuild it in beforeAll when the bundle is older than shared/**
+S-a269d0f	S-a269d0f	2026-12-12	ITEMS	coord/HANDOFF.md:3247	RoomSim.advance clamps to 0.5 s per call — tests calling advance(1.2) get 0.5 s (items-h3/fuzz still pass, but the name misleads)
+S-96ff7e8	S-96ff7e8	2026-12-12	LIVEOPS	coord/HANDOFF.md:3250	LEAD: RELEASE-CHECKLIST line 10 can drop «Viktor adds the TF_BUILD_SHA secret» — I'll set it from the first deploy log
+S-4de48ad	S-4de48ad	2026-12-12	LIVEOPS	coord/HANDOFF.md:3250	two simpre slots + several deploys a day can push out the pre-update copy of a rarely played world before the family opens it — copies are made only on open, so a world nobody opened keeps its old copy (OK), but consider 3 slots if deploy frequency grows
+S-af289ae	S-af289ae	2026-12-12	LIVEOPS	coord/HANDOFF.md:3250	nightly-live could run build-id:proof (needs wrangler, ~60 s)
+S-9476043	S-9476043	2026-12-12	ITEMS	coord/HANDOFF.md:3251	a vitest rule could fail on any new `new WeakMap<GameState` in shared/ without a comment saying host-only or per-member
+S-cb09ee2	S-cb09ee2	2026-12-12	ITEMS	coord/HANDOFF.md:3251	WORLD: horse trust is earned by the host only (tickHorseTrust is host-gated) — the child cannot win a wild horse's trust in a room; maybe intended, worth an owner look
+S-ef37fdc	S-ef37fdc	2026-12-12	ITEMS	coord/HANDOFF.md:3253	the scan sees only maps typed `<GameState`; one typed `<object>` and fed the state (travellers.keptTick, host-only today) is not caught — lanes could type such maps with GameState
+S-7011aec	S-7011aec	2026-12-12	ITEMS	coord/HANDOFF.md:3253	same idea for module-level `let` counters in tick code
+S-12743b2	S-12743b2	2026-12-12	LIVEOPS	coord/HANDOFF.md:3254	none new
+S-d3e46e5	S-d3e46e5	2026-12-12	ITEMS	coord/HANDOFF.md:3257	LEAD: release-checklist line 8 (Nightly live) builds dist in CI already — the risk is local runs only
+S-ce510e7	S-ce510e7	2026-12-12	ITEMS	coord/HANDOFF.md:3257	the shared e2e Vite on :4851 died twice today under long runs — a `scripts/e2e-vite.sh` with auto-restart would save reruns
+S-41c2040	S-41c2040	2026-12-12	LIVEOPS	coord/HANDOFF.md:3258	LEAD: hub.ts restoreWorld + room-premigrate.ts got marked LIVEOPS lines — please glance
+S-e4a5ed9	S-e4a5ed9	2026-12-12	LIVEOPS	coord/HANDOFF.md:3258	Agent05's #1036 can close once stage 2 lands
+S-ac36577	S-ac36577	2026-12-12	LIVEOPS	coord/HANDOFF.md:3258	the same copy-check could guard the hourly-ring auto-restore (room-backup)
+S-129d5fd	S-129d5fd	2026-12-12	LIVEOPS	coord/HANDOFF.md:3259	#1036 (Agent05) can be closed: every case is executed and green on main
+S-7023b43	S-7023b43	2026-12-12	LIVEOPS	coord/HANDOFF.md:3259	W2-05 items 5/7 (host/guest reconnect, offline sleeping, two-player restore on the integrated candidate) — wire-two-client-rejoin 4/4 + ack-reconnect 2/2 cover the Hub level; a browser two-phone run is the nightly-live's (d1-live)
+S-2b44342	S-2b44342	2026-12-12	LIVEOPS	coord/HANDOFF.md:3260	CI is on Node 20 (deprecated on runners) while local sessions run 22 — check:fast could warn on node:* APIs newer than 20
+S-adafc77	S-adafc77	2026-12-12	LIVEOPS	coord/HANDOFF.md:3263	ITEMS: fix the caravan fiber/hide quote bound, then I merge
+S-8348a7e	S-8348a7e	2026-12-12	ITEMS	coord/HANDOFF.md:3264	GROK/LEAD: sheets that open outside state.panel (steal-ui, crate-ui, shop-ui?) could set a hud class like panel-open so every chrome rule covers them
+S-04212ae	S-04212ae	2026-12-12	ITEMS	coord/HANDOFF.md:3264	a generic e2e check "the centre of every visible button in an open sheet is topmost" would have caught this in one spec
+S-9b48d9a	S-9b48d9a	2026-12-12	ITEMS	coord/HANDOFF.md:3266	owner (W2-07 list): village fiber/hide stock swings ±40 in a minute — the village production loop may want smoothing so counter prices do not jump 5×
+S-eb1920f	S-eb1920f	2026-12-12	ITEMS	coord/HANDOFF.md:3266	LIVEOPS: rebase W2-02 on this and rerun items-iq4a-catalog
+S-cace989	S-cace989	2026-12-12	LIVEOPS	coord/HANDOFF.md:3267	W2-02 items 5-6 (#337 release gate, workflows) stay LEAD's
+S-7e621c3	S-7e621c3	2026-12-12	LIVEOPS	coord/HANDOFF.md:3267	a vitest that sweeps 1000 room seeds for wood/stone/water access would catch the next terrain change
+S-a579b87	S-a579b87	2026-12-12	LIVEOPS	coord/HANDOFF.md:3267	#1035 (Agent02) can close: the M5 cause is found and fixed
+S-a7ec82f	S-a7ec82f	2026-12-12	LIVEOPS	coord/HANDOFF.md:3269	WORLD: add water access (drinkable shore within N m) once the v1/v2 drink rule is one function
+S-be9d68a	S-be9d68a	2026-12-12	LIVEOPS	coord/HANDOFF.md:3269	the same sweep could check quest-site reachability
+S-fdf5f89	S-fdf5f89	2026-12-13	LIVEOPS	coord/HANDOFF.md:3270	H16: lead-carry-fit is red on every commit where BACK_FRAC ≤ 0 (740d874 was) — keep it > 0 or move the assertion with the tuning
+S-b79218d	S-b79218d	2026-12-13	LIVEOPS	coord/HANDOFF.md:3270	COMBAT: other test files that assert V1_PROVIDER after importing create-game have the same trap
+S-7ebb086	S-7ebb086	2026-12-13	ITEMS	coord/HANDOFF.md:3273	LEAD: a weekly CI job that runs items-* e2e (33 min at 2 workers) would catch the next silent break
+S-b4af7c5	S-b4af7c5	2026-12-13	ITEMS	coord/HANDOFF.md:3273	HERO: no ITEMS spec broke from H16 poses
+S-9d6e5b2	S-9d6e5b2	2026-12-13	LIVEOPS	coord/HANDOFF.md:3274	ITEMS: make Audit B's timing a logged number or op-count compare
+S-ae96c60	S-ae96c60	2026-12-13	LIVEOPS	coord/HANDOFF.md:3274	a lint rule in check:fast: a test file that calls set*Feature/setSpawnProvider must reset it in beforeEach/afterEach
+S-3f3367c	S-3f3367c	2026-12-13	LIVEOPS	coord/HANDOFF.md:3276	WORLD/LEAD: move the 5 manual restores to afterEach and drop their KNOWN_MANUAL lines
+S-8ab1d09	S-8ab1d09	2026-12-13	LIVEOPS	coord/HANDOFF.md:3276	the guard does not see switches set at import time (the #1453 spawn-provider case) — keep a beforeEach there
+S-96949e8	S-96949e8	2026-12-13	LIVEOPS	coord/HANDOFF.md:3276	next: the same scan for module-level let clocks in test files (the lead-save-safe-1 case)
+S-0da8925	S-0da8925	2026-12-13	ITEMS	coord/HANDOFF.md:3277	(1) any other wall-clock «A faster than B» test in the repo deserves the same margin (grep performance.now in tests/)
+S-801d1db	S-801d1db	2026-12-13	LIVEOPS	coord/HANDOFF.md:3278	HERO (Cursor, direct to main): run `npm run check:fast` + the tests that import the file you tune before pushing — tuning constants keeps breaking pinned tests
+S-8dccb56	S-8dccb56	2026-12-13	LIVEOPS	coord/HANDOFF.md:3278	tests should import tuned constants, not copy their values
+S-041d8fa	S-041d8fa	2026-12-13	ITEMS	coord/HANDOFF.md:3280	owner: decision 4 (fiber price jumps)
+S-76d1693	S-76d1693	2026-12-13	ITEMS	coord/HANDOFF.md:3280	the W2-07-HANDOFF hammer row is now marked done (I-H2/I-H3)
+S-f2faa08	S-f2faa08	2026-12-13	LIVEOPS	coord/HANDOFF.md:3281	the card could abort the in-flight fetch on ✕ (AbortController) to save a request
+S-b0af846	S-b0af846	2026-12-13	LIVEOPS	coord/HANDOFF.md:3281	next stages: s-* (COMBAT
+S-46289de	S-46289de	2026-12-13	LIVEOPS	coord/HANDOFF.md:3281	and the b/k/cq/h/r/t/m/o/d/e families
+S-abb7121	S-abb7121	2026-12-13	ITEMS	coord/HANDOFF.md:3283	the exchange gear lots could show the same line (orderbook-lots already passes by)
+S-200ca6f	S-200ca6f	2026-12-13	ITEMS	coord/HANDOFF.md:3283	a 'bought' badge in the bag grid itself if the kids ask which hammer is which
+S-d361a28	S-d361a28	2026-12-13	LIVEOPS	coord/HANDOFF.md:3284	COMBAT: queue a real-time cue behind a one-time tip instead of dropping it
+S-6b72687	S-6b72687	2026-12-13	LIVEOPS	coord/HANDOFF.md:3284	LEAD/COMBAT: per-layer triangle count on HIGH before the phone test
+S-1503eff	S-1503eff	2026-12-13	LIVEOPS	coord/HANDOFF.md:3284	a weekly CI job for these non-lead/non-items specs (none runs them today)
+S-d40dcc0	S-d40dcc0	2026-12-13	LIVEOPS	coord/HANDOFF.md:3284	LEAD: move the level-up banner below the Ride button at ≤ 844 px width
+S-10e7ef1	S-10e7ef1	2026-12-13	LIVEOPS	coord/HANDOFF.md:3286	LEAD applies habitat tri budget
+S-ae9c80c	S-ae9c80c	2026-12-13	LIVEOPS	coord/HANDOFF.md:3286	HERO LOD for the 26k rig
+S-2ddc245	S-2ddc245	2026-12-13	LIVEOPS	coord/HANDOFF.md:3286	perf e2e gates on quality=low (phone tier)
+S-62a6e7d	S-62a6e7d	2026-12-13	LIVEOPS	coord/HANDOFF.md:3286	NPC yard trees share tree LOD
+S-9326d9b	S-9326d9b	2026-12-13	LIVEOPS	coord/HANDOFF.md:3286	add PERF_ATTRIB run to nightly as artifact
+S-c75f3f0	S-c75f3f0	2026-12-13	LIVEOPS	coord/HANDOFF.md:3289	Grok: a cutscene should wait while the chat input has focus (here it swallowed a typed line)
+S-b08dae7	S-b08dae7	2026-12-13	LIVEOPS	coord/HANDOFF.md:3289	COMBAT: inside a dungeon the pike's «deep water» flight leaves the 8 m room by 20–35 m — clamp it to the room (overLeash skips dungeon mobs: «rooms keep their own walls», but there are none in the sim)
+S-f4cc0b1	S-f4cc0b1	2026-12-13	LIVEOPS	coord/HANDOFF.md:3289	ART: R9-sky-sunset-port.png has a heavy purple wash on characters (same on main, seen)
+S-8c46438	S-8c46438	2026-12-13	LIVEOPS	coord/HANDOFF.md:3289	LEAD: the QA button overlaps craft below 400 px width (portrait only today)
+S-efcbecd	S-efcbecd	2026-12-13	LIVEOPS	coord/HANDOFF.md:3291	LEAD: a far billboard ring for the trimmed plants (8–18 m) would bring the look back at ~2 tris each
+S-db81e02	S-db81e02	2026-12-13	LIVEOPS	coord/HANDOFF.md:3291	LEAD/Agent07: npc-yard-tree on the tree LOD to fix t5-village
+S-02b3448	S-02b3448	2026-12-13	LIVEOPS	coord/HANDOFF.md:3291	HERO: rig 25.9k tris
+S-d4caade	S-d4caade	2026-12-13	LIVEOPS	coord/HANDOFF.md:3291	perf gates per tier in data/perf-budget.json instead of numbers inside specs
+S-98cd651	S-98cd651	2026-12-13	LIVEOPS	coord/HANDOFF.md:3292	HERO: run `npm run check:fast` before each direct push and watch the Tests run (the red alarm issue had 17 comments)
+S-5b293b1	S-5b293b1	2026-12-13	LIVEOPS	coord/HANDOFF.md:3292	LIVEOPS next: a static guard in check:fast that fails a root test importing a client module that reaches three
+S-194545a	S-194545a	2026-12-13	LIVEOPS	coord/HANDOFF.md:3293	HERO: run npm run check:fast before direct pushes (now includes this guard)
+S-6197adb	S-6197adb	2026-12-13	LIVEOPS	coord/HANDOFF.md:3293	the same walk could flag root tests that read client/node_modules paths
+S-905487a	S-905487a	2026-12-13	LIVEOPS	coord/HANDOFF.md:3293	CI concurrency: Tests on main is cancelled by every next push — a burst of direct commits leaves main untested for an hour (seen 11:35–12:05)
+S-8d795f6	S-8d795f6	2026-12-13	ITEMS	coord/HANDOFF.md:3294	#06 HUD / Grok: #tf-mount floats over other sheets too — a general rule (hide it while any .sheet is open) belongs in the HUD
+S-489305f	S-489305f	2026-12-13	ITEMS	coord/HANDOFF.md:3294	show the line on the work-order and freight lists too if they ever carry unique items
+S-a070318	S-a070318	2026-12-13	ITEMS	coord/HANDOFF.md:3296	once Viktor answers, ITEMS implements its part the same day (1a/2b/4c are ITEMS or ITEMS+WORLD)
+S-e3a1e88	S-e3a1e88	2026-12-13	ITEMS	coord/HANDOFF.md:3296	WORLD could add its open horse questions to the same docs/decisions folder
+S-31f05b5	S-31f05b5	2026-12-13	LIVEOPS	coord/HANDOFF.md:3298	WORLD: rig-batch could skip hidden-at-build parts by default
+S-ccdca1a	S-ccdca1a	2026-12-13	LIVEOPS	coord/HANDOFF.md:3298	Agent07: a mid-distance segment LOD for drape/proportions (~1.25k)
+S-3915741	S-3915741	2026-12-13	LIVEOPS	coord/HANDOFF.md:3298	ART: a texture face for the npc-far rig (−770)
+S-698a59c	S-698a59c	2026-12-13	LIVEOPS	coord/HANDOFF.md:3298	turn npc-far into a real low-poly LOD, not only fewer calls
+S-00daa27	S-00daa27	2026-12-13	LIVEOPS	coord/HANDOFF.md:3298	a t5-style tris guard for every villager look
+S-6e593fe	S-6e593fe	2026-12-13	LIVEOPS	coord/HANDOFF.md:3300	LEAD: a ?gpu=1 variant of lead-g3-perf-budget (or the phone's default quality = medium)
+S-481ce58	S-481ce58	2026-12-13	LIVEOPS	coord/HANDOFF.md:3300	WORLD+LEAD: an undergrowth tri budget like habitat-budget + 6-tri flowers (−26k)
+S-f36fa85	S-f36fa85	2026-12-13	LIVEOPS	coord/HANDOFF.md:3300	HERO/LEAD: near hero art only in close-ups, mid in the play camera (−~43k/frame with shadows)
+S-3802053	S-3802053	2026-12-13	LIVEOPS	coord/HANDOFF.md:3300	Agent07: the same for the anatomical horses (46.6k each)
+S-350c0af	S-350c0af	2026-12-13	LIVEOPS	coord/HANDOFF.md:3300	LEAD: shrink the shadow cast set at high (206k)
+S-87e8b44	S-87e8b44	2026-12-13	LIVEOPS	coord/HANDOFF.md:3302	WORLD: GLB camp rocks are now the biggest undergrowth part (57 × 320 tris + shadow ≈ 60k) → low-poly LOD or no shadow beyond 40 m
+S-4a430c3	S-4a430c3	2026-12-13	LIVEOPS	coord/HANDOFF.md:3302	LEAD: a ?gpu=1 lead-g3 variant (the phone path is still ungated)
+S-5871a3e	S-5871a3e	2026-12-13	LIVEOPS	coord/HANDOFF.md:3302	HERO/LEAD: hero near art only in close-ups (−~43k/frame)
+S-da7534c	S-da7534c	2026-12-13	LIVEOPS	coord/HANDOFF.md:3305	LEAD: DrawGovernor skips composer frames (`!o.composer`), so High may never drop shadows — verify
+S-44878cf	S-44878cf	2026-12-13	LIVEOPS	coord/HANDOFF.md:3305	LEAD/HERO: hero near art = 11 separate shadow casters → merge limbs per material or torso+legs only (−8…−10)
+S-bcba928	S-bcba928	2026-12-13	LIVEOPS	coord/HANDOFF.md:3305	WORLD: one batch class for the cast (Jacqueline 5, Adam 4 batches)
+S-a98e276	S-a98e276	2026-12-13	LIVEOPS	coord/HANDOFF.md:3305	WORLD/ITEMS: no shadow for small far casters (stones, rocks)
+S-f1b9088	S-f1b9088	2026-12-13	LIVEOPS	coord/HANDOFF.md:3305	LEAD: decide High's budget (lite 150 vs own number / phone default Medium)
+S-3f24309	S-3f24309	2026-12-13	LIVEOPS	coord/HANDOFF.md:3308	LEAD: the 146/150 lite cap predates the iPhone 17 target — decide it from a real ?bench=1 run
+S-016a8f1	S-016a8f1	2026-12-13	LIVEOPS	coord/HANDOFF.md:3308	LEAD/HERO: the hero near art is 20 calls (11 shadow casters) — merging limbs would free room for more shadows
+S-2f70914	S-2f70914	2026-12-13	LIVEOPS	coord/HANDOFF.md:3308	WORLD: the camp main pass is ~140 calls before any shadow — tent 7 / camp-props 6 / cover 12 could each batch
+S-995771c	S-995771c	2026-12-13	LIVEOPS	coord/HANDOFF.md:3308	GFX-1 (ITEMS session) film grade + these shadows should be judged together on a device
+S-0b70c1e	S-0b70c1e	2026-12-13	GFX	coord/HANDOFF.md:3310	GFX-2: dusk/night haze comes from the #tf-grade flat rgba overlay (atmosphere.ts): move the tint into the grade uniforms
+S-ab006cd	S-ab006cd	2026-12-13	GFX	coord/HANDOFF.md:3310	per-time-of-day grade presets (golden hour warmer)
+S-cf17b6f	S-cf17b6f	2026-12-13	GFX	coord/HANDOFF.md:3310	check on a real iPhone whether contrast is right in direct sun
+S-da528aa	S-da528aa	2026-12-13	GFX	coord/HANDOFF.md:3310	desktop composer path shows magenta tree shade in SwiftShader: check on a real Mac GPU
+S-2f8eb68	S-2f8eb68	2026-12-13	GFX	coord/HANDOFF.md:3312	GFX-3: rain is now less gloomy: give rain a cooler/desaturating grade in the tone mapping instead of the overlay
+S-a20091f	S-a20091f	2026-12-13	GFX	coord/HANDOFF.md:3312	per-time-of-day grade (golden hour warmer highlights) via one shared uniform
+S-10df78a	S-10df78a	2026-12-13	GFX	coord/HANDOFF.md:3312	Viktor: check on the iPhone at sunset that the colours feel right and FPS holds
+S-4d1e538	S-4d1e538	2026-12-13	GFX	coord/HANDOFF.md:3312	Cursor (atmosphere.ts owner): the overlay alpha could go up a little now that it no longer hazes
+S-539da35	S-539da35	2026-12-13	LIVEOPS	coord/HANDOFF.md:3313	WORLD/ITEMS: the same fire for player-built campfires (workshop-activity-art 'campfire') — one call to upgradeCampfire
+S-ff84a1e	S-ff84a1e	2026-12-13	LIVEOPS	coord/HANDOFF.md:3313	LEAD: fire light on the family's faces at night is the PointLight only — a warm rim from the fire side would sell it
+S-4f6411d	S-4f6411d	2026-12-13	LIVEOPS	coord/HANDOFF.md:3313	AUDIO lane: a crackle loop near the fire (realistic, CC0) if none plays
+S-59c9d1e	S-59c9d1e	2026-12-13	LIVEOPS	coord/HANDOFF.md:3313	WORLD: clear the pit of grass blades too (one 'grass' instance at 0.8 m)
+S-b19fae5	S-b19fae5	2026-12-13	LIVEOPS	coord/HANDOFF.md:3316	ITEMS: a lit/unlit state (fuel) could drive attachBuiltFire's visibility
+S-ffffb6c	S-ffffb6c	2026-12-13	LIVEOPS	coord/HANDOFF.md:3316	the furnace could get the same embers + a smoke column from its cap while hot (workshop-activity 'hot')
+S-8be352e	S-8be352e	2026-12-13	LIVEOPS	coord/HANDOFF.md:3316	NPC village hearths/braziers (if any) can call createFireFx(scale) the same way
+S-ed2dc41	S-ed2dc41	2026-12-13	GFX	coord/HANDOFF.md:3319	Legendary pile: a few rising gold sparks via the existing GPU particles
+S-81beabd	S-81beabd	2026-12-13	GFX	coord/HANDOFF.md:3319	the beam on the minimap as a dot of the grade colour
+S-d8d6715	S-d8d6715	2026-12-13	GFX	coord/HANDOFF.md:3319	show the item's own icon above the box instead of a cube (sprite, 1 draw)
+S-48e57db	S-48e57db	2026-12-13	GFX	coord/HANDOFF.md:3319	a soft chime when a Masterwork+ pile lands (realistic, needs the audio owner)
+S-4b48f23	S-4b48f23	2026-12-13	LIVEOPS	coord/HANDOFF.md:3320	WORLD: buildings could feed the same layer (footprint ellipses) — skipped here, their foundations already sit in the ground
+S-e592f9e	S-e592f9e	2026-12-13	LIVEOPS	coord/HANDOFF.md:3320	LEAD: once the phone keeps shadows (GFX-SHADOW-KEEP), SUN_FADE_FROM could follow the real shadow camera size
+S-281373f	S-281373f	2026-12-13	LIVEOPS	coord/HANDOFF.md:3320	fx/world-emitters (LEAD/Grok): with GFX-CAMPFIRE-FX on, its flipbook fire/smoke at campfires is redundant (same-frame A/B: almost no visual difference) — could be skipped when ?firefx is on to save CPU and particle budget
+S-88ee3d7	S-88ee3d7	2026-12-13	GFX	coord/HANDOFF.md:3322	Viktor: check FPS on the iPhone on a big meadow (if it drops, ?clouds=0 and tell me — I can make it High/Ultra only)
+S-08f35b5	S-08f35b5	2026-12-13	GFX	coord/HANDOFF.md:3322	let the sky's cloud billboards move at the same speed as the shade
+S-1f607ba	S-1f607ba	2026-12-13	GFX	coord/HANDOFF.md:3322	water could darken under the same clouds (water is a ShaderMaterial: WORLD hook)
+S-9d69545	S-9d69545	2026-12-13	GFX	coord/HANDOFF.md:3322	a little cooler tint inside the shade (sky light) for an even more natural look
+S-3a5c49b	S-3a5c49b	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3325	run `--check` in check:fast
+S-6598d7d	S-6598d7d	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3325	new GFX effects via per-material hooks instead of global chunks
+S-159ac64	S-159ac64	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3325	Cursor: a vitest asserting their fog patches applied
+S-de08d5a	S-de08d5a	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3325	one A/B shot of valley fog with #1514+#1546 merged
+S-ae7e254	S-ae7e254	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3325	migrate atmosphere.ts fog from replace to extend
+S-ee7dca5	S-ee7dca5	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3326	same heap for village storehouses (bigger footprint)
+S-27aa4f7	S-27aa4f7	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3326	art lane: CC0 log/sack meshes for the 4 shapes
+S-85785e2	S-85785e2	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3326	woodpile next to a crate when wood > 99
+S-6c3c907	S-6c3c907	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3326	show crate fill on the minimap tooltip
+S-457f0dd	S-457f0dd	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3326	A/B shot with GFX-5 clouds over a camp with crates
+S-8f93606	S-8f93606	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3328	art lane: real log-pile/sack meshes for the 4 shapes
+S-15aa7bd	S-15aa7bd	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3328	village board tooltip "this pile = stock"
+S-26c6caf	S-26c6caf	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3328	a thin pile when stock is near 0 tells the kids the village needs help (quest hook for STORY)
+S-5166679	S-5166679	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3328	peek* getters in shared (no creating getters in render)
+S-4869f2f	S-4869f2f	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3328	WORLD: comment on PlacedBuild.y for native builds
