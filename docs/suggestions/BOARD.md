@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5361** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4156** distinct after merging repeats (`map.tsv`)
+- **5366** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4158** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 65
-- next (P0) 0 · open 3748 · claimed 2 · done 348 · rejected 32 · dup 2
+- next (P0) 0 · open 3750 · claimed 1 · done 349 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 17:01 | WORLD W94 BOAT-MOORING: rowing boats tied at the pier (#1652) |
+| WORLD | 2026-12-14 17:06 | WORLD: claim W95 MINIMAP-TRAIL (S-0606372) (#1653) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-0606372 | P0 | 10 | WORLD | claimed (WORLD) | 5 | 2026-12-14 | prints show on the minimap as a faint trail for the toddler |
 
 ## P1 by lane
 
@@ -61,6 +60,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
+| S-5aec481 | P1 | 7 | LEAD | open | 2 | 2026-12-14 | a «whose tracks?» card: tap a fresh print → the animal's name and picture |
 | S-f2faa08 | P1 | 7 | LEAD | open | 1 | 2026-12-13 | the card could abort the in-flight fetch on ✕ (AbortController) to save a request |
 | S-fdf5f89 | P1 | 7 | LEAD | open | 1 | 2026-12-13 | H16: lead-carry-fit is red on every commit where BACK_FRAC ≤ 0 (740d874 was) — keep it > 0 or move the assertion with the tuning |
 | S-067a7b0 | P1 | 7 | LEAD | open | 1 | 2026-12-11 | FIN-4: add a v2 autosave with a finished project to the old-save fixtures |
@@ -68,7 +68,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3cab987 | P1 | 7 | LEAD | open | 2 | 2026-12-11 | the same once-hint for the lasso on PC |
 | S-4ce1eee | P1 | 7 | LEAD | open | 2 | 2026-12-11 | left-hand mode check of the ring at 844x390 |
 | S-585f939 | P1 | 7 | LEAD | open | 1 | 2026-12-11 | make H04 executor explicit, freeze joined UV before bakes, no global skin brightening or default change |
-| S-c77c84d | P1 | 7 | LEAD | open | 1 | 2026-12-11 | the rematch tier pips in the ring too. Also: #1340 wrote a non-allowed status word ('dropped') and turned main red for one run — fixed by #1342 ('rejected'); I will use o |
 
 ### WORLD (12)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -177,8 +176,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 155 | 1683 |
-| WORLD | 12 | 26 | 454 |
+| LEAD | 25 | 154 | 1684 |
+| WORLD | 12 | 27 | 455 |
 | COMBAT | 2 | 15 | 251 |
 | ITEMS | 13 | 23 | 403 |
 | ART | 4 | 13 | 267 |

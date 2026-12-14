@@ -10,6 +10,7 @@
  * W88 SHORE-TRACKS: prints also on lake beaches and river banks (snow-tracks-model shoreAt + shared waterAt), with or
  * without the snowline.
  * W90 MUD-TRACKS: in rain and for MUD.dampS after it, open gentle ground (not floors) takes dark mud prints too.
+ * W95 MINIMAP-TRAIL (S-0606372): the family's prints are handed to the minimap (tracks-store.ts) as a faint trail.
  * W93 ANIMAL-TRACKS: the nearest wild land mammals leave their species' slots / paw prints on the same grounds.
  * W92 CART-RUTS: the moving family cart (state.cart) rolls two continuous wheel ruts on the same grounds.
  * W91 PRINT-WEATHERING: a print ages by wearRate — waves wash swash-zone prints out in seconds, rain wears all prints faster.
@@ -20,6 +21,7 @@ import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
 import { waterAt } from '@shared/world/water.ts';
 import { snowlineActive, snowUniform } from '../snowline.ts';
 import { groundFix } from '../mesh-ground.ts';
+import { trail } from './tracks-store.ts';
 import { MUD, TRACKS, dryingFor, washAt, wearRate, muddy, onFloor, printGone, printShade, shoreAt, snowyAt, startWalker, stepWalker, tracksOn, wheelPair, ANIMAL_TRACKS, gaitOf, type Gait, type Ground, type Kind, type Walker } from './snow-tracks-model.ts';
 
 interface Print { x: number; y: number; z: number; t: number; kind: Kind; yaw: number; nx: number; ny: number; nz: number; ground: Ground; age: number; wash: boolean; len: number; size?: readonly [number, number] }
@@ -144,7 +146,7 @@ export class SnowTracks {
     this.stats.clock = this.time;
     this.stats.wet = muddy(this.drying);
     if (!on) {
-      if (this.mesh.count) { this.prints.length = 0; this.head = 0; this.mesh.count = 0; this.stats.prints = 0; }
+      if (this.mesh.count) { this.prints.length = 0; this.head = 0; this.mesh.count = 0; this.stats.prints = 0; trail.dots.length = 0; }
       this.walkers.clear();
       return;
     }
@@ -201,6 +203,7 @@ export class SnowTracks {
   private write(): void {
     this.dirty = false;
     let i = 0;
+    trail.dots.length = 0; // W95: the family's prints for the minimap, oldest first (ring order from the head)
     for (const pr of this.prints) {
       const age = pr.age;
       if (printGone(age)) continue;
@@ -211,7 +214,9 @@ export class SnowTracks {
       this.m.compose(this.p.set(pr.x, pr.y + 0.025, pr.z), this.q, this.s.set(w, 1, l));
       this.mesh.setMatrixAt(i, this.m);
       // fade 1 → 0 as the print melts; tint = the dent's shade
-      this.fade.setX(i, (1 - printShade(age)) / (1 - TRACKS.depth));
+      const fade = (1 - printShade(age)) / (1 - TRACKS.depth);
+      this.fade.setX(i, fade);
+      if (pr.kind !== 'slot' && pr.kind !== 'paw') trail.dots.push({ x: pr.x, z: pr.z, a: fade });
       this.mesh.setColorAt(i, this.c.setRGB(...(pr.ground === 'mud' ? MUD.tint : pr.ground === 'shore' ? TRACKS.shoreTint : TRACKS.snowTint)));
       i++;
     }
