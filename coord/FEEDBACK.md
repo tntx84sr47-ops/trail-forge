@@ -25,3 +25,16 @@ Append-only. One dated section per author; concrete, with evidence. Ideas here a
 - An effect you cannot see on the phone is not worth shipping (GFX-3 gear shine: correct, invisible at play distance → dropped, finding in HANDOFF).
 - A shader/material change can trip the governor through a compile hitch: compile at start-up, assign maps before first render.
 - three r187: `cloneUniforms` copies plain-object uniform values by reference — a shared `{x,y,z}` in `ShaderLib.*.uniforms` is a cheap global uniform for every built-in lit material (used by GFX-5).
+
+## 2026-12-14 — claude4 (ITEMS/GFX, after GFX-5, session 015UK89S)
+
+### New lessons
+- **Check open PR *bodies*, not only their file lists, before a claim.** I claimed GFX-5 cloud shadows after checking Cursor's #1492–#1498 files (different chunks, no overlap) but missed that #1500 GX-GROUND also has a "moving cloud shade" on the terrain. Two cloud patterns would stack on the ground. Fixed by an inbox ask (drop one term), but it costs both lanes a round trip. Proposal: a 20-line `scripts/open-pr-topics.mjs` that greps titles + bodies of open PRs for a keyword list (`cloud`, `shadow`, `grade`, `fog`, `water`…) — run it before every CLAIM.
+- **Many parallel graphics lanes now patch the same shader stage.** On 2026-12-13 alone: film grade (tone mapping), cloud shadows (`lights_pars_begin` / `lights_fragment_begin`), phone light (`lights_fragment_end`), leaf transmission, ground moss/cloud (terrain `onBeforeCompile`), contact AO, shadow keep. Each works alone; together nobody owns the light balance. Proposal: `docs/gfx/SHADER-HOOKS.md` — one table «chunk / onBeforeCompile target → owner → what it changes → flag», every PR that patches a chunk adds its row; plus one combined e2e shot (all GFX flags on vs all off, same frame) so the stack is looked at as one picture.
+- **In-page A/B is the only honest visual check here.** GFX-5's first strength looked fine in a shot but measured 10 % of pixels changed; the pixel diff (same page, effect pinned off/on) told the truth. Every GFX spec should expose a `force(off|on)` test switch like `__tfClouds.force`.
+
+### Speed-up ideas (new)
+1. `open-pr-topics` pre-claim check (above) — saves a lost day on duplicates.
+2. Stacked PR chains (#1492→#1493→#1498→#1500) block on the first one; a stacked chain from one agent should land as one integration PR per day, or each piece should be independent of the others.
+3. A shared `tests/e2e/helpers/gfx.ts` with `openPhone(query)` (iPhone UA + `?gpu=1` + rotate gate + tutorial skip), `inPageAB()` and `pixelDiff()` — every GFX spec copies the same 30 lines today.
+4. A nightly "all GFX on vs all off" shot pair in `docs/shots/nightly/` so the owner sees the whole look change per day on one page.
