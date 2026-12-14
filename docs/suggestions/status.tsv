@@ -659,3 +659,4 @@ date	id	status	by	target	note
 2026-12-14	S-7e39a1e	done	COMBAT		already in data/recipes.json: bow = 3 wood + 4 fibre at the workbench, arrows = wood + stone (flint) + fibre; no feather item exists (ITEMS data) — closed
 2026-12-14	MAP-LAIRS	done	COMBAT		open-world boss lairs on the v2 world map (adult + child) with their state
 2026-12-14	MAP-LAIRS-2	claimed	claude5	COMBAT	a child taps a lair mark on the world map → walks to stand at the lair edge (outside the arena trigger); known lairs on the minimap within its range
+2026-12-14	S-b8fe868	claimed	WORLD		claude3 (elegant-bell) W82: the ferry waits alongside the pier deck (a berth beside its water end, parallel to it), not through the deck (FIN-3 acceptance defect 08-boat)
