@@ -100,3 +100,49 @@ export function puffCentre(s: Summit, seed: readonly number[], st: CapState, win
 
 /** Puff billboard radius (m): big soft blobs; the lower, outer ones a bit smaller. */
 export const puffRadius = (seed: readonly number[]): number => 22 + 20 * (seed[2] ?? 0.5) * (1 - 0.4 * (seed[1] ?? 0.5));
+
+/* ---- GFX-PEAK-CLOUDS-2: lightning inside the storm caps ----------------------------------------------------------- */
+
+/** Silent in-cloud lightning: one glow every GLOW_GAP_MIN..GLOW_GAP_MAX s, each a 0.6 s flicker (as seen from afar). */
+export const GLOW_GAP_MIN = 4;
+export const GLOW_GAP_MAX = 12;
+export const GLOW_LEN = 0.6;
+/** Glow light falls off over this many metres from the lit puff (a cap is ~150 m across: one part of it lights up). */
+export const GLOW_REACH = 45;
+
+const hash01 = (i: number, salt: number): number => {
+  let h = (Math.imul(i | 0, 374761393) + Math.imul(salt, 668265263)) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0;
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+
+/** Seconds of quiet before glow number i. */
+export const glowGap = (i: number): number => GLOW_GAP_MIN + (GLOW_GAP_MAX - GLOW_GAP_MIN) * hash01(i, 11);
+
+/** 0..1 how much in-cloud lightning the cap's darkness allows: only storm caps (dark ≥ ~0.75), none in plain rain. */
+export const glowAllowed = (dark: number): number => Math.max(0, Math.min(1, (dark - 0.68) / 0.08));
+
+/** Flicker envelope of one in-cloud glow (t = s since it began): three uneven pulses, softer than a ground strike. */
+export function glowEnvelope(t: number): number {
+  if (t < 0 || t > GLOW_LEN) return 0;
+  if (t < 0.06) return 0.9;
+  if (t < 0.13) return 0.25;
+  if (t < 0.21) return 1;
+  if (t < 0.27) return 0.35;
+  if (t < 0.36) return 0.7;
+  return 0.7 * Math.pow(1 - (t - 0.36) / (GLOW_LEN - 0.36), 2);
+}
+
+/** Which summit and puff glow number i lights: a shown puff (threshold below `amount`) in the middle of the stack. */
+export function pickGlow(i: number, summits: number, seeds: ArrayLike<number>, amount: number): { summit: number; puff: number } | null {
+  if (summits <= 0) return null;
+  const summit = Math.floor(hash01(i, 23) * summits) % summits;
+  const start = Math.floor(hash01(i, 37) * PUFFS);
+  for (let k = 0; k < PUFFS; k++) {
+    const p = (start + k) % PUFFS;
+    const o = (summit * PUFFS + p) * 4;
+    const h = seeds[o + 2] ?? 0, w = seeds[o + 3] ?? 1;
+    if (w < amount && h > 0.2 && h < 0.8) return { summit, puff: p };
+  }
+  return null;
+}

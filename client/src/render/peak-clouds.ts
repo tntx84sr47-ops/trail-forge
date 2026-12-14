@@ -7,17 +7,22 @@
 import * as THREE from 'three';
 import { fx } from './fx.ts';
 import { windU } from './wind.ts';
-import { capTarget, easeCap, findSummits, peakCloudsOn, puffSeeds, PUFFS, MAX_SUMMITS, type CapState, type Summit } from './peak-clouds-model.ts';
+import {
+  capTarget, easeCap, findSummits, glowAllowed, glowEnvelope, glowGap, GLOW_REACH, peakCloudsOn, pickGlow, puffCentre, puffSeeds, PUFFS,
+  MAX_SUMMITS, type CapState, type Summit,
+} from './peak-clouds-model.ts';
 
 const VERT = /* glsl */ `
   attribute vec4 aSum; // xyz = top, w = mean slope
   attribute vec4 aSeed;
   uniform float uTime, uBase, uSpread, uHeight, uBanner, uAmount, uFogDensity, uHug;
   uniform vec2 uWind;
+  uniform vec4 uGlow; // GFX-PEAK-CLOUDS-2: xyz = lit puff, w = in-cloud lightning now
   varying vec2 vUv;
   varying float vA;
   varying float vFog;
   varying float vSeed;
+  varying float vGlow;
   void main() {
     float ang = aSeed.x * 6.2831853 + uTime * 0.01;
     float rad = sqrt(aSeed.y) * uSpread;
@@ -36,16 +41,18 @@ const VERT = /* glsl */ `
     vFog = 1.0 - exp(-fd * fd);
     vUv = position.xy;
     vSeed = aSeed.w;
+    vGlow = uGlow.w * exp(-length(c - uGlow.xyz) / ${GLOW_REACH.toFixed(1)});
     gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
   }
 `;
 const FRAG = /* glsl */ `
-  uniform float uDay, uDark;
+  uniform float uDay, uDark, uFlash;
   uniform vec3 uFogColor;
   varying vec2 vUv;
   varying float vA;
   varying float vFog;
   varying float vSeed;
+  varying float vGlow;
   float pcHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float pcNoise(vec2 p) {
     vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
@@ -62,7 +69,13 @@ const FRAG = /* glsl */ `
     vec3 top = vec3(1.0, 0.98, 0.95) * day * (1.0 - 0.9 * uDark); // linear: the colour-space step brightens greys a lot
     vec3 bot = mix(vec3(0.55, 0.60, 0.68), vec3(0.11, 0.12, 0.14), uDark) * day;
     vec3 col = mix(bot, top, lit * (1.0 - uDark * 0.55));
-    col = mix(col, uFogColor, vFog * 0.6);
+    // GFX-PEAK-CLOUDS-2: a ground strike (fx.flash) lights every cap; in-cloud lightning lights the puffs round one point from inside
+    vec3 bolt = vec3(0.82, 0.86, 1.0);
+    col += bolt * uFlash * 0.5 * (0.45 + 0.55 * lit);
+    col += bolt * vGlow * (1.0 + 0.9 * n) * (1.0 - 0.3 * lit);
+    // the haze dims at dusk / night and under a storm sky (a fixed light haze turned dark storm caps pale grey at dusk)
+    vec3 haze = uFogColor * mix(0.18, 1.0, uDay) * (1.0 - 0.55 * uDark);
+    col = mix(col, haze, vFog * 0.6);
     gl_FragColor = vec4(col, a * vA * 0.85);
     #include <colorspace_fragment>
   }
@@ -81,9 +94,19 @@ export class PeakClouds {
     uBase: { value: 0 }, uSpread: { value: 40 }, uHeight: { value: 26 }, uBanner: { value: 70 }, uAmount: { value: 0 },
     uFogDensity: { value: 0 }, uHug: { value: 0 }, uWind: { value: new THREE.Vector2(1, 0) }, uDay: fx.day, uDark: { value: 0 },
     uFogColor: { value: this.fogColor },
+    uFlash: fx.flash, uGlow: { value: new THREE.Vector4(0, 0, 0, 0) },
   };
+  private seeds: Float32Array;
+  private glowI = 0;
+  private glowWait = 2;
+  private glowT = 1e9;
+  private glowPos = { x: 0, y: 0, z: 0 };
   /** For specs (window.__tfPeakClouds). */
-  readonly info = { summits: [] as Summit[], amount: 0, base: 0, puffs: 0, force: null as string | null, hidden: false, tune: null as Partial<CapState> | null };
+  readonly info = {
+    summits: [] as Summit[], amount: 0, base: 0, puffs: 0, force: null as string | null, hidden: false, tune: null as Partial<CapState> | null,
+    /** GFX-PEAK-CLOUDS-2: in-cloud lightning now (0..1), how many glows so far, where; glowForce pins it for specs */
+    glow: 0, glows: 0, glowAt: null as { x: number; y: number; z: number } | null, glowForce: null as number | null,
+  };
 
   private scene: THREE.Scene;
 
@@ -94,7 +117,8 @@ export class PeakClouds {
     geo.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, -0.5, 0, 0.5, -0.5, 0, -0.5, 0.5, 0, 0.5, 0.5, 0], 3));
     geo.setIndex([0, 1, 2, 2, 1, 3]);
     const n = PUFFS * MAX_SUMMITS;
-    geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(puffSeeds(n), 4));
+    this.seeds = puffSeeds(n);
+    geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(this.seeds, 4));
     this.sumAttr = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
     geo.setAttribute('aSum', this.sumAttr);
     geo.instanceCount = 0;
@@ -141,5 +165,32 @@ export class PeakClouds {
     this.info.amount = u.uAmount.value;
     this.info.base = this.st.base;
     this.info.puffs = this.mesh.visible ? this.summits.length * PUFFS : 0;
+    this.stepGlow(dt);
+  }
+
+  /** GFX-PEAK-CLOUDS-2: schedule the silent in-cloud glows of storm caps (none in rain, clear or fog). */
+  private stepGlow(dt: number): void {
+    const d = Math.max(0, Math.min(dt, 0.25));
+    const allow = this.mesh.visible ? glowAllowed(this.st.dark) : 0;
+    if (allow > 0) {
+      this.glowT += d;
+      this.glowWait -= d;
+      if (this.glowWait <= 0) {
+        this.glowI++;
+        this.glowWait = glowGap(this.glowI);
+        const pick = pickGlow(this.glowI, this.summits.length, this.seeds, this.u.uAmount.value);
+        if (pick) {
+          const o = (pick.summit * PUFFS + pick.puff) * 4;
+          const w = this.u.uWind.value;
+          this.glowPos = puffCentre(this.summits[pick.summit]!, Array.from(this.seeds.subarray(o, o + 4)), this.st, { x: w.x, z: w.y }, fx.time.value);
+          this.glowT = 0;
+          this.info.glows++;
+          this.info.glowAt = this.glowPos;
+        }
+      }
+    } else this.glowT = 1e9;
+    const g = this.info.glowForce ?? glowEnvelope(this.glowT) * allow;
+    this.u.uGlow.value.set(this.glowPos.x, this.glowPos.y, this.glowPos.z, g);
+    this.info.glow = g;
   }
 }
