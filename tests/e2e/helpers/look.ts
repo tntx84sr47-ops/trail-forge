@@ -76,3 +76,11 @@ export function freeView(page: Page, at: { x: number; y: number; z: number }, di
     [at, dist, up, aimUp] as const,
   );
 }
+
+/**
+ * Shots only: hides the one-off overlays that pop up on their own timers and cover a shot (toasts, the "Install the
+ * game" PWA hint) with one style tag, so they cannot appear between cleanUi and the screenshot.
+ */
+export function hideOneOffs(page: Page) {
+  return page.addStyleTag({ content: '#toast,#toastStack,.toast-item,#pwaHint{display:none!important}' });
+}
