@@ -702,3 +702,4 @@ date	id	status	by	target	note
 2026-12-14	S-0606372	claimed	WORLD		claude3 (elegant-bell) W95 MINIMAP-TRAIL: the family's fresh footprints / hoof prints / cart ruts show on the round minimap as a faint dotted trail that fades with the prints
 2026-12-14	S-0606372	done	WORLD		claude3 W95 MINIMAP-TRAIL: the family's fresh prints (hero, members, horses, cart; not wild animals) show on the round minimap as a faint cream dotted trail that fades with them
 2026-12-14	W96-TRACKS-CHIP	claimed	WORLD		claude3 (elegant-bell) W96 (my W93 Suggestion 1): standing by fresh animal tracks shows a RU/EN chip «Чьи следы?» — the animal (emoji + name) and an arrow the way it went
+2026-12-14	W96-TRACKS-CHIP	done	WORLD		claude3 W96: within 2.5 m of fresh wild-animal tracks a RU/EN chip names the animal (emoji + «Следы оленя» / «Deer tracks») with an arrow the way it went

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5366** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4158** distinct after merging repeats (`map.tsv`)
+- **5371** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4161** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 65
-- next (P0) 0 · open 3750 · claimed 1 · done 349 · rejected 32 · dup 2
+- next (P0) 0 · open 3753 · claimed 1 · done 349 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 17:24 | WORLD W95 MINIMAP-TRAIL: footprints as a faint trail on the minimap (#1654) |
+| WORLD | 2026-12-14 17:31 | WORLD: claim W96 TRACKS-CHIP + inbox note (v1 minimap lake disc vs real shore) (#1655) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 154 | 1684 |
-| WORLD | 12 | 27 | 455 |
+| LEAD | 25 | 153 | 1686 |
+| WORLD | 12 | 29 | 454 |
 | COMBAT | 2 | 15 | 251 |
-| ITEMS | 13 | 23 | 403 |
-| ART | 4 | 13 | 267 |
+| ITEMS | 13 | 23 | 404 |
+| ART | 4 | 12 | 268 |
 | AUDIO | 0 | 2 | 46 |
 | LIVEOPS | 2 | 3 | 49 |
 | Grok | 2 | 3 | 165 |
