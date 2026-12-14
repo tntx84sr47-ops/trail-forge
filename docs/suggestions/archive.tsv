@@ -5182,3 +5182,7 @@ S-722b7c9	S-722b7c9	2026-12-14	WORLD	coord/HANDOFF.md:3352	WORLD: the same bolla
 S-40a6759	S-40a6759	2026-12-14	WORLD	coord/HANDOFF.md:3352	WORLD: the ferryman could wave / call «All aboard!» (RU «Отплываем!») 5 s before it casts off
 S-e768936	S-e768936	2026-12-14	WORLD	coord/HANDOFF.md:3354	WORLD: the kid could walk the plank: snap the boarding walk to the plank line so the hero steps over it instead of floating
 S-1564c55	S-1564c55	2026-12-14	WORLD	coord/HANDOFF.md:3354	WORLD: hide the plank and ropes on phones in Low quality if a frame budget needs it (1 call)
+S-0c8946f	S-0c8946f	2026-12-14	WORLD	coord/HANDOFF.md:3359	roads as thin lines on the minimap (it shows none today, the world map does)
+S-c973f6b	S-c973f6b	2026-12-14	WORLD	coord/HANDOFF.md:3359	the river ribbons too (v2)
+S-dd2a505	S-dd2a505	2026-12-14	WORLD	coord/HANDOFF.md:3359	a north tick on the bronze rim (the minimap turns with you, children lose north)
+S-dedebdb	S-dedebdb	2026-12-14	WORLD	coord/HANDOFF.md:3359	a tiny scale bar («50 m») under the minimap for the adults
