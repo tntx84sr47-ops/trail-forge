@@ -655,3 +655,6 @@ date	id	status	by	target	note
 2026-12-14	S-235cd70	claimed	claude5	COMBAT	calm marks project with the camera matrix of this frame (the rig moves the camera before render)
 2026-12-14	MAP-LAIRS	claimed	claude5	COMBAT	the 5 open-world boss lairs on the world map (v2 + kid map): known after the region is reached, state wild / calmed xN / resting / awake now
 2026-12-14	S-88da906	done	WORLD		claude3 W81: a tap on a 🎯 straw target on the kid map (v1 + v2) walks the child to stand 4 m in front of it, village side (map-straw.ts strawHits + map-v2.ts tap), PR follows the claim #1567
+2026-12-14	S-235cd70	done	COMBAT		calm marks refresh the camera matrices before projecting (the rig moved the camera this frame)
+2026-12-14	S-7e39a1e	done	COMBAT		already in data/recipes.json: bow = 3 wood + 4 fibre at the workbench, arrows = wood + stone (flint) + fibre; no feather item exists (ITEMS data) — closed
+2026-12-14	MAP-LAIRS	done	COMBAT		open-world boss lairs on the v2 world map (adult + child) with their state

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5106** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3984** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 57
-- next (P0) 0 · open 3586 · claimed 2 · done 338 · rejected 32 · dup 2
+- **5121** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **3994** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 131
+- next (P0) 0 · open 3595 · claimed 1 · done 340 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,12 +17,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 08:06 | WORLD claim: MAP-REAL realistic relief base for the world map (#1569) |
+| WORLD | 2026-12-14 08:19 | WORLD W81: tap a 🎯 straw target on the kid map to walk there (#1572) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-13 14:49 | LIVEOPS GFX-CONTACT-AO: contact shade + far tree sun shadows for the phone in one instance |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-13 22:18 | GFX-8: village yards show their stock; fix GFX-7 on village crates (#1566) |
+| ChatGPT/art | 2026-12-14 08:22 | GFX-9: what the player carries shows on the back (1 merged mesh, ?load=0 off) (#1573) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-235cd70 | P0 | 8 | COMBAT | claimed (claude5) | 3 | 2026-12-11 | COMBAT: check other camera-projection users in boss-render for the same lag after a teleport |
 
 ## P1 by lane
 
@@ -58,6 +57,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
+| S-87e3e16 | P1 | 7 | LEAD | open | 2 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b279)_ |
 | S-f2faa08 | P1 | 7 | LEAD | open | 1 | 2026-12-13 | the card could abort the in-flight fetch on ✕ (AbortController) to save a request |
 | S-fdf5f89 | P1 | 7 | LEAD | open | 1 | 2026-12-13 | H16: lead-carry-fit is red on every commit where BACK_FRAC ≤ 0 (740d874 was) — keep it > 0 or move the assertion with the tuning |
 | S-067a7b0 | P1 | 7 | LEAD | open | 1 | 2026-12-11 | FIN-4: add a v2 autosave with a finished project to the old-save fixtures |
@@ -71,21 +71,20 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-71662b0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | extend the sweep to Family mode screens |
 | S-774b9fb | P1 | 7 | LEAD | open | 2 | 2026-12-10 | LEAD: show each family member's best round in the family sheet |
 | S-bb2781b | P1 | 7 | LEAD | open | 2 | 2026-12-10 | kid quest «feed Lakeside 3 times» with a small reward |
-| S-c00b235 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | the Nightly live red is the likeliest release blocker |
 
-### WORLD (5)
+### WORLD (6)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-cb09ee2 | P1 | 11 | WORLD | open | 1 | 2026-12-12 | WORLD: horse trust is earned by the host only (tickHorseTrust is host-gated) — the child cannot win a wild horse's trust in a room; maybe intended, worth an owner look |
 | S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
+| S-5fe79b7 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | an edge arrow on the v1 kid map toward a known lair |
 | S-a16d815 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
-### COMBAT (2)
+### COMBAT (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 
 ### ITEMS (16)
@@ -177,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 28 | 169 | 1612 |
-| WORLD | 5 | 11 | 400 |
-| COMBAT | 2 | 8 | 246 |
+| LEAD | 28 | 169 | 1617 |
+| WORLD | 6 | 11 | 402 |
+| COMBAT | 1 | 8 | 247 |
 | ITEMS | 16 | 26 | 394 |
-| ART | 5 | 18 | 255 |
+| ART | 5 | 18 | 256 |
 | AUDIO | 0 | 3 | 42 |
 | LIVEOPS | 2 | 2 | 49 |
 | Grok | 2 | 3 | 161 |
