@@ -689,3 +689,5 @@ date	id	status	by	target	note
 2026-12-14	W89-FAMILY-TRACKS	done	WORLD		claude3 W89: other family members in a room (state.slices players on foot, not swimming, within 70 m) leave the same footprints as the hero in snow and on shores
 2026-12-14	W90-MUD-TRACKS	claimed	WORLD		claude3 (elegant-bell) W90 (my W89 Suggestion 1): in rain and for 3 min after it, the hero, family members and horses leave mud prints on open ground (not on floors or steep ground), same W87 layer
 2026-12-14	W90-MUD-TRACKS	done	WORLD		claude3 W90: while it rains / storms and for 3 min after, the hero, family members and horses leave brown mud prints on open gentle ground (not on foundations / stairs, steep ground or underwater)
+2026-12-14	W91-PRINT-WEATHERING	claimed	WORLD		claude3 (elegant-bell) W91 (my W90 Suggestions 1+5): beach prints near the waterline are washed out by lake waves and every print wears faster in rain, same W87 layer
+2026-12-15	LAIR-ART-4	claimed	claude5	COMBAT	lair finish flowers grow in during the burst, Breakwood leaves fall wet in rain, a calmed lair keeps a soft idle glow at night (lanterns / glitter / motes)
