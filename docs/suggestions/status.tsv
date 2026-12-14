@@ -681,3 +681,4 @@ date	id	status	by	target	note
 2026-12-14	S-2ffc5fb	claimed	WORLD		claude3 (elegant-bell) W87 SNOW-TRACKS: hero / players / horses leave fading footprints and hoof prints in the snow above the live snowline (new render/world2/snow-tracks*.ts)
 2026-12-14	LAIR-ART-2	done	COMBAT		a lair landmark comes alive while its boss is awake; known lairs as far silhouettes 260–700 m
 2026-12-14	S-2ffc5fb	done	WORLD		claude3 W87: above the live snowline the hero and nearby horses leave footprints / hoof prints that lie on the slope and fade over ~2.5 min (render/world2/snow-tracks*.ts, 1 draw while prints exist)
+2026-12-14	W88-SHORE-TRACKS	claimed	WORLD		claude3 (elegant-bell) W88 (my W87 Suggestion 1): footprints and hoof prints on lake beaches and muddy river banks (dry ground within 2.5 m of water), same W87 layer
