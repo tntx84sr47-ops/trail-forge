@@ -148,7 +148,7 @@ const hash = (i: number, k: number) => {
  * every device shows the same motion and a frame skip never bunches the particles. `y` is metres above the ground
  * under (x, z); `b` is brightness 0..1 (twinkle / fade).
  */
-export function lairFxAt(a: LairArt, i: number, t: number, wind = 0): { x: number; z: number; y: number; b: number } {
+export function lairFxAt(a: LairArt, i: number, t: number, wind = 0, wet = false): { x: number; z: number; y: number; b: number } {
   const w = Math.max(0, Math.min(1.5, Number.isFinite(wind) ? wind : 0)); // state.wind (~0.05..0.8), along +x
   const fx = LAIR_FX[a.id];
   const r1 = hash(i, 1);
@@ -170,16 +170,18 @@ export function lairFxAt(a: LairArt, i: number, t: number, wind = 0): { x: numbe
       return { x: a.centre.x + Math.sin(ang) * rad, z: a.centre.z + Math.cos(ang) * rad, y: 0.6 + r3 * 1.2 + Math.sin(t * 0.3 + r1 * 7) * 0.25, b: 0.7 + 0.3 * Math.sin(t * 0.4 + r3 * 6) };
     }
     case 'fall': {
-      // leaves and bark chips falling around the windfall, fluttering; each loops on its own 5–8 s cycle
-      const T = 5 + r3 * 3;
+      // leaves and bark chips falling around the windfall, fluttering; each loops on its own 5–8 s cycle.
+      // LAIR-ART-4: wet (rain / storm) leaves are heavy — they fall about twice as fast, nearly straight, and darker
+      const T = wet ? 2.4 + r3 * 1.4 : 5 + r3 * 3;
+      const sway = wet ? 0.18 : 0.7;
       const u = (t / T + r1) % 1;
       const ang = r2 * Math.PI * 2;
       const rad = 1 + r1 * a.radius * 0.45;
       return {
-        x: a.heart.x + Math.sin(ang) * rad + Math.sin(t * 2.1 + r3 * 9) * 0.7,
-        z: a.heart.z + Math.cos(ang) * rad + Math.cos(t * 1.7 + r2 * 9) * 0.7,
+        x: a.heart.x + Math.sin(ang) * rad + Math.sin(t * 2.1 + r3 * 9) * sway,
+        z: a.heart.z + Math.cos(ang) * rad + Math.cos(t * 1.7 + r2 * 9) * sway,
         y: 9 * (1 - u),
-        b: u < 0.9 ? 1 : (1 - u) * 10,
+        b: (u < 0.9 ? 1 : (1 - u) * 10) * (wet ? 0.55 : 1),
       };
     }
     case 'glitter': {
@@ -226,4 +228,34 @@ export function lairBurstAt(a: LairArt, i: number, age: number, gentleWorld: boo
   const y = gentleWorld ? 0.8 + ease * (1.5 + r3 * 4) + Math.sin(age * 3 + r1 * 9) * 0.15 : Math.max(0.05, (1.5 + r3 * 2.5) * Math.sin(Math.PI * Math.min(1, u * 1.6)) * (1 - u * 0.5));
   const b = age >= BURST_SEC ? 0 : Math.min(1, u * 8) * (1 - u);
   return { x: a.heart.x + Math.sin(ang) * rad, z: a.heart.z + Math.cos(ang) * rad, y, b };
+}
+
+/** LAIR-ART-4: night as the lantern lights see it (render/lantern-lights-pure.ts uses the same window). */
+export const lairNight = (tod: number): boolean => tod < 0.23 || tod > 0.77;
+
+/** LAIR-ART-4: a calmed lair's soft night life — points around its heart (fireflies; frost motes at the Elk). */
+export const IDLE_N = 24;
+
+/** LAIR-ART-4: idle point `i` at time `t`: a slow wander around the heart with a firefly blink (closed form). */
+export function lairIdleAt(a: LairArt, i: number, t: number): { x: number; z: number; y: number; b: number } {
+  const r1 = hash(i, 21);
+  const r2 = hash(i, 22);
+  const r3 = hash(i, 23);
+  const ang = r1 * Math.PI * 2 + Math.sin(t * 0.13 + r2 * 7) * 0.9;
+  const rad = 2 + r2 * 6 + Math.sin(t * 0.21 + r3 * 5) * 1.2;
+  const blink = Math.sin(t * (0.8 + r3 * 0.9) + r1 * 30);
+  return {
+    x: a.heart.x + Math.sin(ang) * rad,
+    z: a.heart.z + Math.cos(ang) * rad,
+    y: 0.5 + r3 * 2 + Math.sin(t * 0.5 + r1 * 11) * 0.35,
+    b: blink > 0.3 ? (blink - 0.3) / 0.7 : 0,
+  };
+}
+
+/** LAIR-ART-4: how far the peace flowers have grown (0..1) — rising through the 4 s burst, staggered per tuft by `delay` 0..1. */
+export function flowerGrow(burstAge: number, delay: number): number {
+  if (!Number.isFinite(burstAge) || burstAge >= BURST_SEC) return 1;
+  const u = Math.max(0, burstAge / BURST_SEC);
+  const k = Math.max(0, Math.min(1, (u * 1.6 - delay * 0.6) / 0.7));
+  return k * k * (3 - 2 * k);
 }

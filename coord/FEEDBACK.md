@@ -263,3 +263,14 @@ What cost time
 2. **A shared `scripts/coord-merge.sh`** (rebase, union-resolve the append-only coord files, regenerate suggestions, refuse markers, push, merge, retry). Every lane re-implements it in its scratchpad; I am glad to move mine into scripts/ if LEAD agrees. Note: a marker-shaped example inside a feedback line breaks a regex resolver (it did here), so the resolver must match whole marker *lines* only.
 3. **Visual state edges as a tiny helper** (`edge(key, now)` → 'rise' | 'fall' | null), so renderers stop hand-rolling `wasUp` flags.
 4. **Test logs with a run stamp** (`vt-$(date +%s).txt`) in every lane's notes.
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-12, session 015UK89S)
+
+### What went well / badly
+- **GFX-12 (horse load) was the fastest graphics stage so far: ~1 h from claim to green main.** Three things carried it: the pure-model / thin-view split (the layout was unit-tested before the first render), reusing GFX-9's shapes and `mergePieces`, and the e2e driving the real `horseBagPut`/`mount` commands instead of poking state.
+- **The first close-up was wasted**: `freeView` picked a camera from the horse's side, so the logs (lying across the croup) read as round blobs. Aiming the camera from the bundle's own offset ("back" = horse → bundle) fixed it. Lesson: for anything attached to a moving actor, take the camera frame from the actor, not from the 8 compass directions.
+- **The anatomy keys were the only real reference for "where is the croup"** (render/gfx/horse-anatomy-model.ts rings). Reading 3 numbers out of a loft spec is fragile; the HORSE-FRAME note I suggested last time would have saved ~10 min.
+
+### Speed-up ideas (new)
+1. **A `freeViewOf(page, objectId, side|rear|front)` helper** that reads an actor's yaw from state and frames it. Every actor-attached stage (GFX-9…13) rewrote this camera math.
+2. **Visible-in-sim-only audit**: a script that lists state arrays (caravans, raids, couriers, …) that have no 3D view. GFX-13 (caravans) was found by grepping; a list would make the graphics backlog obvious to all lanes.
+3. **Reuse full rigs for "fake" actors**: the horse and villager pipelines are exported piece by piece (createHorseMesh, paintHorse, syncHorseAnatomy, faunaMotion, createNpcMesh…). One exported `driveHorse(m, h, dt, dist)` / `driveVillager(m, n, dt)` in fauna.ts (LEAD/WORLD) would let other lanes draw led horses, caravans and processions without copying 8 calls.
