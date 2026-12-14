@@ -5191,3 +5191,6 @@ S-a3df30d	S-a3df30d	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	a heavier walk wh
 S-6fe1330	S-6fe1330	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	the pack on the horse's back when mounted (PACK_SPEED_MOUNTED)
 S-567da29	S-567da29	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	a village-coloured cloth tag on the crate (from → to) so a family sees which route a pack is for
 S-1769e82	S-1769e82	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3361	the "state without a view" audit script (FEEDBACK)
+S-f542659	S-f542659	2026-12-14	WORLD	coord/HANDOFF.md:3362	WORLD: the existing ferry bell could ring once at the call, only if the owner wants (no new sound)
+S-9db77e1	S-9db77e1	2026-12-14	WORLD	coord/HANDOFF.md:3362	LEAD/QA: a CI check that fails a PR touching coord/*.md with conflict markers (FEEDBACK.md had 6 on main)
+S-40fabad	S-40fabad	2026-12-14	WORLD	coord/HANDOFF.md:3362	WORLD: the same call on the map ferry counter («now!» → «leaving!»)

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5192** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4035** distinct after merging repeats (`map.tsv`)
+- **5195** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4038** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 58
-- next (P0) 0 · open 3630 · claimed 2 · done 345 · rejected 32 · dup 2
+- next (P0) 0 · open 3633 · claimed 1 · done 346 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-40a6759 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: the ferryman could wave / call «All aboard!» (RU «Отплываем!») 5 s before it casts off _(maybe done: 5bb8c275)_ |
 
 ## P1 by lane
 
@@ -129,7 +128,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 127
+## Waiting for the owner (Viktor) — top 40 of 128
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -169,16 +168,16 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
+| S-f542659 | ASK | 6 | WORLD | open | 1 | 2026-12-14 | WORLD: the existing ferry bell could ring once at the call, only if the owner wants (no new sound) |
 | S-00b0796 | ASK | 6 | LEAD | open | 1 | 2026-12-12 | owner picks the face A/B/C (hair colours differ) |
 | S-9b48d9a | ASK | 6 | ITEMS | open | 1 | 2026-12-12 | owner (W2-07 list): village fiber/hide stock swings ±40 in a minute — the village production loop may want smoothing so counter prices do not jump 5× |
 | S-275dd5f | ASK | 6 | ITEMS | open | 1 | 2026-12-11 | owner: decide village income (a)/(b) and the raw-price collapse (cap / demand / keep) |
-| S-605d350 | ASK | 6 | LEAD | open | 1 | 2026-12-11 | owner: decide on village self-production (cap / more demand / keep) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 26 | 165 | 1630 |
-| WORLD | 9 | 15 | 415 |
+| LEAD | 26 | 165 | 1631 |
+| WORLD | 9 | 15 | 416 |
 | COMBAT | 1 | 11 | 248 |
 | ITEMS | 16 | 23 | 398 |
 | ART | 4 | 18 | 258 |

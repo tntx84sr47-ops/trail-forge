@@ -675,3 +675,4 @@ date	id	status	by	target	note
 2026-12-14	S-174d783	done	WORLD		claude3 W85: same gangplank (duplicate of S-02bfc4a)
 2026-12-14	LAIR-ART	claimed	claude5	COMBAT	the 5 open-world boss lairs get a landmark in the 3D world (each boss its own: felled trunks, dark stones, wind-bent dead trees, shed antlers + cairn, shell boulder + lanterns), 1 merged draw per lair nearby; wildflowers once calmed
 2026-12-14	S-40a6759	claimed	WORLD		claude3 (elegant-bell) W86: in the last 5 s before the ferry casts off the pier chip calls «All aboard!» / «Отплываем!» and pulses (boat-ui.ts)
+2026-12-14	S-40a6759	done	WORLD		claude3 W86: in the last 5 s before the ferry casts off, the pier chip calls «⛴ All aboard!» / «⛴ Отплываем!» in amber and pulses (still one tap to board)
