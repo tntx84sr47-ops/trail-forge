@@ -9,6 +9,7 @@
  * W89: the other family members in a room (state.slices) leave footprints like the hero.
  * W88 SHORE-TRACKS: prints also on lake beaches and river banks (snow-tracks-model shoreAt + shared waterAt), with or
  * without the snowline.
+ * W90 MUD-TRACKS: in rain and for MUD.dampS after it, open gentle ground (not floors) takes dark mud prints too.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
@@ -16,13 +17,15 @@ import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
 import { waterAt } from '@shared/world/water.ts';
 import { snowlineActive, snowUniform } from '../snowline.ts';
 import { groundFix } from '../mesh-ground.ts';
-import { TRACKS, printGone, printShade, shoreAt, snowyAt, startWalker, stepWalker, tracksOn, type Kind, type Walker } from './snow-tracks-model.ts';
+import { MUD, TRACKS, dryingFor, muddy, onFloor, printGone, printShade, shoreAt, snowyAt, startWalker, stepWalker, tracksOn, type Ground, type Kind, type Walker } from './snow-tracks-model.ts';
 
-interface Print { x: number; y: number; z: number; t: number; kind: Kind; yaw: number; nx: number; ny: number; nz: number; shore: boolean }
+interface Print { x: number; y: number; z: number; t: number; kind: Kind; yaw: number; nx: number; ny: number; nz: number; ground: Ground }
 
 export class SnowTracks {
   readonly group = Object.assign(new THREE.Group(), { name: 'snow-tracks' });
-  readonly stats = { prints: 0, laid: 0, on: false, snow: 0, shore: 0, steep: 0, dry: 0 };
+  readonly stats = { prints: 0, laid: 0, on: false, snow: 0, shore: 0, mud: 0, steep: 0, dry: 0, floor: 0, wet: false };
+  /** W90: seconds since the last rain (starts dry) */
+  private drying = Infinity;
   /** W88: the world's height / water context (cached per world). */
   private ctx: HeightContext | null = null;
   private ctxKey = '';
@@ -92,6 +95,7 @@ export class SnowTracks {
     const y = game.heightAt(x, z);
     const n = this.normal(game, x, z);
     const snow = snowlineActive() && snowUniform.value.w > 0 && snowyAt(x, y, z, n.y, line, frost);
+    let ground: Ground = 'snow';
     if (!snow) {
       const c = this.water(game);
       const probe = (px: number, pz: number): number | null => {
@@ -101,10 +105,12 @@ export class SnowTracks {
         return game.heightAt(px, pz) < game.waterLevel - 0.05 ? game.waterLevel : null;
       };
       if (n.y < 0.75) { this.stats.steep++; return; } // a steep bank sheds no print
-      if (!shoreAt(x, z, y, probe)) { this.stats.dry++; return; }
-      this.stats.shore++;
+      if (onFloor(x, z, game.state.builds)) { this.stats.floor++; return; } // W90: a floor takes no print
+      if (shoreAt(x, z, y, probe)) { ground = 'shore'; this.stats.shore++; }
+      else if (this.stats.wet && n.y >= MUD.minUp && probe(x, z) === null) { ground = 'mud'; this.stats.mud++; }
+      else { this.stats.dry++; return; }
     } else this.stats.snow++;
-    const pr: Print = { x, y: y + groundFix(this.terrain, game.heightAt, x, z), z, t: this.time, kind, yaw, nx: n.x, ny: n.y, nz: n.z, shore: !snow };
+    const pr: Print = { x, y: y + groundFix(this.terrain, game.heightAt, x, z), z, t: this.time, kind, yaw, nx: n.x, ny: n.y, nz: n.z, ground };
     if (this.prints.length < TRACKS.cap) this.prints.push(pr);
     else this.prints[this.head] = pr;
     this.head = (this.head + 1) % TRACKS.cap;
@@ -125,6 +131,8 @@ export class SnowTracks {
     const on = tracksOn(this.search, st.quality, st.batterySaver); // W88: shores need no snowline
     this.stats.on = on;
     this.time += dt;
+    this.drying = dryingFor(this.drying, st.weather, dt);
+    this.stats.wet = muddy(this.drying);
     if (!on) {
       if (this.mesh.count) { this.prints.length = 0; this.head = 0; this.mesh.count = 0; this.stats.prints = 0; }
       this.walkers.clear();
@@ -166,7 +174,7 @@ export class SnowTracks {
       this.mesh.setMatrixAt(i, this.m);
       // fade 1 → 0 as the print melts; tint = the dent's shade
       this.fade.setX(i, (1 - printShade(age)) / (1 - TRACKS.depth));
-      this.mesh.setColorAt(i, pr.shore ? this.c.setRGB(...TRACKS.shoreTint) : this.c.setRGB(...TRACKS.snowTint));
+      this.mesh.setColorAt(i, this.c.setRGB(...(pr.ground === 'mud' ? MUD.tint : pr.ground === 'shore' ? TRACKS.shoreTint : TRACKS.snowTint)));
       i++;
     }
     this.mesh.count = i;

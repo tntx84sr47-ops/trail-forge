@@ -118,3 +118,36 @@ export function shoreAt(x: number, z: number, groundY: number, water: WaterProbe
 
 export const tracksOn = (search: string, _quality: string | undefined, saver: boolean): boolean =>
   new URLSearchParams(search).get('tracks') !== '0' && !saver;
+
+/**
+ * W90 MUD-TRACKS: rain softens open ground. While it rains (or storms) and for MUD.dampS after it stops, gentle, dry,
+ * open ground takes dark mud prints; floors (foundation / stairs) and steep ground do not.
+ */
+export const MUD = {
+  /** seconds the ground stays soft after the rain stops */
+  dampS: 180,
+  /** steepest ground (surface normal y) that still takes a mud print */
+  minUp: 0.8,
+  /** churned wet earth: a brown dent that reads on green grass (the shore tint is near-black damp sand) */
+  tint: [0.15, 0.085, 0.036] as [number, number, number],
+  /** a floor tile covers this half-size around its centre (same as the footstep sound's surfaceAt) */
+  floorHalf: 1.1,
+} as const;
+
+export const rainy = (weather: string | undefined): boolean => weather === 'rain' || weather === 'storm';
+
+/** Seconds since the last rain, advanced by one frame: 0 while it rains. */
+export const dryingFor = (since: number, weather: string | undefined, dt: number): number => (rainy(weather) ? 0 : since + dt);
+
+/** Is the ground still soft after `since` seconds of no rain? */
+export const muddy = (since: number): boolean => since <= MUD.dampS;
+
+/** Is (x, z) on a placed floor (foundation / stairs)? Floors take no mud. */
+export function onFloor(x: number, z: number, builds: readonly { id: string; x: number; z: number }[]): boolean {
+  for (const b of builds) {
+    if ((b.id === 'foundation' || b.id === 'stairs') && Math.abs(b.x - x) <= MUD.floorHalf && Math.abs(b.z - z) <= MUD.floorHalf) return true;
+  }
+  return false;
+}
+
+export type Ground = 'snow' | 'shore' | 'mud';
