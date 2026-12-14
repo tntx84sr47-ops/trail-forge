@@ -5102,3 +5102,6 @@ S-15aa7bd	S-15aa7bd	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3328	village board too
 S-26c6caf	S-26c6caf	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3328	a thin pile when stock is near 0 tells the kids the village needs help (quest hook for STORY)
 S-5166679	S-5166679	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3328	peek* getters in shared (no creating getters in render)
 S-4869f2f	S-4869f2f	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3328	WORLD: comment on PlacedBuild.y for native builds
+S-1a2d4e3	S-1a2d4e3	2026-12-14	WORLD	coord/HANDOFF.md:3334	on arrival face the target (yaw) like the swim stone (W69)
+S-1ce6abb	S-1ce6abb	2026-12-14	WORLD	coord/HANDOFF.md:3334	a toddler 🎯 could carry a soft ring while a sling is in the hotbar
+S-b264c20	S-b264c20	2026-12-14	WORLD	coord/HANDOFF.md:3334	the reader card on a 🎯 tap could say «Straw target — practise here»
