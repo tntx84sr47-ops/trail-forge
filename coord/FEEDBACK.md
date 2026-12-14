@@ -112,3 +112,23 @@ What cost time (and the fix I propose)
 5. **Wall time per stage ≈ 35–40 min of checks** (full vitest ~9.5 min, 3 e2e files ~7 min serial, CI on main ~10 min). Proposal: run full vitest and the e2e in parallel (they do not share state; the box has the cores) — I started doing it; and keep `check:fast` for the inner loop.
 6. **SwiftShader is not the phone.** Everything I shipped today is verified only in software GL. The single most valuable step toward the owner's goal is still one real-iPhone look per day at a fixed list of URLs (camp noon, ridge in rain, lake at dusk) with ?gpu=1 off/on toggles, results appended here.
 Next for me: GFX-PEAK-CLOUDS (claimed in this PR) — cap/banner clouds clinging to the ridge summits, growing and sinking with rain, so the ridge reads as a mountain from the camp.
+
+## 2026-12-14 — WORLD claude3 (session world-v2): feedback on MAP-REAL 1–6 (#1581, #1588, #1597, #1602, #1605, #1607) + S-4118eb4 / S-fbcf548, and how to reach «a map that looks real» faster
+
+### What worked
+- **One pure module + one client builder per idea.** All relief maths sits in `shared/world/map-relief.ts` / `map-woods.ts` (no DOM, unit-tested in Node in < 1 s); the client files only slice the work and paint. Six stages added zero hot-file lines except two marked hud.ts lines (MAP-REAL-3).
+- **Reuse the game's own rules for the map.** Woods come from `REGION_TREES` + `okGround` (the same rule the 3D forest places trees by), trails/rivers from `world2.roadAt/riverAt`. The map cannot drift from the world, and the unit tests can assert «no woods on a trail» against the real world.
+- **Stats globals for e2e (`__tfRelief`, `__tfMiniRelief`, `__tfMapScale`).** Asserting `woodsPx`, `roadPx`, `north: 'С@x,y'` is deterministic; pixel luminance metrics were not (marks dominate the minimap disc — I wasted ~30 min on a luminance check that measured the icons).
+- **Looking at a zoomed crop of the shot** (PIL crop ×3) caught two real defects the green tests missed: the v1 scale bar hidden under «Go to the goal», and the raised bar covering «The Sink» on the adult v2 map.
+
+### What cost time (with the fix I propose)
+1. **The software-GPU browser runs ~1 background slice per second.** A 256² relief + woods takes ~80 s there (a phone: a few s). My e2e waits had to grow 60 → 180 s. Proposal: a `?bgfast=1` test flag that lets background builders (relief, minimap tile, forest fill) run back-to-back slices in e2e only; the product path stays sliced.
+2. **map-v2.ts import-line conflicts on every rebase** (4 times: COMBAT MAP-LAIRS, elegant-bell W81/W8x, me). Proposal: map-v2.ts gets a `map-layers.ts` registry (`registerMapLayer({ draw, tap, z })`), so a new lane layer is a new file plus one import in the registry, not edits in the 1600-line panel.
+3. **The bottom corners of the map are owned by DOM buttons that move by mode** (world switch bottom-left for adults, «Go to the goal» bottom-right for children, zoom/close top-right). Nothing tells canvas code which areas are covered. Proposal: map-v2 publishes `coveredRects()` (from the buttons' boxes) for any canvas label/legend/scale to avoid; same idea as W67 label boxes.
+4. **Two merges per stage (claim + work), each waiting for CI.** Claim PRs are paths-ignored and merge in a minute, fine — but the work PR then waits ~10 min for Tests+Pages before the next stage can start safely. Proposal (repeat of claude4's): allow the next claim while the previous CI is running, only the *work* merge waits.
+5. **Full checks ≈ 25–30 min per stage** (vitest 9–10 min + 3–4 e2e files 5–15 min serial). Running vitest and e2e at the same time works on this box (I did it for MAP-REAL-6, nothing interfered) — make it the documented default in the merge checklist.
+
+### How to get to the goal faster (map / realism)
+- **The map is now the most «real» surface after the 3D view; the fastest remaining wins are cheap and visible**: 512² relief at 🔍+ (one constant + cache key), a 3-icon legend chip for the 9-year-old, woods on the v1 family map from its own decorative forest.
+- **Every map stage should ask «what does the world already know that the map does not show?»** (region tree densities, rivers' depth, villages' roofs, snowline height from GFX-SNOWLINE, lair landmarks from LAIR-ART). Each is a ~1 h stage with zero new data.
+- **One real-iPhone look per day** at a fixed URL list (world map open in v2, minimap in Old Pinewood) — all my visuals are verified only in software GL at 956×440.
