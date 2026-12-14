@@ -7,7 +7,8 @@
  */
 import type { Game } from '@shared/index.ts';
 import { createHeightContext } from '@shared/terrain.ts';
-import { createReliefJob, shadeRelief, type ReliefJob } from '@shared/world/map-relief.ts';
+import { CARTO_BRIDGE, CARTO_RIVER, CARTO_ROAD, cartoMarkAt, createReliefJob, shadeRelief, type ReliefJob } from '@shared/world/map-relief.ts';
+import { getLocale } from '../i18n';
 
 const HALF = 320; // m: minimap range (180) + rebuild drift (100) + margin
 const RES = 160; // 4 m per pixel
@@ -29,11 +30,18 @@ const START_AFTER_MS = 8000;
 const GAIN: readonly [number, number, number] = [0.32, 0.42, 0.32];
 const LIFT: readonly [number, number, number] = [8, 12, 8];
 
-export const miniReliefStats = { builds: 0, ready: false, cx: 0, cz: 0, slices: 0, enabled: true, tileMean: 0, tileSd: 0 };
+export const miniReliefStats = { builds: 0, ready: false, cx: 0, cz: 0, slices: 0, enabled: true, tileMean: 0, tileSd: 0, roadPx: 0, riverPx: 0, north: '' };
+
+/** MAP-REAL-4: trail / river / bridge colours on the dim tile (bright enough to read, softer than the marks). */
+const CARTO_RGB: Record<number, readonly [number, number, number]> = {
+  [CARTO_ROAD]: [176, 140, 92],
+  [CARTO_RIVER]: [70, 140, 176],
+  [CARTO_BRIDGE]: [150, 112, 70],
+};
 
 type Tile = { canvas: HTMLCanvasElement; cx: number; cz: number; world: string };
 let tile: Tile | null = null;
-let job: { j: ReliefJob; cx: number; cz: number; world: string; px: Uint8ClampedArray | null; row: number } | null = null;
+let job: { j: ReliefJob; cx: number; cz: number; world: string; px: Uint8ClampedArray | null; mask: Uint8Array | null; row: number } | null = null;
 let timer = 0;
 let ctxKey = '';
 let hctx: ReturnType<typeof createHeightContext> | null = null;
@@ -56,7 +64,8 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
   const c = hctx;
   cancelSlice();
   const j = createReliefJob((x, z) => g.heightAt(x, z), { minX: cx - HALF, maxX: cx + HALF, minZ: cz - HALF, maxZ: cz + HALF }, RES);
-  job = { j, cx, cz, world, px: null, row: 0 };
+  job = { j, cx, cz, world, px: null, mask: null, row: 0 };
+  const w2 = v === 2 ? c.world2 ?? null : null; // MAP-REAL-4: v2 has trails and rivers (v1 has neither)
   const opts = {
     waterLevel: c.waterLevel,
     isWater: (x: number, z: number) => Math.hypot(x - c.lake.x, z - c.lake.z) < c.lakeRadius,
@@ -75,10 +84,18 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
       }
     }
     if (!b.px) b.px = new Uint8ClampedArray(RES * RES * 4);
+    if (!b.mask) b.mask = new Uint8Array(RES * RES);
     const s0 = performance.now();
+    const cell = j.grid.cell;
     while (b.row < RES && performance.now() - s0 < SLICE_MS) {
-      shadeRelief(j.grid, opts, b.px, b.row, b.row + 16);
-      b.row += 16;
+      shadeRelief(j.grid, opts, b.px, b.row, b.row + 8);
+      if (w2) {
+        for (let jj = b.row; jj < Math.min(RES, b.row + 8); jj++) {
+          const z = j.grid.minZ + (jj + 0.5) * cell;
+          for (let i = 0; i < RES; i++) b.mask[jj * RES + i] = cartoMarkAt((x, zz) => w2.roadAt(x, zz), (x, zz) => w2.riverAt(x, zz), j.grid.minX + (i + 0.5) * cell, z, cell);
+        }
+      }
+      b.row += 8;
     }
     if (b.row < RES) {
       timer = nextSlice(run);
@@ -96,6 +113,23 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
       sum += l;
       sum2 += l * l;
     }
+    // MAP-REAL-4: trails, rivers and bridges on top of the dimmed ground (after the dim, so they stay readable)
+    let roads = 0;
+    let rivers = 0;
+    const mask = b.mask!;
+    for (let k = 0; k < mask.length; k++) {
+      const m = mask[k]!;
+      if (!m) continue;
+      const rgb = CARTO_RGB[m]!;
+      const o = k * 4;
+      px[o] = px[o]! * 0.25 + rgb[0] * 0.75;
+      px[o + 1] = px[o + 1]! * 0.25 + rgb[1] * 0.75;
+      px[o + 2] = px[o + 2]! * 0.25 + rgb[2] * 0.75;
+      if (m === CARTO_RIVER) rivers++;
+      else roads++;
+    }
+    miniReliefStats.roadPx = roads;
+    miniReliefStats.riverPx = rivers;
     const n = px.length / 4;
     miniReliefStats.tileMean = Math.round(sum / n);
     miniReliefStats.tileSd = Math.round(Math.sqrt(Math.max(0, sum2 / n - (sum / n) ** 2)) * 10) / 10;
@@ -139,6 +173,29 @@ export function drawMinimapRelief(ctx: CanvasRenderingContext2D, g: Game, w: num
   ctx.drawImage(tile.canvas, tile.cx - HALF - p.x, tile.cz - HALF - p.z, 2 * HALF, 2 * HALF);
   ctx.restore();
   ctx.canvas.dataset.relief = '1';
+  drawNorth(ctx, w, yaw);
+}
+
+/**
+ * MAP-REAL-4: a small north letter inside the bronze rim («С» / "N"), turning with the heading-up minimap. North is −z
+ * (the map's up, shared/math.ts), so on screen it sits at centre + R·(−sin yaw, cos yaw).
+ */
+function drawNorth(ctx: CanvasRenderingContext2D, w: number, yaw: number): void {
+  const r = w * 0.315; // inside the frame's inner edge
+  const x = w / 2 - Math.sin(yaw) * r;
+  const y = w / 2 + Math.cos(yaw) * r;
+  const letter = getLocale() === 'ru' ? 'С' : 'N';
+  ctx.save();
+  ctx.font = `800 ${Math.round(w * 0.075)}px system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = 'rgba(20,30,20,.85)';
+  ctx.strokeText(letter, x, y);
+  ctx.fillStyle = '#f2e3b8';
+  ctx.fillText(letter, x, y);
+  ctx.restore();
+  miniReliefStats.north = `${letter}@${Math.round(x)},${Math.round(y)}`;
 }
 
 if (typeof window !== 'undefined') (window as unknown as { __tfMiniRelief?: unknown }).__tfMiniRelief = miniReliefStats;
