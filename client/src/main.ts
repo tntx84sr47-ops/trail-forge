@@ -154,6 +154,7 @@ import { setVillagerScene } from './actors/npc-style'; // N3
 import { questSpeaker } from './actors/npc-speaker'; // ==== LEAD ==== D-2b
 import { installFilmGrade, filmGradeActive } from './render/film-grade.ts'; // ==== ITEMS ==== GFX-1 film grade
 import { installCloudShadows, updateCloudShadows } from './render/cloud-shadows.ts'; // ==== ITEMS ==== GFX-5 cloud shadows
+import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -563,6 +564,7 @@ const fauna = new FaunaView();
 const builds = new BuildView();
 const resources = new ResourceView();
 scene.add(fauna.group, builds.group, resources.group);
+const storeGoods = new StoreGoods(scene); // ==== ITEMS ==== GFX-7: a crate shows what it holds (4 instanced draws, ?goods=0 off)
 const storyWorld = createStoryWorld(scene, game);
 /** Test API (P2): window.__tf — state / command / sceneInfo */
 function refreshTfApi() {
@@ -1701,6 +1703,7 @@ function frame(now: number) {
     game.state.build.mat,
   );
   builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position, game.state, game.heightAt, renderer.info.render.calls);
+  storeGoods.sync(game.state, p.position, renderer.info.render.calls); // ==== ITEMS ==== GFX-7
 
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
   updateCloudShadows(dt, game.state.weather, game.state.timeOfDay, game.state.wind); // ==== ITEMS ==== GFX-5

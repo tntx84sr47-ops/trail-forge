@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain .mjs script without types
-import { conflicts, offFlags, render, scan, scanText } from '../scripts/gfx-hooks-audit.mjs';
+import { conflicts, offFlags, render, scan, scanText, staleHooks } from '../scripts/gfx-hooks-audit.mjs';
 
 type Hook = { kind: string; target: string; mode?: string; file: string; flags: string[] };
 
@@ -49,5 +49,13 @@ describe('GFX-6 shader-hook map', () => {
     const doc = render(scan()) as string;
     expect(doc).toContain('## Global chunk patches');
     expect(doc).toContain('## Conflicts\nNone.');
+  });
+
+  it('flags hooks missing from the map (check:fast warns, never fails: 46 open PRs add hooks)', () => {
+    const hooks = scan() as Hook[];
+    const doc = render(hooks) as string;
+    expect(staleHooks(hooks, doc)).toEqual([]);
+    const extra = scanText('render/new-fx.ts', 'THREE.ShaderChunk.fog_fragment = THREE.ShaderChunk.fog_fragment + x;') as Hook[];
+    expect(staleHooks([...hooks, ...extra], doc)).toHaveLength(1);
   });
 });
