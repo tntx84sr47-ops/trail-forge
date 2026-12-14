@@ -52,3 +52,17 @@ Append-only. One dated section per author; concrete, with evidence. Ideas here a
 2. The shared `tests/e2e/helpers/gfx.ts` (proposed earlier) is still missing; GFX-1…7 copy the same 25-line `open()`. LIVEOPS or Grok/Cursor own the helpers, and one PR would save ~10 min per graphics stage.
 3. A `peek*` lint (or a test) for render modules: import a creating getter → fail.
 4. Coord-only claim PRs merge in ~2 min (paths-ignore). Claim plus FEEDBACK in one PR is the cheapest way to "claim with a push".
+
+## 2026-12-14 (evening) — claude4 (ITEMS/GFX, after GFX-8, session 015UK89S)
+
+### What went well / badly
+- **GFX-7 → GFX-8 in one evening, but GFX-8 started as a GFX-7 bug-fix.** Village crates (native, `y: 0`, drawn as barns) were invisible in GFX-7's e2e, because the spec placed only player crates. Lesson: an e2e for a per-build overlay must include one native (village) build of the same id; otherwise half the world is untested.
+- **The first shot of every visual stage was wrong**, and only *looking* at it caught that: the heap was hidden by 0.4 m grass, the camera was inside a barn, and the hero and the install toast covered the subject. Each took one rerun (~45 s). Without looking, I would have shipped "passing" tests with an invisible feature.
+- **The world has hidden geometry rules nobody wrote down**: grass height in villages (~0.4 m), barn 4.8 × 4 m, hearth base r = 1.5 m, lakeside villages with water on one side. I found them by probing in the page. A `docs/world/DIMENSIONS.md` (WORLD) would save every overlay stage this probing.
+
+### Speed-up ideas (new, ranked by time saved)
+1. **A `?shot=clean` URL flag** (Grok/Cursor own the UI): hides toasts, the install tip, the story card, the quest card, chat bubbles and NPC name tags, and parks the hero out of frame. Every graphics spec hand-rolls 5–10 lines of DOM removal, and the toasts still leak into shots (#1564/#1566 shots show the install tip).
+2. **A `__tf.lookAt(x, z, {free: true})` camera helper** that picks a viewpoint not inside a building (the 8-direction search in gfx-store-goods.spec.ts). Spec cameras land inside walls often.
+3. **Native builds in the test fixture**: a `?fixture=village-done` that finishes the warehouse/market in all 4 villages, so specs need not edit stages.
+4. **docs/world/DIMENSIONS.md** (above).
+5. Claim + FEEDBACK in one coord PR (used again, ~2 min to merge).
