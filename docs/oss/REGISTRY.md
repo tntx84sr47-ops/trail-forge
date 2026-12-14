@@ -414,3 +414,5 @@
 | 2026-12-14 | WORLD | World map relief: contour lines (MAP-REAL) | d3-contour | ISC | ~10 KB | READ | marching squares contours; pixel contours on the shaded grid are enough for a 256² map, no new dependency |
 | 2026-12-14 | WORLD | World map relief: hillshade (MAP-REAL) | GDAL gdaldem hillshade / Mapbox GL hillshade layer (formula only) | MIT / BSD-3 | 0 (formula) | READ | multi-directional hillshade idea (NW dominant + W/N/SW); own 20-line implementation |
 2026-12-14 | COMBAT | lair card on the map (MAP-LAIRS-3) | none new — canvas roundRect + the map's own redraw timer | - | - | - | a 3-line card needs no UI library
+2026-12-14 | LIVEOPS | snowfall above the snowline (GFX-SNOWFALL) | three.js example webgl_points_sprites (snow) | MIT | in three examples | READ | Points + sprite textures; kept weather.ts's instanced-quad box wrap (no texture, size by distance, same budget knob)
+2026-12-14 | LIVEOPS | snowfall above the snowline (GFX-SNOWFALL) | npm search «three snow particles» | — | — | REJECT | nothing maintained that fits the 1-draw, no-texture phone budget; own ~60 lines
