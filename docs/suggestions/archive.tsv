@@ -5287,3 +5287,7 @@ S-83ff0f7	S-83ff0f7	2026-12-14	LIVEOPS	coord/HANDOFF.md:3389	Far thunder: a real
 S-872ed18	S-872ed18	2026-12-14	LIVEOPS	coord/HANDOFF.md:3389	The sky dome could take a faint glow toward the ridge at the same moment (sky.ts owner)
 S-a7de8c7	S-a7de8c7	2026-12-14	LIVEOPS	coord/HANDOFF.md:3389	The weather owner could start storms over the ridge first (caps darken and flicker before rain reaches the camp) as a natural «storm coming» warning for kids
 S-1d12193	S-1d12193	2026-12-14	LIVEOPS	coord/HANDOFF.md:3389	The lake mirror reflects caps only through the sky; a cap glow could add to the reflection
+S-5e75fd9	S-5e75fd9	2026-12-15	COMBAT	coord/HANDOFF.md:3394	the burst could leave the first flowers growing in during its 4 s (scale-in instead of popping in)
+S-bda36d6	S-bda36d6	2026-12-15	COMBAT	coord/HANDOFF.md:3394	in rain the Breakwood leaves could fall faster and darker (wet)
+S-9fa59a1	S-9fa59a1	2026-12-15	COMBAT	coord/HANDOFF.md:3394	the Squall's dead trees could creak (realistic existing wood-creak sample, audio lane) in storm
+S-ab90677	S-ab90677	2026-12-15	COMBAT	coord/HANDOFF.md:3394	a calmed lair's lanterns / glitter could stay at a soft idle level at night

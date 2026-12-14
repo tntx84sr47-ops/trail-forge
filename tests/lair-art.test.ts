@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
 import { allLairs } from '../shared/combat/lair-marks.ts';
-import { LAIR_FX, RIM_IN, RIM_OUT, lairArt, lairFxAt } from '../shared/combat/lair-art-model.ts';
+import { BURST_N, BURST_SEC, LAIR_FX, RIM_IN, RIM_OUT, lairArt, lairBurstAt, lairFxAt, mistOpacity } from '../shared/combat/lair-art-model.ts';
 
 const KINDS: Record<string, string> = {
   boss_breakwood: 'log',
@@ -72,5 +72,47 @@ describe('LAIR-ART layout', () => {
       const p1 = lairFxAt(a, 3, 11);
       expect(Math.hypot(p1.x - p0.x, p1.y - p0.y, p1.z - p0.z), l.id).toBeGreaterThan(0.001);
     }
+  });
+
+  test('LAIR-ART-3: the Squall column leans downwind (+x) and spins faster in a strong wind', () => {
+    const a = lairArt(lairs.find((l) => l.id === 'boss_squall')!);
+    let calm = 0;
+    let windy = 0;
+    for (let i = 0; i < 140; i++) {
+      calm += lairFxAt(a, i, 5, 0).x - a.heart.x;
+      windy += lairFxAt(a, i, 5, 0.8).x - a.heart.x;
+    }
+    expect(windy / 140 - calm / 140).toBeGreaterThan(2);
+    // other lairs ignore the wind
+    const e = lairArt(lairs.find((l) => l.id === 'boss_white_elk')!);
+    expect(lairFxAt(e, 4, 9, 0.8)).toEqual(lairFxAt(e, 4, 9, 0));
+  });
+
+  test('LAIR-ART-3: Murk mist — thicker in fog, lingers in fog asleep, none asleep in clear weather', () => {
+    expect(mistOpacity('fog', true)).toBeGreaterThan(mistOpacity('clear', true));
+    expect(mistOpacity('fog', false)).toBeGreaterThan(0);
+    expect(mistOpacity('clear', false)).toBe(0);
+    expect(mistOpacity('rain', false)).toBe(0);
+  });
+
+  test('LAIR-ART-3: the finish burst rises (gentle) or settles (Hardcore), fades out by BURST_SEC', () => {
+    const a = lairArt(lairs[0]!);
+    for (const g of [true, false]) {
+      for (let i = 0; i < BURST_N; i += 5) {
+        for (const age of [0.2, 1, 2.5, 3.9]) {
+          const q = lairBurstAt(a, i, age, g);
+          expect(q.y).toBeGreaterThan(0);
+          expect(q.y).toBeLessThan(8);
+          expect(Math.hypot(q.x - a.heart.x, q.z - a.heart.z)).toBeLessThan(11);
+          expect(q.b).toBeGreaterThanOrEqual(0);
+          expect(q.b).toBeLessThanOrEqual(1);
+        }
+        expect(lairBurstAt(a, i, BURST_SEC, g).b).toBe(0);
+      }
+    }
+    const up = (age: number) => lairBurstAt(a, 3, age, true).y;
+    expect(up(3)).toBeGreaterThan(up(0.3));
+    const down = (age: number) => lairBurstAt(a, 3, age, false).y;
+    expect(down(3.8)).toBeLessThan(down(1.2));
   });
 });

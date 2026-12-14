@@ -148,7 +148,8 @@ const hash = (i: number, k: number) => {
  * every device shows the same motion and a frame skip never bunches the particles. `y` is metres above the ground
  * under (x, z); `b` is brightness 0..1 (twinkle / fade).
  */
-export function lairFxAt(a: LairArt, i: number, t: number): { x: number; z: number; y: number; b: number } {
+export function lairFxAt(a: LairArt, i: number, t: number, wind = 0): { x: number; z: number; y: number; b: number } {
+  const w = Math.max(0, Math.min(1.5, Number.isFinite(wind) ? wind : 0)); // state.wind (~0.05..0.8), along +x
   const fx = LAIR_FX[a.id];
   const r1 = hash(i, 1);
   const r2 = hash(i, 2);
@@ -156,9 +157,11 @@ export function lairFxAt(a: LairArt, i: number, t: number): { x: number; z: numb
   switch (fx?.kind) {
     case 'swirl': {
       // grit swirling around the dead trees: an orbit around the heart, faster low down, rising and falling
+      // LAIR-ART-3: the column leans downwind (+x) with height and spins faster in a strong wind
       const rad = 2 + r1 * 11;
-      const ang = r2 * Math.PI * 2 + t * (1.6 - rad * 0.08);
-      return { x: a.heart.x + Math.sin(ang) * rad, z: a.heart.z + Math.cos(ang) * rad, y: 0.8 + r3 * 4 + Math.sin(t * 0.9 + r1 * 9) * 0.6, b: 1 };
+      const ang = r2 * Math.PI * 2 + t * (1.6 - rad * 0.08) * (1 + w);
+      const y = 0.8 + r3 * 4 + Math.sin(t * 0.9 + r1 * 9) * 0.6;
+      return { x: a.heart.x + Math.sin(ang) * rad + w * y * 1.4, z: a.heart.z + Math.cos(ang) * rad, y, b: 1 };
     }
     case 'mist': {
       // low mist drifting slowly between the standing stones (inside the ring, along it)
@@ -196,4 +199,31 @@ export function lairFxAt(a: LairArt, i: number, t: number): { x: number; z: numb
     default:
       return { x: a.heart.x, z: a.heart.z, y: 1, b: 0 };
   }
+}
+
+/** LAIR-ART-3: the Murk Guardian's mist — thicker in fog, and a faint mist lingers between the stones in fog while it sleeps. */
+export function mistOpacity(weather: string, awake: boolean): number {
+  if (awake) return weather === 'fog' ? 0.4 : 0.22;
+  return weather === 'fog' ? 0.18 : 0;
+}
+
+/** LAIR-ART-3: the finish burst of a lair (seconds, particles). */
+export const BURST_SEC = 4;
+export const BURST_N = 70;
+
+/**
+ * LAIR-ART-3: particle `i` of the finish burst `age` s after the boss was calmed (gentle: petals and warm motes rising
+ * and spreading from the heart) or beaten (Hardcore: dust thrown up and settling). Closed form; b = 0 once over.
+ */
+export function lairBurstAt(a: LairArt, i: number, age: number, gentleWorld: boolean): { x: number; z: number; y: number; b: number } {
+  const u = Math.max(0, Math.min(1, age / BURST_SEC));
+  const r1 = hash(i, 11);
+  const r2 = hash(i, 12);
+  const r3 = hash(i, 13);
+  const ease = 1 - (1 - u) * (1 - u); // fast out, slow settle
+  const ang = r1 * Math.PI * 2 + (gentleWorld ? u * 1.2 : 0);
+  const rad = 0.5 + ease * (3 + r2 * 7);
+  const y = gentleWorld ? 0.8 + ease * (1.5 + r3 * 4) + Math.sin(age * 3 + r1 * 9) * 0.15 : Math.max(0.05, (1.5 + r3 * 2.5) * Math.sin(Math.PI * Math.min(1, u * 1.6)) * (1 - u * 0.5));
+  const b = age >= BURST_SEC ? 0 : Math.min(1, u * 8) * (1 - u);
+  return { x: a.heart.x + Math.sin(ang) * rad, z: a.heart.z + Math.cos(ang) * rad, y, b };
 }
