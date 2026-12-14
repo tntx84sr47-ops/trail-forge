@@ -127,6 +127,7 @@ import { crossbowLive, offeredHere } from '@shared/combat/crossbow.ts'; // ==== 
 import { markCalming } from '../combat/aim-calm'; // ==== COMBAT ==== S-833d825 amber reticle over a calming creature
 import { resetCombatHints } from '../combat/hint-reset'; // ==== COMBAT ==== S-bec0ae1 parent reset of one-time hints
 import { drawMinimapHorse } from './minimap-horse.ts'; // ==== WORLD ==== W54 S-6ac8d5e
+import { drawMinimapRelief } from './minimap-relief.ts'; // ==== WORLD ==== MAP-REAL-3
 
 declare const __TF_BUILD_SHA__: string;
 declare const __TF_VERSION__: string;
@@ -3680,6 +3681,7 @@ export function mountHud(parent: HTMLElement, game: Game): HudHandles {
     ctx.clip();
     ctx.fillStyle = '#1a2a1c';
     ctx.fillRect(0, 0, w, h);
+    drawMinimapRelief(ctx, g, w, range); // ==== WORLD ==== MAP-REAL-3: the real terrain (dim relief tile) under the marks
 
     // soft grid
     ctx.strokeStyle = 'rgba(255,255,255,0.06)';
