@@ -423,3 +423,4 @@
 | 2026-12-14 | WORLD | Minimap trails/rivers (MAP-REAL-4) | OpenStreetMap Carto / Mapbox streets style (styling rules only) | CC0 / BSD-3 | 0 | READ | colour roads by surface, rivers as thin blue ribbons; own per-pixel bake into the relief tile |
 2026-12-14 | LIVEOPS | mountain cap clouds (GFX-PEAK-CLOUDS) | three.js example webgl_clouds | MIT | in three examples | READ | textured sprite field over a plane; we use procedural puffs (no texture) placed on found summits, weather-driven
 2026-12-14 | LIVEOPS | mountain cap clouds (GFX-PEAK-CLOUDS) | @takram/three-clouds | MIT | ~200 KB + LUTs | REJECT | volumetric raymarched clouds via postprocessing; the iPhone path runs no composer and the budget is ~146 draws
+| 2026-12-14 | WORLD | World map woods (MAP-REAL-5) | USGS / Ordnance Survey topo woodland symbology (styling only) | public domain / n/a | 0 | READ | green fill + crown stipple; own 20-line shading on the region tree tables |

@@ -16,7 +16,7 @@ async function openMap(q: string, kid = false) {
     if (tf.state.story) tf.state.story.card = null;
   });
   if (kid) await page.evaluate(() => (window as any).__tf.command({ type: 'setChildMode', on: true }));
-  if (!q.includes('relief=0')) await page.waitForFunction(() => ((window as any).__tfRelief?.readyMs ?? -1) >= 0, null, { timeout: 60_000, polling: 250 });
+  if (!q.includes('relief=0')) await page.waitForFunction(() => ((window as any).__tfRelief?.readyMs ?? -1) >= 0, null, { timeout: 180_000, polling: 250 }); // MAP-REAL-5: the woods check adds ~60 slices on the ~2 FPS test browser
   await page.waitForFunction(() => getComputedStyle(document.getElementById('mapV2Open')!).display !== 'none', null, { timeout: 20_000 });
   const ob = (await page.locator('#mapV2Open').boundingBox())!;
   await tap(cdp, { x: ob.x + ob.width / 2, y: ob.y + ob.height / 2 });
@@ -37,7 +37,7 @@ async function openMap(q: string, kid = false) {
 }
 
 test('MAP-REAL: the v2 map draws the shaded relief of the real terrain; ?relief=0 keeps the flat base', async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   let { browser, page, info } = await openMap('?world=2');
   console.log('MAP-REAL relief', JSON.stringify(info));
   expect(info.relief).toBe('1');
@@ -54,7 +54,7 @@ test('MAP-REAL: the v2 map draws the shaded relief of the real terrain; ?relief=
 });
 
 test('MAP-REAL-2: the v1 family map draws the same relief over its framed view; ?relief=0 keeps the old shading', async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(420_000);
   let { browser, page, info } = await openMap('', true);
   console.log('MAP-REAL-2 v1 relief', JSON.stringify(info));
   expect(info.relief).toBe('1');
@@ -65,5 +65,24 @@ test('MAP-REAL-2: the v1 family map draws the same relief over its framed view; 
   console.log('MAP-REAL-2 v1 flat', JSON.stringify(info));
   expect(info.relief).toBe('0');
   await page.screenshot({ path: 'docs/shots/world-map-real-v1-flat-956x440.png' });
+  await browser.close();
+});
+
+test('MAP-REAL-5: the v2 map relief shows the woods (?woods=0 without) and a scale bar in the corner', async () => {
+  test.setTimeout(420_000);
+  let { browser, page, info } = await openMap('?world=2');
+  const scale = await page.evaluate(() => (window as any).__tfMapScale);
+  console.log('MAP-REAL-5 woods', JSON.stringify(info.stats), JSON.stringify(scale));
+  expect(info.relief).toBe('1');
+  expect(info.stats.woodsPx, 'wooded pixels on the 256² relief').toBeGreaterThan(5000);
+  expect([100, 200, 250, 500, 1000]).toContain(scale.m);
+  expect(scale.label).toBe(`${scale.m} m`);
+  expect(scale.px).toBeGreaterThan(40);
+  await page.screenshot({ path: 'docs/shots/world-map-real-woods-956x440.png' });
+  await browser.close();
+  ({ browser, page, info } = await openMap('?world=2&woods=0'));
+  console.log('MAP-REAL-5 no woods', JSON.stringify(info.stats));
+  expect(info.stats.woodsPx).toBe(0);
+  await page.screenshot({ path: 'docs/shots/world-map-real-nowoods-956x440.png' });
   await browser.close();
 });

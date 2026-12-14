@@ -24,7 +24,7 @@ function cancelSlice(): void {
 const START_AFTER_MS = 8000;
 const RES = 256;
 
-export const reliefStats = { key: '', rows: 0, slices: 0, readyMs: -1, shadeMs: -1, enabled: true };
+export const reliefStats = { key: '', rows: 0, slices: 0, readyMs: -1, shadeMs: -1, enabled: true, woodsPx: 0 };
 
 function hex(c: string): Rgb {
   const v = parseInt(c.slice(1), 16);
@@ -43,6 +43,11 @@ export function reliefEnabled(): boolean {
   const on = typeof location === 'undefined' || new URLSearchParams(location.search).get('relief') !== '0';
   reliefStats.enabled = on;
   return on;
+}
+
+/** MAP-REAL-5: ?woods=0 keeps the relief without the woodland (for comparison shots). */
+function woodsOn(): boolean {
+  return typeof location === 'undefined' || new URLSearchParams(location.search).get('woods') !== '0';
 }
 
 type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -65,6 +70,7 @@ function relief(key: string, heightAt: (x: number, z: number) => number, bounds:
   reliefStats.slices = 0;
   reliefStats.readyMs = -1;
   reliefStats.shadeMs = 0;
+  reliefStats.woodsPx = 0;
   t0 = performance.now();
   const shadeOpts = shade();
   let px: Uint8ClampedArray | null = null;
@@ -84,8 +90,9 @@ function relief(key: string, heightAt: (x: number, z: number) => number, bounds:
     if (!px) px = new Uint8ClampedArray(RES * RES * 4);
     const s0 = performance.now();
     while (shadeRow < RES && performance.now() - s0 < SLICE_MS) {
-      shadeRelief(job.grid, shadeOpts, px, shadeRow, shadeRow + 8);
-      shadeRow += 8;
+      // MAP-REAL-5: 4 rows at a time (the woods check, once per 2 × 2 pixels), so a slice stays near SLICE_MS
+      shadeRelief(job.grid, shadeOpts, px, shadeRow, shadeRow + 4);
+      shadeRow += 4;
     }
     reliefStats.shadeMs += performance.now() - s0;
     reliefStats.slices++;
@@ -119,6 +126,7 @@ export function reliefCanvas(
   waterLevel: number,
   lake: { x: number; z: number; r: number },
   regionFill: Record<string, string>,
+  woodsAt?: (x: number, z: number) => number,
 ): HTMLCanvasElement | null {
   return relief(`v2|${key}`, (x, z) => w.heightAt(x, z), w.bounds, () => {
     const fills: Record<string, Rgb> = {};
@@ -127,6 +135,15 @@ export function reliefCanvas(
       waterLevel,
       baseAt: (x: number, z: number) => fills[w.regionAt(x, z).id] ?? null,
       isWater: (x: number, z: number) => Math.hypot(x - lake.x, z - lake.z) < lake.r,
+      // MAP-REAL-5 (counted for the e2e: how many pixels show woods)
+      woodsAt:
+        woodsOn() && woodsAt
+          ? (x: number, z: number) => {
+              const v = woodsAt(x, z);
+              if (v > 0) reliefStats.woodsPx++;
+              return v;
+            }
+          : undefined,
     };
   });
 }
