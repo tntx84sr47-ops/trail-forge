@@ -5308,7 +5308,12 @@ S-e9b3c42	S-e9b3c42	2026-12-14	WORLD	coord/HANDOFF.md:3397	WORLD: mud prints on 
 S-bb2f0ff	S-bb2f0ff	2026-12-14	WORLD	coord/HANDOFF.md:3397	WORLD: waves wash beach prints away faster (≤ 1 m from the water: 20 s)
 S-877737e	S-877737e	2026-12-14	WORLD	coord/HANDOFF.md:3397	WORLD: footprints of other family members in a room (remote actors)
 S-0566cfb	S-0566cfb	2026-12-14	WORLD	coord/HANDOFF.md:3399	rain turns trail dirt to mud that takes prints (LIVEOPS rain flag)
-S-e89ac79	S-e89ac79	2026-12-14	WORLD	coord/HANDOFF.md:3399	lake waves slowly wash beach prints (faster fade near the waterline)
-S-8e4a769	S-8e4a769	2026-12-14	WORLD	coord/HANDOFF.md:3399	cart wheel ruts in snow
-S-6089355	S-6089355	2026-12-14	WORLD	coord/HANDOFF.md:3399	NPC villagers leave prints in their village snow
+S-e89ac79	S-5cdc8fa	2026-12-14	WORLD	coord/HANDOFF.md:3399	lake waves slowly wash beach prints (faster fade near the waterline)
+S-8e4a769	S-8de3b50	2026-12-14	WORLD	coord/HANDOFF.md:3399	cart wheel ruts in snow
+S-6089355	S-43577f1	2026-12-14	WORLD	coord/HANDOFF.md:3399	NPC villagers leave prints in their village snow
 S-0606372	S-0606372	2026-12-14	WORLD	coord/HANDOFF.md:3399	prints show on the minimap as a faint trail for the toddler
+S-5cdc8fa	S-5cdc8fa	2026-12-14	WORLD	coord/HANDOFF.md:3401	lake waves wash beach prints faster near the waterline
+S-8de3b50	S-8de3b50	2026-12-14	WORLD	coord/HANDOFF.md:3401	cart wheel ruts in snow and mud
+S-43577f1	S-43577f1	2026-12-14	WORLD	coord/HANDOFF.md:3401	NPC villagers leave prints in village snow / mud
+S-4aa4f95	S-4aa4f95	2026-12-14	WORLD	coord/HANDOFF.md:3401	puddles collect in fresh hoof prints during a storm
+S-9ad6f11	S-9ad6f11	2026-12-14	WORLD	coord/HANDOFF.md:3401	rain softens old prints faster (fade × 2 while raining)

@@ -688,3 +688,4 @@ date	id	status	by	target	note
 2026-12-14	W89-FAMILY-TRACKS	claimed	WORLD		claude3 (elegant-bell) W89 (my W88 Suggestion 3): other family members in a room (state.slices) leave footprints too, in snow and on shores
 2026-12-14	W89-FAMILY-TRACKS	done	WORLD		claude3 W89: other family members in a room (state.slices players on foot, not swimming, within 70 m) leave the same footprints as the hero in snow and on shores
 2026-12-14	W90-MUD-TRACKS	claimed	WORLD		claude3 (elegant-bell) W90 (my W89 Suggestion 1): in rain and for 3 min after it, the hero, family members and horses leave mud prints on open ground (not on floors or steep ground), same W87 layer
+2026-12-14	W90-MUD-TRACKS	done	WORLD		claude3 W90: while it rains / storms and for 3 min after, the hero, family members and horses leave brown mud prints on open gentle ground (not on foundations / stairs, steep ground or underwater)
