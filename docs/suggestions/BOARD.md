@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5391** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4175** distinct after merging repeats (`map.tsv`)
+- **5406** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4190** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 66
-- next (P0) 0 · open 3765 · claimed 2 · done 350 · rejected 32 · dup 2
+- next (P0) 0 · open 3780 · claimed 2 · done 350 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,12 +17,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 18:10 | WORLD: claim W98 LIGHTHOUSE-SOLID (S-57fb35b) (#1663) |
+| WORLD | 2026-12-14 18:35 | WORLD: claim W99 TRACKS-POLISH (#1668) |
 | COMBAT | 2026-12-14 18:17 | COMBAT-TRACKS: combat mobs and walking bosses leave tracks (#1665) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-14 18:21 | GFX-14: the cart shows its load (#1664) |
+| ChatGPT/art | 2026-12-14 18:26 | GFX-FIELDS: crop-field patchwork round the Meadow village (#1669) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -177,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 26 | 151 | 1691 |
-| WORLD | 11 | 31 | 458 |
-| COMBAT | 2 | 15 | 253 |
-| ITEMS | 13 | 23 | 405 |
-| ART | 4 | 12 | 268 |
+| LEAD | 26 | 149 | 1699 |
+| WORLD | 11 | 34 | 461 |
+| COMBAT | 2 | 15 | 254 |
+| ITEMS | 13 | 23 | 407 |
+| ART | 4 | 11 | 269 |
 | AUDIO | 0 | 2 | 46 |
 | LIVEOPS | 2 | 3 | 49 |
 | Grok | 2 | 3 | 165 |

@@ -3,15 +3,17 @@
  * chip names the animal (emoji + name, RU/EN) and shows an arrow (heading-up, like the minimap) the way it went, so the
  * 9-year-old can follow a trail to a deer and calm-capture it. Read-only: tracks-store.ts trail.animals; no command.
  * Never over an open window; hidden in a boat (no tracks there anyway).
+ * W99: «свежие» / «fresh» when the tracks are under 15 s old — the animal is close.
  */
 import type { Game } from '@shared/types.ts';
-import { TRACK_NAMES, arrowTurn, trail, whoseTracks } from '../../render/world2/tracks-store.ts';
+import { TRACK_NAMES, arrowTurn, freshTracks, trail, whoseTracks } from '../../render/world2/tracks-store.ts';
 import { L } from './text.ts';
 import { windowOpen } from './boat-ui.ts';
 
-export function tracksLabel(sp: string): string {
+export function tracksLabel(sp: string, fresh = false): string {
   const n = TRACK_NAMES[sp];
-  return n ? `${n.e} ${L(`Следы ${n.ru}`, `${n.en} tracks`)}` : `🐾 ${L('Следы зверя', 'Animal tracks')}`;
+  const name = n ? `${n.e} ${L(`Следы ${n.ru}`, `${n.en} tracks`)}` : `🐾 ${L('Следы зверя', 'Animal tracks')}`;
+  return fresh ? `${name} · ${L('свежие', 'fresh')}` : name; // W99: the animal is close
 }
 
 export function mountTracksChip(root: HTMLElement): { update(game: Game): void } {
@@ -43,12 +45,14 @@ export function mountTracksChip(root: HTMLElement): { update(game: Game): void }
       }
       const turn = arrowTurn(hit.yaw, st.player.yaw);
       const deg = Math.round((turn * 180) / Math.PI / 15) * 15; // steady in 15° steps
-      const next = `${hit.sp}|${deg}`;
+      const fresh = freshTracks(hit.age);
+      const next = `${hit.sp}|${deg}|${fresh}|${L('ru', 'en')}`;
       if (next === sig) return;
       sig = next;
       box.dataset.sp = hit.sp;
       box.dataset.turn = String(deg);
-      box.innerHTML = `<span>${tracksLabel(hit.sp)}</span><svg class="tf-tr-arrow" viewBox="0 0 18 18" style="transform: rotate(${deg}deg)" role="img" aria-label="${L('туда', 'that way')}"><path d="M9 1 L16 15 L9 11 L2 15 Z" fill="#ffd58a"/></svg>`;
+      box.dataset.fresh = fresh ? '1' : '';
+      box.innerHTML = `<span>${tracksLabel(hit.sp, fresh)}</span><svg class="tf-tr-arrow" viewBox="0 0 18 18" style="transform: rotate(${deg}deg)" role="img" aria-label="${L('туда', 'that way')}"><path d="M9 1 L16 15 L9 11 L2 15 Z" fill="#ffd58a"/></svg>`;
       box.hidden = false;
     },
   };

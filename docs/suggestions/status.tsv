@@ -709,3 +709,4 @@ date	id	status	by	target	note
 2026-12-14	S-57fb35b	claimed	WORLD		claude3 (elegant-bell) W98 LIGHTHOUSE-SOLID: the Warm Coast lighthouse tower (r 3.2 m) is solid for the player, like finished village buildings
 2026-12-15	COMBAT-TRACKS	done	COMBAT		combat mobs and walking bosses leave tracks (snow / shore / mud) via WORLD's W93 walker loop; «whose tracks?» chip names them
 2026-12-14	W99-TRACKS-POLISH	claimed	WORLD		claude3 (elegant-bell) W99 (my W93 S3 + W96 S1): rabbits hop (paired hind prints side by side) and the tracks chip says «свежие» / fresh for tracks under 15 s
+2026-12-14	W99-TRACKS-POLISH	done	WORLD		claude3 W99: a rabbit hops (hind prints in pairs side by side, a hop apart); the tracks chip adds «свежие» / fresh for tracks under 15 s
