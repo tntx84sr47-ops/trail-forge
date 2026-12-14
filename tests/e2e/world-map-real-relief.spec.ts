@@ -33,7 +33,7 @@ async function openMap(q: string, kid = false) {
     const sd = Math.sqrt(lum.reduce((a, b) => a + (b - m) ** 2, 0) / lum.length);
     return { relief: c.dataset.relief ?? '', stats: (window as any).__tfRelief, sd, labels: (c.dataset.labelBoxes ?? '[]').length };
   });
-  return { browser, page, info };
+  return { browser, page, info, cdp };
 }
 
 test('MAP-REAL: the v2 map draws the shaded relief of the real terrain; ?relief=0 keeps the flat base', async () => {
@@ -88,5 +88,28 @@ test('MAP-REAL-5: the v2 map relief shows the woods (?woods=0 without) and a sca
   console.log('MAP-REAL-5 no woods', JSON.stringify(info.stats));
   expect(info.stats.woodsPx).toBe(0);
   await page.screenshot({ path: 'docs/shots/world-map-real-nowoods-956x440.png' });
+  await browser.close();
+});
+
+test('MAP-REAL-7: the zoomed v2 map swaps in a sharp 512² relief; a legend chip (woods / trail / river / contours)', async () => {
+  test.setTimeout(420_000);
+  const { browser, page, info, cdp } = await openMap('?world=2&bgfast=1');
+  expect(info.relief).toBe('1');
+  const lg = await page.evaluate(() => ({ legend: (window as any).__tfMapLegend, res: document.getElementById('mapV2Canvas')!.dataset.reliefRes }));
+  console.log('MAP-REAL-7 legend', JSON.stringify(lg));
+  expect(lg.res).toBe('256');
+  expect(lg.legend.shown).toBe(true);
+  expect(lg.legend.items).toEqual(['Woods', 'Trail', 'River', 'Contours']);
+  await page.screenshot({ path: 'docs/shots/world-map-real-legend-956x440.png' });
+  const zb = (await page.locator('#mapZoom').boundingBox())!;
+  await tap(cdp, { x: zb.x + zb.width / 2, y: zb.y + zb.height / 2 });
+  await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.zoom === '2', null, { timeout: 5_000 });
+  await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.reliefRes === '512', null, { timeout: 180_000, polling: 250 });
+  await page.waitForTimeout(800);
+  const st = await page.evaluate(() => (window as any).__tfRelief);
+  console.log('MAP-REAL-7 zoom', JSON.stringify(st));
+  expect(st.res).toBe(512);
+  expect(String(st.key).endsWith('|512')).toBe(true);
+  await page.screenshot({ path: 'docs/shots/world-map-real-zoom512-956x440.png' });
   await browser.close();
 });
