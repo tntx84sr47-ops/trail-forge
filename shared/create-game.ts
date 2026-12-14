@@ -210,6 +210,7 @@ import { WORLD2_SPACES } from './world/spaces.ts';
 import { groundNode, keepAnimalInPlay } from './world/step-v2.ts';
 import { applyWater2 } from './world/water.ts';
 import { pushOutOfSolids } from './world/player-solids.ts'; // ==== LEAD ====
+import { landmarkSolids, pushOutOfLandmarks } from './world/landmark-solids.ts'; // ==== WORLD ==== W98 S-57fb35b
 import { stepCroc } from './croc-flee.ts'; // ==== LEAD ====
 import { coinGift } from './coin-gift.ts'; // ==== LEAD ==== S-e8a914e
 import { familyGoalCommand } from './family-goal.ts'; // ==== LEAD ==== S-7480564
@@ -1593,6 +1594,9 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       // ==== LEAD begin ==== finished village buildings are solid for the player too (shared/world/player-solids.ts)
       pushOutOfSolids(p.position, state.villages);
       // ==== LEAD end ====
+      // ==== WORLD begin ==== W98 (S-57fb35b): the Warm Coast lighthouse tower is solid too (shared/world/landmark-solids.ts)
+      pushOutOfLandmarks(p.position, landmarkSolids(state, heightAt));
+      // ==== WORLD end ====
       // ==== WORLD begin ==== W-A4: never stuck > 2 s (embedded in a footprint / trunk / rock → nearest free spot)
       unstickTick(p, Math.hypot(p.velocity.x, p.velocity.z) * dt, dt, { villages: state.villages, resources: state.resources, heightAt, wet: villagerWetAt, half });
       // ==== WORLD end ====
