@@ -1,5 +1,5 @@
-import { test, expect, chromium } from '@playwright/test';
-import { APP, SWIFT } from './helpers/touch';
+import { test, expect } from '@playwright/test';
+import { cleanUi, openPhone } from './helpers/look';
 
 /**
  * GFX-9 load on the back at 956x440 on the iPhone path (iPhone UA, ?gpu=1), seen from the normal play camera behind the
@@ -7,48 +7,23 @@ import { APP, SWIFT } from './helpers/touch';
  * on the hero's gear-bag socket, behind the body (world space), pieces follow the bag, one mesh, no WebGL errors,
  * ?load=0 draws nothing. SwiftShader renders it: not an iPhone FPS claim.
  */
-const VP = { width: 956, height: 440 };
-const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Load = { pieces: number; forced: false | null; mesh: { visible: boolean; parent: { name: string } | null; geometry: { getAttribute(n: string): { count: number } | undefined }; } };
 
 async function open(query: string) {
-  const browser = await chromium.launch({ headless: true, args: SWIFT });
-  const context = await browser.newContext({ viewport: VP, hasTouch: true, isMobile: true, userAgent: IPHONE_UA });
-  const page = await context.newPage();
-  const errors: string[] = [];
-  page.on('console', (m) => { if (m.type() === 'error' && /shader|webgl|program/i.test(m.text())) errors.push(m.text().slice(0, 300)); });
-  await page.goto(APP + query, { waitUntil: 'domcontentloaded' });
-  await page.waitForFunction(() => !!(window as unknown as { __tf?: TF }).__tf?.state, null, { timeout: 90_000 });
-  await page.waitForTimeout(1500);
-  await page.evaluate(() => {
-    const gate = document.getElementById('rotateGate');
-    if (gate) gate.hidden = true;
-    document.getElementById('hud')?.classList.remove('portrait-blocked');
-    document.getElementById('tutSkip')?.click();
+  const o = await openPhone(query);
+  await o.page.evaluate(() => {
     const tf = (window as unknown as { __tf: TF }).__tf;
-    tf.command({ type: 'setQuality', q: 'high' });
     const st = tf.state;
-    if (st.quests?.scenes) st.quests.scenes.length = 0;
-    if (st.story) st.story.card = null;
     st.timeOfDay = 0.42;
     st.weather = 'clear';
     const p = st.player.position;
     p.x = 243; p.z = -195; p.y = tf.heightAt(p.x, p.z) + 0.1;
   });
-  return { browser, page, errors };
+  return o;
 }
 
-const clean = (page: import('@playwright/test').Page) =>
-  page.evaluate(() => {
-    document.querySelectorAll('.q1-scene,.q1-foot,#storyCard').forEach((e) => e.remove());
-    for (const e of [...document.querySelectorAll('body *')]) {
-      if (/Install the game|Установите игру/.test(e.textContent ?? '') && ![...e.children].some((c) => /Install the game|Установите игру/.test(c.textContent ?? ''))) {
-        (e.closest('[class*=toast],[class*=tip],[role=status],[role=alert]') ?? e.parentElement ?? e).remove();
-        break;
-      }
-    }
-  });
+const clean = cleanUi;
 
 const bag = (page: import('@playwright/test').Page, inv: unknown[], worn: boolean) =>
   page.evaluate(([inv, worn]) => {
