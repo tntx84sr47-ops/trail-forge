@@ -1372,7 +1372,7 @@ S-6a5329c	P3	4	work	ITEMS	open		1	2026-12-14	2026-12-14	WORLD	more decorative tr
 S-6c3c907	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	show crate fill on the minimap tooltip		player recent		coord/HANDOFF.md:3326
 S-6dc5c85	-	4	work	WORLD	done	WORLD	1	2026-12-14	2026-12-14	WORLD	WORLD: mooring ropes from the ferry to the deck posts while it waits	de09449e0 WORLD W84: mooring ropes tie the waiting ferry to the deck end (#1590)	player recent	claude3 W84 (#1590): mooring ropes from the waiting ferry to two bollards on the deck end	coord/HANDOFF.md:3340
 S-6fe1330	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	the pack on the horse's back when mounted (PACK_SPEED_MOUNTED)		player recent		coord/HANDOFF.md:3361
-S-722b7c9	P0	4	work	WORLD	claimed	WORLD	1	2026-12-14	2026-12-14	WORLD	WORLD: the same bollards + a rope on player rowing boats left at a pier		player recent	claude3 (elegant-bell) W94 BOAT-MOORING: a player rowing boat left at a pier is tied to its bollard with a rope (same W84 rope look)	coord/HANDOFF.md:3352
+S-722b7c9	P0	4	work	WORLD	claimed	WORLD	1	2026-12-14	2026-12-14	WORLD	WORLD: the same bollards + a rope on player rowing boats left at a pier	ebe2055ef W94 BOAT-MOORING (S-722b7c9): a rowing boat left at a pier is tied to it with a	player recent	claude3 (elegant-bell) W94 BOAT-MOORING: a player rowing boat left at a pier is tied to its bollard with a rope (same W84 rope look)	coord/HANDOFF.md:3352
 S-83ff0f7	P3	4	work	AUDIO	open		1	2026-12-14	2026-12-14	LIVEOPS	Far thunder: a realistic low rumble 3–10 s after an in-cloud glow (distance / 343 m/s) — Grok's audio lane, only with a realistic recording		player recent		coord/HANDOFF.md:3389
 S-84f844f	P3	4	work	ART	open		1	2026-12-14	2026-12-14	LIVEOPS	GFX: a small snow burst when a tree is felled on the ridge		player recent		coord/HANDOFF.md:3349
 S-85785e2	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	woodpile next to a crate when wood > 99		player recent		coord/HANDOFF.md:3326
@@ -1395,7 +1395,7 @@ S-b55db2a	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	village roof dots 
 S-ba610ea	P3	4	work	COMBAT	open		1	2026-12-14	2026-12-14	LIVEOPS	Moonbow (white bow at full moon after night rain) as a rare treat		player recent		coord/HANDOFF.md:3387
 S-bb2f0ff	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: waves wash beach prints away faster (≤ 1 m from the water: 20 s)		player recent		coord/HANDOFF.md:3397
 S-c7046d4	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	Map: a mangrove texture band along the river on the v2 map (MAP-REAL woods style)		player recent		coord/HANDOFF.md:3396
-S-d0c5929	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	S-722b7c9 rope on player rowing boats at a pier		player recent		coord/HANDOFF.md:3413
+S-d0c5929	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	S-722b7c9 rope on player rowing boats at a pier	ebe2055ef W94 BOAT-MOORING (S-722b7c9): a rowing boat left at a pier is tied to it with a	player recent		coord/HANDOFF.md:3413
 S-d3a8443	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	NPC villagers and caravans leave prints / ruts (needs the caravan to be drawn first)		player recent		coord/HANDOFF.md:3409
 S-d5510f9	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	LIVEOPS	A miller NPC on the reefing stage setting the canvas after a storm (WORLD villagers)		player recent		coord/HANDOFF.md:3412
 S-d60be60	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	seasonal tint for woods on the map		player recent		coord/HANDOFF.md:3386
