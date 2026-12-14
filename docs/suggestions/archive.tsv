@@ -5345,3 +5345,13 @@ S-5648459	S-5648459	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3410	a caravan's horse
 S-d363e2c	S-d363e2c	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3410	longer caravans for big villages (2 horses in file)
 S-5da9ff7	S-5da9ff7	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3410	a greeting / "trade?" bubble when the player walks up to one (UI lane)
 S-a9217d1	S-a9217d1	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3410	hoof-print trail of caravans in W87 tracks
+S-9aa11c0	S-9aa11c0	2026-12-14	LIVEOPS	coord/HANDOFF.md:3412	WORLD: tower collider (r 3.6 m) from millSite() (pure)
+S-99e5b0e	S-99e5b0e	2026-12-14	LIVEOPS	coord/HANDOFF.md:3412	ITEMS: a «mill» crafting station there (grain → flour) would turn the landmark into a place the family visits
+S-fdef2bb	S-fdef2bb	2026-12-14	LIVEOPS	coord/HANDOFF.md:3412	Audio (Grok): a realistic creak / sail whoosh within 30 m — only with a real recording
+S-d5510f9	S-d5510f9	2026-12-14	LIVEOPS	coord/HANDOFF.md:3412	A miller NPC on the reefing stage setting the canvas after a storm (WORLD villagers)
+S-478c3c0	S-478c3c0	2026-12-14	LIVEOPS	coord/HANDOFF.md:3412	The v2 map could draw a mill glyph at the site (map owner)
+S-e6e6f43	S-e6e6f43	2026-12-14	WORLD	coord/HANDOFF.md:3413	a «whose tracks?» card for the 9-year-old: tap a fresh print → the animal's name and picture (journal / album hook)
+S-166eeb8	S-0606372	2026-12-14	WORLD	coord/HANDOFF.md:3413	prints on the minimap as a faint trail for the toddler
+S-4c2e07f	S-4c2e07f	2026-12-14	WORLD	coord/HANDOFF.md:3413	a rabbit hops: paired prints instead of alternating
+S-d0c5929	S-d0c5929	2026-12-14	WORLD	coord/HANDOFF.md:3413	S-722b7c9 rope on player rowing boats at a pier
+S-4e9dd3a	S-4e9dd3a	2026-12-14	WORLD	coord/HANDOFF.md:3413	fresh snowfall fills tracks faster
