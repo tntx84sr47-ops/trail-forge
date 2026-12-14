@@ -159,6 +159,7 @@ import { Snowfall } from './render/snowfall.ts'; // ==== LIVEOPS ==== GFX-SNOWFA
 import { PeakClouds } from './render/peak-clouds.ts'; // ==== LIVEOPS ==== GFX-PEAK-CLOUDS
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
+import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -573,6 +574,7 @@ const resources = new ResourceView();
 scene.add(fauna.group, builds.group, resources.group);
 const storeGoods = new StoreGoods(scene); // ==== ITEMS ==== GFX-7: a crate shows what it holds (4 instanced draws, ?goods=0 off)
 const carryLoad = new CarryLoad(); // ==== ITEMS ==== GFX-9: what the player carries shows on the back (1 merged mesh, ?load=0 off)
+const remotePacks = new RemotePacks(); // ==== ITEMS ==== GFX-11: other players' trade packs show on their avatars
 const storyWorld = createStoryWorld(scene, game);
 /** Test API (P2): window.__tf — state / command / sceneInfo */
 function refreshTfApi() {
@@ -1682,6 +1684,7 @@ function frame(now: number) {
   }
   // G194: remotes wear the same wardrobe as their state slice
   remotePlayers.sync(net, dt, camRig.camera, (x, z) => game.heightAt(x, z), (id) => remoteGearOf(game.state, id));
+  remotePacks.update(scene, remotePlayers.ids, game.state.market?.packs, (id) => !!remoteGearOf(game.state, id)?.equipment?.bag); // ==== ITEMS ==== GFX-11
 
   // Fade companions that occlude the hero (between camera and player)
 

@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { geometry } from '../world/store-goods.ts';
-import { loadKey, loadLayout } from './carry-load-model.ts';
+import { loadKey, loadLayout, type LoadPiece } from './carry-load-model.ts';
 import { packKey, packLayout } from './trade-pack-model.ts';
 import type { GoodsShape } from '../world/store-goods-model.ts';
 
@@ -22,7 +22,6 @@ export class CarryLoad {
   private host: THREE.Object3D | null = null;
   private root: THREE.Object3D | null = null;
   private on = loadOn();
-  private base = new Map<GoodsShape, THREE.BufferGeometry>();
   /** e2e A/B: false = hidden, null = normal. */
   forced: false | null = null;
   pieces = 0;
@@ -60,28 +59,33 @@ export class CarryLoad {
   private rebuild(pieces: ReturnType<typeof loadLayout>): void {
     this.mesh.geometry.dispose();
     this.pieces = pieces.length;
-    if (!pieces.length) {
-      this.mesh.geometry = new THREE.BufferGeometry();
-      return;
-    }
-    const m = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
-    const e = new THREE.Euler();
-    const c = new THREE.Color();
-    const parts = pieces.map((p) => {
-      let g0 = this.base.get(p.shape);
-      if (!g0) this.base.set(p.shape, (g0 = geometry(p.shape).toNonIndexed()));
-      const g = g0.clone();
-      g.deleteAttribute('uv');
-      g.applyMatrix4(m.compose(new THREE.Vector3(p.x, p.y, p.z), q.setFromEuler(e.set(0, p.ry, p.rz)), p.sv ? new THREE.Vector3(...p.sv) : new THREE.Vector3(p.s, p.s, p.s)));
-      c.setHex(p.color);
-      const n = g.getAttribute('position').count;
-      const col = new Float32Array(n * 3);
-      for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
-      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      return g;
-    });
-    this.mesh.geometry = mergeGeometries(parts) ?? new THREE.BufferGeometry();
-    for (const g of parts) g.dispose();
+    this.mesh.geometry = mergePieces(pieces);
   }
+}
+
+const BASE = new Map<GoodsShape, THREE.BufferGeometry>();
+
+/** Pieces (socket space) → one non-indexed geometry with vertex colours (GFX-9/10/11). Empty list → empty geometry. */
+export function mergePieces(pieces: ReadonlyArray<LoadPiece>): THREE.BufferGeometry {
+  if (!pieces.length) return new THREE.BufferGeometry();
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const e = new THREE.Euler();
+  const c = new THREE.Color();
+  const parts = pieces.map((p) => {
+    let g0 = BASE.get(p.shape);
+    if (!g0) BASE.set(p.shape, (g0 = geometry(p.shape).toNonIndexed()));
+    const g = g0.clone();
+    g.deleteAttribute('uv');
+    g.applyMatrix4(m.compose(new THREE.Vector3(p.x, p.y, p.z), q.setFromEuler(e.set(0, p.ry, p.rz)), p.sv ? new THREE.Vector3(...p.sv) : new THREE.Vector3(p.s, p.s, p.s)));
+    c.setHex(p.color);
+    const n = g.getAttribute('position').count;
+    const col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) col.set([c.r, c.g, c.b], i * 3);
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return g;
+  });
+  const out = mergeGeometries(parts) ?? new THREE.BufferGeometry();
+  for (const g of parts) g.dispose();
+  return out;
 }
