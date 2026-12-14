@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **5103** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **3981** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 57
-- next (P0) 0 · open 3584 · claimed 2 · done 337 · rejected 32 · dup 2
+- next (P0) 0 · open 3583 · claimed 3 · done 337 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | none in last 400 |  |
+| WORLD | 2026-12-14 08:06 | WORLD claim: MAP-REAL realistic relief base for the world map (#1569) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-13 14:49 | LIVEOPS GFX-CONTACT-AO: contact shade + far tree sun shadows for the phone in one instance |
@@ -37,11 +37,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-88da906 | P0 | 8 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | tap the 🎯 on the kid map to walk to the target (like the 🐴 stables) |
+| S-235cd70 | P0 | 8 | COMBAT | claimed (claude5) | 3 | 2026-12-11 | COMBAT: check other camera-projection users in boss-render for the same lag after a teleport |
+| S-88da906 | P0 | 8 | WORLD | claimed (WORLD) | 1 | 2026-12-10 | tap the 🎯 on the kid map to walk to the target (like the 🐴 stables) _(maybe done: 7db2bd25)_ |
 
 ## P1 by lane
 
-### LEAD (27)
+### LEAD (28)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
@@ -71,6 +72,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-71662b0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | extend the sweep to Family mode screens |
 | S-774b9fb | P1 | 7 | LEAD | open | 2 | 2026-12-10 | LEAD: show each family member's best round in the family sheet |
 | S-bb2781b | P1 | 7 | LEAD | open | 2 | 2026-12-10 | kid quest «feed Lakeside 3 times» with a small reward |
+| S-c00b235 | P1 | 7 | LEAD | open | 1 | 2026-12-10 | the Nightly live red is the likeliest release blocker |
 
 ### WORLD (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -81,10 +83,9 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-a16d815 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw |
 | S-bc4f44a | P1 | 7 | WORLD | open | 2 | 2026-12-10 | WORLD: a dropped crate pile could carry the village's name so the owner sees whose goods they are |
 
-### COMBAT (3)
+### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-235cd70 | P1 | 8 | COMBAT | open | 3 | 2026-12-11 | COMBAT: check other camera-projection users in boss-render for the same lag after a teleport |
 | S-7e39a1e | P1 | 8 | COMBAT | open | 6 | 2026-12-06 | craft the bow from wood + fibre at the workbench, arrows from wood + flint + feathers |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 
@@ -177,9 +178,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 27 | 169 | 1611 |
+| LEAD | 28 | 169 | 1610 |
 | WORLD | 5 | 11 | 400 |
-| COMBAT | 3 | 7 | 246 |
+| COMBAT | 2 | 7 | 246 |
 | ITEMS | 16 | 27 | 393 |
 | ART | 5 | 18 | 255 |
 | AUDIO | 0 | 3 | 42 |
