@@ -18,7 +18,8 @@ export function goodsOn(search = typeof location === 'undefined' ? '' : location
   return new URLSearchParams(search).get('goods') !== '0';
 }
 
-function geometry(s: GoodsShape): THREE.BufferGeometry {
+/** One piece shape (shared with GFX-9 carry-load). */
+export function geometry(s: GoodsShape): THREE.BufferGeometry {
   if (s === 'log') return new THREE.CylinderGeometry(0.072, 0.078, 0.34, 7).rotateZ(Math.PI / 2);
   if (s === 'block') return new THREE.BoxGeometry(0.22, 0.09, 0.13);
   if (s === 'sack') return new THREE.SphereGeometry(0.11, 8, 6).scale(1, 0.72, 0.9);
