@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5336** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4140** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 64
-- next (P0) 0 · open 3734 · claimed 1 · done 347 · rejected 32 · dup 2
+- **5346** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4143** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 67
+- next (P0) 0 · open 3737 · claimed 1 · done 347 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 16:01 | WORLD: claim W92 CART-RUTS (#1644) |
+| WORLD | 2026-12-14 16:21 | WORLD: claim W93 ANIMAL-TRACKS (#1648) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
@@ -72,12 +72,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-cb09ee2 | P1 | 11 | WORLD | open | 1 | 2026-12-12 | WORLD: horse trust is earned by the host only (tickHorseTrust is host-gated) — the child cannot win a wild horse's trust in a room; maybe intended, worth an owner look |
+| S-0606372 | P1 | 8 | WORLD | open | 3 | 2026-12-14 | prints show on the minimap as a faint trail for the toddler |
 | S-13619ae | P1 | 8 | WORLD | open | 3 | 2026-12-14 | 'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room |
 | S-5fe79b7 | P1 | 8 | WORLD | open | 3 | 2026-12-14 | an edge arrow on the v1 kid map toward a known lair |
 | S-a7de8c7 | P1 | 8 | WORLD | open | 1 | 2026-12-14 | The weather owner could start storms over the ridge first (caps darken and flicker before rain reaches the camp) as a natural «storm coming» warning for kids |
 | S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
-| S-0606372 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | prints show on the minimap as a faint trail for the toddler |
 | S-57fb35b | P1 | 7 | WORLD | open | 1 | 2026-12-14 | WORLD: a cylinder collider for the tower (r 3.2 m) so the player cannot walk through it — the site comes from towerSite() in lighthouse-model.ts (pure) |
 | S-6e48165 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | stage 2: the same relief under the v1 child map (it has its own simple shading today) |
 | S-a6be00a | P1 | 7 | WORLD | open | 2 | 2026-12-14 | v1 family map woods from its decorative forest _(maybe done: 524986f26)_ |
@@ -85,12 +85,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-dd2a505 | P1 | 7 | WORLD | open | 1 | 2026-12-14 | a north tick on the bronze rim (the minimap turns with you, children lose north) |
 | S-a16d815 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw |
 
-### COMBAT (1)
+### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
+| S-4079afc | P1 | 7 | COMBAT | open | 2 | 2026-12-14 | a deer / fox trail in the snow the child can follow to find animals (calm capture) |
 
-### ITEMS (14)
+### ITEMS (13)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6a19286 | P1 | 9 | ITEMS | open | 1 | 2026-12-10 | 1) S-593d984 for adults: a long-press on a broken worn slot could open Repair without changing the tap |
@@ -106,7 +107,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
 | S-b04cd9e | P1 | 7 | ITEMS | open | 1 | 2026-12-11 | ITEMS next: unify bought vs crafted hammer rows (save migration) |
-| S-0dfaf74 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | conformance economy replays are red on main: ITEMS/LEAD to regenerate the pinned hashes on purpose and say so |
 
 ### ART (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 156 | 1672 |
+| LEAD | 24 | 156 | 1675 |
 | WORLD | 13 | 25 | 453 |
-| COMBAT | 1 | 16 | 251 |
-| ITEMS | 14 | 21 | 403 |
+| COMBAT | 2 | 15 | 251 |
+| ITEMS | 13 | 22 | 403 |
 | ART | 4 | 14 | 266 |
 | AUDIO | 0 | 2 | 45 |
 | LIVEOPS | 2 | 3 | 49 |
