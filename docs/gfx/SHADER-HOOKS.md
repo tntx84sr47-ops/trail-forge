@@ -32,7 +32,7 @@ other patch of the same chunk then depends on module order (tests/gfx-hooks-audi
 ## Per-material onBeforeCompile
 | module | hooks | #include anchors replaced | lane (hint) | off switch (file or its direct imports) |
 | --- | --- | --- | --- | --- |
-| `combat/lair-art.ts` | 1 | begin_vertex, common | COMBAT · last: LAIR-ART-3 | — |
+| `combat/lair-art.ts` | 1 | begin_vertex, common | COMBAT · last: LAIR-ART-4 | — |
 | `g6/season-material.ts` | 2 | (no #include anchor; see file) | LEAD (g6) · last: T-24 | — |
 | `mobs/dungeon-view.ts` | 1 | begin_vertex, color_fragment | ChatGPT art · last: T-24 | — |
 | `render/campfire-fx.ts` | 1 | begin_vertex, common, emissivemap_fragment | LIVEOPS · last: LIVEOPS | `?firefx=0` `?habbudget=0` |
