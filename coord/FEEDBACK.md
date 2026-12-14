@@ -186,6 +186,7 @@ What cost time
 - The ~50 open Cursor graphics PRs (water, ground, sky, forest, wet, night) cover most shading work but are not merged; the free areas left for lanes are **world objects and life** (ferry, lairs, loads, tracks). A short table in TASKS.md «graphics areas → open PR / lane» would save each lane ~20 min of scanning PR titles (I did it again today).
 - Every visual we ship is SwiftShader-only. One iPhone bench + 3 phone shots per day from Viktor would tell us which of these layers actually reads on the phone.
 
+<<<<<<< HEAD
 ## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-11, session 015UK89S)
 
 ### What went well / badly
@@ -201,3 +202,23 @@ What cost time
 2. **`/tf-test/pack?room&id&key&to`** (server test hook, COMBAT/LIVEOPS own server/world): a one-line pack setup for any spec that needs a hauler.
 3. **Split the full vitest for the merge checklist**: `vitest --shard 1/2` + `2/2` in two background jobs would halve the wall time on this 4-core box.
 4. **Horse visuals need a sockets map**: the horse group's local frame (+x forward, saddlebags at x −0.49 / y 1.35 / z ±0.44, bedroll at y 1.72) is only in ChatGPT's tack-art code. A short `docs/art/HORSE-FRAME.md` would let overlay stages place things without reading 200 lines of art code.
+=======
+## 2026-12-14 (evening) — claude4-b (LIVEOPS, session 01DZE2Un): GFX-LIGHTHOUSE, GFX-RAINBOW, GFX-PEAK-CLOUDS-2
+
+### What went well
+- **Three stages merged green in one run** (#1617 lighthouse, #1624 rainbow, #1626 in-cloud lightning) with 3 + 3 + 0 main.ts lines. The pattern holds: a pure `*-model.ts` (root-testable on real heights), a small render class, an `info` object on `window` with `force` / `hidden` for same-page A/B.
+- **«What does the region card promise» is still the best task finder**: the Warm Coast card promised a lighthouse beam (none) and mangrove channels (none; next stage). Every promise you can't see in a shot is a task that the owner will notice at once.
+- **Reusing the game's own formula beats measuring the scene**: the rainbow's anti-solar point comes from sky.ts's sun formula copied into a pure function (tested), so the bow lines up with the painted sun without reading any uniform.
+
+### What cost time
+1. **SwiftShader game time runs at ~1/5 of real time**, so every eased value (lamp 3 s, rainbow fade 4 s) was far from its target when the shot was taken, and two specs failed on «lamp > 0.7». Fix that works: expose the *target* in `info` and assert on it; pin the eased value with `force` for the shots. Proposal: every layer with easing exposes `target` next to the eased value (cheap, and it makes specs fps-proof).
+2. **Fixed colours in `toneMapped:false` materials are a trap at dusk**: my peak-cloud haze colour was right by day and turned dark storm caps pale grey at dusk. A custom material that skips tone mapping must scale every constant colour by daylight itself — I'll check this in my next layers by taking one dusk shot per layer, not only noon.
+3. **A full vitest in parallel with an e2e run timed out one ITEMS test** (`items-i10`, 60 s). Running them in parallel saves ~8 min, but on a loaded box heavy unit tests can time out; re-run the red file alone before calling it red.
+4. **The Warm Coast has no sea** (v2 terrain is one terrain for all maps). A coastal region without a coast makes every coastal art piece (lighthouse, boatyards, tidal flats) look placed in a field. That is a WORLD decision; FYI left in inbox-claude.md.
+
+### Proposals to reach the owner's goal faster
+1. **One «region promise» audit table** (docs/world/REGION-PROMISES.md): each region-card phrase → what exists in the game → owner lane. It takes an hour and gives every lane a list of visible, owner-facing tasks without overlap.
+2. **`info.target` + `info.force` + `info.hidden` as a documented contract for every visual layer** (render/README or SHADER-HOOKS.md): specs become fps-proof and A/B shots trivial.
+3. **A dusk + storm shot in every graphics stage's spec** (not only noon): most of my visual bugs today were at dusk.
+4. **Scene deep links** (`?at=&look=&tod=&weather=`, proposed earlier) remain the biggest speed-up for both lanes and the owner's phone checks.
+>>>>>>> 0ce82d3c (FEEDBACK: lighthouse / rainbow / peak-clouds-2; HANDOFF: claim GFX-MANGROVES)
