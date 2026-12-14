@@ -160,6 +160,7 @@ import { Snowfall } from './render/snowfall.ts'; // ==== LIVEOPS ==== GFX-SNOWFA
 import { PeakClouds } from './render/peak-clouds.ts'; // ==== LIVEOPS ==== GFX-PEAK-CLOUDS
 import { Lighthouse } from './render/lighthouse.ts'; // ==== LIVEOPS ==== GFX-LIGHTHOUSE
 import { Rainbow } from './render/rainbow.ts'; // ==== LIVEOPS ==== GFX-RAINBOW
+import { Mangroves } from './render/mangroves.ts'; // ==== LIVEOPS ==== GFX-MANGROVES
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
@@ -510,6 +511,7 @@ const snowfall = new Snowfall(scene, location.search); // ==== LIVEOPS ==== GFX-
 const rainbow = new Rainbow(scene, location.search, weather.rainbow); // ==== LIVEOPS ==== GFX-RAINBOW: optical bow round the anti-solar point after rain (replaces the torus look); ?rainbow=0 = old torus
 const peakClouds = new PeakClouds(scene, location.search); // ==== LIVEOPS ==== GFX-PEAK-CLOUDS: cap/banner clouds on the mountain tops (1 instanced draw, none without high land); ?peakclouds=0 off
 const lighthouse = new Lighthouse(scene, location.search); // ==== LIVEOPS ==== GFX-LIGHTHOUSE: Warm Coast lighthouse + rotating beams at night/in bad weather (Florida only); ?lighthouse=0 off
+const mangroves = new Mangroves(scene, location.search); // ==== LIVEOPS ==== GFX-MANGROVES: mangroves on the Warm Coast river banks + sea end (Florida v2, 1 instanced draw); ?mangroves=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1731,6 +1733,7 @@ function frame(now: number) {
   rainbow.update(dt, game.state.timeOfDay, game.state.weather, game.state.rainbowT, camRig.camera.position); // ==== LIVEOPS ==== GFX-RAINBOW
   peakClouds.update(dt, game.state.weather, game.state.quality, `${game.state.seed}|${game.state.mapId}|${game.state.worldV ?? 1}`, (x, z) => game.heightAt(x, z)); // ==== LIVEOPS ==== GFX-PEAK-CLOUDS
   lighthouse.update(dt, game, camRig.camera.position); // ==== LIVEOPS ==== GFX-LIGHTHOUSE
+  mangroves.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-MANGROVES
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {
