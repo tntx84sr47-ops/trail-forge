@@ -5136,6 +5136,21 @@ S-9cede84	S-9cede84	2026-12-14	COMBAT	coord/HANDOFF.md:3338	the dungeon door mar
 S-b2600ba	S-b2600ba	2026-12-14	COMBAT	coord/HANDOFF.md:3339	an adult's tap on a lair could show a small card (name, state, best time CQ4-7) since adults have no map walk
 S-b2e1db4	S-b2e1db4	2026-12-14	COMBAT	coord/HANDOFF.md:3339	the lair ring on the minimap edge (W54 edge arrow) when a known awake boss is beyond range
 S-9cede84	S-9cede84	2026-12-14	COMBAT	coord/HANDOFF.md:3339	the dungeon door marks could show the boss ✓ as well
+S-8e63077	S-8e63077	2026-12-14	LIVEOPS	coord/HANDOFF.md:3340	WORLD: map-v2 could tint the ridge peaks white above the same line (snowline-model.ts LINE_* + coverAt are pure)
+S-6de2823	S-6de2823	2026-12-14	LIVEOPS	coord/HANDOFF.md:3340	Cursor GX-* PRs that recolour lit materials inside the light chunks (wet land, fire fill): on three r187 write `material.diffuseContribution`, not `diffuseColor`
+S-179dc88	S-179dc88	2026-12-14	LIVEOPS	coord/HANDOFF.md:3340	WORLD/ART: tree crowns on the ridge are MeshBasic (unlit) so they stay green in the snow — a lit crown material would take the snow for free
+S-009c195	S-009c195	2026-12-14	LIVEOPS	coord/HANDOFF.md:3340	LEAD: snowflakes instead of rain drops above the line (weather-view particles) would finish the picture
+S-1903509	S-1903509	2026-12-14	COMBAT	coord/HANDOFF.md:3342	the same card on a dungeon door mark (its boss's state + the dungeon checkpoint)
+S-13619ae	S-13619ae	2026-12-14	COMBAT	coord/HANDOFF.md:3342	'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room
+S-5268506	S-5268506	2026-12-14	COMBAT	coord/HANDOFF.md:3342	a lair card line «who calmed it» (family member names) once arena records keep them
+S-6e48165	S-6e48165	2026-12-14	WORLD	coord/HANDOFF.md:3343	stage 2: the same relief under the v1 child map (it has its own simple shading today)
+S-410c464	S-410c464	2026-12-14	WORLD	coord/HANDOFF.md:3343	zoomed map (2×) could rebuild the relief at 512² for crisper hills
+S-d31d8dc	S-d31d8dc	2026-12-14	WORLD	coord/HANDOFF.md:3343	the «Old Mines» arch covers the first letters of «Ridge village» on the v2 map (older overlap, the doors are drawn after the names)
+S-1259d72	S-1259d72	2026-12-14	WORLD	coord/HANDOFF.md:3343	fix world-t33e-map-finds (minimap tap → map)
+S-c70d3c7	S-c70d3c7	2026-12-14	WORLD	coord/HANDOFF.md:3343	forest stipple from the habitat density so woods show as woods
+S-1903509	S-1903509	2026-12-14	COMBAT	coord/HANDOFF.md:3345	the same card on a dungeon door mark (its boss's state + the dungeon checkpoint)
+S-13619ae	S-13619ae	2026-12-14	COMBAT	coord/HANDOFF.md:3345	'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room
+S-5268506	S-5268506	2026-12-14	COMBAT	coord/HANDOFF.md:3345	a lair card line «who calmed it» (family member names) once arena records keep them
 S-1b4e973	S-1b4e973	2026-12-14	WORLD	coord/HANDOFF.md:3340	WORLD: lengthen the deck end with a T-head so the ferry can berth alongside in shallow lakes
 S-6dc5c85	S-6dc5c85	2026-12-14	WORLD	coord/HANDOFF.md:3340	WORLD: mooring ropes from the ferry to the deck posts while it waits
 S-48b5c25	S-48b5c25	2026-12-14	WORLD	coord/HANDOFF.md:3340	WORLD: the wq3-b2 e2e camera should look from the water side so the dock shot is not blocked by a roof
@@ -5149,3 +5164,6 @@ S-410c464	S-410c464	2026-12-14	WORLD	coord/HANDOFF.md:3344	zoomed map (2×) coul
 S-d31d8dc	S-d31d8dc	2026-12-14	WORLD	coord/HANDOFF.md:3344	the «Old Mines» arch covers the first letters of «Ridge village» on the v2 map (older overlap, the doors are drawn after the names)
 S-1259d72	S-1259d72	2026-12-14	WORLD	coord/HANDOFF.md:3344	fix world-t33e-map-finds (minimap tap → map)
 S-c70d3c7	S-c70d3c7	2026-12-14	WORLD	coord/HANDOFF.md:3344	forest stipple from the habitat density so woods show as woods
+S-1903509	S-1903509	2026-12-14	COMBAT	coord/HANDOFF.md:3346	the same card on a dungeon door mark (its boss's state + the dungeon checkpoint)
+S-13619ae	S-13619ae	2026-12-14	COMBAT	coord/HANDOFF.md:3346	'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room
+S-5268506	S-5268506	2026-12-14	COMBAT	coord/HANDOFF.md:3346	a lair card line «who calmed it» (family member names) once arena records keep them

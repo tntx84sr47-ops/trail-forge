@@ -41,7 +41,41 @@ export function lairLine(m: LairMark, gentleWorld: boolean, kid: boolean): strin
 }
 
 /** QA: what the last map draw showed (`minimap`: marks on the minimap, `tap`: the last lair a child tapped). */
-export const mapLairStats = { drawn: 0, labels: 0, last: '', minimap: 0, tap: '', at: {} as Record<string, [number, number]> };
+export const mapLairStats = { drawn: 0, labels: 0, last: '', minimap: 0, tap: '', card: '', cardLines: [] as string[], at: {} as Record<string, [number, number]> };
+
+/** MAP-LAIRS-3: an adult's tapped lair card (id, shown until performance.now() ms). */
+export const CARD_MS = 3000;
+let card: { id: string; until: number } | null = null;
+
+/**
+ * MAP-LAIRS-3 (map-v2 pointerdown hook, adults: they have no map walk): a tap on a lair mark opens its card for
+ * CARD_MS. The canvas is drawn in `side` px (same formula as map-v2's tap handler). True when the tap was on a mark.
+ */
+export function lairCardTap(e: { clientX: number; clientY: number }, canvas: HTMLCanvasElement): boolean {
+  const r = canvas.getBoundingClientRect();
+  const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
+  const px = ((e.clientX - r.left) * side) / Math.max(1, r.width);
+  const py = ((e.clientY - r.top) * side) / Math.max(1, r.height);
+  const h = hits.find((q) => Math.hypot(px - q.px, py - q.py) <= q.r + 4);
+  if (!h) return false;
+  card = { id: h.id, until: performance.now() + CARD_MS };
+  mapLairStats.card = h.id;
+  return true;
+}
+
+/** The card lines (RU / EN): full name, state, best finish time. */
+export function lairCardLines(m: LairMark, gentleWorld: boolean, best?: number): string[] {
+  const t = BOSS_TITLES[m.id];
+  const out = [t ? L(t[0], t[1]) : m.id];
+  const done = gentleWorld ? L('успокоен', 'calmed') : L('побеждён', 'beaten');
+  if (m.state === 'wild') out.push(L('Ещё не встречали', 'Not met yet'));
+  else if (m.state === 'awake') out.push(L('Не спит — он в логове!', 'Awake — in its lair now!'));
+  else if (m.state === 'resting') out.push(`${done} ×${m.wins} · ${L('отдыхает', 'resting')} ${Math.max(1, Math.ceil(m.restSec / 60))} ${L('мин', 'min')}`);
+  else out.push(`${done} ×${m.wins} · ${L('можно снова', 'ready again')}`);
+  out[1] = out[1]!.charAt(0).toUpperCase() + out[1]!.slice(1);
+  if (best !== undefined && Number.isFinite(best)) out.push(`${L('Лучшее время', 'Best time')} ${Math.floor(best / 60)}:${String(Math.round(best % 60)).padStart(2, '0')}`);
+  return out;
+}
 
 /** MAP-LAIRS-2: the marks of the last map draw, for the tap handler (canvas px). */
 let hits: { id: string; px: number; py: number; r: number; m: LairMark }[] = [];
@@ -177,4 +211,38 @@ export function drawMinimapLairs(ctx: CanvasRenderingContext2D, g: Game, w: numb
   ctx.restore();
   mapLairStats.minimap = n;
   ctx.canvas.dataset.lairs = String(n);
+}
+
+/** MAP-LAIRS-3 (map-v2 hook at the very end of the v2 draw, so doors / names / «You» never cover it): the tapped lair's card. */
+export function drawLairCard(ctx: CanvasRenderingContext2D, g: Game, side: number): void {
+  const st = g.state;
+  const open = card && card.until > performance.now() ? hits.find((h) => h.id === card!.id) : undefined;
+  mapLairStats.cardLines = [];
+  if (!open) return;
+  ctx.save();
+  const best = (st.combat as { arenas?: Record<string, { best?: number }> } | undefined)?.arenas?.[open.id]?.best;
+  const lines = lairCardLines(open.m, gentle(st), best);
+  const fs = Math.round(side / 48);
+  ctx.font = `600 ${fs}px system-ui`;
+  const cw = Math.max(...lines.map((q) => ctx.measureText(q).width)) + 16;
+  const ch = lines.length * (fs + 5) + 10;
+  let cx = open.px + open.r + 8;
+  if (cx + cw > side - 4) cx = open.px - open.r - 8 - cw;
+  const cy = Math.max(4, Math.min(side - ch - 4, open.py - ch / 2));
+  ctx.fillStyle = 'rgba(255,248,230,.97)';
+  ctx.strokeStyle = RING[open.m.state];
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(cx, cy, cw, ch, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  lines.forEach((q, i) => {
+    ctx.font = `${i ? 500 : 700} ${fs}px system-ui`;
+    ctx.fillStyle = i ? '#4a3a26' : '#2a1d10';
+    ctx.fillText(q, cx + 8, cy + 6 + i * (fs + 5));
+  });
+  mapLairStats.cardLines = lines;
+  ctx.restore();
 }

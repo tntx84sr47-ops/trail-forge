@@ -413,3 +413,4 @@
 2026-12-14 | LIVEOPS | ridge snowline (GFX-SNOWLINE) | npm search «three snow shader» / «three terrain snow» | — | — | REJECT | no maintained snow-cover / snowline package; own ~60 lines (normal·up × height band × value noise)
 | 2026-12-14 | WORLD | World map relief: contour lines (MAP-REAL) | d3-contour | ISC | ~10 KB | READ | marching squares contours; pixel contours on the shaded grid are enough for a 256² map, no new dependency |
 | 2026-12-14 | WORLD | World map relief: hillshade (MAP-REAL) | GDAL gdaldem hillshade / Mapbox GL hillshade layer (formula only) | MIT / BSD-3 | 0 (formula) | READ | multi-directional hillshade idea (NW dominant + W/N/SW); own 20-line implementation |
+2026-12-14 | COMBAT | lair card on the map (MAP-LAIRS-3) | none new — canvas roundRect + the map's own redraw timer | - | - | - | a 3-line card needs no UI library
