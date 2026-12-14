@@ -35,7 +35,7 @@ import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; 
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 import { drawMapStraw, strawHits } from './map-straw'; // S-fbcf548 + W81
 import { drawLairCard, drawMapLairs, lairCardTap, lairTapTo } from '../../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS (+ MAP-LAIRS-2 tap, -3 card)
-import { onReliefReady, reliefCanvas, reliefCanvasV1 } from './map-relief'; // MAP-REAL (+ MAP-REAL-2 v1)
+import { onReliefReady, reliefCanvas, reliefCanvasV1, RES, RES_ZOOM } from './map-relief'; // MAP-REAL (+ MAP-REAL-2 v1, -7 zoom)
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
 import { coarseWoods, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5
 
@@ -77,9 +77,88 @@ function drawScaleBar(ctx: CanvasRenderingContext2D, side: number, k: number, ra
   canvas2dScale.px = Math.round(len);
   canvas2dScale.label = label;
 }
+/**
+ * MAP-REAL-7: a small printed legend for the relief map — woods, trail, river, contour line — on a paper chip at the
+ * bottom left, above the world-switch button (bottom-left corner); its box goes to `mapLegend` (test hook).
+ */
+export const mapLegend = { shown: false, items: [] as string[], box: [0, 0, 0, 0] as [number, number, number, number] };
+function drawMapLegend(ctx: CanvasRenderingContext2D, side: number): void {
+  const fs = Math.max(9, Math.round(side / 42));
+  const items: [string, (x: number, y: number) => void][] = [
+    [
+      L('Лес', 'Woods'),
+      (x, y) => {
+        ctx.fillStyle = '#6f8f58';
+        ctx.fillRect(x, y - fs * 0.35, fs * 1.3, fs * 0.7);
+        ctx.fillStyle = '#4a6a3a';
+        for (const [dx, dy] of [[0.2, -0.15], [0.6, 0.12], [1.0, -0.1], [0.4, 0.2], [0.85, 0.22]] as const) ctx.fillRect(x + dx * fs, y + dy * fs - 1, 2, 2);
+      },
+    ],
+    [
+      L('Тропа', 'Trail'),
+      (x, y) => {
+        ctx.strokeStyle = '#9b7448';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y + 2);
+        ctx.quadraticCurveTo(x + fs * 0.65, y - 4, x + fs * 1.3, y + 1);
+        ctx.stroke();
+      },
+    ],
+    [
+      L('Река', 'River'),
+      (x, y) => {
+        ctx.strokeStyle = '#6fa8c8';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x, y - 1);
+        ctx.quadraticCurveTo(x + fs * 0.65, y + 4, x + fs * 1.3, y - 1);
+        ctx.stroke();
+      },
+    ],
+    [
+      L('Горизонтали', 'Contours'),
+      (x, y) => {
+        ctx.strokeStyle = 'rgba(70,50,25,.55)';
+        ctx.lineWidth = 1;
+        for (const r of [0.3, 0.55]) {
+          ctx.beginPath();
+          ctx.ellipse(x + fs * 0.65, y, fs * r * 1.2, fs * r * 0.6, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      },
+    ],
+  ];
+  ctx.font = `600 ${fs}px Georgia, serif`;
+  const sw = fs * 1.3 + 5;
+  const colW = Math.max(...items.map(([t]) => ctx.measureText(t).width)) + sw + 10;
+  const rowH = fs + 5;
+  const w = colW * 2 + 6;
+  const h = rowH * 2 + 6;
+  const x0 = 12;
+  const y0 = side - 58 - h;
+  ctx.fillStyle = 'rgba(246,238,214,.82)';
+  ctx.fillRect(x0, y0, w, h);
+  ctx.strokeStyle = 'rgba(90,70,40,.45)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  items.forEach(([t, icon], i) => {
+    const x = x0 + 5 + (i % 2) * colW;
+    const y = y0 + 3 + rowH * Math.floor(i / 2) + rowH / 2;
+    icon(x, y);
+    ctx.fillStyle = '#3b2c1a';
+    ctx.fillText(t, x + sw, y);
+  });
+  mapLegend.shown = true;
+  mapLegend.items = items.map(([t]) => t);
+  mapLegend.box = [Math.round(x0), Math.round(y0), Math.round(w), Math.round(h)];
+}
 /** MAP-REAL-5 test hook (window.__tfMapScale). */
 export const canvas2dScale = { m: 0, px: 0, label: '' };
-if (typeof window !== 'undefined') (window as unknown as { __tfMapScale?: unknown }).__tfMapScale = canvas2dScale;
+if (typeof window !== 'undefined') (window as unknown as { __tfMapScale?: unknown; __tfMapLegend?: unknown }).__tfMapScale = canvas2dScale;
+if (typeof window !== 'undefined') (window as unknown as { __tfMapLegend?: unknown }).__tfMapLegend = mapLegend;
 
 /** G133: short door labels for the 8 COMBAT dungeons (map-v2 markers). */
 const DUNGEON_NAME: Record<string, [string, string]> = {
@@ -401,8 +480,18 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let shortVillageHits: { id: string; full: string; x: number; y: number; font: string; align: CanvasTextAlign; box: MapBox }[] = [];
   /** MAP-REAL: this world's relief canvas, or null while it is built in the background (then the base redraws). */
   function reliefFor(g: Game, w: World2Model): HTMLCanvasElement | null {
-    const c = reliefCanvas(modelKey, w, waterLevel, { x: g.state.lake.x, z: g.state.lake.z, r: lakeR }, REGION_FILL, woodsFor(g, w)); // MAP-REAL-5 woods
-    if (!c) onReliefReady(resetBase);
+    const lake = { x: g.state.lake.x, z: g.state.lake.z, r: lakeR };
+    const c = reliefCanvas(modelKey, w, waterLevel, lake, REGION_FILL, woodsFor(g, w, RES)); // MAP-REAL-5 woods
+    if (!c) {
+      onReliefReady(resetBase);
+      return null;
+    }
+    // MAP-REAL-7: zoomed in (🔍+), a 512² relief is built after the 256² one and swapped in when ready
+    if (zoom > 1) {
+      const hi = reliefCanvas(modelKey, w, waterLevel, lake, REGION_FILL, woodsFor(g, w, RES_ZOOM), RES_ZOOM);
+      if (hi) return hi;
+      onReliefReady(resetBase);
+    }
     return c;
   }
   const resetBase = (): void => {
@@ -410,13 +499,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   };
   /** MAP-REAL-5: tree cover per map pixel, by the same rule as the 3D forest (camp grove core and villages clear). */
   let woodsCtx: { key: string; c: ReturnType<typeof treeCtx> } | null = null;
-  function woodsFor(g: Game, w: World2Model): (x: number, z: number) => number {
+  function woodsFor(g: Game, w: World2Model, res: number): (x: number, z: number) => number {
     if (woodsCtx?.key !== modelKey) {
       const vs = g.state.villages.map((v) => ({ center: v.center, radius: v.radius }));
       woodsCtx = { key: modelKey, c: treeCtx(g.state.seed, findCtx(g), vs) };
     }
     const wc = woodsCtx.c;
-    const cell = ((w.bounds.maxX - w.bounds.minX) / 256) * 2; // 2 × 2 relief pixels per sample
+    const cell = ((w.bounds.maxX - w.bounds.minX) / res) * 2; // 2 × 2 relief pixels per sample
     return coarseWoods((x, z) => woodsCoverAt(wc, x, z), cell);
   }
   // MAP-REAL: build the relief in the background once a v2 world is running, so the first map open already has it
@@ -444,6 +533,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     // MAP-REAL: the shaded relief of the real terrain under everything (regions become a light wash on it)
     const relief = reliefFor(g, w);
     canvas.dataset.relief = relief ? '1' : '0';
+    canvas.dataset.reliefRes = relief ? String(relief.width) : '0'; // MAP-REAL-7: 512 when zoomed and ready
     if (relief) {
       const b = w.bounds;
       ctx.imageSmoothingEnabled = true;
@@ -488,6 +578,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.setLineDash([]);
     }
     drawScaleBar(ctx, side, k, !!g.state.childMode); // MAP-REAL-5 (+6: above a child's goal button)
+    mapLegend.shown = false;
+    if (relief && !opts.toddler?.()) drawMapLegend(ctx, side); // MAP-REAL-7 (a toddler cannot read it)
     // region names from data/world-map.json
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1150,6 +1242,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const vw = v1View;
     const relief = reliefV1(g, vw); // MAP-REAL-2: the realistic relief of this view once it is built
     canvas.dataset.relief = relief ? '1' : '0';
+    canvas.dataset.reliefRes = relief ? String(relief.width) : '0'; // MAP-REAL-7: 512 when zoomed and ready
     const k = side / (2 * vw.half);
     const X = (x: number) => (x - vw.cx + vw.half) * k;
     const Z = (z: number) => (z - vw.cz + vw.half) * k;
