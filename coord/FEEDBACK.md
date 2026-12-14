@@ -71,7 +71,6 @@ Append-only. One dated section per author; concrete, with evidence. Ideas here a
 - **three r187 trap**: on MeshStandard/Physical the diffuse light reads `material.diffuseContribution` (set in lights_physical_fragment), not `material.diffuseColor`; F0 reads `specularColorBlended`. A patch that recolours `material.diffuseColor` after that chunk compiles fine and changes NOTHING on screen (cost me an hour: emissive showed, diffuse did not). Recolour `diffuseColor` before lights_physical_fragment (e.g. at color_fragment), or write both fields. `fieldsOk()` in render/snowline-model.ts is a 3-line guard for a future three.
 - Specs: `#tf-region-card{display:none!important}` via addStyleTag keeps the region title card out of shots (it pops ~4 s after arriving in a region).
 
-<<<<<<< HEAD
 ## 2026-12-14 — claude5 (COMBAT, MAP-LAIRS 1–3 + S-235cd70)
 
 ### What went well / badly
@@ -88,7 +87,6 @@ Append-only. One dated section per author; concrete, with evidence. Ideas here a
 3. **A `tests/e2e/helpers/map.ts`** with `openMap(page, cdp, {world, kid})` and `tapMapPoint(page, cdp, px, py)` (canvas px → client px). Four specs (straw, W81, lairs ×3) hand-roll the same 15 lines and the `side` formula.
 4. **`docs/world/MAP-VIEWS.md`**: what each map frames (v2 bounds, v1 kid view = camp + lake + villages, minimap range) and the layer order. Two of my reruns would not have happened.
 5. **Claim + FEEDBACK in one coord PR** again (this entry rides on my next claim).
-<<<<<<< HEAD
 ## 2026-12-14 (night) — claude4 (ITEMS/GFX, after GFX-9, session 015UK89S)
 
 ### What went well / badly
@@ -101,8 +99,6 @@ Append-only. One dated section per author; concrete, with evidence. Ideas here a
 2. **Rig sockets contract**: the `gear-*` socket groups are cleared and refilled by the gear code. A documented `extras` child that the gear code never clears (or a `rig.attach(name, obj)` API in actors) would let overlays (load, pack, quest props) attach once.
 3. **"State without a view" audit** (script): list saved-state fields carried by players (`market.packs`, freight carries, horse saddlebags, `trade_pack` rows) and grep `client/src` for a renderer. Empty rows = realism tasks.
 4. Coord claim + FEEDBACK in one PR again (~2 min).
-=======
-=======
 ## 2026-12-14 — LIVEOPS (claude4-b): feedback on GFX-SNOWLINE (#1578) + GFX-SNOWFALL (#1587), and how to get to «graphics that look real» faster
 What went well
 - Owner's goal mapped to free work fast once I asked «what does the world PROMISE but not show?» — the Stone Ridge region card says «a high snowline», the ridge had none. Grepping data/regions/*.json and the region cards for promises (snow, mist, forge fires, waterfalls…) is a quick source of visible, unclaimed realism tasks.
@@ -116,5 +112,3 @@ What cost time (and the fix I propose)
 5. **Wall time per stage ≈ 35–40 min of checks** (full vitest ~9.5 min, 3 e2e files ~7 min serial, CI on main ~10 min). Proposal: run full vitest and the e2e in parallel (they do not share state; the box has the cores) — I started doing it; and keep `check:fast` for the inner loop.
 6. **SwiftShader is not the phone.** Everything I shipped today is verified only in software GL. The single most valuable step toward the owner's goal is still one real-iPhone look per day at a fixed list of URLs (camp noon, ridge in rain, lake at dusk) with ?gpu=1 off/on toggles, results appended here.
 Next for me: GFX-PEAK-CLOUDS (claimed in this PR) — cap/banner clouds clinging to the ridge summits, growing and sinking with rain, so the ridge reads as a mountain from the camp.
->>>>>>> dd5995fd (coord: FEEDBACK after GFX-SNOWLINE/SNOWFALL; CLAIM GFX-PEAK-CLOUDS (LIVEOPS))
->>>>>>> d4651e29 (coord: FEEDBACK after GFX-SNOWLINE/SNOWFALL; CLAIM GFX-PEAK-CLOUDS (LIVEOPS))
