@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5218** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4049** distinct after merging repeats (`map.tsv`)
+- **5232** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4062** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 58
-- next (P0) 0 · open 3644 · claimed 1 · done 346 · rejected 32 · dup 2
+- next (P0) 0 · open 3656 · claimed 2 · done 346 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 10:16 | WORLD: claim W86 (ferry «All aboard!» call) (#1593) |
+| WORLD | 2026-12-14 10:35 | WORLD W86: the ferry chip calls «All aboard!» before it casts off (S-40a6759) (#1601) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-14 09:18 | LIVEOPS GFX-SNOWFALL: rain falls as snow above the snowline (?snowfall=0 off) (#1587) |
+| LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-14 10:19 | GFX-10: a carried trade pack shows on the back (replaces the bundle) (#1599) |
 
@@ -37,6 +37,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-2ffc5fb | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: footprints in the snow on the ridge (the hoof/foot print layers of the horse PRs) would sell it |
 
 ## P1 by lane
 
@@ -176,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 26 | 163 | 1635 |
-| WORLD | 9 | 15 | 421 |
+| LEAD | 26 | 161 | 1639 |
+| WORLD | 9 | 18 | 426 |
 | COMBAT | 1 | 13 | 249 |
 | ITEMS | 16 | 23 | 398 |
-| ART | 4 | 19 | 258 |
+| ART | 4 | 18 | 259 |
 | AUDIO | 0 | 2 | 43 |
 | LIVEOPS | 2 | 2 | 49 |
-| Grok | 2 | 3 | 163 |
+| Grok | 2 | 3 | 165 |

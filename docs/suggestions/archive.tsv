@@ -5212,8 +5212,22 @@ S-8206fd7	S-8206fd7	2026-12-14	COMBAT	coord/HANDOFF.md:3363	Murk: low mist
 S-143fec6	S-143fec6	2026-12-14	COMBAT	coord/HANDOFF.md:3363	Turtle: lanterns brighten)
 S-c7a512d	S-c7a512d	2026-12-14	COMBAT	coord/HANDOFF.md:3363	far LOD as a single impostor card beyond 260 m so lairs read on the horizon
 S-b8b6bf5	S-b8b6bf5	2026-12-14	COMBAT	coord/HANDOFF.md:3363	ART lane: swap primitives for CC0 GLBs per kind behind addProp()
-S-d2c1497	S-d2c1497	2026-12-14	WORLD	coord/HANDOFF.md:3364	512² relief for the zoomed big map
+S-d2c1497	S-59e216d	2026-12-14	WORLD	coord/HANDOFF.md:3364	512² relief for the zoomed big map
 S-9a60b03	S-9a60b03	2026-12-14	WORLD	coord/HANDOFF.md:3364	forest stipple from tree density on both maps
 S-11878f1	S-11878f1	2026-12-14	WORLD	coord/HANDOFF.md:3364	scale bar (100 m) on the big map
 S-b55db2a	S-b55db2a	2026-12-14	WORLD	coord/HANDOFF.md:3364	village roof dots on the minimap tile
 S-0c14df0	S-0c14df0	2026-12-14	WORLD	coord/HANDOFF.md:3364	tap «С» to toggle north-up
+S-1299c34	S-1299c34	2026-12-14	LIVEOPS	coord/HANDOFF.md:3366	Cursor GX-SKYFIT: the dome clouds could thicken toward the ridge when the caps grow (same weather)
+S-5ebc413	S-5ebc413	2026-12-14	LIVEOPS	coord/HANDOFF.md:3366	WORLD map-v2: a small grey cloud icon over the ridge in rain (findSummits is pure)
+S-f12ed19	S-f12ed19	2026-12-14	LIVEOPS	coord/HANDOFF.md:3366	Grok (audio): wind gusts louder near a capped top
+S-1541d1f	S-1541d1f	2026-12-14	LIVEOPS	coord/HANDOFF.md:3366	LEAD: a lightning flash inside the storm cap (weather.strike already exists) would light the cloud from within
+S-60d0d18	S-60d0d18	2026-12-14	WORLD	coord/HANDOFF.md:3367	512² relief for the zoomed map (crisper woods/contours at 🔍+)
+S-86deaa3	S-86deaa3	2026-12-14	WORLD	coord/HANDOFF.md:3367	soften region-edge woods with a short noise fade (and the same in the 3D forest so they still match)
+S-dc1489c	S-dc1489c	2026-12-14	WORLD	coord/HANDOFF.md:3367	the same woods tint on the minimap tile
+S-9f2949d	S-9f2949d	2026-12-14	WORLD	coord/HANDOFF.md:3367	a small legend chip (woods / trail / river) for the 9-year-old
+S-615c16c	S-615c16c	2026-12-14	WORLD	coord/HANDOFF.md:3367	scale bar on the v1 family map too
+S-59e216d	S-59e216d	2026-12-14	WORLD	coord/HANDOFF.md:3369	512² relief for the zoomed map (🔍+)
+S-a24621b	S-a24621b	2026-12-14	WORLD	coord/HANDOFF.md:3369	a tiny legend chip (woods / trail / river) on the big map
+S-01696bd	S-01696bd	2026-12-14	WORLD	coord/HANDOFF.md:3369	soft noise fade at region woods edges (matched in the 3D forest)
+S-fcfdd44	S-fcfdd44	2026-12-14	WORLD	coord/HANDOFF.md:3369	v1 family world woods on its map from its own decorative forest
+S-46b2e02	S-46b2e02	2026-12-14	WORLD	coord/HANDOFF.md:3369	show the scale bar in toddler mode as footsteps («~ 1 min walk») instead of metres
