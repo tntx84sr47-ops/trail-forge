@@ -5246,3 +5246,7 @@ S-f68fda0	S-f68fda0	2026-12-14	WORLD	coord/HANDOFF.md:3377	a legend tap shows a 
 S-a6be00a	S-a6be00a	2026-12-14	WORLD	coord/HANDOFF.md:3377	v1 family map woods from its decorative forest
 S-e59334b	S-e59334b	2026-12-14	WORLD	coord/HANDOFF.md:3377	relief re-bake after big earthworks (terrain-delta) so dug ponds show
 S-4a79a1d	S-4a79a1d	2026-12-14	WORLD	coord/HANDOFF.md:3377	region-edge woods soft fade (matched in the 3D forest)
+S-5889765	S-5889765	2026-12-14	WORLD	coord/HANDOFF.md:3378	WORLD: the same prints in wet mud and beach sand (a mud/sand cover rule instead of coverAt), ties to Cursor GX-WET2
+S-9f03802	S-9f03802	2026-12-14	WORLD	coord/HANDOFF.md:3378	WORLD: other family members (remote players) leave prints too (stage 2: their rendered actors positions)
+S-cfe37db	S-cfe37db	2026-12-14	WORLD	coord/HANDOFF.md:3378	WORLD: cart wheel ruts in the snow (two lines) when the family cart crosses the ridge
+S-143a3ab	S-143a3ab	2026-12-14	WORLD	coord/HANDOFF.md:3378	LIVEOPS/WORLD: a soft snow shading term (the snowfield reads flat white in SwiftShader: no relief) — a phone check first

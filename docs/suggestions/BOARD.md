@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5247** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4072** distinct after merging repeats (`map.tsv`)
+- **5251** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4076** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 61
-- next (P0) 0 · open 3666 · claimed 2 · done 346 · rejected 32 · dup 2
+- next (P0) 0 · open 3670 · claimed 1 · done 347 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-2ffc5fb | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: footprints in the snow on the ridge (the hoof/foot print layers of the horse PRs) would sell it |
 
 ## P1 by lane
 
@@ -177,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 26 | 160 | 1643 |
-| WORLD | 10 | 18 | 430 |
+| LEAD | 26 | 159 | 1644 |
+| WORLD | 10 | 20 | 431 |
 | COMBAT | 1 | 14 | 249 |
-| ITEMS | 15 | 23 | 399 |
-| ART | 4 | 18 | 260 |
+| ITEMS | 15 | 22 | 400 |
+| ART | 4 | 17 | 261 |
 | AUDIO | 0 | 2 | 43 |
-| LIVEOPS | 2 | 2 | 49 |
+| LIVEOPS | 2 | 3 | 49 |
 | Grok | 2 | 3 | 165 |
