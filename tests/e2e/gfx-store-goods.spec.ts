@@ -107,3 +107,115 @@ test('GFX-7: crates show their goods; follow the contents; ≤ 4 instanced draws
   await off.browser.close();
   console.log('GFX7', JSON.stringify(out));
 });
+
+type B = { uid: string; x: number; z: number; rot: number; side: number };
+const yardView = async (page: import('@playwright/test').Page, w: B) => {
+  await page.evaluate((w) => {
+    const tf = (window as unknown as { __tf: TF }).__tf;
+    const p = tf.state.player.position;
+    p.x = w.x + 1; p.z = w.z + 1; p.y = tf.heightAt(p.x, p.z) + 0.1;
+  }, w);
+  await page.waitForTimeout(400);
+  const c = await pile(page);
+  await page.evaluate(([w, cx, cz]) => {
+    document.querySelectorAll('.q1-scene,.q1-foot,#storyCard').forEach((e) => e.remove());
+    const tf = (window as unknown as { __tf: TF }).__tf;
+    // Look at the pile from the free direction (eye farthest from every building), 6 m out, 3.4 m up.
+    let best = [0, 0], bestD = -1;
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4, ex = cx + Math.cos(a) * 6, ez = cz + Math.sin(a) * 6;
+      const d = Math.min(...tf.state.builds.map((b: { x: number; z: number }) => Math.hypot(b.x - ex, b.z - ez)));
+      if (d > bestD) { bestD = d; best = [ex, ez]; }
+    }
+    void w;
+    const gy = tf.heightAt(cx, cz);
+    const p = tf.state.player.position;
+    // The hero stands behind the camera (not in the shot); the one-off install toast is closed.
+    p.x = best[0]! + (best[0]! - cx) * 0.4; p.z = best[1]! + (best[1]! - cz) * 0.4; p.y = tf.heightAt(p.x, p.z) + 0.1;
+    for (const e of [...document.querySelectorAll('body *')]) {
+      if (/Install the game|Установите игру/.test(e.textContent ?? '') && ![...e.children].some((c) => /Install the game|Установите игру/.test(c.textContent ?? ''))) {
+        (e.closest('[class*=toast],[class*=tip],[role=status],[role=alert]') ?? e.parentElement ?? e).remove();
+        break;
+      }
+    }
+    tf.camAt([best[0]!, gy + 3.4, best[1]!], [cx, gy + 0.4, cz]);
+  }, [w, c.cx, c.cz] as const);
+};
+/** Largest gap between a piece and the terrain under it, and the pieces' centre. */
+function pile(page: import('@playwright/test').Page) {
+  return page.evaluate(() => {
+    const tf = (window as unknown as { __tf: TF }).__tf;
+    const g = (window as unknown as { __tfGoods: { group: { children: { count: number; instanceMatrix: { array: ArrayLike<number> } }[] } } }).__tfGoods.group;
+    let worst = 0, sx = 0, sz = 0, n = 0;
+    for (const mesh of g.children) {
+      const a = mesh.instanceMatrix.array;
+      for (let i = 0; i < mesh.count; i++) {
+        const x = a[i * 16 + 12]!, y = a[i * 16 + 13]!, z = a[i * 16 + 14]!;
+        worst = Math.max(worst, Math.abs(y - tf.heightAt(x, z)));
+        sx += x; sz += z; n++;
+      }
+    }
+    return { worst, cx: sx / Math.max(1, n), cz: sz / Math.max(1, n), n };
+  });
+}
+
+test('GFX-8: the village stock lies by the hearth, then by the finished warehouse; on the ground; render creates no store', async () => {
+  test.setTimeout(240_000);
+  const { browser, page, errors } = await open('?gpu=1');
+  const info = await page.evaluate(() => {
+    const st = (window as unknown as { __tf: TF }).__tf.state;
+    st.builds = st.builds.filter((b: { uid: string }) => !b.uid.startsWith('gfx7'));
+    for (const v of st.villages) {
+      const wh = v.buildings.find((x: { type: string; stage: string }) => x.type === 'warehouse' && x.stage !== 'done');
+      const he = v.buildings.find((x: { type: string; stage: string }) => x.type === 'hearth' && x.stage === 'done');
+      if (!wh || !he) continue;
+      Object.assign(v.stock, { wood: 60, stone: 25, fiber: 12, food: 40, hide: 6, goods: 4 });
+      return { village: v.id, hearth: { uid: he.id, x: he.x, z: he.z, rot: he.rot, side: 2.9 }, wh: { uid: wh.id, x: wh.x, z: wh.z, rot: wh.rot, side: 3.4 }, hadStore: 'store' in wh };
+    }
+    return null;
+  });
+  expect(info, 'a village with a finished hearth and an unfinished warehouse').not.toBeNull();
+  const out: Record<string, unknown> = { info };
+  await yardView(page, info!.hearth);
+  await page.waitForTimeout(2500);
+  for (const [tag, f] of [['off', false], ['on', true]] as const) {
+    await page.evaluate((ff) => { (window as unknown as { __tfGoods: Goods }).__tfGoods.forced = ff; }, f);
+    await yardView(page, info!.hearth);
+    await page.waitForTimeout(700);
+    await page.screenshot({ path: `docs/shots/gfx8-hearth-${tag}-956x440.png` });
+  }
+  const c = await counts(page);
+  const atHearth = await pile(page);
+  out.hearth = { c, atHearth };
+  expect(total(c)).toBeGreaterThanOrEqual(13);
+  expect(c.log).toBeGreaterThanOrEqual(1);
+  expect(c.sack).toBeGreaterThanOrEqual(1);
+  expect(atHearth.worst).toBeLessThan(0.6);
+  expect(Math.hypot(atHearth.cx - info!.hearth.x, atHearth.cz - info!.hearth.z)).toBeLessThan(4.5);
+
+  // The warehouse is finished: the pile moves beside it.
+  await page.evaluate((id) => {
+    const st = (window as unknown as { __tf: TF }).__tf.state;
+    for (const v of st.villages) for (const vb of v.buildings) if (vb.id === id) vb.stage = 'done';
+    for (const b of st.builds) if (b.uid === id) b.stage = 'done';
+  }, info!.wh.uid);
+  await yardView(page, info!.wh);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'docs/shots/gfx8-warehouse-on-956x440.png' });
+  const atWh = await pile(page);
+  out.warehouse = atWh;
+  expect(atWh.n).toBe(atHearth.n);
+  expect(atWh.worst).toBeLessThan(0.6);
+  expect(Math.hypot(atWh.cx - info!.wh.x, atWh.cz - info!.wh.z)).toBeLessThan(5);
+  expect(Math.hypot(atWh.cx - info!.hearth.x, atWh.cz - info!.hearth.z)).toBeGreaterThan(3);
+  const created = await page.evaluate((uid) => {
+    const st = (window as unknown as { __tf: TF }).__tf.state;
+    for (const v of st.villages) for (const vb of v.buildings) if (vb.id === uid) return 'store' in vb;
+    return null;
+  }, info!.wh.uid);
+  if (!info!.hadStore) expect(created, 'drawing the yard must not create a store on the village building').toBe(false);
+  await page.evaluate(() => { (window as unknown as { __tfGoods: Goods }).__tfGoods.forced = null; });
+  expect(errors).toEqual([]);
+  await browser.close();
+  console.log('GFX8', JSON.stringify(out));
+});

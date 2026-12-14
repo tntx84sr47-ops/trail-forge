@@ -5,7 +5,8 @@
  * always looks the same.
  */
 export type GoodsShape = 'log' | 'block' | 'sack' | 'stone';
-export type Piece = { shape: GoodsShape; color: number; x: number; y: number; z: number; ry: number };
+/** `s` = uniform scale of the piece (1 on a crate; village yard piles are bigger, YARD_SCALE). */
+export type Piece = { shape: GoodsShape; color: number; x: number; y: number; z: number; ry: number; s?: number };
 type Stack = { id: string; qty: number; g?: number; dur?: number; uid?: string };
 
 /** Item → shape and colour. An unlisted item uses its shape group's colour; tools and gear are not shown. */
@@ -104,4 +105,85 @@ export function layoutKey(slots: ReadonlyArray<Stack>): string {
     .map((s) => `${s.id}:${piecesFor(s.qty)}`)
     .sort()
     .join(',');
+}
+
+// ==== GFX-8: village yards ====
+
+/** Village stock key → the item whose look shows it (tools and coins are not shown). */
+export const YARD_LOOK: Readonly<Record<string, string>> = { wood: 'wood', stone: 'stone', fiber: 'fiber', food: 'vegetables', hide: 'hide', goods: 'cloth' };
+
+/** A village's stock as plain rows (only shown kinds with a positive amount). */
+export function yardSlots(stock: Readonly<Record<string, number | undefined>> | undefined): Stack[] {
+  const out: Stack[] = [];
+  for (const [k, id] of Object.entries(YARD_LOOK)) {
+    const q = Math.floor(stock?.[k] ?? 0);
+    if (q > 0) out.push({ id, qty: q });
+  }
+  return out;
+}
+
+/** Distance from a village building's centre to its yard pile (beside the long wall, outside the 4.8 m barn; beside the hearth stones while the village has no finished warehouse). */
+export const YARD_SIDE: Readonly<Record<string, number>> = { warehouse: 3.4, market: 3.4, hearth: 2.9 };
+
+/** Yard pieces are twice crate size: village grass is ~0.4 m tall, and a crate-sized heap vanished in it (GFX-8 first shot). */
+export const YARD_SCALE = 2;
+
+/** Plain stocks with a look, largest first (ties by id). */
+function ranked(slots: ReadonlyArray<Stack>): [string, number][] {
+  const sums = new Map<string, number>();
+  for (const s of slots) {
+    if (s.uid !== undefined || s.g !== undefined || s.dur !== undefined || !lookOf(s.id)) continue;
+    sums.set(s.id, (sums.get(s.id) ?? 0) + s.qty);
+  }
+  return [...sums].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+}
+
+/**
+ * A yard pile beside a village store, in the building's local space (origin = building centre on the ground):
+ * two pallets side by side at x = `side`, the three largest stocks on the first and the next three on the second,
+ * each laid out like a crate top (wider: half = 0.5) and scaled by YARD_SCALE.
+ */
+export function yardLayout(slots: ReadonlyArray<Stack>, side: number): Piece[] {
+  const r = ranked(slots);
+  const out: Piece[] = [];
+  for (const [k, part] of [r.slice(0, 3), r.slice(3, 6)].entries()) {
+    if (!part.length) continue;
+    const S = YARD_SCALE;
+    for (const p of goodsLayout(part.map(([id, qty]) => ({ id, qty })), 0.5)) out.push({ ...p, x: p.x * 0.8 * S + side, y: p.y * S, z: p.z * S + (k ? 0.62 : -0.62) * S, s: S });
+  }
+  return out;
+}
+
+/**
+ * Which side of a village building gets its yard pile: of the four sides (0, ¼, ½, ¾ turn from the building's +x), the one
+ * whose lowest ground under the pile is highest. Water lies lowest, so a lakeside hearth keeps its pile on dry land.
+ * A side whose pile centre another building stands on is used only when every side is taken.
+ * Ties keep the first side (+x), so a flat village always looks the same.
+ */
+export function yardTurn(
+  x: number,
+  z: number,
+  rot: number,
+  side: number,
+  heightAt: (x: number, z: number) => number,
+  occupied: (x: number, z: number) => boolean = () => false,
+): number {
+  let best = 0;
+  let bestH = -Infinity;
+  for (let k = 0; k < 4; k++) {
+    const a = rot + (k * Math.PI) / 2;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    let low = Infinity;
+    for (const [dx, dz] of [[side - 0.9, -1.4], [side - 0.9, 1.4], [side + 0.9, -1.4], [side + 0.9, 1.4], [side, 0]] as const) {
+      low = Math.min(low, heightAt(x + dx * c + dz * s, z - dx * s + dz * c));
+    }
+    // A side another building stands on loses to any free side (and keeps its terrain rank among the blocked ones).
+    if (occupied(x + side * c, z - side * s)) low -= 1000;
+    if (low > bestH + 0.05) {
+      bestH = low;
+      best = (k * Math.PI) / 2;
+    }
+  }
+  return best;
 }
