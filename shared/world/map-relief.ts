@@ -203,3 +203,28 @@ export function shadeRelief(g: ReliefGrid, o: ShadeOpts, out = new Uint8ClampedA
   }
   return out;
 }
+
+/** MAP-REAL-4: what a map pixel of `cell` m shows on top of the relief — 0 ground, 1 trail, 2 river, 3 bridge. */
+export const CARTO_NONE = 0;
+export const CARTO_ROAD = 1;
+export const CARTO_RIVER = 2;
+export const CARTO_BRIDGE = 3;
+
+/**
+ * Trails and rivers thinner than a pixel still mark every pixel their centre line passes through (≥ 0.55 cell), so a
+ * 3 m trail on a 4 m pixel grid stays one continuous line instead of a dashed one. A trail over a river is a bridge.
+ */
+export function cartoMarkAt(
+  roadAt: (x: number, z: number) => { d: number; road: { halfWidth: number; surface: string } } | null,
+  riverAt: (x: number, z: number) => { d: number; depth: number; river: { width: number } } | null,
+  x: number,
+  z: number,
+  cell: number,
+): 0 | 1 | 2 | 3 {
+  const r = roadAt(x, z);
+  const onRoad = !!r && r.d < Math.max(r.road.halfWidth, cell * 0.55);
+  const v = riverAt(x, z);
+  const onRiver = !!v && (v.depth > 0 || v.d < Math.max(v.river.width / 2, cell * 0.55));
+  if (onRoad) return onRiver || r!.road.surface === 'bridge_or_ferry' ? CARTO_BRIDGE : CARTO_ROAD;
+  return onRiver ? CARTO_RIVER : CARTO_NONE;
+}

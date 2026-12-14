@@ -5,7 +5,8 @@ import { launch } from './helpers/touch';
 /**
  * WORLD MAP-REAL-3: the HUD minimap shows the real terrain (a dim local relief tile, heading-up) under its marks, in
  * v1 and v2; the tile is rebuilt after the player travels; ?relief=0 keeps the flat disc. 956x440 emulated touch.
- * Shots: docs/shots/world-map-real-minimap-{v1,v2,flat}-956x440.png.
+ * MAP-REAL-4: in v2 the trails and rivers are baked into the tile; a north letter («С» / "N") turns with the minimap.
+ * Shots: docs/shots/world-map-real-minimap-{v1,v2,flat,v2-ru}-956x440.png.
  */
 async function open(q: string) {
   const { browser, page } = await launch({ width: 956, height: 440 }, q);
@@ -68,9 +69,30 @@ test('MAP-REAL-3: the minimap shows the terrain relief (v1 + v2), rebuilt after 
   await page.waitForFunction(() => (window as any).__tfMiniRelief?.ready === true, null, { timeout: 60_000, polling: 250 });
   await page.waitForTimeout(400);
   const v2 = await discSpread(page);
-  console.log('MAP-REAL-3 v2', JSON.stringify(v2));
+  const s2 = await page.evaluate(() => (window as any).__tfMiniRelief);
+  console.log('MAP-REAL-3 v2', JSON.stringify(v2), JSON.stringify(s2));
   expect(v2.relief).toBe('1');
+  expect(s2.roadPx, 'MAP-REAL-4: trails baked into the v2 tile').toBeGreaterThan(100);
+  expect(s2.riverPx, 'MAP-REAL-4: rivers baked into the v2 tile').toBeGreaterThan(20);
+  expect(String(s2.north).startsWith('N@')).toBe(true);
+  // the north letter turns with the heading-up minimap: half a turn moves it to the other side of the centre
+  const n0 = String(s2.north).split('@')[1]!.split(',').map(Number);
+  await page.evaluate(() => {
+    const st = (window as any).__tf.state;
+    st.player.yaw += Math.PI;
+  });
+  await page.waitForTimeout(1500);
+  const n1 = String(await page.evaluate(() => (window as any).__tfMiniRelief.north)).split('@')[1]!.split(',').map(Number);
+  const mid = await page.evaluate(() => (document.getElementById('minimap') as HTMLCanvasElement).width / 2);
+  expect(Math.hypot(n1[0]! + n0[0]! - 2 * mid, n1[1]! + n0[1]! - 2 * mid), 'opposite the centre after half a turn').toBeLessThan(6);
   await page.screenshot({ path: 'docs/shots/world-map-real-minimap-v2-956x440.png' });
+  // RU: «С»
+  await page.evaluate(() => document.querySelector<HTMLElement>('[data-act="lang"]')?.click()); // EN → RU (top-right button)
+  await page.waitForTimeout(1200);
+  const ru = await page.evaluate(() => ({ north: (window as any).__tfMiniRelief.north as string, lang: document.documentElement.lang }));
+  console.log('MAP-REAL-4 ru', JSON.stringify(ru));
+  expect(ru.north.startsWith('С@'), 'RU: «С» (север)').toBe(true);
+  await page.screenshot({ path: 'docs/shots/world-map-real-minimap-v2-ru-956x440.png' });
   await browser.close();
 
   // flat disc
