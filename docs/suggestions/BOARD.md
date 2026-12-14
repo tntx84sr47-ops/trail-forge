@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5137** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3997** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 58
-- next (P0) 0 · open 3597 · claimed 2 · done 340 · rejected 32 · dup 2
+- **5141** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4001** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 59
+- next (P0) 0 · open 3601 · claimed 1 · done 341 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-b8fe868 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-11 | WORLD: put the boat beside the jetty, not under its deck |
 
 ## P1 by lane
 
@@ -178,7 +177,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 28 | 167 | 1619 |
-| WORLD | 6 | 13 | 400 |
+| WORLD | 6 | 13 | 404 |
 | COMBAT | 1 | 9 | 248 |
 | ITEMS | 16 | 25 | 395 |
 | ART | 5 | 18 | 256 |

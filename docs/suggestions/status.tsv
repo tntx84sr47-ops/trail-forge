@@ -661,3 +661,4 @@ date	id	status	by	target	note
 2026-12-14	MAP-LAIRS-2	claimed	claude5	COMBAT	a child taps a lair mark on the world map → walks to stand at the lair edge (outside the arena trigger); known lairs on the minimap within its range
 2026-12-14	S-b8fe868	claimed	WORLD		claude3 (elegant-bell) W82: the ferry waits alongside the pier deck (a berth beside its water end, parallel to it), not through the deck (FIN-3 acceptance defect 08-boat)
 2026-12-14	MAP-LAIRS-2	done	COMBAT		a child taps a lair mark → walks to stand just outside its wake ring; known lairs on the minimap
+2026-12-14	S-b8fe868	done	WORLD		claude3 (elegant-bell) W82: the ferry waits at a berth clear of the pier deck (beside its water end where the lake is deep enough, else 0.4 m off the deck end), parallel to it; timetable and boarding unchanged

@@ -1259,13 +1259,16 @@ S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap 
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
+S-174d783	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: a small gangplank between the deck end and the ferry bow while boarding		player recent		coord/HANDOFF.md:3340
 S-1a2d4e3	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	on arrival face the target (yaw) like the swim stone (W69)		player recent		coord/HANDOFF.md:3334
+S-1b4e973	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: lengthen the deck end with a T-head so the ferry can berth alongside in shallow lakes		player recent		coord/HANDOFF.md:3340
 S-27aa4f7	P3	4	work	ART	open		1	2026-12-14	2026-12-14	ITEMS/GFX	art lane: CC0 log/sack meshes for the 4 shapes		player recent		coord/HANDOFF.md:3326
 S-457f0dd	P3	4	work	ART	open		1	2026-12-14	2026-12-14	ITEMS/GFX	A/B shot with GFX-5 clouds over a camp with crates		player recent		coord/HANDOFF.md:3326
 S-4869f2f	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	WORLD: comment on PlacedBuild.y for native builds		player recent		coord/HANDOFF.md:3328
 S-5166679	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	peek* getters in shared (no creating getters in render)		player recent		coord/HANDOFF.md:3328
 S-6598d7d	P3	4	work	ART	open		1	2026-12-14	2026-12-14	ITEMS/GFX	new GFX effects via per-material hooks instead of global chunks		player recent		coord/HANDOFF.md:3325
 S-6c3c907	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	show crate fill on the minimap tooltip		player recent		coord/HANDOFF.md:3326
+S-6dc5c85	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: mooring ropes from the ferry to the deck posts while it waits	52850508 WORLD W82: the ferry waits beside/off the end of the pier deck, not through it (	player recent		coord/HANDOFF.md:3340
 S-85785e2	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	woodpile next to a crate when wood > 99		player recent		coord/HANDOFF.md:3326
 S-8f93606	P3	4	work	ART	open		1	2026-12-14	2026-12-14	ITEMS/GFX	art lane: real log-pile/sack meshes for the 4 shapes		player recent		coord/HANDOFF.md:3328
 S-ae7e254	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	migrate atmosphere.ts fog from replace to extend		player recent		coord/HANDOFF.md:3325
@@ -1377,7 +1380,7 @@ S-98b89cf	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	offer the authored h
 S-9b155ba	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	decide whether Woman gets its own body (post-release)		player recent		coord/HANDOFF.md:3173
 S-9dcc55e	P3	4	work	WORLD	open		1	2026-12-11	2026-12-11	LIVEOPS	Node server: mount the same /admin/copies|restore so self-hosted families have the button too		player recent		coord/HANDOFF.md:3218
 S-a0bb78c	P3	4	work	ITEMS	open		1	2026-12-11	2026-12-11	ITEMS	the bag could badge «bought» vs «crafted by» (the `by` field) on tools		player recent		coord/HANDOFF.md:3191
-S-b8fe868	P0	4	work	WORLD	claimed	WORLD	1	2026-12-11	2026-12-11	LEAD	WORLD: put the boat beside the jetty, not under its deck		player recent	claude3 (elegant-bell) W82: the ferry waits alongside the pier deck (a berth beside its water end, parallel to it), not through the deck (FIN-3 acceptance defect 08-boat)	coord/HANDOFF.md:3173
+S-b8fe868	-	4	work	WORLD	done	WORLD	1	2026-12-11	2026-12-11	LEAD	WORLD: put the boat beside the jetty, not under its deck		player recent	claude3 (elegant-bell) W82: the ferry waits at a berth clear of the pier deck (beside its water end where the lake is deep enough, else 0.4 m off the deck end), parallel to it; timetable and boarding unchanged	coord/HANDOFF.md:3173
 S-bca00b2	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	a `?lang=` line in the in-game settings help so testers know the switch		player recent		coord/HANDOFF.md:3150
 S-bee2879	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	LEAD: a «keep holding» cue on the gather ring (hud.ts hook) — first tree ~28 s		player recent		coord/HANDOFF.md:3187
 S-cd0de47	P3	4	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	L2: rewrite o1-story against the current story flow		player recent		coord/HANDOFF.md:3219
@@ -3281,6 +3284,7 @@ S-b22e81b	ASK	1	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Grok/Cursor	owner s
 S-bf79e9b	P3	1	work	LEAD	open		1	2026-12-03	2026-12-03	patch	lead dispatch kitlab, test 956x440 and integrate visuals with existing W1 footprints		process phone		coord/HANDOFF.md:69
 S-e47a14d	P3	1	work	WORLD	open		1	2026-12-03	2026-12-03	ChatGPT	direct-render vertical slice first, measure real phone, coordinate terrain with T-26. T-20/T-25 ZIP already in replies/chatgpt		process phone		coord/HANDOFF.md:44
 S-159ac64	P3	0	work	Grok	open		1	2026-12-14	2026-12-14	ITEMS/GFX	Cursor: a vitest asserting their fog patches applied		process recent		coord/HANDOFF.md:3325
+S-48b5c25	P3	0	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: the wq3-b2 e2e camera should look from the water side so the dock shot is not blocked by a roof		process recent		coord/HANDOFF.md:3340
 S-0da8925	P3	0	work	LEAD	open		1	2026-12-13	2026-12-13	ITEMS	(1) any other wall-clock «A faster than B» test in the repo deserves the same margin (grep performance.now in tests/)		process recent		coord/HANDOFF.md:3277
 S-1503eff	P3	0	work	ITEMS	open		1	2026-12-13	2026-12-13	LIVEOPS	a weekly CI job for these non-lead/non-items specs (none runs them today)		process recent		coord/HANDOFF.md:3284
 S-5b293b1	P3	0	work	LIVEOPS	open		1	2026-12-13	2026-12-13	LIVEOPS	LIVEOPS next: a static guard in check:fast that fails a root test importing a client module that reaches three	bef2ba37 LIVEOPS ROOT-THREE-GUARD: check:fast fails when a root test statically reaches t	process recent		coord/HANDOFF.md:3292
