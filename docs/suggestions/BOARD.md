@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5251** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4076** distinct after merging repeats (`map.tsv`)
+- **5269** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4086** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 61
-- next (P0) 0 · open 3670 · claimed 1 · done 347 · rejected 32 · dup 2
+- next (P0) 0 · open 3680 · claimed 1 · done 347 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-14 12:18 | GFX-11: other players' trade packs show on their avatars; shared gfx e2e helper (#1613) |
+| ChatGPT/art | 2026-12-14 12:34 | GFX-LIGHTHOUSE: Warm Coast lighthouse with rotating beams on Florida worlds (#1617) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -40,7 +40,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (26)
+### LEAD (25)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-f68fda0 | P1 | 11 | LEAD | open | 2 | 2026-12-14 | a legend tap shows a one-line hint per symbol for the child |
@@ -68,9 +68,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-585f939 | P1 | 7 | LEAD | open | 1 | 2026-12-11 | make H04 executor explicit, freeze joined UV before bakes, no global skin brightening or default change |
 | S-c77c84d | P1 | 7 | LEAD | open | 1 | 2026-12-11 | the rematch tier pips in the ring too. Also: #1340 wrote a non-allowed status word ('dropped') and turned main red for one run — fixed by #1342 ('rejected'); I will use o |
 | S-529b4c5 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | show in the parent panel which first fights are done |
-| S-6e1bee6 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | reset all one-time hints from the parent menu |
 
-### WORLD (10)
+### WORLD (11)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-cb09ee2 | P1 | 11 | WORLD | open | 1 | 2026-12-12 | WORLD: horse trust is earned by the host only (tickHorseTrust is host-gated) — the child cannot win a wild horse's trust in a room; maybe intended, worth an owner look |
@@ -78,6 +77,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5fe79b7 | P1 | 8 | WORLD | open | 3 | 2026-12-14 | an edge arrow on the v1 kid map toward a known lair |
 | S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
+| S-57fb35b | P1 | 7 | WORLD | open | 1 | 2026-12-14 | WORLD: a cylinder collider for the tower (r 3.2 m) so the player cannot walk through it — the site comes from towerSite() in lighthouse-model.ts (pure) |
 | S-6e48165 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | stage 2: the same relief under the v1 child map (it has its own simple shading today) |
 | S-a6be00a | P1 | 7 | WORLD | open | 2 | 2026-12-14 | v1 family map woods from its decorative forest |
 | S-b2600ba | P1 | 7 | WORLD | open | 2 | 2026-12-14 | an adult's tap on a lair could show a small card (name, state, best time CQ4-7) since adults have no map walk |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 26 | 159 | 1644 |
-| WORLD | 10 | 20 | 431 |
-| COMBAT | 1 | 14 | 249 |
-| ITEMS | 15 | 22 | 400 |
-| ART | 4 | 17 | 261 |
+| LEAD | 25 | 162 | 1648 |
+| WORLD | 11 | 20 | 432 |
+| COMBAT | 1 | 15 | 249 |
+| ITEMS | 15 | 20 | 402 |
+| ART | 4 | 15 | 264 |
 | AUDIO | 0 | 2 | 43 |
 | LIVEOPS | 2 | 3 | 49 |
 | Grok | 2 | 3 | 165 |

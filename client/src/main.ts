@@ -158,6 +158,7 @@ import { installCloudShadows, updateCloudShadows } from './render/cloud-shadows.
 import { installSnowline, updateSnowline } from './render/snowline.ts'; // ==== LIVEOPS ==== GFX-SNOWLINE
 import { Snowfall } from './render/snowfall.ts'; // ==== LIVEOPS ==== GFX-SNOWFALL
 import { PeakClouds } from './render/peak-clouds.ts'; // ==== LIVEOPS ==== GFX-PEAK-CLOUDS
+import { Lighthouse } from './render/lighthouse.ts'; // ==== LIVEOPS ==== GFX-LIGHTHOUSE
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
@@ -506,6 +507,7 @@ const weather = new WeatherFx();
 scene.add(weather.group);
 const snowfall = new Snowfall(scene, location.search); // ==== LIVEOPS ==== GFX-SNOWFALL: rain falls as snow above the snowline (1 instanced draw while it does); ?snowfall=0 off
 const peakClouds = new PeakClouds(scene, location.search); // ==== LIVEOPS ==== GFX-PEAK-CLOUDS: cap/banner clouds on the mountain tops (1 instanced draw, none without high land); ?peakclouds=0 off
+const lighthouse = new Lighthouse(scene, location.search); // ==== LIVEOPS ==== GFX-LIGHTHOUSE: Warm Coast lighthouse + rotating beams at night/in bad weather (Florida only); ?lighthouse=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1725,6 +1727,7 @@ function frame(now: number) {
   weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks);
   snowfall.update(weather.rain, game.state.weather, character.root.position, camRig.camera.position, game.state.wind, gfx.p.rainStreaks); // ==== LIVEOPS ==== GFX-SNOWFALL
   peakClouds.update(dt, game.state.weather, game.state.quality, `${game.state.seed}|${game.state.mapId}|${game.state.worldV ?? 1}`, (x, z) => game.heightAt(x, z)); // ==== LIVEOPS ==== GFX-PEAK-CLOUDS
+  lighthouse.update(dt, game, camRig.camera.position); // ==== LIVEOPS ==== GFX-LIGHTHOUSE
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {
