@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5356** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4152** distinct after merging repeats (`map.tsv`)
+- **5361** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4156** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 66
-- next (P0) 0 · open 3745 · claimed 2 · done 347 · rejected 32 · dup 2
+- next (P0) 0 · open 3749 · claimed 1 · done 348 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-722b7c9 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: the same bollards + a rope on player rowing boats left at a pier _(maybe done: ebe2055ef)_ |
 
 ## P1 by lane
 
@@ -73,7 +72,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-cb09ee2 | P1 | 11 | WORLD | open | 1 | 2026-12-12 | WORLD: horse trust is earned by the host only (tickHorseTrust is host-gated) — the child cannot win a wild horse's trust in a room; maybe intended, worth an owner look |
-| S-0606372 | P1 | 9 | WORLD | open | 4 | 2026-12-14 | prints show on the minimap as a faint trail for the toddler |
+| S-0606372 | P1 | 10 | WORLD | open | 5 | 2026-12-14 | prints show on the minimap as a faint trail for the toddler |
 | S-13619ae | P1 | 8 | WORLD | open | 3 | 2026-12-14 | 'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room |
 | S-5fe79b7 | P1 | 8 | WORLD | open | 3 | 2026-12-14 | an edge arrow on the v1 kid map toward a known lair |
 | S-a7de8c7 | P1 | 8 | WORLD | open | 1 | 2026-12-14 | The weather owner could start storms over the ridge first (caps darken and flicker before rain reaches the camp) as a natural «storm coming» warning for kids |
@@ -177,8 +176,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 155 | 1681 |
-| WORLD | 13 | 26 | 453 |
+| LEAD | 24 | 155 | 1684 |
+| WORLD | 13 | 26 | 454 |
 | COMBAT | 2 | 15 | 251 |
 | ITEMS | 13 | 23 | 403 |
 | ART | 4 | 13 | 267 |
