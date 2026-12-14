@@ -35,7 +35,7 @@ import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; 
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 import { drawMapStraw, strawHits } from './map-straw'; // S-fbcf548 + W81
 import { drawLairCard, drawMapLairs, lairCardTap, lairTapTo } from '../../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS (+ MAP-LAIRS-2 tap, -3 card)
-import { onReliefReady, reliefCanvas } from './map-relief'; // MAP-REAL
+import { onReliefReady, reliefCanvas, reliefCanvasV1 } from './map-relief'; // MAP-REAL (+ MAP-REAL-2 v1)
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -367,9 +367,17 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     baseKey = '';
   };
   // MAP-REAL: build the relief in the background once a v2 world is running, so the first map open already has it
+  let v1Prewarm = '';
   window.setInterval(() => {
     const g = getGame();
-    if (g?.state?.worldV !== 2) return;
+    if (!g?.state) return;
+    if (g.state.worldV !== 2) {
+      // MAP-REAL-2: the v1 family map's relief, once per world / village set (the view frames them)
+      const k = `${g.state.seed}|${g.state.mapId}|${g.state.villages.map((v) => v.id).join()}`;
+      if (k === v1Prewarm) return;
+      if (reliefV1(g, kidV1View(g))) v1Prewarm = k;
+      return;
+    }
     const w = getModel(g);
     if (w) reliefFor(g, w);
   }, 3000);
@@ -1068,6 +1076,17 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let v1Key = '';
   let v1View: MapView | null = null;
   let v1Boxes: MapBox[] = []; // W34: camp / village labels on the v1 base
+  let v1Relief = false; // MAP-REAL-2: the cached v1 base already has the relief
+  let v1Ctx: { key: string; c: ReturnType<typeof createHeightContext> } | null = null;
+  /** MAP-REAL-2: the v1 relief of the framed view (null while it is built; the base redraws when it is ready). */
+  function reliefV1(g: Game, vw: MapView): HTMLCanvasElement | null {
+    const st = g.state;
+    const ck = `${st.seed}|${st.mapId}`;
+    if (v1Ctx?.key !== ck) v1Ctx = { key: ck, c: createHeightContext(st.seed, st.mapId, 1) };
+    const c = v1Ctx.c;
+    const key = `${ck}|${Math.round(vw.cx)}|${Math.round(vw.cz)}|${Math.round(vw.half)}`;
+    return reliefCanvasV1(key, (x, z) => g.heightAt(x, z), vw, c.waterLevel, { x: c.lake.x, z: c.lake.z, r: c.lakeRadius });
+  }
   function drawV1(g: Game): void {
     const dpr = Math.min(2, window.devicePixelRatio || 1) * zoom; // W40: zoomed = drawn at 2× resolution (crisp text)
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
@@ -1075,15 +1094,18 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const key = `v1|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}`;
     if (key !== v1Key || !v1View) v1View = kidV1View(g);
     const vw = v1View;
+    const relief = reliefV1(g, vw); // MAP-REAL-2: the realistic relief of this view once it is built
+    canvas.dataset.relief = relief ? '1' : '0';
     const k = side / (2 * vw.half);
     const X = (x: number) => (x - vw.cx + vw.half) * k;
     const Z = (z: number) => (z - vw.cz + vw.half) * k;
     canvas.dataset.half = String(vw.half);
     canvas.dataset.cx = String(vw.cx);
     canvas.dataset.cz = String(vw.cz);
-    if (key !== v1Key) {
+    if (key !== v1Key || (relief && !v1Relief)) {
+      v1Relief = !!relief;
       base.width = base.height = Math.round(side * dpr);
-      drawKidV1Base(base.getContext('2d')!, g, vw, side, dpr, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp'));
+      drawKidV1Base(base.getContext('2d')!, g, vw, side, dpr, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp'), relief);
       v1Boxes = kidV1LabelBoxes(g, vw, side, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp')); // W34
       v1Key = key;
       baseKey = ''; // the v2 base must redraw if the world switches
