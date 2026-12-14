@@ -19,7 +19,7 @@ test('ferry with your horse: ride aboard, cross in the saddle, ride off', async 
     const f = st.boats?.find((b: any) => b.id === 'ferry-lakeside');
     if (!f?.piers) return null;
     const A = f.piers[0];
-    for (let k = 0; k < 4000 && Math.hypot(f.x - A.moor.x, f.z - A.moor.z) > 0.5; k++) tf.tick(0.1);
+    for (let k = 0; k < 4000 && Math.hypot(f.x - (A.berth ?? A.moor).x, f.z - (A.berth ?? A.moor).z) > 0.5; k++) tf.tick(0.1); // W82: waits at its berth
     tf.tick(0.1);
     const p = st.player.position;
     p.x = A.shore.x + (A.moor.x - A.shore.x) * 0.6;

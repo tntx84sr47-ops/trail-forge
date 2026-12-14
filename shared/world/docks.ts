@@ -56,6 +56,9 @@ export interface Pier {
   /** Water end, where boats moor. */
   moor: { x: number; z: number };
   yaw: number;
+  /** W82 (S-b8fe868): where the ferry lies while it waits — alongside the deck's water end, parallel to it (absent in
+   *  piers stored by older saves: then the moor point). */
+  berth?: { x: number; z: number; yaw: number };
 }
 
 export interface FerryPos {
@@ -69,6 +72,40 @@ export interface FerryPos {
 }
 
 const SWIM = 1.3;
+
+/** W82 (S-b8fe868): the ferry berth beside the pier. The deck (render/world2/boats-mesh.ts) is 2.2 m wide and runs 1 m
+ *  past the moor point; the ferry is the rowing boat drawn 1.8× (≈ 6.5 m × 2.25 m). */
+export const BERTH = {
+  /** Sideways from the pier axis to the ferry's keel: half deck + half beam + a gap, m. */
+  side: 1.1 + 1.13 + 0.45,
+  /** Back from the moor point toward the shore, so the hull lies along the deck's end, m. */
+  back: 1.0,
+  /** No room on either side: lie off the deck's end instead — 1 m overhang + half the hull + a gap, m. */
+  ahead: 1 + 3.25 + 0.4,
+  /** Seconds the ferry takes to turn between its berth heading and its crossing heading. */
+  turnSec: 4,
+} as const;
+
+/** W82: the berth of a pier — the first side with mooring depth under the whole hull, else just off the deck's end. */
+function berthOf(c: HeightContext, shore: { x: number; z: number }, moor: { x: number; z: number }): NonNullable<Pier['berth']> {
+  const len = Math.hypot(moor.x - shore.x, moor.z - shore.z) || 1;
+  const ax = (moor.x - shore.x) / len;
+  const az = (moor.z - shore.z) / len;
+  const yaw = Math.atan2(ax, az); // bow out over the lake
+  const deep = (x: number, z: number) => {
+    for (const k of [-3, 0, 3]) {
+      const w = waterAt(c, x + ax * k, z + az * k, SWIM);
+      if (w.source !== 'lake' || w.depth < FERRY.moorDepth * 0.8) return false;
+    }
+    return true;
+  };
+  for (const s of [1, -1]) {
+    const x = moor.x - ax * BERTH.back + az * s * BERTH.side;
+    const z = moor.z - az * BERTH.back - ax * s * BERTH.side;
+    if (deep(x, z)) return { x, z, yaw };
+  }
+  return { x: moor.x + ax * BERTH.ahead, z: moor.z + az * BERTH.ahead, yaw };
+}
 const cache = new WeakMap<object, Pier[] | null>();
 
 /** Walk from the lake centre toward (tx, tz): the last point deep enough to moor and the first dry point after it. */
@@ -83,7 +120,7 @@ function pierToward(c: HeightContext, tx: number, tz: number, id: Pier['id']): P
     const z = L.z + dz * r;
     const w = waterAt(c, x, z, SWIM);
     if (w.source === 'lake' && w.depth >= FERRY.moorDepth) moor = { x, z };
-    else if (moor && w.kind === 'dry' && c.heightAt(x, z) > c.waterLevel + 0.2) return { id, shore: { x, z }, moor, yaw: a };
+    else if (moor && w.kind === 'dry' && c.heightAt(x, z) > c.waterLevel + 0.2) return { id, shore: { x, z }, moor, yaw: a, berth: berthOf(c, { x, z }, moor) };
   }
   return null;
 }
@@ -105,25 +142,38 @@ export function piers(state: GameState, c: HeightContext): Pier[] | null {
   return out;
 }
 
-/** Where the ferry is at game time t. */
+/** Where the ferry is at game time t. The timetable runs moor to moor (ETAs unchanged); W82: the ferry itself lies at
+ *  each pier's berth (alongside the deck) and turns between the berth heading and the crossing heading over BERTH.turnSec. */
 export function ferryAt(pp: Pier[], t: number): FerryPos {
   const [A, B] = pp as [Pier, Pier];
   const d = Math.hypot(B.moor.x - A.moor.x, B.moor.z - A.moor.z);
   const cross = d / FERRY.speed;
   const cycle = 2 * (FERRY.waitSec + cross);
   let k = ((t % cycle) + cycle) % cycle;
-  const yawAB = Math.atan2(B.moor.x - A.moor.x, B.moor.z - A.moor.z);
-  if (k < FERRY.waitSec) return { ...A.moor, yaw: yawAB, at: 'lakeside', next: FERRY.waitSec - k };
+  const a = A.berth ?? { ...A.moor, yaw: Math.atan2(B.moor.x - A.moor.x, B.moor.z - A.moor.z) };
+  const b = B.berth ?? { ...B.moor, yaw: Math.atan2(A.moor.x - B.moor.x, A.moor.z - B.moor.z) };
+  const run = (from: typeof a, to: typeof b, s: number): FerryPos => {
+    const f = s / cross;
+    const go = Math.atan2(to.x - from.x, to.z - from.z);
+    const tt = Math.min(BERTH.turnSec, cross / 2);
+    const yaw = s < tt ? turn(from.yaw, go, s / tt) : cross - s < tt ? turn(to.yaw, go, (cross - s) / tt) : go;
+    return { x: from.x + (to.x - from.x) * f, z: from.z + (to.z - from.z) * f, yaw, at: null, next: cross - s };
+  };
+  if (k < FERRY.waitSec) return { x: a.x, z: a.z, yaw: a.yaw, at: 'lakeside', next: FERRY.waitSec - k };
   k -= FERRY.waitSec;
-  if (k < cross) {
-    const f = k / cross;
-    return { x: A.moor.x + (B.moor.x - A.moor.x) * f, z: A.moor.z + (B.moor.z - A.moor.z) * f, yaw: yawAB, at: null, next: cross - k };
-  }
+  if (k < cross) return run(a, b, k);
   k -= cross;
-  if (k < FERRY.waitSec) return { ...B.moor, yaw: yawAB + Math.PI, at: 'landing', next: FERRY.waitSec - k };
+  if (k < FERRY.waitSec) return { x: b.x, z: b.z, yaw: b.yaw, at: 'landing', next: FERRY.waitSec - k };
   k -= FERRY.waitSec;
-  const f = k / cross;
-  return { x: B.moor.x + (A.moor.x - B.moor.x) * f, z: B.moor.z + (A.moor.z - B.moor.z) * f, yaw: yawAB + Math.PI, at: null, next: cross - k };
+  return run(b, a, k);
+}
+
+/** Heading from `y0` toward `y1` by fraction f (0..1), the short way round. */
+function turn(y0: number, y1: number, f: number): number {
+  let dy = (y1 - y0) % (Math.PI * 2);
+  if (dy > Math.PI) dy -= Math.PI * 2;
+  if (dy < -Math.PI) dy += Math.PI * 2;
+  return y0 + dy * Math.max(0, Math.min(1, f));
 }
 
 /** Seconds until the ferry next waits at pier `id` (0 while it is waiting there). */
