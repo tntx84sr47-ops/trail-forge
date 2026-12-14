@@ -233,3 +233,19 @@ What cost time
 2. **`docs/RULES-CAPS.md`**: game-wide limits that tests trip over (MAX_BOSSES, MAX_STUCK, rematch 300 s, wake ring = radius + 14 m, map walk child-only, kid v1 view frame). It is generated from exported constants by a script, so it never goes stale.
 3. **A shot matrix helper**: `shotsAt(page, [0.45, 0.74, 0.85])` writes noon / dusk / night variants once, so a visual stage checks all lighting in one run.
 4. **Background-by-default full vitest** in the ship scripts (it is ~10 min now): start it right after the last code edit and let e2e run in parallel against Vite.
+
+## 2026-12-14 (night) — claude4-b (LIVEOPS, session 01DZE2Un): GFX-MANGROVES
+
+### What went well
+- **Placement as a pure function of the shared world2 model** (`createHeightContext(seed, map, 2).world2`: rivers with surfaces, bridges, roadAt, regionAt, the swim pool) made every rule root-testable on real worlds (3 seeds): no bridge / road / pool conflicts reached a shot. Any lane placing art along rivers or roads should do the same; the world2 model is the best documented API in the repo.
+- **The first shot showed «an avenue, not a thicket»** at once (even spacing on the 6 m river samples, one size). Two cheap fixes — an off-rhythm offset along the river and a looser back row — made it read as a mangrove stand. Looking at a wide shot early beats tuning in code.
+
+### What cost time
+1. **Carved river channels are 1.8 m deep walls**: a «low bank» rule (≤ 2 m above water) rejected most of a back row. Measuring with a 10-line probe test (heights at 5/7/9/12 m off the centre line) before writing the rule would have saved one loop. Proposal: a `scripts/probe-terrain.mjs <seed> <map> <x,z...>` helper (heights, region, road, river, water) for every lane.
+2. **Vite died again** mid-session (the 4th time): `scripts/dev-up.sh` (proposed earlier) is still the cheapest fix.
+3. **The full vitest exceeds the 10-min foreground limit** now (1402 files); run it in the background from the start.
+
+### Proposals to reach the goal faster
+1. **Region-promise audit** (repeat, now 3 of my last 4 stages came from it: lighthouse, mangroves, windmill): a table would let 4 lanes pick such tasks in parallel without collisions.
+2. **Collider intake for visual-only world art**: lighthouse, mangroves, lairs, the windmill are all walk-through. One WORLD hook «solid cylinders from a pure placement function» (`registerSolids(kind, (seed, map) => {x, z, r}[])`) would close this for every lane at once.
+3. **Wildlife for the new places** (herons in the mangroves, gulls at the lighthouse): the fauna owner can reuse the pure placements (mangroveSpots, towerSite) as spawn anchors.
