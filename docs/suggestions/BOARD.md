@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5195** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4038** distinct after merging repeats (`map.tsv`)
+- **5218** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4049** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 58
-- next (P0) 0 · open 3633 · claimed 1 · done 346 · rejected 32 · dup 2
+- next (P0) 0 · open 3644 · claimed 1 · done 346 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 26 | 165 | 1631 |
-| WORLD | 9 | 15 | 416 |
-| COMBAT | 1 | 11 | 248 |
+| LEAD | 26 | 163 | 1635 |
+| WORLD | 9 | 15 | 421 |
+| COMBAT | 1 | 13 | 249 |
 | ITEMS | 16 | 23 | 398 |
-| ART | 4 | 18 | 258 |
-| AUDIO | 0 | 3 | 42 |
+| ART | 4 | 19 | 258 |
+| AUDIO | 0 | 2 | 43 |
 | LIVEOPS | 2 | 2 | 49 |
 | Grok | 2 | 3 | 163 |
