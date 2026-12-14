@@ -5,15 +5,17 @@ import { launch, tap } from './helpers/touch';
 /**
  * WORLD MAP-REAL: the v2 world map base is the shaded relief of the real terrain (hillshade, elevation tint, contours),
  * built in the background in small slices; ?relief=0 keeps the flat region base. 956x440 emulated touch.
- * Shots: docs/shots/world-map-real-{relief,flat}-956x440.png.
+ * MAP-REAL-2: the v1 family map (the default world) gets the same relief over its framed view.
+ * Shots: docs/shots/world-map-real-{relief,flat,v1-relief,v1-flat}-956x440.png.
  */
-async function openMap(q: string) {
+async function openMap(q: string, kid = false) {
   const { browser, page, cdp } = await launch({ width: 956, height: 440 }, q);
   await page.evaluate(() => {
     document.getElementById('tutSkip')?.click();
     const tf = (window as any).__tf;
     if (tf.state.story) tf.state.story.card = null;
   });
+  if (kid) await page.evaluate(() => (window as any).__tf.command({ type: 'setChildMode', on: true }));
   if (!q.includes('relief=0')) await page.waitForFunction(() => ((window as any).__tfRelief?.readyMs ?? -1) >= 0, null, { timeout: 60_000, polling: 250 });
   await page.waitForFunction(() => getComputedStyle(document.getElementById('mapV2Open')!).display !== 'none', null, { timeout: 20_000 });
   const ob = (await page.locator('#mapV2Open').boundingBox())!;
@@ -48,5 +50,20 @@ test('MAP-REAL: the v2 map draws the shaded relief of the real terrain; ?relief=
   expect(info.relief).toBe('0');
   await page.screenshot({ path: 'docs/shots/world-map-real-flat-956x440.png' });
   expect(sdRelief, 'the relief has real light and shade').toBeGreaterThan(info.sd);
+  await browser.close();
+});
+
+test('MAP-REAL-2: the v1 family map draws the same relief over its framed view; ?relief=0 keeps the old shading', async () => {
+  test.setTimeout(240_000);
+  let { browser, page, info } = await openMap('', true);
+  console.log('MAP-REAL-2 v1 relief', JSON.stringify(info));
+  expect(info.relief).toBe('1');
+  expect(String(info.stats.key).startsWith('v1|')).toBe(true);
+  await page.screenshot({ path: 'docs/shots/world-map-real-v1-relief-956x440.png' });
+  await browser.close();
+  ({ browser, page, info } = await openMap('?relief=0', true));
+  console.log('MAP-REAL-2 v1 flat', JSON.stringify(info));
+  expect(info.relief).toBe('0');
+  await page.screenshot({ path: 'docs/shots/world-map-real-v1-flat-956x440.png' });
   await browser.close();
 });
