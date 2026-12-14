@@ -34,7 +34,7 @@ import { bondCallMax } from '@shared/horse-bond.ts'; // ==== LEAD ==== HORSE-2 4
 import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 import { drawMapStraw, strawHits } from './map-straw'; // S-fbcf548 + W81
-import { drawMapLairs, lairTapTo } from '../../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS (+ MAP-LAIRS-2 tap)
+import { drawLairCard, drawMapLairs, lairCardTap, lairTapTo } from '../../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS (+ MAP-LAIRS-2 tap, -3 card)
 import { onReliefReady, reliefCanvas } from './map-relief'; // MAP-REAL
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
@@ -1060,6 +1060,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const at = placeLabel(px, pz, ctx.measureText(you).width + 4, Math.round(side / 46) + 4, [...frameAvoid, ...doorBoxes]); // W65 + W68
     canvas.dataset.you = `${Math.round(at.x - px)},${Math.round(at.y - pz)}`;
     ctx.fillText(you, at.x, at.y);
+    drawLairCard(ctx, g, side); // ==== COMBAT ==== MAP-LAIRS-3 the tapped lair's card on top
     canvas.dataset.ms = (performance.now() - t0).toFixed(2);
   }
 
@@ -1644,6 +1645,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let walkClose = 0;
   canvas.addEventListener('pointerdown', (e) => {
     const g = getGame();
+    if (!g.state.childMode && g.state.worldV === 2 && lairCardTap(e, canvas)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // ==== COMBAT ==== MAP-LAIRS-3 adult: lair card
     if (!g.state.childMode) return;
     // W73 (S-56477d6): a tap on a shortened dungeon name shows its full name for 2 s (no walk);
     // S-abd6077: the same for a shortened village name

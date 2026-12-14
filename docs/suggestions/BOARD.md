@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5137** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **3997** distinct after merging repeats (`map.tsv`)
+- **5152** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4009** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 131
-- next (P0) 0 · open 3597 · claimed 2 · done 340 · rejected 32 · dup 2
+- next (P0) 0 · open 3609 · claimed 2 · done 340 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 08:32 | WORLD claim W82 (ferry berth beside the pier) (#1574) |
+| WORLD | 2026-12-14 08:54 | WORLD claim: MAP-REAL-2 relief under the v1 family map (#1582) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-13 14:49 | LIVEOPS GFX-CONTACT-AO: contact shade + far tree sun shadows for the phone in one instance |
+| LIVEOPS | 2026-12-14 08:45 | LIVEOPS GFX-SNOWLINE: snow on the high ridge, line moves with rain and sun (?snow=0 off) ( |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-14 08:22 | GFX-9: what the player carries shows on the back (1 merged mesh, ?load=0 off) (#1573) |
 
@@ -41,7 +41,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (28)
+### LEAD (27)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
@@ -71,21 +71,22 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6e1bee6 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | reset all one-time hints from the parent menu |
 | S-71662b0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | extend the sweep to Family mode screens |
 | S-774b9fb | P1 | 7 | LEAD | open | 2 | 2026-12-10 | LEAD: show each family member's best round in the family sheet |
-| S-bb2781b | P1 | 7 | LEAD | open | 2 | 2026-12-10 | kid quest «feed Lakeside 3 times» with a small reward |
 
-### WORLD (6)
+### WORLD (7)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-cb09ee2 | P1 | 11 | WORLD | open | 1 | 2026-12-12 | WORLD: horse trust is earned by the host only (tickHorseTrust is host-gated) — the child cannot win a wild horse's trust in a room; maybe intended, worth an owner look |
 | S-5fe79b7 | P1 | 8 | WORLD | open | 3 | 2026-12-14 | an edge arrow on the v1 kid map toward a known lair |
 | S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
+| S-13619ae | P1 | 7 | WORLD | open | 2 | 2026-12-14 | 'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room |
 | S-b2600ba | P1 | 7 | WORLD | open | 2 | 2026-12-14 | an adult's tap on a lair could show a small card (name, state, best time CQ4-7) since adults have no map walk |
 | S-a16d815 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw |
 
-### COMBAT (1)
+### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-5268506 | P1 | 7 | COMBAT | open | 2 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 | S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
 
 ### ITEMS (16)
@@ -108,14 +109,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6587829 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | locked/broken icons for grade-locked and broken gear rows |
 | S-6e3d993 | P1 | 7 | ITEMS | open | 1 | 2026-12-10 | a bought hammer should arrive as a like-new unique row (save migration, ITEMS) |
 
-### ART (5)
+### ART (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-281373f | P1 | 9 | ART | open | 1 | 2026-12-13 | fx/world-emitters (LEAD/Grok): with GFX-CAMPFIRE-FX on, its flipbook fire/smoke at campfires is redundant (same-frame A/B: almost no visual difference) — could be skipped |
 | S-54a036b | P1 | 9 | ART | open | 1 | 2026-12-08 | freeze a shared Golden Scene camera/action replay contract for matched visual and frame-time comparison |
 | S-07c7e30 | P1 | 9 | ART | open | 6 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 | S-cbc4ab3 | P1 | 8 | ART | open | 3 | 2026-12-08 | the toddler profile: an icon-only legend (👣 out of the circle) |
-| S-85bb0f8 | P1 | 7 | ART | open | 2 | 2026-12-10 | then L4 follow-up packets: ?regionart=1 preview reading b.mat, near-house surface-art pilot with a phone memory check |
 
 ### LIVEOPS (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -177,11 +177,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 28 | 167 | 1619 |
-| WORLD | 6 | 13 | 400 |
-| COMBAT | 1 | 9 | 248 |
-| ITEMS | 16 | 25 | 395 |
-| ART | 5 | 18 | 256 |
+| LEAD | 27 | 166 | 1623 |
+| WORLD | 7 | 15 | 404 |
+| COMBAT | 2 | 9 | 249 |
+| ITEMS | 16 | 23 | 397 |
+| ART | 4 | 19 | 256 |
 | AUDIO | 0 | 3 | 42 |
 | LIVEOPS | 2 | 2 | 49 |
-| Grok | 2 | 3 | 161 |
+| Grok | 2 | 3 | 162 |

@@ -92,3 +92,30 @@ test('MAP-LAIRS-2: a child taps a lair → walks to just outside it; the lair sh
   await page.screenshot({ path: 'docs/shots/map-lairs-minimap-956x440.png' });
   await browser.close();
 });
+
+test('MAP-LAIRS-3: an adult taps a lair → its card (name, state, best time) for 3 s', async () => {
+  test.setTimeout(240_000);
+  const { browser, page, cdp } = await open('?world=2', false);
+  const pt = await page.evaluate(() => {
+    (window as any).__tf.state.combat.arenas.boss_white_elk.best = 95;
+    const at = (window as any).__tfB1.mapLairs.at as Record<string, [number, number]>;
+    const c = document.getElementById('mapV2Canvas')!;
+    const r = c.getBoundingClientRect();
+    const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
+    const [px, py] = at.boss_white_elk!;
+    return { x: r.left + (px * r.width) / side, y: r.top + (py * r.height) / side };
+  });
+  await tap(cdp, pt);
+  await page.waitForTimeout(500);
+  const c1 = await page.evaluate(() => ({ card: (window as any).__tfB1.mapLairs.card, lines: (window as any).__tfB1.mapLairs.cardLines, open: !(document.getElementById('mapV2') as HTMLElement).hidden }));
+  console.log('MAP-LAIRS-3 card', JSON.stringify(c1));
+  expect(c1.card).toBe('boss_white_elk');
+  expect(c1.open, 'an adult tap does not close the map').toBe(true);
+  expect(c1.lines.length).toBe(3);
+  expect(c1.lines[2]).toMatch(/1:35/);
+  await page.screenshot({ path: 'docs/shots/map-lairs-card-956x440.png' });
+  await page.waitForTimeout(3600);
+  const gone = await page.evaluate(() => (window as any).__tfB1.mapLairs.cardLines.length);
+  expect(gone, 'the card closes by itself').toBe(0);
+  await browser.close();
+});
