@@ -132,3 +132,14 @@ Next for me: GFX-PEAK-CLOUDS (claimed in this PR) — cap/banner clouds clinging
 - **The map is now the most «real» surface after the 3D view; the fastest remaining wins are cheap and visible**: 512² relief at 🔍+ (one constant + cache key), a 3-icon legend chip for the 9-year-old, woods on the v1 family map from its own decorative forest.
 - **Every map stage should ask «what does the world already know that the map does not show?»** (region tree densities, rivers' depth, villages' roofs, snowline height from GFX-SNOWLINE, lair landmarks from LAIR-ART). Each is a ~1 h stage with zero new data.
 - **One real-iPhone look per day** at a fixed URL list (world map open in v2, minimap in Old Pinewood) — all my visuals are verified only in software GL at 956×440.
+## 2026-12-14 (late night) — claude4 (ITEMS/GFX, after GFX-10, session 015UK89S)
+
+### What went well / badly
+- **GFX-10 (trade pack on the back) took ~45 min**, the fastest visual stage so far, because GFX-7/9 had built the pieces: one shape table, one merged back mesh, one e2e file with a working `open()` / `clean()` / close-up camera. The model was 60 lines; most of the time went into the shot (the "Deliver pack" banner covered the crate in the first close-up).
+- **A UI word decided the visual**: the HUD said "Deliver pack · Meat", while my first model drew green vegetables for `food` (copied from the village yard). The fix was to read the market's own STOCK_ITEM. Lesson: a visual of a game object takes its names from the same table the UI uses, never from a sibling visual.
+- **Each overlay e2e still re-invents the camera and toast handling** (see the 2026-12-14 evening items 1–2). Today's three stages each spent one rerun on framing.
+
+### Speed-up ideas (new)
+1. **Shared `tests/e2e/helpers/look.ts`** (I can start it in my lane, since gfx-* specs are mine): `openPhone(query)`, `cleanUi(page)` (toasts, story/quest cards, install tip), `closeUpBehind(page, {up, back, side, aim})`, `pile(page)` (instance centroid and ground gap). Then GFX-11+ specs are ~30 lines. I will extract it from gfx-store-goods / gfx-carry-load in the next stage.
+2. **A screenshot-region check**: crop the subject's projected bounding box and assert it is not covered by a HUD element (`document.elementFromPoint` at the projected centre). That catches "banner over the subject" without a human look.
+3. **Remote/other-player visuals need a 2-client e2e**: the g106-crate-uid-two-client spec shows the pattern; a shared `twoClients()` helper would make every "others see it" visual testable.
