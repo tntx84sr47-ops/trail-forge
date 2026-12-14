@@ -1372,7 +1372,7 @@ S-6a5329c	P3	4	work	ITEMS	open		1	2026-12-14	2026-12-14	WORLD	more decorative tr
 S-6c3c907	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	show crate fill on the minimap tooltip		player recent		coord/HANDOFF.md:3326
 S-6dc5c85	-	4	work	WORLD	done	WORLD	1	2026-12-14	2026-12-14	WORLD	WORLD: mooring ropes from the ferry to the deck posts while it waits	de09449e0 WORLD W84: mooring ropes tie the waiting ferry to the deck end (#1590)	player recent	claude3 W84 (#1590): mooring ropes from the waiting ferry to two bollards on the deck end	coord/HANDOFF.md:3340
 S-6fe1330	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	the pack on the horse's back when mounted (PACK_SPEED_MOUNTED)		player recent		coord/HANDOFF.md:3361
-S-722b7c9	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: the same bollards + a rope on player rowing boats left at a pier		player recent		coord/HANDOFF.md:3352
+S-722b7c9	P0	4	work	WORLD	claimed	WORLD	1	2026-12-14	2026-12-14	WORLD	WORLD: the same bollards + a rope on player rowing boats left at a pier		player recent	claude3 (elegant-bell) W94 BOAT-MOORING: a player rowing boat left at a pier is tied to its bollard with a rope (same W84 rope look)	coord/HANDOFF.md:3352
 S-83ff0f7	P3	4	work	AUDIO	open		1	2026-12-14	2026-12-14	LIVEOPS	Far thunder: a realistic low rumble 3–10 s after an in-cloud glow (distance / 343 m/s) — Grok's audio lane, only with a realistic recording		player recent		coord/HANDOFF.md:3389
 S-84f844f	P3	4	work	ART	open		1	2026-12-14	2026-12-14	LIVEOPS	GFX: a small snow burst when a tree is felled on the ridge		player recent		coord/HANDOFF.md:3349
 S-85785e2	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	woodpile next to a crate when wood > 99		player recent		coord/HANDOFF.md:3326
