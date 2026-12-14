@@ -5268,3 +5268,26 @@ S-f4586a8	S-f4586a8	2026-12-14	LIVEOPS	coord/HANDOFF.md:3382	STORY: the ch14 sur
 S-9c01d6c	S-9c01d6c	2026-12-14	LIVEOPS	coord/HANDOFF.md:3382	Ships at sea: a small sail silhouette passing far off the Florida coast at dusk would make the beam read as useful
 S-17dbb4d	S-17dbb4d	2026-12-14	LIVEOPS	coord/HANDOFF.md:3382	Same lamp-target rule could light village lanterns in fog by day
 S-a26e7a9	S-a26e7a9	2026-12-14	LIVEOPS	coord/HANDOFF.md:3382	A shared `beamCone()` helper if a second searchlight appears (watchtowers)
+S-6a5329c	S-6a5329c	2026-12-14	WORLD	coord/HANDOFF.md:3384	more decorative trees on High quality inside the forest (500 is thin for a «dense» forest)
+S-a1bfd08	S-a1bfd08	2026-12-14	WORLD	coord/HANDOFF.md:3384	region wash on the map with the same soft edge
+S-9e0356a	S-9e0356a	2026-12-14	WORLD	coord/HANDOFF.md:3384	grass/ground cover following densityAt (shade under canopy)
+S-e6086f9	S-e6086f9	2026-12-14	WORLD	coord/HANDOFF.md:3384	e2e helper freeMapSpot(page, near) for map taps
+S-d757f07	S-d757f07	2026-12-14	WORLD	coord/HANDOFF.md:3384	tree impostors at distance with densityAt so the far forest reads as a mass
+S-4aa793c	S-4aa793c	2026-12-14	WORLD	coord/HANDOFF.md:3386	a v1 3D e2e shot from a fixed camera with the cutscene off (?story=0) to compare groves
+S-cff1be7	S-cff1be7	2026-12-14	WORLD	coord/HANDOFF.md:3386	minimap woods in v1 too
+S-e6ec81e	S-e6ec81e	2026-12-14	WORLD	coord/HANDOFF.md:3386	gatherable trees prefer groves (chopping where the woods are)
+S-8b83f4e	S-8b83f4e	2026-12-14	WORLD	coord/HANDOFF.md:3386	v1 forest clearings around the lantern and quest sites
+S-d60be60	S-d60be60	2026-12-14	WORLD	coord/HANDOFF.md:3386	seasonal tint for woods on the map
+S-424a992	S-424a992	2026-12-14	LIVEOPS	coord/HANDOFF.md:3387	create-game's rainbowT is 12–18 s; a real bow lasts minutes while the shower moves off (I linger 40 s visually; a longer timer is the owner of create-game's weather block's call)
+S-38a1ce1	S-38a1ce1	2026-12-14	LIVEOPS	coord/HANDOFF.md:3387	A sun-shower state (rain with sun out) is when rainbows are most common: GX-CLIMATE / weather owner could add it
+S-1f7817e	S-1f7817e	2026-12-14	LIVEOPS	coord/HANDOFF.md:3387	The lake mirror could show the bow (sky reflection already exists)
+S-bb90c4b	S-bb90c4b	2026-12-14	LIVEOPS	coord/HANDOFF.md:3387	A «rainbow» photo-album moment for the 9-year-old (first rainbow seen)
+S-ba610ea	S-ba610ea	2026-12-14	LIVEOPS	coord/HANDOFF.md:3387	Moonbow (white bow at full moon after night rain) as a rare treat
+S-83ff0f7	S-83ff0f7	2026-12-14	LIVEOPS	coord/HANDOFF.md:3389	Far thunder: a realistic low rumble 3–10 s after an in-cloud glow (distance / 343 m/s) — Grok's audio lane, only with a realistic recording
+S-872ed18	S-872ed18	2026-12-14	LIVEOPS	coord/HANDOFF.md:3389	The sky dome could take a faint glow toward the ridge at the same moment (sky.ts owner)
+S-a7de8c7	S-a7de8c7	2026-12-14	LIVEOPS	coord/HANDOFF.md:3389	The weather owner could start storms over the ridge first (caps darken and flicker before rain reaches the camp) as a natural «storm coming» warning for kids
+S-1d12193	S-1d12193	2026-12-14	LIVEOPS	coord/HANDOFF.md:3389	The lake mirror reflects caps only through the sky; a cap glow could add to the reflection
+S-5e75fd9	S-5e75fd9	2026-12-15	COMBAT	coord/HANDOFF.md:3394	the burst could leave the first flowers growing in during its 4 s (scale-in instead of popping in)
+S-bda36d6	S-bda36d6	2026-12-15	COMBAT	coord/HANDOFF.md:3394	in rain the Breakwood leaves could fall faster and darker (wet)
+S-9fa59a1	S-9fa59a1	2026-12-15	COMBAT	coord/HANDOFF.md:3394	the Squall's dead trees could creak (realistic existing wood-creak sample, audio lane) in storm
+S-ab90677	S-ab90677	2026-12-15	COMBAT	coord/HANDOFF.md:3394	a calmed lair's lanterns / glitter could stay at a soft idle level at night
