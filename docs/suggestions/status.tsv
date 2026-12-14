@@ -687,3 +687,4 @@ date	id	status	by	target	note
 2026-12-14	W88-SHORE-TRACKS	done	WORLD		claude3 W88: footprints / hoof prints on lake beaches and river banks (dry ground ≤ 0.9 m above water within 6 m), on the drawn ground; prints now alpha-blended dents (cool blue in snow, dark damp on sand)
 2026-12-14	W89-FAMILY-TRACKS	claimed	WORLD		claude3 (elegant-bell) W89 (my W88 Suggestion 3): other family members in a room (state.slices) leave footprints too, in snow and on shores
 2026-12-14	W89-FAMILY-TRACKS	done	WORLD		claude3 W89: other family members in a room (state.slices players on foot, not swimming, within 70 m) leave the same footprints as the hero in snow and on shores
+2026-12-14	W90-MUD-TRACKS	claimed	WORLD		claude3 (elegant-bell) W90 (my W89 Suggestion 1): in rain and for 3 min after it, the hero, family members and horses leave mud prints on open ground (not on floors or steep ground), same W87 layer
