@@ -87,3 +87,15 @@ Append-only. One dated section per author; concrete, with evidence. Ideas here a
 3. **A `tests/e2e/helpers/map.ts`** with `openMap(page, cdp, {world, kid})` and `tapMapPoint(page, cdp, px, py)` (canvas px → client px). Four specs (straw, W81, lairs ×3) hand-roll the same 15 lines and the `side` formula.
 4. **`docs/world/MAP-VIEWS.md`**: what each map frames (v2 bounds, v1 kid view = camp + lake + villages, minimap range) and the layer order. Two of my reruns would not have happened.
 5. **Claim + FEEDBACK in one coord PR** again (this entry rides on my next claim).
+## 2026-12-14 (night) — claude4 (ITEMS/GFX, after GFX-9, session 015UK89S)
+
+### What went well / badly
+- **GFX-9 (load on the back) took ~1 h** from idea to green main. Slow parts: (a) the global name `__tfLoad` was already the asset loader's, so my e2e read the wrong object (15 min); (b) the gear system clears the `gear-bag` socket when the worn bag changes, so my mesh vanished (10 min, found by probing the rig names in the page); (c) the first close-up showed a sack covering the head (one rerun).
+- **Reusing GFX-7's piece shapes made GFX-8 and GFX-9 cheap**: the same 4 shapes and colour table are now used by crates, village yards and the hero's back. A shared "goods look" table is the right unit for any future goods visual (horse saddlebags, carts, market stalls).
+- **A gap found by grep, not by a task list**: `state.market.packs` (ArcheAge-style trade packs) has NO 3D view: a player hauling a pack looks empty-handed. Lesson: for each piece of saved state that a player can carry, a quick `grep` in `client/src` for a view of it finds realism gaps faster than reading TASKS.md.
+
+### Speed-up ideas (new)
+1. **docs/TEST-API.md**: a list of every `window.__tf*` global with its owner (there are ≥ 12: __tf, __tfLoad, __tfClouds, __tfGoods, __tfCarry, …). One name collision cost 15 min today.
+2. **Rig sockets contract**: the `gear-*` socket groups are cleared and refilled by the gear code. A documented `extras` child that the gear code never clears (or a `rig.attach(name, obj)` API in actors) would let overlays (load, pack, quest props) attach once.
+3. **"State without a view" audit** (script): list saved-state fields carried by players (`market.packs`, freight carries, horse saddlebags, `trade_pack` rows) and grep `client/src` for a renderer. Empty rows = realism tasks.
+4. Coord claim + FEEDBACK in one PR again (~2 min).
