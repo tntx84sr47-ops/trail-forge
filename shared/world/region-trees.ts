@@ -112,3 +112,16 @@ export function v1WoodsDensity(seed: number, x: number, z: number): number {
   const t = Math.max(0, Math.min(1, (n - 0.4) / 0.22));
   return V1_LONE_TREES + (1 - V1_LONE_TREES) * t * t * (3 - 2 * t);
 }
+
+/**
+ * MAP-REAL-10: the v1 decorative forest's tree count. The quality count (70 software … 220 ultra) was spent almost
+ * entirely on the five camp rings (up to 110 trees), so the groves of v1WoodsDensity had only a handful of trees
+ * and the map showed woods where hardly any stood. v1 now places 3× the quality count (instanced: draw calls do not
+ * change, only instance counts; far trees are impostors on medium and up), at most 600 — the v1 square is a quarter
+ * of the v2 one, whose forest is 500–1400.
+ */
+export const V1_FOREST_MUL = 3;
+export const V1_FOREST_MAX = 600;
+export function v1ForestCount(qualityCount: number): number {
+  return Math.min(V1_FOREST_MAX, Math.max(qualityCount, Math.round(qualityCount * V1_FOREST_MUL)));
+}

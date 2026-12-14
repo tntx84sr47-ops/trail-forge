@@ -7,7 +7,7 @@ import { applyWind } from './wind.ts';
 import { ForestLOD, type Species } from './impostors.ts';
 import { artTreeParts } from './gfx-trees-live'; // ==== LEAD ==== ChatGPT tree art
 import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts'; // ==== WORLD ==== T-33 T33c region trees
-import { v1WoodsDensity } from '@shared/world/region-trees.ts'; // ==== WORLD ==== MAP-REAL-9
+import { v1ForestCount, v1WoodsDensity } from '@shared/world/region-trees.ts'; // ==== WORLD ==== MAP-REAL-9 (+10 count)
 
 const loader = new GLTFLoader();
 const partsCache = new Map<string, MeshPart[]>();
@@ -139,6 +139,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
   const rnd = seededRng(mapSeed(game, 31));
   if (v2Specs) n = Math.max(count, fillWorld2Forest(game, count, rnd, templates, buckets, dummy)); // ==== WORLD ==== T-33 T33c (the v1 placement below then adds nothing)
 
+  const ringCount = count; if (!v2Specs) count = v1ForestCount(count); // ==== WORLD ==== MAP-REAL-10: room for the v1 groves; camp rings keep the quality count
   const tryPlace = (x: number, z: number) => {
     if (n >= count) return false;
     if (Math.hypot(x - camp.x, z - camp.z) < 10) return false;
@@ -159,7 +160,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
 
   const face = Math.atan2(lake.x - camp.x, lake.z - camp.z);
   for (const r of [14, 24, 38, 56, 78]) {
-    const ringN = Math.min(22, Math.floor(count / 5));
+    const ringN = Math.min(22, Math.floor(ringCount / 5)); // ==== WORLD ==== MAP-REAL-10 (was count: the rings round camp are unchanged)
     for (let i = 0; i < ringN && n < count; i++) {
       const ang = (i / ringN) * Math.PI * 2;
       const jitter = ((i * 17) % 7) - 3;

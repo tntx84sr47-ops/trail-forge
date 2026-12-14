@@ -5385,8 +5385,18 @@ S-65ca039	S-65ca039	2026-12-15	COMBAT	coord/HANDOFF.md:3426	Hardcore: blood-free
 S-b6c79cb	S-b6c79cb	2026-12-15	COMBAT	coord/HANDOFF.md:3426	the Squall's dive leaves a wind-swept fan in snow
 S-b9bcfdd	S-b9bcfdd	2026-12-15	COMBAT	coord/HANDOFF.md:3426	Python King leaves a sinuous slide line on mud
 S-b6a3a87	S-b6a3a87	2026-12-15	COMBAT	coord/HANDOFF.md:3426	tracks of captured companions follow the hero
-S-47d0c9a	S-47d0c9a	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3427	WORLD/LEAD: the cart's wheels are merged into the build mesh and do not turn when towed — a separate wheel pair spinning by distance would sell the motion
-S-048fb43	S-048fb43	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3427	a tarp over a full cart in rain (weather lane)
-S-708de19	S-708de19	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3427	village carts in the market yards with their stock
-S-ac0d073	S-ac0d073	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3427	freight jobs could show their crate in the cart (needs a 'freight' look)
-S-2f4eb7e	S-2f4eb7e	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3427	the HUD cart line could show a mini bed icon of the same layout
+S-47d0c9a	S-47d0c9a	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3428	WORLD/LEAD: the cart's wheels are merged into the build mesh and do not turn when towed — a separate wheel pair spinning by distance would sell the motion
+S-048fb43	S-048fb43	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3428	a tarp over a full cart in rain (weather lane)
+S-708de19	S-708de19	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3428	village carts in the market yards with their stock
+S-ac0d073	S-ac0d073	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3428	freight jobs could show their crate in the cart (needs a 'freight' look)
+S-2f4eb7e	S-2f4eb7e	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3428	the HUD cart line could show a mini bed icon of the same layout
+S-4f1d178	S-4f1d178	2026-12-14	LIVEOPS	coord/HANDOFF.md:3429	ITEMS: reaping a wheat strip with a sickle for grain → flour at the mill (gather + craft chain; fields from fieldLayout() are pure)
+S-0e0c085	S-0e0c085	2026-12-14	LIVEOPS	coord/HANDOFF.md:3429	Seasons for Moontrail (green spring → gold summer → stubble autumn) would let the crop colours move: CROP_COL is the one table to animate
+S-ed9d174	S-ed9d174	2026-12-14	LIVEOPS	coord/HANDOFF.md:3429	WORLD: region-tree / resource-node placement could skip fields (a few trees stand in crops now)
+S-e080139	S-e080139	2026-12-14	LIVEOPS	coord/HANDOFF.md:3429	Map: the v2 map could tint the fields (map owner)
+S-6f24695	S-6f24695	2026-12-14	LIVEOPS	coord/HANDOFF.md:3429	Fauna: hares and partridges in the stubble
+S-38c84ed	S-38c84ed	2026-12-14	WORLD	coord/HANDOFF.md:3430	a real-iPhone look at v1 groves on High (480 trees) before tuning further
+S-3b9ddcd	S-3b9ddcd	2026-12-14	WORLD	coord/HANDOFF.md:3430	per-cell forest RNG so tree changes do not reshuffle every grove
+S-cfdfdf8	S-cfdfdf8	2026-12-14	WORLD	coord/HANDOFF.md:3430	gatherable v1 trees spawn preferring groves
+S-dd40872	S-dd40872	2026-12-14	WORLD	coord/HANDOFF.md:3430	a ?story=0 flag owned by the story code for clean shots
+S-9044707	S-9044707	2026-12-14	WORLD	coord/HANDOFF.md:3430	v1 forest triangle budget line in the W14 table

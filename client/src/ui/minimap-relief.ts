@@ -10,21 +10,26 @@ import { createHeightContext } from '@shared/terrain.ts';
 import { CARTO_BRIDGE, CARTO_RIVER, CARTO_ROAD, cartoMarkAt, createReliefJob, shadeRelief, type ReliefJob } from '@shared/world/map-relief.ts';
 import { getLocale } from '../i18n';
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-6
-import { coarseWoods, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-6
+import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-6 (+10 v1)
 
 const HALF = 320; // m: minimap range (180) + rebuild drift (100) + margin
 const RES = 160; // 4 m per pixel
 const DRIFT = 100;
 const SLICE_MS = 3;
+/** MAP-REAL-10: ?bgfast=1 (e2e only): long back-to-back slices, as in map-relief.ts. */
+const BG_FAST = typeof location !== 'undefined' && new URLSearchParams(location.search).get('bgfast') === '1';
+const sliceMs = (): number => (BG_FAST ? 40 : SLICE_MS);
 /** Slices run off animation frames (one every second frame): the build takes a fixed share of each frame, so a slow
  *  device (or a software-GPU test browser) is not crowded by it; it pauses in a background tab. */
 function nextSlice(run: () => void): number {
+  if (BG_FAST) return window.setTimeout(run, 0);
   return requestAnimationFrame(() => {
     timer = requestAnimationFrame(() => run());
   });
 }
 function cancelSlice(): void {
   cancelAnimationFrame(timer);
+  clearTimeout(timer);
 }
 /** No build in the first seconds after the page loads (the start screen and first frames are busy enough). */
 const START_AFTER_MS = 8000;
@@ -72,7 +77,14 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
   const w2 = v === 2 ? c.world2 ?? null : null; // MAP-REAL-4: v2 has trails and rivers (v1 has neither)
   const wc = wctx;
   const woodsOff = typeof location !== 'undefined' && new URLSearchParams(location.search).get('woods') === '0';
-  const woods = wc && !woodsOff ? coarseWoods((x, z) => woodsCoverAt(wc, x, z), j.grid.cell * 2) : null;
+  // MAP-REAL-10: the family (v1) world shows its own woods and glades (same rule as its forest and its map)
+  const woods = woodsOff
+    ? null
+    : wc
+      ? coarseWoods((x, z) => woodsCoverAt(wc, x, z), j.grid.cell * 2)
+      : v === 1
+        ? coarseWoods((x, z) => v1WoodsCoverAt(st.seed, (hx, hz) => g.heightAt(hx, hz), st.camp, st.lake, x, z), j.grid.cell * 2)
+        : null;
   miniReliefStats.woodsPx = 0;
   const opts = {
     waterLevel: c.waterLevel,
@@ -92,7 +104,7 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
     if (!b || b.j !== j) return;
     miniReliefStats.slices++;
     if (!j.done) {
-      if (!j.step(SLICE_MS)) {
+      if (!j.step(sliceMs())) {
         timer = nextSlice(run);
         return;
       }
@@ -101,7 +113,7 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
     if (!b.mask) b.mask = new Uint8Array(RES * RES);
     const s0 = performance.now();
     const cell = j.grid.cell;
-    while (b.row < RES && performance.now() - s0 < SLICE_MS) {
+    while (b.row < RES && performance.now() - s0 < sliceMs()) {
       shadeRelief(j.grid, opts, b.px, b.row, b.row + 8);
       if (w2) {
         for (let jj = b.row; jj < Math.min(RES, b.row + 8); jj++) {

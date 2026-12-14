@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { V1_LONE_TREES, v1WoodsDensity } from '../shared/world/region-trees.ts';
+import { V1_FOREST_MAX, V1_LONE_TREES, v1ForestCount, v1WoodsDensity } from '../shared/world/region-trees.ts';
 import { v1WoodsCoverAt } from '../shared/world/map-woods.ts';
 import { createHeightContext } from '../shared/terrain.ts';
 
@@ -45,5 +45,12 @@ describe('WORLD MAP-REAL-9 family-world woods', () => {
         if (v > 0.5) wooded++;
       }
     expect(wooded).toBeGreaterThan(50);
+  });
+
+  it('MAP-REAL-10: v1 places 3× the quality count for its groves, capped', () => {
+    expect(v1ForestCount(70)).toBe(210);
+    expect(v1ForestCount(160)).toBe(480);
+    expect(v1ForestCount(220)).toBe(V1_FOREST_MAX);
+    expect(v1ForestCount(0)).toBe(0);
   });
 });
