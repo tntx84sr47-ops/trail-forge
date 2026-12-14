@@ -420,6 +420,7 @@ S-615c16c	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	scale bar on the v
 S-6d4848c	P2	6	work	LEAD	open		3	2026-12-14	2026-12-14	COMBAT	fx/action-fx.ts + main.ts projections: updateMatrixWorld before project (LEAD/Grok)		player x3 recent		coord/HANDOFF.md:3334 coord/HANDOFF.md:3336 coord/HANDOFF.md:3337
 S-8016f02	P2	6	work	LEAD	open		3	2026-12-14	2026-12-14	COMBAT	Squall's swirl could follow state.wind direction and strength		player x3 recent		coord/HANDOFF.md:3374 coord/HANDOFF.md:3376 coord/HANDOFF.md:3381
 S-872ed18	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	The sky dome could take a faint glow toward the ridge at the same moment (sky.ts owner)		player owner recent		coord/HANDOFF.md:3389
+S-877737e	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: footprints of other family members in a room (remote actors)		player family recent		coord/HANDOFF.md:3397
 S-9f03802	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: other family members (remote players) leave prints too (stage 2: their rendered actors positions)		player family recent		coord/HANDOFF.md:3378
 S-9f2949d	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	a small legend chip (woods / trail / river) for the 9-year-old		player family recent		coord/HANDOFF.md:3367
 S-a01a72d	P2	6	work	COMBAT	open		3	2026-12-14	2026-12-14	COMBAT	Murk mist could thicken in fog weather		player x3 recent		coord/HANDOFF.md:3374 coord/HANDOFF.md:3376 coord/HANDOFF.md:3381
@@ -560,7 +561,7 @@ S-278c062	-	6	work	WORLD	done	WORLD	1	2026-12-09	2026-12-09	WORLD	the toddler ma
 S-314ba4e	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD-3	stage 2: Settings → Family world → «Вернуть мир как до обновления» for the parent PIN-free adult profile		player family recent		coord/HANDOFF.md:2874
 S-3193f9c	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	thermal: schedule a lower px after 90 s sustained (dynamic resolution already moves, give it a heat signal: fpsLast < 0.8 x fpsFirst)		player phone recent		coord/HANDOFF.md:2829
 S-376941a	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	try the tier 'medium' on the phone and compare px and FPS (one more link)		player phone recent		coord/HANDOFF.md:2829
-S-3f49b27	P2	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	hide a hint after the 3rd open		player ux recent		coord/HANDOFF.md:2892
+S-3f49b27	P3	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	hide a hint after the 3rd open		player ux recent		coord/HANDOFF.md:2892
 S-49d802e	P3	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	phone check of draw calls near a camp with 3 stations		player phone recent		coord/HANDOFF.md:2894
 S-5121ab7	P3	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	software GL is 2.6 fps, give shots ~10 s		player phone recent		coord/HANDOFF.md:2954
 S-56477d6	-	6	work	WORLD	done	claude3	1	2026-12-09	2026-12-09	WORLD	tap a short door name to show the full name for 2 s	0ea441a3 WORLD S-abd6077: tap a short village name on the kid map — the full name for 2 s	player phone recent	W73 claude3 elegant-bell: kid map — tap a short door name to see the full name for 2 s; door names never leave the map	coord/HANDOFF.md:2778
@@ -1366,6 +1367,7 @@ S-a3df30d	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	a heavier walk 
 S-ae7e254	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	migrate atmosphere.ts fog from replace to extend		player recent		coord/HANDOFF.md:3325
 S-b55db2a	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	village roof dots on the minimap tile		player recent		coord/HANDOFF.md:3364
 S-ba610ea	P3	4	work	COMBAT	open		1	2026-12-14	2026-12-14	LIVEOPS	Moonbow (white bow at full moon after night rain) as a rare treat		player recent		coord/HANDOFF.md:3387
+S-bb2f0ff	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: waves wash beach prints away faster (≤ 1 m from the water: 20 s)		player recent		coord/HANDOFF.md:3397
 S-c7046d4	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	Map: a mangrove texture band along the river on the v2 map (MAP-REAL woods style)		player recent		coord/HANDOFF.md:3396
 S-d60be60	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	seasonal tint for woods on the map		player recent		coord/HANDOFF.md:3386
 S-d67571b	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	LIVEOPS	LEAD/Cursor GX-WET: wet-ground darkening should stop where it snows (share or the snow cover)		player recent		coord/HANDOFF.md:3349
@@ -1374,6 +1376,7 @@ S-dc1489c	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	the same woods tin
 S-de08d5a	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	one A/B shot of valley fog with #1514+#1546 merged		player recent		coord/HANDOFF.md:3325
 S-dedebdb	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	a tiny scale bar («50 m») under the minimap for the adults		player recent		coord/HANDOFF.md:3359
 S-e6ec81e	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	gatherable trees prefer groves (chopping where the woods are)		player recent		coord/HANDOFF.md:3386
+S-e9b3c42	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: mud prints on trails after rain (wetness-model wet ≥ 0.6 + a trail distance lookup)		player recent		coord/HANDOFF.md:3397
 S-ee7dca5	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	same heap for village storehouses (bigger footprint)		player recent		coord/HANDOFF.md:3326
 S-f12ed19	P3	4	work	Grok	open		1	2026-12-14	2026-12-14	LIVEOPS	Grok (audio): wind gusts louder near a capped top		player recent		coord/HANDOFF.md:3366
 S-f4586a8	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	LIVEOPS	STORY: the ch14 surf-lantern step could say «light the lighthouse» and force the lamp on for the scene		player recent		coord/HANDOFF.md:3382

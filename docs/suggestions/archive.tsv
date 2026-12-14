@@ -5304,3 +5304,6 @@ S-cf742fc	S-cf742fc	2026-12-14	LIVEOPS	coord/HANDOFF.md:3396	A rowing-boat route
 S-da126e7	S-da126e7	2026-12-14	LIVEOPS	coord/HANDOFF.md:3396	Fauna lane: herons / egrets standing in the mangrove shallows, fiddler crabs on the mud (non-violent watching for the 9-year-old; region card «Rosa watches the birds»)
 S-57402cc	S-57402cc	2026-12-14	LIVEOPS	coord/HANDOFF.md:3396	Wind: crowns could sway with windU like GX-FOREST trees once that PR lands
 S-c7046d4	S-c7046d4	2026-12-14	LIVEOPS	coord/HANDOFF.md:3396	Map: a mangrove texture band along the river on the v2 map (MAP-REAL woods style)
+S-e9b3c42	S-e9b3c42	2026-12-14	WORLD	coord/HANDOFF.md:3397	WORLD: mud prints on trails after rain (wetness-model wet ≥ 0.6 + a trail distance lookup)
+S-bb2f0ff	S-bb2f0ff	2026-12-14	WORLD	coord/HANDOFF.md:3397	WORLD: waves wash beach prints away faster (≤ 1 m from the water: 20 s)
+S-877737e	S-877737e	2026-12-14	WORLD	coord/HANDOFF.md:3397	WORLD: footprints of other family members in a room (remote actors)
