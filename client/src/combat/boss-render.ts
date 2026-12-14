@@ -60,6 +60,7 @@ import { findMeter, meterScale, meterBoostStats } from './meter-boost'; // S-05f
 import { gfx } from '../render/quality'; // S-05f4d6a
 import { TierPips } from './tier-pips'; // S-79ec6c1
 import { LandMarker } from './land-marker'; // S-1c8c657
+import { LairArtLayer } from './lair-art'; // LAIR-ART
 import { firstFightAid, FirstFightLegend, HardcoreFirstCard, firstAidStats } from './first-fight-aid'; // S-a9f217c; S-ed05fea; S-d7450bf
 import { rangedRank } from '../../../shared/skills.ts'; // S-3f80030
 import { shakeQueue, shotStats } from './shot-model'; // S-6d679bd
@@ -127,6 +128,8 @@ export class BossRender {
   private readonly shakeDust = new ShakeDust(); // S-d47587d
   private readonly tierPips = new TierPips(); // S-79ec6c1
   private landMarker: LandMarker | null = null; // S-1c8c657
+  /** LAIR-ART: the landmark at each open-world lair (QA: __tfB1.lairArt). */
+  readonly lairArt: LairArtLayer;
   private readonly legend = new FirstFightLegend(); // S-ed05fea
   private readonly hcCard = new HardcoreFirstCard(); // S-d7450bf
   /** C-B1j: Family praise for stepping out of a wind-up. */
@@ -179,6 +182,7 @@ export class BossRender {
     this.strike = new StrikeButton();
     this.sling = new SlingCharge(scene);
     this.landMarker = new LandMarker(scene, heightAt); // S-1c8c657
+    this.lairArt = new LairArtLayer(scene, heightAt); // LAIR-ART
   }
 
   private dustFn: ((kind: FxKind, x: number, y: number, z: number, n: number, scale: number) => void) | null = null;
@@ -418,6 +422,7 @@ export class BossRender {
     this.fireRing.update(state, slingStats); // S-a6f7513 the sling spin power on the Fire orb
     if (this.fireRing.span.takeReady()) { spanStats.clicks++; spanStats.heard += audioEngine.play(LATCH_SOUND, state.player.position, LATCH_GAIN, 'effects', LATCH_PITCH) ? 1 : 0; } // S-29dc472 the crossbow latch click
     this.sling.update(state, cam, dt);
+    this.lairArt.update(state, cam); // LAIR-ART
     this.landMarker?.update(state, dt, slingStats); // S-1c8c657 where the sling stone / arrow lands; S-b3df4bc white in the perfect window
     markFullDraw(slingStats, state); // S-37225f5 / S-f72b4e2 (blowpipe / net reloaded): the aim arc brightens when the throw is ready
     this.weaponChip.update(state, (text, sec) => this.banner.say(text, sec, 0), this.banner.blocks(1));
