@@ -5,9 +5,27 @@
 import type { Game } from '@shared/index.ts';
 import { minimapEdgeMark } from '@shared/world/minimap-edge.ts';
 import { drawMinimapStraw } from './panels/map-straw.ts';
+import { minimapDots, trail, TRAIL } from '../render/world2/tracks-store.ts';
 import { drawMinimapLairs } from '../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS-2
 
+/** W95 MINIMAP-TRAIL (S-0606372): the family's fresh prints as a faint cream dotted trail, under every mark. */
+function drawMinimapTrail(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {
+  const p = g.state.player.position;
+  const pts = trail.dots.length ? minimapDots(trail.dots, p.x, p.z, g.state.player.yaw, range, w) : [];
+  ctx.canvas.dataset.trail = String(pts.length);
+  if (!pts.length) return;
+  ctx.save();
+  for (const d of pts) {
+    ctx.fillStyle = `rgba(${TRAIL.rgb},${(TRAIL.alpha * d.a).toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(d.x, d.y, TRAIL.dotPx, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
 export function drawMinimapHorse(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {
+  drawMinimapTrail(ctx, g, w, range); // W95: under the straw / lair / horse marks
   drawMinimapStraw(ctx, g, w, range); // S-fbcf548: 🎯 straw targets inside the minimap range (under the horse / Adam marks)
   drawMinimapLairs(ctx, g, w, range); // ==== COMBAT ==== MAP-LAIRS-2 known boss lairs inside the minimap range
   const st = g.state;
