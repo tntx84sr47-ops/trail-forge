@@ -3,6 +3,7 @@
  * and the round HUD minimap (ui/minimap-horse.ts draws): the family's fresh prints (hero, members, horses, cart; not wild
  * animals) as world points with their visibility, so the toddler sees on the minimap where they walked. Pure projection.
  */
+import { COMBAT_TRACK_NAMES } from '../../combat/combat-tracks.ts'; // ==== COMBAT ==== COMBAT-TRACKS
 
 export interface TrailDot { x: number; z: number; /** 0..1, follows the print's fade */ a: number }
 
@@ -81,3 +82,4 @@ export const TRACK_NAMES: Record<string, { e: string; ru: string; en: string }> 
   otter: { e: '🦦', ru: 'выдры', en: 'Otter' },
   armadillo: { e: '🐾', ru: 'броненосца', en: 'Armadillo' },
 };
+Object.assign(TRACK_NAMES, COMBAT_TRACK_NAMES); // ==== COMBAT ==== COMBAT-TRACKS: gator, Crew, the walking bosses

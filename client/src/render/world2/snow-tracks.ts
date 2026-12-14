@@ -24,6 +24,7 @@ import { snowlineActive, snowUniform } from '../snowline.ts';
 import { groundFix } from '../mesh-ground.ts';
 import { trail } from './tracks-store.ts';
 import { MUD, TRACKS, dryingFor, washAt, wearRate, muddy, onFloor, printGone, printShade, shoreAt, snowyAt, startWalker, stepWalker, tracksOn, wheelPair, ANIMAL_TRACKS, gaitOf, type Gait, type Ground, type Kind, type Walker } from './snow-tracks-model.ts';
+import { combatTrackers } from '../../combat/combat-tracks.ts'; // ==== COMBAT ==== COMBAT-TRACKS
 
 interface Print { x: number; y: number; z: number; t: number; kind: Kind; yaw: number; nx: number; ny: number; nz: number; ground: Ground; age: number; wash: boolean; len: number; size?: readonly [number, number]; sp?: string }
 
@@ -183,6 +184,7 @@ export class SnowTracks {
       keep.add('a:' + a.id);
       this.walk('a:' + a.id, game, a.x, a.z, g.kind, line, frost, g, a.kind);
     }
+    for (const c of combatTrackers(st, cx, cz, game.heightAt)) { keep.add(c.key); this.walk(c.key, game, c.x, c.z, c.gait.kind, line, frost, c.gait, c.sp); } // ==== COMBAT ==== COMBAT-TRACKS: mobs and bosses
     for (const k of this.walkers.keys()) if (k.startsWith('a:') && !keep.has(k)) this.walkers.delete(k);
     for (const h of st.horses) {
       if (near(h.x, h.z)) this.walk('h:' + h.id, game, h.x, h.z, 'hoof', line, frost);
