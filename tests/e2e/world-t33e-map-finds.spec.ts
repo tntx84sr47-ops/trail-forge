@@ -52,7 +52,14 @@ test('map screen: claimed finds and n / N per region', async () => {
   await page.waitForTimeout(500);
   // a real touch at the minimap's centre (as in world2-w3-map); a toast can still be fading over it, so tap again if needed
   const mm = (await page.locator('#minimapWrap').boundingBox())!;
-  for (let k = 0; k < 4 && !(await page.locator('#mapV2').isVisible()); k++) {
+  for (let k = 0; k < 8 && !(await page.locator('#mapV2').isVisible()); k++) {
+    // a story cutscene (the camp lantern) can start after the walk back and hides the HUD: skip it first
+    const skip = page.getByRole('button', { name: /^(Skip|Пропустить)$/ });
+    if (await skip.first().isVisible().catch(() => false)) {
+      await skip.first().click().catch(() => {});
+      await page.waitForTimeout(600);
+      continue;
+    }
     await page.touchscreen.tap(mm.x + mm.width / 2, mm.y + mm.height / 2);
     await page.waitForTimeout(700);
   }
