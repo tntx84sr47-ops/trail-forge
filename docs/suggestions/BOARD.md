@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 17:06 | WORLD: claim W95 MINIMAP-TRAIL (S-0606372) (#1653) |
+| WORLD | 2026-12-14 17:24 | WORLD W95 MINIMAP-TRAIL: footprints as a faint trail on the minimap (#1654) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
