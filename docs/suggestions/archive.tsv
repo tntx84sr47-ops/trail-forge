@@ -5231,3 +5231,16 @@ S-a24621b	S-a24621b	2026-12-14	WORLD	coord/HANDOFF.md:3369	a tiny legend chip (w
 S-01696bd	S-01696bd	2026-12-14	WORLD	coord/HANDOFF.md:3369	soft noise fade at region woods edges (matched in the 3D forest)
 S-fcfdd44	S-fcfdd44	2026-12-14	WORLD	coord/HANDOFF.md:3369	v1 family world woods on its map from its own decorative forest
 S-46b2e02	S-46b2e02	2026-12-14	WORLD	coord/HANDOFF.md:3369	show the scale bar in toddler mode as footsteps («~ 1 min walk») instead of metres
+S-b03c79c	S-b03c79c	2026-12-14	COMBAT	coord/HANDOFF.md:3374	a calmed lair could show a short 'peace' burst (petals / warm motes) at the finish moment
+S-8016f02	S-8016f02	2026-12-14	COMBAT	coord/HANDOFF.md:3374	Squall's swirl could follow state.wind direction and strength
+S-a01a72d	S-a01a72d	2026-12-14	COMBAT	coord/HANDOFF.md:3374	Murk mist could thicken in fog weather
+S-d0be086	S-d0be086	2026-12-14	COMBAT	coord/HANDOFF.md:3374	sound: a realistic wind-in-dead-trees loop near the Squall lair (audio lane, existing recordings only)
+S-5bd2860	S-5bd2860	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3375	move the other gfx-* specs (GFX-1…8) onto helpers/look.ts
+S-ebf5f8e	S-ebf5f8e	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3375	the same crate on local family members' companion rigs (Adam/Jac) when they hold a pack
+S-08c5b8f	S-08c5b8f	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3375	a pack on the horse when mounted
+S-ec65c06	S-ec65c06	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3375	an "aim at the hauler" hint in Hardcore (COMBAT)
+S-fa3df08	S-fa3df08	2026-12-14	ITEMS/GFX	coord/HANDOFF.md:3375	`__tf.remoteRoot(id)` test API instead of scene lookups by name
+S-b03c79c	S-b03c79c	2026-12-14	COMBAT	coord/HANDOFF.md:3376	a calmed lair could show a short 'peace' burst (petals / warm motes) at the finish moment
+S-8016f02	S-8016f02	2026-12-14	COMBAT	coord/HANDOFF.md:3376	Squall's swirl could follow state.wind direction and strength
+S-a01a72d	S-a01a72d	2026-12-14	COMBAT	coord/HANDOFF.md:3376	Murk mist could thicken in fog weather
+S-d0be086	S-d0be086	2026-12-14	COMBAT	coord/HANDOFF.md:3376	sound: a realistic wind-in-dead-trees loop near the Squall lair (audio lane, existing recordings only)
