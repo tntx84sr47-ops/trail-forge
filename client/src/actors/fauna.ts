@@ -12,6 +12,7 @@ import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, 
 import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
 import { syncHorseAnatomy, disposeHorseAnatomy, swayHorseHair } from './horse-anatomy-live.ts'; // ==== LEAD ==== anatomical horse
 import { syncHorseTackArt } from './horse-tack-live.ts'; // ==== LEAD ==== ChatGPT horse tack art seat (?gfx=1 only)
+import { syncHorseLoad } from './horse-load.ts'; // ==== ITEMS ==== GFX-12 the horse carries its saddlebag load
 import { applyMoveCue } from './horse-move-cue.ts'; // ==== LEAD ==== HORSE-2 4b rear / piaffe cue
 import { horseDrawCap, paintHorse } from '../render/world2/horse-coat.ts'; // ==== WORLD ==== WQ3 H1a (H3: draw cap)
 import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
@@ -671,6 +672,7 @@ export class FaunaView {
       syncHorseAnatomy(m, h); // ==== LEAD ==== ChatGPT anatomical body/head/legs/mane in the horse's coat
       swayHorseHair(m, gaitSpeed, dt); // ==== LEAD ==== L5c mane sways, sculpted tail
       syncHorseTackArt(m, h, distance); // ==== LEAD ==== ?gfx=1: the horse's real worn gear by ChatGPT's tack art
+      syncHorseLoad(m, h, distance); // ==== ITEMS ==== GFX-12 goods of h.bag strapped on the croup (?load=0 off)
       applyMoveCue(m, h, performance.now() / 1000); // ==== LEAD ==== HORSE-2 4b rear / piaffe
     }
     const alive = new Set(npcs.map((n) => n.id));
