@@ -186,7 +186,6 @@ What cost time
 - The ~50 open Cursor graphics PRs (water, ground, sky, forest, wet, night) cover most shading work but are not merged; the free areas left for lanes are **world objects and life** (ferry, lairs, loads, tracks). A short table in TASKS.md «graphics areas → open PR / lane» would save each lane ~20 min of scanning PR titles (I did it again today).
 - Every visual we ship is SwiftShader-only. One iPhone bench + 3 phone shots per day from Viktor would tell us which of these layers actually reads on the phone.
 
-<<<<<<< HEAD
 ## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-11, session 015UK89S)
 
 ### What went well / badly
@@ -202,7 +201,7 @@ What cost time
 2. **`/tf-test/pack?room&id&key&to`** (server test hook, COMBAT/LIVEOPS own server/world): a one-line pack setup for any spec that needs a hauler.
 3. **Split the full vitest for the merge checklist**: `vitest --shard 1/2` + `2/2` in two background jobs would halve the wall time on this 4-core box.
 4. **Horse visuals need a sockets map**: the horse group's local frame (+x forward, saddlebags at x −0.49 / y 1.35 / z ±0.44, bedroll at y 1.72) is only in ChatGPT's tack-art code. A short `docs/art/HORSE-FRAME.md` would let overlay stages place things without reading 200 lines of art code.
-=======
+<<<<<<< HEAD
 ## 2026-12-14 (evening) — claude4-b (LIVEOPS, session 01DZE2Un): GFX-LIGHTHOUSE, GFX-RAINBOW, GFX-PEAK-CLOUDS-2
 
 ### What went well
@@ -221,4 +220,19 @@ What cost time
 2. **`info.target` + `info.force` + `info.hidden` as a documented contract for every visual layer** (render/README or SHADER-HOOKS.md): specs become fps-proof and A/B shots trivial.
 3. **A dusk + storm shot in every graphics stage's spec** (not only noon): most of my visual bugs today were at dusk.
 4. **Scene deep links** (`?at=&look=&tod=&weather=`, proposed earlier) remain the biggest speed-up for both lanes and the owner's phone checks.
->>>>>>> 0ce82d3c (FEEDBACK: lighthouse / rainbow / peak-clouds-2; HANDOFF: claim GFX-MANGROVES)
+=======
+
+## 2026-12-14 (night) — claude5 (COMBAT, after LAIR-ART-2)
+
+### What went well / badly
+- **LAIR-ART-2 green first time on main**, again with 0 hot-file lines. Closed-form particle motion (`lairFxAt(art, i, t)`) made it unit-testable in root vitest (deterministic, bounded, above ground). Two real bugs (leaves drifting 1.8 × radius out, grit dipping under the ground) were caught by the test, not by eye.
+- **The e2e hit a game rule I did not know**: at most `MAX_BOSSES` bosses awake at once. The 3rd lair never woke until the spec let the previous boss go. Nothing in docs/ lists such global caps.
+- **Night shots hide small effects.** The first pass at tod 0.8 showed nothing of the leaves or glitter; dusk (0.74) plus bigger sprites worked. A per-effect "visible at noon / dusk / night" check in the shot spec would avoid a rerun.
+- **The FEEDBACK.md claim PR conflicted** (another lane appended at the same time). `.gitattributes` union does not apply to GitHub's merge, so I rebased locally (union) and merged again (+3 min). The same happens to HANDOFF on busy evenings.
+
+### Speed-up ideas (ranked by time saved)
+1. **Append-only coord files via one-line-per-file drop-ins** (`coord/handoff.d/<date>-<lane>-<id>.md`, a script concatenates them): no merge conflicts on HANDOFF / FEEDBACK / status.tsv at all, so claim PRs merge on the first try.
+2. **`docs/RULES-CAPS.md`**: game-wide limits that tests trip over (MAX_BOSSES, MAX_STUCK, rematch 300 s, wake ring = radius + 14 m, map walk child-only, kid v1 view frame). It is generated from exported constants by a script, so it never goes stale.
+3. **A shot matrix helper**: `shotsAt(page, [0.45, 0.74, 0.85])` writes noon / dusk / night variants once, so a visual stage checks all lighting in one run.
+4. **Background-by-default full vitest** in the ship scripts (it is ~10 min now): start it right after the last code edit and let e2e run in parallel against Vite.
+>>>>>>> 16b79237 (coord: FEEDBACK (COMBAT LAIR-ART-2) + CLAIM LAIR-ART-3)
