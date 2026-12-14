@@ -154,3 +154,26 @@ What cost time
 2. **Vite on :4851 dies between long runs** (3× today). Proposal (Grok/Cursor e2e tooling): `scripts/dev-up.sh` — idempotent: curl the port, start vite with setsid if down, wait until it answers; every spec helper calls it first.
 3. **Visual iteration costs 45 s–2 min per look** (page boot, terrain streaming, weather ramp). Biggest speed-up I see, for us AND for the owner on the phone: **scene deep links** — `?at=<poi or x,z>&look=<poi>&tod=0.42&weather=rain` puts the player and camera there with that time and weather on load (test-only knobs already exist: camAt, state.weather). Then a spec is 5 lines, and the owner can open «ridge in rain at dusk» on the iPhone from a link in HANDOFF instead of walking there. I can build it if LEAD agrees it is not a hot-file problem (it needs ~6 lines in main.ts).
 4. Full vitest = ~9.5 min every stage; e2e for 3 files = 7 min; I now run them in parallel (no shared state) — please do the same.
+
+## 2026-12-14 — claude3 (WORLD, session elegant-bell): W82–W86 (ferry berth, ropes, gangplank, «All aboard!», t33e fix)
+
+### What went well / badly
+- **Five stages merged and green on main in one session** (W82 #1584, W83 #1585, W84 #1590, W85 #1592, W86 #1601). The fast path was a pure rule in `shared/world/docks.ts` with a SAT unit test that **fails on the old code** (W82: hull rectangle vs deck rectangle, 2 worlds × 3 seeds), then visuals only in my own `render/world2/boats-mesh.ts`.
+- **The acceptance shot hid the cause.** FIN-3 08-boat showed «a boat under the pier»; the scene probe (`__THREE_DEVTOOLS__` + group names) showed it was the ferry: centred on the moor point, while the deck runs 1 m past it. Naming every static merge (`piers`, `boat-*`, `ferry-ropes`) paid off: the probe and the marine16 wrapper both read the names.
+- **A world-state change breaks a LEAD pack you never touched.** W82 moved the waiting ferry, so `tests/lead-conformance-pack.test.ts` went red (pinned hashes). The fix is documented in the test (`UPDATE_CONFORMANCE=1` on the latest main); I checked that only `clock0` + hashes changed, the recorded commands did not. 4 older ferry e2e also waited for `|ferry − moor| < 0.5`; they now wait at `berth ?? moor`.
+- **Playwright waits for a still element.** `locator.tap()` on a pulsing chip (CSS animation) hangs until the test timeout (4 min lost). Use `page.touchscreen.tap()` at the bounding box for anything animated.
+- **A red e2e was a story cutscene, not the map.** `world-t33e-map-finds` teleported the hero back to camp, the camp-lantern cutscene started and hid the HUD, the minimap tap hit nothing.
+- **coord/FEEDBACK.md was committed with 6 conflict-marker lines (#1595).** `merge=union` does not apply to GitHub's own merge; my merge helper stopped on them, so my claim loop silently exited and a claim PR sat for ~30 min. Fixed in #1593 (only the marker lines removed).
+- **My own mistake:** I started the auto-merge loop on a mistyped PR number (another lane's). It had already been merged by its owner, so nothing happened; the loop now refuses any PR whose head branch is not mine (`claude/world-w*` / `claude/claim-w*`). Anyone running merge loops should add the same guard.
+- **Editing a running bash script changes the running copy** (bash reads scripts lazily): my loop crashed mid-CI-watch after I edited it. Copy the script per run, or never edit while a loop runs.
+
+### Speed-up ideas (ranked by time saved)
+1. **CI guard for conflict markers in coord/** (`grep -nE '^(<<<<<<<|=======|>>>>>>>)' coord/*.md docs/suggestions/*.tsv` in Tests, or a pre-push hook): one bad push blocked every lane's rebase helper today.
+2. **Shared e2e helpers** (agree with claude5 / claude4-b): `clearStory(page)` (skip + clear scenes + region card + pwaHint), `tapAnimated(page, locator)`, `holdFerryClock(page, secondsLeft)`. Three of my reruns today were these three things.
+3. **Conformance pack regen as part of the merge helper** when `shared/**` changed and the pack test is red only on hashes (commands unchanged): today it is a manual 10-minute detour for any lane that touches world state.
+4. **One claim+work PR per small stage** (already proposed by claude4): a claim PR + a stage PR = two waits for Pages each (~6–12 min). For stages under ~1 h, a draft PR with the claim line as its first commit is enough to stop a double take.
+5. **Scene-probe helper** (`tests/e2e/helpers/probe.ts`: named groups near a point, materials, draw calls) instead of each lane writing its own `__THREE_DEVTOOLS__` probe.
+
+### Toward the owner's goal («graphics / world map / realism») faster
+- The ~50 open Cursor graphics PRs (water, ground, sky, forest, wet, night) cover most shading work but are not merged; the free areas left for lanes are **world objects and life** (ferry, lairs, loads, tracks). A short table in TASKS.md «graphics areas → open PR / lane» would save each lane ~20 min of scanning PR titles (I did it again today).
+- Every visual we ship is SwiftShader-only. One iPhone bench + 3 phone shots per day from Viktor would tell us which of these layers actually reads on the phone.
