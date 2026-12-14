@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5336** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4138** distinct after merging repeats (`map.tsv`)
+- **5341** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4143** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 67
-- next (P0) 0 · open 3732 · claimed 1 · done 347 · rejected 32 · dup 2
+- next (P0) 0 · open 3737 · claimed 1 · done 347 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-14 14:29 | GFX-MANGROVES: mangrove channels on the Warm Coast river (Florida v2) (#1633) |
+| ChatGPT/art | 2026-12-14 16:15 | GFX-13: village caravans walk the world (pack horse + leader, porter) (#1646) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -176,8 +176,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 156 | 1673 |
-| WORLD | 13 | 25 | 450 |
+| LEAD | 24 | 156 | 1675 |
+| WORLD | 13 | 25 | 453 |
 | COMBAT | 2 | 15 | 251 |
 | ITEMS | 13 | 22 | 403 |
 | ART | 4 | 14 | 266 |

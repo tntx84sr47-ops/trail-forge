@@ -1324,7 +1324,12 @@ S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor paste
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
 S-3cdb04e	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the 40 kg saddlebag cap shows only 4 logs: a bigger pack-saddle tier would read as a real pack horse		player recent		coord/HANDOFF.md:3394
+S-5648459	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	a caravan's horse could wear the HORSE-2 tack art (pack saddle) instead of the legacy saddle		player recent		coord/HANDOFF.md:3410
+S-5da9ff7	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	a greeting / "trade?" bubble when the player walks up to one (UI lane)		player recent		coord/HANDOFF.md:3410
 S-908013a	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the same bundle on village pack horses / caravans (W-lane traders) would make trade routes readable from afar		player recent		coord/HANDOFF.md:3394
+S-a9217d1	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	hoof-print trail of caravans in W87 tracks		player recent		coord/HANDOFF.md:3410
+S-addb888	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	WORLD: caravans walk a straight line through lakes and woods — following the trail graph (routeLength already exists) would put them on the roads where players meet them		player recent		coord/HANDOFF.md:3410
+S-d363e2c	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	longer caravans for big villages (2 horses in file)		player recent		coord/HANDOFF.md:3410
 S-e0d9a9b	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the creak/rope sound when loading a horse (realistic SFX, Grok audio lane)		player recent		coord/HANDOFF.md:3394
 S-01696bd	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	soft noise fade at region woods edges (matched in the 3D forest)		player recent		coord/HANDOFF.md:3369
 S-02bfc4a	-	4	work	WORLD	done	WORLD	1	2026-12-14	2026-12-14	WORLD	WORLD: a short gangplank from the deck end to the ferry while it waits	de09449e0 WORLD W84: mooring ropes tie the waiting ferry to the deck end (#1590)	player recent	claude3 W85: while the ferry waits at its berth a gangplank runs from the deck end onto it (in the W84 rope InstancedMesh, no extra draw call); gone once it casts off	coord/HANDOFF.md:3352

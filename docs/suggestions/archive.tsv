@@ -5335,3 +5335,8 @@ S-37be08c	S-37be08c	2026-12-14	WORLD	coord/HANDOFF.md:3409	fresh snowfall fills 
 S-4079afc	S-4079afc	2026-12-14	WORLD	coord/HANDOFF.md:3409	a deer / fox trail in the snow the child can follow to find animals (calm capture)
 S-166eeb8	S-0606372	2026-12-14	WORLD	coord/HANDOFF.md:3409	prints on the minimap as a faint trail for the toddler
 S-42659b4	S-42659b4	2026-12-14	WORLD	coord/HANDOFF.md:3409	sled for the toddler on snow slopes with its own runner tracks
+S-addb888	S-addb888	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3410	WORLD: caravans walk a straight line through lakes and woods — following the trail graph (routeLength already exists) would put them on the roads where players meet them
+S-5648459	S-5648459	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3410	a caravan's horse could wear the HORSE-2 tack art (pack saddle) instead of the legacy saddle
+S-d363e2c	S-d363e2c	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3410	longer caravans for big villages (2 horses in file)
+S-5da9ff7	S-5da9ff7	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3410	a greeting / "trade?" bubble when the player walks up to one (UI lane)
+S-a9217d1	S-a9217d1	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3410	hoof-print trail of caravans in W87 tracks
