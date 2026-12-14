@@ -2,7 +2,7 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5341** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **5346** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4143** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 67
 - next (P0) 0 · open 3737 · claimed 1 · done 347 · rejected 32 · dup 2
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 16:01 | WORLD: claim W92 CART-RUTS (#1644) |
+| WORLD | 2026-12-14 16:21 | WORLD: claim W93 ANIMAL-TRACKS (#1648) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |

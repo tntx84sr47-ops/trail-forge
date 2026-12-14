@@ -5330,6 +5330,11 @@ S-fc7cbc5	S-fc7cbc5	2026-12-15	COMBAT	coord/HANDOFF.md:3408	GFX-6 shader-hook au
 S-d0182c8	S-d0182c8	2026-12-15	COMBAT	coord/HANDOFF.md:3408	the firefly count could follow the season / temperature if WORLD adds one
 S-3002e8f	S-3002e8f	2026-12-15	COMBAT	coord/HANDOFF.md:3408	a calmed lair could hum a quiet ambient (existing night recordings only) for the audio lane
 S-1d19e8d	S-1d19e8d	2026-12-15	COMBAT	coord/HANDOFF.md:3408	the Breakwood could shed fewer leaves the more times it was calmed (it heals)
+S-addb888	S-addb888	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3409	WORLD: caravans walk a straight line through lakes and woods — following the trail graph (routeLength already exists) would put them on the roads where players meet them
+S-5648459	S-5648459	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3409	a caravan's horse could wear the HORSE-2 tack art (pack saddle) instead of the legacy saddle
+S-d363e2c	S-d363e2c	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3409	longer caravans for big villages (2 horses in file)
+S-5da9ff7	S-5da9ff7	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3409	a greeting / "trade?" bubble when the player walks up to one (UI lane)
+S-a9217d1	S-a9217d1	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3409	hoof-print trail of caravans in W87 tracks
 S-d3a8443	S-d3a8443	2026-12-14	WORLD	coord/HANDOFF.md:3409	NPC villagers and caravans leave prints / ruts (needs the caravan to be drawn first)
 S-37be08c	S-37be08c	2026-12-14	WORLD	coord/HANDOFF.md:3409	fresh snowfall fills prints and ruts faster
 S-4079afc	S-4079afc	2026-12-14	WORLD	coord/HANDOFF.md:3409	a deer / fox trail in the snow the child can follow to find animals (calm capture)
