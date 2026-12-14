@@ -10,21 +10,29 @@ import type { World2Model } from '@shared/world/index.ts';
 import { createReliefJob, shadeRelief, type ReliefJob, type Rgb, type ShadeOpts } from '@shared/world/map-relief.ts';
 
 const SLICE_MS = 3;
+/** MAP-REAL-7: ?bgfast=1 (e2e only) runs the build in long back-to-back slices, so a ~2 FPS software-GPU test browser
+ *  finishes a 512² relief in seconds; the product path stays in 3 ms slices every second frame. */
+const BG_FAST = typeof location !== 'undefined' && new URLSearchParams(location.search).get('bgfast') === '1';
+const sliceMs = (): number => (BG_FAST ? 40 : SLICE_MS);
 /** Slices run off animation frames (one every second frame): the build takes a fixed share of each frame, so a slow
  *  device (or a software-GPU test browser) is not crowded by it; it pauses in a background tab. */
 function nextSlice(run: () => void): number {
+  if (BG_FAST) return window.setTimeout(run, 0);
   return requestAnimationFrame(() => {
     timer = requestAnimationFrame(() => run());
   });
 }
 function cancelSlice(): void {
   cancelAnimationFrame(timer);
+  clearTimeout(timer);
 }
 /** No build in the first seconds after the page loads (the start screen and first frames are busy enough). */
 const START_AFTER_MS = 8000;
-const RES = 256;
+/** Default relief size; MAP-REAL-7: the zoomed v2 map asks for 512². */
+export const RES = 256;
+export const RES_ZOOM = 512;
 
-export const reliefStats = { key: '', rows: 0, slices: 0, readyMs: -1, shadeMs: -1, enabled: true, woodsPx: 0 };
+export const reliefStats = { key: '', rows: 0, slices: 0, readyMs: -1, shadeMs: -1, enabled: true, woodsPx: 0, res: 0 };
 
 function hex(c: string): Rgb {
   const v = parseInt(c.slice(1), 16);
@@ -56,7 +64,7 @@ type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number };
  * The finished relief for `key`, or null while it is built in the background (started by the first call; a call with
  * another key replaces the build in progress, finished ones stay cached).
  */
-function relief(key: string, heightAt: (x: number, z: number) => number, bounds: Bounds, shade: () => ShadeOpts): HTMLCanvasElement | null {
+function relief(key: string, heightAt: (x: number, z: number) => number, bounds: Bounds, shade: () => ShadeOpts, res = RES): HTMLCanvasElement | null {
   if (!reliefEnabled()) return null;
   const have = done.get(key);
   if (have) return have;
@@ -64,7 +72,8 @@ function relief(key: string, heightAt: (x: number, z: number) => number, bounds:
   if (performance.now() < START_AFTER_MS) return null; // the map's 3 s prewarm starts it a little later
   cancelSlice();
   jobKey = key;
-  job = createReliefJob(heightAt, bounds, RES);
+  job = createReliefJob(heightAt, bounds, res);
+  reliefStats.res = res;
   reliefStats.key = key;
   reliefStats.rows = 0;
   reliefStats.slices = 0;
@@ -78,7 +87,7 @@ function relief(key: string, heightAt: (x: number, z: number) => number, bounds:
   const run = (): void => {
     if (!job || jobKey !== key) return;
     if (!job.done) {
-      const fin = job.step(SLICE_MS);
+      const fin = job.step(sliceMs());
       reliefStats.rows = job.rows;
       reliefStats.slices++;
       if (!fin) {
@@ -87,23 +96,23 @@ function relief(key: string, heightAt: (x: number, z: number) => number, bounds:
       }
     }
     // shade in row slices too (regionAt per pixel would be one ~100 ms block)
-    if (!px) px = new Uint8ClampedArray(RES * RES * 4);
+    if (!px) px = new Uint8ClampedArray(res * res * 4);
     const s0 = performance.now();
-    while (shadeRow < RES && performance.now() - s0 < SLICE_MS) {
+    while (shadeRow < res && performance.now() - s0 < sliceMs()) {
       // MAP-REAL-5: 4 rows at a time (the woods check, once per 2 × 2 pixels), so a slice stays near SLICE_MS
       shadeRelief(job.grid, shadeOpts, px, shadeRow, shadeRow + 4);
       shadeRow += 4;
     }
     reliefStats.shadeMs += performance.now() - s0;
     reliefStats.slices++;
-    if (shadeRow < RES) {
+    if (shadeRow < res) {
       timer = nextSlice(run);
       return;
     }
     const c = document.createElement('canvas');
-    c.width = c.height = RES;
-    c.getContext('2d')!.putImageData(new ImageData(px as Uint8ClampedArray<ArrayBuffer>, RES, RES), 0, 0);
-    if (done.size >= 3) done.delete(done.keys().next().value!);
+    c.width = c.height = res;
+    c.getContext('2d')!.putImageData(new ImageData(px as Uint8ClampedArray<ArrayBuffer>, res, res), 0, 0);
+    if (done.size >= 4) done.delete(done.keys().next().value!);
     done.set(key, c);
     jobKey = '';
     job = null;
@@ -127,8 +136,9 @@ export function reliefCanvas(
   lake: { x: number; z: number; r: number },
   regionFill: Record<string, string>,
   woodsAt?: (x: number, z: number) => number,
+  res = RES,
 ): HTMLCanvasElement | null {
-  return relief(`v2|${key}`, (x, z) => w.heightAt(x, z), w.bounds, () => {
+  return relief(`v2|${key}${res === RES ? '' : `|${res}`}`, (x, z) => w.heightAt(x, z), w.bounds, () => {
     const fills: Record<string, Rgb> = {};
     for (const [id, c] of Object.entries(regionFill)) fills[id] = hex(c);
     return {
@@ -145,7 +155,7 @@ export function reliefCanvas(
             }
           : undefined,
     };
-  });
+  }, res);
 }
 
 /**

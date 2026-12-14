@@ -98,7 +98,7 @@ export class PeakClouds {
     this.sumAttr = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
     geo.setAttribute('aSum', this.sumAttr);
     geo.instanceCount = 0;
-    // like the sky dome (sky.ts): no tone mapping — the rain exposure lift would wash grey rain clouds out to white
+    // not tone-mapped (unlike the sky dome, whose colours are authored for it): the rain exposure lift (timeGrade) washed grey rain clouds out to white in the A/B
     const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.u, transparent: true, depthWrite: false, fog: false, toneMapped: false });
     this.mesh = new THREE.Mesh(geo, mat);
     this.mesh.name = 'tf-peak-clouds';
