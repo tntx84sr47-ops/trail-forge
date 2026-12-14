@@ -139,6 +139,7 @@ import { mountHorseLeadUi } from './ui/panels/horse-lead-ui'; // ==== WORLD ====
 import { HorseRopes } from './render/world2/horse-rope'; // ==== WORLD ==== WQ3 H5a
 import { updateFamilyCameraFade } from './render/gfx/companion-camera-fade'; // ==== LEAD ==== ChatGPT W2-01 non-destructive family fade
 import { makeBoatView } from './render/world2/boats-art-live'; // ==== LEAD ==== ChatGPT marine art wraps the WORLD BoatView (WQ3 B1)
+import { SnowTracks } from './render/world2/snow-tracks'; // ==== WORLD ==== W87 SNOW-TRACKS (S-2ffc5fb)
 import { mountBoatUi } from './ui/panels/boat-ui'; // ==== WORLD ==== WQ3 B1
 import { RoadsideView } from './render/world2/roadside-mesh'; import { mountRoadsideUi } from './ui/panels/roadside-ui'; // ==== WORLD ==== WQ4 A2
 import { FindsView } from './render/world2/finds-mesh'; import { mountFindsUi } from './ui/panels/finds-ui'; // ==== WORLD ==== T-33 T33a region finds
@@ -521,6 +522,7 @@ const horseTrustUi = mountHorseTrustUi(uiRoot); // ==== WORLD ==== WQ3 H2a wild 
 const horseLeadUi = mountHorseLeadUi(uiRoot, () => game); // ==== WORLD ==== WQ3 H5a rope chips
 const horseRopes = new HorseRopes(); scene.add(horseRopes.group); (window as unknown as { __tfRopes?: unknown }).__tfRopes = horseRopes.stats; // ==== WORLD ==== WQ3 H5a
 const boatView = makeBoatView(() => camRig.camera.position); scene.add(boatView.group); /* ==== LEAD ==== ChatGPT marine art, ?marine16=0 off */ (window as unknown as { __tfBoats?: unknown }).__tfBoats = boatView.stats; // ==== WORLD ==== WQ3 B1
+const snowTracks = new SnowTracks(location.search); scene.add(snowTracks.group); // ==== WORLD ==== W87 footprints / hoof prints in the snow, ?tracks=0 off
 const boatUi = mountBoatUi(uiRoot, () => game); // ==== WORLD ==== WQ3 B1 boat chips
 const roadsideView = new RoadsideView(); scene.add(roadsideView.group); (window as unknown as { __tfRoadside?: unknown }).__tfRoadside = roadsideView.stats; const roadsideUi = mountRoadsideUi(uiRoot, () => game); // ==== WORLD ==== WQ4 A2
 const findsView = new FindsView(); scene.add(findsView.group); (window as unknown as { __tfFinds?: unknown }).__tfFinds = findsView.stats; const findsUi = mountFindsUi(uiRoot, () => game); // ==== WORLD ==== T-33 T33a
@@ -1808,6 +1810,7 @@ function frame(now: number) {
     horseRopes.update(game.state, reinHands);
   } // ==== WORLD ==== WQ3 H5a lead ropes + mounted reins
   boatView.update(game.state, game.waterLevel, 1 / 60); boatUi.update(game); // ==== WORLD ==== WQ3 B1
+  snowTracks.update(game, camRig.camera, dt); // ==== WORLD ==== W87 SNOW-TRACKS
   roadsideView.update(game); roadsideUi.update(game); // ==== WORLD ==== WQ4 A2 roadside sights
   findsView.update(game); findsUi.update(game); // ==== WORLD ==== T-33 T33a region finds
   travellerView.update(game, dt); travellerUi.update(game); // ==== WORLD ==== WQ4 A3 road travellers, A4 talk
