@@ -411,3 +411,5 @@
 2026-12-14 | LIVEOPS | ridge snowline (GFX-SNOWLINE) | three-custom-shader-material | MIT | ~30 KB | READ | per-material wrapper; the snow must reach every lit material (terrain, rocks, roofs, props) → one global extension of three's light chunk is lighter and needs no material changes
 2026-12-14 | LIVEOPS | ridge snowline (GFX-SNOWLINE) | troika-three-utils (createDerivedMaterial) | MIT | ~40 KB | READ | same per-material model; not needed for a chunk extension
 2026-12-14 | LIVEOPS | ridge snowline (GFX-SNOWLINE) | npm search «three snow shader» / «three terrain snow» | — | — | REJECT | no maintained snow-cover / snowline package; own ~60 lines (normal·up × height band × value noise)
+| 2026-12-14 | WORLD | World map relief: contour lines (MAP-REAL) | d3-contour | ISC | ~10 KB | READ | marching squares contours; pixel contours on the shaded grid are enough for a 256² map, no new dependency |
+| 2026-12-14 | WORLD | World map relief: hillshade (MAP-REAL) | GDAL gdaldem hillshade / Mapbox GL hillshade layer (formula only) | MIT / BSD-3 | 0 (formula) | READ | multi-directional hillshade idea (NW dominant + W/N/SW); own 20-line implementation |
