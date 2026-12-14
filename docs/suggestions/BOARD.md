@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5292** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4109** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 136
-- next (P0) 0 · open 3703 · claimed 1 · done 347 · rejected 32 · dup 2
+- **5308** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4121** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 63
+- next (P0) 0 · open 3715 · claimed 1 · done 347 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-14 13:42 | GFX-PEAK-CLOUDS-2: storm caps glow with in-cloud lightning and light up on a strike (#1626 |
+| ChatGPT/art | 2026-12-14 14:29 | GFX-MANGROVES: mangrove channels on the Warm Coast river (Florida v2) (#1633) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -128,7 +128,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 129
+## Waiting for the owner (Viktor) — top 40 of 130
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -169,18 +169,18 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
+| S-38f03f5 | ASK | 6 | ITEMS | open | 1 | 2026-12-15 | a horse carrying a trade pack (G185 forbids stashing, but a pack saddle could show the crate) — owner decision |
 | S-f542659 | ASK | 6 | WORLD | open | 1 | 2026-12-14 | WORLD: the existing ferry bell could ring once at the call, only if the owner wants (no new sound) |
 | S-00b0796 | ASK | 6 | LEAD | open | 1 | 2026-12-12 | owner picks the face A/B/C (hair colours differ) |
-| S-9b48d9a | ASK | 6 | ITEMS | open | 1 | 2026-12-12 | owner (W2-07 list): village fiber/hide stock swings ±40 in a minute — the village production loop may want smoothing so counter prices do not jump 5× |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 159 | 1658 |
-| WORLD | 12 | 22 | 440 |
+| LEAD | 25 | 157 | 1662 |
+| WORLD | 12 | 25 | 446 |
 | COMBAT | 1 | 15 | 251 |
 | ITEMS | 14 | 21 | 403 |
-| ART | 4 | 15 | 264 |
+| ART | 4 | 14 | 265 |
 | AUDIO | 0 | 2 | 44 |
 | LIVEOPS | 2 | 3 | 49 |
 | Grok | 2 | 3 | 165 |

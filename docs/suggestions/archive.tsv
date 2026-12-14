@@ -5291,3 +5291,19 @@ S-5e75fd9	S-5e75fd9	2026-12-15	COMBAT	coord/HANDOFF.md:3394	the burst could leav
 S-bda36d6	S-bda36d6	2026-12-15	COMBAT	coord/HANDOFF.md:3394	in rain the Breakwood leaves could fall faster and darker (wet)
 S-9fa59a1	S-9fa59a1	2026-12-15	COMBAT	coord/HANDOFF.md:3394	the Squall's dead trees could creak (realistic existing wood-creak sample, audio lane) in storm
 S-ab90677	S-ab90677	2026-12-15	COMBAT	coord/HANDOFF.md:3394	a calmed lair's lanterns / glitter could stay at a soft idle level at night
+S-908013a	S-908013a	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3394	the same bundle on village pack horses / caravans (W-lane traders) would make trade routes readable from afar
+S-38f03f5	S-38f03f5	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3394	a horse carrying a trade pack (G185 forbids stashing, but a pack saddle could show the crate) — owner decision
+S-3cdb04e	S-3cdb04e	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3394	the 40 kg saddlebag cap shows only 4 logs: a bigger pack-saddle tier would read as a real pack horse
+S-e0d9a9b	S-e0d9a9b	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3394	the creak/rope sound when loading a horse (realistic SFX, Grok audio lane)
+S-5e75fd9	S-5e75fd9	2026-12-15	COMBAT	coord/HANDOFF.md:3395	the burst could leave the first flowers growing in during its 4 s (scale-in instead of popping in)
+S-bda36d6	S-bda36d6	2026-12-15	COMBAT	coord/HANDOFF.md:3395	in rain the Breakwood leaves could fall faster and darker (wet)
+S-9fa59a1	S-9fa59a1	2026-12-15	COMBAT	coord/HANDOFF.md:3395	the Squall's dead trees could creak (realistic existing wood-creak sample, audio lane) in storm
+S-ab90677	S-ab90677	2026-12-15	COMBAT	coord/HANDOFF.md:3395	a calmed lair's lanterns / glitter could stay at a soft idle level at night
+S-ab8b786	S-ab8b786	2026-12-14	LIVEOPS	coord/HANDOFF.md:3396	WORLD: thin trunk colliders (r 0.25 m) for the mangroves via the pure placement (mangroveSpots) so kids do not walk through trunks; roots can stay soft
+S-cf742fc	S-cf742fc	2026-12-14	LIVEOPS	coord/HANDOFF.md:3396	A rowing-boat route along the mangrove channel (boats B1 already row rivers) — a quiet family trip with herons
+S-da126e7	S-da126e7	2026-12-14	LIVEOPS	coord/HANDOFF.md:3396	Fauna lane: herons / egrets standing in the mangrove shallows, fiddler crabs on the mud (non-violent watching for the 9-year-old; region card «Rosa watches the birds»)
+S-57402cc	S-57402cc	2026-12-14	LIVEOPS	coord/HANDOFF.md:3396	Wind: crowns could sway with windU like GX-FOREST trees once that PR lands
+S-c7046d4	S-c7046d4	2026-12-14	LIVEOPS	coord/HANDOFF.md:3396	Map: a mangrove texture band along the river on the v2 map (MAP-REAL woods style)
+S-e9b3c42	S-e9b3c42	2026-12-14	WORLD	coord/HANDOFF.md:3397	WORLD: mud prints on trails after rain (wetness-model wet ≥ 0.6 + a trail distance lookup)
+S-bb2f0ff	S-bb2f0ff	2026-12-14	WORLD	coord/HANDOFF.md:3397	WORLD: waves wash beach prints away faster (≤ 1 m from the water: 20 s)
+S-877737e	S-877737e	2026-12-14	WORLD	coord/HANDOFF.md:3397	WORLD: footprints of other family members in a room (remote actors)
