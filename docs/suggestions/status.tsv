@@ -668,3 +668,6 @@ date	id	status	by	target	note
 2026-12-14	S-1259d72	done	WORLD		claude3 W83: world-t33e-map-finds skips a story cutscene (the camp lantern starts after the walk back and hides the HUD) before the minimap tap; green again
 2026-12-14	W84-ROPES	claimed	WORLD		claude3 (elegant-bell) W84 (my W82 Suggestion 2): mooring ropes from the waiting ferry to the deck posts (client/src/render/world2/boats-mesh.ts only)
 2026-12-14	W84-ROPES	done	WORLD		claude3 W84: while the ferry waits at its berth two sagging mooring ropes tie its hull corners to two new bollards on the deck end; gone once it leaves
+2026-12-14	S-6dc5c85	done	WORLD		claude3 W84 (#1590): mooring ropes from the waiting ferry to two bollards on the deck end
+2026-12-14	S-02bfc4a	claimed	WORLD		claude3 (elegant-bell) W85: a short gangplank from the deck end onto the ferry while it waits (boats-mesh.ts)
+2026-12-14	S-174d783	claimed	WORLD		claude3 (elegant-bell) W85: same as S-02bfc4a (gangplank while boarding)

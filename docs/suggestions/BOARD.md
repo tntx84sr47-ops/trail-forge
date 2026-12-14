@@ -4,8 +4,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **5181** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4024** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 60
-- next (P0) 0 · open 3623 · claimed 1 · done 342 · rejected 32 · dup 2
+- possibly already done (a later commit matches; check before taking): 58
+- next (P0) 0 · open 3620 · claimed 3 · done 343 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 09:30 | WORLD: claim W84 (ferry mooring ropes) (#1586) |
+| WORLD | 2026-12-14 09:39 | WORLD W84: mooring ropes tie the waiting ferry to the deck end (#1590) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 09:18 | LIVEOPS GFX-SNOWFALL: rain falls as snow above the snowline (?snowfall=0 off) (#1587) |
@@ -37,6 +37,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-02bfc4a | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: a short gangplank from the deck end to the ferry while it waits _(maybe done: de09449e)_ |
+| S-174d783 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: a small gangplank between the deck end and the ferry bow while boarding |
 
 ## P1 by lane
 
@@ -177,7 +179,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 27 | 165 | 1626 |
-| WORLD | 8 | 14 | 414 |
+| WORLD | 8 | 14 | 411 |
 | COMBAT | 1 | 11 | 248 |
 | ITEMS | 16 | 23 | 397 |
 | ART | 4 | 19 | 257 |
