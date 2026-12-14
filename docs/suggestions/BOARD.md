@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5178** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4021** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 59
-- next (P0) 0 · open 3620 · claimed 1 · done 342 · rejected 32 · dup 2
+- **5181** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4024** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 60
+- next (P0) 0 · open 3623 · claimed 1 · done 342 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 09:23 | WORLD claim: MAP-REAL-3 terrain relief on the HUD minimap (#1589) |
+| WORLD | 2026-12-14 09:30 | WORLD: claim W84 (ferry mooring ropes) (#1586) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 09:18 | LIVEOPS GFX-SNOWFALL: rain falls as snow above the snowline (?snowfall=0 off) (#1587) |
@@ -177,7 +177,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 27 | 165 | 1626 |
-| WORLD | 8 | 14 | 411 |
+| WORLD | 8 | 14 | 414 |
 | COMBAT | 1 | 11 | 248 |
 | ITEMS | 16 | 23 | 397 |
 | ART | 4 | 19 | 257 |

@@ -5177,3 +5177,6 @@ S-634bc86	S-410c464	2026-12-14	WORLD	coord/HANDOFF.md:3350	the zoomed map (2×) 
 S-92ecf58	S-92ecf58	2026-12-14	WORLD	coord/HANDOFF.md:3350	woods as woods: a tree stipple from the real tree nodes / habitat density
 S-5ac57d8	S-5ac57d8	2026-12-14	WORLD	coord/HANDOFF.md:3350	a tiny compass rose and a scale bar («100 m») in a map corner
 S-899857d	S-899857d	2026-12-14	WORLD	coord/HANDOFF.md:3350	the minimap could use the same relief (a 64² crop around the player) instead of its dark flat disc
+S-02bfc4a	S-02bfc4a	2026-12-14	WORLD	coord/HANDOFF.md:3352	WORLD: a short gangplank from the deck end to the ferry while it waits
+S-722b7c9	S-722b7c9	2026-12-14	WORLD	coord/HANDOFF.md:3352	WORLD: the same bollards + a rope on player rowing boats left at a pier
+S-40a6759	S-40a6759	2026-12-14	WORLD	coord/HANDOFF.md:3352	WORLD: the ferryman could wave / call «All aboard!» (RU «Отплываем!») 5 s before it casts off
