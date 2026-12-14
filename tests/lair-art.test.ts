@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
 import { allLairs } from '../shared/combat/lair-marks.ts';
-import { BURST_N, BURST_SEC, LAIR_FX, RIM_IN, RIM_OUT, lairArt, lairBurstAt, lairFxAt, mistOpacity } from '../shared/combat/lair-art-model.ts';
+import { BURST_N, BURST_SEC, IDLE_N, LAIR_FX, RIM_IN, RIM_OUT, flowerGrow, lairArt, lairBurstAt, lairFxAt, lairIdleAt, lairNight, mistOpacity } from '../shared/combat/lair-art-model.ts';
 
 const KINDS: Record<string, string> = {
   boss_breakwood: 'log',
@@ -114,5 +114,54 @@ describe('LAIR-ART layout', () => {
     expect(up(3)).toBeGreaterThan(up(0.3));
     const down = (age: number) => lairBurstAt(a, 3, age, false).y;
     expect(down(3.8)).toBeLessThan(down(1.2));
+  });
+
+  test('LAIR-ART-4: wet Breakwood leaves fall faster, straighter and darker', () => {
+    const a = lairArt(lairs.find((l) => l.id === 'boss_breakwood')!);
+    let dry = 0;
+    let wet = 0;
+    for (let i = 0; i < 90; i++) {
+      dry += Math.abs(lairFxAt(a, i, 20.05, 0, false).y - lairFxAt(a, i, 20, 0, false).y);
+      wet += Math.abs(lairFxAt(a, i, 20.05, 0, true).y - lairFxAt(a, i, 20, 0, true).y);
+      expect(lairFxAt(a, i, 7, 0, true).b).toBeLessThanOrEqual(0.55 + 1e-9);
+    }
+    expect(wet).toBeGreaterThan(dry * 1.5);
+    // the wet flag only touches the leaves
+    const e = lairArt(lairs.find((l) => l.id === 'boss_white_elk')!);
+    expect(lairFxAt(e, 2, 3, 0, true)).toEqual(lairFxAt(e, 2, 3, 0, false));
+  });
+
+  test('LAIR-ART-4: a calmed lair at night — idle points near the heart, blinking 0..1', () => {
+    expect(lairNight(0.1)).toBe(true);
+    expect(lairNight(0.5)).toBe(false);
+    expect(lairNight(0.9)).toBe(true);
+    const a = lairArt(lairs[2]!);
+    let lit = 0;
+    for (let i = 0; i < IDLE_N; i++) {
+      for (const t of [0, 2.3, 50]) {
+        const q = lairIdleAt(a, i, t);
+        expect(Math.hypot(q.x - a.heart.x, q.z - a.heart.z)).toBeLessThan(9.5);
+        expect(q.y).toBeGreaterThan(0);
+        expect(q.b).toBeGreaterThanOrEqual(0);
+        expect(q.b).toBeLessThanOrEqual(1);
+        if (q.b > 0) lit++;
+      }
+    }
+    expect(lit).toBeGreaterThan(0);
+    expect(lit).toBeLessThan(IDLE_N * 3); // they blink: not all lit at once
+  });
+
+  test('LAIR-ART-4: flowers grow in through the burst, staggered, and are fully grown after it', () => {
+    expect(flowerGrow(0, 0)).toBe(0);
+    expect(flowerGrow(BURST_SEC, 0.9)).toBe(1);
+    expect(flowerGrow(Infinity, 0.5)).toBe(1);
+    expect(flowerGrow(BURST_SEC * 0.5, 0)).toBeGreaterThan(flowerGrow(BURST_SEC * 0.5, 1));
+    let last = -1;
+    for (let k = 0; k <= 20; k++) {
+      const g = flowerGrow((BURST_SEC * k) / 20, 0.4);
+      expect(g).toBeGreaterThanOrEqual(last);
+      last = g;
+    }
+    expect(flowerGrow(BURST_SEC * 0.999, 1)).toBeGreaterThan(0.9);
   });
 });

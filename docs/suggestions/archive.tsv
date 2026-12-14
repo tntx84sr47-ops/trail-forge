@@ -5322,3 +5322,11 @@ S-43577f1	S-43577f1	2026-12-14	WORLD	coord/HANDOFF.md:3405	NPC villagers leave p
 S-40b7454	S-40b7454	2026-12-14	WORLD	coord/HANDOFF.md:3405	fresh snowfall fills snow prints (fade × 3 while it snows above the line)
 S-5eb4e08	S-5eb4e08	2026-12-14	WORLD	coord/HANDOFF.md:3405	a deer / wolf trail the child can follow to find animals (calm capture)
 S-0606372	S-0606372	2026-12-14	WORLD	coord/HANDOFF.md:3405	prints show on the minimap as a faint trail for the toddler
+S-fc7cbc5	S-fc7cbc5	2026-12-15	COMBAT	coord/HANDOFF.md:3405	GFX-6 shader-hook audit should list the new per-material flower hook (run scripts/gfx-hooks-audit.mjs)
+S-d0182c8	S-d0182c8	2026-12-15	COMBAT	coord/HANDOFF.md:3405	the firefly count could follow the season / temperature if WORLD adds one
+S-3002e8f	S-3002e8f	2026-12-15	COMBAT	coord/HANDOFF.md:3405	a calmed lair could hum a quiet ambient (existing night recordings only) for the audio lane
+S-1d19e8d	S-1d19e8d	2026-12-15	COMBAT	coord/HANDOFF.md:3405	the Breakwood could shed fewer leaves the more times it was calmed (it heals)
+S-fc7cbc5	S-fc7cbc5	2026-12-15	COMBAT	coord/HANDOFF.md:3408	GFX-6 shader-hook audit should list the new per-material flower hook (run scripts/gfx-hooks-audit.mjs)
+S-d0182c8	S-d0182c8	2026-12-15	COMBAT	coord/HANDOFF.md:3408	the firefly count could follow the season / temperature if WORLD adds one
+S-3002e8f	S-3002e8f	2026-12-15	COMBAT	coord/HANDOFF.md:3408	a calmed lair could hum a quiet ambient (existing night recordings only) for the audio lane
+S-1d19e8d	S-1d19e8d	2026-12-15	COMBAT	coord/HANDOFF.md:3408	the Breakwood could shed fewer leaves the more times it was calmed (it heals)

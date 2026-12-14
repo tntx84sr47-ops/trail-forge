@@ -11,13 +11,13 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GameState } from '@shared/types.ts';
 import { allLairs, lairMarks } from '@shared/combat/lair-marks.ts';
-import { BURST_N, BURST_SEC, LAIR_ART_RANGE, LAIR_FAR_RANGE, LAIR_FX, lairArt, lairBurstAt, lairFxAt, mistOpacity, type LairArt, type LairProp } from '@shared/combat/lair-art-model.ts';
+import { BURST_N, BURST_SEC, IDLE_N, LAIR_ART_RANGE, LAIR_FAR_RANGE, LAIR_FX, lairArt, lairBurstAt, lairFxAt, lairIdleAt, lairNight, mistOpacity, type LairArt, type LairProp } from '@shared/combat/lair-art-model.ts';
 import { gentle } from '@shared/combat/rules.ts';
 
 type H = (x: number, z: number) => number;
 
 /** QA (`__tfB1.lairArt`): lairs built / shown now, pieces and triangles of the shown ones, flowers shown. */
-export const lairArtStats = { built: 0, shown: 0, pieces: 0, tris: 0, flowers: 0, ids: '', awake: '', fx: 0, far: '', farTris: 0, bursts: 0, burstNow: '', mist: 0, wind: 0 };
+export const lairArtStats = { built: 0, shown: 0, pieces: 0, tris: 0, flowers: 0, ids: '', awake: '', fx: 0, far: '', farTris: 0, bursts: 0, burstNow: '', mist: 0, wind: 0, wet: false, grow: 1, idle: '' };
 
 const C = (hex: string) => new THREE.Color(hex);
 const mix = (a: string, b: string, t: number) => C(a).lerp(C(b), t);
@@ -170,6 +170,29 @@ function addProp(p: LairProp, h: H, body: Parts, glow: Parts): void {
 const bodyMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0, flatShading: true });
 const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false });
 
+/** LAIR-ART-4: the peace flowers grow out of the ground during the finish burst (uAge = burst age, s; ≥ 4 = grown). */
+const flowerUniforms = new Map<string, { value: number }>();
+function flowerMat(id: string): THREE.MeshStandardMaterial {
+  const m = bodyMat.clone();
+  const u = { value: 99 };
+  flowerUniforms.set(id, u);
+  m.onBeforeCompile = (sh) => {
+    sh.uniforms.uAge = u;
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec3 aBase;\nattribute float aDelay;\nuniform float uAge;')
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+        float gu = clamp(uAge / ${BURST_SEC.toFixed(1)}, 0.0, 1.0);
+        float gk = clamp((gu * 1.6 - aDelay * 0.6) / 0.7, 0.0, 1.0);
+        gk = gk * gk * (3.0 - 2.0 * gk);
+        transformed = aBase + (transformed - aBase) * gk;`,
+      );
+  };
+  m.customProgramCacheKey = () => 'lair-flower-grow';
+  return m;
+}
+
 /** LAIR-ART-2: one soft round dot for every lair particle (made once). */
 let dot: THREE.Texture | null = null;
 function dotTex(): THREE.Texture {
@@ -229,6 +252,8 @@ interface View {
   burstGentle?: boolean;
   /** LAIR-ART-3: was the boss awake last frame (a finish = awake → calmed / defeated). */
   wasUp?: boolean;
+  /** LAIR-ART-4: a calmed lair's night life (fireflies / frost motes). */
+  idle?: THREE.Points;
   tris: number;
   pieces: number;
 }
@@ -265,10 +290,22 @@ export class LairArtLayer {
       g.add(v.glow);
     }
     const fl = new Parts();
-    for (const p of v.art.flowers) addProp(p, this.heightAt, fl, fl);
+    for (const p of v.art.flowers) {
+      const from = fl.list.length;
+      addProp(p, this.heightAt, fl, fl);
+      const base = [p.x, this.heightAt(p.x, p.z), p.z];
+      for (let k = from; k < fl.list.length; k++) {
+        const geo = fl.list[k]!;
+        const n = geo.getAttribute('position').count;
+        const b = new Float32Array(n * 3);
+        for (let q = 0; q < n; q++) b.set(base, q * 3);
+        geo.setAttribute('aBase', new THREE.BufferAttribute(b, 3));
+        geo.setAttribute('aDelay', new THREE.BufferAttribute(new Float32Array(n).fill(p.tone), 1));
+      }
+    }
     const fg = fl.merge();
     if (fg) {
-      v.flowers = new THREE.Mesh(fg, bodyMat);
+      v.flowers = new THREE.Mesh(fg, flowerMat(v.art.id));
       v.flowers.visible = false;
       g.add(v.flowers);
     }
@@ -289,6 +326,7 @@ export class LairArtLayer {
     const awake = new Set((state.combat?.bosses ?? []).filter((b) => b.mode !== 'calmed' && b.mode !== 'defeated').map((b) => b.id));
     const t = performance.now() / 1000;
     let fxN = 0;
+    const idleIds: string[] = [];
     if (++this.frame % 30 === 1) this.known = new Set(lairMarks(state).map((m) => m.id));
     let shown = 0;
     let pieces = 0;
@@ -316,7 +354,7 @@ export class LairArtLayer {
           (v.fx.material as THREE.PointsMaterial).opacity = mist;
           lairArtStats.mist = mist;
         }
-        if (live) fxN += this.stepFx(v, t, state.wind);
+        if (live) fxN += this.stepFx(v, t, state.wind, state.weather === 'rain' || state.weather === 'storm');
       }
       // LAIR-ART-3: the finish moment — awake last frame, now calmed / defeated
       const done = (state.combat?.bosses ?? []).find((b) => b.id === v.art.id && (b.mode === 'calmed' || b.mode === 'defeated'));
@@ -328,7 +366,23 @@ export class LairArtLayer {
       v.wasUp = up;
       this.stepBurst(v, t);
       const peace = (recs?.[v.art.id]?.wins ?? 0) > 0;
-      if (v.flowers) v.flowers.visible = peace;
+      const age = v.burstT === undefined ? Infinity : t - v.burstT;
+      if (v.flowers) {
+        v.flowers.visible = peace || age < BURST_SEC;
+        const gu = flowerUniforms.get(v.art.id);
+        if (gu) gu.value = Math.min(99, age); // LAIR-ART-4: grow in during the burst
+        if (age < BURST_SEC) lairArtStats.grow = Math.max(0, age / BURST_SEC);
+      }
+      // LAIR-ART-4: at night a calmed lair keeps a soft life — fireflies / frost motes; the Turtle's lanterns stay lit
+      const night = lairNight(state.timeOfDay);
+      const calmNight = peace && night && !up;
+      if (v.glow && !up) (v.glow.material as THREE.MeshBasicMaterial).color.setScalar(calmNight ? 1.4 : 1);
+      if (calmNight && !v.idle) v.idle = this.makeIdle(v);
+      if (v.idle) {
+        v.idle.visible = calmNight;
+        if (calmNight) this.stepIdle(v, t);
+      }
+      if (calmNight) idleIds.push(v.art.id);
       shown++;
       pieces += v.pieces;
       tris += v.tris;
@@ -342,6 +396,7 @@ export class LairArtLayer {
     lairArtStats.ids = ids.join(';');
     lairArtStats.awake = [...awake].filter((id) => ids.includes(id)).join(';');
     lairArtStats.fx = fxN;
+    lairArtStats.idle = idleIds.join(';');
     this.updateFar(c);
   }
 
@@ -401,6 +456,30 @@ export class LairArtLayer {
     return p;
   }
 
+  private makeIdle(v: View): THREE.Points | undefined {
+    if (!v.group) return undefined;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(IDLE_N * 3), 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(IDLE_N * 3), 3));
+    const p = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.55, map: dotTex(), color: C(v.art.id === 'boss_white_elk' ? '#e2f4ff' : '#d9ff7e'), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true }));
+    p.frustumCulled = false;
+    p.name = `lair-idle:${v.art.id}`;
+    v.group.add(p);
+    return p;
+  }
+
+  private stepIdle(v: View, t: number): void {
+    const pos = v.idle!.geometry.getAttribute('position') as THREE.BufferAttribute;
+    const col = v.idle!.geometry.getAttribute('color') as THREE.BufferAttribute;
+    for (let i = 0; i < IDLE_N; i++) {
+      const q = lairIdleAt(v.art, i, t);
+      pos.setXYZ(i, q.x, this.heightAt(q.x, q.z) + q.y, q.z);
+      col.setXYZ(i, q.b, q.b, q.b);
+    }
+    pos.needsUpdate = true;
+    col.needsUpdate = true;
+  }
+
   /** LAIR-ART-3: run the finish burst while it lasts (1 Points call, hidden otherwise). */
   private stepBurst(v: View, t: number): void {
     const age = v.burstT === undefined ? Infinity : t - v.burstT;
@@ -441,14 +520,15 @@ export class LairArtLayer {
     col.needsUpdate = true;
   }
 
-  private stepFx(v: View, t: number, wind = 0): number {
+  private stepFx(v: View, t: number, wind = 0, wet = false): number {
     lairArtStats.wind = wind;
+    lairArtStats.wet = wet;
     const pts = v.fx!;
     const pos = pts.geometry.getAttribute('position') as THREE.BufferAttribute;
     const col = pts.geometry.getAttribute('color') as THREE.BufferAttribute;
     const n = pos.count;
     for (let i = 0; i < n; i++) {
-      const q = lairFxAt(v.art, i, t, wind);
+      const q = lairFxAt(v.art, i, t, wind, wet);
       pos.setXYZ(i, q.x, this.heightAt(q.x, q.z) + q.y, q.z);
       col.setXYZ(i, q.b, q.b, q.b);
     }

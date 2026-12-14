@@ -8,10 +8,10 @@ other patch of the same chunk then depends on module order (tests/gfx-hooks-audi
 ## Global chunk patches
 | chunk | mode | module | lane (hint) | off switch (file or its direct imports) |
 | --- | --- | --- | --- | --- |
-| `fog_fragment` | replace | `render/atmosphere.ts` | unlisted (see last edit) · last: COMBAT | — |
-| `fog_pars_fragment` | replace | `render/atmosphere.ts` | unlisted (see last edit) · last: COMBAT | — |
-| `fog_pars_vertex` | replace | `render/atmosphere.ts` | unlisted (see last edit) · last: COMBAT | — |
-| `fog_vertex` | replace | `render/atmosphere.ts` | unlisted (see last edit) · last: COMBAT | — |
+| `fog_fragment` | replace | `render/atmosphere.ts` | unlisted (see last edit) · last: G167 | — |
+| `fog_pars_fragment` | replace | `render/atmosphere.ts` | unlisted (see last edit) · last: G167 | — |
+| `fog_pars_vertex` | replace | `render/atmosphere.ts` | unlisted (see last edit) · last: G167 | — |
+| `fog_vertex` | replace | `render/atmosphere.ts` | unlisted (see last edit) · last: G167 | — |
 | `lights_fragment_begin` | extend | `render/cloud-shadows.ts` | ITEMS/GFX · last: GFX-5 | `?clouds=0` |
 | `lights_fragment_begin` | extend | `render/snowline.ts` | LIVEOPS · last: LIVEOPS | `?snow=0` |
 | `lights_pars_begin` | extend | `render/cloud-shadows.ts` | ITEMS/GFX · last: GFX-5 | `?clouds=0` |
@@ -27,21 +27,23 @@ other patch of the same chunk then depends on module order (tests/gfx-hooks-audi
 ## Global onBeforeCompile (Material.prototype)
 | module | lane (hint) | off switch (file or its direct imports) |
 | --- | --- | --- |
-| `render/atmosphere.ts` | unlisted (see last edit) · last: COMBAT | — |
+| `render/atmosphere.ts` | unlisted (see last edit) · last: G167 | — |
 
 ## Per-material onBeforeCompile
 | module | hooks | #include anchors replaced | lane (hint) | off switch (file or its direct imports) |
 | --- | --- | --- | --- | --- |
-| `g6/season-material.ts` | 2 | (no #include anchor; see file) | LEAD (g6) · last: COMBAT | — |
-| `mobs/dungeon-view.ts` | 1 | begin_vertex, color_fragment | ChatGPT art · last: COMBAT | — |
+| `combat/lair-art.ts` | 1 | begin_vertex, common | COMBAT · last: LAIR-ART-3 | — |
+| `g6/season-material.ts` | 2 | (no #include anchor; see file) | LEAD (g6) · last: T-24 | — |
+| `mobs/dungeon-view.ts` | 1 | begin_vertex, color_fragment | ChatGPT art · last: T-24 | — |
 | `render/campfire-fx.ts` | 1 | begin_vertex, common, emissivemap_fragment | LIVEOPS · last: LIVEOPS | `?firefx=0` `?habbudget=0` |
 | `render/gfx/companion-camera-fade.ts` | 1 | (no #include anchor; see file) | ChatGPT art · last: fix(H12/H16): strong | — |
 | `render/gfx/cover-fade.ts` | 1 | color_fragment | ChatGPT art · last: LEAD | — |
 | `render/gfx/dungeon-finish.ts` | 1 | (no #include anchor; see file) | ChatGPT art · last: ChatGPT | — |
 | `render/gfx/runtime.ts` | 2 | begin_vertex, color_fragment, emissivemap_fragment, roughnessmap_fragment | ChatGPT art · last: LEAD | — |
-| `render/models.ts` | 1 | begin_vertex, common, map_fragment | unlisted (see last edit) · last: COMBAT | — |
+| `render/models.ts` | 1 | begin_vertex, common, map_fragment | unlisted (see last edit) · last: T-24 | — |
 | `render/terrain.ts` | 1 | begin_vertex, common, map_fragment, normal_fragment_maps, roughnessmap_fragment | WORLD · last: LIVEOPS | `?gfx=0` `?ugbudget=0` |
-| `render/wind.ts` | 1 | color_fragment, common, project_vertex | unlisted (see last edit) · last: COMBAT | — |
+| `render/wind.ts` | 1 | color_fragment, common, project_vertex | unlisted (see last edit) · last: T-24 | — |
+| `render/world2/snow-tracks.ts` | 1 | begin_vertex, color_fragment | WORLD · last: WORLD | `?tracks=0` |
 
 ## Conflicts
 None.
