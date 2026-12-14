@@ -33,7 +33,7 @@ import { walkRoute } from '@shared/world/walk-v2.ts';
 import { bondCallMax } from '@shared/horse-bond.ts'; // ==== LEAD ==== HORSE-2 4c
 import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
-import { drawMapStraw } from './map-straw'; // S-fbcf548
+import { drawMapStraw, strawHits } from './map-straw'; // S-fbcf548 + W81
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -1650,7 +1650,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       draw();
       return;
     }
-    const to = pal ? besideCompanion(pal, me.x, me.z) : sh ? sh.gate : w ? mapTapToWorld(w.bounds, side, px, py) : viewTapToWorld(v1View ?? kidV1View(g), side, px, py); // W23: v1 too
+    // W81 (S-88da906): a tap on a 🎯 straw target walks to stand in front of it (the disc may be pushed off the village)
+    const tg = pal || sh ? null : strawHits.find((h) => Math.hypot(px - h.px, py - h.py) <= h.r);
+    if (tg) canvas.dataset.strawTap = `${Math.round(tg.to.x)},${Math.round(tg.to.z)}`;
+    const to = pal ? besideCompanion(pal, me.x, me.z) : sh ? sh.gate : tg ? tg.to : w ? mapTapToWorld(w.bounds, side, px, py) : viewTapToWorld(v1View ?? kidV1View(g), side, px, py); // W23: v1 too
     if (!to || !mapWalkAllowed(g.state, g.state.player.position, to)) return;
     e.preventDefault();
     e.stopPropagation();
