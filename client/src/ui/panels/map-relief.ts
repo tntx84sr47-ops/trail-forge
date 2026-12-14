@@ -10,7 +10,18 @@ import type { World2Model } from '@shared/world/index.ts';
 import { createReliefJob, shadeRelief, type ReliefJob, type Rgb, type ShadeOpts } from '@shared/world/map-relief.ts';
 
 const SLICE_MS = 3;
-const GAP_MS = 33; // one slice every other frame at 60 FPS: the game keeps its frame time
+/** Slices run off animation frames (one every second frame): the build takes a fixed share of each frame, so a slow
+ *  device (or a software-GPU test browser) is not crowded by it; it pauses in a background tab. */
+function nextSlice(run: () => void): number {
+  return requestAnimationFrame(() => {
+    timer = requestAnimationFrame(() => run());
+  });
+}
+function cancelSlice(): void {
+  cancelAnimationFrame(timer);
+}
+/** No build in the first seconds after the page loads (the start screen and first frames are busy enough). */
+const START_AFTER_MS = 8000;
 const RES = 256;
 
 export const reliefStats = { key: '', rows: 0, slices: 0, readyMs: -1, shadeMs: -1, enabled: true };
@@ -45,7 +56,8 @@ function relief(key: string, heightAt: (x: number, z: number) => number, bounds:
   const have = done.get(key);
   if (have) return have;
   if (key === jobKey) return null;
-  window.clearTimeout(timer);
+  if (performance.now() < START_AFTER_MS) return null; // the map's 3 s prewarm starts it a little later
+  cancelSlice();
   jobKey = key;
   job = createReliefJob(heightAt, bounds, RES);
   reliefStats.key = key;
@@ -64,7 +76,7 @@ function relief(key: string, heightAt: (x: number, z: number) => number, bounds:
       reliefStats.rows = job.rows;
       reliefStats.slices++;
       if (!fin) {
-        timer = window.setTimeout(run, GAP_MS); // one slice every other frame: the game keeps its frame time
+        timer = nextSlice(run);
         return;
       }
     }
@@ -78,7 +90,7 @@ function relief(key: string, heightAt: (x: number, z: number) => number, bounds:
     reliefStats.shadeMs += performance.now() - s0;
     reliefStats.slices++;
     if (shadeRow < RES) {
-      timer = window.setTimeout(run, GAP_MS);
+      timer = nextSlice(run);
       return;
     }
     const c = document.createElement('canvas');
@@ -93,7 +105,7 @@ function relief(key: string, heightAt: (x: number, z: number) => number, bounds:
     for (const f of [...waiting]) f();
     waiting.clear();
   };
-  timer = window.setTimeout(run, 0);
+  timer = nextSlice(run);
   return null;
 }
 
