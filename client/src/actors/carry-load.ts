@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { geometry } from '../world/store-goods.ts';
 import { loadKey, loadLayout } from './carry-load-model.ts';
+import { packKey, packLayout } from './trade-pack-model.ts';
 import type { GoodsShape } from '../world/store-goods-model.ts';
 
 type Row = { id: string; qty: number; g?: number; dur?: number; uid?: string };
@@ -25,6 +26,8 @@ export class CarryLoad {
   /** e2e A/B: false = hidden, null = normal. */
   forced: false | null = null;
   pieces = 0;
+  /** The trade key drawn as a pack now, or null (e2e). */
+  pack: string | null = null;
 
   constructor() {
     this.mesh.name = 'carry-load';
@@ -36,7 +39,8 @@ export class CarryLoad {
   }
 
   /** Once a frame: the hero's root, the active player's bag rows, and whether a backpack is worn. */
-  update(root: THREE.Object3D | undefined, inv: ReadonlyArray<Row>, bagWorn: boolean): void {
+  /** GFX-10: `pack` = the trade key of a carried trade pack (it replaces the bundle), or undefined. */
+  update(root: THREE.Object3D | undefined, inv: ReadonlyArray<Row>, bagWorn: boolean, pack?: string): void {
     if (!this.on || !root) return;
     if (root !== this.root) {
       this.root = root;
@@ -46,10 +50,11 @@ export class CarryLoad {
     // The gear system clears the bag socket when the worn bag changes: put the bundle back.
     if (this.host && this.mesh.parent !== this.host) this.host.add(this.mesh);
     this.mesh.visible = this.forced ?? true;
-    const key = loadKey(inv, bagWorn);
+    const key = pack ? packKey(pack, bagWorn) : loadKey(inv, bagWorn);
     if (key === this.key) return;
     this.key = key;
-    this.rebuild(loadLayout(inv, bagWorn));
+    this.pack = pack ?? null;
+    this.rebuild(pack ? packLayout(pack, bagWorn) : loadLayout(inv, bagWorn));
   }
 
   private rebuild(pieces: ReturnType<typeof loadLayout>): void {
@@ -68,7 +73,7 @@ export class CarryLoad {
       if (!g0) this.base.set(p.shape, (g0 = geometry(p.shape).toNonIndexed()));
       const g = g0.clone();
       g.deleteAttribute('uv');
-      g.applyMatrix4(m.compose(new THREE.Vector3(p.x, p.y, p.z), q.setFromEuler(e.set(0, p.ry, p.rz)), new THREE.Vector3(p.s, p.s, p.s)));
+      g.applyMatrix4(m.compose(new THREE.Vector3(p.x, p.y, p.z), q.setFromEuler(e.set(0, p.ry, p.rz)), p.sv ? new THREE.Vector3(...p.sv) : new THREE.Vector3(p.s, p.s, p.s)));
       c.setHex(p.color);
       const n = g.getAttribute('position').count;
       const col = new Float32Array(n * 3);
