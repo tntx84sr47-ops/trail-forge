@@ -41,7 +41,7 @@ test('ferry: wait at the dock, buy a ticket, ride across, step ashore', async ()
     const tf = (window as any).__tf;
     const f = tf.state.boats.find((b: any) => b.id === 'ferry-lakeside');
     const A = f.piers[0];
-    for (let k = 0; k < 4000 && Math.hypot(f.x - A.moor.x, f.z - A.moor.z) > 0.5; k++) tf.tick(0.1);
+    for (let k = 0; k < 4000 && Math.hypot(f.x - (A.berth ?? A.moor).x, f.z - (A.berth ?? A.moor).z) > 0.5; k++) tf.tick(0.1); // W82: waits at its berth
     for (let k = 0; k < 20; k++) tf.tick(0.1); // a little into the wait so the shot shows it docked
   });
   await expect(chip).toContainText(/Ferry ·|Паром ·/);

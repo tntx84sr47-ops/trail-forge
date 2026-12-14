@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5152** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4009** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 131
-- next (P0) 0 · open 3609 · claimed 2 · done 340 · rejected 32 · dup 2
+- **5168** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4013** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 59
+- next (P0) 0 · open 3613 · claimed 1 · done 341 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -37,11 +37,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-b8fe868 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-11 | WORLD: put the boat beside the jetty, not under its deck |
 
 ## P1 by lane
 
-### LEAD (27)
+### LEAD (26)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
@@ -70,24 +69,24 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-529b4c5 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | show in the parent panel which first fights are done |
 | S-6e1bee6 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | reset all one-time hints from the parent menu |
 | S-71662b0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | extend the sweep to Family mode screens |
-| S-774b9fb | P1 | 7 | LEAD | open | 2 | 2026-12-10 | LEAD: show each family member's best round in the family sheet |
 
-### WORLD (7)
+### WORLD (9)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-cb09ee2 | P1 | 11 | WORLD | open | 1 | 2026-12-12 | WORLD: horse trust is earned by the host only (tickHorseTrust is host-gated) — the child cannot win a wild horse's trust in a room; maybe intended, worth an owner look |
+| S-13619ae | P1 | 8 | WORLD | open | 3 | 2026-12-14 | 'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room |
 | S-5fe79b7 | P1 | 8 | WORLD | open | 3 | 2026-12-14 | an edge arrow on the v1 kid map toward a known lair |
 | S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
-| S-13619ae | P1 | 7 | WORLD | open | 2 | 2026-12-14 | 'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room |
+| S-1259d72 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | fix world-t33e-map-finds (minimap tap → map) |
+| S-6e48165 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | stage 2: the same relief under the v1 child map (it has its own simple shading today) |
 | S-b2600ba | P1 | 7 | WORLD | open | 2 | 2026-12-14 | an adult's tap on a lair could show a small card (name, state, best time CQ4-7) since adults have no map walk |
 | S-a16d815 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw |
 
-### COMBAT (2)
+### COMBAT (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-5268506 | P1 | 7 | COMBAT | open | 2 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
-| S-7e4fa8e | P1 | 7 | COMBAT | open | 2 | 2026-12-10 | the parent panel could list which first-fight cards each person has seen |
+| S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 
 ### ITEMS (16)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -177,9 +176,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 27 | 166 | 1623 |
-| WORLD | 7 | 15 | 404 |
-| COMBAT | 2 | 9 | 249 |
+| LEAD | 26 | 166 | 1624 |
+| WORLD | 9 | 13 | 408 |
+| COMBAT | 1 | 11 | 248 |
 | ITEMS | 16 | 23 | 397 |
 | ART | 4 | 19 | 256 |
 | AUDIO | 0 | 3 | 42 |
