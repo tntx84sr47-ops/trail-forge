@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5308** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4121** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 63
-- next (P0) 0 · open 3715 · claimed 1 · done 347 · rejected 32 · dup 2
+- **5313** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4126** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 64
+- next (P0) 0 · open 3720 · claimed 1 · done 347 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 14:39 | WORLD W88 SHORE-TRACKS: footprints on lake beaches and river banks (#1634) |
+| WORLD | 2026-12-14 14:46 | WORLD: claim W89 FAMILY-TRACKS (#1635) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
@@ -176,8 +176,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 157 | 1662 |
-| WORLD | 12 | 25 | 446 |
+| LEAD | 25 | 156 | 1664 |
+| WORLD | 12 | 26 | 449 |
 | COMBAT | 1 | 15 | 251 |
 | ITEMS | 14 | 21 | 403 |
 | ART | 4 | 14 | 265 |

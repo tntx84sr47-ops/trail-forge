@@ -5307,3 +5307,8 @@ S-c7046d4	S-c7046d4	2026-12-14	LIVEOPS	coord/HANDOFF.md:3396	Map: a mangrove tex
 S-e9b3c42	S-e9b3c42	2026-12-14	WORLD	coord/HANDOFF.md:3397	WORLD: mud prints on trails after rain (wetness-model wet ≥ 0.6 + a trail distance lookup)
 S-bb2f0ff	S-bb2f0ff	2026-12-14	WORLD	coord/HANDOFF.md:3397	WORLD: waves wash beach prints away faster (≤ 1 m from the water: 20 s)
 S-877737e	S-877737e	2026-12-14	WORLD	coord/HANDOFF.md:3397	WORLD: footprints of other family members in a room (remote actors)
+S-0566cfb	S-0566cfb	2026-12-14	WORLD	coord/HANDOFF.md:3399	rain turns trail dirt to mud that takes prints (LIVEOPS rain flag)
+S-e89ac79	S-e89ac79	2026-12-14	WORLD	coord/HANDOFF.md:3399	lake waves slowly wash beach prints (faster fade near the waterline)
+S-8e4a769	S-8e4a769	2026-12-14	WORLD	coord/HANDOFF.md:3399	cart wheel ruts in snow
+S-6089355	S-6089355	2026-12-14	WORLD	coord/HANDOFF.md:3399	NPC villagers leave prints in their village snow
+S-0606372	S-0606372	2026-12-14	WORLD	coord/HANDOFF.md:3399	prints show on the minimap as a faint trail for the toddler
