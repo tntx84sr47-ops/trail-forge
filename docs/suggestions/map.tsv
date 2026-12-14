@@ -935,7 +935,7 @@ S-1e7487c	P3	5	work	WORLD	open		2	2026-12-14	2026-12-14	ITEMS/GFX	the same bundl
 S-3c6cd61	P3	5	work	LEAD	open		2	2026-12-14	2026-12-14	ITEMS/GFX	companions (Adam/Jac) show their own bags in a room		player x2 recent		coord/HANDOFF.md:3335 coord/HANDOFF.md:3336
 S-4a79a1d	P3	5	work	WORLD	open		2	2026-12-14	2026-12-14	WORLD	region-edge woods soft fade (matched in the 3D forest)		player x2 recent		coord/HANDOFF.md:3376 coord/HANDOFF.md:3377
 S-59e216d	P3	5	work	WORLD	open		2	2026-12-14	2026-12-14	WORLD	512² relief for the zoomed map (🔍+)	ed9d49de2 MAP-REAL-7: sharp 512² relief when zoomed, a map legend (#1614)	player x2 recent		coord/HANDOFF.md:3364 coord/HANDOFF.md:3369
-S-5cdc8fa	P3	5	work	WORLD	open		2	2026-12-14	2026-12-14	WORLD	lake waves wash beach prints faster near the waterline	9f363447b W91 PRINT-WEATHERING: waves wash water-line prints out, rain wears prints faster	player x2 recent		coord/HANDOFF.md:3399 coord/HANDOFF.md:3401
+S-5cdc8fa	P3	5	work	WORLD	open		2	2026-12-14	2026-12-14	WORLD	lake waves wash beach prints faster near the waterline		player x2 recent		coord/HANDOFF.md:3399 coord/HANDOFF.md:3401
 S-6de2823	P3	5	work	Grok	open		2	2026-12-14	2026-12-14	LIVEOPS	Cursor GX-* PRs that recolour lit materials inside the light chunks (wet land, fire fill): on three r187 write `material.diffuseContribution`, not `diffuseColor`		player x2 recent		coord/HANDOFF.md:3340 coord/HANDOFF.md:3341
 S-8de3b50	P3	5	work	WORLD	open		2	2026-12-14	2026-12-14	WORLD	cart wheel ruts in snow and mud		player x2 recent		coord/HANDOFF.md:3399 coord/HANDOFF.md:3401
 S-8e63077	P3	5	work	WORLD	open		2	2026-12-14	2026-12-14	LIVEOPS	WORLD: map-v2 could tint the ridge peaks white above the same line (snowline-model.ts LINE_* + coverAt are pure)		player x2 recent		coord/HANDOFF.md:3340 coord/HANDOFF.md:3341
@@ -1377,7 +1377,7 @@ S-a3df30d	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	a heavier walk 
 S-ae7e254	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	migrate atmosphere.ts fog from replace to extend		player recent		coord/HANDOFF.md:3325
 S-b55db2a	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	village roof dots on the minimap tile		player recent		coord/HANDOFF.md:3364
 S-ba610ea	P3	4	work	COMBAT	open		1	2026-12-14	2026-12-14	LIVEOPS	Moonbow (white bow at full moon after night rain) as a rare treat		player recent		coord/HANDOFF.md:3387
-S-bb2f0ff	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: waves wash beach prints away faster (≤ 1 m from the water: 20 s)	9f363447b W91 PRINT-WEATHERING: waves wash water-line prints out, rain wears prints faster	player recent		coord/HANDOFF.md:3397
+S-bb2f0ff	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: waves wash beach prints away faster (≤ 1 m from the water: 20 s)		player recent		coord/HANDOFF.md:3397
 S-c7046d4	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	Map: a mangrove texture band along the river on the v2 map (MAP-REAL woods style)		player recent		coord/HANDOFF.md:3396
 S-d60be60	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	seasonal tint for woods on the map		player recent		coord/HANDOFF.md:3386
 S-d67571b	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	LIVEOPS	LEAD/Cursor GX-WET: wet-ground darkening should stop where it snows (share or the snow cover)		player recent		coord/HANDOFF.md:3349
