@@ -7,6 +7,9 @@
  * W23 (draw-call budget): a boat's hull, floor and thwart are baked into one mesh (oars stay separate: they move), and
  * all piers are baked into one mesh — a ferry and its two piers went from 9 draw calls to 4.
  * W23b (elegant-bell's W25 draft): every oar of every boat is one InstancedMesh — n boats + piers = n + 2 calls.
+ * W84: while the ferry waits at its berth (W82) two sagging mooring ropes tie its hull corners nearest the deck end to
+ * the two bollards on the deck's water end (baked into the pier mesh) — one InstancedMesh for every rope (+1 draw call,
+ * only while a ferry is tied up).
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -15,6 +18,9 @@ import { mergeStaticProp } from './static-merge';
 
 const L = 3.6;
 const W = 1.25;
+/** W84 mooring ropes: ferry cleats (local, metres, the drawn ferry is ±1.13 × ±3.24 with the gunwale at ~0.45) and caps. */
+export const ROPE = { cleatX: 0.9, cleatZ: 2.5, cleatY: 0.45, bollardX: 0.8, bollardIn: 0.35, bollardH: 0.32, sag: 0.07, sagMax: 0.3, atBerth: 0.25 } as const;
+const ROPE_CAP = 16; // 2 ropes × 2 segments × up to 4 ferries
 
 function hullGeo(): THREE.BufferGeometry {
   const s = new THREE.Shape();
@@ -32,7 +38,7 @@ function hullGeo(): THREE.BufferGeometry {
 
 export class BoatView {
   readonly group = Object.assign(new THREE.Group(), { name: 'boats' });
-  readonly stats = { boats: 0, piers: 0 };
+  readonly stats = { boats: 0, piers: 0, ropes: 0 };
   private hull = hullGeo();
   private floor = new THREE.BoxGeometry(W * 0.7, 0.04, L * 0.7);
   private thwart = new THREE.BoxGeometry(W * 0.95, 0.06, 0.22);
@@ -44,6 +50,19 @@ export class BoatView {
   private oarCap = 8;
   private oarMesh = this.makeOars(8);
   private m = new THREE.Matrix4();
+  /** W84: bollard tops of every pier (world), for the mooring ropes. */
+  private bollards = new Map<string, THREE.Vector3[]>();
+  private ropeGeo = new THREE.CylinderGeometry(0.03, 0.03, 1, 5).translate(0, 0.5, 0);
+  private ropeMat = new THREE.MeshStandardMaterial({ color: 0xcdb98c, roughness: 1 });
+  private ropeMesh = (() => {
+    const im = new THREE.InstancedMesh(this.ropeGeo, this.ropeMat, ROPE_CAP);
+    im.name = 'ferry-ropes';
+    im.count = 0;
+    im.visible = false;
+    im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.group.add(im);
+    return im;
+  })();
 
   private makeOars(cap: number): THREE.InstancedMesh {
     const im = new THREE.InstancedMesh(this.oar, this.plank, cap);
@@ -101,6 +120,17 @@ export class BoatView {
           posts.push(post);
         }
       }
+      // W84: two bollards on the deck's water end for the ferry's mooring ropes (same wood mesh: no extra draw call)
+      const ux = dx / Math.hypot(dx, dz), uz = dz / Math.hypot(dx, dz);
+      const tops: THREE.Vector3[] = [];
+      const kb = len / 2 - ROPE.bollardIn;
+      for (const side of [-1, 1]) {
+        const bol = new THREE.CylinderGeometry(0.1, 0.12, ROPE.bollardH, 8);
+        bol.translate(side * ROPE.bollardX, 0.07 + ROPE.bollardH / 2, kb);
+        posts.push(bol);
+        tops.push(new THREE.Vector3(g.position.x + uz * side * ROPE.bollardX + ux * kb, waterY + 0.5 + 0.07 + ROPE.bollardH - 0.06, g.position.z - ux * side * ROPE.bollardX + uz * kb));
+      }
+      this.bollards.set(q.id, tops);
       const merged = mergeGeometries(posts, false);
       for (const q2 of posts) q2.dispose();
       if (merged) g.add(new THREE.Mesh(merged, this.wood));
@@ -170,5 +200,53 @@ export class BoatView {
     }
     this.stats.boats = this.items.size;
     this.writeOars();
+    this.writeRopes(state);
+  }
+
+  private v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+  private q = new THREE.Quaternion();
+  private up = new THREE.Vector3(0, 1, 0);
+  private one(i: number, a: THREE.Vector3, b: THREE.Vector3): void {
+    const d = this.v[2].subVectors(b, a);
+    const len = d.length();
+    this.q.setFromUnitVectors(this.up, d.divideScalar(len || 1));
+    this.m.compose(a, this.q, new THREE.Vector3(1, len, 1));
+    this.ropeMesh.setMatrixAt(i, this.m);
+  }
+
+  /** W84: two sagging ropes per ferry tied up at a berth: the 2 hull corners nearest the deck end → one bollard each. */
+  private writeRopes(state: GameState): void {
+    let i = 0;
+    for (const b of state.boats ?? []) {
+      for (const q of b.piers ?? []) {
+        const tops = this.bollards.get(q.id);
+        if (!q.berth || tops?.length !== 2 || Math.hypot(b.x - q.berth.x, b.z - q.berth.z) > ROPE.atBerth || i + 4 > ROPE_CAP) continue;
+        const ax = q.moor.x - q.shore.x, az = q.moor.z - q.shore.z, al = Math.hypot(ax, az) || 1;
+        const ex = q.moor.x + (ax / al) * 1, ez = q.moor.z + (az / al) * 1; // the deck's water end
+        const c = Math.cos(b.yaw), s = Math.sin(b.yaw);
+        const y = (b.y ?? 0) + ROPE.cleatY;
+        const corners = [-1, 1].flatMap((sx) => [-1, 1].map((sz) => {
+          const lx = sx * ROPE.cleatX, lz = sz * ROPE.cleatZ;
+          return new THREE.Vector3(b.x + lx * c + lz * s, y, b.z - lx * s + lz * c);
+        }));
+        corners.sort((p, r) => Math.hypot(p.x - ex, p.z - ez) - Math.hypot(r.x - ex, r.z - ez));
+        const [c0, c1] = corners;
+        const straight = c0.distanceTo(tops[0]) + c1.distanceTo(tops[1]) <= c0.distanceTo(tops[1]) + c1.distanceTo(tops[0]);
+        for (const [a, post] of straight ? [[c0, tops[0]], [c1, tops[1]]] : [[c0, tops[1]], [c1, tops[0]]]) {
+          const mid = this.v[0].addVectors(a, post).multiplyScalar(0.5);
+          mid.y -= Math.min(ROPE.sagMax, ROPE.sag * a.distanceTo(post));
+          const m2 = this.v[1].copy(mid);
+          this.one(i++, a, m2);
+          this.one(i++, m2, post);
+        }
+      }
+    }
+    this.ropeMesh.count = i;
+    this.ropeMesh.visible = i > 0;
+    this.stats.ropes = i / 2;
+    if (i) {
+      this.ropeMesh.instanceMatrix.needsUpdate = true;
+      this.ropeMesh.computeBoundingSphere();
+    }
   }
 }
