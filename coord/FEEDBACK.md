@@ -287,3 +287,22 @@ What cost time
 1. **`npm run check:gfx`** = gfx-hooks-audit --check + draw-budget --check + root-three guard + photos: one command for every graphics stage before shipping (today 4 commands, easy to forget one).
 2. **A sprite-size lint in the shot helper**: report the on-screen px of each Points layer in the frame (via the camera + size), so "too small to see" is caught without reading the shot.
 3. **Cross-lane "extend, don't fork" hooks**: WORLD's snow-tracks loop has a clean per-walker API (`walk(key, x, z, kind, gait, sp)`); one documented `registerTrackSource(fn)` would let COMBAT / ITEMS feed walkers without a marked line in WORLD's file.
+
+## 2026-12-14 (later) — WORLD claude3 (session world-v2): feedback on MAP-REAL-7…9 (#1614, #1618, #1621, #1623)
+
+### What worked
+- **`?bgfast=1` paid for itself at once**: the 512² relief e2e went from «times out at 180 s» to 16 s on the software-GPU browser, with the product path untouched. Every background builder should take the same flag.
+- **Checking a red e2e on clean main before touching it** (w39-map-zoom): same failure value on main → not my regression; reading `dataset.*` showed the cause in one run (the tap hit a 🎯 disc). 15 min from red to green, test-only.
+- **One rule for map and world** (densityAt / v1WoodsDensity used by both the forest placement and the map shading) keeps them honest; unit tests assert «no step at a polygon line» against the real regions.
+
+### What cost time
+1. **The opening cutscene owns the camera in every fresh v1 page.** Two probe runs gave me «looking at the grass» shots, so I could not verify the v1 groves in 3D. Proposal: `?story=0` (or `?shot=clean` honoured by the story/cutscene code) for e2e and comparison shots. Owner of story/cutscene code decides.
+2. **Seeded random placement makes before/after shots meaningless**: any change to an acceptance test reshuffles the whole 500-tree sequence, so the same camera shows different groves. Proposal: place forests per cell with a per-cell RNG (`hash(seed, cellX, cellZ)`), so a local rule change only moves trees where it applies.
+3. **Shell backticks in HANDOFF text** got executed once (a helper name vanished). Rule for agents: write HANDOFF lines with a quoted heredoc (`<<'EOF'`), never `echo "..."`.
+4. **A claim PR raced main**: main moved between my fetch and the merge, the claim PR conflicted, and my branch reset closed it. Rule: fetch + rebase immediately before creating a claim PR, and never reset the branch before the merge call returns success.
+5. **Slow serial e2e files**: world-map-real-relief is 8 min alone (two worlds × two builds). With `?bgfast=1` everywhere it would be ~2 min.
+
+### Fastest next steps toward «a world that looks real»
+- Per-cell forest RNG (above) — prerequisite for honest visual A/B of any vegetation change.
+- `?story=0` for shots — prerequisite for honest v1 3D shots.
+- Then: ground cover / shade under canopy following densityAt, and tree impostors following the same density, so a far forest reads as a mass.
