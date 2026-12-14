@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5183** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4026** distinct after merging repeats (`map.tsv`)
+- **5187** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4030** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 58
-- next (P0) 0 · open 3622 · claimed 1 · done 345 · rejected 32 · dup 2
+- next (P0) 0 · open 3625 · claimed 2 · done 345 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 09:45 | WORLD: claim W85 (ferry gangplank), S-6dc5c85 done by W84 (#1591) |
+| WORLD | 2026-12-14 10:10 | WORLD claim: MAP-REAL-4 trails, rivers and north on the minimap (#1598) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 09:18 | LIVEOPS GFX-SNOWFALL: rain falls as snow above the snowline (?snowfall=0 off) (#1587) |
@@ -37,10 +37,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-40a6759 | P0 | 4 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: the ferryman could wave / call «All aboard!» (RU «Отплываем!») 5 s before it casts off |
 
 ## P1 by lane
 
-### LEAD (27)
+### LEAD (26)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
@@ -69,9 +70,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-529b4c5 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | show in the parent panel which first fights are done |
 | S-6e1bee6 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | reset all one-time hints from the parent menu |
 | S-71662b0 | P1 | 7 | LEAD | open | 2 | 2026-12-10 | extend the sweep to Family mode screens |
-| S-774b9fb | P1 | 7 | LEAD | open | 2 | 2026-12-10 | LEAD: show each family member's best round in the family sheet |
 
-### WORLD (8)
+### WORLD (9)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-cb09ee2 | P1 | 11 | WORLD | open | 1 | 2026-12-12 | WORLD: horse trust is earned by the host only (tickHorseTrust is host-gated) — the child cannot win a wild horse's trust in a room; maybe intended, worth an owner look |
@@ -81,6 +81,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
 | S-6e48165 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | stage 2: the same relief under the v1 child map (it has its own simple shading today) |
 | S-b2600ba | P1 | 7 | WORLD | open | 2 | 2026-12-14 | an adult's tap on a lair could show a small card (name, state, best time CQ4-7) since adults have no map walk |
+| S-dd2a505 | P1 | 7 | WORLD | open | 1 | 2026-12-14 | a north tick on the bronze rim (the minimap turns with you, children lose north) |
 | S-a16d815 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw |
 
 ### COMBAT (1)
@@ -176,8 +177,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 27 | 164 | 1627 |
-| WORLD | 8 | 16 | 411 |
+| LEAD | 26 | 165 | 1627 |
+| WORLD | 9 | 15 | 414 |
 | COMBAT | 1 | 11 | 248 |
 | ITEMS | 16 | 23 | 397 |
 | ART | 4 | 18 | 258 |

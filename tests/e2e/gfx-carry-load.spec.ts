@@ -125,3 +125,48 @@ test('GFX-9: the load shows on the back; follows the bag; one mesh on gear-bag; 
   await off.browser.close();
   console.log('GFX9', JSON.stringify(out));
 });
+
+test('GFX-10: a carried trade pack shows on the back and replaces the bundle', async () => {
+  test.setTimeout(240_000);
+  const { browser, page, errors } = await open('?gpu=1');
+  const out: Record<string, unknown> = {};
+  await bag(page, [{ id: 'wood', qty: 60 }], true);
+  const setPack = (key: string | null) =>
+    page.evaluate((k) => {
+      const st = (window as unknown as { __tf: TF }).__tf.state;
+      st.market = st.market ?? {};
+      st.market.packs = st.market.packs ?? {};
+      if (k) st.market.packs[st.activeId] = { uid: 'gfx10-pack', key: k, qty: 10, from: 'lakeside', paid: 0, t0: 0 };
+      else delete st.market.packs[st.activeId];
+    }, key);
+  const carry = () => page.evaluate(() => { const L = (window as unknown as { __tfCarry: { pieces: number; pack: string | null } }).__tfCarry; return { pieces: L.pieces, pack: L.pack }; });
+  for (const key of ['wood', 'food']) {
+    await setPack(key);
+    await clean(page);
+    await page.waitForTimeout(1500);
+    await clean(page);
+    out[key] = await carry();
+    await page.screenshot({ path: `docs/shots/gfx10-pack-${key}-956x440.png` });
+  }
+  await page.evaluate(() => {
+    const tf = (window as unknown as { __tf: TF & { camAt?(e: number[], a: number[]): void } }).__tf;
+    const p = tf.state.player.position, y = tf.state.player.yaw ?? 0;
+    const bx = Math.sin(y), bz = Math.cos(y);
+    tf.camAt?.([p.x - bx * 2.6 + bz * 1.1, p.y + 1.9, p.z - bz * 2.6 - bx * 1.1], [p.x, p.y + 0.55, p.z]);
+  });
+  await clean(page);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: 'docs/shots/gfx10-pack-food-close-956x440.png' });
+  expect((out.wood as { pack: string }).pack).toBe('wood');
+  expect((out.wood as { pieces: number }).pieces).toBe(9);
+  expect((out.food as { pack: string }).pack).toBe('food');
+  // Delivered: the pack goes and the GFX-9 bundle of the bag comes back.
+  await setPack(null);
+  await page.waitForTimeout(800);
+  out.after = await carry();
+  expect((out.after as { pack: string | null }).pack).toBeNull();
+  expect((out.after as { pieces: number }).pieces).toBeGreaterThanOrEqual(5);
+  expect(errors).toEqual([]);
+  await browser.close();
+  console.log('GFX10', JSON.stringify(out));
+});
