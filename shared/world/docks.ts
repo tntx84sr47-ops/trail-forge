@@ -13,6 +13,7 @@
  * W59 (S-94ec81a): ride the horse that tows the family cart onto the ferry and the cart comes too — it stands on the
  * fore deck (FERRY.cartRoom horse places, FERRY.cartFare more) and rolls ashore behind you at the other pier, still
  * hitched. The cart never ends up in the lake.
+ * W97 (S-6bdb736): a cart whose horse is on your lead rope comes aboard too (cartComes).
  */
 import type { GameEvent, GameState } from '../types.ts';
 import type { HeightContext } from '../terrain.ts';
@@ -282,7 +283,13 @@ const LED_SLOTS = [
   { a: 0.1, s: 0 },
 ] as const;
 
-/** W6b: led horses aboard stand on the fore deck, facing the way the ferry goes. */
+/** W97: with the cart on the fore deck (≈ 0.3 … 2.5 m ahead of centre) led horses stand aft, beside the rider seats. */
+const LED_SLOTS_CART = [
+  { a: -1.0, s: 0.62 },
+  { a: -1.0, s: -0.62 },
+] as const;
+
+/** W6b: led horses aboard stand on the fore deck, facing the way the ferry goes (W97: aft beside the seats when the cart is aboard). */
 function stowLed(state: GameState, f: BoatState, c: HeightContext): void {
   if (!f.led) return;
   const fx = Math.sin(f.yaw), fz = Math.cos(f.yaw);
@@ -290,7 +297,8 @@ function stowLed(state: GameState, f: BoatState, c: HeightContext): void {
   for (const pid of Object.keys(f.led)) {
     for (const hid of f.led[pid]!) {
       const h = state.horses.find((q) => q.id === hid);
-      const slot = LED_SLOTS[k++ % LED_SLOTS.length]!;
+      const slots = f.cart ? LED_SLOTS_CART : LED_SLOTS;
+      const slot = slots[k++ % slots.length]!;
       if (!h) continue;
       h.x = f.x + fx * slot.a + fz * slot.s;
       h.z = f.z + fz * slot.a - fx * slot.s;
@@ -300,13 +308,19 @@ function stowLed(state: GameState, f: BoatState, c: HeightContext): void {
   }
 }
 
-/** W59: the family cart comes aboard with you: you ride the horse that tows it and it is close behind. */
+/**
+ * W59: the family cart comes aboard with you: you ride the horse that tows it and it is close behind.
+ * W97 (S-6bdb736): or that horse is on your lead rope (you on foot or riding another horse) and the cart is close behind
+ * it — a string trails up to ~10 m, so the cart is measured from its own horse.
+ */
 export function cartComes(state: GameState): boolean {
   const c = state.cart;
-  if (!c?.hitchedHorseId || !state.player.mounted) return false;
+  if (!c?.hitchedHorseId) return false;
   const h = state.horses.find((q) => q.id === c.hitchedHorseId);
+  if (!h) return false;
   const p = state.player.position;
-  return !!h?.mounted && Math.hypot(c.x - p.x, c.z - p.z) <= FERRY.cartReach;
+  if (state.player.mounted && h.mounted) return Math.hypot(c.x - p.x, c.z - p.z) <= FERRY.cartReach;
+  return !h.mounted && leadOf(state).includes(h.id) && Math.hypot(c.x - h.x, c.z - h.z) <= FERRY.cartReach;
 }
 
 /** W59: what boarding now would buy (the same numbers ferryBoard charges and the pier chip shows). */
@@ -363,13 +377,13 @@ export function ferryBoard(state: GameState, events: GameEvent[], c: HeightConte
   if (v) v.stock.coins = (v.stock.coins ?? 0) + fare;
   f.riders!.push(me);
   if (horse) f.horses.push(me);
-  if (led.length) {
-    (f.led ??= {})[me] = led;
-    stowLed(state, f, c); // aboard at once, so the rope never stretches over the water
-  }
   if (cart) {
     f.cart = me;
     stowCart(state, f, c);
+  }
+  if (led.length) {
+    (f.led ??= {})[me] = led;
+    stowLed(state, f, c); // aboard at once, so the rope never stretches over the water (W97: after the cart, which takes the fore deck)
   }
   (f.boardedAt ??= {})[me] = pier.id;
   events.push({ type: 'toast', key: cart ? 'toast.ferry_board_cart' : need > 1 || led.length ? 'toast.ferry_board_horses' : horse ? 'toast.ferry_board_horse' : 'toast.ferry_board', args: { n: fare } });

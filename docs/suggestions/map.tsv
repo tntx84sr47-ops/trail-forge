@@ -432,9 +432,12 @@ S-872ed18	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	The sky dome cou
 S-877737e	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: footprints of other family members in a room (remote actors)	e6288dc0f WORLD W89 FAMILY-TRACKS: family members leave footprints too (#1636)	player family recent		coord/HANDOFF.md:3397
 S-99e5b0e	P2	6	work	ITEMS	open		1	2026-12-14	2026-12-14	LIVEOPS	ITEMS: a «mill» crafting station there (grain → flour) would turn the landmark into a place the family visits		player family recent		coord/HANDOFF.md:3412
 S-9f03802	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: other family members (remote players) leave prints too (stage 2: their rendered actors positions)		player family recent		coord/HANDOFF.md:3378
+S-9f1a31a	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	S-a7de8c7 storms start over the ridge first as a «storm coming» warning (weather owner)		player owner recent		coord/HANDOFF.md:3424
 S-9f2949d	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	a small legend chip (woods / trail / river) for the 9-year-old		player family recent		coord/HANDOFF.md:3367
 S-a01a72d	P2	6	work	COMBAT	open		3	2026-12-14	2026-12-14	COMBAT	Murk mist could thicken in fog weather		player x3 recent		coord/HANDOFF.md:3374 coord/HANDOFF.md:3376 coord/HANDOFF.md:3381
+S-a0a8118	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	the chip could say whose horse pulls («horse on the rope») so a child knows why the cart comes		player family recent		coord/HANDOFF.md:3424
 S-ab8b786	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	WORLD: thin trunk colliders (r 0.25 m) for the mangroves via the pure placement (mangroveSpots) so kids do not walk through trunks; roots can stay soft		player family recent		coord/HANDOFF.md:3396
+S-b004755	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	two family carts (one per member) on the ferry		player family recent		coord/HANDOFF.md:3424
 S-b03c79c	P2	6	work	LEAD	open		3	2026-12-14	2026-12-14	COMBAT	a calmed lair could show a short 'peace' burst (petals / warm motes) at the finish moment		player x3 recent		coord/HANDOFF.md:3374 coord/HANDOFF.md:3376 coord/HANDOFF.md:3381
 S-b264c20	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	the reader card on a 🎯 tap could say «Straw target — practise here»		player phone recent		coord/HANDOFF.md:3334
 S-b8b6bf5	P2	6	work	ART	open		3	2026-12-14	2026-12-14	COMBAT	ART lane: swap primitives for CC0 GLBs per kind behind addProp()		player x3 recent		coord/HANDOFF.md:3356 coord/HANDOFF.md:3361 coord/HANDOFF.md:3363
@@ -447,7 +450,7 @@ S-d0be086	P2	6	work	WORLD	open		3	2026-12-14	2026-12-14	COMBAT	sound: a realisti
 S-da126e7	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	Fauna lane: herons / egrets standing in the mangrove shallows, fiddler crabs on the mud (non-violent watching for the 9-year-old; region card «Rosa watches the birds»)		player family recent		coord/HANDOFF.md:3396
 S-daeeaf9	P2	6	work	COMBAT	open		3	2026-12-14	2026-12-14	COMBAT	the lair landmark could react to an awake boss (Squall: dust swirl		player x3 recent		coord/HANDOFF.md:3356 coord/HANDOFF.md:3361 coord/HANDOFF.md:3363
 S-e768936	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: the kid could walk the plank: snap the boarding walk to the plank line so the hero steps over it instead of floating		player family recent		coord/HANDOFF.md:3354
-S-e85bfd3	P2	6	work	WORLD	open		3	2026-12-14	2026-12-14	WORLD	S-6bdb736 the led horse pulls the cart aboard the ferry		player x3 recent		coord/HANDOFF.md:3415 coord/HANDOFF.md:3417 coord/HANDOFF.md:3419
+S-e85bfd3	P2	6	work	WORLD	open		3	2026-12-14	2026-12-14	WORLD	S-6bdb736 the led horse pulls the cart aboard the ferry	c8234df9a W97 FERRY-LED-CART (S-6bdb736): a led horse brings the family cart aboard the fe	player x3 recent		coord/HANDOFF.md:3415 coord/HANDOFF.md:3417 coord/HANDOFF.md:3419
 S-ebf5f8e	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	the same crate on local family members' companion rigs (Adam/Jac) when they hold a pack		player family recent		coord/HANDOFF.md:3375
 S-ec65c06	P2	6	work	COMBAT	open		1	2026-12-14	2026-12-14	ITEMS/GFX	an "aim at the hauler" hint in Hardcore (COMBAT)		player ux recent		coord/HANDOFF.md:3375
 S-f542659	ASK	6	owner-ask	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: the existing ferry bell could ring once at the call, only if the owner wants (no new sound)		player owner recent		coord/HANDOFF.md:3362
@@ -556,9 +559,9 @@ S-d6c6872	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	«run chain» for m
 S-d81ae8b	P2	6	work	ITEMS	open		3	2026-12-10	2026-12-10	COMBAT	ITEMS: check 100 shots per bow feels right next to arrow cost (a bow could last longer than a sling)		player x3 recent		coord/HANDOFF.md:3033 coord/HANDOFF.md:3036 coord/HANDOFF.md:3038
 S-dd12647	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	ITEMS	a «▶ Run the whole chain» button: start kiln + smelter + forge standing orders in one tap with matched batch sizes		player phone recent		coord/HANDOFF.md:2975
 S-eb116a7	P2	6	work	ART	open		1	2026-12-10	2026-12-10	LEAD	texture memory is creeping (78 -> 90 MB): watch it if surface-art materials are ever integrated		player phone recent		coord/HANDOFF.md:3045
-S-ecf1ff5	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	on a phone the line can end before a far speaker arrives: only speakers within 12 m should walk, farther ones just speak		player phone recent		coord/HANDOFF.md:3107
-S-eed0b85	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tap the strip to open the skills panel		player phone recent		coord/HANDOFF.md:2923
-S-f12923e	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	if the phone drops below the accepted ~40, first lever is ?heroart=0 for the sculpted face (8 meshes) or merging the face group into one material		player phone recent		coord/HANDOFF.md:2961
+S-ecf1ff5	P3	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	on a phone the line can end before a far speaker arrives: only speakers within 12 m should walk, farther ones just speak		player phone recent		coord/HANDOFF.md:3107
+S-eed0b85	P3	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	tap the strip to open the skills panel		player phone recent		coord/HANDOFF.md:2923
+S-f12923e	P3	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	if the phone drops below the accepted ~40, first lever is ?heroart=0 for the sculpted face (8 meshes) or merging the face group into one material		player phone recent		coord/HANDOFF.md:2961
 S-f988d85	P3	6	work	ART	open		1	2026-12-10	2026-12-10	LEAD-int	real iPhone frame-time A/B for ?gfx=0 vs default before keeping it		player phone recent		coord/HANDOFF.md:3131
 S-08a987a	P3	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	if heat is the story: a thermal governor - after 60-90 s of falling FPS lower the ratio one step before the OS throttles harder		player phone recent		coord/HANDOFF.md:2862
 S-0acc36e	P3	6	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	Safari gives no memory number to the page: a tab-killed-on-scene-X note is the key result, the HOWTO says so		player phone recent		coord/HANDOFF.md:2767
@@ -1121,7 +1124,7 @@ S-62e0524	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	keep the last 3 tr
 S-6432844	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	the twist / intro lines could carry it too		player x2 recent		coord/HANDOFF.md:2579 coord/HANDOFF.md:2580
 S-65641fc	P3	5	work	COMBAT	open		2	2026-12-08	2026-12-08	COMBAT	the same table for Classic packs of mobs		player x2 recent		coord/HANDOFF.md:2564 coord/HANDOFF.md:2565
 S-6566bff	P3	5	work	ART	open		2	2026-12-08	2026-12-08	LEAD	a speaker portrait at the strip's left instead of the emoji		player x2 recent		coord/HANDOFF.md:2607 coord/HANDOFF.md:2610
-S-6bdb736	P0	5	work	WORLD	claimed	WORLD	2	2026-12-08	2026-12-08	WORLD	a led horse could pull the cart aboard too (not only the ridden one)		player x2 recent	claude3 (elegant-bell) W97 FERRY-LED-CART: the family cart also comes aboard the ferry when its horse is on your lead rope (not only the one you ride)	coord/HANDOFF.md:2687 coord/HANDOFF.md:2742
+S-6bdb736	-	5	work	WORLD	done	WORLD	2	2026-12-08	2026-12-08	WORLD	a led horse could pull the cart aboard too (not only the ridden one)	c8234df9a W97 FERRY-LED-CART (S-6bdb736): a led horse brings the family cart aboard the fe	player x2 recent	claude3 W97 FERRY-LED-CART: the family cart comes aboard the ferry when its horse is on your lead rope (measured from that horse); led horses stand aft when the cart takes the fore deck	coord/HANDOFF.md:2687 coord/HANDOFF.md:2742
 S-6d18a9f	-	5	work	COMBAT	rejected	claude5	2	2026-12-08	2026-12-08	WORLD	COMBAT can drop isCrossbow from offeredHere callers' comments		player x2 recent	the callers are hot-file lines (create-game / hud / loadout); editing them only for comments is churn; offeredHere itself already says it covers every Hardcore-only item	coord/HANDOFF.md:2545 coord/HANDOFF.md:2546
 S-6d679bd	-	5	work	COMBAT	done	COMBAT	2	2026-12-08	2026-12-08	COMBAT	the boss rolls its shoulders (motion.ts) at the shake		player x2 recent	boss shrugs (quick shoulder roll, 0.7 s) when it shakes its shafts off at a phase change; unit + e2e s-ee7c-shake-off	coord/HANDOFF.md:2547 coord/HANDOFF.md:2548
 S-6d9a049	P3	5	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	repeat the line once if 60 s pass with fewer than two lights		player x2 recent		coord/HANDOFF.md:2569 coord/HANDOFF.md:2570
@@ -1415,6 +1418,7 @@ S-dedebdb	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	a tiny scale bar (
 S-e6ec81e	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	gatherable trees prefer groves (chopping where the woods are)		player recent		coord/HANDOFF.md:3386
 S-e9b3c42	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: mud prints on trails after rain (wetness-model wet ≥ 0.6 + a trail distance lookup)		player recent		coord/HANDOFF.md:3397
 S-ee7dca5	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	same heap for village storehouses (bigger footprint)		player recent		coord/HANDOFF.md:3326
+S-f0336e1	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	a led horse refuses the gangplank for a moment the first time (realism, short)		player recent		coord/HANDOFF.md:3424
 S-f12ed19	P3	4	work	Grok	open		1	2026-12-14	2026-12-14	LIVEOPS	Grok (audio): wind gusts louder near a capped top		player recent		coord/HANDOFF.md:3366
 S-f4586a8	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	LIVEOPS	STORY: the ch14 surf-lantern step could say «light the lighthouse» and force the lamp on for the scene		player recent		coord/HANDOFF.md:3382
 S-fdef2bb	P3	4	work	AUDIO	open		1	2026-12-14	2026-12-14	LIVEOPS	Audio (Grok): a realistic creak / sail whoosh within 30 m — only with a real recording		player recent		coord/HANDOFF.md:3412
@@ -3656,6 +3660,7 @@ S-4cb2722	-	0	work	WORLD	rejected	LEAD	3	2026-12-05	2026-12-05	Grok	cart Sell % 
 S-c23b359	P3	0	work	LEAD	open		1	2026-12-05	2026-12-05	Grok	Lead GROK:parental block		player family bug/save terse		coord/HANDOFF.md:383
 S-eb8c928	P3	0	work	COMBAT	open		2	2026-12-05	2026-12-05	WORLD	COMBAT: right-arm Poser sign note (+z = outward) is in inbox-claude from N1, now confirmed by the wave probe		process x2		coord/HANDOFF.md:620 coord/HANDOFF.md:728
 S-869f412	P3	0	work	LEAD	open		4	2026-12-03	2026-12-03	Grok	separate browser correctness from thermal FPS		player phone terse x4		coord/inbox-grok.md:55 coord/inbox-grok.md:61 coord/inbox-grok.md:60 coord/inbox-grok.md:62
+S-6e74fd5	P3	-1	work	LEAD	open		4	2026-12-14	2026-12-14	WORLD	rabbit hops: paired prints		player terse x4 recent		coord/HANDOFF.md:3415 coord/HANDOFF.md:3417 coord/HANDOFF.md:3419 coord/HANDOFF.md:3424
 S-b25bb62	P3	-1	work	LEAD	open		2	2026-12-10	2026-12-10	COMBAT	mention that offline characters stay safe		player family terse x2 recent		coord/HANDOFF.md:2981 coord/HANDOFF.md:2982
 S-d39596b	P3	-1	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	nightly: post this red list automatically		player bug/save terse recent		coord/HANDOFF.md:2946
 S-02942ce	P3	-1	work	LEAD	open		4	2026-12-09	2026-12-09	ITEMS	none yet		player terse x4 recent		coord/HANDOFF.md:2866 coord/HANDOFF.md:2865 coord/HANDOFF.md:2870 coord/HANDOFF.md:2884
@@ -3738,7 +3743,6 @@ S-d15eb95	P3	-1	work	LEAD	open		1	2026-12-03	2026-12-03	ChatGPT	run both tsc/Vit
 S-d1a0820	P3	-1	work	ITEMS	open		1	?	?	?	Shader compile smoke test across quality tiers		process		coord/visual-01-production.md:23
 S-0c14df0	P3	-2	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	tap «С» to toggle north-up		player phone terse recent		coord/HANDOFF.md:3364
 S-143fec6	P3	-2	work	LEAD	open		3	2026-12-14	2026-12-14	COMBAT	Turtle: lanterns brighten)		player terse x3 recent		coord/HANDOFF.md:3356 coord/HANDOFF.md:3361 coord/HANDOFF.md:3363
-S-6e74fd5	P3	-2	work	LEAD	open		3	2026-12-14	2026-12-14	WORLD	rabbit hops: paired prints		player terse x3 recent		coord/HANDOFF.md:3415 coord/HANDOFF.md:3417 coord/HANDOFF.md:3419
 S-8206fd7	P3	-2	work	COMBAT	open		3	2026-12-14	2026-12-14	COMBAT	Murk: low mist		player terse x3 recent		coord/HANDOFF.md:3356 coord/HANDOFF.md:3361 coord/HANDOFF.md:3363
 S-041d8fa	ASK	-2	owner-ask	ITEMS	open		1	2026-12-13	2026-12-13	ITEMS	owner: decision 4 (fiber price jumps)	b2c4dd974 ITEMS I-H13: village fiber stock jumps traced (owner decision 4) (#1464)	player owner terse recent		coord/HANDOFF.md:3280
 S-9f13da7	P3	-2	work	LEAD	open		1	2026-12-10	2026-12-10	L1	sweep the same panels at 844x390		player phone terse recent		coord/HANDOFF.md:3056
