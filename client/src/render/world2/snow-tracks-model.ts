@@ -1,0 +1,92 @@
+/**
+ * WORLD W87 SNOW-TRACKS — pure rules (no three.js, root-testable): when a walker leaves a print in the snow, where the print
+ * sits (left / right of the path), and how it fades. render/world2/snow-tracks.ts draws them.
+ *
+ * Snow comes from LIVEOPS GFX-SNOWLINE (render/snowline-model.ts coverAt + the live line in snowUniform), read only: a print
+ * is laid only where the ground shader really shows snow (cover ≥ TRACKS.minCover), so tracks start exactly at the white edge
+ * and follow the line as it drops after rain or melts back.
+ */
+import { coverAt } from '../snowline-model.ts';
+
+export const TRACKS = {
+  /** metres walked between two prints: a person's step, a horse's hoof pair */
+  strideFoot: 0.72,
+  strideHoof: 1.15,
+  /** sideways offset of a print from the path (left / right foot, left / right hoof pair) */
+  sideFoot: 0.16,
+  sideHoof: 0.3,
+  /** print size (metres, across × along) */
+  foot: [0.16, 0.33] as const,
+  hoof: [0.21, 0.23] as const,
+  /** seconds a print stays fully dark, then fades out */
+  holdS: 60,
+  fadeS: 90,
+  /** how dark a fresh print is (multiplies the snow colour) */
+  depth: 0.58,
+  /** the shader's snow cover a print needs */
+  minCover: 0.45,
+  /** ring buffer size; a jump of more than `teleportM` between frames starts a new track (no print strip) */
+  cap: 320,
+  teleportM: 6,
+  /** only walkers this close to the camera leave prints (metres) */
+  nearM: 70,
+} as const;
+
+export type Kind = 'foot' | 'hoof';
+
+export interface Walker {
+  /** last point a print was laid (or where the track started) */
+  lx: number;
+  lz: number;
+  /** last frame's position (teleport guard) */
+  px: number;
+  pz: number;
+  side: 1 | -1;
+}
+
+/** A fresh track at (x, z). */
+export const startWalker = (x: number, z: number): Walker => ({ lx: x, lz: z, px: x, pz: z, side: 1 });
+
+/**
+ * One frame for one walker. Returns the print to lay (centre x/z, yaw along the step) or null; mutates the walker.
+ * The print lies half a stride back toward the last one, offset to the current side, and the side flips each print.
+ */
+export function stepWalker(w: Walker, x: number, z: number, kind: Kind): { x: number; z: number; yaw: number } | null {
+  if (Math.hypot(x - w.px, z - w.pz) > TRACKS.teleportM) {
+    Object.assign(w, startWalker(x, z));
+    return null;
+  }
+  w.px = x;
+  w.pz = z;
+  const stride = kind === 'foot' ? TRACKS.strideFoot : TRACKS.strideHoof;
+  const dx = x - w.lx, dz = z - w.lz;
+  const d = Math.hypot(dx, dz);
+  if (d < stride) return null;
+  const ux = dx / d, uz = dz / d;
+  const side = kind === 'foot' ? TRACKS.sideFoot : TRACKS.sideHoof;
+  // perpendicular (right of the heading) = (uz, -ux)
+  const out = { x: x - ux * stride * 0.5 + uz * side * w.side, z: z - uz * stride * 0.5 - ux * side * w.side, yaw: Math.atan2(ux, uz) };
+  w.lx = x;
+  w.lz = z;
+  w.side = w.side === 1 ? -1 : 1;
+  return out;
+}
+
+/** Darkness multiplier of a print `age` seconds old: TRACKS.depth while fresh, back to 1 (invisible) after hold + fade. */
+export function printShade(age: number): number {
+  if (age <= TRACKS.holdS) return TRACKS.depth;
+  const f = Math.min(1, (age - TRACKS.holdS) / TRACKS.fadeS);
+  return TRACKS.depth + (1 - TRACKS.depth) * f;
+}
+
+export const printGone = (age: number): boolean => age >= TRACKS.holdS + TRACKS.fadeS;
+
+/** Is there snow to print in at this point (same rule as the ground shader; up = surface normal's y)? */
+export function snowyAt(x: number, y: number, z: number, up: number, line: number, frost: number): boolean {
+  return coverAt(x, y, z, up, line, frost) >= TRACKS.minCover;
+}
+
+/** On at every quality tier (one draw call, ≤ TRACKS.cap tiny quads, only while prints exist; the snow itself shows on Low
+ *  too); off with battery saver and ?tracks=0. `quality` is kept for a future per-tier cap. */
+export const tracksOn = (search: string, _quality: string | undefined, saver: boolean): boolean =>
+  new URLSearchParams(search).get('tracks') !== '0' && !saver;
