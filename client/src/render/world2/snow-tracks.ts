@@ -2,26 +2,49 @@
  * WORLD W87 SNOW-TRACKS (S-2ffc5fb): above the live snowline (LIVEOPS GFX-SNOWLINE) the hero and every horse near the camera
  * leave footprints / hoof prints that lie on the slope and fade out over ~2.5 min. Rules: snow-tracks-model.ts.
  *
- * One InstancedMesh for every print (ring buffer of TRACKS.cap): a flat oval darkening the snow by multiply blending
- * (no texture, no sorting, no depth write), its colour lerped back to white as it ages, so an old print simply melts away.
+ * One InstancedMesh for every print (ring buffer of TRACKS.cap): a flat oval in the dent's shade (cool blue-grey in snow,
+ * dark damp sand / mud on a shore), alpha-blended with a per-print fade attribute (no texture, no depth write), so an old
+ * print simply melts away. (W88: multiply blending did not show on the v1 render path; plain alpha works on both.)
  * 0 draw calls with no print around; off with battery saver and ?tracks=0. `window.__tfTracks` for tests.
+ * W88 SHORE-TRACKS: prints also on lake beaches and river banks (snow-tracks-model shoreAt + shared waterAt), with or
+ * without the snowline.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
+import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
+import { waterAt } from '@shared/world/water.ts';
 import { snowlineActive, snowUniform } from '../snowline.ts';
-import { TRACKS, printGone, printShade, snowyAt, startWalker, stepWalker, tracksOn, type Kind, type Walker } from './snow-tracks-model.ts';
+import { groundFix } from '../mesh-ground.ts';
+import { TRACKS, printGone, printShade, shoreAt, snowyAt, startWalker, stepWalker, tracksOn, type Kind, type Walker } from './snow-tracks-model.ts';
 
-interface Print { x: number; y: number; z: number; t: number; kind: Kind; yaw: number; nx: number; ny: number; nz: number }
+interface Print { x: number; y: number; z: number; t: number; kind: Kind; yaw: number; nx: number; ny: number; nz: number; shore: boolean }
 
 export class SnowTracks {
   readonly group = Object.assign(new THREE.Group(), { name: 'snow-tracks' });
-  readonly stats = { prints: 0, laid: 0, on: false };
+  readonly stats = { prints: 0, laid: 0, on: false, snow: 0, shore: 0, steep: 0, dry: 0 };
+  /** W88: the world's height / water context (cached per world). */
+  private ctx: HeightContext | null = null;
+  private ctxKey = '';
   private geo = new THREE.CircleGeometry(0.5, 10).rotateX(-Math.PI / 2); // unit oval, scaled per print
-  private mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, blending: THREE.MultiplyBlending, premultipliedAlpha: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  private mat = SnowTracks.material();
+  private fade = new THREE.InstancedBufferAttribute(new Float32Array(TRACKS.cap), 1).setUsage(THREE.DynamicDrawUsage);
+
+  /** White MeshBasic × the per-print tint (instanceColor) with its alpha scaled by the per-print fade (aFade). */
+  private static material(): THREE.MeshBasicMaterial {
+    const m = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: TRACKS.alpha, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    m.onBeforeCompile = (sh) => {
+      sh.vertexShader = 'attribute float aFade;\nvarying float vFade;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  vFade = aFade;');
+      sh.fragmentShader = 'varying float vFade;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.a *= vFade;');
+    };
+    m.customProgramCacheKey = () => 'tf-tracks-fade';
+    return m;
+  }
   private mesh = new THREE.InstancedMesh(this.geo, this.mat, TRACKS.cap);
   private prints: Print[] = [];
   private head = 0;
   private walkers = new Map<string, Walker>();
+  /** W88: the drawn ground mesh (the v1 grid sits up to ~1 m off the exact height; prints follow what is drawn) */
+  private terrain: THREE.Mesh | null = null;
   private time = 0;
   private dirty = false;
   private m = new THREE.Matrix4();
@@ -41,7 +64,8 @@ export class SnowTracks {
     this.mesh.frustumCulled = false; // prints are spread along the track; the box is tiny anyway
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.setColorAt(0, this.c.setScalar(1));
-    this.mesh.renderOrder = 1;
+    this.mesh.renderOrder = 20; // after the ground passes (prints write no depth)
+    this.geo.setAttribute('aFade', this.fade);
     this.group.add(this.mesh);
     (window as unknown as { __tfTracks?: unknown }).__tfTracks = this.stats;
   }
@@ -53,11 +77,33 @@ export class SnowTracks {
     return this.n.set(-hx, 2 * e, -hz).normalize();
   }
 
+  private water(game: Game): HeightContext {
+    const st = game.state;
+    const key = `${st.seed}:${st.mapId}:${st.worldV ?? 1}`;
+    if (!this.ctx || key !== this.ctxKey) {
+      this.ctx = createHeightContext(st.seed, st.mapId, st.worldV === 2 ? 2 : 1);
+      this.ctxKey = key;
+    }
+    return this.ctx;
+  }
+
   private lay(game: Game, x: number, z: number, yaw: number, kind: Kind, line: number, frost: number): void {
     const y = game.heightAt(x, z);
     const n = this.normal(game, x, z);
-    if (!snowyAt(x, y, z, n.y, line, frost)) return;
-    const pr: Print = { x, y, z, t: this.time, kind, yaw, nx: n.x, ny: n.y, nz: n.z };
+    const snow = snowlineActive() && snowUniform.value.w > 0 && snowyAt(x, y, z, n.y, line, frost);
+    if (!snow) {
+      const c = this.water(game);
+      const probe = (px: number, pz: number): number | null => {
+        const w = waterAt(c, px, pz, 1.3);
+        if (w.kind !== 'dry') return w.surface;
+        // the drawn water plane: ground below it is water wherever it lies (the lake disc of waterAt is smaller)
+        return game.heightAt(px, pz) < game.waterLevel - 0.05 ? game.waterLevel : null;
+      };
+      if (n.y < 0.75) { this.stats.steep++; return; } // a steep bank sheds no print
+      if (!shoreAt(x, z, y, probe)) { this.stats.dry++; return; }
+      this.stats.shore++;
+    } else this.stats.snow++;
+    const pr: Print = { x, y: y + groundFix(this.terrain, game.heightAt, x, z), z, t: this.time, kind, yaw, nx: n.x, ny: n.y, nz: n.z, shore: !snow };
     if (this.prints.length < TRACKS.cap) this.prints.push(pr);
     else this.prints[this.head] = pr;
     this.head = (this.head + 1) % TRACKS.cap;
@@ -72,9 +118,10 @@ export class SnowTracks {
     if (pr) this.lay(game, pr.x, pr.z, pr.yaw, kind, line, frost);
   }
 
-  update(game: Game, camera: THREE.Camera, dt: number): void {
+  update(game: Game, camera: THREE.Camera, dt: number, terrain?: THREE.Mesh | null): void {
     const st = game.state;
-    const on = snowlineActive() && snowUniform.value.w > 0 && tracksOn(this.search, st.quality, st.batterySaver);
+    this.terrain = terrain ?? null;
+    const on = tracksOn(this.search, st.quality, st.batterySaver); // W88: shores need no snowline
     this.stats.on = on;
     this.time += dt;
     if (!on) {
@@ -109,13 +156,15 @@ export class SnowTracks {
       this.q.multiply(this.qy);
       this.m.compose(this.p.set(pr.x, pr.y + 0.025, pr.z), this.q, this.s.set(w, 1, l));
       this.mesh.setMatrixAt(i, this.m);
-      const d = 1 - printShade(age); // a dent in snow reads as a cool blue shadow
-      this.mesh.setColorAt(i, this.c.setRGB(1 - d * 1.15, 1 - d * 1.05, 1 - d * 0.8));
+      // fade 1 → 0 as the print melts; tint = the dent's shade
+      this.fade.setX(i, (1 - printShade(age)) / (1 - TRACKS.depth));
+      this.mesh.setColorAt(i, pr.shore ? this.c.setRGB(...TRACKS.shoreTint) : this.c.setRGB(...TRACKS.snowTint));
       i++;
     }
     this.mesh.count = i;
     this.stats.prints = i;
     this.mesh.instanceMatrix.needsUpdate = true;
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+    this.fade.needsUpdate = true;
   }
 }

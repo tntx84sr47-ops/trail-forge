@@ -5,6 +5,8 @@
  * Snow comes from LIVEOPS GFX-SNOWLINE (render/snowline-model.ts coverAt + the live line in snowUniform), read only: a print
  * is laid only where the ground shader really shows snow (cover ≥ TRACKS.minCover), so tracks start exactly at the white edge
  * and follow the line as it drops after rain or melts back.
+ * W88 SHORE-TRACKS: the same prints on shores — dry ground near lake / river water and only a little above it (beach sand,
+ * muddy banks); `shoreAt` takes the water lookup as a callback so this file stays free of the world model.
  */
 import { coverAt } from '../snowline-model.ts';
 
@@ -21,8 +23,12 @@ export const TRACKS = {
   /** seconds a print stays fully dark, then fades out */
   holdS: 60,
   fadeS: 90,
-  /** how dark a fresh print is (multiplies the snow colour) */
+  /** printShade scale: a fresh print is `depth`, a melted one 1 (the view turns it into a 1 → 0 fade) */
   depth: 0.58,
+  /** the dent's look: tint (linear RGB) and full opacity — cool blue-grey shadow in snow, dark damp sand / mud on a shore */
+  snowTint: [0.28, 0.35, 0.5] as [number, number, number],
+  shoreTint: [0.02, 0.012, 0.006] as [number, number, number],
+  alpha: 0.55,
   /** the shader's snow cover a print needs */
   minCover: 0.45,
   /** ring buffer size; a jump of more than `teleportM` between frames starts a new track (no print strip) */
@@ -88,5 +94,27 @@ export function snowyAt(x: number, y: number, z: number, up: number, line: numbe
 
 /** On at every quality tier (one draw call, ≤ TRACKS.cap tiny quads, only while prints exist; the snow itself shows on Low
  *  too); off with battery saver and ?tracks=0. `quality` is kept for a future per-tier cap. */
+/** W88: how near the water and how little above it a dry spot must be to take a print (sand / mud bank). */
+export const SHORE = { reachM: 6, aboveM: 0.9, samples: 8 } as const;
+
+/** Water at a point: its surface height, or null when dry. */
+export type WaterProbe = (x: number, z: number) => number | null;
+
+/**
+ * Is (x, z) a shore that takes prints? Dry here, water within SHORE.reachM (sampled on three rings: a gentle beach is wide), and the ground
+ * no more than SHORE.aboveM above that water's surface.
+ */
+export function shoreAt(x: number, z: number, groundY: number, water: WaterProbe): boolean {
+  if (water(x, z) !== null) return false;
+  for (const r of [SHORE.reachM * 0.25, SHORE.reachM * 0.5, SHORE.reachM]) {
+    for (let i = 0; i < SHORE.samples; i++) {
+      const a = (i / SHORE.samples) * Math.PI * 2;
+      const surf = water(x + Math.sin(a) * r, z + Math.cos(a) * r);
+      if (surf !== null && groundY - surf <= SHORE.aboveM) return true;
+    }
+  }
+  return false;
+}
+
 export const tracksOn = (search: string, _quality: string | undefined, saver: boolean): boolean =>
   new URLSearchParams(search).get('tracks') !== '0' && !saver;

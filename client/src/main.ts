@@ -1819,7 +1819,7 @@ function frame(now: number) {
     horseRopes.update(game.state, reinHands);
   } // ==== WORLD ==== WQ3 H5a lead ropes + mounted reins
   boatView.update(game.state, game.waterLevel, 1 / 60); boatUi.update(game); // ==== WORLD ==== WQ3 B1
-  snowTracks.update(game, camRig.camera, dt); // ==== WORLD ==== W87 SNOW-TRACKS
+  snowTracks.update(game, camRig.camera, dt, terrain); // ==== WORLD ==== W87 SNOW-TRACKS + W88 shores (prints on the drawn ground)
   roadsideView.update(game); roadsideUi.update(game); // ==== WORLD ==== WQ4 A2 roadside sights
   findsView.update(game); findsUi.update(game); // ==== WORLD ==== T-33 T33a region finds
   travellerView.update(game, dt); travellerUi.update(game); // ==== WORLD ==== WQ4 A3 road travellers, A4 talk

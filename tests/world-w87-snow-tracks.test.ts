@@ -1,6 +1,6 @@
 /* WORLD W87 SNOW-TRACKS: the pure print rules (client/src/render/world2/snow-tracks-model.ts imports no three). */
 import { describe, it, expect } from 'vitest';
-import { TRACKS, printGone, printShade, snowyAt, startWalker, stepWalker, tracksOn } from '../client/src/render/world2/snow-tracks-model.ts';
+import { SHORE, TRACKS, printGone, printShade, shoreAt, snowyAt, startWalker, stepWalker, tracksOn } from '../client/src/render/world2/snow-tracks-model.ts';
 
 describe('W87 snow tracks', () => {
   it('a walker lays one print per stride, alternating sides of the path', () => {
@@ -58,5 +58,24 @@ describe('W87 snow tracks', () => {
     expect(tracksOn('', 'low', false)).toBe(true);
     expect(tracksOn('', 'medium', true)).toBe(false);
     expect(tracksOn('?tracks=0', 'high', false)).toBe(false);
+  });
+
+  // W88 SHORE-TRACKS: water for x < 0 (surface 0 m), dry land for x >= 0
+  const water = (x: number): number | null => (x < 0 ? 0 : null);
+  const probe = (x: number, _z: number) => water(x);
+
+  it('W88: a low dry strip next to the water takes prints (beach / bank)', () => {
+    expect(shoreAt(1, 0, 0.4, probe)).toBe(true);
+    expect(shoreAt(SHORE.reachM - 0.2, 0, 0.6, probe)).toBe(true);
+  });
+
+  it('W88: not in the water, not far from it, not high above it', () => {
+    expect(shoreAt(-1, 0, -0.5, probe)).toBe(false); // in the water
+    expect(shoreAt(SHORE.reachM + 1, 0, 0.2, probe)).toBe(false); // too far inland
+    expect(shoreAt(1, 0, SHORE.aboveM + 0.5, probe)).toBe(false); // a bank top / cliff above the water
+  });
+
+  it('W88: no water anywhere = no shore', () => {
+    expect(shoreAt(0, 0, 0, () => null)).toBe(false);
   });
 });
