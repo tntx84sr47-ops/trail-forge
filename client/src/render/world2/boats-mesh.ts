@@ -10,6 +10,7 @@
  * W84: while the ferry waits at its berth (W82) two sagging mooring ropes tie its hull corners nearest the deck end to
  * the two bollards on the deck's water end (baked into the pier mesh) — one InstancedMesh for every rope (+1 draw call,
  * only while a ferry is tied up).
+ * W85: the same InstancedMesh also lays a short gangplank from the deck end onto the waiting ferry (per-instance colour).
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -20,7 +21,11 @@ const L = 3.6;
 const W = 1.25;
 /** W84 mooring ropes: ferry cleats (local, metres, the drawn ferry is ±1.13 × ±3.24 with the gunwale at ~0.45) and caps. */
 export const ROPE = { cleatX: 0.9, cleatZ: 2.5, cleatY: 0.45, bollardX: 0.8, bollardIn: 0.35, bollardH: 0.32, sag: 0.07, sagMax: 0.3, atBerth: 0.25 } as const;
-const ROPE_CAP = 16; // 2 ropes × 2 segments × up to 4 ferries
+/** W85 gangplank: width, thickness, how far onto the deck it starts and how far from the ferry's centre it may reach. */
+export const PLANK = { w: 0.62, t: 0.05, onDeck: 0.08, reach: 2.7, boatY: 0.38 } as const;
+const ROPE_CAP = 20; // (2 ropes × 2 segments + 1 plank) × up to 4 ferries
+const ROPE_COLOR = new THREE.Color(0xcdb98c);
+const PLANK_COLOR = new THREE.Color(0x9a6a3e);
 
 function hullGeo(): THREE.BufferGeometry {
   const s = new THREE.Shape();
@@ -38,7 +43,7 @@ function hullGeo(): THREE.BufferGeometry {
 
 export class BoatView {
   readonly group = Object.assign(new THREE.Group(), { name: 'boats' });
-  readonly stats = { boats: 0, piers: 0, ropes: 0 };
+  readonly stats = { boats: 0, piers: 0, ropes: 0, planks: 0 };
   private hull = hullGeo();
   private floor = new THREE.BoxGeometry(W * 0.7, 0.04, L * 0.7);
   private thwart = new THREE.BoxGeometry(W * 0.95, 0.06, 0.22);
@@ -53,7 +58,9 @@ export class BoatView {
   /** W84: bollard tops of every pier (world), for the mooring ropes. */
   private bollards = new Map<string, THREE.Vector3[]>();
   private ropeGeo = new THREE.CylinderGeometry(0.03, 0.03, 1, 5).translate(0, 0.5, 0);
-  private ropeMat = new THREE.MeshStandardMaterial({ color: 0xcdb98c, roughness: 1 });
+  private ropeMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1 }); // W85: colour per instance
+  /** W85: deck top height of every pier, for the gangplank. */
+  private deckY = new Map<string, number>();
   private ropeMesh = (() => {
     const im = new THREE.InstancedMesh(this.ropeGeo, this.ropeMat, ROPE_CAP);
     im.name = 'ferry-ropes';
@@ -131,6 +138,7 @@ export class BoatView {
         tops.push(new THREE.Vector3(g.position.x + uz * side * ROPE.bollardX + ux * kb, waterY + 0.5 + 0.07 + ROPE.bollardH - 0.06, g.position.z - ux * side * ROPE.bollardX + uz * kb));
       }
       this.bollards.set(q.id, tops);
+      this.deckY.set(q.id, waterY + 0.5 + 0.07);
       const merged = mergeGeometries(posts, false);
       for (const q2 of posts) q2.dispose();
       if (merged) g.add(new THREE.Mesh(merged, this.wood));
@@ -212,15 +220,31 @@ export class BoatView {
     this.q.setFromUnitVectors(this.up, d.divideScalar(len || 1));
     this.m.compose(a, this.q, new THREE.Vector3(1, len, 1));
     this.ropeMesh.setMatrixAt(i, this.m);
+    this.ropeMesh.setColorAt(i, ROPE_COLOR);
+  }
+
+  /** W85: one flat plank from a to b, its width level (the rope cylinder scaled flat; rope radius 0.03). */
+  private gangplank(i: number, a: THREE.Vector3, b: THREE.Vector3): void {
+    const y = new THREE.Vector3().subVectors(b, a);
+    const len = y.length();
+    y.divideScalar(len || 1);
+    const x = new THREE.Vector3().crossVectors(y, this.up);
+    if (x.lengthSq() < 1e-6) x.set(1, 0, 0);
+    x.normalize();
+    const z = new THREE.Vector3().crossVectors(x, y).normalize();
+    this.m.makeBasis(x.multiplyScalar(PLANK.w / 0.06), y.multiplyScalar(len), z.multiplyScalar(PLANK.t / 0.06));
+    this.m.setPosition(a);
+    this.ropeMesh.setMatrixAt(i, this.m);
+    this.ropeMesh.setColorAt(i, PLANK_COLOR);
   }
 
   /** W84: two sagging ropes per ferry tied up at a berth: the 2 hull corners nearest the deck end → one bollard each. */
   private writeRopes(state: GameState): void {
-    let i = 0;
+    let i = 0, ropes = 0, planks = 0;
     for (const b of state.boats ?? []) {
       for (const q of b.piers ?? []) {
         const tops = this.bollards.get(q.id);
-        if (!q.berth || tops?.length !== 2 || Math.hypot(b.x - q.berth.x, b.z - q.berth.z) > ROPE.atBerth || i + 4 > ROPE_CAP) continue;
+        if (!q.berth || tops?.length !== 2 || Math.hypot(b.x - q.berth.x, b.z - q.berth.z) > ROPE.atBerth || i + 5 > ROPE_CAP) continue;
         const ax = q.moor.x - q.shore.x, az = q.moor.z - q.shore.z, al = Math.hypot(ax, az) || 1;
         const ex = q.moor.x + (ax / al) * 1, ez = q.moor.z + (az / al) * 1; // the deck's water end
         const c = Math.cos(b.yaw), s = Math.sin(b.yaw);
@@ -238,14 +262,27 @@ export class BoatView {
           const m2 = this.v[1].copy(mid);
           this.one(i++, a, m2);
           this.one(i++, m2, post);
+          ropes++;
+        }
+        // W85: the gangplank from just inside the deck end onto the ferry, toward its middle
+        const dy = this.deckY.get(q.id);
+        if (dy !== undefined) {
+          const from = new THREE.Vector3(q.moor.x + (ax / al) * (1 - PLANK.onDeck), dy + PLANK.t / 2, q.moor.z + (az / al) * (1 - PLANK.onDeck));
+          const hx = b.x - from.x, hz = b.z - from.z, hl = Math.hypot(hx, hz) || 1;
+          const back = Math.max(0, hl - PLANK.reach); // stop PLANK.reach short of the ferry's centre
+          const to = new THREE.Vector3(from.x + (hx / hl) * back, (b.y ?? 0) + PLANK.boatY, from.z + (hz / hl) * back);
+          this.gangplank(i++, from, to);
+          planks++;
         }
       }
     }
     this.ropeMesh.count = i;
     this.ropeMesh.visible = i > 0;
-    this.stats.ropes = i / 2;
+    this.stats.ropes = ropes;
+    this.stats.planks = planks;
     if (i) {
       this.ropeMesh.instanceMatrix.needsUpdate = true;
+      if (this.ropeMesh.instanceColor) this.ropeMesh.instanceColor.needsUpdate = true;
       this.ropeMesh.computeBoundingSphere();
     }
   }

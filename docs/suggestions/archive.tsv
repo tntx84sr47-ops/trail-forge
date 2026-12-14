@@ -5180,3 +5180,5 @@ S-899857d	S-899857d	2026-12-14	WORLD	coord/HANDOFF.md:3350	the minimap could use
 S-02bfc4a	S-02bfc4a	2026-12-14	WORLD	coord/HANDOFF.md:3352	WORLD: a short gangplank from the deck end to the ferry while it waits
 S-722b7c9	S-722b7c9	2026-12-14	WORLD	coord/HANDOFF.md:3352	WORLD: the same bollards + a rope on player rowing boats left at a pier
 S-40a6759	S-40a6759	2026-12-14	WORLD	coord/HANDOFF.md:3352	WORLD: the ferryman could wave / call «All aboard!» (RU «Отплываем!») 5 s before it casts off
+S-e768936	S-e768936	2026-12-14	WORLD	coord/HANDOFF.md:3354	WORLD: the kid could walk the plank: snap the boarding walk to the plank line so the hero steps over it instead of floating
+S-1564c55	S-1564c55	2026-12-14	WORLD	coord/HANDOFF.md:3354	WORLD: hide the plank and ropes on phones in Low quality if a frame budget needs it (1 call)
