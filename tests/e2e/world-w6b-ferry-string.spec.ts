@@ -19,7 +19,7 @@ test('ferry with your led string: the horses ride on the deck and stay on the ro
     const f = st.boats?.find((b: any) => b.id === 'ferry-lakeside');
     if (!f?.piers) return null;
     const A = f.piers[0];
-    for (let k = 0; k < 4000 && Math.hypot(f.x - A.moor.x, f.z - A.moor.z) > 0.5; k++) tf.tick(0.1);
+    for (let k = 0; k < 4000 && Math.hypot(f.x - (A.berth ?? A.moor).x, f.z - (A.berth ?? A.moor).z) > 0.5; k++) tf.tick(0.1); // W82: waits at its berth
     tf.tick(0.1);
     st.player.mounted = false;
     for (const h of st.horses) { h.mounted = false; if (h.tamed) { h.x += 400; h.follow = 'stay'; } }
