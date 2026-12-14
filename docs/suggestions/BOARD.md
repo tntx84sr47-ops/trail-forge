@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5386** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4170** distinct after merging repeats (`map.tsv`)
+- **5391** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4174** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 66
-- next (P0) 0 · open 3760 · claimed 2 · done 350 · rejected 32 · dup 2
+- next (P0) 0 · open 3764 · claimed 1 · done 351 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-57fb35b | P0 | 7 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | WORLD: a cylinder collider for the tower (r 3.2 m) so the player cannot walk through it — the site comes from towerSite() in lighthouse-model.ts (pure) |
 
 ## P1 by lane
 
@@ -177,9 +176,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 26 | 151 | 1691 |
+| LEAD | 26 | 151 | 1694 |
 | WORLD | 11 | 31 | 454 |
-| COMBAT | 2 | 15 | 253 |
+| COMBAT | 2 | 15 | 254 |
 | ITEMS | 13 | 23 | 404 |
 | ART | 4 | 12 | 268 |
 | AUDIO | 0 | 2 | 46 |
