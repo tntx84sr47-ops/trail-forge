@@ -1,16 +1,18 @@
 /**
  * WORLD MAP-REAL-5, pure: how wooded a v2 map pixel is (0..1), for the woodland green and canopy dots of the world map
- * relief. The same numbers the 3D forest places its trees by (shared/world/region-trees.ts): the region's tree density,
+ * relief. The same numbers the 3D forest places its trees by (shared/world/region-trees.ts): the tree density
+ * (MAP-REAL-8: region densities with natural, blurred and noisy edges),
  * and nothing where a tree may not stand (okGround: trails, rivers and their banks, villages, the camp core, the open
  * lake, cliffs, above the region's tree line). So a forest on the map is a forest in the world, and a trail through it
  * shows as a clear line.
  */
-import { okGround, regionAt, type World2Ctx } from '../world2-spawn.ts';
-import { REGION_TREES } from './region-trees.ts';
+import { okGround, type World2Ctx } from '../world2-spawn.ts';
+import { densityAt } from './region-trees.ts';
 
+/** MAP-REAL-8: the same natural-edge density as the 3D forest (densityAt), 0 where a tree may not stand. */
 export function woodsCoverAt(ctx: World2Ctx, x: number, z: number): number {
-  const d = REGION_TREES[regionAt(x, z)].density;
-  if (d <= 0) return 0;
+  const d = densityAt(ctx.seed, x, z);
+  if (d <= 0.02) return 0;
   return okGround(ctx, x, z) ? d : 0;
 }
 

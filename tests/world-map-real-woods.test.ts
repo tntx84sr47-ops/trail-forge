@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CANOPY_DOTS, WOODS_RGB, canopyHash, createReliefJob, shadeRelief } from '../shared/world/map-relief.ts';
 import { woodsCoverAt } from '../shared/world/map-woods.ts';
-import { REGION_TREES, treeCtx } from '../shared/world/region-trees.ts';
+import { treeCtx } from '../shared/world/region-trees.ts';
 import { regionAt } from '../shared/world2-spawn.ts';
 import { createHeightContext } from '../shared/terrain.ts';
 
@@ -11,7 +11,7 @@ describe('WORLD MAP-REAL-5 woods on the world map', () => {
   const w = c.world2!;
   const ctx = treeCtx(42, c, []);
 
-  it('cover is the region tree density where a tree may stand, 0 on trails and rivers; the forest is the most wooded', () => {
+  it('cover is the tree density where a tree may stand, 0 on trails and rivers; the forest is the most wooded', () => {
     const by: Record<string, { sum: number; n: number }> = {};
     let onRoad = 0;
     let onRoadWooded = 0;
@@ -19,7 +19,7 @@ describe('WORLD MAP-REAL-5 woods on the world map', () => {
       for (let x = -900; x <= 900; x += 30) {
         const v = woodsCoverAt(ctx, x, z);
         const id = regionAt(x, z);
-        expect(v === 0 || v === REGION_TREES[id].density).toBe(true);
+        expect(v === 0 || (v > 0 && v <= 1)).toBe(true); // MAP-REAL-8: natural-edge density (densityAt)
         (by[id] ??= { sum: 0, n: 0 }).sum += v;
         by[id]!.n++;
         const rd = w.roadAt(x, z);

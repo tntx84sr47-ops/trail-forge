@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
 import { createHeightContext } from '@shared/terrain.ts';
-import { REGION_TREES, regionTreeAt, treeCtx, type TreeTemplate } from '@shared/world/region-trees.ts';
+import { densityAt, regionTreeAt, treeCtx, type TreeTemplate } from '@shared/world/region-trees.ts';
 import { regionAt } from '@shared/world2-spawn.ts';
 import { treeCull } from './sector-cull.ts';
 
@@ -114,7 +114,7 @@ export function fillWorld2Forest(
   guard = 0;
   while (placed < count && guard++ < count * 40) {
     const gx = (rnd() * 2 - 1) * SPREAD, gz = (rnd() * 2 - 1) * SPREAD;
-    const density = REGION_TREES[regionAt(gx, gz)].density;
+    const density = densityAt(st.seed, gx, gz); // MAP-REAL-8: grove centres follow the natural forest edges too
     if (rnd() >= density) continue;
     const size = 3 + Math.floor(density * 9 * (0.6 + rnd() * 0.8));
     const spread = 7 + density * 12;

@@ -11,7 +11,7 @@
  * a trail, not in a river, not in a village, the region's own height band, not a cliff), with a small camp core.
  * Pure and deterministic (the caller passes its own seeded random numbers).
  */
-import type { HeightContext } from '../terrain.ts';
+import { noise2, type HeightContext } from '../terrain.ts';
 import { okGround, regionAt, type RegionId, type World2Ctx } from '../world2-spawn.ts';
 
 export type TreeTemplate = 'pine' | 'birch' | 'broadleaf' | 'bush' | 'rock';
@@ -77,7 +77,24 @@ const pick = (mix: Readonly<Record<TreeTemplate, number>>, u: number): TreeTempl
  */
 export function regionTreeAt(ctx: World2Ctx, x: number, z: number, uDensity: number, uKind: number): TreeTemplate | null {
   if (!okGround(ctx, x, z)) return null;
-  const r = REGION_TREES[regionAt(x, z)];
-  if (uDensity >= r.density) return null;
-  return pick(r.mix, uKind);
+  if (uDensity >= densityAt(ctx.seed, x, z)) return null; // MAP-REAL-8: natural edges
+  return pick(REGION_TREES[regionAt(x, z)].mix, uKind);
+}
+
+/**
+ * MAP-REAL-8 «forest edges»: how wooded a spot is (0..1). Real woods do not stop on a surveyor's line: the region
+ * densities are blurred over EDGE_M (centre ×2 + 8 samples on a ring), so a forest thins out into the meadow over
+ * ~40–60 m, and a low-frequency noise (two octaves, ~140 m and ~55 m) adds clearings inside and tongues of trees
+ * outside. Mean factor ≈ 1, so each region keeps its overall density. Used by the 3D forest (regionTreeAt, grove
+ * centres) and by the map woods (map-woods.ts), so the map and the world keep matching. Pure and deterministic.
+ */
+export const EDGE_M = 45;
+const RING = Array.from({ length: 8 }, (_, i) => [Math.cos((i * Math.PI) / 4), Math.sin((i * Math.PI) / 4)] as const);
+export function densityAt(seed: number, x: number, z: number): number {
+  let sum = REGION_TREES[regionAt(x, z)].density * 2;
+  for (const [cx, cz] of RING) sum += REGION_TREES[regionAt(x + cx * EDGE_M, z + cz * EDGE_M)].density;
+  const base = sum / 10;
+  const s = (seed ^ 0x6f0e57) | 0;
+  const n = 0.65 * noise2(x / 140, z / 140, s) + 0.35 * noise2(x / 55, z / 55, s + 7);
+  return Math.max(0, Math.min(1, base * (0.45 + 1.1 * n)));
 }
