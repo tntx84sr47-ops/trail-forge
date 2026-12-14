@@ -163,6 +163,7 @@ import { Lighthouse } from './render/lighthouse.ts'; // ==== LIVEOPS ==== GFX-LI
 import { Rainbow } from './render/rainbow.ts'; // ==== LIVEOPS ==== GFX-RAINBOW
 import { Mangroves } from './render/mangroves.ts'; // ==== LIVEOPS ==== GFX-MANGROVES
 import { Windmill } from './render/windmill.ts'; // ==== LIVEOPS ==== GFX-WINDMILL
+import { Fields } from './render/fields.ts'; // ==== LIVEOPS ==== GFX-FIELDS
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
@@ -517,6 +518,7 @@ const peakClouds = new PeakClouds(scene, location.search); // ==== LIVEOPS ==== 
 const lighthouse = new Lighthouse(scene, location.search); // ==== LIVEOPS ==== GFX-LIGHTHOUSE: Warm Coast lighthouse + rotating beams at night/in bad weather (Florida only); ?lighthouse=0 off
 const mangroves = new Mangroves(scene, location.search); // ==== LIVEOPS ==== GFX-MANGROVES: mangroves on the Warm Coast river banks + sea end (Florida v2, 1 instanced draw); ?mangroves=0 off
 const windmill = new Windmill(scene, location.search); // ==== LIVEOPS ==== GFX-WINDMILL: Meadow tower mill by windmill_view, sails turn with the wind (Moontrail v2, 3 draws near); ?windmill=0 off
+const fields = new Fields(scene, location.search); // ==== LIVEOPS ==== GFX-FIELDS: crop-field patchwork round the Meadow village, wind gusts over the wheat (Moontrail v2, 1 draw); ?fields=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1745,6 +1747,7 @@ function frame(now: number) {
   lighthouse.update(dt, game, camRig.camera.position); // ==== LIVEOPS ==== GFX-LIGHTHOUSE
   mangroves.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-MANGROVES
   windmill.update(dt, game); // ==== LIVEOPS ==== GFX-WINDMILL
+  fields.update(game); // ==== LIVEOPS ==== GFX-FIELDS
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {
