@@ -394,10 +394,12 @@ S-c06cb4a	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	postpone random 
 S-daddfed	P2	7	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	read eight key scenes aloud, approve RU before EN adaptation		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
 S-e5c6044	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	first validate T-18 economy using simulated novice/mid/endgame cohorts		player x6		coord/inbox-claude.md:45 coord/inbox-claude.md:48 coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:64 coord/inbox-claude.md:71
 S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
+S-1259d72	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	fix world-t33e-map-finds (minimap tap → map)		player phone recent		coord/HANDOFF.md:3344
 S-1ce6abb	P2	6	work	COMBAT	open		1	2026-12-14	2026-12-14	WORLD	a toddler 🎯 could carry a soft ring while a sling is in the hotbar		player family recent		coord/HANDOFF.md:3334
 S-26c6caf	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	a thin pile when stock is near 0 tells the kids the village needs help (quest hook for STORY)		player family recent		coord/HANDOFF.md:3328
 S-41b903a	P2	6	work	WORLD	open		3	2026-12-14	2026-12-14	COMBAT	lair mark on the minimap within range		player x3 recent		coord/HANDOFF.md:3334 coord/HANDOFF.md:3336 coord/HANDOFF.md:3337
 S-6d4848c	P2	6	work	LEAD	open		3	2026-12-14	2026-12-14	COMBAT	fx/action-fx.ts + main.ts projections: updateMatrixWorld before project (LEAD/Grok)		player x3 recent		coord/HANDOFF.md:3334 coord/HANDOFF.md:3336 coord/HANDOFF.md:3337
+S-6e48165	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	stage 2: the same relief under the v1 child map (it has its own simple shading today)		player family recent		coord/HANDOFF.md:3344
 S-b264c20	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	the reader card on a 🎯 tap could say «Straw target — practise here»		player phone recent		coord/HANDOFF.md:3334
 S-c8e41c3	P2	6	work	COMBAT	open		3	2026-12-14	2026-12-14	COMBAT	a dungeon door mark could show its boss's ✓ too		player x3 recent		coord/HANDOFF.md:3334 coord/HANDOFF.md:3336 coord/HANDOFF.md:3337
 S-200ca6f	P2	6	work	ITEMS	open		1	2026-12-13	2026-12-13	ITEMS	a 'bought' badge in the bag grid itself if the kids ask which hammer is which		player family recent		coord/HANDOFF.md:3283
@@ -568,9 +570,9 @@ S-08508ed	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	COMBAT	initialise `last` 
 S-0a15d75	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	the marker colour per speaker (hero blue, Jacqueline pink, villagers neutral) so a child learns who is who		player family recent		coord/HANDOFF.md:2682
 S-0a691d2	P2	6	work	LEAD	open		3	2026-12-08	2026-12-08	COMBAT	the squire could cheer when the ring fills		player x3 recent		coord/HANDOFF.md:2626 coord/HANDOFF.md:2631 coord/HANDOFF.md:2632
 S-0a92197	P2	6	work	ITEMS	open		3	2026-12-08	2026-12-08	LEAD	make containerPut/Take return the real result (ITEMS)	6801b4ef LEAD: containerPut/Take answer with the real result (#885)	player x3 recent		coord/HANDOFF.md:2802 coord/HANDOFF.md:2899 coord/HANDOFF.md:2900
-S-1138903	P2	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	toast to the buyer's parent when a child buys something expensive (links S-fe1c8bb)		player family recent		coord/HANDOFF.md:2499
+S-1138903	P3	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	toast to the buyer's parent when a child buys something expensive (links S-fe1c8bb)		player family recent		coord/HANDOFF.md:2499
 S-13a1ddc	-	6	work	COMBAT	done	COMBAT	3	2026-12-08	2026-12-08	COMBAT	count the hits landed while dizzy for the end-of-fight card	ff59f5d6 COMBAT S-13a1ddc: finish banner counts hits landed while the boss was dizzy (#67	player x3 recent	finish banner counts the hits landed while the boss was dizzy ("· hits while dizzy: 3"); unit + e2e s-13a1-dizzy-hits	coord/HANDOFF.md:2556 coord/HANDOFF.md:2558 coord/HANDOFF.md:2559
-S-1432202	P2	6	work	ITEMS	open		1	2026-12-08	2026-12-08	ChatGPT	ITEMS propose armor progression with warmth/mobility/protection tradeoffs and repair economy, no changes to existing 60% protection cap without owner approval		player owner recent		coord/HANDOFF.md:2712
+S-1432202	P3	6	work	ITEMS	open		1	2026-12-08	2026-12-08	ChatGPT	ITEMS propose armor progression with warmth/mobility/protection tradeoffs and repair economy, no changes to existing 60% protection cap without owner approval		player owner recent		coord/HANDOFF.md:2712
 S-16fb601	P3	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	a parent setting for the child's starting purse		player family recent		coord/HANDOFF.md:2619
 S-17dc31a	P3	6	work	ITEMS	open		1	2026-12-08	2026-12-08	LEAD	mark wished-for goods in the bag and in the craft list ("Озёрная платит 21") so a child sees what to make		player family recent		coord/HANDOFF.md:2504
 S-19f71a7	P3	6	work	LEAD	open		1	2026-12-08	2026-12-08	LEAD	one-tap «make the whole chain» button inside the fold, reusing craftChain		player phone recent		coord/HANDOFF.md:2849
@@ -1259,19 +1261,26 @@ S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap 
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
+S-009c195	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	LIVEOPS	LEAD: snowflakes instead of rain drops above the line (weather-view particles) would finish the picture		player recent		coord/HANDOFF.md:3341
 S-174d783	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: a small gangplank between the deck end and the ferry bow while boarding		player recent		coord/HANDOFF.md:3340
+S-179dc88	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	WORLD/ART: tree crowns on the ridge are MeshBasic (unlit) so they stay green in the snow — a lit crown material would take the snow for free		player recent		coord/HANDOFF.md:3341
 S-1a2d4e3	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	on arrival face the target (yaw) like the swim stone (W69)		player recent		coord/HANDOFF.md:3334
 S-1b4e973	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: lengthen the deck end with a T-head so the ferry can berth alongside in shallow lakes		player recent		coord/HANDOFF.md:3340
 S-27aa4f7	P3	4	work	ART	open		1	2026-12-14	2026-12-14	ITEMS/GFX	art lane: CC0 log/sack meshes for the 4 shapes		player recent		coord/HANDOFF.md:3326
+S-410c464	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	zoomed map (2×) could rebuild the relief at 512² for crisper hills		player recent		coord/HANDOFF.md:3344
 S-457f0dd	P3	4	work	ART	open		1	2026-12-14	2026-12-14	ITEMS/GFX	A/B shot with GFX-5 clouds over a camp with crates		player recent		coord/HANDOFF.md:3326
 S-4869f2f	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	WORLD: comment on PlacedBuild.y for native builds		player recent		coord/HANDOFF.md:3328
 S-5166679	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	peek* getters in shared (no creating getters in render)		player recent		coord/HANDOFF.md:3328
 S-6598d7d	P3	4	work	ART	open		1	2026-12-14	2026-12-14	ITEMS/GFX	new GFX effects via per-material hooks instead of global chunks		player recent		coord/HANDOFF.md:3325
 S-6c3c907	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	show crate fill on the minimap tooltip		player recent		coord/HANDOFF.md:3326
 S-6dc5c85	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: mooring ropes from the ferry to the deck posts while it waits	52850508 WORLD W82: the ferry waits beside/off the end of the pier deck, not through it (	player recent		coord/HANDOFF.md:3340
+S-6de2823	P3	4	work	Grok	open		1	2026-12-14	2026-12-14	LIVEOPS	Cursor GX-* PRs that recolour lit materials inside the light chunks (wet land, fire fill): on three r187 write `material.diffuseContribution`, not `diffuseColor`		player recent		coord/HANDOFF.md:3341
 S-85785e2	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	woodpile next to a crate when wood > 99		player recent		coord/HANDOFF.md:3326
+S-8e63077	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	WORLD: map-v2 could tint the ridge peaks white above the same line (snowline-model.ts LINE_* + coverAt are pure)		player recent		coord/HANDOFF.md:3341
 S-8f93606	P3	4	work	ART	open		1	2026-12-14	2026-12-14	ITEMS/GFX	art lane: real log-pile/sack meshes for the 4 shapes		player recent		coord/HANDOFF.md:3328
 S-ae7e254	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	migrate atmosphere.ts fog from replace to extend		player recent		coord/HANDOFF.md:3325
+S-c70d3c7	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	forest stipple from the habitat density so woods show as woods		player recent		coord/HANDOFF.md:3344
+S-d31d8dc	P3	4	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	the «Old Mines» arch covers the first letters of «Ridge village» on the v2 map (older overlap, the doors are drawn after the names)		player recent		coord/HANDOFF.md:3344
 S-de08d5a	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	one A/B shot of valley fog with #1514+#1546 merged		player recent		coord/HANDOFF.md:3325
 S-ee7dca5	P3	4	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	same heap for village storehouses (bigger footprint)		player recent		coord/HANDOFF.md:3326
 S-00daa27	P3	4	work	LEAD	open		1	2026-12-13	2026-12-13	LIVEOPS	a t5-style tris guard for every villager look		player recent		coord/HANDOFF.md:3298

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5141** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4001** distinct after merging repeats (`map.tsv`)
+- **5150** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4010** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 59
-- next (P0) 0 · open 3601 · claimed 1 · done 341 · rejected 32 · dup 2
+- next (P0) 0 · open 3610 · claimed 1 · done 341 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 08:32 | WORLD claim W82 (ferry berth beside the pier) (#1574) |
+| WORLD | 2026-12-14 08:54 | WORLD claim: MAP-REAL-2 relief under the v1 family map (#1582) |
 | COMBAT | none in last 400 |  |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-13 14:49 | LIVEOPS GFX-CONTACT-AO: contact shade + far tree sun shadows for the phone in one instance |
+| LIVEOPS | 2026-12-14 08:45 | LIVEOPS GFX-SNOWLINE: snow on the high ridge, line moves with rain and sun (?snow=0 off) ( |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-14 08:22 | GFX-9: what the player carries shows on the back (1 merged mesh, ?load=0 off) (#1573) |
 
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 28 | 167 | 1619 |
-| WORLD | 6 | 13 | 404 |
+| LEAD | 28 | 166 | 1622 |
+| WORLD | 6 | 15 | 408 |
 | COMBAT | 1 | 9 | 248 |
-| ITEMS | 16 | 25 | 395 |
+| ITEMS | 16 | 24 | 396 |
 | ART | 5 | 18 | 256 |
 | AUDIO | 0 | 3 | 42 |
 | LIVEOPS | 2 | 2 | 49 |
-| Grok | 2 | 3 | 161 |
+| Grok | 2 | 3 | 162 |

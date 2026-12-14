@@ -154,6 +154,7 @@ import { setVillagerScene } from './actors/npc-style'; // N3
 import { questSpeaker } from './actors/npc-speaker'; // ==== LEAD ==== D-2b
 import { installFilmGrade, filmGradeActive } from './render/film-grade.ts'; // ==== ITEMS ==== GFX-1 film grade
 import { installCloudShadows, updateCloudShadows } from './render/cloud-shadows.ts'; // ==== ITEMS ==== GFX-5 cloud shadows
+import { installSnowline, updateSnowline } from './render/snowline.ts'; // ==== LIVEOPS ==== GFX-SNOWLINE
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 // ==== WORLD end ====
@@ -421,6 +422,7 @@ const isSoftware =
     navigator.userAgent.includes('HeadlessChrome'));
 installFilmGrade(renderer, location.search); // ==== ITEMS ==== GFX-1: ACES + film grade in the tone mapping (0 passes / draws); ?grade=0 off
 installCloudShadows(location.search); // ==== ITEMS ==== GFX-5: cloud shade drifting over the land (sun light only, 0 draws); ?clouds=0 off
+installSnowline(location.search); // ==== LIVEOPS ==== GFX-SNOWLINE: snow on the high ridge, line moves with rain/sun (0 draws); ?snow=0 off
 
 let composer: EffectComposer | null = null;
 let ssaoPass: SSAOPass | null = null;
@@ -1710,6 +1712,7 @@ function frame(now: number) {
 
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
   updateCloudShadows(dt, game.state.weather, game.state.timeOfDay, game.state.wind); // ==== ITEMS ==== GFX-5
+  updateSnowline(dt, game.state.weather, game.state.timeOfDay); // ==== LIVEOPS ==== GFX-SNOWLINE
   weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks);
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;

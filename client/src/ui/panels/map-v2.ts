@@ -35,6 +35,7 @@ import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; 
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 import { drawMapStraw, strawHits } from './map-straw'; // S-fbcf548 + W81
 import { drawMapLairs, lairTapTo } from '../../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS (+ MAP-LAIRS-2 tap)
+import { onReliefReady, reliefCanvas } from './map-relief'; // MAP-REAL
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -297,6 +298,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let doors: { id: string; x: number; z: number }[] = [];
 
   let lakeR = 90;
+  let waterLevel = 0; // MAP-REAL: still water level of this world (relief water + tint zero)
   const getModel = (g: Game): World2Model | null => {
     const key = `${g.state.seed}|${g.state.mapId}`;
     if (key !== modelKey) {
@@ -304,6 +306,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       const c = createHeightContext(g.state.seed, g.state.mapId, 2);
       model = c.world2 ?? null;
       lakeR = c.lakeRadius;
+      waterLevel = c.waterLevel;
       // G133: real W8 door circles (not the authored entrance anchors)
       doors = world2Spaces(g.state.seed, g.state.mapId).dungeons.map((d) => ({ id: d.id, x: d.door.x, z: d.door.z }));
     }
@@ -354,6 +357,22 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   /** W74: region-name boxes of the cached base (the toddler 🐴 keeps off them). */
   let v2RegionBoxes: MapBox[] = [];
   let shortVillageHits: { id: string; full: string; x: number; y: number; font: string; align: CanvasTextAlign; box: MapBox }[] = [];
+  /** MAP-REAL: this world's relief canvas, or null while it is built in the background (then the base redraws). */
+  function reliefFor(g: Game, w: World2Model): HTMLCanvasElement | null {
+    const c = reliefCanvas(modelKey, w, waterLevel, { x: g.state.lake.x, z: g.state.lake.z, r: lakeR }, REGION_FILL);
+    if (!c) onReliefReady(resetBase);
+    return c;
+  }
+  const resetBase = (): void => {
+    baseKey = '';
+  };
+  // MAP-REAL: build the relief in the background once a v2 world is running, so the first map open already has it
+  window.setInterval(() => {
+    const g = getGame();
+    if (g?.state?.worldV !== 2) return;
+    const w = getModel(g);
+    if (w) reliefFor(g, w);
+  }, 3000);
   function drawStatic(g: Game, w: World2Model, geo: ReturnType<typeof geometry>, found: Set<string>): void {
     const { dpr, side, k, X, Z } = geo;
     base.width = base.height = Math.round(side * dpr);
@@ -361,12 +380,23 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = '#e9dcb8';
     ctx.fillRect(0, 0, side, side);
+    // MAP-REAL: the shaded relief of the real terrain under everything (regions become a light wash on it)
+    const relief = reliefFor(g, w);
+    canvas.dataset.relief = relief ? '1' : '0';
+    if (relief) {
+      const b = w.bounds;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(relief, X(b.minX), Z(b.minZ), X(b.maxX) - X(b.minX), Z(b.maxZ) - Z(b.minZ));
+    }
     for (const r of regionList()) {
       ctx.beginPath();
       r.polygon.forEach(([x, z], i) => (i ? ctx.lineTo(X(x), Z(z)) : ctx.moveTo(X(x), Z(z))));
       ctx.closePath();
       ctx.fillStyle = REGION_FILL[r.id] ?? '#d8cfa8';
+      ctx.globalAlpha = relief ? 0.16 : 1;
       ctx.fill();
+      ctx.globalAlpha = 1;
       ctx.strokeStyle = 'rgba(90,70,40,.35)';
       ctx.lineWidth = 1;
       ctx.setLineDash([4, 4]);
@@ -405,6 +435,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     v2RegionBoxes = regionBoxes; // W74
     for (const r of regionList()) {
       const n = r.name ?? { ru: REGION_NAME[r.id]?.[0] ?? r.id, en: REGION_NAME[r.id]?.[1] ?? r.id };
+      if (canvas.dataset.relief === '1') {
+        // MAP-REAL: a soft paper halo keeps the italic region name readable on the shaded relief
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(246,238,214,.7)';
+        ctx.strokeText(L(n.ru, n.en), X(r.centre[0]), Z(r.centre[1]) - side / 40);
+      }
       ctx.fillText(L(n.ru, n.en), X(r.centre[0]), Z(r.centre[1]) - side / 40);
       regionBoxes.push(textBox(ctx, L(n.ru, n.en), X(r.centre[0]), Z(r.centre[1]) - side / 40));
     }
