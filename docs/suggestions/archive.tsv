@@ -5167,3 +5167,4 @@ S-c70d3c7	S-c70d3c7	2026-12-14	WORLD	coord/HANDOFF.md:3344	forest stipple from t
 S-1903509	S-1903509	2026-12-14	COMBAT	coord/HANDOFF.md:3346	the same card on a dungeon door mark (its boss's state + the dungeon checkpoint)
 S-13619ae	S-13619ae	2026-12-14	COMBAT	coord/HANDOFF.md:3346	'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room
 S-5268506	S-5268506	2026-12-14	COMBAT	coord/HANDOFF.md:3346	a lair card line «who calmed it» (family member names) once arena records keep them
+S-03a031a	S-03a031a	2026-12-14	WORLD	coord/HANDOFF.md:3347	(1) LEAD/QA: a shared e2e helper `clearStory(page)` (skip + clear scenes) so specs that teleport do not each re-learn this
