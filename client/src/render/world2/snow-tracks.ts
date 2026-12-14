@@ -10,6 +10,7 @@
  * W88 SHORE-TRACKS: prints also on lake beaches and river banks (snow-tracks-model shoreAt + shared waterAt), with or
  * without the snowline.
  * W90 MUD-TRACKS: in rain and for MUD.dampS after it, open gentle ground (not floors) takes dark mud prints too.
+ * W93 ANIMAL-TRACKS: the nearest wild land mammals leave their species' slots / paw prints on the same grounds.
  * W92 CART-RUTS: the moving family cart (state.cart) rolls two continuous wheel ruts on the same grounds.
  * W91 PRINT-WEATHERING: a print ages by wearRate — waves wash swash-zone prints out in seconds, rain wears all prints faster.
  */
@@ -19,13 +20,13 @@ import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
 import { waterAt } from '@shared/world/water.ts';
 import { snowlineActive, snowUniform } from '../snowline.ts';
 import { groundFix } from '../mesh-ground.ts';
-import { MUD, TRACKS, dryingFor, washAt, wearRate, muddy, onFloor, printGone, printShade, shoreAt, snowyAt, startWalker, stepWalker, tracksOn, wheelPair, type Ground, type Kind, type Walker } from './snow-tracks-model.ts';
+import { MUD, TRACKS, dryingFor, washAt, wearRate, muddy, onFloor, printGone, printShade, shoreAt, snowyAt, startWalker, stepWalker, tracksOn, wheelPair, ANIMAL_TRACKS, gaitOf, type Gait, type Ground, type Kind, type Walker } from './snow-tracks-model.ts';
 
-interface Print { x: number; y: number; z: number; t: number; kind: Kind; yaw: number; nx: number; ny: number; nz: number; ground: Ground; age: number; wash: boolean; len: number }
+interface Print { x: number; y: number; z: number; t: number; kind: Kind; yaw: number; nx: number; ny: number; nz: number; ground: Ground; age: number; wash: boolean; len: number; size?: readonly [number, number] }
 
 export class SnowTracks {
   readonly group = Object.assign(new THREE.Group(), { name: 'snow-tracks' });
-  readonly stats = { prints: 0, laid: 0, on: false, snow: 0, shore: 0, mud: 0, steep: 0, dry: 0, floor: 0, wet: false, washing: 0, rate: 1, clock: 0, wheel: 0 };
+  readonly stats = { prints: 0, laid: 0, on: false, snow: 0, shore: 0, mud: 0, steep: 0, dry: 0, floor: 0, wet: false, washing: 0, rate: 1, clock: 0, wheel: 0, animal: 0 };
   /** W90: seconds since the last rain (starts dry) */
   private drying = Infinity;
   /** W88: the world's height / water context (cached per world). */
@@ -49,6 +50,7 @@ export class SnowTracks {
   private prints: Print[] = [];
   private head = 0;
   private walkers = new Map<string, Walker>();
+  private near: { a: Game['state']['animals'][number]; d2: number }[] = [];
   /** W88: the drawn ground mesh (the v1 grid sits up to ~1 m off the exact height; prints follow what is drawn) */
   private terrain: THREE.Mesh | null = null;
   private time = 0;
@@ -93,7 +95,7 @@ export class SnowTracks {
     return this.ctx;
   }
 
-  private lay(game: Game, x: number, z: number, yaw: number, kind: Kind, line: number, frost: number, len = 0): void {
+  private lay(game: Game, x: number, z: number, yaw: number, kind: Kind, line: number, frost: number, len = 0, size?: readonly [number, number]): void {
     const y = game.heightAt(x, z);
     const n = this.normal(game, x, z);
     const snow = snowlineActive() && snowUniform.value.w > 0 && snowyAt(x, y, z, n.y, line, frost);
@@ -113,22 +115,23 @@ export class SnowTracks {
       else if (this.stats.wet && n.y >= MUD.minUp && probe(x, z) === null) { ground = 'mud'; this.stats.mud++; }
       else { this.stats.dry++; return; }
     } else this.stats.snow++;
-    const pr: Print = { x, y: y + groundFix(this.terrain, game.heightAt, x, z), z, t: this.time, kind, yaw, nx: n.x, ny: n.y, nz: n.z, ground, age: 0, wash, len };
+    const pr: Print = { x, y: y + groundFix(this.terrain, game.heightAt, x, z), z, t: this.time, kind, yaw, nx: n.x, ny: n.y, nz: n.z, ground, age: 0, wash, len, size };
     if (this.prints.length < TRACKS.cap) this.prints.push(pr);
     else this.prints[this.head] = pr;
     this.head = (this.head + 1) % TRACKS.cap;
     this.stats.laid++;
     if (kind === 'wheel') this.stats.wheel++;
+    else if (kind === 'slot' || kind === 'paw') this.stats.animal++;
     this.dirty = true;
   }
 
-  private walk(id: string, game: Game, x: number, z: number, kind: Kind, line: number, frost: number): void {
+  private walk(id: string, game: Game, x: number, z: number, kind: Kind, line: number, frost: number, gait?: Gait): void {
     let w = this.walkers.get(id);
     if (!w) this.walkers.set(id, (w = startWalker(x, z)));
-    const pr = stepWalker(w, x, z, kind);
+    const pr = stepWalker(w, x, z, kind, gait);
     if (!pr) return;
     if (kind === 'wheel') for (const q of wheelPair(pr.x, pr.z, pr.yaw)) this.lay(game, q.x, q.z, pr.yaw, kind, line, frost, pr.len);
-    else this.lay(game, pr.x, pr.z, pr.yaw, kind, line, frost);
+    else this.lay(game, pr.x, pr.z, pr.yaw, kind, line, frost, 0, gait?.size);
   }
 
   update(game: Game, camera: THREE.Camera, dt: number, terrain?: THREE.Mesh | null): void {
@@ -163,6 +166,21 @@ export class SnowTracks {
     const cart = st.cart;
     if (cart && near(cart.x, cart.z)) this.walk('cart', game, cart.x, cart.z, 'wheel', line, frost);
     else this.walkers.delete('cart');
+    // W93: the nearest few wild land mammals (alive) leave their species' tracks
+    this.near.length = 0;
+    for (const a of st.animals ?? []) {
+      if (a.dead || a.anim === 'swim' || !gaitOf(a.kind)) continue;
+      const d2 = (a.x - cx) ** 2 + (a.z - cz) ** 2;
+      if (d2 < ANIMAL_TRACKS.nearM ** 2) this.near.push({ a, d2 });
+    }
+    this.near.sort((p1, p2) => p1.d2 - p2.d2);
+    const keep = new Set<string>();
+    for (const { a } of this.near.slice(0, ANIMAL_TRACKS.max)) {
+      const g = gaitOf(a.kind)!;
+      keep.add('a:' + a.id);
+      this.walk('a:' + a.id, game, a.x, a.z, g.kind, line, frost, g);
+    }
+    for (const k of this.walkers.keys()) if (k.startsWith('a:') && !keep.has(k)) this.walkers.delete(k);
     for (const h of st.horses) {
       if (near(h.x, h.z)) this.walk('h:' + h.id, game, h.x, h.z, 'hoof', line, frost);
       else this.walkers.delete('h:' + h.id);
@@ -186,7 +204,7 @@ export class SnowTracks {
     for (const pr of this.prints) {
       const age = pr.age;
       if (printGone(age)) continue;
-      const [w, l] = pr.kind === 'foot' ? TRACKS.foot : pr.kind === 'hoof' ? TRACKS.hoof : [TRACKS.wheel[0], pr.len + TRACKS.wheel[1]];
+      const [w, l] = pr.size ?? (pr.kind === 'foot' ? TRACKS.foot : pr.kind === 'hoof' ? TRACKS.hoof : [TRACKS.wheel[0], pr.len + TRACKS.wheel[1]]);
       this.q.setFromUnitVectors(this.up, this.n.set(pr.nx, pr.ny, pr.nz));
       this.qy.setFromAxisAngle(this.up, pr.yaw);
       this.q.multiply(this.qy);

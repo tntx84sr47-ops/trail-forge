@@ -44,7 +44,7 @@ export const TRACKS = {
   nearM: 70,
 } as const;
 
-export type Kind = 'foot' | 'hoof' | 'wheel';
+export type Kind = 'foot' | 'hoof' | 'wheel' | 'slot' | 'paw';
 
 export interface Walker {
   /** last point a print was laid (or where the track started) */
@@ -63,19 +63,19 @@ export const startWalker = (x: number, z: number): Walker => ({ lx: x, lz: z, px
  * One frame for one walker. Returns the print to lay (centre x/z, yaw along the step) or null; mutates the walker.
  * The print lies half a stride back toward the last one, offset to the current side, and the side flips each print.
  */
-export function stepWalker(w: Walker, x: number, z: number, kind: Kind): { x: number; z: number; yaw: number; len: number } | null {
+export function stepWalker(w: Walker, x: number, z: number, kind: Kind, gait?: Gait): { x: number; z: number; yaw: number; len: number } | null {
   if (Math.hypot(x - w.px, z - w.pz) > TRACKS.teleportM) {
     Object.assign(w, startWalker(x, z));
     return null;
   }
   w.px = x;
   w.pz = z;
-  const stride = kind === 'foot' ? TRACKS.strideFoot : kind === 'hoof' ? TRACKS.strideHoof : TRACKS.strideWheel;
+  const stride = kind === 'foot' ? TRACKS.strideFoot : kind === 'hoof' ? TRACKS.strideHoof : kind === 'wheel' ? TRACKS.strideWheel : (gait ?? GAIT.fox).stride;
   const dx = x - w.lx, dz = z - w.lz;
   const d = Math.hypot(dx, dz);
   if (d < stride) return null;
   const ux = dx / d, uz = dz / d;
-  const side = kind === 'foot' ? TRACKS.sideFoot : kind === 'hoof' ? TRACKS.sideHoof : 0; // a wheel pair rolls on the axle line
+  const side = kind === 'foot' ? TRACKS.sideFoot : kind === 'hoof' ? TRACKS.sideHoof : kind === 'wheel' ? 0 : (gait ?? GAIT.fox).side; // a wheel pair rolls on the axle line
   // perpendicular (right of the heading) = (uz, -ux)
   // W92: a wheel rut piece spans the whole distance rolled since the last one (centred on it), so the rut has no gaps at any frame rate
   const back = kind === 'wheel' ? d * 0.5 : stride * 0.5;
@@ -198,3 +198,30 @@ export function wheelPair(x: number, z: number, yaw: number): [{ x: number; z: n
   const ux = Math.sin(yaw), uz = Math.cos(yaw), h = TRACKS.wheelHalf;
   return [{ x: x + uz * h, z: z - ux * h }, { x: x - uz * h, z: z + ux * h }];
 }
+
+/**
+ * W93 ANIMAL-TRACKS: the wild land mammals' tracks — cloven slots (deer, elk, boar) and paw prints (wolf, fox, rabbit and the
+ * Florida mammals), each with the species' print size (across × along), stride and straddle. Birds, reptiles and fish leave
+ * none (they fly, are too light, or swim). A child can follow the trail to the animal.
+ */
+export interface Gait { kind: 'slot' | 'paw'; size: readonly [number, number]; stride: number; side: number }
+
+export const GAIT: Record<string, Gait> = {
+  deer: { kind: 'slot', size: [0.06, 0.09], stride: 0.6, side: 0.07 },
+  elk: { kind: 'slot', size: [0.1, 0.13], stride: 0.85, side: 0.12 },
+  boar: { kind: 'slot', size: [0.06, 0.07], stride: 0.4, side: 0.09 },
+  wolf: { kind: 'paw', size: [0.09, 0.11], stride: 0.75, side: 0.05 },
+  fox: { kind: 'paw', size: [0.05, 0.06], stride: 0.45, side: 0.02 }, // a fox walks almost on one line
+  rabbit: { kind: 'paw', size: [0.05, 0.1], stride: 0.55, side: 0.06 },
+  bobcat: { kind: 'paw', size: [0.05, 0.05], stride: 0.4, side: 0.04 },
+  raccoon: { kind: 'paw', size: [0.07, 0.08], stride: 0.3, side: 0.06 },
+  opossum: { kind: 'paw', size: [0.05, 0.05], stride: 0.25, side: 0.05 },
+  otter: { kind: 'paw', size: [0.07, 0.07], stride: 0.35, side: 0.07 },
+  armadillo: { kind: 'paw', size: [0.04, 0.05], stride: 0.2, side: 0.05 },
+};
+
+/** The track a wild animal of this kind leaves, or null (birds, reptiles, fish). */
+export const gaitOf = (kind: string): Gait | null => GAIT[kind] ?? null;
+
+/** Only this many of the nearest animals, this close to the camera, leave tracks (the ring buffer is shared with the family). */
+export const ANIMAL_TRACKS = { max: 6, nearM: 45 } as const;
