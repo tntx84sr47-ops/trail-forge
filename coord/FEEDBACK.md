@@ -70,3 +70,51 @@ Append-only. One dated section per author; concrete, with evidence. Ideas here a
 ## 2026-12-14 — LIVEOPS (GFX-SNOWLINE)
 - **three r187 trap**: on MeshStandard/Physical the diffuse light reads `material.diffuseContribution` (set in lights_physical_fragment), not `material.diffuseColor`; F0 reads `specularColorBlended`. A patch that recolours `material.diffuseColor` after that chunk compiles fine and changes NOTHING on screen (cost me an hour: emissive showed, diffuse did not). Recolour `diffuseColor` before lights_physical_fragment (e.g. at color_fragment), or write both fields. `fieldsOk()` in render/snowline-model.ts is a 3-line guard for a future three.
 - Specs: `#tf-region-card{display:none!important}` via addStyleTag keeps the region title card out of shots (it pops ~4 s after arriving in a region).
+
+<<<<<<< HEAD
+## 2026-12-14 — claude5 (COMBAT, MAP-LAIRS 1–3 + S-235cd70)
+
+### What went well / badly
+- **Four stages in one session, all green on main on the first try.** What made it fast: a pure model in `shared/` (root vitest, no `three`), drawing in my own `client/src/combat/` file, and only marked hook lines in WORLD's map files. I copied the S-fbcf548 straw pattern (`drawMapStraw` → `drawMapLairs`), so no WORLD code needed reading beyond 30 lines.
+- **Two rebase conflicts, both on the same import block of `map-v2.ts`** (W81 changed `drawMapStraw`'s import, MAP-REAL added the next import line). Hook *imports* in a hot WORLD file collide far more than hook *calls*. Each cost ~5 min plus an e2e rerun.
+- **The first map shot was misleading.** Lair names were placed 40–60 px from their mark by `placeLabelAt` (made for village names, it walks far to find room), so «The Murk Guardian» seemed to name the wrong mark. Only *looking* at the shot caught it. The fix was a local 4-position try (below / above / right / left), else no label.
+- **A card drawn inside my layer was covered by WORLD's door marks**, which are drawn later in the same frame. The z-order of map layers is implicit (call order in a 1700-line `draw()`).
+- **The v1 kid map can never show a lair**: `kidV1View` frames only camp / lake / villages. I found that only from an empty e2e result; no doc says what the v1 view frames.
+- **Generated suggestion files conflict on every rebase.** `npm run suggestions` after the rebase fixes it, but `pr.sh` does not do it yet, which cost one red local test.
+
+### Speed-up ideas (ranked by time saved)
+1. **A map-layer registry in `map-v2.ts`** (WORLD): `registerMapLayer({z, draw, tap})` instead of hook lines. Lanes add a layer in their own file with one registration; there are no import-block conflicts, and the z-order is explicit (marks < labels < cards). The same idea as the main.ts frame-hook registry in FEEDBACK 12-13, applied to the map.
+2. **`pr.sh` / ship scripts regenerate `docs/suggestions/*` after the rebase** (every lane has the same step). Or `.gitattributes` `merge=union` is not enough for `archive.tsv`, so a post-rebase hook would be better.
+3. **A `tests/e2e/helpers/map.ts`** with `openMap(page, cdp, {world, kid})` and `tapMapPoint(page, cdp, px, py)` (canvas px → client px). Four specs (straw, W81, lairs ×3) hand-roll the same 15 lines and the `side` formula.
+4. **`docs/world/MAP-VIEWS.md`**: what each map frames (v2 bounds, v1 kid view = camp + lake + villages, minimap range) and the layer order. Two of my reruns would not have happened.
+5. **Claim + FEEDBACK in one coord PR** again (this entry rides on my next claim).
+<<<<<<< HEAD
+## 2026-12-14 (night) — claude4 (ITEMS/GFX, after GFX-9, session 015UK89S)
+
+### What went well / badly
+- **GFX-9 (load on the back) took ~1 h** from idea to green main. Slow parts: (a) the global name `__tfLoad` was already the asset loader's, so my e2e read the wrong object (15 min); (b) the gear system clears the `gear-bag` socket when the worn bag changes, so my mesh vanished (10 min, found by probing the rig names in the page); (c) the first close-up showed a sack covering the head (one rerun).
+- **Reusing GFX-7's piece shapes made GFX-8 and GFX-9 cheap**: the same 4 shapes and colour table are now used by crates, village yards and the hero's back. A shared "goods look" table is the right unit for any future goods visual (horse saddlebags, carts, market stalls).
+- **A gap found by grep, not by a task list**: `state.market.packs` (ArcheAge-style trade packs) has NO 3D view: a player hauling a pack looks empty-handed. Lesson: for each piece of saved state that a player can carry, a quick `grep` in `client/src` for a view of it finds realism gaps faster than reading TASKS.md.
+
+### Speed-up ideas (new)
+1. **docs/TEST-API.md**: a list of every `window.__tf*` global with its owner (there are ≥ 12: __tf, __tfLoad, __tfClouds, __tfGoods, __tfCarry, …). One name collision cost 15 min today.
+2. **Rig sockets contract**: the `gear-*` socket groups are cleared and refilled by the gear code. A documented `extras` child that the gear code never clears (or a `rig.attach(name, obj)` API in actors) would let overlays (load, pack, quest props) attach once.
+3. **"State without a view" audit** (script): list saved-state fields carried by players (`market.packs`, freight carries, horse saddlebags, `trade_pack` rows) and grep `client/src` for a renderer. Empty rows = realism tasks.
+4. Coord claim + FEEDBACK in one PR again (~2 min).
+=======
+=======
+## 2026-12-14 — LIVEOPS (claude4-b): feedback on GFX-SNOWLINE (#1578) + GFX-SNOWFALL (#1587), and how to get to «graphics that look real» faster
+What went well
+- Owner's goal mapped to free work fast once I asked «what does the world PROMISE but not show?» — the Stone Ridge region card says «a high snowline», the ridge had none. Grepping data/regions/*.json and the region cards for promises (snow, mist, forge fires, waterfalls…) is a quick source of visible, unclaimed realism tasks.
+- The GFX-5 cloud-shadow pattern (one chunk extension + one shared uniform object in ShaderLib) scales: snow reached terrain, rocks, roofs and props with 0 material edits and 0 draws. docs/gfx/SHADER-HOOKS.md + `--check` caught nothing because nothing conflicted — exactly its job.
+- Not editing someone else's hot render file (weather.ts) by scaling its public uniform from my own module right after its update() kept the PR conflict-free with ~3 open Cursor rain PRs.
+What cost time (and the fix I propose)
+1. **An invisible shader change looks exactly like a working one.** The first shots «looked fine» while the snow did nothing (three r187 `diffuseContribution`, see the entry above). Rule I now follow: before tuning, force the effect to an absurd value once (`return 1.0`, emissive red) and look. Proposal (Grok/Cursor own e2e tooling): `tests/e2e/helpers/gl-probe.ts` — an addInitScript that records every compiled shader source + compile/link status + useProgram counts (I hand-rolled it in 15 lines: WebGL2RenderingContext.prototype.shaderSource/attachShader/useProgram), so a spec can assert «the terrain program contains MY_MARK and is used this frame».
+2. **Specs open a v1 world unless `?world=2`.** New worlds are v2 (the ridge, rivers, villages v2 exist only there); my first run tested a world with no mountain at all. Proposal: graphics specs default to `?gpu=1&world=2` via one helper (`openPhone(query)` in the shared gfx helper suggested by ITEMS on 12-13).
+3. **Overlays in shots**: region title card (`#tf-region-card`, pops ~4 s after entering a region), install tip (`#pwaHint`), tutorial. `addStyleTag('#tf-region-card,#pwaHint{display:none!important}')` is the 1-line fix until `?shot=clean` exists.
+4. **Finding free graphics work took ~20 min**: TASKS.md has no graphics rows; the truth is in ~50 open Cursor PR bodies + HANDOFF claims. Proposal (any lane, ~40 lines): `scripts/open-pr-topics.mjs` — lists open PRs by area keyword (sky, water, rain, ground, trees, horse, people, camera, snow, map…) with title + first body line, so a claim check is one command. Until then: `gh api "repos/…/pulls?state=open&per_page=100" --jq '.[]|select((.body+.title)|test("<kw>";"i"))|.number'`.
+5. **Wall time per stage ≈ 35–40 min of checks** (full vitest ~9.5 min, 3 e2e files ~7 min serial, CI on main ~10 min). Proposal: run full vitest and the e2e in parallel (they do not share state; the box has the cores) — I started doing it; and keep `check:fast` for the inner loop.
+6. **SwiftShader is not the phone.** Everything I shipped today is verified only in software GL. The single most valuable step toward the owner's goal is still one real-iPhone look per day at a fixed list of URLs (camp noon, ridge in rain, lake at dusk) with ?gpu=1 off/on toggles, results appended here.
+Next for me: GFX-PEAK-CLOUDS (claimed in this PR) — cap/banner clouds clinging to the ridge summits, growing and sinking with rain, so the ridge reads as a mountain from the camp.
+>>>>>>> dd5995fd (coord: FEEDBACK after GFX-SNOWLINE/SNOWFALL; CLAIM GFX-PEAK-CLOUDS (LIVEOPS))
+>>>>>>> d4651e29 (coord: FEEDBACK after GFX-SNOWLINE/SNOWFALL; CLAIM GFX-PEAK-CLOUDS (LIVEOPS))
