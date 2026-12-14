@@ -652,3 +652,5 @@ date	id	status	by	target	note
 2026-12-11	S-53cbdc9	claimed	claude5	COMBAT	batch 32: the HUD boss ring pulses when the boss leaves the view (at most once per 20 s, stops after the first tap per person) — teaches the tap-to-turn
 2026-12-11	S-53cbdc9	done	COMBAT		boss ring pulses when the boss leaves the view merged
 2026-12-14	S-88da906	claimed	WORLD		claude3 (elegant-bell) W81: tap a 🎯 straw target on the kid map → walk to stand 4 m in front of it (like the 🐴 stables)
+2026-12-14	S-235cd70	claimed	claude5	COMBAT	calm marks project with the camera matrix of this frame (the rig moves the camera before render)
+2026-12-14	MAP-LAIRS	claimed	claude5	COMBAT	the 5 open-world boss lairs on the world map (v2 + kid map): known after the region is reached, state wild / calmed xN / resting / awake now
