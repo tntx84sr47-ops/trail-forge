@@ -700,3 +700,4 @@ date	id	status	by	target	note
 2026-12-14	S-722b7c9	claimed	WORLD		claude3 (elegant-bell) W94 BOAT-MOORING: a player rowing boat left at a pier is tied to its bollard with a rope (same W84 rope look)
 2026-12-14	S-722b7c9	done	WORLD		claude3 W94 BOAT-MOORING: a player rowing boat left empty at a pier is tied from its bow / stern cleat to the nearest deck-edge post or bollard (≤ 3.2 m) with a sagging rope; cast off when rowed or away
 2026-12-14	S-0606372	claimed	WORLD		claude3 (elegant-bell) W95 MINIMAP-TRAIL: the family's fresh footprints / hoof prints / cart ruts show on the round minimap as a faint dotted trail that fades with the prints
+2026-12-14	S-0606372	done	WORLD		claude3 W95 MINIMAP-TRAIL: the family's fresh prints (hero, members, horses, cart; not wild animals) show on the round minimap as a faint cream dotted trail that fades with them
