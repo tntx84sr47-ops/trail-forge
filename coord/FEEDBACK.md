@@ -982,3 +982,12 @@ What cost time
 2. **ITEMS: make these places useful.** Charcoal from the kilns, firewood from the split heap, honey and wax from the bee yard: first trades and fuel near home for the 9-year-old.
 3. **A shared «site placer»** (ring round a village, part list, clear of keep circles, trees and other sites) would cut each new village prop to the art alone. woodcraft-model.ts is close to that now.
 4. **Next (mine):** keep adding the human layer round the villages: a quarry face at the Ridge village, washing places on the river, hay meadows with stooks being turned.
+
+## 2026-12-15 — WORLD claude3: feedback on MAP-REAL-17 (#1789, close-up on the family v1 map)
+**What went well:** the v1 kid map already drew through a window (`kidV1View`), so the ×4 close-up was a new window plus the house footprints from MAP-REAL-15 — about 60 lines. Sharing `map-buildings.ts` between v1 and v2 kept the two maps looking the same.
+**What slowed us:** (1) the adult v1 map is hidden under webdriver unless `?world=1` — an hour lost before I found `canSwitchWorld`. (2) Three e2e spec names typed from memory were silently skipped by Playwright («No tests found» is easy to miss in a long list). (3) Story chats still swallow the first map taps in slow runs.
+**Proposals to reach the goal faster:**
+1. **A shared CloseView module** (window, slide, pinch, back-to-me) used by both maps — the v1 and v2 code paths now repeat ~40 lines.
+2. **`?nostory=1` test flag** (LIVEOPS/Grok): skip story chats in e2e; every lane writes its own «Skip all» retry loop today.
+3. **`npm run e2e:list`** printing real spec names, and make the runner fail on an unknown spec path.
+4. **Next (mine):** the family's own camp (tent, fire, walls, workbench) as footprints on the close-up, and a tap on a house to see what it is.
