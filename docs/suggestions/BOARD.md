@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5815** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4512** distinct after merging repeats (`map.tsv`)
+- **5819** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4516** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 155
-- next (P0) 0 · open 4100 · claimed 1 · done 353 · rejected 32 · dup 2
+- next (P0) 0 · open 4104 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 16:13 | WORLD W105 PUDDLES-V1: rain puddles on the family's v1 world (#1798) |
+| WORLD | 2026-12-15 18:01 | WORLD: FEEDBACK on MAP-REAL-18, claim MAP-REAL-19 (#1801) |
 | COMBAT | 2026-12-14 18:17 | COMBAT-TRACKS: combat mobs and walking bosses leave tracks (#1665) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
+| LIVEOPS | 2026-12-15 18:02 | LIVEOPS: feedback on GFX-WOODCRAFT, claim GFX-QUARRY (#1802) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 132 | 1870 |
+| LEAD | 24 | 132 | 1873 |
 | WORLD | 9 | 47 | 535 |
 | COMBAT | 8 | 16 | 269 |
-| ITEMS | 12 | 29 | 430 |
+| ITEMS | 12 | 29 | 431 |
 | ART | 4 | 8 | 291 |
 | AUDIO | 0 | 1 | 58 |
 | LIVEOPS | 1 | 3 | 50 |

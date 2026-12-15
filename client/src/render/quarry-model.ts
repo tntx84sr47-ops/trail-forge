@@ -1,0 +1,177 @@
+/**
+ * GFX-QUARRY — pure placement (no three.js) for the stone work in the v2 Moontrail hills. The villages build their
+ * walls, hearths and foundations of stone, and they cut it near home: where a slope rises steeply above a gentler
+ * foot a short walk out of a village, a quarry is worked into the hill — a stepped face of fresh-cut rock (two
+ * benches) with its trodden floor of stone dust in front, a spoil heap of rubble off to one side, squared blocks
+ * stacked ready, a sledge with a block on it for hauling, and shear legs (three poles lashed at the top) with a
+ * block hanging from the rope. Q1: the quarries, one per village where the ground allows (two for the Ridge
+ * village, which lives on stone). Deterministic per world (seed, village id); decorative only: no collision,
+ * nothing saved.
+ *
+ * Frame of a quarry (partAt from woodcraft-model): the origin is the foot of the face, +z points up the slope into the
+ * hill (the face looks down the slope, toward −z), x runs along the face.
+ */
+import type { TreeIndex } from './windthrow-model.ts';
+import { partAt, type WoodEnv } from './woodcraft-model.ts';
+
+export const QUARRY = {
+  /** Distance from the village's edge (m). */
+  dMin: 30,
+  dMax: 230,
+  tries: 160,
+  salt: 4409,
+  /** Quarries per village; a village in the 'ridge' region gets `ridge`. */
+  perVillage: 1,
+  ridge: 2,
+  /** The face: its width along x, the slope of the hill above its foot (degrees, measured over `faceProbe` m). */
+  width: 14,
+  faceProbe: 7,
+  slopeMin: 17,
+  slopeMax: 38,
+  /** The floor in front (toward −z): at most this steep. */
+  floorD: 7,
+  floorSlope: 15,
+  /** The face's height above its foot (m), by tint. */
+  faceH: [3.4, 6] as const,
+  /** The lower bench: its height as a share of the face, its depth (m). */
+  bench: 0.5,
+  benchD: 1.7,
+  /** The rock reaches this far into the hill (m) before it dives under the ground. */
+  depth: 13,
+  campClear: 110,
+  /** Below the lowest the ridge's snow line ever reaches (GFX-SNOWLINE LINE_FRESH 132 m, less its ragged edge): nobody
+   * cuts stone in a snowfield. */
+  maxY: 105,
+  /** No standing tree on the floor and the face (within this radius of partAt(0, 1)). */
+  clearR: 9,
+  /** Kept this far from other quarries. */
+  gap: 60,
+  /** The parts on the floor (x, z in the frame). */
+  spoil: { x: 8.6, z: -5.5 },
+  blocks: { x: -4.2, z: -3.6 },
+  sledge: { x: -1.2, z: -6.2 },
+  legs: { x: 2.6, z: -2.4 },
+  /** Drawn within this many metres of the camera, per graphics quality (0 = off): a quarry face is big. */
+  reach: { low: 0, medium: 170, high: 240, ultra: 300 } as Readonly<Record<string, number>>,
+} as const;
+
+export const quarryOn = (search: string): boolean => new URLSearchParams(search).get('quarry') !== '0';
+
+export interface Quarry {
+  village: string;
+  x: number;
+  z: number;
+  yaw: number;
+  /** the face's height above its foot (m) */
+  faceH: number;
+  /** 0..1: variation (stone tint, the stack, the spoil) */
+  tint: number;
+}
+
+function hash01(a: number, b: number, c: number): number {
+  let h = Math.imul(a | 0, 0x27d4eb2d) ^ Math.imul(b | 0, 0x165667b1) ^ Math.imul(c | 0, 0x9e3779b1);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  h = Math.imul(h ^ (h >>> 12), 0x297a2d39);
+  h ^= h >>> 15;
+  return (h >>> 0) / 4294967296;
+}
+
+function strHash(s: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return h | 0;
+}
+
+const deg = (rise: number, run: number): number => (Math.atan(rise / run) * 180) / Math.PI;
+
+/** The floor parts that must be on good ground (and not too steep). */
+export const FLOOR_PARTS: readonly (readonly [number, number])[] = [
+  [0, -2], [-QUARRY.width * 0.35, -2], [QUARRY.width * 0.35, -2], [0, -QUARRY.floorD],
+  [QUARRY.spoil.x, QUARRY.spoil.z], [QUARRY.blocks.x, QUARRY.blocks.z], [QUARRY.sledge.x, QUARRY.sledge.z], [QUARRY.legs.x, QUARRY.legs.z],
+];
+
+/**
+ * Is the spot (the face's foot at x, z, looking down the slope) good for a quarry? The hill rises steeply above it
+ * along the whole width of the face, the floor in front is gentler and on good ground, clear of the camp, the keep
+ * circles and the villages. Returns the yaw (+z up the slope) or null.
+ */
+export function quarryYaw(env: WoodEnv, x: number, z: number): number | null {
+  if (Math.hypot(x - env.camp.x, z - env.camp.z) < QUARRY.campClear) return null;
+  if ((env.keep ?? []).some((k) => Math.hypot(k.x - x, k.z - z) < k.r + QUARRY.width)) return null;
+  if (env.villages.some((v) => Math.hypot(v.x - x, v.z - z) < v.r + QUARRY.dMin - 5)) return null;
+  const gx = env.height(x + 3, z) - env.height(x - 3, z), gz = env.height(x, z + 3) - env.height(x, z - 3);
+  if (Math.hypot(gx, gz) < 1e-3) return null;
+  const yaw = Math.atan2(gx, gz);
+  const q = { x, z, yaw };
+  const y0 = env.height(x, z);
+  if (y0 > QUARRY.maxY) return null;
+  for (const lx of [-QUARRY.width / 2, 0, QUARRY.width / 2]) {
+    const a = partAt(q, lx, 0), b = partAt(q, lx, QUARRY.faceProbe);
+    const s = deg(env.height(b.x, b.z) - env.height(a.x, a.z), QUARRY.faceProbe);
+    if (s < QUARRY.slopeMin || s > QUARRY.slopeMax) return null;
+    // the foot runs level along the face (within 1.6 m)
+    if (Math.abs(env.height(a.x, a.z) - y0) > 1.6) return null;
+    if (!env.ok(a.x, a.z) || !env.ok(b.x, b.z)) return null;
+  }
+  for (const [lx, lz] of FLOOR_PARTS) {
+    const p = partAt(q, lx, lz);
+    if (!env.ok(p.x, p.z)) return null;
+    if (y0 - env.height(p.x, p.z) > Math.tan((QUARRY.floorSlope * Math.PI) / 180) * Math.hypot(lx * 0.3, lz) + 0.6) return null;
+  }
+  return yaw;
+}
+
+/**
+ * The quarries of every village. `trees` (optional): the real standing trees (none on the floor or the face);
+ * `avoid`: circles to keep clear of (the woodcraft sites, the fire scars).
+ */
+export function quarries(env: WoodEnv, seed: number, trees?: TreeIndex, avoid: readonly { x: number; z: number; r?: number }[] = []): Quarry[] {
+  const out: Quarry[] = [];
+  for (const v of env.villages) {
+    const vh = strHash(v.id) ^ QUARRY.salt;
+    const want = env.region(v.x, v.z) === 'ridge' ? QUARRY.ridge : QUARRY.perVillage;
+    for (let n = 0, got = 0; n < QUARRY.tries && got < want; n++) {
+      const H = (k: number) => hash01(seed, vh, n * 16 + k);
+      const a = H(0) * Math.PI * 2, d = v.r + QUARRY.dMin + (QUARRY.dMax - QUARRY.dMin) * H(1);
+      const x = v.x + Math.sin(a) * d, z = v.z + Math.cos(a) * d;
+      if (out.some((o) => Math.hypot(o.x - x, o.z - z) < QUARRY.gap)) continue;
+      if (avoid.some((o) => Math.hypot(o.x - x, o.z - z) < (o.r ?? 8) + QUARRY.width)) continue;
+      const yaw = quarryYaw(env, x, z);
+      if (yaw === null) continue;
+      if (trees) {
+        const c = partAt({ x, z, yaw }, 0, 1);
+        if (trees.near(c.x, c.z, QUARRY.clearR).length) continue;
+      }
+      const tint = H(4);
+      out.push({ village: v.id, x, z, yaw, faceH: QUARRY.faceH[0] + (QUARRY.faceH[1] - QUARRY.faceH[0]) * tint, tint });
+      got++;
+    }
+  }
+  return out;
+}
+
+/** The face is quarried out in blocks this wide along x: each block stands a little forward or back, higher or lower. */
+export const BLOCK_W = 1.75;
+
+/** Which block of the face lx is in, and its offsets: forward / back of the face line (m), up / down (m). */
+export function faceBlock(q: Quarry, lx: number, row: 0 | 1): { i: number; dz: number; dy: number } {
+  const i = Math.floor((lx + QUARRY.width / 2) / BLOCK_W);
+  const r = (k: number) => hash01(Math.round(q.tint * 1e6), i * 7 + row * 3, k);
+  return { i, dz: (r(1) - 0.5) * 0.7, dy: (r(2) - 0.5) * 0.7 };
+}
+
+/**
+ * The top of the cut rock at (lx, lz) of the frame, above the face's foot (m): the lower bench up to `benchD`, then
+ * the full face, its top falling back and diving into the hill a few metres behind the edge. Stepped block by block,
+ * the sides lower. NaN in front of the face.
+ */
+export function rockTop(q: Quarry, lx: number, lz: number): number {
+  if (lz < 0) return NaN;
+  const w = QUARRY.width / 2;
+  const edge = Math.min(1, Math.max(0, (Math.abs(lx) - w * 0.5) / (w * 0.5)));
+  const n = Math.sin(lx * 1.7 + q.tint * 9) * 0.08 + Math.sin(lx * 3.9 + lz * 1.3 + q.tint * 4) * 0.06;
+  const B = QUARRY.benchD;
+  if (lz < B) return q.faceH * QUARRY.bench * (1 - 0.6 * edge * edge) + faceBlock(q, lx, 0).dy * 0.6 + n;
+  const back = lz - B;
+  return q.faceH * (1 - 0.8 * edge * edge) + faceBlock(q, lx, 1).dy - 0.25 * back - 0.4 * Math.max(0, back - 2.5) ** 1.5 + n;
+}

@@ -466,6 +466,7 @@ S-98e94df	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	The map screen c
 S-9a4763e	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	the scrub islands as natural hide-and-seek spots for the child mode		player family recent		coord/HANDOFF.md:3535
 S-a23e621	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	a real-phone check of pinch + slide feel		player phone recent		coord/HANDOFF.md:3556
 S-a2d5950	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	more v2-only realism layers (fields, homesteads, places) could get a v1 port for the family		player family recent		coord/HANDOFF.md:3565
+S-b74a333	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	a tap on a worn piece offers «show the way» to it		player phone recent		coord/HANDOFF.md:3567
 S-bccaec8	P2	6	work	COMBAT	open		1	2026-12-15	2026-12-15	LIVEOPS	S2: drink from a spring (a calm refill of the water flask, family mode)		player family recent		coord/HANDOFF.md:3543
 S-c6d05f7	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	Quests: «follow the deer path to the water» as a kid task		player family recent		coord/HANDOFF.md:3511
 S-e1c7496	P2	6	work	Grok	open		1	2026-12-15	2026-12-15	LIVEOPS	Grok/audio: a realistic rushing-water loop near the falls (owner rule: new sounds must be real recordings)		player owner recent		coord/HANDOFF.md:3514
@@ -541,7 +542,7 @@ S-7023b43	P2	6	work	ITEMS	open		1	2026-12-12	2026-12-12	LIVEOPS	W2-05 items 5/7 
 S-72463fd	P2	6	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	the same outfits for the mother / daughter / toddler presets		player family recent		coord/HANDOFF.md:3239
 S-96ff7e8	P2	6	work	LEAD	open		1	2026-12-12	2026-12-12	LIVEOPS	LEAD: RELEASE-CHECKLIST line 10 can drop «Viktor adds the TF_BUILD_SHA secret» — I'll set it from the first deploy log		player owner recent		coord/HANDOFF.md:3250
 S-9b48d9a	ASK	6	owner-ask	ITEMS	open		1	2026-12-12	2026-12-12	ITEMS	owner (W2-07 list): village fiber/hide stock swings ±40 in a minute — the village production loop may want smoothing so counter prices do not jump 5×		player owner recent		coord/HANDOFF.md:3266
-S-d376d60	P2	6	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	persist the flag in settings instead of the URL once the owner approves		player owner recent		coord/HANDOFF.md:3241
+S-d376d60	P3	6	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	persist the flag in settings instead of the URL once the owner approves		player owner recent		coord/HANDOFF.md:3241
 S-ec11d12	P3	6	work	ART	open		1	2026-12-12	2026-12-12	LEAD	wire adult-female/child/toddler GLBs (art-src/hero-v2/exports) to the creator/profile (H14 with LEAD)		player family recent		coord/HANDOFF.md:3230
 S-0bd842f	P3	6	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	iPhone `?gpu=1` run before anyone considers a default		player phone recent		coord/HANDOFF.md:3224
 S-0bec9cb	P3	6	work	COMBAT	open		1	2026-12-11	2026-12-11	COMBAT	the parent panel could show 'first fight: 4/6 slower swings left'		player family recent		coord/HANDOFF.md:3193
@@ -1531,6 +1532,7 @@ S-5f14548	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	ground squirrels 
 S-5f863a6	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Seasons: snow caps on the beds and an empty line in winter if a winter season comes		player recent		coord/HANDOFF.md:3455
 S-5fa0bcc	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	homesteads (GFX-HOMESTEADS gardens / orchards / bees) as tiny map hatching round villages		player recent		coord/HANDOFF.md:3462
 S-5fd4ef7	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	ITEMS/GFX	remote players' gear wear (their equipQ is in the room slice already)		player recent		coord/HANDOFF.md:3461
+S-62332b6	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	draw other families' builds in multiplayer rooms with their colour |		player recent		coord/HANDOFF.md:3567
 S-639fa41	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	splash rings by the landing when someone is washing (NPC lane)		player recent		coord/HANDOFF.md:3558
 S-67dc037	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: the river ribbon could get a faster, whiter surface on steep reaches (the gradient is in River.pts) — my foam would sit in real rapids		player recent		coord/HANDOFF.md:3479
 S-67f5f80	P3	4	work	Grok	open		1	2026-12-15	2026-12-15	LIVEOPS	Grok/audio: a real rushing-water recording that swells near a fall		player recent		coord/HANDOFF.md:3515
@@ -1619,6 +1621,7 @@ S-ce97b25	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	after rain, a th
 S-cf04509	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	companion name labels (e.g. «Blizzard») sit right on the hero and hide the newest crumbs: a label could lift above the hero marker		player recent		coord/HANDOFF.md:3449
 S-cf4e566	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	a smoky haze over a fresh burn on dry days		player recent		coord/HANDOFF.md:3546
 S-cfac231	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	A seasonal pass could turn more wheat into stubble + stooks over the summer (one rule in cropOf)		player recent		coord/HANDOFF.md:3435
+S-d13c014	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	WORLD	ITEMS: the card could show the repair cost		player recent		coord/HANDOFF.md:3567
 S-d1a9da4	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	a shared CloseView module (v1 + v2 paths now differ only in bounds and relief call)		player recent		coord/HANDOFF.md:3556
 S-d38c5c8	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Autumn: if a season clock ever comes, litter tint + bracken rust can follow it from one uniform		player recent		coord/HANDOFF.md:3474
 S-d3f354e	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	W2: a sawpit and log piles at a woodcutters' clearing		player recent		coord/HANDOFF.md:3554
@@ -1638,6 +1641,7 @@ S-e1e278e	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	a deeper zoom step 
 S-e2f9230	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: a step in the river surface itself (pools between falls) would make the falls truly vertical; today the ribbon is one slope		player recent		coord/HANDOFF.md:3514
 S-e41e179	P3	4	work	ART	open		1	2026-12-15	2026-12-15	WORLD	harvested (stubble/stooks) fields shown hatched when GFX-FIELDS-2 harvest state changes		player recent		coord/HANDOFF.md:3446
 S-e6e92ca	P3	4	work	ART	open		1	2026-12-15	2026-12-15	WORLD	GFX-LANDMARKS / LAIR-ART landmarks as tiny map symbols the same way (lighthouse, mangroves)		player recent		coord/HANDOFF.md:3446
+S-e97f112	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	a ×8 step near home (houses are ~7 px at ×4)		player recent		coord/HANDOFF.md:3567
 S-eaaf11e	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	horses and the hero splash (a few drops) when they step in one		player recent		coord/HANDOFF.md:3472
 S-eabfee5	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: a plank boardwalk across the widest marsh (boardwalk art exists in places-art)		player recent		coord/HANDOFF.md:3524
 S-ebcd8f4	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	horses gallop through the stands leaving a parted wake		player recent		coord/HANDOFF.md:3537

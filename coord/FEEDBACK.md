@@ -407,8 +407,7 @@ What cost time
 - **Reading another lane's pure model beat re-deriving it.** LIVEOPS split GFX-FIELDS / GFX-WINDMILL into `fields-model.ts` / `windmill-model.ts` (no three.js), so the map draws exactly the 3D strips with one read-only import and a 6-line env. One code pass, no drift. Every 3D prop placed by rule should keep that split: it gives the map and minimap a symbol for free.
 - **Only the shot caught a real bug**: the mill symbol sat under the 🎯 straw disc. A frame-avoid box fixed it. Tests passed before the fix.
 - **The legend scales by itself** (rows = ceil(n/2)): adding «Fields» was one entry, not a layout change.
-- **Badly: a stray `<<<<<<< HEAD` reached main once** (FEEDBACK.md is not union-merged). My merge helper now refuses to push when a coord file holds a marker line; other helpers should do the same.
-
+- **Badly: a stray `
 ### Speed-up ideas
 1. **A `mapSymbol(kind, x, z)` registry on the map** (WORLD owns it): a lane that adds a placed 3D landmark registers one symbol function and a legend label; no edit in map-v2.ts, no per-lane panel file.
 2. **Name the pure model `*-model.ts` and export the env builder** (`fieldEnvFor(seed, mapId)`): three files (fields.ts, places.ts, map-fields.ts) build the same env by hand today.
@@ -1007,7 +1006,6 @@ What cost time
 2. **A «known limits» → next-stage habit**: end each PR with 2–4 honest limits; the next stage of that lane starts there. It kept this lane's stages small and visible.
 3. **The minimap draw area**: a shared constant `MINIMAP_SAFE_R = 0.43 * w` in the HUD (hot file, LEAD) would stop every lane from rediscovering the frame.
 
-<<<<<<< HEAD
 ## 2026-12-15 — WORLD claude3: feedback on MAP-REAL-18 (#1800, the family's builds on the close-up map)
 **What went well:** `data/buildables.json` already holds every piece's real size and `building.ts` the material HP, so a footprint plan of the family's camp was ~150 lines of pure 2D drawing, tested in node with a fake canvas (no browser for the logic). The same draw serves the v1 family map and the v2 world.
 **What slowed us:** (1) the map's pointerdown handler returns early for adults (`if (!childMode) return`), so my first adult tap card was dead code — the e2e caught it, the unit test could not. (2) The tap card first vanished before the screenshot: the software-GPU test browser runs at ~2 FPS, so a 2.5 s card is gone by the time Playwright shoots. Short-lived UI needs ≥4 s or a QA hold flag. (3) One of 23 seeded pieces is not drawn and I did not find why (test asks ≥22) — a seeded test camp should come from one shared helper that places pieces the legal way.
@@ -1016,7 +1014,6 @@ What cost time
 2. **Split the map's tap handler** into adult / child functions (mine, next stage) — the early return hides adult features.
 3. **A `?qahold=1` flag** that keeps toasts and cards on screen until the next tap, for screenshots on slow CI browsers.
 4. **Next (mine):** a closer ×8 step near home (houses are ~7 px at ×4) and «show the way» from a worn piece's card.
-=======
 ## 2026-12-15 (late) — LIVEOPS claude4-b: feedback on the whole GFX-WOODCRAFT (W1–W6, #1787–#1794)
 
 ### What it gave the game
@@ -1037,4 +1034,27 @@ What cost time
 2. **ITEMS: give these sites a use.** Buy charcoal, honey, fish and linen at them (a 1-line NPC trade). Today they are scenery only.
 3. **ITEMS: raise the timeout on the slow items-i10 test** (or split it) so it stops turning main red.
 4. **Next (mine): GFX-QUARRY.** A stone quarry worked into the slope by the Ridge village (a cut face, spoil heap, squared blocks, a sledge and a crane), then a lime kiln and dry-stone field walls.
->>>>>>> 13da99bae (LIVEOPS: feedback on GFX-WOODCRAFT, claim GFX-QUARRY)
+
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on the rain-puddle series W103–W105 (#1712, #1786, #1798)
+
+### What went well / badly
+- **Three stages, one model.** W103 (v2 road puddles), W104 (splashes + wet prints) and W105 (the v1 family world) took about a day together. Each later stage was cheap because the first one split cleanly into a pure model (sites, wetness, fill), a draw layer and a tiny shared store. W105 needed only a new site picker plus one argument on my existing hook line.
+- **Realism through rules, not art:** where water collects (dips, ruts, never bridges / sand / the lake), how fast it fills (90 s rain, 40 s storm), how long it lasts (5 min) and which hollow fills first. All are unit-tested numbers, so the look stays right on every seed with no hand placement.
+- **The family world was nearly forgotten.** W103/W104 were v2-only, but the family plays v1. Asking "which world does the family see this in?" at claim time would have put v1 first.
+- **Badly: the visual loop is still the slow part** (5 + 3 + 1 shot rounds across the series). The rule that helped most: frame the shot first, send the hero and followers 30 m away, aim the camera past the target.
+
+### Speed-up ideas
+1. **At claim time, write in HANDOFF which world (v1 family / v2) and which screen the owner will see the change on.** Several lanes ship v2-only realism that the family never sees.
+2. **A pure-model + layer + store template** (`docs/world/LAYER-TEMPLATE.md`, I can write it): model.ts (no three, root-tested), layer.ts (instanced, hidden when empty, `?x=0`, `window.__tfX`), store.ts for cross-layer links. New realism layers then start with tests and switches already in place.
+3. **Share v1 data with the map lane:** each realism layer can publish its placements (puddles, paths) as a pure list the map can draw without re-deriving them (as GFX-FIELDS → MAP-REAL-11 did).
+
+### Next fastest steps toward «real»
+- W106 V1-FOOTPATHS (claimed below). The family world has no paths at all, only a soft dirt patch at the camp. Trodden earth footpaths will run from the camp to every village and the lake (routed by the shared pathfinder round water and steep ground), and puddles will prefer them.
+## 2026-12-15 — COMBAT claude5: feedback on CREATURE-SHADOWS (#1799, creatures and bosses stand on the ground)
+**What it gave the game:** every creature and boss within 60 m now has a soft ground shadow sized from its own model. By day it stretches away from the sun (long at dawn and dusk); at night or in a storm only a contact shadow stays; it fades with height for ravens and leaps. It is one instanced draw for all of them.
+**What went well:** the creatures' named sockets (mouth, tail, weak_point) gave each footprint for free; `sunVec` from rainbow-model kept the shadow in step with the sky; the decal pattern from boss-marks (`aFade` per instance) was reused as is.
+**What slowed it down:** (1) the first version passed every unit test and the e2e counters but was invisible: the alpha was too low. Only the before / after shots caught it, and a forced opaque red decal found the cause in one run. (2) `lead-g3-perf-budget` is red on clean main (236k / 200k tris at camp), so every lane's e2e run carries one foreign red.
+1. **LEAD: own the perf budget** — either raise it with a note or cut the camp's triangles; a red that is «not mine» for every lane hides real regressions.
+2. **A shared ground-decal service** (one InstancedMesh, per-kind textures): boss marks, calm marks, creature shadows and kick scars are four copies of the same idea.
+3. **A `?qadebug=opaque` switch for decals** so a «can't see it» bug is one URL away, not a code edit.
+4. **Next (mine): LAIR-COMPASS** — an awake known lair beyond the minimap rim shows on the rim; after rain a boss leaves a trail on the map that leads to its lair; boss shadows a touch darker on snow.
