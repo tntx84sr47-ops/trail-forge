@@ -5804,3 +5804,13 @@ S-14c3d8d	S-14c3d8d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3561	kids' night quest: 
 S-21bfa04	S-21bfa04	2026-12-15	WORLD	coord/HANDOFF.md:3565	v1 puddles in grass could show a few grass blades through the water (a fringe)
 S-7b1149f	S-7b1149f	2026-12-15	WORLD	coord/HANDOFF.md:3565	the v1 minimap could show full puddles as tiny blue dots after rain
 S-a2d5950	S-a2d5950	2026-12-15	WORLD	coord/HANDOFF.md:3565	more v2-only realism layers (fields, homesteads, places) could get a v1 port for the family
+S-d03c5bf	S-d03c5bf	2026-12-15	COMBAT	coord/HANDOFF.md:3565	the same decal for the horse and NPC villagers (WORLD / HORSE lanes: put() is generic)
+S-3883aab	S-3883aab	2026-12-15	COMBAT	coord/HANDOFF.md:3565	shadows could follow the moon on bright nights
+S-557179d	S-557179d	2026-12-15	COMBAT	coord/HANDOFF.md:3565	a soft shadow under thrown nets / arrows in flight
+S-cc43c9f	S-cc43c9f	2026-12-15	COMBAT	coord/HANDOFF.md:3565	boss shadows a touch darker on snow
+S-7f8675a	S-7f8675a	2026-12-15	COMBAT	coord/HANDOFF.md:3565	LEAD: find what pushed camp tris past 200k
+S-d03c5bf	S-d03c5bf	2026-12-15	COMBAT	coord/HANDOFF.md:3566	the same decal for the horse and NPC villagers (WORLD / HORSE lanes: put() is generic)
+S-3883aab	S-3883aab	2026-12-15	COMBAT	coord/HANDOFF.md:3566	shadows could follow the moon on bright nights
+S-557179d	S-557179d	2026-12-15	COMBAT	coord/HANDOFF.md:3566	a soft shadow under thrown nets / arrows in flight
+S-cc43c9f	S-cc43c9f	2026-12-15	COMBAT	coord/HANDOFF.md:3566	boss shadows a touch darker on snow
+S-7f8675a	S-7f8675a	2026-12-15	COMBAT	coord/HANDOFF.md:3566	LEAD: find what pushed camp tris past 200k

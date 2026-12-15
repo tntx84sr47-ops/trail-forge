@@ -37,6 +37,7 @@ import { getLocale } from '../i18n';
 import { FLOATERS, MOB_STYLE, Motion, applyBody, type Shape } from './motion';
 import { kickFx, kickStats } from './kick-fx'; // SURFACE-KICK
 import { BreathFx } from './breath-fx'; // BEAST-BREATH
+import { creatureShadows } from './creature-shadows'; // CREATURE-SHADOWS
 import { muzzleOf } from '@shared/combat/beast-breath.ts';
 import { KickBudget, RUN_KICK, runKickOf } from '@shared/combat/surface-kick.ts';
 /** S-eb13f78: quiet — a light shaft on grass, not a footstep. */
@@ -88,6 +89,7 @@ export class MobRender {
   private readonly glances = new Glances();
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
+    creatureShadows.attach(scene, heightAt); // CREATURE-SHADOWS
     this.heightAt = heightAt;
     this.root.name = 'b1-mobs';
     scene.add(this.root);
@@ -155,6 +157,7 @@ export class MobRender {
     heavySteps.frame(dt); // S-5260b51
     this.kicks.tick(dt); // SURFACE-KICK
     this.breath.frame(dt); // BEAST-BREATH
+    creatureShadows.frame('mob', state.timeOfDay ?? 0.5, state.weather); // CREATURE-SHADOWS
     for (const m of mobs) {
       alive.add(m.uid);
       let v = this.views.get(m.uid);
@@ -196,6 +199,7 @@ export class MobRender {
         v.group.position.y -= (1 - fsc) * 0.5;
       }
       v.group.visible = fsc > 0.01;
+      if (v.group.visible) creatureShadows.put('mob', m.id, v.sockets, 1, v.group.position.x, v.group.position.y, v.group.position.z, sp.yaw, cam.position); // CREATURE-SHADOWS
       v.setState(body.clip ?? CLIP[m.mode] ?? 'idle', { speed: body.clip ? body.clipSpeed : 1 });
       v.setMode(gentle(state) ? 'family' : 'hardcore');
       if (sources) v.setLight(lightAt(state, m.x, m.z, sources));
@@ -210,6 +214,7 @@ export class MobRender {
     this.motion.sweep();
     this.motion.tick(dt);
     this.breath.sweep(); // BEAST-BREATH
+    creatureShadows.flush(); // CREATURE-SHADOWS
     combatFeel.tick(dt);
     calmMarks().update(dt, cam);
     this.smooth.keep(alive);
