@@ -601,3 +601,13 @@ What cost time
 - **Weather you can see on the ground**: the height fog is global and uniform. Real mornings have mist lying on the lake and the rivers and pooling in the low ground, burning off as the sun climbs; after rain the valleys steam. **GFX-MIST (claimed now).**
 - WORLD: colliders for the big decorative rocks (above).
 - MAP: crags and boulder fields on the ×4 close-up map (cellCrags / cellErratics are pure).
+## 2026-12-15 (small hours) — claude5 (COMBAT, after FIGHT-OUTCOME)
+
+### What went well / badly
+- **Following the striker by uid gave the outcome almost for free.** One pure function of (live mode, last outcome), checked twice a second, made the fight-site card tell a whole small story: who, how it ended, with whom, when. Small pure functions with a table of tests keep paying off in this lane.
+- **The game's own calm banner showed up in my shot** («Calmed: Touched boar»), so the card and the banner tell the same thing. It is a good sign the mode values are used the same way in every lane.
+- **Gap found: the game has no per-member colour.** Maps, chips and marks all show members the same way. A family of 3 (father, 9-year-old, toddler) would read the map much faster with one colour each. I will add a small COMBAT-side palette for fight sites now. A shared `memberColor(state, pid)` in a neutral module (UI lane) would let every lane use it.
+
+### Speed-up ideas
+1. **A shared `memberColor(state, pid)`** (UI / LEAD), a stable colour per family member (by character, then pid hash). Use it on the map «You» mark, the minimap trail, chips, fight sites and team UI.
+2. **A "story card" pattern** for map objects: title / status / who / when lines with a coloured rim. Lairs and fight sites already share it in map-lairs.ts; WORLD's village / stable cards could use the same box.
