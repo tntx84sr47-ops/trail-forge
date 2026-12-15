@@ -2,10 +2,10 @@ import { test, expect, chromium } from '@playwright/test';
 import { APP, SWIFT } from './helpers/touch';
 
 /**
- * GFX-PLACES L1–L3 at 956x440 on the iPhone path (iPhone UA = composer off, ?gpu=1, v2 world, Moontrail): every Moontrail
+ * GFX-PLACES L1–L4 at 956x440 on the iPhone path (iPhone UA = composer off, ?gpu=1, v2 world, Moontrail): every Moontrail
  * discovery (lake country, Hay Meadow, Old pinewood, Stone Ridge) seen from the land side toward the water (or the road), shots to docs/shots; the jetty also hidden / shown on
- * the same page. Shaders compile; only landmarks near the camera are drawn; ?places=0 adds nothing; none of the
- * Moontrail ones on a Florida world. SwiftShader: colours and shapes, not phone speed.
+ * the same page; then the six Warm Coast places on a Florida world (L4, none of the Moontrail ones there). Shaders compile;
+ * only landmarks near the camera are drawn; ?places=0 adds nothing. SwiftShader: colours and shapes, not phone speed.
  */
 const VP = { width: 956, height: 440 };
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -46,8 +46,8 @@ const look = (page: import('@playwright/test').Page, id: string) =>
     return { id: s.id, reach: s.reach, water: s.water };
   }, id);
 
-test('GFX-PLACES L1–L3: every Moontrail discovery gets its landmark', async () => {
-  test.setTimeout(900_000);
+test('GFX-PLACES L1–L4: every discovery on both maps gets its landmark', async () => {
+  test.setTimeout(1_100_000);
   const { browser, page, errors } = await open('?gpu=1&world=2');
   const info = await page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __tfPlaces: LD }).__tfPlaces)) as LD);
   const seen: unknown[] = [];
@@ -76,6 +76,14 @@ test('GFX-PLACES L1–L3: every Moontrail discovery gets its landmark', async ()
   await fl.page.evaluate(() => (window as unknown as { __tf: TF }).__tf.command({ type: 'newGame', mapId: 'florida', character: 'jacqueline' }));
   await fl.page.waitForTimeout(4000);
   const flIds = await fl.page.evaluate(() => (window as unknown as { __tfPlaces: LD }).__tfPlaces.spots.map((s) => s.id));
+  // L4: the Warm Coast places on the Florida world
+  for (const id of flIds) {
+    seen.push(await look(fl.page, id));
+    await fl.page.waitForTimeout(4500);
+    await fl.page.screenshot({ path: `docs/shots/liveops-places-${id}-956x440.png` });
+    shown[id] = await fl.page.evaluate(() => (window as unknown as { __tfPlaces: LD }).__tfPlaces.shown);
+  }
+  errors.push(...fl.errors);
   await fl.browser.close();
   console.log('[GFX-PLACES]', JSON.stringify({ n: info.spots.length, seen, shown, offState, flIds, errors }));
   expect(errors).toEqual([]);
@@ -86,5 +94,5 @@ test('GFX-PLACES L1–L3: every Moontrail discovery gets its landmark', async ()
   ]);
   for (const v of Object.values(shown)) { expect(v).toBeGreaterThanOrEqual(1); expect(v).toBeLessThanOrEqual(6); } // within draw distance; the frustum culls the ones out of view
   expect(offState).toBe(false);
-  expect(flIds).toEqual([]);
+  expect(flIds.sort()).toEqual(['karst_window', 'mangrove_window', 'old_buoy', 'rosa_bird_hide', 'salt_grass', 'shell_beach']); // L4, and no Moontrail place on Florida
 });

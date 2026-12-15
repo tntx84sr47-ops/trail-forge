@@ -12,7 +12,8 @@ export type PlaceArt =
   | 'fern_circle' | 'pebbles' | 'reed_hide' | 'long_table' | 'jetty' | 'view_bench' | 'mooring'
   | 'paddock' | 'flower_picnic' | 'hay_stack' | 'butterfly_patch' | 'sunset_rock' | 'gateposts' | 'moon_bench' | 'memory_stone'
   | 'pine_arch' | 'workbench' | 'resin_pine' | 'woodpecker_snag' | 'fallen_oak' | 'fern_pool' | 'old_foundation' | 'measure_pole'
-  | 'quartz' | 'view_parapet' | 'bridge_pier' | 'log_bench' | 'echo_bowl' | 'snow_cairn';
+  | 'quartz' | 'view_parapet' | 'bridge_pier' | 'log_bench' | 'echo_bowl' | 'snow_cairn'
+  | 'bird_platform' | 'salt_marsh' | 'shell_beach' | 'lookout_frame' | 'old_buoy' | 'karst_hole';
 
 export interface PlaceDef {
   /** discovery id in world-map.json */
@@ -26,6 +27,8 @@ export interface PlaceDef {
   stage: 1 | 2 | 3 | 4;
   /** a fixed facing (yaw) instead of water / road: a rock that looks west at the sunset */
   face?: number;
+  /** facing when no water is near (the coast places look east, toward the sea side and the lighthouse) */
+  faceElse?: number;
 }
 
 /** L1: lake country + the camp's fern circle. */
@@ -61,6 +64,13 @@ export const PLACES: readonly PlaceDef[] = [
   { id: 'alpine_bench', art: 'log_bench', foot: 2.2, mapId: 'moontrail', stage: 3 },
   { id: 'rock_echo', art: 'echo_bowl', foot: 4.2, mapId: 'moontrail', stage: 3 },
   { id: 'ridge_snowline', art: 'snow_cairn', foot: 2.2, mapId: 'moontrail', stage: 3 },
+  // L4: the Warm Coast (Florida worlds)
+  { id: 'rosa_bird_hide', art: 'bird_platform', foot: 2.6, water: 'face', faceElse: Math.PI / 2, mapId: 'florida', stage: 4 },
+  { id: 'salt_grass', art: 'salt_marsh', foot: 3, mapId: 'florida', stage: 4 },
+  { id: 'shell_beach', art: 'shell_beach', foot: 3.2, water: 'face', faceElse: Math.PI / 2, mapId: 'florida', stage: 4 },
+  { id: 'mangrove_window', art: 'lookout_frame', foot: 2.6, water: 'face', faceElse: Math.PI / 2, mapId: 'florida', stage: 4 },
+  { id: 'old_buoy', art: 'old_buoy', foot: 2.4, mapId: 'florida', stage: 4 },
+  { id: 'karst_window', art: 'karst_hole', foot: 3.4, mapId: 'florida', stage: 4 },
 ];
 
 /** Search rings round the discovery point (m) and directions per ring. */
@@ -175,10 +185,10 @@ export function placeSpots(env: PlaceEnv, mapId: string, defs: readonly PlaceDef
     if (!at) continue;
     const wet = def.water ? nearestHit(at.x, at.z, FACE_M, env.water) : null;
     const road = wet ? null : nearestHit(at.x, at.z, 40, (x, z) => !!env.roadAt(x, z));
-    const lakeYaw = def.water && !wet && env.lake ? Math.atan2(env.lake.x - at.x, env.lake.z - at.z) : null;
+    const lakeYaw = def.water && !wet && env.lake && def.faceElse === undefined ? Math.atan2(env.lake.x - at.x, env.lake.z - at.z) : null;
     out.push({
       id: def.id, art: def.art, x: at.x, z: at.z,
-      yaw: def.face ?? (wet ? wet.yaw : lakeYaw ?? (road ? road.yaw : 0)),
+      yaw: def.face ?? (wet ? wet.yaw : lakeYaw ?? def.faceElse ?? (road ? road.yaw : 0)),
       water: wet ? { x: wet.x, z: wet.z, d: wet.d } : null,
       reach: def.water === 'reach' && !!wet && wet.d <= REACH_M,
       stage: def.stage,
