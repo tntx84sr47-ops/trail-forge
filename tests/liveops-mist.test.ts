@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { MIST, mistLevel, mistOn, waterSheets } from '../client/src/render/mist-model.ts';
+import { CAP, LOW, MIST, capLevel, capSheets, lowSheets, lowlandShare, mistLevel, mistOn, waterSheets } from '../client/src/render/mist-model.ts';
 import { mistEnv } from '../client/src/render/mist-env.ts';
 
 describe('GFX-MIST M1: mist on the water', () => {
@@ -57,6 +57,41 @@ describe('GFX-MIST M1: mist on the water', () => {
       expect(waterSheets(mistEnv(g.state)!)).toEqual(all);
     });
   }
+
+  it('M2: mist pools in the hollows (off the lake and the rivers), the cloud cap sits on the high Ridge', () => {
+    const g = createGame({ seed: 42, worldV: 2, mapId: 'moontrail' } as never);
+    g.tick(0.25);
+    const e = mistEnv(g.state)!;
+    const lows = lowSheets(e);
+    expect(lows.length).toBeGreaterThan(20);
+    for (const s of lows) {
+      const y = e.height!(s.x, s.z);
+      let ring = 0;
+      for (let i = 0; i < 8; i++) ring += e.height!(s.x + Math.cos((i * Math.PI) / 4) * LOW.ring, s.z + Math.sin((i * Math.PI) / 4) * LOW.ring);
+      expect(ring / 8 - y).toBeGreaterThanOrEqual(LOW.depth);
+      expect(s.y).toBeCloseTo(y + 0.2, 6);
+      expect(Math.hypot(s.x - e.lake!.x, s.z - e.lake!.z)).toBeGreaterThanOrEqual(e.lake!.radius + LOW.lakeClear);
+      expect(s.r).toBeGreaterThanOrEqual(LOW.rMin);
+      expect(s.r).toBeLessThanOrEqual(LOW.rMax);
+      for (const r of e.rivers) for (const p of r.pts) expect(Math.hypot(p.x - s.x, p.z - s.z)).toBeGreaterThanOrEqual(LOW.rMin);
+    }
+    const caps = capSheets(e);
+    expect(caps.length).toBeGreaterThan(20);
+    for (const s of caps) {
+      expect(e.height!(s.x, s.z)).toBeGreaterThanOrEqual(CAP.above);
+      expect(s.y).toBeGreaterThanOrEqual(CAP.base);
+    }
+    // the cap: down in fog and rain, still there in a storm, only a wisp on a clear dawn, none at a clear noon
+    expect(capLevel(0.5, 'fog')).toBe(1);
+    expect(capLevel(0.5, 'rain')).toBeGreaterThan(0.6);
+    expect(capLevel(0.5, 'storm')).toBeGreaterThan(0.5);
+    expect(capLevel(0.27, 'clear')).toBeGreaterThan(0.2);
+    expect(capLevel(0.5, 'clear')).toBeLessThan(0.001);
+    // the hollows only fill when the water's mist is thick
+    expect(lowlandShare(0.3)).toBe(0);
+    expect(lowlandShare(0.9)).toBeGreaterThan(lowlandShare(0.6));
+    expect(lowlandShare(1)).toBeLessThanOrEqual(1);
+  });
 
   it('reach per quality; ?mist=0', () => {
     expect(MIST.reach.low).toBe(0);

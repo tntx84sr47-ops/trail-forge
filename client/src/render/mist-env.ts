@@ -14,6 +14,8 @@ export function mistEnv(st: GameState): MistEnv | null {
   if (!w) return null;
   return {
     rivers: w.rivers,
+    height: c.heightAt,
+    half: 990,
     lake: { x: c.lake.x, z: c.lake.z, level: c.waterLevel, radius: c.lakeRadius, inLake: (x, z) => waterAt(c, x, z, 1.3).source === 'lake' },
   };
 }
