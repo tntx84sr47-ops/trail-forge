@@ -172,6 +172,7 @@ import { Riverbanks } from './render/riverbanks.ts'; // ==== LIVEOPS ==== GFX-RI
 import { Crags } from './render/crags.ts'; // ==== LIVEOPS ==== GFX-CRAGS
 import { Mist } from './render/mist.ts'; // ==== LIVEOPS ==== GFX-MIST
 import { WildSigns } from './render/wildsigns.ts'; // ==== LIVEOPS ==== GFX-WILDSIGNS
+import { Falls } from './render/falls.ts'; // ==== LIVEOPS ==== GFX-FALLS
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
@@ -541,6 +542,7 @@ const riverbanks = new Riverbanks(scene, location.search); // ==== LIVEOPS ==== 
 const crags = new Crags(scene, location.search); // ==== LIVEOPS ==== GFX-CRAGS: rock outcrops on the steep v2 slopes (2 draws); ?crags=0 off
 const mist = new Mist(scene, location.search); // ==== LIVEOPS ==== GFX-MIST: mist on the v2 water at dawn / in fog (1 draw); ?mist=0 off
 const wildsigns = new WildSigns(scene, location.search); // ==== LIVEOPS ==== GFX-WILDSIGNS: beaver works on the calm streams; ?wildsigns=0 off
+const falls = new Falls(scene, location.search); // ==== LIVEOPS ==== GFX-FALLS: white water and falls on the steep streams; ?falls=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1792,6 +1794,7 @@ function frame(now: number) {
   crags.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-CRAGS
   mist.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-MIST
   wildsigns.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-WILDSIGNS
+  falls.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-FALLS
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {
