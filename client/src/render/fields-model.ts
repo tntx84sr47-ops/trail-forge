@@ -150,3 +150,96 @@ export function stookSpots(fields: readonly Field[], seed: number): Stook[] {
 /** Field weeds: share of edge stalks that are poppies or cornflowers instead of ears (shader uses the same numbers). */
 export const FLOWER_SHARE = 0.07;
 // ==== GFX-FIELDS-2 end ====
+
+// ==== GFX-FIELDS-3: trampled trails ====
+/** Mask texel (m), largest mask side (texels), stamp radius (m), seconds for a lodged lane to stand up again. */
+export const TRAMPLE_RES = 0.5;
+export const TRAMPLE_MAX = 1024;
+export const TRAMPLE_R = 0.55;
+export const TRAMPLE_RECOVER_S = 900;
+/** A stamp only counts in a standing crop (the plough and stubble have nothing to flatten). */
+export const TRAMPLE_MIN_H = 0.3;
+
+/** The standing-crop field (if any) at (x, z). */
+export function cropAt(fields: readonly Field[], x: number, z: number): Field | null {
+  for (const f of fields) if (CROP_H[f.crop] >= TRAMPLE_MIN_H && insideField(f, x, z, 0.3)) return f;
+  return null;
+}
+
+/**
+ * Where the crops were walked flat: one byte per TRAMPLE_RES texel over the box round the standing crops (255 = freshly
+ * lodged, 0 = standing). Stamps are soft discs taking the max; recovery takes everything back to 0 over TRAMPLE_RECOVER_S,
+ * only inside the box of what is still trampled (cheap when nobody walks in the crops). Pure: render/fields.ts uploads it.
+ */
+export class TrampleMask {
+  readonly x0: number;
+  readonly z0: number;
+  readonly n: number;
+  /** metres per texel (TRAMPLE_RES, a little more past TRAMPLE_MAX rather than cutting fields off) */
+  readonly res: number;
+  readonly data: Uint8Array;
+  private acc = 0;
+  /** texel box still non-zero: [i0, j0, i1, j1] inclusive, or null */
+  private live: [number, number, number, number] | null = null;
+  constructor(fields: readonly Field[]) {
+    let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
+    for (const f of fields) {
+      if (CROP_H[f.crop] < TRAMPLE_MIN_H) continue;
+      for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+        const p = fieldPoint(f, (u * f.len) / 2, (v * f.wid) / 2);
+        x0 = Math.min(x0, p.x); z0 = Math.min(z0, p.z); x1 = Math.max(x1, p.x); z1 = Math.max(z1, p.z);
+      }
+    }
+    if (!Number.isFinite(x0)) { x0 = z0 = 0; x1 = z1 = 1; }
+    const side = Math.max(x1 - x0, z1 - z0) + 4;
+    this.res = Math.max(TRAMPLE_RES, side / TRAMPLE_MAX);
+    this.n = Math.max(2, Math.ceil(side / this.res));
+    const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+    this.x0 = cx - (this.n * this.res) / 2;
+    this.z0 = cz - (this.n * this.res) / 2;
+    this.data = new Uint8Array(this.n * this.n);
+  }
+  /** world size of the mask (m) */
+  get size(): number { return this.n * this.res; }
+  at(x: number, z: number): number {
+    const i = Math.floor((x - this.x0) / this.res), j = Math.floor((z - this.z0) / this.res);
+    return i < 0 || j < 0 || i >= this.n || j >= this.n ? 0 : this.data[j * this.n + i]! / 255;
+  }
+  /** Flatten a soft disc round (x, z). Returns true if anything changed. */
+  stamp(x: number, z: number, r = TRAMPLE_R): boolean {
+    const res = this.res;
+    const ci = (x - this.x0) / res, cj = (z - this.z0) / res, rr = r / res;
+    const i0 = Math.max(0, Math.floor(ci - rr - 1)), i1 = Math.min(this.n - 1, Math.ceil(ci + rr + 1));
+    const j0 = Math.max(0, Math.floor(cj - rr - 1)), j1 = Math.min(this.n - 1, Math.ceil(cj + rr + 1));
+    if (i0 > i1 || j0 > j1) return false;
+    let changed = false;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const d = Math.hypot(i + 0.5 - ci, j + 0.5 - cj) / rr;
+      if (d >= 1.25) continue;
+      const v = Math.round(255 * Math.min(1, Math.max(0, (1.25 - d) / 0.5)));
+      const k = j * this.n + i;
+      if (v > this.data[k]!) { this.data[k] = v; changed = true; }
+    }
+    if (changed) this.live = this.live ? [Math.min(this.live[0], i0), Math.min(this.live[1], j0), Math.max(this.live[2], i1), Math.max(this.live[3], j1)] : [i0, j0, i1, j1];
+    return changed;
+  }
+  /** Let the crop stand up again for `dt` seconds. Returns true if anything changed. */
+  recover(dt: number): boolean {
+    if (!this.live) return false;
+    this.acc += (255 * dt) / TRAMPLE_RECOVER_S;
+    const step = Math.floor(this.acc);
+    if (step < 1) return false;
+    this.acc -= step;
+    const [i0, j0, i1, j1] = this.live;
+    let any = false;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const k = j * this.n + i;
+      const v = this.data[k]!;
+      if (v) { this.data[k] = v > step ? v - step : 0; if (v > step) any = true; }
+    }
+    if (!any) this.live = null;
+    return true;
+  }
+  get trampled(): boolean { return this.live !== null; }
+}
+// ==== GFX-FIELDS-3 end ====

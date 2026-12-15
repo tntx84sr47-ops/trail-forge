@@ -7,6 +7,9 @@
  * GFX-FIELDS-2 (harvest life): stooks stand in rows on the reaped stubble (one instanced mesh, 1 draw in view), poppies and
  * cornflowers grow among the edge stalks and as specks near the crop edges (shader only), and the edge stalks part round
  * the player wading in (uTfPlayer).
+ * GFX-FIELDS-3 (trampled trails): where the hero, a member or a horse waded through a standing crop a lodged lane stays
+ * (paler flattened straw, darker walls, no edge stalks) and stands up again over ~15 min. One R8 mask (TrampleMask) over
+ * the crops, stamped from the hero and WORLD's live trail.dots (read only), uploaded ≤4×/s while it changes; 0 draws.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
@@ -15,7 +18,8 @@ import { waterAt } from '@shared/world/water.ts';
 import { fx } from './fx.ts';
 import { windU } from './wind.ts';
 import { millSite } from './windmill-model.ts';
-import { CROP_COL, CROP_H, fieldLayout, fieldPoint, fieldsOn, FLOWER_SHARE, hash01, MAP_ID, stookSpots, type Field, type FieldEnv, type Stook } from './fields-model.ts';
+import { CROP_COL, CROP_H, cropAt, fieldLayout, fieldPoint, fieldsOn, FLOWER_SHARE, hash01, MAP_ID, stookSpots, TrampleMask, type Field, type FieldEnv, type Stook } from './fields-model.ts';
+import { trail } from './world2/tracks-store.ts';
 
 const CELL = 2;
 
@@ -105,6 +109,11 @@ export function earCards(fields: readonly Field[], heightAt: (x: number, z: numb
   return out;
 }
 
+/** GFX-FIELDS-3: the «nothing trampled» mask (1 texel) while a world has no standing crop. */
+const BLANK = new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat, THREE.UnsignedByteType);
+BLANK.needsUpdate = true;
+const blankMask = (): THREE.DataTexture => BLANK;
+
 /**
  * One stook (unit scale, ~1.4 m tall): eight sheaves in four leaning pairs along local x, butts splayed out on the
  * stubble, heads meeting over the ridge, each with a darker tie band; a dark skirt on the ground stands in for its shadow
@@ -173,13 +182,20 @@ export function stookGeometry(): THREE.BufferGeometry {
 
 export class Fields {
   /** For specs (window.__tfFields). */
-  readonly info = { fields: [] as Field[], hidden: false, gust: 1, ears: 0, stooks: 0, showStooks: true, flowers: true, part: true };
+  readonly info = { fields: [] as Field[], hidden: false, gust: 1, ears: 0, stooks: 0, showStooks: true, flowers: true, part: true, trample: true, trampled: false };
   readonly mesh: THREE.Mesh;
   readonly ears: THREE.InstancedMesh;
   readonly stooks: THREE.InstancedMesh;
   private on: boolean;
   private key = '';
-  private u = { uTfTime: fx.time, uTfWind: windU.dir, uTfStr: windU.str, uTfGust: { value: 1 }, uTfPlayer: { value: new THREE.Vector3(0, -1e4, 0) }, uTfFlowers: { value: 1 } };
+  private u = { uTfTime: fx.time, uTfWind: windU.dir, uTfStr: windU.str, uTfGust: { value: 1 }, uTfPlayer: { value: new THREE.Vector3(0, -1e4, 0) }, uTfFlowers: { value: 1 },
+    uTfTrample: { value: blankMask() as THREE.Texture }, uTfTrBox: { value: new THREE.Vector4(0, 0, 1, 0) } };
+  private mask: TrampleMask | null = null;
+  private trT = 0;
+  private upT = 0;
+  private recT = 0;
+  private dirty = false;
+  private last = 0;
 
   constructor(scene: THREE.Scene, search: string) {
     this.on = fieldsOn(search);
@@ -190,7 +206,7 @@ export class Fields {
         .replace('#include <common>', '#include <common>\nattribute float aWave;\nattribute float aRow;\nattribute float aEdge;\nvarying float vTfWave;\nvarying float vTfRow;\nvarying float vTfEdge;\nvarying vec3 vTfWp;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTfWave = aWave;\nvTfRow = aRow;\nvTfEdge = aEdge;\nvTfWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nfloat tfFieldHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat tfFieldNoise(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f); return mix(mix(tfFieldHash(i), tfFieldHash(i + vec2(1.0, 0.0)), u.x), mix(tfFieldHash(i + vec2(0.0, 1.0)), tfFieldHash(i + vec2(1.0, 1.0)), u.x), u.y); }\nuniform float uTfTime;\nuniform vec2 uTfWind;\nuniform float uTfStr;\nuniform float uTfGust;\nuniform float uTfFlowers;\nuniform vec3 uTfPlayer;\nvarying float vTfWave;\nvarying float vTfRow;\nvarying float vTfEdge;\nvarying vec3 vTfWp;')
+        .replace('#include <common>', '#include <common>\nfloat tfFieldHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat tfFieldNoise(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f); return mix(mix(tfFieldHash(i), tfFieldHash(i + vec2(1.0, 0.0)), u.x), mix(tfFieldHash(i + vec2(0.0, 1.0)), tfFieldHash(i + vec2(1.0, 1.0)), u.x), u.y); }\nuniform float uTfTime;\nuniform vec2 uTfWind;\nuniform float uTfStr;\nuniform float uTfGust;\nuniform float uTfFlowers;\nuniform vec3 uTfPlayer;\nuniform sampler2D uTfTrample;\nuniform vec4 uTfTrBox;\nvarying float vTfWave;\nvarying float vTfRow;\nvarying float vTfEdge;\nvarying vec3 vTfWp;')
         .replace('#include <color_fragment>', `#include <color_fragment>
   {
     // drill rows every 0.55 m, faded out where a pixel spans more than a row (no moire at distance)
@@ -219,6 +235,14 @@ export class Fields {
         if (hh < dens) diffuseColor.rgb = mix(diffuseColor.rgb, tfFieldHash(ci + 9.0) < 0.7 ? vec3(0.46, 0.04, 0.025) : vec3(0.08, 0.13, 0.45), bloom * vis);
       }
     }
+    // trampled lanes: the lodged straw lies flat and pale, the standing crop's wall along the lane is in shadow
+    if (vTfWave > 0.5 && uTfTrBox.w > 0.5) {
+      float tr = texture(uTfTrample, (vTfWp.xz - uTfTrBox.xy) * uTfTrBox.z).r;
+      float flat_ = smoothstep(0.45, 0.8, tr);
+      float wall = smoothstep(0.08, 0.3, tr) * (1.0 - flat_);
+      float streak = 0.88 + 0.24 * tfFieldNoise(vTfWp.xz * vec2(3.0, 0.7) + 11.0);
+      diffuseColor.rgb = mix(diffuseColor.rgb * (1.0 - 0.45 * wall), diffuseColor.rgb * vec3(1.22, 1.12, 0.86) * streak, flat_);
+    }
     // wading in: round the player the crop is pushed apart (dark stalks inside), the bent ears make a paler rim
     if (vTfWave > 0.5) {
       float dp = length(vTfWp.xz - uTfPlayer.xz) * (abs(vTfWp.y - uTfPlayer.y) < 2.5 ? 1.0 : 99.0);
@@ -245,13 +269,18 @@ export class Fields {
     earMat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, this.u);
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float uTfTime;\nuniform vec2 uTfWind;\nuniform float uTfStr;\nuniform vec3 uTfPlayer;\nvarying vec2 vTfUv;\nvarying float vTfSeed;')
+        .replace('#include <common>', '#include <common>\nuniform float uTfTime;\nuniform vec2 uTfWind;\nuniform float uTfStr;\nuniform vec3 uTfPlayer;\nuniform sampler2D uTfTrample;\nuniform vec4 uTfTrBox;\nvarying vec2 vTfUv;\nvarying float vTfSeed;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
   vTfUv = uv;
   vTfSeed = 0.0;
   #ifdef USE_INSTANCING
   {
     vTfSeed = fract(sin(dot(vec2(instanceMatrix[3][0], instanceMatrix[3][2]), vec2(12.9898, 78.233))) * 43758.5453);
+    // a trampled lane through the edge: the stalks there lie flat
+    if (uTfTrBox.w > 0.5) {
+      float tr = textureLod(uTfTrample, (vec2(instanceMatrix[3][0], instanceMatrix[3][2]) - uTfTrBox.xy) * uTfTrBox.z, 0.0).r;
+      transformed.y *= mix(1.0, 0.06, smoothstep(0.35, 0.7, tr));
+    }
     // sway: the top of the stalks follows the wind, a little out of phase per card
     vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
     float ph = uTfTime * (1.6 + 2.0 * uTfStr) + dot(ip.xz, vec2(0.21, 0.17));
@@ -330,6 +359,7 @@ export class Fields {
     if (this.on) {
       scene.add(this.mesh, this.ears, this.stooks);
       (window as unknown as { __tfFields?: unknown }).__tfFields = this.info;
+      (window as unknown as { __tfFieldsTrample?: unknown }).__tfFieldsTrample = (x0: number, z0: number, x1: number, z1: number) => this.trampleLine(x0, z0, x1, z1);
     }
   }
 
@@ -355,7 +385,9 @@ export class Fields {
       this.mesh.geometry = this.info.fields.length ? fieldsGeometry(this.info.fields, (x, z) => game.heightAt(x, z)) : new THREE.BufferGeometry();
       this.buildEars(earCards(this.info.fields, (x, z) => game.heightAt(x, z)));
       this.buildStooks(stookSpots(this.info.fields, st.seed), (x, z) => game.heightAt(x, z));
+      this.buildMask();
     }
+    this.trample(game);
     this.u.uTfGust.value = this.info.gust;
     this.u.uTfFlowers.value = this.info.flowers ? 1 : 0;
     const pp = st.player?.position;
@@ -364,6 +396,67 @@ export class Fields {
     this.mesh.visible = this.info.fields.length > 0 && !this.info.hidden;
     this.ears.visible = this.mesh.visible && this.ears.count > 0;
     this.stooks.visible = this.mesh.visible && this.info.stooks > 0 && this.info.showStooks;
+  }
+
+  private buildMask(): void {
+    const old = this.u.uTfTrample.value;
+    this.mask = this.info.fields.some((f) => CROP_H[f.crop] >= 0.3) ? new TrampleMask(this.info.fields) : null;
+    const m = this.mask;
+    if (m) {
+      const t = new THREE.DataTexture(m.data, m.n, m.n, THREE.RedFormat, THREE.UnsignedByteType);
+      t.magFilter = THREE.LinearFilter;
+      t.minFilter = THREE.LinearFilter;
+      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+      t.unpackAlignment = 1;
+      t.needsUpdate = true;
+      this.u.uTfTrample.value = t;
+      this.u.uTfTrBox.value.set(m.x0, m.z0, 1 / m.size, 0);
+    } else {
+      this.u.uTfTrample.value = blankMask();
+      this.u.uTfTrBox.value.set(0, 0, 1, 0);
+    }
+    if (old !== this.u.uTfTrample.value && old !== BLANK) old.dispose();
+    this.dirty = false;
+  }
+
+  /** Stamp the hero and the family's fresh prints into the mask, let the crop recover, upload ≤4×/s while it changes. */
+  private trample(game: Game): void {
+    const m = this.mask;
+    const now = performance.now() / 1000;
+    const dt = this.last ? Math.min(1, now - this.last) : 0;
+    this.last = now;
+    if (!m) return;
+    this.trT += dt; this.upT += dt; this.recT += dt;
+    if (this.trT >= 0.15 && this.info.trample) {
+      this.trT = 0;
+      const pp = game.state.player?.position;
+      if (pp && cropAt(this.info.fields, pp.x, pp.z) && m.stamp(pp.x, pp.z)) this.dirty = true;
+      for (const d of trail.dots) if (d.a > 0.5 && cropAt(this.info.fields, d.x, d.z) && m.stamp(d.x, d.z)) this.dirty = true;
+    }
+    if (this.recT >= 1) {
+      if (m.recover(this.recT)) this.dirty = true;
+      this.recT = 0;
+    }
+    this.info.trampled = m.trampled;
+    this.u.uTfTrBox.value.w = m.trampled && this.info.trample ? 1 : 0;
+    if (this.dirty && this.upT >= 0.25) {
+      this.upT = 0;
+      this.dirty = false;
+      this.u.uTfTrample.value.needsUpdate = true;
+    }
+  }
+
+  /** For specs: walk a straight lane from (x0, z0) to (x1, z1) through the crops at once. */
+  trampleLine(x0: number, z0: number, x1: number, z1: number): void {
+    const m = this.mask;
+    if (!m) return;
+    const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.3);
+    for (let i = 0; i <= n; i++) {
+      const x = x0 + ((x1 - x0) * i) / n, z = z0 + ((z1 - z0) * i) / n;
+      if (cropAt(this.info.fields, x, z)) m.stamp(x, z);
+    }
+    this.dirty = true;
+    this.upT = 1;
   }
 
   private buildStooks(spots: Stook[], heightAt: (x: number, z: number) => number): void {
