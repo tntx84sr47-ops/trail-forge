@@ -7,15 +7,18 @@
  * kiln in reach (the campfire's smoke, larger). W2: the woodcutters' clearing nearer each village (log piles, a
  * sawbuck with a log, the chopping block in split wood, fresh pale stumps, wood chips on the ground): 5 draws.
  * W3: the bee yard by each village (the skep shelter, log hives, a wattle windbreak: 3 draws) and its bees (one
- * small GPU-animated point cloud per yard in reach). None on Low or battery saver; ?woodcraft=0 off.
+ * small GPU-animated point cloud per yard in reach). W4: the washing place on the river by each village (the landing
+ * with its tub, the line on its forked poles, the washing flapping in the world wind: 3 draws). None on Low or
+ * battery saver; ?woodcraft=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
 import { TreeIndex } from './windthrow-model.ts';
 import { burns } from './burns-model.ts';
-import { BEES, CUT, LAYOUT, WOOD, beeYards, cuttings, hearths, partAt, woodcraftOn, type BeeYard, type Cutting, type Hearth, type WoodEnv } from './woodcraft-model.ts';
-import { woodEnv } from './woodcraft-env.ts';
-import { blockGeometry, freshStumpGeometry, hutGeometry, kilnGeometry, logHiveGeometry, logPileGeometry, sawbuckGeometry, shelterGeometry, stackGeometry, windbreakGeometry } from './woodcraft-art.ts';
+import { BEES, CUT, LAYOUT, WASH, WOOD, beeYards, cuttings, hearths, partAt, washPlaces, woodcraftOn, type BeeYard, type Cutting, type Hearth, type WashPlace, type WoodEnv } from './woodcraft-model.ts';
+import { washEnv, woodEnv } from './woodcraft-env.ts';
+import { blockGeometry, clothGeometry, freshStumpGeometry, hutGeometry, kilnGeometry, landingGeometry, lineGeometry, lineY, logHiveGeometry, logPileGeometry, sawbuckGeometry, shelterGeometry, stackGeometry, windbreakGeometry } from './woodcraft-art.ts';
+import { windU } from './wind.ts';
 import { fx } from './fx.ts';
 import { createSmokeFx } from './campfire-fx.ts';
 
@@ -48,6 +51,10 @@ void main() {
   gl_FragColor = vec4(mix(vec3(0.04, 0.03, 0.0), vec3(0.45, 0.32, 0.02), step(0.0, q.y) * step(abs(q.x), 0.18)), 1.0);
   #include <colorspace_fragment>
 }`;
+
+const CLOTHES = 6;
+/** Washing colours (linear): white linen, faded blue, red, ochre, white, green. */
+const DYES = [[0.85, 0.84, 0.8], [0.22, 0.32, 0.55], [0.55, 0.1, 0.08], [0.6, 0.42, 0.12], [0.8, 0.8, 0.78], [0.2, 0.38, 0.18]];
 
 const rnd = (i: number): number => {
   const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
@@ -91,8 +98,8 @@ export function hearthGroundGeometry(list: readonly { x: number; z: number; yaw:
 export class Woodcraft {
   /** For specs (window.__tfWoodcraft). */
   readonly info = {
-    on: true, reach: 0, hidden: false, trees: 0, hearths: [] as Hearth[], cuttings: [] as Cutting[], yards: [] as BeeYard[],
-    shown: { hearths: 0, smoke: 0, cuttings: 0, stumps: 0, yards: 0, bees: 0 },
+    on: true, reach: 0, hidden: false, trees: 0, hearths: [] as Hearth[], cuttings: [] as Cutting[], yards: [] as BeeYard[], washes: [] as WashPlace[],
+    shown: { hearths: 0, smoke: 0, cuttings: 0, stumps: 0, yards: 0, bees: 0, washes: 0, clothes: 0 },
   };
   private readonly root = new THREE.Group();
   private readonly ground: THREE.Mesh;
@@ -108,6 +115,10 @@ export class Woodcraft {
   private readonly fresh: THREE.InstancedMesh;
   private cuts: Cutting[] = [];
   private yards: BeeYard[] = [];
+  private washes: WashPlace[] = [];
+  private readonly landing: THREE.InstancedMesh;
+  private readonly line: THREE.InstancedMesh;
+  private readonly cloth: THREE.InstancedMesh;
   private readonly shelter: THREE.InstancedMesh;
   private readonly logHive: THREE.InstancedMesh;
   private readonly fence: THREE.InstancedMesh;
@@ -154,7 +165,10 @@ export class Woodcraft {
     this.shelter = new THREE.InstancedMesh(shelterGeometry(), solid, CAP);
     this.logHive = new THREE.InstancedMesh(logHiveGeometry(), solid, CAP * BEES.logHives.length);
     this.fence = new THREE.InstancedMesh(windbreakGeometry(BEES.fenceR, BEES.fenceArc), solid, CAP);
-    for (const m of [this.kiln, this.heap, this.stack, this.hut, this.pile, this.buck, this.block, this.fresh, this.shelter, this.logHive, this.fence]) {
+    this.landing = new THREE.InstancedMesh(landingGeometry(WASH.reach, WASH.width), solid, CAP);
+    this.line = new THREE.InstancedMesh(lineGeometry(WASH.lineLen, WASH.lineBack), solid, CAP);
+    this.cloth = new THREE.InstancedMesh(clothGeometry(), this.clothMat(), CAP * CLOTHES);
+    for (const m of [this.kiln, this.heap, this.stack, this.hut, this.pile, this.buck, this.block, this.fresh, this.shelter, this.logHive, this.fence, this.landing, this.line, this.cloth]) {
       m.count = 0;
       m.frustumCulled = false;
       m.raycast = () => undefined;
@@ -177,6 +191,9 @@ export class Woodcraft {
       this.seed = st.seed;
       this.list = null;
       this.last.reach = -1;
+      const we = washEnv(st);
+      this.washes = we ? washPlaces(we, st.seed) : [];
+      this.info.washes = this.washes;
     }
     this.syncTrees();
     if (this.env && this.trees && !this.list) {
@@ -213,6 +230,30 @@ export class Woodcraft {
     this.last.reach = -1;
   }
 
+  /** W4: the washing flaps downwind from the line: the lower edge swings most, with a fast flutter. */
+  private clothMat(): THREE.MeshStandardMaterial {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { uTfTime: fx.time, uTfWind: windU.dir, uTfStr: windU.str, uTfGust: windU.gust });
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uTfTime;\nuniform vec2 uTfWind;\nuniform float uTfStr;\nuniform float uTfGust;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  {
+    mat3 im = mat3(instanceMatrix);
+    vec3 wl = transpose(im) * vec3(uTfWind.x, 0.0, uTfWind.y) / dot(im[0], im[0]);
+    float ph = instanceMatrix[3].x * 0.71 + instanceMatrix[3].z * 0.53;
+    float h = clamp(-transformed.y / 0.6, 0.0, 1.0);
+    float swing = (0.15 + 0.5 * uTfStr + 0.3 * uTfGust) * h;
+    transformed += wl * swing * (0.6 + 0.4 * sin(uTfTime * 1.7 + ph));
+    transformed.z += h * (0.04 + 0.08 * uTfStr) * sin(uTfTime * 7.0 + transformed.x * 9.0 + ph);
+  }
+  #endif`);
+    };
+    m.customProgramCacheKey = () => 'tf-woodcraft-cloth';
+    return m;
+  }
+
   /** The i-th bee cloud (one draw; geometry and material shared). */
   private beeCloud(i: number): THREE.Points {
     let p = this.bees[i];
@@ -245,7 +286,8 @@ export class Woodcraft {
     const near = (this.list ?? []).filter((q) => Math.hypot(q.x - cam.x, q.z - cam.z) <= reach).slice(0, CAP);
     const nearC = this.cuts.filter((q) => Math.hypot(q.x - cam.x, q.z - cam.z) <= reach).slice(0, CAP);
     const nearY = this.yards.filter((q) => Math.hypot(q.x - cam.x, q.z - cam.z) <= reach).slice(0, CAP);
-    const sk = [...near, ...nearC, ...nearY].map((q) => `${q.x.toFixed(1)},${q.z.toFixed(1)}`).join('|');
+    const nearW = this.washes.filter((q) => Math.hypot(q.x - cam.x, q.z - cam.z) <= reach).slice(0, CAP);
+    const sk = [...near, ...nearC, ...nearY, ...nearW].map((q) => `${q.x.toFixed(1)},${q.z.toFixed(1)}`).join('|');
     if (sk === this.shownKey) return;
     this.shownKey = sk;
     this.ground.geometry.dispose();
@@ -310,6 +352,39 @@ export class Woodcraft {
       bee.visible = true;
     }
     for (let i = nbz; i < this.bees.length; i++) this.bees[i]!.visible = false;
+    let nw = 0, ncl = 0;
+    for (const q of nearW) {
+      const v = 0.9 + 0.2 * q.tint;
+      this.dummy.position.set(q.x, q.bank + 0.05, q.z);
+      this.dummy.rotation.set(0, q.yaw, 0);
+      this.dummy.scale.setScalar(1);
+      this.dummy.updateMatrix();
+      this.landing.setMatrixAt(nw, this.dummy.matrix);
+      this.landing.setColorAt(nw, this.col.setRGB(v, v, v));
+      // the line's foot: the lower of its two poles' ground
+      const p0 = partAt(q, -WASH.lineLen / 2, -WASH.lineBack), p1 = partAt(q, WASH.lineLen / 2, -WASH.lineBack);
+      const gy = Math.min(h(p0.x, p0.z), h(p1.x, p1.z)) - 0.05;
+      this.dummy.position.set(q.x, gy, q.z);
+      this.dummy.updateMatrix();
+      this.line.setMatrixAt(nw, this.dummy.matrix);
+      this.line.setColorAt(nw++, this.col.setRGB(v, v, v));
+      for (let k = 0; k < CLOTHES; k++) {
+        if (rnd(q.x * 3 + k) < 0.15) continue;
+        const lx = -WASH.lineLen / 2 + 0.45 + ((WASH.lineLen - 0.9) * k) / (CLOTHES - 1);
+        const p = partAt(q, lx, -WASH.lineBack);
+        this.dummy.position.set(p.x, gy + lineY(lx, WASH.lineLen) - 0.01, p.z);
+        this.dummy.rotation.set(0, q.yaw, 0);
+        const sz = 0.55 + 0.4 * rnd(q.z + k * 7);
+        this.dummy.scale.set(sz, 0.7 + 0.8 * rnd(q.x + k * 5), 1);
+        this.dummy.updateMatrix();
+        this.cloth.setMatrixAt(ncl, this.dummy.matrix);
+        const d = DYES[Math.floor(rnd(q.x + q.z + k * 13) * DYES.length)]!;
+        this.cloth.setColorAt(ncl++, this.col.setRGB(d[0]!, d[1]!, d[2]!));
+      }
+    }
+    this.landing.count = nw;
+    this.line.count = nw;
+    this.cloth.count = ncl;
     this.shelter.count = ny;
     this.fence.count = ny;
     this.logHive.count = nl;
@@ -367,10 +442,10 @@ export class Woodcraft {
     this.heap.count = nh;
     this.stack.count = ns;
     this.hut.count = nu;
-    for (const m of [this.kiln, this.heap, this.stack, this.hut, this.pile, this.buck, this.block, this.fresh, this.shelter, this.logHive, this.fence]) {
+    for (const m of [this.kiln, this.heap, this.stack, this.hut, this.pile, this.buck, this.block, this.fresh, this.shelter, this.logHive, this.fence, this.landing, this.line, this.cloth]) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
-    this.info.shown = { hearths: near.length, smoke: nsm, cuttings: nearC.length, stumps: nf, yards: nearY.length, bees: nbz };
+    this.info.shown = { hearths: near.length, smoke: nsm, cuttings: nearC.length, stumps: nf, yards: nearY.length, bees: nbz, washes: nw, clothes: ncl };
   }
 }
