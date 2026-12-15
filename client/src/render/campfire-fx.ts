@@ -127,7 +127,7 @@ void main(){
 }`;
 
 const SMOKE_FRAG = /* glsl */ `
-uniform float uLight;
+uniform float uLight, uAlpha;
 varying float vA, vLife, vRot, vSeed;
 ${NOISE}
 void main(){
@@ -136,7 +136,7 @@ void main(){
   q = mat2(c, s, -s, c)*q;
   float n = tfF(q*3.2 + vSeed);
   float d = length(q)*2. + (n - .5)*.85;
-  float a = (1. - smoothstep(.05, 1., d))*vA*.36;
+  float a = min(.9, (1. - smoothstep(.05, 1., d))*vA*.36*uAlpha);
   if (a < .004) discard;
   vec3 col = mix(vec3(.36,.33,.31), vec3(.74,.74,.76), smoothstep(0., .6, vLife))*uLight;
   col += vec3(.55,.2,.04)*(1. - smoothstep(0., .3, vLife))*(1.2 - uLight);
@@ -190,7 +190,7 @@ function flameMesh(): THREE.Mesh {
   return m;
 }
 
-function particles(name: string, count: number, salt: number, vert: string, frag: string, additive: boolean, sphere: THREE.Sphere, scale: number): THREE.Points {
+function particles(name: string, count: number, salt: number, vert: string, frag: string, additive: boolean, sphere: THREE.Sphere, scale: number, alpha = 1): THREE.Points {
   let geo = pointGeo.get(name);
   if (!geo) {
     geo = new THREE.BufferGeometry();
@@ -199,12 +199,12 @@ function particles(name: string, count: number, salt: number, vert: string, frag
     geo.boundingSphere = sphere;
     pointGeo.set(name, geo);
   }
-  const key = `${name}@${scale}`;
+  const key = `${name}@${scale}@${alpha}`;
   let mat = pointMat.get(key);
   if (!mat) {
     // one material per (kind, scale): same GLSL → three reuses the compiled program; only uScale differs
     mat = new THREE.ShaderMaterial({
-      uniforms: { uTime: shared.uTime, uPx: shared.uPx, uLight: shared.uLight, uScale: { value: scale } },
+      uniforms: { uTime: shared.uTime, uPx: shared.uPx, uLight: shared.uLight, uScale: { value: scale }, uAlpha: { value: alpha } },
       vertexShader: vert,
       fragmentShader: frag,
       transparent: true,
@@ -231,6 +231,14 @@ export function createFireFx(scale = 1): THREE.Group {
   g.add(flameMesh(), embers, smoke);
   g.scale.setScalar(scale);
   return g;
+}
+
+/** GFX-WOODCRAFT: the campfire's smoke alone (1 draw) at `scale` and `alpha` × its density, for a charcoal kiln. */
+export function createSmokeFx(scale = 1, alpha = 1): THREE.Points {
+  const smoke = particles('campfire-smoke', SMOKE_COUNT, 23, SMOKE_VERT, SMOKE_FRAG, false, new THREE.Sphere(new THREE.Vector3(0.6, 3, 0), 3.4), scale, alpha);
+  smoke.renderOrder = 1;
+  smoke.scale.setScalar(scale);
+  return smoke;
 }
 
 function charLogs(): THREE.Mesh {
