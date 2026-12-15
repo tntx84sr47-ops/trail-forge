@@ -1,0 +1,60 @@
+/**
+ * GFX-WILDSIGNS S1 (client/src/render/wildsigns-model.ts + wildsigns-env.ts, no three import): a beaver site sits on a
+ * calm reach of a calm stream (never the Ridge run), clear of bridges, roads, the lake and every keep circle; its lodge
+ * is upstream of the dam on one bank, its gnawed stumps on that bank on dry ground, its felled trunk lies toward the
+ * water; the same world gives the same site.
+ */
+import { describe, expect, it } from 'vitest';
+import { createGame } from '../shared/index.ts';
+import { BEAVER, beaverSites, wildsignsOn } from '../client/src/render/wildsigns-model.ts';
+import { gradeAt, riverAtS } from '../client/src/render/riverbanks-model.ts';
+import { wildEnv } from '../client/src/render/wildsigns-env.ts';
+
+function env(seed: number) {
+  const g = createGame({ seed, worldV: 2, mapId: 'moontrail' } as never);
+  g.tick(0.25);
+  return wildEnv(g.state)!;
+}
+
+describe('GFX-WILDSIGNS S1: beaver works', () => {
+  for (const seed of [1, 42, 7]) {
+    it(`seed ${seed}: a dam on a calm reach, the lodge upstream, stumps on its bank`, () => {
+      const e = env(seed);
+      const sites = beaverSites(e);
+      expect(sites.length).toBeGreaterThanOrEqual(1);
+      expect(new Set(sites.map((s) => s.river)).size).toBe(sites.length); // one per river
+      for (const b of sites) {
+        expect(BEAVER.rivers).toContain(b.river);
+        const r = e.rivers.find((q) => q.id === b.river)!;
+        for (let q = -BEAVER.span; q <= BEAVER.span; q += BEAVER.step) expect(gradeAt(r, b.s + q)).toBeLessThanOrEqual(BEAVER.maxGrade);
+        for (const br of e.bridges) expect(Math.hypot(br.x - b.x, br.z - b.z)).toBeGreaterThanOrEqual(BEAVER.clear);
+        for (const k of e.keep) expect(Math.hypot(k.x - b.x, k.z - b.z)).toBeGreaterThanOrEqual(k.r + BEAVER.clear);
+        expect(e.road(b.x, b.z)).toBe(false);
+        expect(e.inLake!(b.x, b.z)).toBe(false);
+        // the lodge: upstream of the dam (against the flow), at the water's edge on the chosen bank
+        const tx = Math.sin(b.flow), tz = Math.cos(b.flow);
+        expect((b.lodge.x - b.x) * tx + (b.lodge.z - b.z) * tz).toBeLessThan(-BEAVER.lodgeUp * 0.6);
+        const l = riverAtS(r, b.s - BEAVER.lodgeUp);
+        expect(((b.lodge.x - l.x) * l.tz - (b.lodge.z - l.z) * l.tx) * b.side).toBeGreaterThan(r.width / 2 - 0.5);
+        // the stumps: on the lodge's bank, dry ground, apart
+        expect(b.stumps.length).toBeGreaterThan(4);
+        for (const s of b.stumps) {
+          const p = riverAtS(r, b.s - BEAVER.lodgeUp);
+          expect(((s.x - p.x) * p.tz - (s.z - p.z) * p.tx) * b.side).toBeGreaterThan(0);
+          expect(e.ok(s.x, s.z)).toBe(true);
+          expect(Math.hypot(s.x - b.lodge.x, s.z - b.lodge.z)).toBeGreaterThanOrEqual(BEAVER.stumpMin);
+          for (const o of b.stumps) if (o !== s) expect(Math.hypot(o.x - s.x, o.z - s.z)).toBeGreaterThanOrEqual(1.6);
+        }
+        expect(b.log.len).toBeGreaterThanOrEqual(5);
+      }
+      expect(beaverSites(env(seed))).toEqual(sites);
+    });
+  }
+
+  it('reach per quality; ?wildsigns=0', () => {
+    expect(BEAVER.reach.low).toBe(0);
+    expect(BEAVER.reach.medium!).toBeLessThan(BEAVER.reach.high!);
+    expect(wildsignsOn('?wildsigns=0')).toBe(false);
+    expect(wildsignsOn('')).toBe(true);
+  });
+});
