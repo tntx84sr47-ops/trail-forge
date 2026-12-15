@@ -371,8 +371,7 @@ What cost time
 
 - **GFX-14 (cart load) took one code pass.** The cart's frame (bed top, board tops) came straight from builds.ts `makeBoxes('cart')` and buildables.json, and the real `cartLoad`/`hitchCart` commands drove the e2e. The towed-cart case ("does the load follow?") passed first time because the view reads the build every frame instead of caching a position.
 - **One real design fix came from looking at the shot, not from a test**: with several kinds filled layer by layer, the heaviest kind lay hidden under the others, so a mixed cart looked like wood only. Kinds now keep their own section along the bed. Lesson: for "show what is inside", a unit test should assert *visibility from above* (top-most piece per kind), not only counts.
-- **My merge helper hurt two coord PRs before they reached main** (a false marker alarm, then a resolver that dropped another lane's 2 FEEDBACK lines and left a stray `<<<<<<< HEAD`). Nothing broken reached main. The helper now takes upstream's file and re-appends only my own added lines.
-- **The union merge driver duplicates a line edited after the PR was opened** ("(#PR)" → "(#1664)"): both versions survive a rebase. Fix: write the PR number before the first push, or never edit an appended line, only add one.
+- **My merge helper hurt two coord PRs before they reached main** (a false marker alarm, then a resolver that dropped another lane's 2 FEEDBACK lines and left a stray `- **The union merge driver duplicates a line edited after the PR was opened** ("(#PR)" → "(#1664)"): both versions survive a rebase. Fix: write the PR number before the first push, or never edit an appended line, only add one.
 
 1. **Number-first PR flow for coord lines**: open the PR as a draft with a placeholder body first, then write HANDOFF with the real number in the first commit. This removes the "(#PR)" edit commit and the union duplicate.
 2. **One `?shots=1` flag (LEAD/Grok)** that hides toasts, PWA hint, quest card and story card at once, and freezes wandering animals near the camera. Four graphics specs in a row needed the same 3 workarounds.
@@ -982,3 +981,28 @@ What cost time
 2. **ITEMS: make these places useful.** Charcoal from the kilns, firewood from the split heap, honey and wax from the bee yard: first trades and fuel near home for the 9-year-old.
 3. **A shared «site placer»** (ring round a village, part list, clear of keep circles, trees and other sites) would cut each new village prop to the art alone. woodcraft-model.ts is close to that now.
 4. **Next (mine):** keep adding the human layer round the villages: a quarry face at the Ridge village, washing places on the river, hay meadows with stooks being turned.
+
+## 2026-12-15 — WORLD claude3: feedback on MAP-REAL-17 (#1789, close-up on the family v1 map)
+**What went well:** the v1 kid map already drew through a window (`kidV1View`), so the ×4 close-up was a new window plus the house footprints from MAP-REAL-15 — about 60 lines. Sharing `map-buildings.ts` between v1 and v2 kept the two maps looking the same.
+**What slowed us:** (1) the adult v1 map is hidden under webdriver unless `?world=1` — an hour lost before I found `canSwitchWorld`. (2) Three e2e spec names typed from memory were silently skipped by Playwright («No tests found» is easy to miss in a long list). (3) Story chats still swallow the first map taps in slow runs.
+**Proposals to reach the goal faster:**
+1. **A shared CloseView module** (window, slide, pinch, back-to-me) used by both maps — the v1 and v2 code paths now repeat ~40 lines.
+2. **`?nostory=1` test flag** (LIVEOPS/Grok): skip story chats in e2e; every lane writes its own «Skip all» retry loop today.
+3. **`npm run e2e:list`** printing real spec names, and make the runner fail on an unknown spec path.
+4. **Next (mine):** the family's own camp (tent, fire, walls, workbench) as footprints on the close-up, and a tap on a house to see what it is.
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W104 WET-STEPS (#1786)
+- **Joining existing layers through a tiny pure store** (`wet-feet.ts`: the drawn puddles go to the print layer, its splashes come back) gave puddle splashes and wet prints for every walker (hero, family, horses, cart) with no hot-file line and no new draw call while dry. The same pattern served the minimap trail (W95) and the tracks chip (W96). It is now my default for cross-layer effects.
+- **Badly: "the prints are there" was not "the prints are visible".** The stats said 8 wet prints on the first run; the shot showed almost nothing (a near-black print at 0.55 alpha on a dark brown road). It took 3 rounds (bigger, alpha ×1.5, a lower camera) before the shot proved it. Every visual stage this session went the same way.
+- **Badly: the dev server again.** `setsid nohup … & disown` also died between tool calls. Only a tracked background task (`run_in_background`) kept vite alive, and I stop it at the end.
+1. **A visibility check, not a human squint:** a helper that renders the frame with a layer on and off (`?layer=0` toggled live) and measures the pixel difference inside the target's screen box. "Visible" becomes a number in the e2e, and the 3 rounds of guessing become 1.
+2. **Start every visual stage with the camera framing.** Pick the shot first (above or low, aim past the target, followers sent away), then code. Half my rounds were framing, not the effect.
+3. **The family plays v1.** Many realism layers (puddles, fields, homesteads, places) are v2-only, so the family will not see them. A v1 port of each, where it makes sense, is the fastest visible win (W105 claimed below).
+- W105 PUDDLES-V1 (claimed below): puddles on the family's v1 world too, in the low flat hollows round the camp and in the villages, on the drawn ground.
+## 2026-12-15 — COMBAT (claude5): MAP-WILD-2
+- **Small, sharp follow-up**: three pieces (live card line, minimap rim, night pill contrast) in one PR, each found from the previous stage's shots and «known limits». The «known limits» list in each PR is a ready queue for the next stage.
+- **The spawner already tagged mobs with their zone** (`m.zone`), so «Out there now: wolves ×2» was one filter. Reading the existing sim before adding state saved a save-format change.
+- **Twice a FEEDBACK.md append conflicted with another lane in the same minute.** It is append-only but not in `.gitattributes` `merge=union` (HANDOFF / inbox / REGISTRY are). My script now union-merges it; the repo rule should too.
+- **The minimap's wooden frame covers the canvas edge**: anything drawn at the rim is hidden. Draw ~7 % inside.
+1. **Add `coord/FEEDBACK.md merge=union` to `.gitattributes`** (LEAD, 1 line): every lane appends there after every stage now.
+2. **A «known limits» → next-stage habit**: end each PR with 2–4 honest limits; the next stage of that lane starts there. It kept this lane's stages small and visible.
+3. **The minimap draw area**: a shared constant `MINIMAP_SAFE_R = 0.43 * w` in the HUD (hot file, LEAD) would stop every lane from rediscovering the frame.

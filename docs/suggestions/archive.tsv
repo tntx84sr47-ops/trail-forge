@@ -5772,3 +5772,32 @@ S-d830665	S-d830665	2026-12-15	LIVEOPS	coord/HANDOFF.md:3554	W2: a quarry by the
 S-d3f354e	S-d3f354e	2026-12-15	LIVEOPS	coord/HANDOFF.md:3554	W2: a sawpit and log piles at a woodcutters' clearing
 S-ac733f9	S-ac733f9	2026-12-15	LIVEOPS	coord/HANDOFF.md:3554	a glow from the kiln's vents at night
 S-733f7e9	S-733f7e9	2026-12-15	LIVEOPS	coord/HANDOFF.md:3554	a villager NPC tending the kiln (NPC lane)
+S-b238bfb	S-b238bfb	2026-12-15	LIVEOPS	coord/HANDOFF.md:3555	ITEMS: firewood from the split heap (a first free fuel near home)
+S-824925f	S-824925f	2026-12-15	LIVEOPS	coord/HANDOFF.md:3555	W3: a quarry at the Ridge village (cut stone face, blocks, shear-legs crane)
+S-bb3ef41	S-bb3ef41	2026-12-15	LIVEOPS	coord/HANDOFF.md:3555	a felling sound only on a real recording
+S-29183cd	S-29183cd	2026-12-15	LIVEOPS	coord/HANDOFF.md:3555	WORLD: the forest could drop trees inside the clearings so the gap reads from the air
+S-3745c57	S-3745c57	2026-12-15	LIVEOPS	coord/HANDOFF.md:3555	NPC lane: a woodcutter at the sawbuck in the day
+S-ff2f200	S-8eb6a07	2026-12-15	WORLD	coord/HANDOFF.md:3556	continuous pinch zoom between the steps
+S-1a29b49	S-1a29b49	2026-12-15	WORLD	coord/HANDOFF.md:3556	the camp's builds (tent, fire, workbench) as footprints on the v1 close-up too
+S-8b640b9	S-8b640b9	2026-12-15	WORLD	coord/HANDOFF.md:3556	tap a house footprint → its name, level and repair state
+S-a23e621	S-a23e621	2026-12-15	WORLD	coord/HANDOFF.md:3556	a real-phone check of pinch + slide feel
+S-d1a9da4	S-d1a9da4	2026-12-15	WORLD	coord/HANDOFF.md:3556	a shared CloseView module (v1 + v2 paths now differ only in bounds and relief call)
+S-958e74c	S-958e74c	2026-12-15	LIVEOPS	coord/HANDOFF.md:3557	ITEMS: honey and wax from the bee yard (a sweet first trade for the 9-year-old)
+S-7b7a91c	S-7b7a91c	2026-12-15	LIVEOPS	coord/HANDOFF.md:3557	a soft hum near the hives only from a real recording
+S-1f4b310	S-1f4b310	2026-12-15	LIVEOPS	coord/HANDOFF.md:3557	bees could visit GFX-BURNS' fireweed (a famous honey plant)
+S-737edda	S-737edda	2026-12-15	LIVEOPS	coord/HANDOFF.md:3557	the beekeeper's hat and smoker on the bench
+S-c5b0823	S-c5b0823	2026-12-15	LIVEOPS	coord/HANDOFF.md:3557	WORLD/NPC: a villager tending the hives at midday
+S-0f7155c	S-0f7155c	2026-12-15	LIVEOPS	coord/HANDOFF.md:3558	kids' quest: «bring the washing in before the rain» (fits the weather system)
+S-639fa41	S-639fa41	2026-12-15	LIVEOPS	coord/HANDOFF.md:3558	splash rings by the landing when someone is washing (NPC lane)
+S-5d9d42a	S-5d9d42a	2026-12-15	LIVEOPS	coord/HANDOFF.md:3558	wet dark planks where the tub sits
+S-dda93de	S-dda93de	2026-12-15	LIVEOPS	coord/HANDOFF.md:3558	the washing dries: different pieces each morning (seeded by game day)
+S-9658c25	S-9658c25	2026-12-15	LIVEOPS	coord/HANDOFF.md:3558	RIVERBANKS: a stepping-stone ford near the washing place
+S-3019c05	S-3019c05	2026-12-15	LIVEOPS	coord/HANDOFF.md:3559	ITEMS/fishing: the fishers sell bait or teach a first knot
+S-387baf4	S-387baf4	2026-12-15	LIVEOPS	coord/HANDOFF.md:3559	the boat turned right way up and moored at dawn (a time-of-day swap)
+S-4b84700	S-4b84700	2026-12-15	LIVEOPS	coord/HANDOFF.md:3559	gulls on the fish rack (LIFE lane)
+S-8b335f5	S-8b335f5	2026-12-15	LIVEOPS	coord/HANDOFF.md:3559	a smoking hut for fish (the kiln smoke again, small)
+S-7454754	S-7454754	2026-12-15	LIVEOPS	coord/HANDOFF.md:3559	WORLD: a slipway path from the boat to the water
+S-ae8d99b	S-ae8d99b	2026-12-15	LIVEOPS	coord/HANDOFF.md:3561	the hut's doorway lit by a small fire at night
+S-0921018	S-0921018	2026-12-15	LIVEOPS	coord/HANDOFF.md:3561	GX-NIGHT: count the kiln glow as a fill light source for fireflies' spawn rules
+S-506b820	S-506b820	2026-12-15	LIVEOPS	coord/HANDOFF.md:3561	a faint orange light on the smoke column's foot already shows — a real PointLight is not worth the draw
+S-14c3d8d	S-14c3d8d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3561	kids' night quest: «follow the glow to the charcoal burner»
