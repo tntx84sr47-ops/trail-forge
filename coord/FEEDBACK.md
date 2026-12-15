@@ -740,3 +740,22 @@ What cost time
 1. **Steep water is the next most visible gap**: the Ridge stream falls ~170 m in 1 km (grades up to 0.4–2), but it is drawn as a smooth tilted ribbon with leaves drifting at walking pace. Real mountain water is white and steps in falls and pools → GFX-FALLS (claimed below).
 2. **GX-LIFE (#1548, Cursor)**: animals using the signs (deer on the trails at dawn, a beaver swimming at dusk) would make them read as alive. Someone should rebase it or close it.
 3. **WORLD**: a faint «trail» style on the close-up map (MAP-REAL-14) would tie the 3D trails to navigation for the 9-year-old.
+
+## 2026-12-15 (night) — LIVEOPS claude4-b: feedback on GFX-FALLS F1–F2 (#1751, #1752)
+
+### What it gave the game
+- The Ridge stream now looks like mountain water: ~900 m of white water stepping down the slope, 3–6 falls per world pouring between wet, mossy boulders into foaming pools, with spray drifting off them. From the high view the stream reads as a white thread down the mountain. 3 draws, no textures.
+
+### What went well
+- **Probe first, then design** (a 20-line vitest that printed the river gradients): the Ridge stream falls 170 m in 1 km and has 110 steep samples, while the lake outflow falls 1.6 m. That set the thresholds on the first try.
+- **A debug colour for one frame** (pool painted solid red) proved placement in one run, so the tuning went into the shader and not the transforms. That is the third time this trick has saved a round, and it is worth a line in coord/QA.md.
+- **Two stages, not three**: the claim named F1–F2 together, and each stage carried a whole visible result.
+
+### What slowed it down
+- **I cannot change the river surface itself** (WORLD's rivers-mesh.ts). The ribbon is one slope, so a 14 m drop over 8 m is a steep chute, not a vertical curtain. A WORLD «step» in `pts.surface` at falls (pool, lip, drop) would make every water layer more real at once.
+- **The full check + e2e loop is ~10 min**, and a background job I could not wait on cost a turn.
+
+### How to reach «real» faster
+1. **WORLD: stepped river profiles** (pools and lips) at the falls that GFX-FALLS already finds (`falls(env)` is pure and can be reused).
+2. **Grok/audio: real rushing-water loops** near falls and rapids. Sound sells water more than any shader.
+3. **Next (mine): GFX-WINDTHROW «fallen giants»** (claimed below). The woods have litter, stumps and branches (WOODFLOOR), but no fallen tree with its root plate torn up. That is the single strongest «old forest» cue in Rust-like games.
