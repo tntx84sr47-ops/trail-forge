@@ -5445,3 +5445,18 @@ S-25d7ce1	S-25d7ce1	2026-12-15	LIVEOPS	coord/HANDOFF.md:3439	Saving the mask is 
 S-40b559e	S-40b559e	2026-12-15	WORLD	coord/HANDOFF.md:3440	the same crumbs on the v2 map
 S-8586c95	S-8586c95	2026-12-15	WORLD	coord/HANDOFF.md:3440	keep the trail in the session save so a reload keeps it
 S-770d445	S-770d445	2026-12-15	WORLD	coord/HANDOFF.md:3440	a «🏕 back to camp» button on the child map that walks the crumbs backwards
+S-e6e92ca	S-e6e92ca	2026-12-15	WORLD	coord/HANDOFF.md:3446	GFX-LANDMARKS / LAIR-ART landmarks as tiny map symbols the same way (lighthouse, mangroves)
+S-e41e179	S-e41e179	2026-12-15	WORLD	coord/HANDOFF.md:3446	harvested (stubble/stooks) fields shown hatched when GFX-FIELDS-2 harvest state changes
+S-0fcd4b9	S-0fcd4b9	2026-12-15	WORLD	coord/HANDOFF.md:3446	a «Fields» region-arrival line
+S-6d6d767	S-6d6d767	2026-12-15	WORLD	coord/HANDOFF.md:3446	the mill as a tap target on the child map (walk there)
+S-5dbc907	S-5dbc907	2026-12-15	WORLD	coord/HANDOFF.md:3446	share one `mapSymbol(ctx, kind, x, y, r)` helper for all small map symbols
+S-821c28e	S-821c28e	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3447	the same look for Adam's held tool and remote players' tools (needs their instance in the room slice)
+S-e1d27a4	S-e1d27a4	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3447	worn armour / clothes on the hero rig by the same rule (gear sockets)
+S-9eaeb2a	S-9eaeb2a	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3447	a short spark glint on the legendary head when a gather cycle lands
+S-0d717de	S-0d717de	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3447	the hotbar icon could take the same tint for one-glance reading
+S-71390e9	S-71390e9	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3447	repair could play a quick "polish" shine on the held tool
+S-e9d7917	S-e9d7917	2026-12-15	LIVEOPS	coord/HANDOFF.md:3448	WORLD: make the jetty deck walkable (like the ferry piers) so a child can fish from its end
+S-c0f60d8	S-c0f60d8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3448	Next stages L2 Meadow, L3 Pinewood + Ridge, L4 Warm Coast in this same file set (queued, my lane)
+S-98e94df	S-98e94df	2026-12-15	LIVEOPS	coord/HANDOFF.md:3448	The map screen could draw a tiny icon per landmark (map owner; placeSpots() is pure)
+S-35de964	S-35de964	2026-12-15	LIVEOPS	coord/HANDOFF.md:3448	The discovery markers (red flag + basket) could hide once the place has its landmark, so the place reads as itself
+S-8fcd351	S-8fcd351	2026-12-15	LIVEOPS	coord/HANDOFF.md:3448	Marta's table is the natural spot for the family picnic scene (story lane)
