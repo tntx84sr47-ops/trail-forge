@@ -64,7 +64,7 @@ describe('GFX-QUARRY', () => {
     const { e } = env(1);
     const flat = { ...e, height: () => 10 };
     expect(quarryYaw(flat, e.villages[0]!.x + 120, e.villages[0]!.z)).toBeNull();
-    const q = { village: 'x', x: 0, z: 0, yaw: 0, faceH: 5, tint: 0.3 };
+    const q = { village: 'x', x: 0, z: 0, yaw: 0, faceH: 5, tint: 0.3, burning: false };
     expect(rockTop(q, 0, -1)).toBeNaN();
     expect(rockTop(q, 0, 0.5)).toBeGreaterThan(5 * QUARRY.bench * 0.7);
     expect(rockTop(q, 0, QUARRY.benchD + 0.5)).toBeGreaterThan(rockTop(q, 0, 0.5));
@@ -72,6 +72,26 @@ describe('GFX-QUARRY', () => {
     expect(rockTop(q, 0, QUARRY.benchD + 10)).toBeLessThan(5 - 3.5);
     // the sides are lower than the middle
     expect(rockTop(q, QUARRY.width / 2 - 0.1, QUARRY.benchD + 0.5)).toBeLessThan(rockTop(q, 0, QUARRY.benchD + 0.5));
+  });
+
+  it('Q2: a lime kiln beside every face on good ground, about two in three of them firing', () => {
+    let all = 0, firing = 0, bad = 0;
+    for (const seed of [1, 42, 777, 5, 9]) {
+      const { e, seed: s2 } = env(seed);
+      for (const q of quarries(e, s2)) {
+        all++;
+        if (q.burning) firing++;
+        for (const part of [QUARRY.kiln, QUARRY.lime, QUARRY.brush]) {
+          const p = partAt(q, part.x, part.z);
+          if (!e.ok(p.x, p.z)) bad++;
+        }
+        // beside the face, not in front of it: clear of its width
+        if (Math.abs(QUARRY.kiln.x) < QUARRY.width / 2 + 2) bad++;
+      }
+    }
+    expect(bad).toBe(0);
+    expect(firing).toBeGreaterThan(all * 0.3);
+    expect(firing).toBeLessThan(all);
   });
 
   it('?quarry=0 turns it off', () => {
