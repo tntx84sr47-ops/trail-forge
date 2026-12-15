@@ -10,6 +10,8 @@ import type { Game } from '@shared/types.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { waterAt } from '@shared/world/water.ts';
 import { piers } from '@shared/world/docks.ts';
+import { fieldLayout, insideField } from './fields-model.ts';
+import { millSite } from './windmill-model.ts';
 import { placeParts } from './places-art.ts';
 import { placesOn, placeSpots, type PlaceEnv, type PlaceSpot } from './places-model.ts';
 
@@ -66,6 +68,10 @@ export class Places {
       heightAt: (x, z) => w.heightAt(x, z), roadAt: (x, z) => w.roadAt(x, z), water: (x, z) => wet(x, z).kind !== 'dry',
       villages: w.villages, poi: w.poi, lake: c.lake, piers: piers(st, c) ?? [],
     };
+    // GFX-FIELDS: keep the Meadow crops clear (the same layout fields.ts draws)
+    const mill = st.mapId === 'moontrail' ? millSite(env) : null;
+    const fields = mill || st.mapId === 'moontrail' ? fieldLayout({ ...env, regionAt: (x, z) => w.regionAt(x, z) }, st.seed, mill) : [];
+    env.blocked = (x, z) => (!!mill && Math.hypot(x - mill.x, z - mill.z) < 14) || fields.some((f) => insideField(f, x, z, 1));
     this.info.spots = placeSpots(env, st.mapId);
     const g = (x: number, z: number) => game.heightAt(x, z);
     for (const s of this.info.spots) {
