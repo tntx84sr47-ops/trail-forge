@@ -7,6 +7,7 @@
 import type { Game } from '@shared/index.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { frameView, type MapBox, type MapView } from '@shared/world/map-walk.ts';
+import { drawBuildings } from './map-buildings'; // MAP-REAL-17
 
 /** The view of a v1 world: villages, camp and the lake with a margin (the whole ±800 play square is mostly empty). */
 export function kidV1View(g: Game): MapView {
@@ -30,6 +31,7 @@ export function drawKidV1Base(
   villageName: (id: string) => string,
   campLabel: string,
   relief: HTMLCanvasElement | null = null, // MAP-REAL-2: the realistic relief of this view (built in the background)
+  plan = false, // MAP-REAL-17: the close-up — real house footprints instead of the 🏘️ sign
 ): void {
   const { cx, cz, half } = view;
   const x0 = cx - half;
@@ -41,7 +43,7 @@ export function drawKidV1Base(
     ctx.drawImage(relief, 0, 0, ctx.canvas.width, ctx.canvas.height);
   } else drawFlatShade(ctx, g, view);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  labelsV1(ctx, g, x0, z0, side / (2 * half), side, villageName, campLabel);
+  labelsV1(ctx, g, x0, z0, side / (2 * half), side, villageName, campLabel, plan);
 }
 
 /** The pre-MAP-REAL-2 base: a quick 128² shading (still used until the relief is ready, and with ?relief=0). */
@@ -103,6 +105,7 @@ function labelsV1(
   side: number,
   villageName: (id: string) => string,
   campLabel: string,
+  plan = false,
 ): void {
   const st = g.state;
   const X = (x: number) => (x - x0) * k;
@@ -118,9 +121,17 @@ function labelsV1(
     ctx.fillStyle = '#3d2a12';
     ctx.fillText(text, x, y);
   };
+  const drawn = plan ? drawBuildings(ctx, st.villages.flatMap((v) => v.buildings), X, Z, k) : 0; // MAP-REAL-17
   for (const v of st.villages) {
     const x = X(v.center.x);
     const y = Z(v.center.z);
+    if (drawn) {
+      // MAP-REAL-17: the name below the lowest roof of the plan
+      let d = fs + 2;
+      for (const b of v.buildings) d = Math.max(d, Z(b.z) - y + 3.5 * k + fs * 0.8);
+      label(villageName(v.id), x, y + Math.min(d, 80));
+      continue;
+    }
     ctx.font = `${fs + 6}px system-ui`;
     ctx.fillText('🏘️', x, y);
     label(villageName(v.id), x, y + fs + 2);

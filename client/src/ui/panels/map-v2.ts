@@ -369,9 +369,21 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   clip.append(canvas);
   let zoom = 1;
   /** MAP-REAL-14: v2 worlds zoom 1 → 2 → 4 (close-up window); the v1 family map 1 → 2. */
-  const maxZoom = (): number => (getGame()?.state?.worldV === 2 ? 4 : 2);
+  const maxZoom = (): number => 4; // MAP-REAL-17: the family (v1) map gets the close-up too
   /** MAP-REAL-14: the ×4 close-up window round you (world metres), recentred in steps of half its half-size. */
   let closeView: MapView | null = null;
+  /** MAP-REAL-17: the family map's close-up: the same ~250 m square round you (half the framed view), in the ±800 m play square. */
+  function closeViewV1(g: Game): MapView {
+    const half = 125;
+    if (closePan && closePan.half === half) return (closeView = closePan);
+    const p = g.state.player.position;
+    const step = half / 2;
+    const lim = 800 - half;
+    const cx = Math.max(-lim, Math.min(lim, Math.round(p.x / step) * step));
+    const cz = Math.max(-lim, Math.min(lim, Math.round(p.z / step) * step));
+    if (!closeView || closeView.cx !== cx || closeView.cz !== cz || closeView.half !== half) closeView = { cx, cz, half };
+    return closeView;
+  }
   /** MAP-REAL-15: where an adult slid the close-up to (null = it follows you). */
   let closePan: MapView | null = null;
   function closeViewFor(w: World2Model): MapView {
@@ -1357,14 +1369,17 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     return reliefCanvasV1(key, (x, z) => g.heightAt(x, z), vw, c.waterLevel, { x: c.lake.x, z: c.lake.z, r: c.lakeRadius }, woods1);
   }
   function drawV1(g: Game): void {
-    const dpr = Math.min(2, window.devicePixelRatio || 1) * zoom; // W40: zoomed = drawn at 2× resolution (crisp text)
+    const dpr = Math.min(2, window.devicePixelRatio || 1) * (zoom === 2 ? 2 : 1); // W40: zoomed = drawn at 2× resolution (crisp text); MAP-REAL-17: the close-up is true scale
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
     const st = g.state;
-    const key = `v1|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}|${st.childMode ? 1 : 0}`; // MAP-REAL-6: the scale bar moves above a child's goal button
-    if (key !== v1Key || !v1View) v1View = kidV1View(g);
+    const cu = zoom === 4 ? closeViewV1(g) : null; // MAP-REAL-17: the family map's close-up window
+    const key = `v1|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}|${st.childMode ? 1 : 0}${cu ? `|cu${cu.cx},${cu.cz}|b${st.villages.reduce((a, v) => a + v.buildings.length + v.buildings.filter((b) => b.stage === 'done').length, 0)}` : ''}`; // MAP-REAL-6: the scale bar moves above a child's goal button
+    if (key !== v1Key || !v1View) v1View = cu ?? kidV1View(g);
     const vw = v1View;
+    canvas.dataset.close = cu ? `${cu.cx},${cu.cz},${cu.half}` : ''; // MAP-REAL-17 e2e
     const relief = reliefV1(g, vw); // MAP-REAL-2: the realistic relief of this view once it is built
     canvas.dataset.relief = relief ? '1' : '0';
+    canvas.dataset.reliefWin = cu && relief ? '1' : '0'; // MAP-REAL-17: the close-up's own relief
     canvas.dataset.reliefRes = relief ? String(relief.width) : '0'; // MAP-REAL-7: 512 when zoomed and ready
     const k = side / (2 * vw.half);
     const X = (x: number) => (x - vw.cx + vw.half) * k;
@@ -1375,7 +1390,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (key !== v1Key || (relief && !v1Relief)) {
       v1Relief = !!relief;
       base.width = base.height = Math.round(side * dpr);
-      drawKidV1Base(base.getContext('2d')!, g, vw, side, dpr, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp'), relief);
+      drawKidV1Base(base.getContext('2d')!, g, vw, side, dpr, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp'), relief, !!cu);
       const sbc = base.getContext('2d')!; // MAP-REAL-6: the same printed scale bar on the v1 map
       sbc.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawScaleBar(sbc, side, side / (2 * vw.half), !!g.state.childMode);
@@ -1963,11 +1978,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const d = drag;
     drag = null;
     canvas.style.transform = '';
-    const w = getModel(getGame());
-    if (!w || !closeView || Math.hypot(d.dx, d.dy) <= 6) return;
+    const g0 = getGame();
+    const w = g0.state.worldV === 2 ? getModel(g0) : null;
+    if ((g0.state.worldV === 2 && !w) || !closeView || Math.hypot(d.dx, d.dy) <= 6) return;
     const r = canvas.getBoundingClientRect();
     const mPerPx = (2 * closeView.half) / Math.max(1, r.width);
-    const b = w.bounds;
+    const b = w ? w.bounds : { minX: -800, maxX: 800, minZ: -800, maxZ: 800 }; // MAP-REAL-17: the family world's play square
     const h = closeView.half;
     const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
     closePan = { cx: Math.round(clamp(closeView.cx - d.dx * mPerPx, b.minX + h, b.maxX - h)), cz: Math.round(clamp(closeView.cz - d.dy * mPerPx, b.minZ + h, b.maxZ - h)), half: h };
