@@ -11,7 +11,7 @@ const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleW
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Fall = { river: string; x: number; z: number; top: number; fx: number; fz: number; foot: number; drop: number; flow: number; width: number };
 type WP = { x: number; z: number; surface: number; s: number; g: number; nx: number; nz: number };
-type FI = { on: boolean; reach: number; whiteM: number; falls: Fall[]; reaches: { river: string; pts: WP[] }[]; shown: { pool: number; lip: number } };
+type FI = { on: boolean; reach: number; whiteM: number; falls: Fall[]; reaches: { river: string; pts: WP[] }[]; shown: { pool: number; lip: number; rock: number; spray: number } };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -76,4 +76,21 @@ test('GFX-FALLS F1: the tallest fall from below, a white-water reach from the ba
   const off = await open('?gpu=1&world=2&falls=0');
   expect(await off.page.evaluate(() => (window as unknown as { __tfFalls?: FI }).__tfFalls?.on ?? false)).toBe(false);
   await off.browser.close();
+});
+
+test('GFX-FALLS F2: spray over the pool, wet mossy rocks down the sides of the fall', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  const all = await info(page);
+  const f = [...all.falls].sort((a, b) => b.drop - a.drop)[0]!;
+  const tx = Math.sin(f.flow), tz = Math.cos(f.flow);
+  // from the bank 9 m off the foot and 5 m downstream, looking at the pool and the spray over it
+  await look(page, [f.fx + tz * 9 + tx * 5, f.fz - tx * 9 + tz * 5], 1.6, [f.fx, f.foot + 1.2, f.fz]);
+  await page.waitForTimeout(4000);
+  const s = await info(page);
+  expect(s.shown.spray).toBeGreaterThanOrEqual(8);
+  expect(s.shown.rock).toBeGreaterThan(s.shown.lip);
+  await page.screenshot({ path: 'docs/shots/liveops-falls-spray-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
 });

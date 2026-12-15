@@ -137,3 +137,54 @@ export function falls(env: BankEnv): Fall[] {
 
 /** White-water strength 0..1 for a gradient (the ribbon's alpha scale). */
 export const whiteness = (g: number): number => Math.max(0, Math.min(1, (g - FALLS.wwStart) / (FALLS.wwFull - FALLS.wwStart)));
+
+// ---- F2: rocks in the spray ----
+
+export interface FallRock {
+  x: number;
+  z: number;
+  /** water surface level beside it (the rock sits down to it, never floats above the bank) */
+  level: number;
+  s: number;
+  yaw: number;
+  /** 0 = bare wet rock, 1 = green with moss (the spray keeps it wet) */
+  moss: number;
+  lip: boolean;
+}
+
+export const SPRAY = {
+  /** Rocks per side along the drop: base plus one per this many metres of drop, at most max. */
+  rocksBase: 2,
+  rocksPerM: 2.5,
+  rocksMax: 5,
+  /** Spray puffs per fall: base plus per metre of drop, at most max. */
+  puffBase: 8,
+  puffPerM: 1.5,
+  puffMax: 18,
+} as const;
+
+/** The rocks of a fall: one either side of the lip, more down both sides of the drop, mossier toward the spray at the foot. */
+export function fallRocks(f: Fall): FallRock[] {
+  const out: FallRock[] = [];
+  const tx = Math.sin(f.flow), tz = Math.cos(f.flow);
+  const n = Math.min(SPRAY.rocksMax, SPRAY.rocksBase + Math.floor(f.drop / SPRAY.rocksPerM));
+  const key = Math.round(f.x * 7 + f.z * 13);
+  for (const side of [-1, 1] as const) {
+    for (let k = -1; k < n; k++) {
+      const lip = k < 0;
+      const u = hash01(f.river, key * 31 + (k + 2) * 2 + (side > 0 ? 1 : 0));
+      const v = hash01(f.river, key * 37 + (k + 2) * 2 + (side > 0 ? 1 : 0));
+      // the lip rock stands just past the top; the others step down the drop and a little past the foot
+      const t = lip ? -0.08 : (k + 0.5) / n * 1.15;
+      const s = lip ? 1.1 + 0.5 * u + Math.min(0.8, f.drop * 0.06) : 0.55 + 0.6 * u;
+      const off = f.width / 2 + s * (lip ? 0.35 : 0.5) + (lip ? 0 : v * 0.9);
+      const x = f.x + (f.fx - f.x) * t + tz * off * side, z = f.z + (f.fz - f.z) * t - tx * off * side;
+      const level = f.top + (f.foot - f.top) * Math.max(0, Math.min(1, t));
+      out.push({ x, z, level, s, yaw: v * Math.PI * 2, moss: lip ? 0.2 : Math.min(1, 0.35 + 0.65 * Math.max(0, t)) * (0.6 + 0.4 * u), lip });
+    }
+  }
+  return out;
+}
+
+/** Spray puffs at a fall: more for a taller drop. */
+export const sprayPuffs = (f: Fall): number => Math.min(SPRAY.puffMax, Math.round(SPRAY.puffBase + SPRAY.puffPerM * f.drop));

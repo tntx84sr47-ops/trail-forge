@@ -4,18 +4,23 @@
  * downstream, faster and whiter the steeper, broken into bands where the bed steps (white below each step, a calmer
  * glide after it); where the water drops in a fall the foam turns into long falling streaks. At the foot of each fall
  * a churning plunge pool spreads rings of foam downstream; at its lip, a wet rock on each side holds the water in.
- * Over the river ribbon (rivers-mesh.ts, WORLD, not edited). None on Low or battery saver; ?falls=0 off.
+ * F2: spray thrown up from each pool drifts downstream and downwind (camera-facing puffs, 1 draw), and wet rocks
+ * step down both sides of the drop, greener with moss toward the spray. Over the river ribbon (rivers-mesh.ts, WORLD,
+ * not edited). None on Low or battery saver; ?falls=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
-import { FALLS, falls, fallsOn, whiteReaches, type Fall, type WhiteReach } from './falls-model.ts';
+import { FALLS, fallRocks, falls, fallsOn, sprayPuffs, whiteReaches, type Fall, type WhiteReach } from './falls-model.ts';
 import { bankEnv } from './riverbanks-env.ts';
 import { hash01 } from './riverbanks-model.ts';
+import { windU } from './wind.ts';
 import { rockGeometry } from './crags-art.ts';
 import { riverRibbonHalf } from './world2/terrain-graded.ts';
 import { fx } from './fx.ts';
 
 const CAP_FALL = 32;
+const CAP_ROCK = 320;
+const CAP_SPRAY = 420;
 const MOVE_M = 10;
 
 const NOISE = /* glsl */ `
@@ -124,6 +129,57 @@ const POOL_FRAG = /* glsl */ `
   }
 `;
 
+const SPRAY_VERT = /* glsl */ `
+  attribute vec4 aSpray; // phase, across (-1..1), drop (m), downstream yaw
+  uniform float uTime;
+  uniform vec2 uWind;
+  uniform float uWindStr;
+  varying vec2 vUv;
+  varying float vA;
+  varying float vSeed;
+  #include <fog_pars_vertex>
+  void main() {
+    vUv = uv;
+    vSeed = aSpray.x * 17.0;
+    float t = fract(uTime * 0.2 + aSpray.x);
+    vec3 c = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+    vec3 down = vec3(sin(aSpray.w), 0.0, cos(aSpray.w));
+    vec3 side = vec3(down.z, 0.0, -down.x);
+    float drop = aSpray.z;
+    // thrown up from the pool, slowing as it rises, carried downstream and downwind, spreading as it thins out
+    float rise = (0.5 + 0.3 * min(drop, 10.0)) * (1.0 - (1.0 - t) * (1.0 - t));
+    vec3 p = c + side * aSpray.y * (0.8 + 1.6 * t) + down * (t * 3.5 - 0.6) + vec3(uWind.x, 0.0, uWind.y) * uWindStr * t * 4.0;
+    p.y += 0.2 + rise;
+    float size = (1.0 + 0.12 * min(drop, 10.0)) * (0.7 + 1.4 * t);
+    vA = sin(3.14159 * t) * (0.3 + 0.025 * min(drop, 10.0));
+    vec4 mvPosition = viewMatrix * vec4(p, 1.0);
+    mvPosition.xy += (uv - 0.5) * size;
+    // never a white wall in the lens
+    vA *= smoothstep(1.5, 4.0, -mvPosition.z);
+    gl_Position = projectionMatrix * mvPosition;
+    #include <fog_vertex>
+  }
+`;
+const SPRAY_FRAG = /* glsl */ `
+  uniform float uDay;
+  uniform float uTime;
+  varying vec2 vUv;
+  varying float vA;
+  varying float vSeed;
+  #include <fog_pars_fragment>
+  ${NOISE}
+  void main() {
+    float d = length(vUv - 0.5) * 2.0;
+    float a = smoothstep(1.0, 0.15, d) * (0.55 + 0.45 * fN(vUv * 3.5 + vec2(vSeed, uTime * 0.3))) * vA;
+    if (a < 0.01) discard;
+    vec3 c = mix(vec3(0.55, 0.6, 0.64), vec3(0.95, 0.97, 0.99), uDay);
+    gl_FragColor = vec4(c, a);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    #include <fog_fragment>
+  }
+`;
+
 function poolGeometry(): THREE.BufferGeometry {
   const g = new THREE.CircleGeometry(1, 28, 0, Math.PI * 2);
   g.rotateX(-Math.PI / 2);
@@ -164,17 +220,20 @@ export function whiteGeometry(reaches: readonly WhiteReach[]): THREE.BufferGeome
 
 export class Falls {
   /** For specs (window.__tfFalls). */
-  readonly info = { on: true, reach: 0, hidden: false, reaches: [] as WhiteReach[], falls: [] as Fall[], whiteM: 0, shown: { pool: 0, lip: 0 } };
+  readonly info = { on: true, reach: 0, hidden: false, reaches: [] as WhiteReach[], falls: [] as Fall[], whiteM: 0, shown: { pool: 0, lip: 0, rock: 0, spray: 0 } };
   private readonly root = new THREE.Group();
   private readonly white: THREE.Mesh;
   private readonly pool: THREE.InstancedMesh;
   private readonly poolDrop: THREE.InstancedBufferAttribute;
   private readonly lip: THREE.InstancedMesh;
+  private readonly spray: THREE.InstancedMesh;
+  private readonly sprayAttr: THREE.InstancedBufferAttribute;
   private readonly u = { uTime: fx.time, uDay: { value: 1 }, uRain: fx.rain };
   private key = '';
   private last = { x: Infinity, z: Infinity, reach: -1 };
   private readonly dummy = new THREE.Object3D();
   private readonly col = new THREE.Color();
+  private readonly moss = new THREE.Color(0.3, 0.42, 0.22);
 
   constructor(scene: THREE.Scene, search: string) {
     this.info.on = fallsOn(search);
@@ -196,15 +255,25 @@ export class Falls {
     this.pool.geometry.setAttribute('aDrop', this.poolDrop);
     this.pool.renderOrder = 5;
     // wet rock: darker and glossier than the dry crags
-    this.lip = new THREE.InstancedMesh(rockGeometry(0), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.45, metalness: 0 }), CAP_FALL * 2);
+    this.lip = new THREE.InstancedMesh(rockGeometry(0), new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.45, metalness: 0 }), CAP_ROCK);
+    // F2: spray thrown up from the pool, camera-facing soft puffs drifting downstream and downwind
+    const sm = new THREE.ShaderMaterial({
+      vertexShader: SPRAY_VERT, fragmentShader: SPRAY_FRAG, transparent: true, depthWrite: false, fog: true,
+      uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...this.u, uWind: windU.dir, uWindStr: windU.str },
+    });
+    const quad = new THREE.PlaneGeometry(1, 1);
+    this.spray = new THREE.InstancedMesh(quad, sm, CAP_SPRAY);
+    this.sprayAttr = new THREE.InstancedBufferAttribute(new Float32Array(CAP_SPRAY * 4), 4);
+    this.spray.geometry.setAttribute('aSpray', this.sprayAttr);
+    this.spray.renderOrder = 6;
     this.lip.castShadow = true;
     this.lip.receiveShadow = true;
-    for (const m of [this.white, this.pool, this.lip]) {
+    for (const m of [this.white, this.pool, this.lip, this.spray]) {
       m.frustumCulled = m === this.white;
       m.raycast = () => undefined;
       this.root.add(m);
     }
-    this.pool.count = this.lip.count = 0;
+    this.pool.count = this.lip.count = this.spray.count = 0;
     if (!this.info.on) return;
     scene.add(this.root);
     (window as unknown as { __tfFalls?: unknown }).__tfFalls = this.info;
@@ -236,7 +305,7 @@ export class Falls {
   }
 
   private refill(game: Game, cam: THREE.Vector3, reach: number): void {
-    let np = 0, nl = 0;
+    let np = 0, nl = 0, nlip = 0, ns = 0;
     for (const f of this.info.falls) {
       if (np >= CAP_FALL || Math.hypot(f.fx - cam.x, f.fz - cam.z) > reach) continue;
       // the pool: spread round the foot, wider for a taller fall, its +z downstream
@@ -248,28 +317,41 @@ export class Falls {
       this.pool.setMatrixAt(np, this.dummy.matrix);
       this.poolDrop.setX(np, f.drop);
       np++;
-      // a wet rock either side of the lip, as wide as the channel lets it be; the water pours between them
-      const tx = Math.sin(f.flow), tz = Math.cos(f.flow);
-      for (const side of [-1, 1] as const) {
-        const u = hash01(f.river, Math.round(f.x * 7 + f.z * 13) + side);
-        const s = 1.1 + 0.5 * u + Math.min(0.8, f.drop * 0.06);
-        const off = f.width / 2 + s * 0.35;
-        const x = f.x + tz * off * side + tx * 0.6, z = f.z - tx * off * side + tz * 0.6;
-        const y = Math.min(game.heightAt(x, z), f.top) - s * 0.25;
-        this.dummy.position.set(x, y, z);
-        this.dummy.rotation.set(0, u * Math.PI * 2, 0);
-        this.dummy.scale.set(s, s * 0.8, s);
+      // wet rocks: one either side of the lip, more down both sides of the drop, mossy in the spray
+      for (const r of fallRocks(f)) {
+        if (nl >= CAP_ROCK) break;
+        // on the bank (or in the shallows where the channel is cut below the water), a quarter sunk
+        const y = Math.max(game.heightAt(r.x, r.z), r.level - 0.5) - r.s * 0.22;
+        this.dummy.position.set(r.x, y, r.z);
+        this.dummy.rotation.set(0, r.yaw, 0);
+        this.dummy.scale.set(r.s, r.s * 0.8, r.s);
         this.dummy.updateMatrix();
         this.lip.setMatrixAt(nl, this.dummy.matrix);
-        this.lip.setColorAt(nl, this.col.setRGB(0.42 + 0.06 * u, 0.44 + 0.06 * u, 0.43 + 0.05 * u));
+        const u = hash01(f.river, nl);
+        // wet grey rock, greener where the spray keeps moss alive
+        this.col.setRGB(0.42 + 0.06 * u, 0.44 + 0.06 * u, 0.43 + 0.05 * u).lerp(this.moss, r.moss * 0.75);
+        this.lip.setColorAt(nl, this.col);
+        if (r.lip) nlip++;
         nl++;
+      }
+      // spray: puffs thrown up at the foot, each on its own phase
+      const n = sprayPuffs(f);
+      for (let k = 0; k < n && ns < CAP_SPRAY; k++, ns++) {
+        this.dummy.position.set(f.fx, f.foot, f.fz);
+        this.dummy.rotation.set(0, 0, 0);
+        this.dummy.scale.setScalar(1);
+        this.dummy.updateMatrix();
+        this.spray.setMatrixAt(ns, this.dummy.matrix);
+        this.sprayAttr.setXYZW(ns, (k + hash01(f.river, k * 3 + np)) / n, hash01(f.river, k * 3 + 1 + np) * 2 - 1, f.drop, f.flow);
       }
     }
     this.pool.count = np;
     this.lip.count = nl;
+    this.spray.count = ns;
     this.pool.instanceMatrix.needsUpdate = this.lip.instanceMatrix.needsUpdate = this.poolDrop.needsUpdate = true;
+    this.spray.instanceMatrix.needsUpdate = this.sprayAttr.needsUpdate = true;
     if (this.lip.instanceColor) this.lip.instanceColor.needsUpdate = true;
-    this.info.shown = { pool: np, lip: nl };
+    this.info.shown = { pool: np, lip: nlip, rock: nl, spray: ns };
   }
 }
 
