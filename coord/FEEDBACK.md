@@ -429,3 +429,23 @@ What cost time
 1. **Run `gfx-hooks-audit --check` in CI** (Tests on main) — stale docs get caught at the source, not by the next lane.
 2. **An e2e helper `traceMode(uid, ms)`** in `tests/e2e/helpers/` that returns a creature's mode sequence. I wrote it inline twice this week, and it turns "why did nothing happen?" into one run.
 3. **Client-only visual state should be readable by the map.** Marks, tracks and smoke live only in render layers. A tiny three-free store per layer (like WORLD's tracks-store) lets the map and HUD reuse them. I am doing that now for fight marks.
+
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W98–W102 (lighthouse solid, tracks polish, horse trust in a room, breadcrumbs v1 + v2)
+
+### What went well / badly
+- **Reading the open WORLD rows in `docs/suggestions/map.tsv` found a real family bug quickly.** S-cb09ee2 (only the host could win a wild horse's trust, so the child never could) was a one-file fix. The trick was to loop the host-side tick over the online members' slices instead of re-running it under `withPlayer`, so a guest's own prediction does not show toasts twice. A test that fails on the old code (2 of 3) proved it.
+- **A pure, three-free module per feature keeps paying off.** `map-breadcrumbs.ts` was root-testable from the start, and W102 reused it on v2 with 3 lines in `map-v2.ts`.
+- **Only the shots caught the problems, again.** W100: a tree hid the horse, and the horse was not drawn at all with the host 85 m away. W102: crumbs were drawn but hidden, first under the lake, then the «now!» ferry chip, then the yellow goal route, then the companion's name label. Every unit test passed each time. Publishing `canvas.dataset.crumbPts` (screen px of the dots) ended the guessing in one run.
+- **Badly: my merge loop once ran in the wrong worktree.** The W98 conflict fix went to the W99 branch, because `wt` had already switched. Rule I now follow: one worktree per open PR, and the loop gets that worktree's path.
+- **Badly: two wasted waits.** A CI wait watched a made-up commit hash until its 30 min limit, and a `grep "passed"` matched vitest's line instead of Playwright's. Always take the hash from the loop's "merged sha" line, and match Playwright's "N passed (Xm)".
+- **A worker restart killed the dev server mid-run.** Nothing was lost (the branch work was on disk), but the e2e had to wait for vite to restart. A `scripts/dev-up.sh` that is idempotent would make the restart one line.
+
+### Speed-up ideas
+1. **A shared map "marks z-order" list in `map-v2.ts`:** base → roads → goal route → trails (crumbs, haul) → symbols → labels → you. Every lane that draws on the map guessed its own place; W102 needed 3 tries.
+2. **One e2e helper `openMap(page, cdp, { zoom })`.** W75, W101 and W102 each copy the same 6 lines (child mode, wait for the button, tap, wait, zoom).
+3. **Every map layer sets a `data-*` with its drawn screen points** (as crumbs, straw and stables do now), so a test can assert "visible and not under a label" instead of a human reading a shot.
+4. **Room features need a two-member unit-test harness:** `room()` with `addPlayer('kid', child)` and slice positions. I wrote it inline for W100. Many host-gated ticks (trust, training, breeding, hitching) probably have the same "host only" blind spot. A one-time sweep with that harness would find them.
+
+### Next fastest steps toward «real»
+- **Sweep the other host-gated horse ticks for the child-in-a-room gap**, using the W100 harness. These are `tickHorseTrain` and `tickHorseBreed`; `tickHorseHitch` already has a per-member part.
+- **A «🏕 back to camp» child button on the map** that walks the crumbs backwards. Lift companion labels off the hero marker so the newest crumbs show.
