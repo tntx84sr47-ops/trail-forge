@@ -12,8 +12,11 @@ import { waterAt } from '@shared/world/water.ts';
 import { piers } from '@shared/world/docks.ts';
 import { fieldLayout, insideField } from './fields-model.ts';
 import { millSite } from './windmill-model.ts';
+import { findsOn, regionFinds } from '@shared/world/region-packs.ts';
+import worldMap from '../../../data/world-map.json';
+
 import { placeParts } from './places-art.ts';
-import { placesOn, placeSpots, type PlaceEnv, type PlaceSpot } from './places-model.ts';
+import { leadLandmarkKeep, placesOn, placeSpots, type PlaceEnv, type PlaceSpot } from './places-model.ts';
 
 /** Drawn within this many metres of the camera (small ones only closer: they are a few pixels beyond). */
 export const REACH = 170;
@@ -68,6 +71,7 @@ export class Places {
       heightAt: (x, z) => w.heightAt(x, z), roadAt: (x, z) => w.roadAt(x, z), water: (x, z) => wet(x, z).kind !== 'dry',
       villages: w.villages, poi: w.poi, lake: c.lake, piers: piers(st, c) ?? [],
     };
+    env.keep = findsOn(st) ? leadLandmarkKeep(regionFinds(c), (worldMap as unknown as { dungeonEntrances?: { id: string; x: number; z: number }[] }).dungeonEntrances ?? []) : [];
     // GFX-FIELDS: keep the Meadow crops clear (the same layout fields.ts draws)
     const mill = st.mapId === 'moontrail' ? millSite(env) : null;
     const fields = mill || st.mapId === 'moontrail' ? fieldLayout({ ...env, regionAt: (x, z) => w.regionAt(x, z) }, st.seed, mill) : [];

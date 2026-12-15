@@ -10,7 +10,9 @@
 
 export type PlaceArt =
   | 'fern_circle' | 'pebbles' | 'reed_hide' | 'long_table' | 'jetty' | 'view_bench' | 'mooring'
-  | 'paddock' | 'flower_picnic' | 'hay_stack' | 'butterfly_patch' | 'sunset_rock' | 'gateposts' | 'moon_bench' | 'memory_stone';
+  | 'paddock' | 'flower_picnic' | 'hay_stack' | 'butterfly_patch' | 'sunset_rock' | 'gateposts' | 'moon_bench' | 'memory_stone'
+  | 'pine_arch' | 'workbench' | 'resin_pine' | 'woodpecker_snag' | 'fallen_oak' | 'fern_pool' | 'old_foundation' | 'measure_pole'
+  | 'quartz' | 'view_parapet' | 'bridge_pier' | 'log_bench' | 'echo_bowl' | 'snow_cairn';
 
 export interface PlaceDef {
   /** discovery id in world-map.json */
@@ -44,6 +46,21 @@ export const PLACES: readonly PlaceDef[] = [
   { id: 'old_gatepost', art: 'gateposts', foot: 3.2, mapId: 'moontrail', stage: 2 },
   { id: 'moon_picnic', art: 'moon_bench', foot: 2.2, mapId: 'moontrail', stage: 2 },
   { id: 'glade_memory', art: 'memory_stone', foot: 2.4, mapId: 'moontrail', stage: 2 },
+  // L3: the Old pinewood and the Stone Ridge
+  { id: 'pine_arch', art: 'pine_arch', foot: 3, mapId: 'moontrail', stage: 3 },
+  { id: 'saveliy_bench', art: 'workbench', foot: 2.4, mapId: 'moontrail', stage: 3 },
+  { id: 'resin_tree', art: 'resin_pine', foot: 2.2, mapId: 'moontrail', stage: 3 },
+  { id: 'woodpecker_log', art: 'woodpecker_snag', foot: 2.6, mapId: 'moontrail', stage: 3 },
+  { id: 'stormfallen_oak', art: 'fallen_oak', foot: 4.5, mapId: 'moontrail', stage: 3 },
+  { id: 'fern_pool', art: 'fern_pool', foot: 3.2, mapId: 'moontrail', stage: 3 },
+  { id: 'old_carpenter_stones', art: 'old_foundation', foot: 3.2, mapId: 'moontrail', stage: 3 },
+  { id: 'boris_measure', art: 'measure_pole', foot: 1.8, mapId: 'moontrail', stage: 3 },
+  { id: 'quartz_outcrop', art: 'quartz', foot: 2.2, mapId: 'moontrail', stage: 3 },
+  { id: 'switchback_view', art: 'view_parapet', foot: 2.6, mapId: 'moontrail', stage: 3 },
+  { id: 'old_bridge_end', art: 'bridge_pier', foot: 3.2, mapId: 'moontrail', stage: 3 },
+  { id: 'alpine_bench', art: 'log_bench', foot: 2.2, mapId: 'moontrail', stage: 3 },
+  { id: 'rock_echo', art: 'echo_bowl', foot: 4.2, mapId: 'moontrail', stage: 3 },
+  { id: 'ridge_snowline', art: 'snow_cairn', foot: 2.2, mapId: 'moontrail', stage: 3 },
 ];
 
 /** Search rings round the discovery point (m) and directions per ring. */
@@ -70,6 +87,9 @@ export interface PlaceEnv {
   poi: readonly { id: string; kind?: string; x: number; z: number; radius?: number }[];
   /** the lake (a 'face' landmark with no water within FACE_M turns toward it: a bench above the lake) */
   lake?: { x: number; z: number };
+  /** circles kept clear of the whole footprint (another lane's props at the same places: LEAD's scenic landmarks beside
+   *  the region finds, the find markers themselves) */
+  keep?: readonly { x: number; z: number; r: number }[];
   /** other ground kept clear (the Meadow crop fields) */
   blocked?(x: number, z: number): boolean;
   /** WORLD's pier lines (shore → moor), kept clear */
@@ -126,6 +146,7 @@ function free(env: PlaceEnv, def: PlaceDef, x: number, z: number, placed: readon
     if (Math.hypot(q.x - x, q.z - z) < (q.radius ?? 8) + def.foot + POI_CLEAR) return false;
   }
   for (const s of placed) if (Math.hypot(s.x - x, s.z - z) < def.foot + 4) return false;
+  for (const k of env.keep ?? []) if (Math.hypot(k.x - x, k.z - z) < k.r + def.foot) return false;
   return true;
 }
 
@@ -163,5 +184,22 @@ export function placeSpots(env: PlaceEnv, mapId: string, defs: readonly PlaceDef
       stage: def.stage,
     });
   }
+  return out;
+}
+
+/**
+ * Where LEAD's scenic landmarks stand (render/world2/landmarks-live.ts, the same formula, read only): 6 m beside each
+ * region find and 9 m beside each dungeon entrance; with the find markers themselves: circles our footprints keep clear of.
+ */
+export function leadLandmarkKeep(finds: readonly { id: string; x: number; z: number }[], dungeons: readonly { id: string; x: number; z: number }[]): { x: number; z: number; r: number }[] {
+  const out: { x: number; z: number; r: number }[] = [];
+  const at = (id: string, x: number, z: number, d: number): void => {
+    let h = 0;
+    for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0;
+    const a = (((h >>> 0) >>> 3) % 628) / 100;
+    out.push({ x: x + Math.cos(a) * d, z: z + Math.sin(a) * d, r: 3.5 });
+  };
+  for (const f of finds) { at(f.id, f.x, f.z, 6); out.push({ x: f.x, z: f.z, r: 1.3 }); }
+  for (const d of dungeons) at(d.id, d.x, d.z, 9);
   return out;
 }
