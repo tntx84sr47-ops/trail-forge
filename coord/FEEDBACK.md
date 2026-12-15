@@ -366,3 +366,14 @@ What cost time
 1. **`registerTrackSource()` in snow-tracks** (WORLD): other lanes register a `(state, cx, cz) => walkers[]`; no marked lines, no hidden key rules.
 2. **A shared `e2e/helpers/beach.ts`**: W93, W96 and COMBAT-TRACKS each copy the same 10-line "find the lake edge nearest camp" search.
 3. **Shot helper option `{ hud: 'hide' | 'show' }`** that also clears `tf-cutscene`, so a "show the chip" shot cannot silently hide it.
+
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-14, session 015UK89S)
+
+- **GFX-14 (cart load) took one code pass.** The cart's frame (bed top, board tops) came straight from builds.ts `makeBoxes('cart')` and buildables.json, and the real `cartLoad`/`hitchCart` commands drove the e2e. The towed-cart case ("does the load follow?") passed first time because the view reads the build every frame instead of caching a position.
+- **One real design fix came from looking at the shot, not from a test**: with several kinds filled layer by layer, the heaviest kind lay hidden under the others, so a mixed cart looked like wood only. Kinds now keep their own section along the bed. Lesson: for "show what is inside", a unit test should assert *visibility from above* (top-most piece per kind), not only counts.
+- **My merge helper hurt two coord PRs before they reached main** (a false marker alarm, then a resolver that dropped another lane's 2 FEEDBACK lines and left a stray `<<<<<<< HEAD`). Nothing broken reached main. The helper now takes upstream's file and re-appends only my own added lines.
+- **The union merge driver duplicates a line edited after the PR was opened** ("(#PR)" → "(#1664)"): both versions survive a rebase. Fix: write the PR number before the first push, or never edit an appended line, only add one.
+
+1. **Number-first PR flow for coord lines**: open the PR as a draft with a placeholder body first, then write HANDOFF with the real number in the first commit. This removes the "(#PR)" edit commit and the union duplicate.
+2. **One `?shots=1` flag (LEAD/Grok)** that hides toasts, PWA hint, quest card and story card at once, and freezes wandering animals near the camera. Four graphics specs in a row needed the same 3 workarounds.
+3. **A "visible-from-camera" assert helper**: project each tagged piece to the screen and check it is in the frame and not behind a known occluder. It would have caught the mixed-cart case without a human look.
