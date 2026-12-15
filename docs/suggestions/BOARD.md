@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **5439** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4202** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 66
-- next (P0) 0 · open 3791 · claimed 1 · done 352 · rejected 32 · dup 2
+- next (P0) 0 · open 3790 · claimed 2 · done 352 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 18:55 | WORLD W98 LIGHTHOUSE-SOLID: the lighthouse tower is solid (#1667) |
+| WORLD | 2026-12-14 19:18 | WORLD W100 HORSE-TRUST-ROOM: every room member earns a wild horse's trust (S-cb09ee2) (#16 |
 | COMBAT | 2026-12-14 18:17 | COMBAT-TRACKS: combat mobs and walking bosses leave tracks (#1665) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
@@ -37,6 +37,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-2b31e8d | P0 | 6 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | the trail on the big v1 kid map too (breadcrumbs back to camp) |
 
 ## P1 by lane
 
@@ -177,9 +178,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 25 | 151 | 1705 |
-| WORLD | 13 | 32 | 463 |
+| WORLD | 13 | 31 | 463 |
 | COMBAT | 2 | 15 | 255 |
-| ITEMS | 12 | 23 | 409 |
+| ITEMS | 12 | 24 | 408 |
 | ART | 4 | 11 | 269 |
 | AUDIO | 0 | 2 | 46 |
 | LIVEOPS | 2 | 3 | 49 |
