@@ -407,3 +407,69 @@ export function brushGeometry(): THREE.BufferGeometry {
   }
   return done(b);
 }
+
+const WALL_STONE = [0.28, 0.265, 0.22], WALL_DARK = [0.1, 0.092, 0.078], LICHEN = [0.22, 0.23, 0.15], GATE_WOOD = [0.26, 0.2, 0.13];
+
+/**
+ * Q3: a 2 m piece of dry-stone wall along x (x −1..1, 0.85 m high, 0.72 m at the foot, 0.48 at the top): the battered
+ * body mottled stone by stone with dark gaps between, the coping of upright stones along its top. Scaled along x for a
+ * short last piece.
+ */
+export function wallPieceGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  const prof = [[-0.36, -0.1], [-0.33, 0.3], [-0.27, 0.62], [-0.24, 0.72], [0.24, 0.72], [0.27, 0.62], [0.33, 0.3], [0.36, -0.1]];
+  const NX = 6;
+  const base = b.pos.length / 3;
+  for (let i = 0; i <= NX; i++) {
+    const x = -1 + (2 * i) / NX;
+    prof.forEach(([z, y], k) => {
+      const end = i === 0 || i === NX;
+      const bulge = end || k === 0 || k === prof.length - 1 ? 0 : (rnd(i * 17 + k * 5) - 0.5) * 0.05;
+      b.pos.push(x, y! + (end ? 0 : (rnd(i * 7 + k) - 0.5) * 0.04), z! + Math.sign(z!) * bulge);
+      const r = rnd(i * 31 + k * 13);
+      const c = r < 0.22 ? WALL_DARK : r > 0.85 ? LICHEN : WALL_STONE;
+      b.col.push(...c.map((v) => v * (0.85 + 0.3 * rnd(i * 3 + k * 11))));
+    });
+  }
+  const P = prof.length;
+  for (let i = 0; i < NX; i++) for (let k = 0; k < P - 1; k++) {
+    const a = base + i * P + k, bb = a + 1, c = a + P, d = c + 1;
+    b.idx.push(a, c, bb, bb, c, d);
+  }
+  // end caps (seen at the gates and where a road cuts the wall)
+  for (const i of [0, NX]) for (let k = 1; k < P - 2; k++) b.idx.push(base + i * P, base + i * P + k, base + i * P + k + 1);
+  // the coping: upright stones on edge along the top, leaning a little
+  for (let s = 0; s < 8; s++) {
+    const x = -0.88 + s * 0.25 + (rnd(s + 90) - 0.5) * 0.05;
+    const ch = 0.17 + 0.08 * rnd(s + 91);
+    box(b, [x, 0.72 + ch / 2 - 0.02, 0], [0.13, ch, 0.44 + 0.08 * rnd(s + 95)], 0, (rnd(s + 92) < 0.3 ? LICHEN : WALL_STONE).map((v) => v * 1.2), s + 93, (rnd(s + 94) - 0.5) * 0.3);
+  }
+  return done(b);
+}
+
+/** Q3: a field gate (in metres, along x): two stone gateposts 3.2 m apart, a five-bar wooden gate hung on the left one, standing a little open. */
+export function gateGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  for (const x of [-1.72, 1.72]) box(b, [x, 0.58, 0], [0.32, 1.3, 0.36], 0, WALL_STONE.map((v) => v * 1.15), Math.round(x * 10) + 200);
+  // the gate: hinged at x −1.52, swung 0.55 rad into the field (+z)
+  const a = 0.55, L = 3.0, ca = Math.cos(a), sa = Math.sin(a);
+  const at = (u: number, y: number): number[] => [-1.52 + u * ca, y, u * sa];
+  for (const u of [0.05, L - 0.05]) tube(b, at(u, 0.15), at(u, 1.15), 0.05, 0.05, 4, 1, () => GATE_WOOD);
+  for (let k = 0; k < 5; k++) {
+    const y = 0.28 + k * 0.2;
+    tube(b, at(0, y), at(L, y), 0.035, 0.035, 4, 1, () => GATE_WOOD.map((v) => v * (0.9 + 0.2 * rnd(k + 210))), false);
+  }
+  // the brace, from the hinge foot up to the far top
+  tube(b, at(0.1, 0.25), at(L - 0.15, 1.1), 0.035, 0.035, 4, 1, () => GATE_WOOD, false);
+  return done(b);
+}
+
+/** Q3: a heap of stones picked off the field (about 1.2 m across, 0.5 m high). */
+export function stoneHeapGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  for (let k = 0; k < 16; k++) {
+    const a = rnd(k * 3 + 800) * Math.PI * 2, r = 0.6 * Math.sqrt(rnd(k * 3 + 801));
+    chunk(b, [Math.cos(a) * r, Math.max(0, 0.42 * (1 - r / 0.7)) + 0.04, Math.sin(a) * r], 0.13 + 0.12 * rnd(k + 802), k % 5 === 0 ? LICHEN : WALL_STONE, k + 800);
+  }
+  return done(b);
+}

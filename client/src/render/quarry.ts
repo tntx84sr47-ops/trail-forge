@@ -6,7 +6,9 @@
  * once per world (and when the standing trees change), clear of the woodcraft sites and the fire scars; drawn within
  * QUARRY.reach[quality]: 6 draws. Q2: beside each face a lime kiln (a squat rubble tower with its arched draw-hole),
  * its heap of burnt lime and brushwood (3 draws); the firing ones smoke (the campfire's smoke, one draw each) and glow
- * at the draw-hole and the pot at night (one additive point draw, the charcoal kilns' glow shader). None on Low or battery saver; ?quarry=0 off.
+ * at the draw-hole and the pot at night (one additive point draw, the charcoal kilns' glow shader). Q3: dry-stone walls
+ * round the Meadow village's crop fields (GFX-FIELDS' own layout), a gate toward the village, heaps of stones picked
+ * off the fields at some corners: 3 instanced draws within WALLS.reach. None on Low or battery saver; ?quarry=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
@@ -14,14 +16,16 @@ import { TreeIndex } from './windthrow-model.ts';
 import { burns } from './burns-model.ts';
 import { beeYards, cuttings, hearths, partAt, type WoodEnv } from './woodcraft-model.ts';
 import { woodEnv } from './woodcraft-env.ts';
-import { QUARRY, quarries, quarryOn, type Quarry } from './quarry-model.ts';
-import { LIME_KILN, blockStackGeometry, brushGeometry, floorGeometry, limeHeapGeometry, limeKilnGeometry, rockFaceGeometry, rockMaterial, shearLegsGeometry, sledgeGeometry, spoilGeometry } from './quarry-art.ts';
+import { QUARRY, WALLS, fieldWalls, quarries, quarryOn, type Quarry, type Walls } from './quarry-model.ts';
+import { wallEnv } from './quarry-env.ts';
+import { LIME_KILN, blockStackGeometry, brushGeometry, gateGeometry, stoneHeapGeometry, wallPieceGeometry, floorGeometry, limeHeapGeometry, limeKilnGeometry, rockFaceGeometry, rockMaterial, shearLegsGeometry, sledgeGeometry, spoilGeometry } from './quarry-art.ts';
 
 import { GLOW_FRAG, GLOW_VERT } from './woodcraft.ts';
 import { createSmokeFx } from './campfire-fx.ts';
 import { fx } from './fx.ts';
 
 const CAP = 16;
+const WALL_CAP = 1400;
 const SMOKE_SCALE = 1.7;
 const SMOKE_ALPHA = 2.6;
 const MOVE_M = 10;
@@ -30,7 +34,9 @@ export class QuarryLayer {
   /** For specs (window.__tfQuarry). */
   readonly info = {
     on: true, reach: 0, hidden: false, trees: 0, quarries: [] as Quarry[],
-    shown: { quarries: 0, faceTris: 0, spoil: 0, stacks: 0, sledges: 0, legs: 0, kilns: 0, smoke: 0, glow: 0 },
+    shown: { quarries: 0, faceTris: 0, spoil: 0, stacks: 0, sledges: 0, legs: 0, kilns: 0, smoke: 0, glow: 0, walls: 0, gates: 0, heaps: 0 },
+    /** Q3: the walls of the Meadow fields (all of them; drawn within WALLS.reach). */
+    walls: { pieces: [], gates: [], heaps: [] } as Walls,
     /** The nearest quarry to (x, z), for specs. */
     near: (x: number, z: number): Quarry | null => {
       let best: Quarry | null = null, bd = Infinity;
@@ -54,6 +60,10 @@ export class QuarryLayer {
   private readonly smokes: THREE.Points[] = [];
   private readonly glow: THREE.Points;
   private readonly px = { value: 400 };
+  private readonly wall: THREE.InstancedMesh;
+  private readonly gate: THREE.InstancedMesh;
+  private readonly heap: THREE.InstancedMesh;
+  private wallKey = '';
   private env: WoodEnv | null = null;
   private trees: TreeIndex | null = null;
   private treeSrc: { mesh: THREE.Object3D | null; count: number } = { mesh: null, count: -1 };
@@ -110,7 +120,10 @@ export class QuarryLayer {
       gpx.value = gsize.y * 0.5 * ((camera as THREE.PerspectiveCamera).projectionMatrix.elements[5] ?? 1.7);
     };
     this.root.add(this.glow);
-    for (const m of [this.spoil, this.stack, this.sledge, this.legs, this.kiln, this.lime, this.brush]) {
+    this.wall = new THREE.InstancedMesh(wallPieceGeometry(), solid, WALL_CAP);
+    this.gate = new THREE.InstancedMesh(gateGeometry(), solid, 64);
+    this.heap = new THREE.InstancedMesh(stoneHeapGeometry(), solid, 128);
+    for (const m of [this.spoil, this.stack, this.sledge, this.legs, this.kiln, this.lime, this.brush, this.wall, this.gate, this.heap]) {
       m.count = 0;
       m.frustumCulled = false;
       m.raycast = () => undefined;
@@ -133,6 +146,9 @@ export class QuarryLayer {
       this.seed = st.seed;
       this.list = null;
       this.last.reach = -1;
+      const we = wallEnv(st);
+      this.info.walls = we ? fieldWalls(we.fields, st.seed, we.village, we.blocked) : { pieces: [], gates: [], heaps: [] };
+      this.wallKey = '';
     }
     this.syncTrees();
     if (this.env && this.trees && !this.list) {
@@ -152,6 +168,7 @@ export class QuarryLayer {
     if (reach === this.last.reach && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < MOVE_M) return;
     this.last = { x: cam.x, z: cam.z, reach };
     this.refill(game, cam, reach);
+    this.refillWalls(game, cam, WALLS.reach[st.quality] ?? 0);
   }
 
   /** The standing trees (the forest's tree colliders): none on a quarry's floor or face. */
@@ -182,6 +199,43 @@ export class QuarryLayer {
     mesh.setMatrixAt(i, this.dummy.matrix);
     const v = 0.9 + 0.2 * q.tint;
     mesh.setColorAt(i, this.col.setRGB(v, v, v));
+  }
+
+  /** Q3: the wall pieces, gates and stone heaps within reach of the camera. */
+  private refillWalls(game: Game, cam: THREE.Vector3, reach: number): void {
+    const h = (x: number, z: number) => game.heightAt(x, z);
+    const W = this.info.walls;
+    const inR = (p: { x: number; z: number }) => Math.hypot(p.x - cam.x, p.z - cam.z) <= reach;
+    const pieces = W.pieces.filter(inR).slice(0, WALL_CAP), gates = W.gates.filter(inR).slice(0, 64), heaps = W.heaps.filter(inR).slice(0, 128);
+    const key = `${pieces.length}|${gates.length}|${heaps.length}|${pieces[0]?.x ?? 0}|${pieces[pieces.length - 1]?.z ?? 0}`;
+    if (key === this.wallKey) return;
+    this.wallKey = key;
+    const put = (m: THREE.InstancedMesh, i: number, x: number, z: number, yaw: number, sx: number, sy: number, k: number, sink: number) => {
+      const y = Math.min(h(x, z), h(x + Math.sin(yaw) * sx, z + Math.cos(yaw) * sx), h(x - Math.sin(yaw) * sx, z - Math.cos(yaw) * sx));
+      this.dummy.position.set(x, y - sink, z);
+      // the pieces' own x runs along the wall: turn it onto the wall's direction
+      this.dummy.rotation.set(0, yaw - Math.PI / 2, 0);
+      this.dummy.scale.set(sx, sy, 1);
+      this.dummy.updateMatrix();
+      m.setMatrixAt(i, this.dummy.matrix);
+      const v = 0.88 + 0.24 * k;
+      m.setColorAt(i, this.col.setRGB(v, v, v));
+    };
+    pieces.forEach((p, i) => put(this.wall, i, p.x, p.z, p.yaw, p.s, 0.9 + 0.2 * ((p.x * 7.3 + p.z * 3.1) % 1 + 1) % 1, ((p.x * 1.7 + p.z) % 1 + 1) % 1, 0.08));
+    gates.forEach((g, i) => put(this.gate, i, g.x, g.z, g.yaw, 1, 1, 0.5, 0.05));
+    heaps.forEach((q, i) => {
+      put(this.heap, i, q.x, q.z, q.x * 3.1, q.s, q.s, 0.5, 0.05);
+    });
+    this.wall.count = pieces.length;
+    this.gate.count = gates.length;
+    this.heap.count = heaps.length;
+    for (const m of [this.wall, this.gate, this.heap]) {
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+    this.info.shown.walls = pieces.length;
+    this.info.shown.gates = gates.length;
+    this.info.shown.heaps = heaps.length;
   }
 
   private refill(game: Game, cam: THREE.Vector3, reach: number): void {
@@ -245,6 +299,7 @@ export class QuarryLayer {
       faceTris: (this.rock.geometry.getAttribute('position')?.count ?? 0) / 3,
       spoil: near.length, stacks: near.length, sledges: near.length, legs: near.length,
       kilns: near.length, smoke: nsm, glow: gpos.length / 3,
+      walls: this.info.shown.walls, gates: this.info.shown.gates, heaps: this.info.shown.heaps,
     };
   }
 }
