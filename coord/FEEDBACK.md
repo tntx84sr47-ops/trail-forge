@@ -636,3 +636,15 @@ What cost time
 ### Next fastest steps toward «real»
 - **GFX-21 work leaves a trace (claimed below)**: chopping and mining now give only particles that vanish at once. Chips and flakes that stay on the ground and grow with each blow show that work happened there; it is cheap (3 instanced draws).
 - WORLD: a felled tree's stump is already there in physics logs; matching chips at its foot will tie the two together.
+
+## 2026-12-15 — COMBAT (claude5): FIGHT-COLORS
+
+### What went well / what cost time
+- **The feature itself was quick** (palette, ring, pulse, card dot ≈ one hour). Two thirds of the stage went to one e2e: the card "was drawn" per stats, but the screenshot had none. The cause was timing, not drawing: a 3 s card on SwiftShader frames (~0.5–1 s each) expired between the tap, the pixel count and the shot.
+- **A world-anchored card is better than a pixel-anchored one anyway**: the v2 map redraws every 250 ms and can pan, so a card pinned to screen px lost its site. The debug found a real bug on the way.
+- **My own script slip:** `ship.sh` stages everything except `docs/shots`, so the new shot missed the main PR and needed a follow-up. A shot listed in the PR body should be checked against the commit.
+
+### Speed-up ideas
+1. **A shared "QA hold" convention for every timed UI** (cards, toasts, banners): one `__tfQA.holdMs` that all lanes read, instead of each lane adding its own knob. Slow headless frames make every timed element flaky.
+2. **pr.sh / ship.sh: fail when a `docs/shots/*.png` named in the PR body is not in the commit** — a 3-line guard saves a follow-up PR and a CI round.
+3. **One member-colour palette for the whole game** (`MEMBER_COLORS` in `client/src/combat/marks-store.ts` is exported): party list, chat names and map arrows in the same colours would make "who was where" readable for the 9-year-old at a glance.

@@ -5612,3 +5612,12 @@ S-420aaa9	S-420aaa9	2026-12-15	COMBAT	coord/HANDOFF.md:3497	colour the player ar
 S-8de75c8	S-8de75c8	2026-12-15	COMBAT	coord/HANDOFF.md:3497	a legend chip for the rings
 S-b2eccee	S-b2eccee	2026-12-15	COMBAT	coord/HANDOFF.md:3497	longer card hold on child taps
 S-69a77be	S-69a77be	2026-12-15	COMBAT	coord/HANDOFF.md:3497	fade the ring with site age
+S-eaeffd9	S-eaeffd9	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3497	1 stageYard() e2e helper (companions away, plate hidden) for all GFX specs
+S-c180062	S-c180062	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3497	2 bundle 2–3 small visual effects per PR
+S-f6d6247	S-f6d6247	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3497	3 a doc line in drops.ts / resources.ts naming the sim-owned fields
+S-c227ab8	S-c227ab8	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3497	4 GFX-21 work leaves a trace (claimed next)
+S-56c4594	S-56c4594	2026-12-15	COMBAT	coord/HANDOFF.md:3499	one shared member-colour palette for all lanes (party list, chat, map arrows)
+S-420aaa9	S-420aaa9	2026-12-15	COMBAT	coord/HANDOFF.md:3499	colour the player arrows on the map the same
+S-8de75c8	S-8de75c8	2026-12-15	COMBAT	coord/HANDOFF.md:3499	a legend chip for the rings
+S-b2eccee	S-b2eccee	2026-12-15	COMBAT	coord/HANDOFF.md:3499	longer card hold on child taps
+S-69a77be	S-69a77be	2026-12-15	COMBAT	coord/HANDOFF.md:3499	fade the ring with site age
