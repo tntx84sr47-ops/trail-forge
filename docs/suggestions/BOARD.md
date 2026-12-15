@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5703** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4418** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 153
-- next (P0) 0 · open 4006 · claimed 1 · done 353 · rejected 32 · dup 2
+- **5718** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4428** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 154
+- next (P0) 0 · open 4016 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-15 11:47 | GFX-STEPPE S1: feather grass stands and wind waves on the dry plain (#1769) |
+| ChatGPT/art | 2026-12-15 12:05 | GFX-STEPPE S2: wormwood, ground-squirrel mounds and thorn-scrub islands (#1772) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -75,12 +75,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-a7de8c7 | P1 | 8 | WORLD | open | 1 | 2026-12-14 | The weather owner could start storms over the ridge first (caps darken and flicker before rain reaches the camp) as a natural «storm coming» warning for kids |
 | S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
+| S-68e87cd | P1 | 7 | WORLD | open | 2 | 2026-12-15 | the toddler map could show only the friendliest glyph per zone |
 | S-8586c95 | P1 | 7 | WORLD | open | 1 | 2026-12-15 | keep the trail in the session save so a reload keeps it |
+| S-e003e1a | P1 | 7 | WORLD | open | 2 | 2026-12-15 | WORLD: put the «Finds n / N» labels into the map avoid list so pills never touch them |
 | S-38c84ed | P1 | 7 | WORLD | open | 2 | 2026-12-14 | a real-iPhone look at v1 groves on High (480 trees) before tuning further |
 | S-6e48165 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | stage 2: the same relief under the v1 child map (it has its own simple shading today) |
 | S-a6be00a | P1 | 7 | WORLD | open | 2 | 2026-12-14 | v1 family map woods from its decorative forest _(maybe done: 524986f2)_ |
-| S-b2600ba | P1 | 7 | WORLD | open | 2 | 2026-12-14 | an adult's tap on a lair could show a small card (name, state, best time CQ4-7) since adults have no map walk |
-| S-dd2a505 | P1 | 7 | WORLD | open | 1 | 2026-12-14 | a north tick on the bronze rim (the minimap turns with you, children lose north) |
 
 ### COMBAT (7)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 22 | 137 | 1816 |
-| WORLD | 12 | 42 | 514 |
-| COMBAT | 7 | 16 | 265 |
-| ITEMS | 12 | 27 | 423 |
+| LEAD | 22 | 136 | 1821 |
+| WORLD | 12 | 43 | 516 |
+| COMBAT | 7 | 16 | 267 |
+| ITEMS | 12 | 27 | 424 |
 | ART | 4 | 9 | 287 |
 | AUDIO | 0 | 1 | 55 |
 | LIVEOPS | 1 | 4 | 49 |
