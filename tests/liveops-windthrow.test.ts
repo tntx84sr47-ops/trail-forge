@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { AMONG, TreeIndex, WINDTHROW, amongTrees, cellFallen, fallCellsAround, lies, trunkEnds, windthrowOn, type Fallen } from '../client/src/render/windthrow-model.ts';
+import { AMONG, SNAG_BACK, TreeIndex, WINDTHROW, amongTrees, cellFallen, fallCellsAround, lies, trunkEnds, windthrowOn, type Fallen } from '../client/src/render/windthrow-model.ts';
 import { windEnv } from '../client/src/render/windthrow-env.ts';
 
 function env(seed: number) {
@@ -24,13 +24,13 @@ describe('GFX-WINDTHROW W1: wind-thrown trees', () => {
       expect(all.length).toBeGreaterThan(100);
       for (const f of all) {
         expect(e.density(f.x, f.z)).toBeGreaterThanOrEqual(WINDTHROW.minDensity);
-        expect(Math.abs(f.yaw - WINDTHROW.fallYaw)).toBeLessThanOrEqual(WINDTHROW.spread + 1e-9);
-        expect(f.len).toBeGreaterThanOrEqual(WINDTHROW.lenMin);
+        if (f.kind !== 'log') expect(Math.abs(f.yaw - WINDTHROW.fallYaw)).toBeLessThanOrEqual(WINDTHROW.spread + 1e-9);
+        expect(f.len).toBeGreaterThanOrEqual(f.kind === 'thrown' ? WINDTHROW.lenMin : 3.5);
         expect(f.len).toBeLessThanOrEqual(WINDTHROW.lenMax);
         expect(f.r).toBeGreaterThanOrEqual(WINDTHROW.rMin);
         expect(f.r).toBeLessThanOrEqual(WINDTHROW.rMax);
         expect(Math.hypot(f.x - e.camp.x, f.z - e.camp.z)).toBeGreaterThanOrEqual(WINDTHROW.campClear);
-        expect(lies(e, f.x, f.z, f.yaw, f.len, f.plate)).toBe(true);
+        expect(lies(e, f.x, f.z, f.yaw, f.len, f.kind === 'thrown' ? f.plate : 0.5)).toBe(true);
         const tip = { x: f.x + Math.sin(f.yaw) * f.len, z: f.z + Math.cos(f.yaw) * f.len };
         expect(e.ok(tip.x, tip.z)).toBe(true);
         for (const k of e.keep ?? []) expect(Math.hypot(k.x - tip.x, k.z - tip.z)).toBeGreaterThan(k.r);
@@ -45,17 +45,17 @@ describe('GFX-WINDTHROW W1: wind-thrown trees', () => {
     const all = fallCellsAround(0, 0, 700).flatMap(([cx, cz]) => cellFallen(e, seed, cx, cz)).slice(0, 60);
     for (const f of all) {
       const t = trunkEnds(f, e.height);
-      expect(t.by - e.height(f.x, f.z)).toBeGreaterThan(f.r);
+      expect(t.by - e.height(f.x, f.z)).toBeGreaterThan(f.kind === 'log' ? f.r * 0.4 : f.kind === 'snag' ? f.r * 0.8 : f.r);
       expect(t.ty).toBeGreaterThanOrEqual(e.height(t.tx, t.tz));
       for (const s of [0.25, 0.5, 0.75]) {
         const x = f.x + Math.sin(f.yaw) * f.len * s, z = f.z + Math.cos(f.yaw) * f.len * s;
-        expect(t.by + (t.ty - t.by) * s).toBeGreaterThanOrEqual(e.height(x, z) + f.r * 0.5);
+        expect(t.by + (t.ty - t.by) * s).toBeGreaterThanOrEqual(e.height(x, z) + f.r * (f.kind === 'log' ? 0.2 : 0.5));
       }
     }
   });
 
   it('only among standing trees, never through a standing trunk', () => {
-    const f: Fallen = { kind: 'thrown', x: 0, z: 0, yaw: Math.PI / 2, len: 10, r: 0.3, plate: 2, age: 0, tint: 0 };
+    const f: Fallen = { kind: 'thrown', x: 0, z: 0, yaw: Math.PI / 2, len: 10, r: 0.3, plate: 2, age: 0, tint: 0, snagH: 0 };
     // alone in the open: no
     expect(amongTrees(f, new TreeIndex([]))).toBe(false);
     // in a wood, trees beside the log: yes
@@ -73,5 +73,28 @@ describe('GFX-WINDTHROW W1: wind-thrown trees', () => {
     expect(windthrowOn('')).toBe(true);
     expect(windthrowOn('?windthrow=0')).toBe(false);
     expect(WINDTHROW.reach.low).toBe(0);
+  });
+
+  it('W2: a mix of thrown, snapped and rotting; snags stand behind their tops; old logs are short, mossy, any way round', () => {
+    const { e, seed } = env(1);
+    const all = fallCellsAround(0, 0, 900).flatMap(([cx, cz]) => cellFallen(e, seed, cx, cz));
+    const by = (k: string) => all.filter((f) => f.kind === k);
+    expect(by('thrown').length).toBeGreaterThan(all.length * 0.35);
+    expect(by('snag').length).toBeGreaterThan(all.length * 0.1);
+    expect(by('log').length).toBeGreaterThan(all.length * 0.1);
+    for (const f of by('snag')) {
+      expect(f.snagH).toBeGreaterThanOrEqual(WINDTHROW.snagMin);
+      expect(f.snagH).toBeLessThanOrEqual(WINDTHROW.snagMax);
+      expect(f.plate).toBe(0);
+      // the snag's own spot behind the top is good ground too
+      expect(e.ok(f.x - Math.sin(f.yaw) * SNAG_BACK, f.z - Math.cos(f.yaw) * SNAG_BACK)).toBe(true);
+    }
+    for (const f of [...by('thrown'), ...by('log')]) expect(f.snagH).toBe(0);
+    for (const f of by('log')) {
+      expect(f.age).toBeGreaterThanOrEqual(0.75);
+      expect(f.len).toBeLessThanOrEqual(WINDTHROW.lenMax * 0.55 + 1e-9);
+    }
+    // logs lie every way: some well outside the storm's spread
+    expect(by('log').some((f) => Math.abs(f.yaw - WINDTHROW.fallYaw) > WINDTHROW.spread)).toBe(true);
   });
 });

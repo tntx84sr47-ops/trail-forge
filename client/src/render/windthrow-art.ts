@@ -50,9 +50,9 @@ export function trunkGeometry(): THREE.BufferGeometry {
     // across the trunk only: the instance scales z by the trunk's length, so any z in a stub would stretch it along the log
     const dir = new THREE.Vector3(Math.cos(a), Math.sin(a), 0).normalize();
     const base = new THREE.Vector3(Math.cos(a) * rad * 0.9, Math.sin(a) * rad * 0.9, t);
-    const len = 3 + 2.5 * rnd(t * 99);
+    const len = 1.6 + 1.4 * rnd(t * 99);
     const tipP = base.clone().addScaledVector(dir, len);
-    const side = new THREE.Vector3(0, 0, 1).cross(dir).normalize().multiplyScalar(0.5);
+    const side = new THREE.Vector3(0, 0, 1).cross(dir).normalize().multiplyScalar(0.36);
     const up = new THREE.Vector3(0, 0, 0.016); // ~0.15–0.2 m along a 10–13 m log
     const s0 = pos.length / 3;
     for (const o of [side, up, side.clone().negate(), up.clone().negate()]) {
@@ -169,6 +169,66 @@ export function pitGeometry(): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/**
+ * W2: a snag, the standing stump of a snapped tree: a unit trunk from y 0 (radius 1) to y 1 (radius 0.85) that ends in
+ * a jagged break: long splinters of pale broken wood, one side torn higher than the other; scaled (r, height, r).
+ */
+export function snagGeometry(): THREE.BufferGeometry {
+  const RS = 9, LS = 4;
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const bark = [0.3, 0.22, 0.15], grey = [0.4, 0.36, 0.31], wood = [0.72, 0.62, 0.45];
+  // the break: per side how high the trunk still reaches (0.8 .. 1.05), torn higher on one side
+  const top: number[] = [];
+  for (let i = 0; i <= RS; i++) {
+    const a = (i / RS) * Math.PI * 2;
+    top.push(0.84 + 0.12 * Math.max(0, Math.cos(a)) + 0.1 * rnd(i * 19 + 5) * (i % 2));
+  }
+  top[RS] = top[0]!;
+  for (let j = 0; j <= LS; j++) {
+    const t = j / LS;
+    for (let i = 0; i <= RS; i++) {
+      const a = (i / RS) * Math.PI * 2;
+      const y = t * top[i]!;
+      const rad = 1 - 0.15 * y;
+      const n = 1 + 0.06 * (rnd(i * 31 + j * 7) - 0.5);
+      pos.push(Math.cos(a) * rad * n, y, Math.sin(a) * rad * n);
+      const g = 0.3 + 0.4 * rnd(i * 3 + j * 17);
+      // the very top ring is bare broken wood
+      const c = j === LS ? wood : bark.map((b, k) => b * (1 - g) + grey[k]! * g);
+      const foot = 0.75 + 0.25 * t;
+      col.push(c[0]! * foot, c[1]! * foot, c[2]! * foot);
+    }
+  }
+  for (let j = 0; j < LS; j++) for (let i = 0; i < RS; i++) {
+    const a = j * (RS + 1) + i, b = a + 1, c = a + RS + 1, d = c + 1;
+    idx.push(a, c, b, b, c, d);
+  }
+  // the broken face: a low centre, pale wood
+  const ctr = pos.length / 3;
+  pos.push(0, 0.8, 0);
+  col.push(wood[0]! * 0.85, wood[1]! * 0.85, wood[2]! * 0.85);
+  for (let i = 0; i < RS; i++) idx.push(ctr, LS * (RS + 1) + i + 1, LS * (RS + 1) + i);
+  // splinters standing up from the break
+  for (let k = 0; k < 7; k++) {
+    const a = rnd(k * 5 + 2) * Math.PI * 2;
+    const rr = 0.35 + 0.5 * rnd(k * 5 + 3);
+    const y0 = 0.82 + 0.1 * Math.max(0, Math.cos(a));
+    const hgt = 0.12 + 0.28 * rnd(k * 5 + 4) * (0.5 + 0.5 * Math.max(0, Math.cos(a)));
+    const s0 = pos.length / 3;
+    const w = 0.12;
+    pos.push(Math.cos(a - w) * rr, y0, Math.sin(a - w) * rr, Math.cos(a + w) * rr, y0, Math.sin(a + w) * rr, Math.cos(a) * rr * 0.6, y0, Math.sin(a) * rr * 0.6);
+    pos.push(Math.cos(a) * rr * 0.9, y0 + hgt, Math.sin(a) * rr * 0.9);
+    for (let q = 0; q < 4; q++) col.push(wood[0]!, wood[1]!, wood[2]!);
+    idx.push(s0, s0 + 1, s0 + 3, s0 + 1, s0 + 2, s0 + 3, s0 + 2, s0, s0 + 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
   return g;
