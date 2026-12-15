@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { SPRING, cellSpring, fall, springs, springsOn, waterPts } from '../client/src/render/springs-model.ts';
+import { PLANTS, SPRING, cellSpring, fall, springPlants, springs, springsOn, waterPts } from '../client/src/render/springs-model.ts';
 import { springEnv } from '../client/src/render/springs-env.ts';
 
 function env(seed: number) {
@@ -65,5 +65,30 @@ describe('GFX-SPRINGS S1: hillside springs and their rills', () => {
     expect(springsOn('')).toBe(true);
     expect(springsOn('?springs=0')).toBe(false);
     expect(SPRING.view.low).toBe(0);
+  });
+});
+
+describe('GFX-SPRINGS S2: what grows round a spring', () => {
+  it('ferns on the bank above the pool, marigolds by the rim and the rill, none in the water or on a stone', () => {
+    const { e, seed: s } = env(1);
+    let ferns = 0, golds = 0;
+    for (const sp of springs(e, s)) {
+      const ps = springPlants(sp, s);
+      expect(springPlants(sp, s)).toEqual(ps);
+      const lip = Math.atan2(sp.rill[0]!.x - sp.x, sp.rill[0]!.z - sp.z);
+      for (const p of ps) {
+        expect(Math.hypot(p.x - sp.x, p.z - sp.z)).toBeGreaterThan(sp.r); // never in the pool
+        for (const st of sp.stones) expect(Math.hypot(st.x - p.x, st.z - p.z)).toBeGreaterThanOrEqual(st.s + 0.15 - 1e-9);
+        // off the rill's water line
+        for (const q of sp.rill.slice(0, Math.ceil(PLANTS.rillRun / SPRING.step) + 2)) expect(Math.hypot(q.x - p.x, q.z - p.z)).toBeGreaterThan(q.w * 0.5);
+        if (p.kind === 'fern') {
+          ferns++;
+          const a = Math.atan2(p.x - sp.x, p.z - sp.z);
+          expect(Math.abs(Math.atan2(Math.sin(a - lip), Math.cos(a - lip)))).toBeGreaterThan(Math.PI / 2 - 0.5); // the far side from the lip
+        } else golds++;
+      }
+    }
+    expect(ferns).toBeGreaterThan(30);
+    expect(golds).toBeGreaterThan(60);
   });
 });

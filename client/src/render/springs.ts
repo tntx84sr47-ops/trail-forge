@@ -2,15 +2,19 @@
  * GFX-SPRINGS (LIVEOPS; placement in springs-model.ts / springs-env.ts): the springs of v2 Moontrail worlds. Each is a
  * small clear pool at the foot of a steeper slope, ringed by wet stones and dark moss, and its overflow runs away down
  * the fall line as a rill that glints as it flows, until it reaches the water or soaks away. Built once per world (the
- * cells are worked through a few per frame, so loading never stalls) into 3 draws: the pools (a dark clear surface that
+ * cells are worked through a few per frame, so loading never stalls) into 5 draws: the pools (a dark clear surface that
  * mirrors the sky at a glancing angle), one draped mesh of rills and moss (flow glints in its shader, faded out toward
- * SPRING.view[quality]), and the stones. None on Low or battery saver; ?springs=0 off.
+ * SPRING.view[quality]), the stones; S2: marsh marigolds round the rim and down the rill's wet banks, ferns on
+ * the seeping bank above the pool, swaying in the world wind (2 draws). None on Low or battery saver; ?springs=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
-import { SPRING, cellSpring, springsOn, waterPts, type Spring, type SpringEnv } from './springs-model.ts';
+import { SPRING, cellSpring, springPlants, springsOn, waterPts, type Spring, type SpringEnv } from './springs-model.ts';
 import { springEnv } from './springs-env.ts';
 import { rockGeometry } from './crags-art.ts';
+import { marigoldGeometry } from './marsh-art.ts';
+import { floorGeometry } from './woodfloor-art.ts';
+import { windU } from './wind.ts';
 import { fx } from './fx.ts';
 
 const rnd = (i: number): number => {
@@ -78,7 +82,7 @@ export function rillGeometry(list: readonly Spring[], h: (x: number, z: number) 
 
 export class Springs {
   /** For specs (window.__tfSprings). */
-  readonly info = { on: true, view: 0, hidden: false, built: false, springs: [] as Spring[], stones: 0 };
+  readonly info = { on: true, view: 0, hidden: false, built: false, springs: [] as Spring[], stones: 0, marigolds: 0, ferns: 0 };
   private readonly root = new THREE.Group();
   private readonly rillMat: THREE.MeshStandardMaterial;
   private readonly poolMat: THREE.MeshStandardMaterial;
@@ -112,7 +116,7 @@ export class Springs {
     };
     this.rillMat.customProgramCacheKey = () => 'tf-springs-rill';
     // the pool: deep clear water that mirrors the sky at a glancing angle
-    this.poolMat = new THREE.MeshStandardMaterial({ color: 0x0d1714, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.94 });
+    this.poolMat = new THREE.MeshStandardMaterial({ color: 0x15231d, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.94 });
     this.poolMat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, { uTfTime: fx.time });
       sh.fragmentShader = sh.fragmentShader
@@ -143,6 +147,8 @@ export class Springs {
       this.info.built = false;
       this.info.springs = [];
       this.info.stones = 0;
+      this.info.marigolds = 0;
+      this.info.ferns = 0;
       if (this.env) {
         this.water = waterPts(this.env);
         const n = Math.ceil(980 / SPRING.cell);
@@ -164,6 +170,29 @@ export class Springs {
     this.fade.value.set(cam.x, 0, cam.z, Math.max(1, view));
   }
 
+  /** S2: a plant material that leans downwind and flutters (the world wind), the root kept still. */
+  private swayMat(): THREE.MeshStandardMaterial {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.9, metalness: 0, side: THREE.DoubleSide });
+    m.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { uTfTime: fx.time, uTfWind: windU.dir, uTfStr: windU.str, uTfGust: windU.gust, uTfSway: windU.sway });
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uTfTime;\nuniform vec2 uTfWind;\nuniform float uTfStr;\nuniform float uTfGust;\nuniform float uTfSway;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  {
+    mat3 im = mat3(instanceMatrix);
+    vec3 wl = transpose(im) * vec3(uTfWind.x, 0.0, uTfWind.y) / dot(im[0], im[0]);
+    float ph = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.23;
+    float lean = 0.08 * uTfStr + 0.1 * uTfGust + 0.03 * sin(uTfTime * 2.3 + ph) * (0.4 + uTfStr);
+    float h = clamp(transformed.y / 0.45, 0.0, 1.6);
+    transformed += wl * lean * h * h * uTfSway;
+  }
+  #endif`);
+    };
+    m.customProgramCacheKey = () => 'tf-springs-plant';
+    return m;
+  }
+
   private build(game: Game): void {
     const list = this.found;
     const h = (x: number, z: number) => game.heightAt(x, z);
@@ -178,7 +207,7 @@ export class Springs {
     list.forEach((s, i) => {
       d.position.set(s.x, h(s.x, s.z) + 0.07, s.z);
       d.rotation.set(0, rnd(i) * Math.PI, 0);
-      d.scale.set(s.r, 1, s.r * 0.85);
+      d.scale.set(s.r * 1.1, 1, s.r * 1.0);
       d.updateMatrix();
       pools.setMatrixAt(i, d.matrix);
     });
@@ -215,6 +244,32 @@ export class Springs {
       stones.raycast = () => undefined;
       stones.name = 'tf-springs-stones';
       this.root.add(stones);
+    }
+    // S2: marigolds round the rim and down the rill, ferns on the bank above (2 draws)
+    const plants = list.flatMap((s) => springPlants(s, game.state.seed));
+    const mat = this.swayMat();
+    for (const kind of ['marigold', 'fern'] as const) {
+      const ps = plants.filter((p) => p.kind === kind);
+      if (!ps.length) continue;
+      const m = new THREE.InstancedMesh(kind === 'marigold' ? marigoldGeometry() : floorGeometry('fern'), mat, ps.length);
+      const c = new THREE.Color();
+      ps.forEach((p, i) => {
+        d.position.set(p.x, h(p.x, p.z) - 0.02, p.z);
+        d.rotation.set(0, p.yaw, 0);
+        d.scale.setScalar(p.s);
+        d.updateMatrix();
+        m.setMatrixAt(i, d.matrix);
+        // the ferns by a spring are a fresh deep green (wet shade), the marigolds as drawn
+        if (kind === 'fern') m.setColorAt(i, c.setRGB(0.75 + 0.2 * rnd(i), 0.95 + 0.1 * rnd(i + 9), 0.7));
+        else m.setColorAt(i, c.setRGB(1, 1, 1));
+      });
+      m.computeBoundingSphere();
+      m.receiveShadow = true;
+      m.raycast = () => undefined;
+      m.name = `tf-springs-${kind}`;
+      this.root.add(m);
+      if (kind === 'marigold') this.info.marigolds = ps.length;
+      else this.info.ferns = ps.length;
     }
   }
 }
