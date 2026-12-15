@@ -5860,3 +5860,10 @@ S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3575	rings for raid/decay 
 S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3576	ITEMS: quicklime as a building material (mortar for stone walls)
 S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3576	Q3 dry-stone field walls
 S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3576	a cart track to the village (WORLD)
+S-1778db0	S-1778db0	2026-12-15	WORLD	coord/HANDOFF.md:3577	LIVEOPS/LEAD: an adult «walk there» (walkTo for adults behind a setting) would let the card offer «go repair»
+S-b1c61c0	S-b1c61c0	2026-12-15	WORLD	coord/HANDOFF.md:3577	ITEMS: the card could list the repair cost
+S-9159f2b	S-9159f2b	2026-12-15	WORLD	coord/HANDOFF.md:3577	a «needs repair» count chip on the minimap
+S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3577	rings for raid/decay damage too |
+S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3578	ITEMS: quicklime as a building material (mortar for stone walls)
+S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3578	Q3 dry-stone field walls
+S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3578	a cart track to the village (WORLD)
