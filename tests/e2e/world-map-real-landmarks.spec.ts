@@ -40,7 +40,7 @@ test('MAP-REAL-12: found discoveries are landmark glyphs at their 3D spots on th
   }, s0.ids);
   await page.waitForFunction(() => (window as any).__tfMapPlaces.glyphs === 29, null, { timeout: 20_000, polling: 250 });
   const legend = await page.evaluate(() => (window as any).__tfMapLegend.items);
-  expect(legend).toEqual(['Woods', 'Trail', 'River', 'Fields', 'Contours']); // no lighthouse / mangroves inland
+  expect(legend).toEqual(['Woods', 'Trail', 'River', 'Fields', 'Gardens', 'Contours']); // no lighthouse / mangroves inland
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'docs/shots/world-map-real-landmarks-moontrail-956x440.png' });
   await browser.close();
