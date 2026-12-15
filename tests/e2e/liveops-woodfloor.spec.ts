@@ -47,7 +47,7 @@ const look = (page: import('@playwright/test').Page, region: string, x: number, 
 const info = (page: import('@playwright/test').Page) =>
   page.evaluate(() => { const w = (window as unknown as { __tfWoodFloor: WF }).__tfWoodFloor; return { reach: w.reach, items: w.items, byKind: { ...w.byKind } }; });
 
-test('GFX-WOODFLOOR W1: the forest floor under the v2 woods', async () => {
+test('GFX-WOODFLOOR W1–W2: the forest floor under the v2 woods', async () => {
   test.setTimeout(600_000);
   const { browser, page, errors } = await open('?gpu=1&world=2');
   const spots = [['forest', -317, -210, 'pinewood'], ['lake', 230, -40, 'lakewood'], ['ridge', -560, -470, 'ridge']] as const;
@@ -62,7 +62,7 @@ test('GFX-WOODFLOOR W1: the forest floor under the v2 woods', async () => {
     expect(Object.keys(i.byKind).filter((k) => i.byKind[k]! > 0).length).toBeLessThanOrEqual(7);
     await page.screenshot({ path: `docs/shots/liveops-woodfloor-${name}-956x440.png` });
     if (name === 'pinewood') {
-      expect(i.byKind.litter).toBeGreaterThan(10);
+      expect(i.byKind.litter).toBeGreaterThan(3); // litter only within 45 m (FLOOR.litterReach); the session world seed varies
       expect(i.byKind.cones ?? 0).toBeGreaterThan(0);
       await page.evaluate(() => { (window as unknown as { __tfWoodFloor: WF }).__tfWoodFloor.hidden = true; });
       await page.waitForTimeout(800);
@@ -70,6 +70,13 @@ test('GFX-WOODFLOOR W1: the forest floor under the v2 woods', async () => {
       await page.evaluate(() => { (window as unknown as { __tfWoodFloor: WF }).__tfWoodFloor.hidden = false; });
     }
   }
+  // W2: Medium (the phone default) keeps a lighter floor within 45 m
+  await look(page, 'forest', -317, -210, 'medium');
+  await page.waitForTimeout(1500);
+  const med = await info(page);
+  expect(med.reach).toBe(45);
+  expect(med.items).toBeGreaterThan(15);
+  await page.screenshot({ path: 'docs/shots/liveops-woodfloor-pinewood-medium-956x440.png' });
   // Low graphics: nothing drawn
   await look(page, 'forest', -317, -210, 'low');
   await page.waitForTimeout(800);

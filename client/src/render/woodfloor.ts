@@ -8,9 +8,11 @@
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
-import { cellItems, cellsAround, FLOOR, FLOOR_KINDS, woodfloorOn, type FloorEnv, type FloorItem, type FloorKind } from './woodfloor-model.ts';
+import { cellItems, cellsAround, FLOOR, FLOOR_KINDS, keptAt, woodfloorOn, type FloorEnv, type FloorItem, type FloorKind } from './woodfloor-model.ts';
 import { floorEnv } from './woodfloor-env.ts';
 import { floorGeometry, floorTint } from './woodfloor-art.ts';
+import { fx } from './fx.ts';
+import { windU } from './wind.ts';
 
 /** Instances per kind at most (the reach disc at Ultra holds ~1 600 items in all, litter the most). */
 const CAP: Record<FloorKind, number> = { litter: 900, fern: 600, stump: 260, branch: 300, toadstool: 220, cones: 300, stone: 300 };
@@ -56,8 +58,28 @@ export class WoodFloor {
     const solid = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
     // litter: soft rim (vertex alpha), drawn after the ground, never writes depth (no sorting fights between patches)
     const litter = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    // W2: fern fronds lean downwind and flutter (the world wind, gusts too); the base stays put
+    const fernMat = solid.clone();
+    fernMat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { uTfTime: fx.time, uTfWind: windU.dir, uTfStr: windU.str, uTfGust: windU.gust, uTfSway: windU.sway });
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uTfTime;\nuniform vec2 uTfWind;\nuniform float uTfStr;\nuniform float uTfGust;\nuniform float uTfSway;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  {
+    // the world wind seen in this instance's frame (rotation + uniform scale: transpose / scale² inverts it)
+    mat3 im = mat3(instanceMatrix);
+    float sc2 = dot(im[0], im[0]);
+    vec3 wl = transpose(im) * vec3(uTfWind.x, 0.0, uTfWind.y) / sc2;
+    float ph = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.23;
+    float lean = 0.1 * uTfStr + 0.12 * uTfGust + 0.035 * sin(uTfTime * 2.3 + ph) * (0.4 + uTfStr);
+    float h = clamp(transformed.y / 0.45, 0.0, 1.6);
+    transformed += wl * lean * h * h * uTfSway;
+  }
+  #endif`);
+    };
     for (const kind of FLOOR_KINDS) {
-      const m = new THREE.InstancedMesh(floorGeometry(kind), kind === 'litter' ? litter : solid, CAP[kind]);
+      const m = new THREE.InstancedMesh(floorGeometry(kind), kind === 'litter' ? litter : kind === 'fern' ? fernMat : solid, CAP[kind]);
       m.name = `tf-woodfloor-${kind}`;
       m.count = 0;
       m.frustumCulled = false; // the instances spread round the camera; the bounding sphere of one would cull them all
@@ -87,9 +109,10 @@ export class WoodFloor {
     this.root.visible = reach > 0;
     this.info.reach = reach;
     if (!reach || !this.env) return;
+    const share = FLOOR.share[st.quality] ?? 1;
     if (reach === this.last.reach && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < MOVE_M) return;
     this.last = { x: cam.x, z: cam.z, reach };
-    this.refill(game, cam, reach);
+    this.refill(game, cam, reach, share);
   }
 
   private items(cx: number, cz: number, seed: number): FloorItem[] {
@@ -103,7 +126,7 @@ export class WoodFloor {
     return it;
   }
 
-  private refill(game: Game, cam: THREE.Vector3, reach: number): void {
+  private refill(game: Game, cam: THREE.Vector3, reach: number, share: number): void {
     this.info.refills++;
     const count: Partial<Record<FloorKind, number>> = {};
     const h = (x: number, z: number) => game.heightAt(x, z);
@@ -114,7 +137,7 @@ export class WoodFloor {
     for (const [cx, cz] of cells) {
       for (const it of this.items(cx, cz, game.state.seed)) {
         const dist = Math.hypot(it.x - cam.x, it.z - cam.z);
-        if (dist > reach || (it.kind === 'litter' && dist > FLOOR.litterReach)) continue;
+        if (dist > reach || (it.kind === 'litter' && dist > FLOOR.litterReach) || !keptAt(it, share)) continue;
         const i = count[it.kind] ?? 0;
         if (i >= CAP[it.kind]) continue;
         const m = this.meshes.get(it.kind)!;
@@ -130,7 +153,7 @@ export class WoodFloor {
         this.dummy.scale.setScalar(it.s);
         this.dummy.updateMatrix();
         m.setMatrixAt(i, this.dummy.matrix);
-        m.setColorAt(i, floorTint(it.kind, it.needles, it.tint, this.col));
+        m.setColorAt(i, floorTint(it.kind, it.needles, it.tint, this.col, it.rust));
         count[it.kind] = i + 1;
         total++;
       }
