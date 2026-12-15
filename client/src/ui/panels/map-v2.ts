@@ -39,6 +39,7 @@ import { onReliefReady, reliefCanvas, reliefCanvasV1, reliefCanvasWindow, RES, R
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
 import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1)
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
+import { drawBuildings } from './map-buildings'; // MAP-REAL-15
 import { drawHomes, HOME_TINT, homesFor, homesKey, mapHomesStats } from './map-homesteads'; // MAP-REAL-13
 import { drawGlyph, drawLighthouse, drawMangroves, GLYPH, glyphR, lightR, mapPlacesStats, placesFor } from './map-places'; // MAP-REAL-12
 import { crumbTrail, drawCrumbs, recordCrumb } from './map-breadcrumbs'; // W101 (S-2b31e8d)
@@ -371,9 +372,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   const maxZoom = (): number => (getGame()?.state?.worldV === 2 ? 4 : 2);
   /** MAP-REAL-14: the ×4 close-up window round you (world metres), recentred in steps of half its half-size. */
   let closeView: MapView | null = null;
+  /** MAP-REAL-15: where an adult slid the close-up to (null = it follows you). */
+  let closePan: MapView | null = null;
   function closeViewFor(w: World2Model): MapView {
     const b = w.bounds;
-    const half = Math.max(b.maxX, -b.minX, b.maxZ, -b.minZ) / 4;
+    const half = Math.max(b.maxX, -b.minX, b.maxZ, -b.minZ) / 8; // MAP-REAL-15: ~250 m square (houses ~8 px), was / 4
+    if (closePan && closePan.half === half) return (closeView = closePan); // MAP-REAL-15: the family slid the close-up
     const p = getGame().state.player.position;
     const step = half / 2;
     const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -798,10 +802,11 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     const shortVillages: string[] = []; // W72
     shortVillageHits = [];
+    const plan = zoom === 4 ? drawBuildings(ctx, st.villages.flatMap((v) => v.buildings), X, Z, k) : 0; // MAP-REAL-15: the close-up shows the real houses
     for (const v of w.villages) {
       const x = X(v.x);
       const z = Z(v.z);
-      const q = zoom === 2 && mapHomesStats.drawn ? 0.6 : 1; // MAP-REAL-13: zoomed in, a smaller house so its gardens show round it
+      const q = plan ? 0 : zoom === 2 && mapHomesStats.drawn ? 0.6 : 1; // MAP-REAL-13: zoomed in, a smaller house so its gardens show round it (-15: none over a plan)
       ctx.fillStyle = '#a2552e';
       ctx.beginPath();
       ctx.moveTo(x - 6 * q, z + q);
@@ -973,7 +978,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.cx = canvas.dataset.cz = '0';
     const st = g.state;
     const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
-    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}|${homesKey(st)}|z${zoom}${zoom === 4 && closeView ? `@${closeView.cx},${closeView.cz}` : ''}`; // MAP-REAL-13: + village growth (homestead lots) // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
+    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}|${homesKey(st)}|z${zoom}${zoom === 4 ? `b${st.villages.reduce((a, v) => a + v.buildings.filter((b) => b.stage === 'done').length, 0)}` : ''}${zoom === 4 && closeView ? `@${closeView.cx},${closeView.cz}` : ''}`; // MAP-REAL-13: + village growth (homestead lots) // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
     if (key !== baseKey) {
       const s0 = performance.now();
       drawStatic(g, w, geo, found);
@@ -1854,6 +1859,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     },
     close() {
       zoom = 1; // W39: the map opens whole again
+      closePan = null; // MAP-REAL-15
       syncZoomBtn();
       cardMode = false; // W31
       pin = null; // WQ4 A7: a "Show on map" pin lasts until the map is closed
@@ -1890,6 +1896,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     e.preventDefault();
     e.stopPropagation();
     zoom = zoom >= maxZoom() ? 1 : zoom * 2; // MAP-REAL-14: 1 → 2 → 4 on v2
+    closePan = null; // MAP-REAL-15
     syncZoomBtn();
     draw();
   });
@@ -1916,6 +1923,39 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   // W22 (S-415d853): in child mode a tap on the map walks there (route along trails, around water); the map shows the
   // flag for a moment and closes so the child sees the walk. Adults keep the map as a map (no stray walks).
   let walkClose = 0;
+  // MAP-REAL-15: on the ×4 close-up an adult slides the map with one finger: the canvas follows the finger (CSS translate)
+  // and on release the window moves there and redraws (its relief is built for the new square); a child's tap still walks.
+  let drag: { id: number; x: number; y: number; dx: number; dy: number } | null = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    const st = getGame()?.state;
+    if (zoom !== 4 || !closeView || !st || st.childMode) return;
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0 };
+    canvas.setPointerCapture?.(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.dx = e.clientX - drag.x;
+    drag.dy = e.clientY - drag.y;
+    if (Math.hypot(drag.dx, drag.dy) > 6) canvas.style.transform = `translate(${drag.dx}px, ${drag.dy}px)`;
+  });
+  const endDrag = (e: PointerEvent): void => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    canvas.style.transform = '';
+    const w = getModel(getGame());
+    if (!w || !closeView || Math.hypot(d.dx, d.dy) <= 6) return;
+    const r = canvas.getBoundingClientRect();
+    const mPerPx = (2 * closeView.half) / Math.max(1, r.width);
+    const b = w.bounds;
+    const h = closeView.half;
+    const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+    closePan = { cx: Math.round(clamp(closeView.cx - d.dx * mPerPx, b.minX + h, b.maxX - h)), cz: Math.round(clamp(closeView.cz - d.dy * mPerPx, b.minZ + h, b.maxZ - h)), half: h };
+    canvas.dataset.pan = `${closePan.cx},${closePan.cz}`;
+    draw();
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('pointerdown', (e) => {
     const g = getGame();
     if (!g.state.childMode && g.state.worldV === 2 && lairCardTap(e, canvas)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // ==== COMBAT ==== MAP-LAIRS-3 adult: lair card

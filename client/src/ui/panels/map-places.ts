@@ -39,7 +39,7 @@ export interface MapPlaces {
 }
 
 let cache: { key: string; v: MapPlaces } | null = null;
-export const mapPlacesStats = { key: '', spots: 0, ids: [] as string[], light: false, mangroves: 0, glyphs: 0, mini: 0 };
+export const mapPlacesStats = { key: '', spots: 0, ids: [] as string[], light: false, mangroves: 0, glyphs: 0, mini: 0, ms: 0 };
 
 const on = (f: (s: string) => boolean): boolean => typeof location === 'undefined' || f(location.search);
 
@@ -47,6 +47,7 @@ const on = (f: (s: string) => boolean): boolean => typeof location === 'undefine
 export function placesFor(st: Pick<GameState, 'seed' | 'mapId' | 'worldV' | 'villages' | 'camp'>): MapPlaces {
   const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}`;
   if (cache?.key === key) return cache.v;
+  const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
   const v: MapPlaces = { spots: [], light: null, mangroves: [] };
   const c = st.worldV === 2 ? createHeightContext(st.seed, st.mapId, 2) : null;
   const w = c?.world2;
@@ -79,7 +80,7 @@ export function placesFor(st: Pick<GameState, 'seed' | 'mapId' | 'worldV' | 'vil
     if (st.mapId === MANGROVE_MAP && on(mangrovesOn)) v.mangroves = mangroveSpots(w as unknown as MangroveEnv, st.seed).map((m) => ({ x: m.x, z: m.z }));
   }
   cache = { key, v };
-  Object.assign(mapPlacesStats, { key, spots: v.spots.length, ids: v.spots.map((q) => q.id), light: !!v.light, mangroves: v.mangroves.length });
+  Object.assign(mapPlacesStats, { key, spots: v.spots.length, ids: v.spots.map((q) => q.id), light: !!v.light, mangroves: v.mangroves.length, ms: Math.round((typeof performance !== 'undefined' ? performance.now() : 0) - t0) });
   return v;
 }
 

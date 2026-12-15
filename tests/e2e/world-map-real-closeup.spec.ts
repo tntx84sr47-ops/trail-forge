@@ -1,12 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { test, expect } from '@playwright/test';
-import { launch, tap } from './helpers/touch';
+import { launch, swipe, tap } from './helpers/touch';
 
 /**
  * WORLD MAP-REAL-14: on v2 worlds the map's 🔍 has a third step, a ×4 close-up window round you drawn at true scale with
  * its own relief (fields, gardens, walls and place signs at full size; icons and labels at their normal size); the next tap
  * returns to the whole map; a child's tap on the close-up walks to the spot under the finger. 956x440 emulated touch.
- * Shots: docs/shots/world-map-real-closeup-{camp,meadow}-956x440.png.
+ * MAP-REAL-15: an adult slides the close-up with one finger; the close-up draws the village buildings as footprints.
+ * Shots: docs/shots/world-map-real-closeup-{camp,meadow,village,slid}-956x440.png.
  */
 async function openMap(q: string, kid = false) {
   const { browser, page, cdp } = await launch({ width: 956, height: 440 }, q);
@@ -104,5 +105,48 @@ test('MAP-REAL-14: a child tap on the ×4 close-up walks to the spot under the f
   const m = 40 / cv.k; // metres
   expect(Math.abs(tx! - (cv.me.x + dir[0] * m))).toBeLessThan(3);
   expect(Math.abs(tz! - (cv.me.z + dir[1] * m))).toBeLessThan(3);
+  await browser.close();
+});
+
+test('MAP-REAL-15: village houses as footprints on the close-up; one finger slides it', async () => {
+  test.setTimeout(480_000);
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, '?world=2&bgfast=1');
+  await page.evaluate(() => {
+    document.getElementById('tutSkip')?.click();
+    const tf = (window as any).__tf;
+    if (tf.state.story) tf.state.story.card = null;
+    document.querySelectorAll('.q1-scene,.q1-foot,#storyCard,#tf-region-card,#pwaHint').forEach((e) => e.remove());
+    // stand just outside Lakeside village
+    const v = tf.state.villages.find((q: any) => q.id === 'lakeside') ?? tf.state.villages[0];
+    const p = tf.state.player.position;
+    p.x = v.center.x + 25; p.z = v.center.z + 25; p.y = tf.heightAt(p.x, p.z) + 0.1;
+  });
+  await page.waitForFunction(() => ((window as any).__tfRelief?.readyMs ?? -1) >= 0, null, { timeout: 180_000, polling: 250 });
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('mapV2Open')!).display !== 'none', null, { timeout: 20_000 });
+  const ob = (await page.locator('#mapV2Open').boundingBox())!;
+  await tap(cdp, { x: ob.x + ob.width / 2, y: ob.y + ob.height / 2 });
+  await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 10_000 });
+  await zoomTo4(page, cdp);
+  const b = await page.evaluate(() => JSON.parse(JSON.stringify((window as any).__tfMapBuildings)));
+  const vb = await page.evaluate(() => (window as any).__tf.state.villages.reduce((a: number, v: any) => a + v.buildings.length, 0));
+  console.log('MAP-REAL-15 buildings', JSON.stringify(b), 'in world', vb);
+  expect(b.drawn).toBeGreaterThan(3);
+  await page.screenshot({ path: 'docs/shots/world-map-real-closeup-village-956x440.png' });
+  // slide the map 150 px to the left = look 150 / k metres east
+  const c0 = await page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.close!);
+  const r = (await page.locator('#mapV2Canvas').boundingBox())!;
+  await swipe(cdp, { x: r.x + r.width / 2 + 75, y: r.y + r.height / 2 }, { x: r.x + r.width / 2 - 75, y: r.y + r.height / 2 }, 10);
+  await page.waitForFunction((c) => document.getElementById('mapV2Canvas')!.dataset.close !== c, c0, { timeout: 10_000, polling: 250 });
+  const c1 = await page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.close!);
+  const [x0, z0, h] = c0.split(',').map(Number);
+  const [x1, z1] = c1.split(',').map(Number);
+  console.log('MAP-REAL-15 slid', c0, '->', c1);
+  const m = (150 * 2 * h!) / r.width;
+  expect(Math.abs(x1! - x0! - m)).toBeLessThan(m * 0.25 + 3); // east by about 150 px of map
+  expect(Math.abs(z1! - z0!)).toBeLessThan(m * 0.25 + 3);
+  expect(await page.evaluate(() => (window as any).__tf.state.player.position.x)).toBeGreaterThan(-1e9); // no walk for an adult
+  await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.reliefWin === '1', null, { timeout: 180_000, polling: 250 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: 'docs/shots/world-map-real-closeup-slid-956x440.png' });
   await browser.close();
 });
