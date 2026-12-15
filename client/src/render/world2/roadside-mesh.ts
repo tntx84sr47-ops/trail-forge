@@ -11,6 +11,8 @@ import { mergeStaticProp } from './static-merge';
 import type { Game } from '@shared/types.ts';
 import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
 import { roadsideSights } from '@shared/world/roadside.ts';
+import { v1Sights, v1VillagesOf } from '@shared/world/v1-wayside.ts'; // W108 V1-WAYSIDE
+import { animationGround } from '../../actors/grounding';
 
 let ctxKey = '';
 let ctx: HeightContext | null = null;
@@ -35,9 +37,21 @@ export class RoadsideView {
   private stone = new THREE.MeshStandardMaterial({ color: 0x8a8a82, roughness: 1 });
   private water = new THREE.MeshStandardMaterial({ color: 0x4f86a0, roughness: 0.15, metalness: 0.1 });
 
+  /** W108: the v1 wayside context (cached per seed + map); ?wayside=0 off. */
+  private v1Ctx: { key: string; c: HeightContext } | null = null;
+  private noV1 = /[?&]wayside=0/.test(globalThis.location?.search ?? '');
+
   update(game: Game): void {
-    const c = roadsideCtx(game);
-    const key = c ? ctxKey : 'none';
+    const st0 = game.state;
+    let c = roadsideCtx(game);
+    let v1 = false;
+    if (!c && st0.worldV !== 2 && !this.noV1) {
+      const k1 = `1|${st0.seed}|${st0.mapId}`;
+      if (this.v1Ctx?.key !== k1) this.v1Ctx = { key: k1, c: createHeightContext(st0.seed, st0.mapId, 1) };
+      c = this.v1Ctx.c;
+      v1 = true;
+    }
+    const key = !c ? 'none' : v1 ? `${this.v1Ctx!.key}|${(st0.villages ?? []).map((v) => v.id).join()}` : ctxKey;
     if (key === this.built) return;
     this.built = key;
     this.group.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); // the old world's bake
@@ -53,10 +67,12 @@ export class RoadsideView {
     const leg = new THREE.BoxGeometry(0.08, 0.42, 0.32);
     const all = new THREE.Group();
     all.name = 'rs-all'; // draw-budget: Group[rs…] → WORLD
-    const sights = roadsideSights(c);
+    const sights = v1 ? v1Sights(c, st0.seed, v1VillagesOf(st0)) : roadsideSights(c);
+    // W108: on v1 stand on the DRAWN ground (coarse grid / near patch), a little sunk so no leg floats
+    const ground = v1 ? animationGround() : undefined;
     for (const s of sights) {
       const g = new THREE.Group();
-      g.position.set(s.x, s.y, s.z);
+      g.position.set(s.x, ground ? Math.min(s.y, ground.heightAt(s.x, s.z)) - 0.06 : s.y, s.z);
       g.rotation.y = s.yaw;
       const p = new THREE.Mesh(post, this.wood);
       p.position.y = 0.95;
