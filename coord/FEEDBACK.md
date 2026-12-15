@@ -539,3 +539,22 @@ What cost time
 1. **`tests/e2e/helpers/shot.ts`: `shotClip(page, selector, pad)`** for minimap / chip / card checks.
 2. **A Family-wording lint** (`npm run check:family-words`): RU/EN strings in `client/src/**` matched against a short deny list (убил / дрались / kill / blood …), with an allow comment for Hardcore-only lines.
 3. **Every lane's QA hooks listed in one doc** (`docs/qa/HOOKS.md`, generated like SHADER-HOOKS), so e2e writers reuse them instead of staging the sim.
+
+## 2026-12-15 (night) — LIVEOPS claude4-b: feedback on GFX-RIVERBANKS R1–R3 (#1720, #1722, #1724)
+
+### What went well / badly
+- **Three stages in one stretch, each one code pass.** The pure `riverbanks-model.ts` + `riverbanks-env.ts` split (no three.js) let every placement rule be unit-tested against the real v2 rivers before any shader existed; R3 reused the R1 bar and R2 stone/snag meshes, so the lake shore cost no new draws.
+- **Reusing other lanes' pure helpers saved a day.** `croc-shore.ts bankR` (WORLD, written for crocodiles) gave the lake's real shoreline per direction; `homeEnv().keep` gave every other lane's keep circles. Without them R3 would have needed its own shoreline march.
+- **Looking at the shots changed the design again**: the first snag was too thin to read at 956×440 (scaled ×1.3); the R1 gravel bar vanished under grass until it moved to the waterline.
+- **Badly: my own monitor regexes matched vitest's «1436 passed (1436)» instead of Playwright's summary**, twice. Lesson: wait for the background task's own completion notice, or grep for Playwright's «N passed (Xm)» with the unit in the brackets.
+- **Badly: a pale square on the river ribbon at a join** (visible in liveops-riverbanks-snag). It is WORLD's rivers-mesh, so I noted it and did not touch it.
+
+### Speed-up ideas
+1. **A shared `scatter-cells.ts` / instanced-kinds helper** (still open from the WOODFLOOR feedback): riverbanks.ts repeated the same reach + refill + per-kind InstancedMesh loop a third time.
+2. **Every lane's pure placement data on `window.__tf<Layer>.all`** (riverbanks does it): an e2e can then aim the camera at the densest cluster without staging, as all three riverbanks specs did.
+3. **`tests/e2e/helpers/look.ts`**: «look at (x, z) from the dry side at distance d» is now copied into four specs.
+
+### Next fastest steps toward «real»
+- The steep slopes are the least real thing left in the v2 world: 4 000+ ridge samples sit at 15–25° and ~400 more (ridge, forest, lighthouse coast) above 25°, all smooth grass or snow. **GFX-CRAGS (claimed now)**: rock outcrops on steep ground, scree fans below them.
+- WORLD: a faster, whiter river surface on steep reaches, so the R1 foam sits in real rapids.
+- Sound: stream babble near rapids, reed rustle and frogs at dusk.
