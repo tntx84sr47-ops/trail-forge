@@ -18,9 +18,17 @@ async function openMap(q: string, kid = false) {
   if (kid) await page.evaluate(() => (window as any).__tf.command({ type: 'setChildMode', on: true }));
   if (!q.includes('relief=0')) await page.waitForFunction(() => ((window as any).__tfRelief?.readyMs ?? -1) >= 0, null, { timeout: 180_000, polling: 250 }); // MAP-REAL-5: the woods check adds ~60 slices on the ~2 FPS test browser
   await page.waitForFunction(() => getComputedStyle(document.getElementById('mapV2Open')!).display !== 'none', null, { timeout: 20_000 });
+  // the slow (no ?bgfast) relief wait lasts ~2.5 min, long enough for the story's chats («Skip all ⏭») to open over the
+  // HUD one after another and take the tap: close them and tap again until the map opens
   const ob = (await page.locator('#mapV2Open').boundingBox())!;
-  await tap(cdp, { x: ob.x + ob.width / 2, y: ob.y + ob.height / 2 });
-  await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 10_000 });
+  for (let i = 0; i < 6; i++) {
+    await page.evaluate(() => document.querySelectorAll('button').forEach((b) => { if (/Skip all/.test(b.textContent ?? '')) (b as HTMLButtonElement).click(); }));
+    await page.waitForTimeout(300);
+    await tap(cdp, { x: ob.x + ob.width / 2, y: ob.y + ob.height / 2 });
+    const open = await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 8_000 }).then(() => true, () => false);
+    if (open) break;
+  }
+  await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 2_000 }); // a tap-to-open takes ~4 s on the ~2 FPS software-GPU test browser; 10 s flaked under load
   await page.waitForTimeout(800);
   const info = await page.evaluate(() => {
     const c = document.getElementById('mapV2Canvas') as HTMLCanvasElement;

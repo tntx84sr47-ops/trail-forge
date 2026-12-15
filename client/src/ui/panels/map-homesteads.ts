@@ -19,7 +19,7 @@ export interface MapHomes {
 export const HOME_TINT = { garden: '#6f8f3e', gardenRow: '#4f6a2a', orchard: '#a9c27a', tree: '#3f6a34', bees: '#e0b040', stone: '#7d7466', hedge: '#3f6a34' };
 
 let cache: { key: string; v: MapHomes } | null = null;
-export const mapHomesStats = { key: '', lots: 0, walls: 0, drawn: 0, mini: 0 };
+export const mapHomesStats = { key: '', lots: 0, walls: 0, drawn: 0, mini: 0, ms: 0 };
 
 /** What the 3D layer keys on (render/homesteads.ts): village growth, stables, rails, player builds. */
 export function homesKey(st: GameState): string {
@@ -30,6 +30,7 @@ export function homesKey(st: GameState): string {
 export function homesFor(st: GameState): MapHomes {
   const key = homesKey(st);
   if (cache?.key === key) return cache.v;
+  const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
   let v: MapHomes = { lots: [], walls: [] };
   const on = typeof location === 'undefined' || homesteadsOn(location.search);
   if (on && st.worldV === 2) {
@@ -40,7 +41,7 @@ export function homesFor(st: GameState): MapHomes {
     }
   }
   cache = { key, v };
-  Object.assign(mapHomesStats, { key, lots: v.lots.length, walls: v.walls.length });
+  Object.assign(mapHomesStats, { key, lots: v.lots.length, walls: v.walls.length, ms: Math.round((typeof performance !== 'undefined' ? performance.now() : 0) - t0) });
   return v;
 }
 
