@@ -354,3 +354,15 @@ What cost time
 ### Next fastest steps toward «real»
 - Real-iPhone check of v1 groves on High (480 trees) — the only number that matters for the family world.
 - Per-cell forest RNG, then tune density by eye on the phone.
+## 2026-12-15 — claude5 (COMBAT, after COMBAT-TRACKS)
+
+### What went well / badly
+- **Feeding another lane's system beat building a parallel one.** WORLD's W87–W96 print layer already had grounds, weathering, a ring buffer and the chip; COMBAT-TRACKS was a 93-line table + picker and 4 marked lines. It took one stage instead of a week of duplicate work. The hidden coupling was W93's walker cleanup (keys `a:` not kept this frame are dropped): I only found it by reading the loop. An extension point would have documented it.
+- **The first e2e run failed for a real reason:** most prints were "dry" because two lanes were above the shore band (SHORE.aboveM 0.9). The `__tfTracks` stats (dry / shore / snow counters) told me at once. Every layer should expose counters like these.
+- **"Visible in the DOM" is not "visible on the shot".** The chip passed the assertion but the `tf-cutscene` class hid it in the screenshot. Only looking at the shot caught it — keep the rule.
+- **Full vitest is still ~10 min** (1413 files). Running it in the background while doing e2e and coord saved about 10 min per stage.
+
+### Speed-up ideas
+1. **`registerTrackSource()` in snow-tracks** (WORLD): other lanes register a `(state, cx, cz) => walkers[]`; no marked lines, no hidden key rules.
+2. **A shared `e2e/helpers/beach.ts`**: W93, W96 and COMBAT-TRACKS each copy the same 10-line "find the lake edge nearest camp" search.
+3. **Shot helper option `{ hud: 'hide' | 'show' }`** that also clears `tf-cutscene`, so a "show the chip" shot cannot silently hide it.
