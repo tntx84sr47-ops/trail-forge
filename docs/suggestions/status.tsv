@@ -718,3 +718,4 @@ date	id	status	by	target	note
 2026-12-15	W102-CRUMBS-V2	claimed	WORLD		claude3 W102: my W101 Suggestion 1, the breadcrumbs back to camp on the v2 map too
 2026-12-15	BOSS-GROUND-MARKS	claimed	claude5	COMBAT	boss blows leave ground marks shaped like the attack: sweep scuffs, charge / stamp furrows, slam craters with cracks; snow vs earth tint; fade ~2 min
 2026-12-15	W102-CRUMBS-V2	done	WORLD		claude3 W102: the breadcrumbs back to camp on the v2 world map too (thinned to 5 px apart, over the goal route, under the marks)
+2026-12-15	BOSS-GROUND-MARKS	done	COMBAT		physical boss blows leave scuff / furrow / pits / crater marks on the ground (snow / mud / earth tint), fade ~2 min, one instanced draw
