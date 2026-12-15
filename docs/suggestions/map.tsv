@@ -1542,6 +1542,7 @@ S-908013a	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the same bundle
 S-9398644	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: the gardens could feed the village's food stock visibly (beds harvested bare after a feedVillage run)		player recent		coord/HANDOFF.md:3455
 S-955d8ad	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	S2 next (mine): molehills in the meadows and anthills under the pines	a6fe9acaf GFX-WILDSIGNS S2: molehill lines in the meadows, anthills under the pines (#1745	player recent		coord/HANDOFF.md:3504
 S-97e61d4	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	evening: a warm rim on the plume sheen		player recent		coord/HANDOFF.md:3537
+S-99c5f08	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	WORLD	the hero's boots could look darker for a while after (ITEMS/ART wear tint, GFX-16 has the hook)		player recent		coord/HANDOFF.md:3552
 S-9a6882f	P3	4	work	AUDIO	open		1	2026-12-15	2026-12-15	LIVEOPS	Sound: muffled distant sounds inside the cap (realistic)		player recent		coord/HANDOFF.md:3500
 S-9c235bc	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	R3 next (mine): shingle and driftwood on the lake shore	49bcf718f GFX-RIVERBANKS R3: shingle, stones and driftwood on the lake shore (#1724)	player recent		coord/HANDOFF.md:3482
 S-9c42510	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	found-place glyphs on the minimap too (needs a tile redraw on discovery)		player recent		coord/HANDOFF.md:3462
@@ -1550,6 +1551,7 @@ S-9eaeb2a	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	a short spark g
 S-9edb827	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: step the river surface between falls (pools), so the drop is truly vertical		player recent		coord/HANDOFF.md:3515
 S-a037c56	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: the brown steep-slope tint in terrain.ts could turn grey under the crags		player recent		coord/HANDOFF.md:3486
 S-a13abed	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	a «⌖ back to me» chip on a slid close-up		player recent		coord/HANDOFF.md:3527
+S-a2aceb6	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	wet prints could lean warmer brown on dirt and cooler grey on stone		player recent		coord/HANDOFF.md:3552
 S-a3bcc1c	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	2 retire or wire held-prop-binding.ts (LEAD)		player recent		coord/HANDOFF.md:3508
 S-a6fb997	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	GX-LIFE (#1548, Cursor): ants trickling over the anthills and a mole that pops up at dusk would bring these to life		player recent		coord/HANDOFF.md:3507
 S-a79d4eb	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: thin the grass where densityAt is high (the floor would read at once)		player recent		coord/HANDOFF.md:3474
@@ -1601,6 +1603,7 @@ S-ebcd8f4	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	horses gallop thr
 S-ec56701	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: the fallen oak trunk and the bridge pier could be solid (they are big)		player recent		coord/HANDOFF.md:3452
 S-ee30007	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	birds (shrikes) perched on top of the thorn bushes		player recent		coord/HANDOFF.md:3535
 S-f1385a8	P3	4	work	AUDIO	open		1	2026-12-15	2026-12-15	LIVEOPS	The same mask could tell the sound lane to swap footsteps for a rustle while in the crop (cropAt() is pure)		player recent		coord/HANDOFF.md:3439
+S-f194243	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	a puddle splash sound (realistic, recorded water step — Grok audio lane: needs a new CC0 sample)		player recent		coord/HANDOFF.md:3552
 S-f214de4	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	in rain the rills run fuller (width × fx.rain)		player recent		coord/HANDOFF.md:3544
 S-f2b0b2b	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	H2: low sun lights the facing flanks warm at dawn and dusk	9197aef04 GFX-HORIZON H2: the sun lights the distant hills, warm at dawn and dusk (#1777)	player recent		coord/HANDOFF.md:3540
 S-f47fc79	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	WORLD: windows and village building models could expose their flat faces, so the same layer covers them		player recent		coord/HANDOFF.md:3481

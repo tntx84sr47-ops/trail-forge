@@ -5764,3 +5764,6 @@ S-07aed6e	S-07aed6e	2026-12-15	COMBAT	coord/HANDOFF.md:3551	the child could get 
 S-e98f9d4	S-e98f9d4	2026-12-15	COMBAT	coord/HANDOFF.md:3551	WORLD: territory names could appear on the region card
 S-fd90632	S-fd90632	2026-12-15	COMBAT	coord/HANDOFF.md:3551	Hardcore could hide the live line (no free scouting)
 S-ab59762	S-ab59762	2026-12-15	COMBAT	coord/HANDOFF.md:3551	count raccoons etc. per family member nearby, not only the hero
+S-f194243	S-f194243	2026-12-15	WORLD	coord/HANDOFF.md:3552	a puddle splash sound (realistic, recorded water step — Grok audio lane: needs a new CC0 sample)
+S-a2aceb6	S-a2aceb6	2026-12-15	WORLD	coord/HANDOFF.md:3552	wet prints could lean warmer brown on dirt and cooler grey on stone
+S-99c5f08	S-99c5f08	2026-12-15	WORLD	coord/HANDOFF.md:3552	the hero's boots could look darker for a while after (ITEMS/ART wear tint, GFX-16 has the hook)
