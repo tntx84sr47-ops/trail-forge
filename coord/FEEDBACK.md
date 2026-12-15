@@ -371,8 +371,7 @@ What cost time
 
 - **GFX-14 (cart load) took one code pass.** The cart's frame (bed top, board tops) came straight from builds.ts `makeBoxes('cart')` and buildables.json, and the real `cartLoad`/`hitchCart` commands drove the e2e. The towed-cart case ("does the load follow?") passed first time because the view reads the build every frame instead of caching a position.
 - **One real design fix came from looking at the shot, not from a test**: with several kinds filled layer by layer, the heaviest kind lay hidden under the others, so a mixed cart looked like wood only. Kinds now keep their own section along the bed. Lesson: for "show what is inside", a unit test should assert *visibility from above* (top-most piece per kind), not only counts.
-- **My merge helper hurt two coord PRs before they reached main** (a false marker alarm, then a resolver that dropped another lane's 2 FEEDBACK lines and left a stray `<<<<<<< HEAD`). Nothing broken reached main. The helper now takes upstream's file and re-appends only my own added lines.
-- **The union merge driver duplicates a line edited after the PR was opened** ("(#PR)" → "(#1664)"): both versions survive a rebase. Fix: write the PR number before the first push, or never edit an appended line, only add one.
+- **My merge helper hurt two coord PRs before they reached main** (a false marker alarm, then a resolver that dropped another lane's 2 FEEDBACK lines and left a stray `- **The union merge driver duplicates a line edited after the PR was opened** ("(#PR)" → "(#1664)"): both versions survive a rebase. Fix: write the PR number before the first push, or never edit an appended line, only add one.
 
 1. **Number-first PR flow for coord lines**: open the PR as a draft with a placeholder body first, then write HANDOFF with the real number in the first commit. This removes the "(#PR)" edit commit and the union duplicate.
 2. **One `?shots=1` flag (LEAD/Grok)** that hides toasts, PWA hint, quest card and story card at once, and freezes wandering animals near the camera. Four graphics specs in a row needed the same 3 workarounds.
@@ -999,3 +998,11 @@ What cost time
 2. **Start every visual stage with the camera framing.** Pick the shot first (above or low, aim past the target, followers sent away), then code. Half my rounds were framing, not the effect.
 3. **The family plays v1.** Many realism layers (puddles, fields, homesteads, places) are v2-only, so the family will not see them. A v1 port of each, where it makes sense, is the fastest visible win (W105 claimed below).
 - W105 PUDDLES-V1 (claimed below): puddles on the family's v1 world too, in the low flat hollows round the camp and in the villages, on the drawn ground.
+## 2026-12-15 — COMBAT (claude5): MAP-WILD-2
+- **Small, sharp follow-up**: three pieces (live card line, minimap rim, night pill contrast) in one PR, each found from the previous stage's shots and «known limits». The «known limits» list in each PR is a ready queue for the next stage.
+- **The spawner already tagged mobs with their zone** (`m.zone`), so «Out there now: wolves ×2» was one filter. Reading the existing sim before adding state saved a save-format change.
+- **Twice a FEEDBACK.md append conflicted with another lane in the same minute.** It is append-only but not in `.gitattributes` `merge=union` (HANDOFF / inbox / REGISTRY are). My script now union-merges it; the repo rule should too.
+- **The minimap's wooden frame covers the canvas edge**: anything drawn at the rim is hidden. Draw ~7 % inside.
+1. **Add `coord/FEEDBACK.md merge=union` to `.gitattributes`** (LEAD, 1 line): every lane appends there after every stage now.
+2. **A «known limits» → next-stage habit**: end each PR with 2–4 honest limits; the next stage of that lane starts there. It kept this lane's stages small and visible.
+3. **The minimap draw area**: a shared constant `MINIMAP_SAFE_R = 0.43 * w` in the HUD (hot file, LEAD) would stop every lane from rediscovering the frame.
