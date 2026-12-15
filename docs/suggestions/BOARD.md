@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5750** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4458** distinct after merging repeats (`map.tsv`)
+- **5765** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4468** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 155
-- next (P0) 0 · open 4046 · claimed 1 · done 353 · rejected 32 · dup 2
+- next (P0) 0 · open 4056 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-15 13:47 | GFX-BURNS B1: old fire scars in the woods (charred ground, black snags, fireweed, birch re |
+| ChatGPT/art | 2026-12-15 14:05 | GFX-BURNS B2: fire-felled logs and burnt-out stumps in the burns (#1784) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -65,7 +65,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-35de964 | P1 | 7 | LEAD | open | 1 | 2026-12-15 | The discovery markers (red flag + basket) could hide once the place has its landmark, so the place reads as itself |
 | S-644a9a5 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | tap a place sign → its name/purpose card |
 | S-8bd76be | P1 | 7 | LEAD | open | 1 | 2026-12-15 | keep the crumbs in the session save |
-| S-5aec481 | P1 | 7 | LEAD | open | 2 | 2026-12-14 | a «whose tracks?» card: tap a fresh print → the animal's name and picture |
+| S-ab59762 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | count raccoons etc. per family member nearby, not only the hero |
 
 ### WORLD (11)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -86,12 +86,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
+| S-07aed6e | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the child could get a calm sound cue (existing sounds) at the territory edge |
 | S-4abf744 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | tap a fight site → walk there (like a lair tap) |
 | S-8ef5cf5 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | footprints + marks show the 9-year-old where a fight happened |
 | S-b02f1c2 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | a family member's fight shows with their colour _(maybe done: 5536d740)_ |
 | S-b8c29ab | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the kid map draws fight sites as paw clusters |
 | S-d662a4f | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the kid map shows fight sites as paw-print clusters |
-| S-4079afc | P1 | 7 | COMBAT | open | 2 | 2026-12-14 | a deer / fox trail in the snow the child can follow to find animals (calm capture) |
 
 ### ITEMS (12)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 23 | 134 | 1838 |
-| WORLD | 11 | 45 | 523 |
-| COMBAT | 7 | 17 | 267 |
-| ITEMS | 12 | 27 | 425 |
+| LEAD | 23 | 133 | 1845 |
+| WORLD | 11 | 44 | 526 |
+| COMBAT | 7 | 18 | 267 |
+| ITEMS | 12 | 28 | 425 |
 | ART | 4 | 9 | 289 |
 | AUDIO | 0 | 1 | 57 |
 | LIVEOPS | 1 | 3 | 50 |
