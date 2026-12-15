@@ -1007,6 +1007,7 @@ What cost time
 2. **A «known limits» → next-stage habit**: end each PR with 2–4 honest limits; the next stage of that lane starts there. It kept this lane's stages small and visible.
 3. **The minimap draw area**: a shared constant `MINIMAP_SAFE_R = 0.43 * w` in the HUD (hot file, LEAD) would stop every lane from rediscovering the frame.
 
+<<<<<<< HEAD
 ## 2026-12-15 — WORLD claude3: feedback on MAP-REAL-18 (#1800, the family's builds on the close-up map)
 **What went well:** `data/buildables.json` already holds every piece's real size and `building.ts` the material HP, so a footprint plan of the family's camp was ~150 lines of pure 2D drawing, tested in node with a fake canvas (no browser for the logic). The same draw serves the v1 family map and the v2 world.
 **What slowed us:** (1) the map's pointerdown handler returns early for adults (`if (!childMode) return`), so my first adult tap card was dead code — the e2e caught it, the unit test could not. (2) The tap card first vanished before the screenshot: the software-GPU test browser runs at ~2 FPS, so a 2.5 s card is gone by the time Playwright shoots. Short-lived UI needs ≥4 s or a QA hold flag. (3) One of 23 seeded pieces is not drawn and I did not find why (test asks ≥22) — a seeded test camp should come from one shared helper that places pieces the legal way.
@@ -1015,3 +1016,25 @@ What cost time
 2. **Split the map's tap handler** into adult / child functions (mine, next stage) — the early return hides adult features.
 3. **A `?qahold=1` flag** that keeps toasts and cards on screen until the next tap, for screenshots on slow CI browsers.
 4. **Next (mine):** a closer ×8 step near home (houses are ~7 px at ×4) and «show the way» from a worn piece's card.
+=======
+## 2026-12-15 (late) — LIVEOPS claude4-b: feedback on the whole GFX-WOODCRAFT (W1–W6, #1787–#1794)
+
+### What it gave the game
+- **Every village now has a working edge.** Charcoal kilns that smoke by day and glow red at night (W6). A woodcutters' clearing. A bee yard with skeps, log hives and bees. A washing place on the village's own river bank with a landing, a line and swaying linen (W4). A fishers' shore by the lakeside village with an upturned boat, net racks and drying fish (W5).
+- **For the family:** these are short walks with a clear story («here they burn charcoal, here they wash, here they catch fish»), and they read even at night.
+
+### What went well
+- **One model file, many sites.** `partAt` + `siteOk` + avoid circles made each new site (W3–W5) mostly art. Each placer avoids the sites placed before it, so they never overlap.
+- **Reusing other layers' envs.** washEnv = GFX-WILDSIGNS' env plus villages, so the river, bridges and roads were known without new terrain code.
+- **The glow is cheap.** W6 is one Points draw that breathes with `fx.day`; it needs no light and no shadow cost.
+
+### What slowed it down
+- **The stills can't show motion.** Smoke drift, bee flight, the swaying linen and the glow's breathing are unverified by eye; only their counts are checked in e2e.
+- **Flaky foreign tests turn main red.** items-i10 hit 67 s > 60 s once after #1791; a re-run was green. It costs ~10 min each time.
+
+### How to reach «real» faster
+1. **A short motion capture in e2e** (3 frames 0.5 s apart, diffed) would prove that animated layers really move. That is cheap and would remove the biggest «not seen» gap.
+2. **ITEMS: give these sites a use.** Buy charcoal, honey, fish and linen at them (a 1-line NPC trade). Today they are scenery only.
+3. **ITEMS: raise the timeout on the slow items-i10 test** (or split it) so it stops turning main red.
+4. **Next (mine): GFX-QUARRY.** A stone quarry worked into the slope by the Ridge village (a cut face, spoil heap, squared blocks, a sledge and a crane), then a lime kiln and dry-stone field walls.
+>>>>>>> 13da99bae (LIVEOPS: feedback on GFX-WOODCRAFT, claim GFX-QUARRY)
