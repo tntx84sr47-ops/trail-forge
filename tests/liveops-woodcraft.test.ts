@@ -1,13 +1,14 @@
 /**
- * GFX-WOODCRAFT W1–W4 (client/src/render/woodcraft-model.ts + woodcraft-env.ts, no three import): charcoal hearths stand a
+ * GFX-WOODCRAFT W1–W5 (client/src/render/woodcraft-model.ts + woodcraft-env.ts, no three import): charcoal hearths stand a
  * short walk out of the villages, all their parts on good flat ground, clear of the camp, the keep circles and each
  * other, in a clearing of the standing trees with the wood round it; W2 woodcutters' clearings nearer the villages,
  * clear of the hearths and of any circle to avoid (the fire scars); W3 bee yards on open ground by the villages;
- * W4 washing places on the village's bank of the nearest river, clear of bridges and roads; deterministic per world.
+ * W4 washing places on the village's bank of the nearest river, clear of bridges and roads; W5 the fishers' shore on
+ * dry ground just above the lake by a lakeside village; deterministic per world.
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { BEES, CUT, LAYOUT, WASH, WOOD, beeYards, cuttings, hearths, partAt, siteOk, washPlaces, woodcraftOn } from '../client/src/render/woodcraft-model.ts';
+import { BEES, CUT, FISH, LAYOUT, WASH, WOOD, beeYards, cuttings, fishShores, hearths, partAt, siteOk, washPlaces, woodcraftOn } from '../client/src/render/woodcraft-model.ts';
 import { washEnv, woodEnv } from '../client/src/render/woodcraft-env.ts';
 import { TreeIndex } from '../client/src/render/windthrow-model.ts';
 
@@ -130,6 +131,27 @@ describe('GFX-WOODCRAFT W1: charcoal hearths', () => {
     }
     expect(bad).toBe(0);
     expect(JSON.stringify(washPlaces(e, g.state.seed))).toBe(JSON.stringify(ws));
+  });
+
+  it('W5: the fishers\' shore just above the lake by a lakeside village, clear of the washing places', () => {
+    const g = createGame({ seed: 1, worldV: 2, mapId: 'moontrail' } as never);
+    g.tick(0.25);
+    const e = washEnv(g.state)!;
+    const ws = washPlaces(e, g.state.seed);
+    const fs = fishShores(e, g.state.seed, ws);
+    expect(fs.length).toBeGreaterThanOrEqual(1);
+    let bad = 0;
+    for (const f of fs) {
+      for (const part of [FISH.boat, FISH.nets, FISH.fish]) {
+        const p = partAt(f, part.x, part.z);
+        if (e.height(p.x, p.z) < f.level + 0.25 || e.road(p.x, p.z)) bad++;
+      }
+      // +z points inland: a step toward the water (−z) is nearer the lake centre
+      const toWater = partAt(f, 0, -FISH.inland);
+      if (Math.hypot(toWater.x - e.lake!.x, toWater.z - e.lake!.z) >= Math.hypot(f.x - e.lake!.x, f.z - e.lake!.z)) bad++;
+      if (ws.some((w) => Math.hypot(w.x - f.x, w.z - f.z) < 14)) bad++;
+    }
+    expect(bad).toBe(0);
   });
 
   it('?woodcraft=0 turns it off', () => {
