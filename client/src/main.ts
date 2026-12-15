@@ -174,6 +174,7 @@ import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 loa
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
 import { CaravanView } from './world/caravan-view.ts'; // ==== ITEMS ==== GFX-13 village caravans
 import { CartLoad } from './world/cart-load.ts'; // ==== ITEMS ==== GFX-14 the cart shows its load
+import { BuildDamage } from './world/build-damage.ts'; // ==== ITEMS ==== GFX-18 damaged buildings show it
 import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 import { GearWear } from './actors/gear-wear.ts'; // ==== ITEMS ==== GFX-16 worn gear shows its wear
 import { RemoteHeld } from './net/remote-held.ts'; // ==== ITEMS ==== GFX-17 other members' tools and wear
@@ -606,6 +607,7 @@ const carryLoad = new CarryLoad(); // ==== ITEMS ==== GFX-9: what the player car
 const remotePacks = new RemotePacks(); // ==== ITEMS ==== GFX-11: other players' trade packs show on their avatars
 const caravanView = new CaravanView(scene); // ==== ITEMS ==== GFX-13: village caravans walk the world (?caravans=0 off)
 const cartLoad = new CartLoad(scene); // ==== ITEMS ==== GFX-14: the cart's goods lie in its bed (1 merged mesh, ?load=0 off)
+const buildDamage = new BuildDamage(scene); // ==== ITEMS ==== GFX-18: weathering / cracks / holes over damaged pieces (≤3 instanced draws, ?bdamage=0 off)
 const heldLook = new HeldLook(); // ==== ITEMS ==== GFX-15: the held tool's metal shows its grade and wear (?toollook=0 off)
 const gearWear = new GearWear(); // ==== ITEMS ==== GFX-16: worn gear fades / scuffs / rusts with its condition (?gearwear=0 off)
 const remoteHeld = new RemoteHeld(); // ==== ITEMS ==== GFX-17: other members hold their real tool; their tools and gear show grade and wear (?remoteheld=0 off)
@@ -1732,6 +1734,7 @@ function frame(now: number) {
   fauna.sync(game.state.animals, game.state.horses.filter((h) => h.summoned !== false), game.state.npcs, dt, p.position);
   caravanView.sync(game.state, dt, p.position, game.heightAt); // ==== ITEMS ==== GFX-13
   cartLoad.sync(game.state, p.position); // ==== ITEMS ==== GFX-14
+  buildDamage.sync(game.state, p.position); // ==== ITEMS ==== GFX-18
   // G207: soft hello when a villager starts waving (Claude N3 ask)
   for (const g of fauna.drainGreetPings()) sfx.play('npc-greet', g);
   // ==== GROK:horseAa end ====
