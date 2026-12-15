@@ -621,3 +621,18 @@ What cost time
 1. **A short `coord/GAPS.md`** (LEAD): open visual / realism gaps, one line each with the files involved; each lane appends and strikes through. It would save every lane ~20 minutes per stage.
 2. **An "item appearance matrix" test** (ITEMS, me): for every item, which of hand / back / ground / crate / cart / horse / tooltip has art. Missing cells are the backlog.
 3. **The map needs a lane-neutral pin registry** (WORLD): a three-free `mapPins.add({x, z, kind, ttl})` that any lane can feed without editing map-v2.ts. COMBAT and LIVEOPS each added their own import there; "lost items on the map" (a dropped legendary axe) would be the next one.
+
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-20, session 015UK89S)
+
+- **The useful lesson came from the sim, not the art.** The plan assumed the old «toss» path, but every drop now goes through `drop-physics.ts`, and a pile from a save comes to rest on its first tick. The first version tipped every old pile over again on load; the e2e caught it in one run. Fix: a pile counts as «just landed» only if the client saw it in the air. **Rule: before any landing or arrival visual, read the sim's real state machine (rest / flight) rather than the render's old comments.**
+- **Shots cost more than code again.** Adam follows the player and stood in front of the camera; a bush hid the far piles. Three debug rounds went to framing. A shared `stageYard(page, {companionsAway:true})` helper would save every graphics lane about 15 minutes per stage.
+- **Honest scale of the effect:** a contact shadow on dark soil is a soft darkening, not a «wow». The clearer change is that the camp ground lost its white circles beyond 8 m. Small polish stages like this should be bundled 2–3 per PR in future.
+
+### Speed-up ideas
+1. **`tests/e2e/helpers/look.ts` → `stageYard()`** (any lane, additive): a clear patch, companions parked 10 m away, the hero plate hidden, noon, clear weather. Every GFX spec repeats these 8 lines by hand.
+2. **Bundle small visual polish**: one PR with 2–3 related effects (shadow + ring + tip) halves the merge-loop and CI waits, which are now longer than coding a stage.
+3. **Make the sim state readable**: a one-line doc comment at the top of `drops.ts` / `resources.ts` saying which fields the shared sim owns (`vx/rest`, `hp/respawn`) would have saved the false start above.
+
+### Next fastest steps toward «real»
+- **GFX-21 work leaves a trace (claimed below)**: chopping and mining now give only particles that vanish at once. Chips and flakes that stay on the ground and grow with each blow show that work happened there; it is cheap (3 instanced draws).
+- WORLD: a felled tree's stump is already there in physics logs; matching chips at its foot will tie the two together.
