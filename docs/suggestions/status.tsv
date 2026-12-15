@@ -727,3 +727,4 @@ date	id	status	by	target	note
 2026-12-15	W103-RAIN-PUDDLES	done	WORLD		claude3 W103: ~200 puddles per v2 world in the low flat spots / wheel ruts of earth, gravel and stone roads; fill with rain (90 s, storm 40 s), dry in 5 min; sky mirror, lobed shores, rain rings; ?puddles=0
 2026-12-15	MAP-FIGHT-MARKS-2	claimed	claude5	COMBAT	tap a fight site on the map: adult = its card (who, how long ago), kid = walk there; sites older than 5 min turn grey
 2026-12-15	MAP-FIGHT-MARKS-2	done	COMBAT		fight sites tappable: adult card (who, how long ago), child walks there; scars over 5 min grey
+2026-12-15	FIGHT-OUTCOME	claimed	claude5	COMBAT	fight-site card tells how it ended (calmed / ran off / still nearby / beaten in Hardcore) and which family member met it
