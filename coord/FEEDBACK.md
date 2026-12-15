@@ -495,3 +495,18 @@ What cost time
 2. **Pin the world seed in visual specs** (`?seed=42` honoured by newGame in dev), so shots are comparable run to run and counts can be exact.
 3. **WORLD: thin the grass layer where `densityAt` is high.** Every forest-floor, litter and shade effect would read at once, because today the grass blades cover them. It is one multiply in the grass density.
 4. **A shared `scatter-cells.ts` (GFX helper).** The cell grid + hash + cache + nearest-first refill + per-kind InstancedMesh in woodfloor.ts is generic. Shore stones, meadow flowers, snow rocks and beach shells could all be 30-line configs on it. I will extract it when the second user (GFX-RIVERBANKS) needs it.
+
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-17, session 015UK89S)
+
+- **GFX-17 (other members' tools and wear) was quick in code (~1 h) and slow in shots (~2 h).** The model + view reuse GFX-15/16 entirely (`heldCondition` on a slice, `applyCondition`), and the unit test now guards that the riding-weapon list matches main.ts. Four e2e runs went into *finding the axe on screen*:
+  - the online camp has the meadow grass to the knees;
+  - the adult idle pose hangs the axe head-down at shin height;
+  - **your own name plate parks at the bottom centre when you are off screen — exactly over the other player's hands**.
+  A position dump (`where()` + per-mesh world positions) found it in one run; screenshots alone had not.
+- **Main had conflict markers again** (another lane's #1708). The repo has no guard for this. My merge helper caught it before my own merge; nobody else's did.
+- **The first Vite load reloads the page** (dep optimizer) mid-test about one run in three; two-client specs die with "Execution context was destroyed". A retry wrapper fixed it for my spec.
+
+1. **A CI / pre-merge guard: no `^(<<<<<<<|=======|>>>>>>>)` lines in `coord/*.md`** (LEAD, 3 lines in the Tests workflow). Two lanes have now merged markers into main.
+2. **Warm the Vite dep cache before e2e** (`vite optimize` or one throwaway page load in a global setup). This kills the one-in-three reload flake in every two-client spec.
+3. **An e2e `shotMode(page)` helper** that hides every floating DOM thing over the 3D scene (own plate, toasts, PWA hint, scene cards). Today each lane rediscovers one more overlay per stage.
+4. **The rig owner: a "carry" arm pose when a tool is held.** Every held-tool visual (local, remote, crafting) would read better than an axe dangling at the shins.
