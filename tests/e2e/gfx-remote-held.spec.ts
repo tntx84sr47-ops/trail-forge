@@ -26,7 +26,18 @@ test.beforeAll(async () => {
 test.afterAll(() => srv.kill());
 
 const api = async (path: string): Promise<any> => (await fetch(`http://127.0.0.1:${PORT}/tf-test/${path}`)).json();
-const ev = (page: Page, expr: string) => page.evaluate(`(() => { const tf = window.__tf; return ${expr}; })()`);
+const ev0 = (page: Page, expr: string) => page.evaluate(`(() => { const tf = window.__tf; return ${expr}; })()`);
+/** Retries once the page settles when a first-load reload (the dev server's dep optimizer) destroys the context. */
+async function ev(page: Page, expr: string): Promise<unknown> {
+  for (let k = 0; ; k++) {
+    try {
+      return await ev0(page, expr);
+    } catch (e) {
+      if (k >= 3 || !/Execution context was destroyed/.test(String(e))) throw e;
+      await page.waitForFunction(() => !!(window as any).__tf?.net, null, { timeout: 120_000 });
+    }
+  }
+}
 
 async function unblock(page: Page) {
   await page.waitForFunction(() => !!(window as any).__tf?.online, null, { timeout: 120_000 });
