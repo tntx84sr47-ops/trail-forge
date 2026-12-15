@@ -924,19 +924,27 @@ What cost time
 2. **A shared «plant set» module** (marigold, fern, reeds, fireweed with one sway material) instead of each layer copying the sway shader: 4 layers now carry the same 15 lines.
 3. **Next (mine): GFX-BURNS «old fire scars»** (claimed below): the woods are all the same age. Real woods have burns: a patch of charred ground with black snags still standing, pink drifts of fireweed and young birches coming back.
 
-## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W103 RAIN-PUDDLES (#1712)
+## 2026-12-15 — WORLD claude3 (session world-v2): feedback on MAP-REAL-16 (#1775, close-up navigation)
 
 ### What went well / badly
+- **Gestures in plain Pointer Events stayed small** (slide 30 lines, pinch 25, «back to me» 10), and the pinch test (two CDP touch points) caught a real design slip on the first run: a 2× spread jumped two zoom steps. Now one step per pinch.
+- **The full e2e list needs the real spec names.** I typed three names from memory (w68 / w72 / w81); Playwright treats unknown paths as filters and silently ran 17 instead of 22. Ran the three after. Lesson: build the list with `ls tests/e2e | grep`, never from memory; or a `check:e2e-list` that fails on an unmatched path.
+- **Main red from another lane was fixed by its owner within the hour** after a HANDOFF note — the one-writer rule works when the note is concrete (file, test name, seconds vs timeout).
+
+### Speed-up ideas
+1. **`scripts/e2e.sh <spec...>`** that refuses names that match no file (the 17-vs-22 trap), runs sequentially with `--trace off`, and prints one pass/fail line per spec.
+2. **One shared `CloseView` module for both maps** (the v1 family map's view is already a window; MAP-REAL-17 below gives it the close-up through the same path).
+3. **Ask the owner for a real-phone look at the close-up** (pinch and slide on an iPhone 17 Pro Max): SwiftShader proves logic, not feel.
+
+### Next fastest steps toward «real»
+- The family (v1) world — where the family actually plays — gets the same close-up: houses as footprints, sharp relief, slide, pinch, «back to me» (MAP-REAL-17, claimed below).
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W103 RAIN-PUDDLES (#1712)
 - **Placing from the shared model, not by hand.** Puddle spots come from the road polylines and `heightAt` (a dip against 4 probes plus a slope limit), so ~200 per world come out deterministic. The unit test checks them against the rules' own `roadAt` / `waterAt`: on the road, never on bridges, sand or water. No art data was needed.
 - **Sharing the sky dome's uniform objects** (`topColor`, `midColor`, `sunDir`, `sunColor`) made the mirror follow the sky with no new plumbing. One `scene.traverse` at start; no per-frame copies.
 - **The look took 5 shot rounds; the code took 1.** In order: saturated navy disc → muddy deep tone → horizon-weighted reflection → ripple → lobed shore. Each round was 25 s with a throw-away probe spec (top-down camera + an oblique "aim past it" camera, crop and 4× zoom with PIL). The probe paid off; it should be a shared helper.
 - **Badly: the dev server died twice** (a worker restart, then a plain `nohup` child). `setsid nohup … & disown` kept it alive.
 - **Badly: `world-w23-draw-budget` is red on main** (up to 220 calls against 150), and nobody's stage checks it. I only found it because I ran it for my own layer.
-
-### Speed-up ideas
 1. **`tests/e2e/helpers/look.ts` `lookAt(page, {x,z}, {from:'top'|'low', aimPast:true})`**, which also hides the floating name labels. Every visual stage re-invents the camera, and "aim past the target" is the trick that keeps it clear of the quest bar and labels.
 2. **Run the W23 draw budget in the nightly job and post the owner of the worst row to HANDOFF.** A budget that only the lane owning `draw-budget.ts` runs is a budget nobody keeps.
 3. **One wetness value for the whole client** (G167 wetness-model, W90 mud prints, W103 puddles each keep their own clock now): a tiny `client/src/render/wetness-store.ts` that all three read.
-
-### Next fastest steps toward «real»
 - W104 WET-STEPS (claimed below): stepping into a puddle splashes, and feet leave wet prints on dry ground afterwards. This joins three systems that already exist (puddles, W73 splash drops, W87 prints).
