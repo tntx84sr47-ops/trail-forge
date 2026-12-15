@@ -16,6 +16,7 @@ import { gentle } from '@shared/combat/rules.ts';
 import { labelHits, shortName, type MapBox } from '@shared/world/map-walk.ts';
 import { BOSS_TITLES } from './boss-encounter';
 import { getLocale } from '../i18n';
+import { memberName } from '../ui/panels/text'; // FIGHT-OUTCOME
 import { fightMarks, fightSites, foughtLine, lairFoughtAgo, siteCardLines, type FightSite } from './marks-store'; // MAP-FIGHT-MARKS
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
@@ -116,7 +117,7 @@ export function lairTapTo(px: number, py: number, me: { x: number; z: number }):
  * MAP-FIGHT-MARKS: a fresh fight site — a small dark disc with three scuff strokes (the ground torn up), amber for a boss
  * fight, brown for a mob scuffle, as faded as its marks.
  */
-function drawSite(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, boss: boolean, a: number, old = false): void {
+function drawSite(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, boss: boolean, a: number, old = false, calmed = false): void {
   ctx.globalAlpha = Math.max(0.25, a);
   ctx.fillStyle = 'rgba(40,28,18,.72)';
   ctx.beginPath();
@@ -129,6 +130,21 @@ function drawSite(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
     ctx.beginPath();
     ctx.moveTo(x - r * 0.45 + i * r * 0.38, y + r * 0.5);
     ctx.lineTo(x + r * 0.05 + i * r * 0.38, y - r * 0.5);
+    ctx.stroke();
+  }
+  if (calmed) {
+    // FIGHT-OUTCOME: a small green tick once the creature was calmed
+    const bx = x + r * 0.8, by = y - r * 0.8;
+    ctx.fillStyle = '#3f9d5a';
+    ctx.beginPath();
+    ctx.arc(bx, by, Math.max(3, r * 0.5), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = Math.max(1.2, r * 0.16);
+    ctx.beginPath();
+    ctx.moveTo(bx - r * 0.24, by);
+    ctx.lineTo(bx - r * 0.05, by + r * 0.2);
+    ctx.lineTo(bx + r * 0.26, by - r * 0.22);
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
@@ -161,7 +177,7 @@ export function drawMapLairs(
     const x = X(sx.x);
     const y = Z(sx.z);
     if (x < rs || y < rs || x > side - rs || y > side - rs) continue;
-    drawSite(ctx, x, y, rs, sx.boss, sx.a, sx.old);
+    drawSite(ctx, x, y, rs, sx.boss, sx.a, sx.old, sx.out === 'calmed');
     out.push({ x0: x - rs, y0: y - rs, x1: x + rs, y1: y + rs });
     siteHits.push({ px: x, py: y, r: rs, s: sx });
     mapLairStats.siteOld.push(sx.old ? 1 : 0);
@@ -254,7 +270,7 @@ export function drawMinimapLairs(ctx: CanvasRenderingContext2D, g: Game, w: numb
     if (Math.hypot(dx, dz) > range * 0.92) continue;
     const rx = -dx * Math.cos(yaw) + dz * Math.sin(yaw);
     const rz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
-    drawSite(ctx, w / 2 + rx * scale, w / 2 - rz * scale, Math.max(5, w * 0.05), sx.boss, sx.a, sx.old);
+    drawSite(ctx, w / 2 + rx * scale, w / 2 - rz * scale, Math.max(5, w * 0.05), sx.boss, sx.a, sx.old, sx.out === 'calmed');
     ns++;
   }
   mapLairStats.miniSites = ns;
@@ -296,8 +312,9 @@ export function drawLairCard(ctx: CanvasRenderingContext2D, g: Game, side: numbe
     const [tx, ty] = siteCard.at;
     const sh = siteHits.slice().sort((a, b) => Math.hypot(a.px - tx, a.py - ty) - Math.hypot(b.px - tx, b.py - ty))[0];
     if (!sh || Math.hypot(sh.px - tx, sh.py - ty) > 12) return;
-    drawCardBox(ctx, side, sh.px, sh.py, sh.r, siteCardLines(sh.s, getLocale() === 'ru'), sh.s.old ? '#a8a8a8' : sh.s.boss ? '#f0a43a' : '#a07a52');
-    mapLairStats.siteCard = siteCardLines(sh.s, getLocale() === 'ru');
+    const lines = siteCardLines(sh.s, getLocale() === 'ru', sh.s.pid ? memberName(st, sh.s.pid) : undefined);
+    drawCardBox(ctx, side, sh.px, sh.py, sh.r, lines, sh.s.out === 'calmed' ? '#3f9d5a' : sh.s.old ? '#a8a8a8' : sh.s.boss ? '#f0a43a' : '#a07a52');
+    mapLairStats.siteCard = lines;
     return;
   }
   ctx.save();

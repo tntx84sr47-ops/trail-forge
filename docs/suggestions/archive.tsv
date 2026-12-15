@@ -5553,3 +5553,42 @@ S-f52866a	S-f52866a	2026-12-15	COMBAT	coord/HANDOFF.md:3479	family members' figh
 S-90629e9	S-90629e9	2026-12-15	COMBAT	coord/HANDOFF.md:3479	a «go look» arrow on the HUD after tapping a site
 S-b8c29ab	S-b8c29ab	2026-12-15	COMBAT	coord/HANDOFF.md:3479	the kid map draws fight sites as paw clusters
 S-1ea9e7d	S-1ea9e7d	2026-12-15	COMBAT	coord/HANDOFF.md:3479	old grey sites leave a faint dot on the minimap trail
+S-67dc037	S-67dc037	2026-12-15	LIVEOPS	coord/HANDOFF.md:3479	WORLD: the river ribbon could get a faster, whiter surface on steep reaches (the gradient is in River.pts) — my foam would sit in real rapids
+S-d7fba90	S-d7fba90	2026-12-15	LIVEOPS	coord/HANDOFF.md:3479	Sound lane: a realistic stream babble near the rapids
+S-79c58c9	S-79c58c9	2026-12-15	LIVEOPS	coord/HANDOFF.md:3479	R2 next (mine): rushes along the waterline, driftwood snags on the outer bends, bank stones; R3 the lake shingle and driftwood
+S-22e538d	S-22e538d	2026-12-15	COMBAT	coord/HANDOFF.md:3480	the site card shows the calm result («успокоен») when a fight ended
+S-f52866a	S-f52866a	2026-12-15	COMBAT	coord/HANDOFF.md:3480	family members' fights in their colour
+S-90629e9	S-90629e9	2026-12-15	COMBAT	coord/HANDOFF.md:3480	a «go look» arrow on the HUD after tapping a site
+S-b8c29ab	S-b8c29ab	2026-12-15	COMBAT	coord/HANDOFF.md:3480	the kid map draws fight sites as paw clusters
+S-1ea9e7d	S-1ea9e7d	2026-12-15	COMBAT	coord/HANDOFF.md:3480	old grey sites leave a faint dot on the minimap trail
+S-f47fc79	S-f47fc79	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3481	WORLD: windows and village building models could expose their flat faces, so the same layer covers them
+S-25d40fd	S-25d40fd	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3481	a soft 'repair me' hint (the HUD bar already exists) when a cracked piece is near
+S-d8ec44d	S-d8ec44d	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3481	moss only on the shady (north) side of stone for more realism
+S-9ce4b6a	S-9ce4b6a	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3481	LEAD: a CI guard for conflict markers in coord/*.md (FEEDBACK after GFX-17)
+S-da1c7ab	S-da1c7ab	2026-12-15	LIVEOPS	coord/HANDOFF.md:3482	WORLD: the river ribbon shows a pale square patch at some joins (visible in the snag shot); worth a look in rivers-mesh
+S-80ff01b	S-80ff01b	2026-12-15	LIVEOPS	coord/HANDOFF.md:3482	Sound: frogs and a reed rustle near rush clumps at dusk
+S-9c235bc	S-9c235bc	2026-12-15	LIVEOPS	coord/HANDOFF.md:3482	R3 next (mine): shingle and driftwood on the lake shore
+S-cce9b8f	S-cce9b8f	2026-12-15	WORLD	coord/HANDOFF.md:3483	drag to pan the close-up (one finger) and pinch between the 3 steps
+S-7df37c9	S-7df37c9	2026-12-15	WORLD	coord/HANDOFF.md:3483	village building footprints on the close-up from st.villages buildings
+S-644a9a5	S-644a9a5	2026-12-15	WORLD	coord/HANDOFF.md:3483	tap a place sign → its name/purpose card
+S-0b5f48a	S-0b5f48a	2026-12-15	WORLD	coord/HANDOFF.md:3483	the close-up for the v1 family map (its view already is a window)
+S-0be150c	S-0be150c	2026-12-15	WORLD	coord/HANDOFF.md:3483	a smaller label font on the close-up for region names that now fall half off the window
+S-3d3981d	S-3d3981d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3484	WORLD: the sand band in terrain.ts could darken to wet sand under the shingle line
+S-6964f0f	S-6964f0f	2026-12-15	LIVEOPS	coord/HANDOFF.md:3484	ITEMS: driftwood as a gatherable (light, dry wood for the first fire)
+S-9897df2	S-9897df2	2026-12-15	LIVEOPS	coord/HANDOFF.md:3484	Next big free GFX task from TASKS.md
+S-73d3038	S-73d3038	2026-12-15	LIVEOPS	coord/HANDOFF.md:3486	WORLD: crags are decorative, so you can walk through them; a cheap physics box per big slab would make them climbable obstacles
+S-a037c56	S-a037c56	2026-12-15	LIVEOPS	coord/HANDOFF.md:3486	WORLD: the brown steep-slope tint in terrain.ts could turn grey under the crags
+S-db34cd2	S-db34cd2	2026-12-15	LIVEOPS	coord/HANDOFF.md:3486	C2 next (mine): scree fans spilling downhill below each crag
+S-3eb77fb	S-3eb77fb	2026-12-15	LIVEOPS	coord/HANDOFF.md:3487	Sound: a small stone clatter when walking on the scree (realistic, new)
+S-5c56d45	S-5c56d45	2026-12-15	LIVEOPS	coord/HANDOFF.md:3487	COMBAT/WORLD: mountain goats or chamois on the crags (Family-safe wildlife)
+S-6e0c553	S-6e0c553	2026-12-15	LIVEOPS	coord/HANDOFF.md:3487	C3 (mine, next): erratic boulders and a boulder field on the Ridge foothills
+S-43ae989	S-43ae989	2026-12-15	COMBAT	coord/HANDOFF.md:3489	the minimap tick pulses once when a calm lands
+S-0450ff3	S-0450ff3	2026-12-15	COMBAT	coord/HANDOFF.md:3489	a member's own colour on their fight sites
+S-593ef85	S-593ef85	2026-12-15	COMBAT	coord/HANDOFF.md:3489	the journal lists today's calmed creatures with a map link
+S-f5a6712	S-f5a6712	2026-12-15	COMBAT	coord/HANDOFF.md:3489	a site with «Still nearby!» pulses amber on the map
+S-24b356e	S-24b356e	2026-12-15	COMBAT	coord/HANDOFF.md:3489	the kid card uses a big ✓ and an emoji instead of text
+S-43ae989	S-43ae989	2026-12-15	COMBAT	coord/HANDOFF.md:3490	the minimap tick pulses once when a calm lands
+S-0450ff3	S-0450ff3	2026-12-15	COMBAT	coord/HANDOFF.md:3490	a member's own colour on their fight sites
+S-593ef85	S-593ef85	2026-12-15	COMBAT	coord/HANDOFF.md:3490	the journal lists today's calmed creatures with a map link
+S-f5a6712	S-f5a6712	2026-12-15	COMBAT	coord/HANDOFF.md:3490	a site with «Still nearby!» pulses amber on the map
+S-24b356e	S-24b356e	2026-12-15	COMBAT	coord/HANDOFF.md:3490	the kid card uses a big ✓ and an emoji instead of text

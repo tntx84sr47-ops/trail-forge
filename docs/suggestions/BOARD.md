@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5554** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4300** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 140
-- next (P0) 0 · open 3888 · claimed 1 · done 353 · rejected 32 · dup 2
+- **5593** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4329** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 143
+- next (P0) 0 · open 3917 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-15 00:34 | GFX-WOODFLOOR W2: ferns in the wind, ridge bracken, quality share (#1714) |
+| ChatGPT/art | 2026-12-15 03:48 | GFX-CRAGS C2: scree fans below the crags (#1727) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -40,7 +40,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (21)
+### LEAD (22)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-f68fda0 | P1 | 11 | LEAD | open | 2 | 2026-12-14 | a legend tap shows a one-line hint per symbol for the child |
@@ -61,11 +61,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
+| S-24b356e | P1 | 7 | LEAD | open | 2 | 2026-12-15 | the kid card uses a big ✓ and an emoji instead of text |
 | S-35de964 | P1 | 7 | LEAD | open | 1 | 2026-12-15 | The discovery markers (red flag + basket) could hide once the place has its landmark, so the place reads as itself |
 | S-8bd76be | P1 | 7 | LEAD | open | 1 | 2026-12-15 | keep the crumbs in the session save |
 | S-5aec481 | P1 | 7 | LEAD | open | 2 | 2026-12-14 | a «whose tracks?» card: tap a fresh print → the animal's name and picture |
 
-### WORLD (14)
+### WORLD (12)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6d6d767 | P1 | 8 | WORLD | open | 1 | 2026-12-15 | the mill as a tap target on the child map (walk there) |
@@ -80,16 +81,15 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-a6be00a | P1 | 7 | WORLD | open | 2 | 2026-12-14 | v1 family map woods from its decorative forest _(maybe done: 524986f2)_ |
 | S-b2600ba | P1 | 7 | WORLD | open | 2 | 2026-12-14 | an adult's tap on a lair could show a small card (name, state, best time CQ4-7) since adults have no map walk |
 | S-dd2a505 | P1 | 7 | WORLD | open | 1 | 2026-12-14 | a north tick on the bronze rim (the minimap turns with you, children lose north) |
-| S-e080139 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | Map: the v2 map could tint the fields (map owner) |
-| S-fedf426 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | S-a7de8c7 storms over the ridge first (weather owner) |
 
-### COMBAT (6)
+### COMBAT (7)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 | S-4abf744 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | tap a fight site → walk there (like a lair tap) |
 | S-8ef5cf5 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | footprints + marks show the 9-year-old where a fight happened |
 | S-b02f1c2 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | a family member's fight shows with their colour |
+| S-b8c29ab | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the kid map draws fight sites as paw clusters |
 | S-d662a4f | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the kid map shows fight sites as paw-print clusters |
 | S-4079afc | P1 | 7 | COMBAT | open | 2 | 2026-12-14 | a deer / fox trail in the snow the child can follow to find animals (calm capture) |
 
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 21 | 146 | 1760 |
-| WORLD | 14 | 34 | 483 |
-| COMBAT | 6 | 16 | 260 |
-| ITEMS | 12 | 25 | 416 |
-| ART | 4 | 10 | 276 |
-| AUDIO | 0 | 2 | 49 |
+| LEAD | 22 | 142 | 1771 |
+| WORLD | 12 | 37 | 494 |
+| COMBAT | 7 | 16 | 262 |
+| ITEMS | 12 | 26 | 417 |
+| ART | 4 | 10 | 277 |
+| AUDIO | 0 | 2 | 52 |
 | LIVEOPS | 1 | 4 | 49 |
 | Grok | 2 | 3 | 165 |
