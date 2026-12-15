@@ -36,7 +36,7 @@ other patch of the same chunk then depends on module order (tests/gfx-hooks-audi
 | `g6/season-material.ts` | 2 | (no #include anchor; see file) | LEAD (g6) · last: COMBAT | — |
 | `mobs/dungeon-view.ts` | 1 | begin_vertex, color_fragment | ChatGPT art · last: COMBAT | — |
 | `render/campfire-fx.ts` | 1 | begin_vertex, common, emissivemap_fragment | LIVEOPS · last: LIVEOPS | `?firefx=0` `?habbudget=0` |
-| `render/fields.ts` | 2 | begin_vertex, color_fragment, common | LIVEOPS · last: ? | `?fields=0` `?windmill=0` |
+| `render/fields.ts` | 3 | begin_vertex, color_fragment, common | LIVEOPS · last: GFX-FIELDS | `?fields=0` `?windmill=0` |
 | `render/gfx/companion-camera-fade.ts` | 1 | (no #include anchor; see file) | ChatGPT art · last: fix(H12/H16): strong | — |
 | `render/gfx/cover-fade.ts` | 1 | color_fragment | ChatGPT art · last: LEAD | — |
 | `render/gfx/dungeon-finish.ts` | 1 | (no #include anchor; see file) | ChatGPT art · last: ChatGPT | — |
@@ -44,7 +44,7 @@ other patch of the same chunk then depends on module order (tests/gfx-hooks-audi
 | `render/models.ts` | 1 | begin_vertex, common, map_fragment | unlisted (see last edit) · last: COMBAT | — |
 | `render/terrain.ts` | 1 | begin_vertex, common, map_fragment, normal_fragment_maps, roughnessmap_fragment | WORLD · last: LIVEOPS | `?gfx=0` `?ugbudget=0` |
 | `render/wind.ts` | 1 | color_fragment, common, project_vertex | unlisted (see last edit) · last: COMBAT | — |
-| `render/world2/snow-tracks.ts` | 1 | begin_vertex, color_fragment | WORLD · last: WORLD | `?tracks=0` |
+| `render/world2/snow-tracks.ts` | 1 | begin_vertex, color_fragment | WORLD · last: COMBAT-TRACKS | `?tracks=0` |
 
 ## Conflicts
 None.

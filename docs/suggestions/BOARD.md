@@ -5,7 +5,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 - **5431** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4194** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 66
-- next (P0) 0 · open 3784 · claimed 1 · done 351 · rejected 32 · dup 2
+- next (P0) 0 · open 3783 · claimed 2 · done 351 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 18:42 | WORLD W99 TRACKS-POLISH: rabbits hop, fresh tracks (#1672) |
+| WORLD | 2026-12-14 18:55 | WORLD W98 LIGHTHOUSE-SOLID: the lighthouse tower is solid (#1667) |
 | COMBAT | 2026-12-14 18:17 | COMBAT-TRACKS: combat mobs and walking bosses leave tracks (#1665) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
@@ -37,6 +37,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
+| S-cb09ee2 | P0 | 11 | WORLD | claimed (WORLD) | 1 | 2026-12-12 | WORLD: horse trust is earned by the host only (tickHorseTrust is host-gated) — the child cannot win a wild horse's trust in a room; maybe intended, worth an owner look |
 
 ## P1 by lane
 
@@ -72,7 +73,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### WORLD (13)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-cb09ee2 | P1 | 11 | WORLD | open | 1 | 2026-12-12 | WORLD: horse trust is earned by the host only (tickHorseTrust is host-gated) — the child cannot win a wild horse's trust in a room; maybe intended, worth an owner look |
 | S-13619ae | P1 | 8 | WORLD | open | 3 | 2026-12-14 | 'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room |
 | S-5fe79b7 | P1 | 8 | WORLD | open | 3 | 2026-12-14 | an edge arrow on the v1 kid map toward a known lair |
 | S-a7de8c7 | P1 | 8 | WORLD | open | 1 | 2026-12-14 | The weather owner could start storms over the ridge first (caps darken and flicker before rain reaches the camp) as a natural «storm coming» warning for kids |
@@ -85,6 +85,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-dd2a505 | P1 | 7 | WORLD | open | 1 | 2026-12-14 | a north tick on the bronze rim (the minimap turns with you, children lose north) |
 | S-e080139 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | Map: the v2 map could tint the fields (map owner) |
 | S-fedf426 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | S-a7de8c7 storms over the ridge first (weather owner) |
+| S-a16d815 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw |
 
 ### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -177,9 +178,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 25 | 151 | 1701 |
-| WORLD | 13 | 32 | 461 |
+| WORLD | 13 | 31 | 461 |
 | COMBAT | 2 | 15 | 255 |
-| ITEMS | 12 | 23 | 408 |
+| ITEMS | 12 | 24 | 407 |
 | ART | 4 | 11 | 269 |
 | AUDIO | 0 | 2 | 46 |
 | LIVEOPS | 2 | 3 | 49 |

@@ -4,6 +4,9 @@
  * all merged into one mesh: 1 draw. A per-material onBeforeCompile on its MeshStandardMaterial adds drill rows (fading with
  * distance, no moiré) and the wind running across the tall crops as brighter gust bands (fx.time + windU). Lit, fogged and
  * shadowed like the ground. Walk-through (crops are soft), nothing saved. ?fields=0 off.
+ * GFX-FIELDS-2 (harvest life): stooks stand in rows on the reaped stubble (one instanced mesh, 1 draw in view), poppies and
+ * cornflowers grow among the edge stalks and as specks near the crop edges (shader only), and the edge stalks part round
+ * the player wading in (uTfPlayer).
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
@@ -12,7 +15,7 @@ import { waterAt } from '@shared/world/water.ts';
 import { fx } from './fx.ts';
 import { windU } from './wind.ts';
 import { millSite } from './windmill-model.ts';
-import { CROP_COL, CROP_H, fieldLayout, fieldPoint, fieldsOn, hash01, MAP_ID, type Field, type FieldEnv } from './fields-model.ts';
+import { CROP_COL, CROP_H, fieldLayout, fieldPoint, fieldsOn, FLOWER_SHARE, hash01, MAP_ID, stookSpots, type Field, type FieldEnv, type Stook } from './fields-model.ts';
 
 const CELL = 2;
 
@@ -102,14 +105,81 @@ export function earCards(fields: readonly Field[], heightAt: (x: number, z: numb
   return out;
 }
 
+/**
+ * One stook (unit scale, ~1.4 m tall): eight sheaves in four leaning pairs along local x, butts splayed out on the
+ * stubble, heads meeting over the ridge, each with a darker tie band; a dark skirt on the ground stands in for its shadow
+ * and contact. Vertex colours carry the straw; aStraw (angle round the sheaf) drives the stalk streaks in the shader.
+ */
+export function stookGeometry(): THREE.BufferGeometry {
+  const pos: number[] = [], col: number[] = [], straw: number[] = [], idx: number[] = [];
+  const SIDES = 7;
+  const rings: [number, number, number][] = [ // t along the sheaf, radius, colour factor
+    [0, 0.18, 0.55], [0.12, 0.15, 0.8], [0.5, 0.11, 1.0], [0.56, 0.095, 0.5], [0.62, 0.11, 1.0], [0.8, 0.2, 1.12], [0.93, 0.16, 1.08], [1.0, 0.035, 0.95],
+  ];
+  const base: [number, number, number] = [0.5, 0.37, 0.13];
+  const head: [number, number, number] = [0.55, 0.45, 0.2];
+  const skirt = (cx: number, r0: number, r1: number, k0: number, k1: number): void => {
+    const s0 = pos.length / 3;
+    const st = CROP_COL.stubble;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      pos.push(cx + Math.cos(a) * r0 * 1.6, 0.025, Math.sin(a) * r0, cx + Math.cos(a) * r1 * 1.6, 0.012, Math.sin(a) * r1);
+      col.push(st[0] * k0, st[1] * k0, st[2] * k0, st[0] * k1, st[1] * k1, st[2] * k1);
+      straw.push(-1, -1);
+    }
+    for (let i = 0; i < 12; i++) {
+      const a = s0 + i * 2, b = s0 + ((i + 1) % 12) * 2;
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+    const c = pos.length / 3; // centre fan
+    pos.push(cx, 0.025, 0); col.push(st[0] * k0 * 0.8, st[1] * k0 * 0.8, st[2] * k0 * 0.8); straw.push(-1);
+    for (let i = 0; i < 12; i++) idx.push(c, s0 + ((i + 1) % 12) * 2, s0 + i * 2);
+  };
+  skirt(0, 0.75, 1.25, 0.42, 0.95);
+  const LEN = 1.45;
+  [-0.6, -0.2, 0.2, 0.6].forEach((x, pi) => [-1, 1].forEach((side) => {
+    const foot = new THREE.Vector3(x + (pi % 2 ? 0.03 : -0.03) * side, 0, 0.42 * side);
+    const top = new THREE.Vector3(x * 0.85, LEN * 0.97, 0.04 * side);
+    const ax = top.clone().sub(foot).normalize();
+    const e1 = new THREE.Vector3(1, 0, 0).sub(ax.clone().multiplyScalar(ax.x)).normalize();
+    const e2 = ax.clone().cross(e1).normalize();
+    const L = top.distanceTo(foot);
+    const s0 = pos.length / 3;
+    rings.forEach(([t, r, k], ri) => {
+      const c = foot.clone().addScaledVector(ax, t * L);
+      const tone = ri >= 5 ? head : base;
+      for (let i = 0; i <= SIDES; i++) {
+        const a = (i / SIDES) * Math.PI * 2;
+        const rr = r * (1 + 0.12 * Math.sin(a * 3 + pi + side)); // never a perfect cylinder
+        const p = c.clone().addScaledVector(e1, Math.cos(a) * rr).addScaledVector(e2, Math.sin(a) * rr);
+        pos.push(p.x, p.y, p.z);
+        col.push(tone[0] * k, tone[1] * k, tone[2] * k);
+        straw.push((i / SIDES) * 14 + pi * 3.1 + (side > 0 ? 1.7 : 0));
+      }
+    });
+    for (let ri = 0; ri < rings.length - 1; ri++) for (let i = 0; i < SIDES; i++) {
+      const a = s0 + ri * (SIDES + 1) + i, b = a + 1, c = a + SIDES + 1, d = c + 1;
+      idx.push(a, b, c, b, d, c);
+    }
+  }));
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('aStraw', new THREE.Float32BufferAttribute(straw, 1));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
 export class Fields {
   /** For specs (window.__tfFields). */
-  readonly info = { fields: [] as Field[], hidden: false, gust: 1, ears: 0 };
+  readonly info = { fields: [] as Field[], hidden: false, gust: 1, ears: 0, stooks: 0, showStooks: true, flowers: true, part: true };
   readonly mesh: THREE.Mesh;
   readonly ears: THREE.InstancedMesh;
+  readonly stooks: THREE.InstancedMesh;
   private on: boolean;
   private key = '';
-  private u = { uTfTime: fx.time, uTfWind: windU.dir, uTfStr: windU.str, uTfGust: { value: 1 } };
+  private u = { uTfTime: fx.time, uTfWind: windU.dir, uTfStr: windU.str, uTfGust: { value: 1 }, uTfPlayer: { value: new THREE.Vector3(0, -1e4, 0) }, uTfFlowers: { value: 1 } };
 
   constructor(scene: THREE.Scene, search: string) {
     this.on = fieldsOn(search);
@@ -120,7 +190,7 @@ export class Fields {
         .replace('#include <common>', '#include <common>\nattribute float aWave;\nattribute float aRow;\nattribute float aEdge;\nvarying float vTfWave;\nvarying float vTfRow;\nvarying float vTfEdge;\nvarying vec3 vTfWp;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTfWave = aWave;\nvTfRow = aRow;\nvTfEdge = aEdge;\nvTfWp = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nfloat tfFieldHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat tfFieldNoise(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f); return mix(mix(tfFieldHash(i), tfFieldHash(i + vec2(1.0, 0.0)), u.x), mix(tfFieldHash(i + vec2(0.0, 1.0)), tfFieldHash(i + vec2(1.0, 1.0)), u.x), u.y); }\nuniform float uTfTime;\nuniform vec2 uTfWind;\nuniform float uTfStr;\nuniform float uTfGust;\nvarying float vTfWave;\nvarying float vTfRow;\nvarying float vTfEdge;\nvarying vec3 vTfWp;')
+        .replace('#include <common>', '#include <common>\nfloat tfFieldHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\nfloat tfFieldNoise(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f); return mix(mix(tfFieldHash(i), tfFieldHash(i + vec2(1.0, 0.0)), u.x), mix(tfFieldHash(i + vec2(0.0, 1.0)), tfFieldHash(i + vec2(1.0, 1.0)), u.x), u.y); }\nuniform float uTfTime;\nuniform vec2 uTfWind;\nuniform float uTfStr;\nuniform float uTfGust;\nuniform float uTfFlowers;\nuniform vec3 uTfPlayer;\nvarying float vTfWave;\nvarying float vTfRow;\nvarying float vTfEdge;\nvarying vec3 vTfWp;')
         .replace('#include <color_fragment>', `#include <color_fragment>
   {
     // drill rows every 0.55 m, faded out where a pixel spans more than a row (no moire at distance)
@@ -138,6 +208,21 @@ export class Fields {
       diffuseColor.rgb *= 0.78 + 0.32 * n1 + 0.12 * (n2 - 0.5) + 0.16 * (n3 - 0.5) * near;
       // headland: the trampled, weedier strip round every field reads its outline from afar
       diffuseColor.rgb *= mix(vec3(0.62, 0.7, 0.55), vec3(1.0), smoothstep(0.2, 2.4, vTfEdge + (n2 - 0.5) * 0.8));
+      // field weeds: poppies and cornflowers thin out from the edge into the crop (only where a pixel is smaller than a bloom)
+      if (vTfWave > 0.5 && uTfFlowers > 0.5) {
+        vec2 c = vTfWp.xz * 7.0;
+        vec2 ci = floor(c);
+        float hh = tfFieldHash(ci + 17.0);
+        float dens = 0.08 * (1.0 - smoothstep(0.4, 3.5, vTfEdge)) + 0.003;
+        float bloom = smoothstep(0.24, 0.12, length(fract(c) - 0.5 - (vec2(tfFieldHash(ci + 3.0), tfFieldHash(ci + 5.0)) - 0.5) * 0.4));
+        float vis = clamp(1.0 - fwidth(c.x) / 0.3, 0.0, 1.0) * 0.85;
+        if (hh < dens) diffuseColor.rgb = mix(diffuseColor.rgb, tfFieldHash(ci + 9.0) < 0.7 ? vec3(0.46, 0.04, 0.025) : vec3(0.08, 0.13, 0.45), bloom * vis);
+      }
+    }
+    // wading in: round the player the crop is pushed apart (dark stalks inside), the bent ears make a paler rim
+    if (vTfWave > 0.5) {
+      float dp = length(vTfWp.xz - uTfPlayer.xz) * (abs(vTfWp.y - uTfPlayer.y) < 2.5 ? 1.0 : 99.0);
+      diffuseColor.rgb *= mix(0.3, 1.0, smoothstep(0.35, 0.95, dp)) * (1.0 + 0.28 * smoothstep(0.75, 1.05, dp) * (1.0 - smoothstep(1.05, 1.7, dp)));
     }
     // wind over the standing crop: gust bands run downwind, the bent ears show their paler side
     vec2 wd = normalize(uTfWind + vec2(1e-4));
@@ -160,11 +245,13 @@ export class Fields {
     earMat.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, this.u);
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float uTfTime;\nuniform vec2 uTfWind;\nuniform float uTfStr;\nvarying vec2 vTfUv;')
+        .replace('#include <common>', '#include <common>\nuniform float uTfTime;\nuniform vec2 uTfWind;\nuniform float uTfStr;\nuniform vec3 uTfPlayer;\nvarying vec2 vTfUv;\nvarying float vTfSeed;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
   vTfUv = uv;
+  vTfSeed = 0.0;
   #ifdef USE_INSTANCING
   {
+    vTfSeed = fract(sin(dot(vec2(instanceMatrix[3][0], instanceMatrix[3][2]), vec2(12.9898, 78.233))) * 43758.5453);
     // sway: the top of the stalks follows the wind, a little out of phase per card
     vec3 ip = vec3(instanceMatrix[3][0], instanceMatrix[3][1], instanceMatrix[3][2]);
     float ph = uTfTime * (1.6 + 2.0 * uTfStr) + dot(ip.xz, vec2(0.21, 0.17));
@@ -174,10 +261,16 @@ export class Fields {
     mat3 r = mat3(instanceMatrix);
     vec3 lw = transpose(r) * vec3(w.x, 0.0, w.y);
     transformed += lw * bend / max(length(r[0]), 1e-3);
+    // wading in: the stalks within reach of the player bend away from them
+    vec2 away = ip.xz + (r * vec3(transformed.x, 0.0, 0.0)).xz - uTfPlayer.xz;
+    float dp = length(away);
+    float push = (1.0 - smoothstep(0.35, 1.5, dp)) * step(abs(ip.y - uTfPlayer.y), 2.5) * uv.y * uv.y * 0.55;
+    vec3 la = transpose(r) * vec3(away.x, -0.35 * dp, away.y) / max(dp, 1e-3);
+    transformed += la * push / max(length(r[0]), 1e-3);
   }
   #endif`);
       sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec2 vTfUv;\nfloat tfEarHash(float x) { return fract(sin(x * 91.7) * 43758.5453); }')
+        .replace('#include <common>', '#include <common>\nvarying vec2 vTfUv;\nvarying float vTfSeed;\nuniform float uTfFlowers;\nfloat tfEarHash(float x) { return fract(sin(x * 91.7) * 43758.5453); }')
         .replace('#include <color_fragment>', `#include <color_fragment>
   {
     // eight stalks per card, each with its own height; ears (thicker, paler) on the top fifth
@@ -188,9 +281,19 @@ export class Fields {
     if (vTfUv.y > top) discard;
     float lean = (tfEarHash(id) - 0.5) * 0.9 * vTfUv.y;
     float d = abs(fract(x) - 0.5 - lean);
-    bool ear = vTfUv.y > top - 0.2;
-    if (d > (ear ? 0.2 : 0.07)) discard;
-    diffuseColor.rgb *= ear ? 1.15 : mix(0.45, 0.95, vTfUv.y);
+    // field weeds: a poppy (red) or cornflower (blue) bloom on a thin stalk instead of an ear
+    float fl = tfEarHash(id * 1.37 + 13.3 + vTfSeed * 311.0);
+    if (uTfFlowers > 0.5 && fl < ${FLOWER_SHARE.toFixed(3)}) {
+      float ftop = top * 0.92;
+      if (vTfUv.y > ftop) discard;
+      bool head = vTfUv.y > ftop - 0.05;
+      if (d > (head ? 0.42 : 0.05)) discard;
+      diffuseColor.rgb = head ? (tfEarHash(id + 21.0) < 0.65 ? vec3(0.62, 0.035, 0.02) : vec3(0.07, 0.13, 0.6)) : vec3(0.09, 0.17, 0.04) * mix(0.6, 1.0, vTfUv.y);
+    } else {
+      bool ear = vTfUv.y > top - 0.2;
+      if (d > (ear ? 0.2 : 0.07)) discard;
+      diffuseColor.rgb *= ear ? 1.15 : mix(0.45, 0.95, vTfUv.y);
+    }
   }`);
     };
     earMat.customProgramCacheKey = () => 'tf-fields-ears';
@@ -201,8 +304,31 @@ export class Fields {
     this.ears.castShadow = false;
     this.ears.receiveShadow = true;
     this.ears.raycast = () => undefined;
+    const stookMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
+    stookMat.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nattribute float aStraw;\nvarying float vTfStraw;\nvarying float vTfY;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTfStraw = aStraw;\nvTfY = position.y;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vTfStraw;\nvarying float vTfY;')
+        .replace('#include <color_fragment>', `#include <color_fragment>
+  if (vTfStraw > -0.5) {
+    // stalks along the sheaf, dark gaps between them, fading where a pixel spans several
+    float fw = fwidth(vTfStraw);
+    float st = 0.5 + 0.5 * cos(vTfStraw * 6.2832 + sin(vTfY * 9.0 + vTfStraw) * 0.6);
+    diffuseColor.rgb *= mix(1.0, 0.7 + 0.45 * st, clamp(1.0 - fw / 0.5, 0.0, 1.0));
+  }`);
+    };
+    stookMat.customProgramCacheKey = () => 'tf-fields-stooks';
+    this.stooks = new THREE.InstancedMesh(stookGeometry(), stookMat, 1);
+    this.stooks.count = 0;
+    this.stooks.name = 'tf-fields-stooks';
+    this.stooks.visible = false;
+    this.stooks.castShadow = false;
+    this.stooks.receiveShadow = true;
+    this.stooks.raycast = () => undefined;
     if (this.on) {
-      scene.add(this.mesh, this.ears);
+      scene.add(this.mesh, this.ears, this.stooks);
       (window as unknown as { __tfFields?: unknown }).__tfFields = this.info;
     }
   }
@@ -228,10 +354,44 @@ export class Fields {
       this.mesh.geometry.dispose();
       this.mesh.geometry = this.info.fields.length ? fieldsGeometry(this.info.fields, (x, z) => game.heightAt(x, z)) : new THREE.BufferGeometry();
       this.buildEars(earCards(this.info.fields, (x, z) => game.heightAt(x, z)));
+      this.buildStooks(stookSpots(this.info.fields, st.seed), (x, z) => game.heightAt(x, z));
     }
     this.u.uTfGust.value = this.info.gust;
+    this.u.uTfFlowers.value = this.info.flowers ? 1 : 0;
+    const pp = st.player?.position;
+    if (pp && this.info.part) this.u.uTfPlayer.value.set(pp.x, pp.y ?? game.heightAt(pp.x, pp.z), pp.z);
+    else this.u.uTfPlayer.value.set(0, -1e4, 0);
     this.mesh.visible = this.info.fields.length > 0 && !this.info.hidden;
     this.ears.visible = this.mesh.visible && this.ears.count > 0;
+    this.stooks.visible = this.mesh.visible && this.info.stooks > 0 && this.info.showStooks;
+  }
+
+  private buildStooks(spots: Stook[], heightAt: (x: number, z: number) => number): void {
+    const old = this.stooks;
+    const mesh = new THREE.InstancedMesh(old.geometry, old.material, Math.max(1, spots.length));
+    mesh.name = old.name;
+    mesh.castShadow = false;
+    mesh.receiveShadow = true;
+    mesh.raycast = () => undefined;
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3(), c = new THREE.Color();
+    spots.forEach((k, i) => {
+      // sit on the lowest of its feet so none hangs in the air on a slope
+      const ax = Math.sin(k.yaw), az = Math.cos(k.yaw);
+      let y = heightAt(k.x, k.z);
+      for (const [du, dv] of [[0.6, 0.4], [-0.6, 0.4], [0.6, -0.4], [-0.6, -0.4]] as const) y = Math.min(y, heightAt(k.x + az * du + ax * dv, k.z - ax * du + az * dv));
+      q.setFromEuler(e.set(k.lean, k.yaw, k.lean * 0.5, 'YXZ'));
+      m.compose(v.set(k.x, y - 0.02, k.z), q, sc.set(k.s, k.s, k.s));
+      mesh.setMatrixAt(i, m);
+      const t = 0.9 + 0.2 * hash01(i, 7, 3);
+      mesh.setColorAt(i, c.setRGB(t, t * (0.97 + 0.06 * hash01(i, 9)), t * 0.95));
+    });
+    mesh.count = spots.length;
+    mesh.computeBoundingSphere();
+    old.parent?.add(mesh);
+    old.removeFromParent();
+    old.dispose();
+    (this as { stooks: THREE.InstancedMesh }).stooks = mesh;
+    this.info.stooks = spots.length;
   }
 
   private buildEars(cards: EarCard[]): void {

@@ -111,3 +111,42 @@ function fits(env: FieldEnv, f: Field, v: { x: number; z: number; radius: number
   }
   return hi - lo <= MAX_RELIEF;
 }
+
+// ==== GFX-FIELDS-2: harvest life ====
+/** Stooks: sheaves stood up in rows on a field just reaped, to dry before carting. Spacing (m) along / across the rows. */
+export const STOOK_ALONG = 4;
+export const STOOK_ACROSS = 4.5;
+export const STOOK_MARGIN = 3;
+/** Share of stubble fields still carrying their stooks (the rest are carted); the nearest stubble field always does. */
+export const STOOK_FIELDS = 0.7;
+/** Share of stook places left empty (already carted / never set). */
+export const STOOK_GAPS = 0.15;
+export interface Stook { x: number; z: number; yaw: number; s: number; lean: number }
+
+/** Stook spots on the stubble fields (fields as fieldLayout returns them, nearest the village first). */
+export function stookSpots(fields: readonly Field[], seed: number): Stook[] {
+  const out: Stook[] = [];
+  let first = true;
+  fields.forEach((f, fi) => {
+    if (f.crop !== 'stubble') return;
+    const keep = first || hash01(seed, fi, 91) < STOOK_FIELDS;
+    first = false;
+    if (!keep) return;
+    const nu = Math.floor((f.len - 2 * STOOK_MARGIN) / STOOK_ALONG), nv = Math.floor((f.wid - 2 * STOOK_MARGIN) / STOOK_ACROSS);
+    for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+      const r = hash01(seed + fi * 13, i, j * 5 + 2);
+      if (r < STOOK_GAPS) continue;
+      // set by hand: never quite on the grid
+      const u = -f.len / 2 + STOOK_MARGIN + i * STOOK_ALONG + ((f.len - 2 * STOOK_MARGIN) - nu * STOOK_ALONG) / 2 + (hash01(fi, i, j * 3) - 0.5) * 1.2;
+      const v = -f.wid / 2 + STOOK_MARGIN + j * STOOK_ACROSS + ((f.wid - 2 * STOOK_MARGIN) - nv * STOOK_ACROSS) / 2 + (hash01(fi, j, i * 3 + 1) - 0.5) * 1.0;
+      const p = fieldPoint(f, u, v);
+      out.push({ x: p.x, z: p.z, yaw: f.yaw + Math.PI / 2 + (r - 0.5) * 0.8, // ridge along the rows
+         s: 0.88 + 0.24 * hash01(fi, i * 7, j), lean: (hash01(i, j, fi * 5) - 0.5) * 0.12 });
+    }
+  });
+  return out;
+}
+
+/** Field weeds: share of edge stalks that are poppies or cornflowers instead of ears (shader uses the same numbers). */
+export const FLOWER_SHARE = 0.07;
+// ==== GFX-FIELDS-2 end ====
