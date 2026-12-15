@@ -39,48 +39,67 @@ export function horseTrust(state: GameState, h: HorseState): number {
   return state.horseLife?.trust?.[h.id]?.v ?? 0;
 }
 
-const last = new WeakMap<GameState, { x: number; z: number }>();
+/** Last position per member (W100: each room member has their own speed). */
+const last = new WeakMap<GameState, Map<string, { x: number; z: number }>>();
 
-function win(state: GameState, h: HorseState, events: GameEvent[]): void {
+function win(state: GameState, h: HorseState, events: GameEvent[], who: string = state.activeId): void {
   h.tamed = true;
   const id = horseIdentity(state, h);
-  id.owner = state.activeId;
+  id.owner = who;
   id.herd = null;
   h.follow = 'follow';
   delete trustMap(state)[h.id];
-  events.push({ type: 'toast', key: 'toast.horse_trust_won' });
+  events.push({ type: 'toast', key: 'toast.horse_trust_won', ...(who !== state.activeId ? { pid: who } : {}) });
 }
 
-function add(state: GameState, h: HorseState, dv: number, events: GameEvent[]): void {
+function add(state: GameState, h: HorseState, dv: number, events: GameEvent[], who: string = state.activeId): void {
   const m = trustMap(state);
   const r = (m[h.id] ??= { v: 0, fed: -1 });
   const before = r.v;
   r.v = Math.max(0, Math.min(100, r.v + dv));
-  if (r.v >= 100) return win(state, h, events);
-  for (const s of TRUST.steps) if (before < s && r.v >= s) events.push({ type: 'toast', key: 'toast.horse_trust', args: { n: s } });
+  if (r.v >= 100) return win(state, h, events, who);
+  const pid = who !== state.activeId ? { pid: who } : {};
+  for (const s of TRUST.steps) if (before < s && r.v >= s) events.push({ type: 'toast', key: 'toast.horse_trust', args: { n: s }, ...pid });
 }
 
-/** Per tick (host): the active player's calm presence near wild horses. */
+/** Who is near the wild horses this tick: the active player and (W100, S-cb09ee2) every other online room member. */
+export function trustMembers(state: GameState): { id: string; p: GameState['player'] }[] {
+  const out = [{ id: state.activeId, p: state.player }];
+  for (const m of Object.values(state.players ?? {})) {
+    if (m.id === state.activeId || !m.online) continue;
+    const sl = state.slices?.[m.id];
+    if (sl?.player) out.push({ id: m.id, p: sl.player });
+  }
+  return out;
+}
+
+/**
+ * Per tick (host): every online member's calm presence near wild horses — the child in a room wins a horse's trust
+ * too (W100; it was the host's presence only). The member whose calm fills the trust owns the horse.
+ */
 export function tickHorseTrust(state: GameState, dt: number, events: GameEvent[]): void {
   if (!state.horses?.length || dt <= 0) return;
-  const p = state.player;
-  const pos = p.position;
-  const prev = last.get(state) ?? { x: pos.x, z: pos.z };
-  const speed = Math.hypot(pos.x - prev.x, pos.z - prev.z) / dt;
-  last.set(state, { x: pos.x, z: pos.z });
-  const loud = p.mounted || (p.sprinting && speed > 0.5);
-  const still = speed < 0.3;
-  for (const h of state.horses) {
-    if (h.tamed) continue;
-    const d = Math.hypot(h.x - pos.x, h.z - pos.z);
-    if (d > TRUST.nearM) continue;
-    if (loud) {
-      if (horseTrust(state, h) > 0) add(state, h, -TRUST.scarePerSec * dt, events);
-      continue;
+  let seen = last.get(state);
+  if (!seen) last.set(state, (seen = new Map()));
+  for (const { id: who, p } of trustMembers(state)) {
+    const pos = p.position;
+    const prev = seen.get(who) ?? { x: pos.x, z: pos.z };
+    const speed = Math.hypot(pos.x - prev.x, pos.z - prev.z) / dt;
+    seen.set(who, { x: pos.x, z: pos.z });
+    const loud = p.mounted || (p.sprinting && speed > 0.5);
+    const still = speed < 0.3;
+    for (const h of state.horses) {
+      if (h.tamed) continue;
+      const d = Math.hypot(h.x - pos.x, h.z - pos.z);
+      if (d > TRUST.nearM) continue;
+      if (loud) {
+        if (horseTrust(state, h) > 0) add(state, h, -TRUST.scarePerSec * dt, events, who);
+        continue;
+      }
+      const rate = TRUST.perSec[horseIdentity(state, h).temper];
+      if (p.crouching) add(state, h, rate * dt, events, who);
+      else if (still) add(state, h, rate * TRUST.standK * dt, events, who);
     }
-    const rate = TRUST.perSec[horseIdentity(state, h).temper];
-    if (p.crouching) add(state, h, rate * dt, events);
-    else if (still) add(state, h, rate * TRUST.standK * dt, events);
   }
 }
 
