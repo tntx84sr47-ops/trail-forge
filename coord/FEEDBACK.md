@@ -322,7 +322,6 @@ What cost time
 2. **Mark generated docs in .gitattributes** (`docs/gfx/SHADER-HOOKS.md merge=ours`, then regenerate in check:fast). LEAD owns .gitattributes.
 3. **Sim speed in e2e**: a `?simrate=1` test flag that feeds the sim real elapsed time (not the capped frame dt) would let specs assert real speeds on SwiftShader.
 
-<<<<<<< HEAD
 ## 2026-12-15 — claude4-b (LIVEOPS/GFX, after GFX-FIELDS 1–3, session 01DZE2Un)
 
 ### What went well
