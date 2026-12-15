@@ -147,3 +147,61 @@ export function logGeometry(): THREE.BufferGeometry {
   }
   return mergeGeometries(parts, false)!;
 }
+
+/** S2: a molehill, unit radius: a low lumpy mound of fresh dark earth with a few clods round it, ~0.45 high. */
+export function moleHillGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const m = new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2);
+  m.scale(1, 0.45, 1);
+  const p = m.getAttribute('position') as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const k = 1 + (h(Math.round(p.getX(i) * 5) + 3, Math.round(p.getZ(i) * 5)) - 0.5) * 0.3;
+    p.setXYZ(i, p.getX(i) * k, p.getY(i) * (0.85 + 0.3 * h(i, 7)), p.getZ(i) * k);
+  }
+  m.translate(0, -0.06, 0);
+  parts.push(paint(m, 0x4b3826, 0.12, 5));
+  for (let i = 0; i < 7; i++) {
+    const u = (j: number) => h(i + 700.5, j);
+    const a = u(1) * Math.PI * 2, d = 0.95 + 0.4 * u(2);
+    const c = new THREE.DodecahedronGeometry(0.1 + 0.08 * u(3), 0);
+    c.translate(Math.cos(a) * d, 0.02, Math.sin(a) * d);
+    parts.push(paint(c, 0x55402c, 0.1, 40 + i));
+  }
+  return mergeGeometries(parts, false)!;
+}
+
+/** S2: a wood-ant hill, unit radius: a rounded cone of needles ~1.1 high, speckled brown, with a few twigs on it. */
+export function antHillGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const c = new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+  const p = c.getAttribute('position') as THREE.BufferAttribute;
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i);
+    // a cone with a rounded top: pull the sides in as it rises
+    const k = (1 - 0.35 * y) * (1 + (h(Math.round(p.getX(i) * 7), Math.round(p.getZ(i) * 7) + 9) - 0.5) * 0.12);
+    p.setXYZ(i, p.getX(i) * k, y * 1.1, p.getZ(i) * k);
+  }
+  c.translate(0, -0.05, 0);
+  const g = c.toNonIndexed();
+  g.deleteAttribute('uv');
+  const pos = g.getAttribute('position') as THREE.BufferAttribute;
+  const col = new Float32Array(pos.count * 3);
+  const a = new THREE.Color(0x5e4a36), b = new THREE.Color(0x46372a), t = new THREE.Color(0x77634a), q = new THREE.Color();
+  for (let f = 0; f < pos.count; f += 3) {
+    const u = h(f * 0.13, 3);
+    q.copy(u < 0.45 ? a : u < 0.85 ? b : t);
+    for (let v = 0; v < 3; v++) q.toArray(col, (f + v) * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  parts.push(g);
+  for (let i = 0; i < 10; i++) {
+    const u = (j: number) => h(i + 800.5, j);
+    const ang = u(1) * Math.PI * 2, el = 0.2 + 0.9 * u(2);
+    const r = Math.cos(el) * (1 - 0.35 * Math.sin(el));
+    const at = new THREE.Vector3(Math.cos(ang) * r, Math.sin(el) * 1.1 - 0.03, Math.sin(ang) * r);
+    const dir = new THREE.Vector3(-Math.sin(ang), (u(3) - 0.5) * 0.6, Math.cos(ang)).normalize();
+    parts.push(stick(at.clone().addScaledVector(dir, -0.2), at.clone().addScaledVector(dir, 0.2), 0.02, pick(BARKY, u(4)), 900 + i));
+  }
+  return mergeGeometries(parts, false)!;
+}

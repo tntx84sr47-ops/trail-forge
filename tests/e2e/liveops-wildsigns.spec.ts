@@ -10,7 +10,8 @@ const VP = { width: 956, height: 440 };
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Site = { river: string; x: number; z: number; surface: number; flow: number; width: number; side: number; lodge: { x: number; z: number; r: number }; stumps: { x: number; z: number }[] };
-type WI = { on: boolean; reach: number; hidden: boolean; beavers: Site[]; shown: { beaver: number; stump: number } };
+type M = { kind: 'mole' | 'ant'; x: number; z: number; r: number };
+type WI = { on: boolean; reach: number; moundReach: number; hidden: boolean; beavers: Site[]; shown: { beaver: number; stump: number; mole: number; ant: number }; near(x: number, z: number, r: number): M[] };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -39,7 +40,7 @@ const look = (page: import('@playwright/test').Page, eye: [number, number], up: 
     tf.camAt([ex as number, tf.heightAt(ex as number, ez as number) + (u as number), ez as number], [ax as number, ay as number, az as number]);
   }, [eye[0], eye[1], up, at[0], at[1], at[2], quality] as const);
 
-const info = (page: import('@playwright/test').Page) => page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __tfWildSigns: WI }).__tfWildSigns)) as WI);
+const info = (page: import('@playwright/test').Page) => page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __tfWildSigns: WI }).__tfWildSigns)) as Omit<WI, 'near'>);
 
 test('GFX-WILDSIGNS S1: beaver dam, lodge and gnawed stumps on the quiet brook', async () => {
   test.setTimeout(600_000);
@@ -78,4 +79,31 @@ test('GFX-WILDSIGNS S1: beaver dam, lodge and gnawed stumps on the quiet brook',
   const off = await open('?gpu=1&world=2&wildsigns=0');
   expect(await off.page.evaluate(() => (window as unknown as { __tfWildSigns?: WI }).__tfWildSigns?.on ?? false)).toBe(false);
   await off.browser.close();
+});
+
+test('GFX-WILDSIGNS S2: a line of molehills in the meadow, an anthill under the pines', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  const all = await page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __tfWildSigns: WI }).__tfWildSigns.near(0, 0, 1000))) as M[]);
+  const moles = all.filter((m) => m.kind === 'mole'), ants = all.filter((m) => m.kind === 'ant');
+  expect(moles.length).toBeGreaterThan(500);
+  expect(ants.length).toBeGreaterThan(10);
+  // the longest run: the mole hill with most others within 10 m
+  const near = (m: M) => moles.filter((o) => Math.hypot(o.x - m.x, o.z - m.z) < 10).length;
+  const run = [...moles].sort((a, b) => near(b) - near(a))[0]!;
+  const gy = await page.evaluate(([x, z]) => (window as unknown as { __tf: TF }).__tf.heightAt(x as number, z as number), [run.x, run.z] as const);
+  await look(page, [run.x + 7, run.z + 5], 2.2, [run.x, gy, run.z]);
+  await page.waitForTimeout(3500);
+  const s1 = await info(page);
+  expect(s1.moundReach).toBe(95);
+  expect(s1.shown.mole).toBeGreaterThan(4);
+  await page.screenshot({ path: 'docs/shots/liveops-wildsigns-molehills-956x440.png' });
+  const ant = [...ants].sort((a, b) => b.r - a.r)[0]!;
+  const ay = await page.evaluate(([x, z]) => (window as unknown as { __tf: TF }).__tf.heightAt(x as number, z as number), [ant.x, ant.z] as const);
+  await look(page, [ant.x + 3.2, ant.z + 2.4], 1.5, [ant.x, ay + 0.4, ant.z]);
+  await page.waitForTimeout(3500);
+  expect((await info(page)).shown.ant).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/liveops-wildsigns-anthill-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
 });
