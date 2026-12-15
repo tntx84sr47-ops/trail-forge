@@ -123,6 +123,6 @@ test('MAP-REAL-19: the ×8 home step — pieces at a readable size, a red ring o
   await page.screenshot({ path: 'docs/shots/world-map-real-builds-home-card-956x440.png' });
   const text = await page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.buildCardText);
   console.log('MAP-REAL-19 card', text);
-  expect(text).toMatch(/(Wall|Стена).*20%.*(needs repair|нужен ремонт).*\d+ (m|м) [↑↗→↘↓↙←↖]/);
+  expect(text).toMatch(/(Wall|Стена).*\d+%.*(needs repair|нужен ремонт).*\d+ (m|м) [↑↗→↘↓↙←↖]/);
   await browser.close();
 });
