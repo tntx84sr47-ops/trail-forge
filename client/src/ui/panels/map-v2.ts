@@ -38,6 +38,7 @@ import { drawLairCard, drawMapLairs, lairCardTap, lairTapTo } from '../../combat
 import { onReliefReady, reliefCanvas, reliefCanvasV1, RES, RES_ZOOM } from './map-relief'; // MAP-REAL (+ MAP-REAL-2 v1, -7 zoom)
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
 import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1)
+import { crumbTrail, drawCrumbs, recordCrumb } from './map-breadcrumbs'; // W101 (S-2b31e8d)
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -508,6 +509,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const cell = ((w.bounds.maxX - w.bounds.minX) / res) * 2; // 2 × 2 relief pixels per sample
     return coarseWoods((x, z) => woodsCoverAt(wc, x, z), cell);
   }
+  // W101 (S-2b31e8d): breadcrumbs of the way walked since leaving camp, for the v1 family map (recorded with the map shut too)
+  window.setInterval(() => {
+    const st = getGame()?.state;
+    if (!st || st.worldV === 2 || !st.camp) return;
+    recordCrumb(crumbTrail, `${st.seed}|${st.mapId}`, st.player.position.x, st.player.position.z, st.camp);
+  }, 500);
   // MAP-REAL: build the relief in the background once a v2 world is running, so the first map open already has it
   let v1Prewarm = '';
   window.setInterval(() => {
@@ -1281,6 +1288,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     syncHorse(ctx, st, X, Z); // S-f1ed640
     drawCompanions(ctx, st, X, Z, side); // W47 (S-3c89c35)
     drawStableHorses(ctx, st, X, Z, side, frameAvoid); // W75 (S-6afaf84): the toddler 🐴 on the v1 child map too
+    canvas.dataset.crumbs = String(drawCrumbs(ctx, crumbTrail.crumbs, X, Z)); // W101 (S-2b31e8d): the way back to camp
     drawWalk(ctx, st, X, Z);
     drawFerry(ctx, st, X, Z, side); // W38
     drawPin(ctx, X, Z, side, performance.now() / 1000); // S-fef2336: «Show on the map» from the market works in v1 too

@@ -5438,3 +5438,10 @@ S-cfac231	S-cfac231	2026-12-15	LIVEOPS	coord/HANDOFF.md:3435	A seasonal pass cou
 S-7dce482	S-7dce482	2026-12-15	WORLD	coord/HANDOFF.md:3437	client: in a local no-hub room a pid toast still shows on the host's screen, filter toasts by pid on the client
 S-a28fe5d	S-a28fe5d	2026-12-15	WORLD	coord/HANDOFF.md:3437	hand-offered treats already work per member (command → withPlayer), worth an e2e in a hub room
 S-bf72428	S-bf72428	2026-12-15	WORLD	coord/HANDOFF.md:3437	the minimap could mark the horse whose trust a member is building
+S-f1385a8	S-f1385a8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3439	The same mask could tell the sound lane to swap footsteps for a rustle while in the crop (cropAt() is pure)
+S-2a4522d	S-2a4522d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3439	WORLD: horses could prefer the lanes already trampled (pathing cost from TrampleMask.at)
+S-6f30b1b	S-6f30b1b	2026-12-15	LIVEOPS	coord/HANDOFF.md:3439	A «crop circle» easter egg for the 9-year-old: walking a full circle in the wheat lights a firefly ring at night
+S-25d7ce1	S-25d7ce1	2026-12-15	LIVEOPS	coord/HANDOFF.md:3439	Saving the mask is not needed: a reload is a new morning
+S-40b559e	S-40b559e	2026-12-15	WORLD	coord/HANDOFF.md:3440	the same crumbs on the v2 map
+S-8586c95	S-8586c95	2026-12-15	WORLD	coord/HANDOFF.md:3440	keep the trail in the session save so a reload keeps it
+S-770d445	S-770d445	2026-12-15	WORLD	coord/HANDOFF.md:3440	a «🏕 back to camp» button on the child map that walks the crumbs backwards
