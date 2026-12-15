@@ -4,19 +4,23 @@
  * «wild» ground, from a deterministic cell grid round the camera within STEPPE.reach[quality] m (refilled when the camera
  * has moved a few metres; the last STEPPE.edge m shrink away so the rim never pops). The world wind bends every plume
  * downwind, and waves (steppe-model waveAt) roll across the stands: each crest presses the plumes further down and turns
- * their silver to the light. Full clumps within STEPPE.near m, light 4-stem ones beyond: 2 draws. Off on Low graphics and battery saver. ?steppe=0 off.
+ * their silver to the light. Full clumps within STEPPE.near m, light 6-stem ones beyond: 2 draws. S2: silvery wormwood in
+ * the gaps of the stands, ground-squirrel colonies (mounds of fresh spoil, each with its burrow) and islands of thorn
+ * scrub (dark crowns speckled with haws), on a coarser grid: 3 more draws. Off on Low graphics and battery saver. ?steppe=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
-import { STEPPE, WAVE, cellClumps, cellsAround, steppeOn, type Clump, type SteppeEnv } from './steppe-model.ts';
+import { EXTRA_KINDS, STEPPE, WAVE, cellClumps, cellExtras, cellsAround, extraCellsAround, steppeOn, type Clump, type Extra, type ExtraKind, type SteppeEnv } from './steppe-model.ts';
 import { steppeEnv } from './steppe-env.ts';
-import { clumpGeometry, clumpTint } from './steppe-art.ts';
+import { bushGeometry, clumpGeometry, clumpTint, extraTint, moundGeometry, wormwoodGeometry } from './steppe-art.ts';
 import { fx } from './fx.ts';
 import { windU } from './wind.ts';
 
 /** Clumps at most, near (full) and far (4 stems). */
 const CAP_NEAR = 1400;
 const CAP_FAR = 4200;
+/** S2: instances per kind at most. */
+const CAP_EXTRA: Record<ExtraKind, number> = { wormwood: 900, mound: 300, bush: 400 };
 const MOVE_M = 6;
 const CACHE_MAX = 4000;
 
@@ -24,6 +28,13 @@ export class Steppe {
   /** For specs (window.__tfSteppe). */
   readonly info = {
     on: true, reach: 0, clumps: 0, hidden: false, refills: 0,
+    /** S2: drawn counts per kind. */
+    extras: {} as Partial<Record<ExtraKind, number>>,
+    /** For specs: the S2 things of the coarse cells within `r` m of (x, z). */
+    near: (x: number, z: number, r: number): Extra[] => {
+      if (!this.env) return [];
+      return extraCellsAround(x, z, r).flatMap(([cx, cz]) => this.extraItems(cx, cz, this.seed)).filter((e) => Math.hypot(e.x - x, e.z - z) <= r);
+    },
     /** For specs: the thickest steppe stand within `r` m of (x, z), on a 6 m grid (null if none). */
     find: (x: number, z: number, r: number): { x: number; z: number; n: number } | null => {
       if (!this.env) return null;
@@ -41,6 +52,8 @@ export class Steppe {
   private near: THREE.InstancedMesh | null = null;
   private far: THREE.InstancedMesh | null = null;
   private readonly cells = new Map<string, Clump[]>();
+  private readonly extraCells = new Map<string, Extra[]>();
+  private readonly extraMeshes = new Map<ExtraKind, THREE.InstancedMesh>();
   private env: SteppeEnv | null = null;
   private seed = 0;
   private key = '';
@@ -104,6 +117,21 @@ varying float vTfSheen;`)
     };
     this.near = mk(clumpGeometry(), CAP_NEAR, 'tf-steppe-grass');
     this.far = mk(clumpGeometry(6, 3, 0), CAP_FAR, 'tf-steppe-grass-far');
+    // S2: wormwood, ground-squirrel mounds, thorn scrub (3 draws)
+    const solid = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0 });
+    const geo: Record<ExtraKind, () => THREE.BufferGeometry> = { wormwood: wormwoodGeometry, mound: moundGeometry, bush: bushGeometry };
+    for (const kind of EXTRA_KINDS) {
+      const m = new THREE.InstancedMesh(geo[kind](), kind === 'wormwood' ? mat : solid, CAP_EXTRA[kind]);
+      m.name = `tf-steppe-${kind}`;
+      m.count = 0;
+      m.frustumCulled = false;
+      m.castShadow = kind === 'bush';
+      m.receiveShadow = true;
+      m.raycast = () => undefined;
+      m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(CAP_EXTRA[kind] * 3).fill(1), 3);
+      this.extraMeshes.set(kind, m);
+      this.root.add(m);
+    }
     scene.add(this.root);
     (window as unknown as { __tfSteppe?: unknown }).__tfSteppe = this.info;
   }
@@ -117,6 +145,7 @@ varying float vTfSheen;`)
       this.env = steppeEnv(st);
       this.seed = st.seed;
       this.cells.clear();
+      this.extraCells.clear();
       this.last.reach = -1;
     }
     const reach = this.env && !st.batterySaver && !this.info.hidden ? STEPPE.reach[st.quality] ?? 0 : 0;
@@ -135,6 +164,17 @@ varying float vTfSheen;`)
       if (this.cells.size > CACHE_MAX) this.cells.clear();
       it = cellClumps(this.env!, seed, cx, cz);
       this.cells.set(k, it);
+    }
+    return it;
+  }
+
+  private extraItems(cx: number, cz: number, seed: number): Extra[] {
+    const k = `${cx},${cz}`;
+    let it = this.extraCells.get(k);
+    if (!it) {
+      if (this.extraCells.size > CACHE_MAX) this.extraCells.clear();
+      it = cellExtras(this.env!, seed, cx, cz);
+      this.extraCells.set(k, it);
     }
     return it;
   }
@@ -170,6 +210,32 @@ varying float vTfSheen;`)
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
     const n = count[0]! + count[1]!;
+    // S2
+    const ec: Partial<Record<ExtraKind, number>> = {};
+    for (const [cx, cz] of extraCellsAround(cam.x, cam.z, reach)) {
+      for (const it of this.extraItems(cx, cz, game.state.seed)) {
+        const dist = Math.hypot(it.x - cam.x, it.z - cam.z);
+        if (dist > reach) continue;
+        const i = ec[it.kind] ?? 0;
+        if (i >= CAP_EXTRA[it.kind]) continue;
+        const rim = Math.min(1, (reach - dist) / STEPPE.edge);
+        this.dummy.position.set(it.x, game.heightAt(it.x, it.z) - (it.kind === 'mound' ? 0.04 : 0.02), it.z);
+        this.dummy.rotation.set(0, it.yaw, 0);
+        this.dummy.scale.setScalar(it.s * (0.25 + 0.75 * rim));
+        this.dummy.updateMatrix();
+        const m = this.extraMeshes.get(it.kind)!;
+        m.setMatrixAt(i, this.dummy.matrix);
+        m.setColorAt(i, extraTint(it.kind, it.tint, this.col));
+        ec[it.kind] = i + 1;
+      }
+    }
+    for (const kind of EXTRA_KINDS) {
+      const m = this.extraMeshes.get(kind)!;
+      m.count = ec[kind] ?? 0;
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+    this.info.extras = ec;
     this.info.clumps = n;
   }
 }

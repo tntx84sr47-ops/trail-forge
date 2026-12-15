@@ -9,7 +9,8 @@ import { APP, SWIFT } from './helpers/touch';
 const VP = { width: 956, height: 440 };
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
-type SI = { on: boolean; reach: number; clumps: number; find(x: number, z: number, r: number): { x: number; z: number; n: number } | null };
+type EX = { kind: 'wormwood' | 'mound' | 'bush'; x: number; z: number; s: number };
+type SI = { on: boolean; reach: number; clumps: number; extras: Record<string, number>; find(x: number, z: number, r: number): { x: number; z: number; n: number } | null; near(x: number, z: number, r: number): EX[] };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -41,7 +42,7 @@ const look = (page: import('@playwright/test').Page, eye: [number, number], up: 
 
 const info = (page: import('@playwright/test').Page) => page.evaluate(() => {
   const s = (window as unknown as { __tfSteppe: SI }).__tfSteppe;
-  return { on: s.on, reach: s.reach, clumps: s.clumps };
+  return { on: s.on, reach: s.reach, clumps: s.clumps, extras: s.extras };
 });
 const find = (page: import('@playwright/test').Page, x: number, z: number, r: number) =>
   page.evaluate(([a, b, c]) => (window as unknown as { __tfSteppe: SI }).__tfSteppe.find(a as number, b as number, c as number), [x, z, r] as const);
@@ -70,6 +71,40 @@ test('GFX-STEPPE S1: feather grass stands on the dry plain, bent by the wind', a
   await look(page, [b.x - 9, b.z - 9], 1.6, [b.x + 6, y + 0.4, b.z + 6], 'low');
   await page.waitForTimeout(800);
   expect((await info(page)).reach).toBe(0);
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+const near = (page: import('@playwright/test').Page, x: number, z: number, r: number) =>
+  page.evaluate(([a, b, c]) => (window as unknown as { __tfSteppe: SI }).__tfSteppe.near(a as number, b as number, c as number), [x, z, r] as const);
+const hAt = (page: import('@playwright/test').Page, x: number, z: number) =>
+  page.evaluate(([a, b]) => (window as unknown as { __tf: TF }).__tf.heightAt(a as number, b as number), [x, z] as const);
+
+test('GFX-STEPPE S2: thorn-scrub islands, wormwood and a ground-squirrel colony', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  const all: EX[] = [];
+  for (const [x, z] of [[300, 200], [-200, 350], [450, -150], [250, -350]] as const) all.push(...(await near(page, x, z, 220)));
+  const by = (k: string) => all.filter((e) => e.kind === k);
+  expect(by('bush').length).toBeGreaterThan(10);
+  expect(by('mound').length).toBeGreaterThan(5);
+  expect(by('wormwood').length).toBeGreaterThan(30);
+  // the island with the most bushes round it
+  const crowd = (e: EX, k: string) => all.filter((o) => o.kind === k && Math.hypot(o.x - e.x, o.z - e.z) < 12).length;
+  const isle = [...by('bush')].sort((a, b) => crowd(b, 'bush') + crowd(b, 'wormwood') - crowd(a, 'bush') - crowd(a, 'wormwood'))[0]!;
+  let y = await hAt(page, isle.x, isle.z);
+  await look(page, [isle.x - 11, isle.z - 7], 1.7, [isle.x, y + 0.8, isle.z]);
+  await page.waitForTimeout(4000);
+  const i = await info(page);
+  expect(i.extras.bush ?? 0).toBeGreaterThan(2);
+  await page.screenshot({ path: 'docs/shots/liveops-steppe-scrub-956x440.png' });
+  const col = [...by('mound')].sort((a, b) => crowd(b, 'mound') - crowd(a, 'mound'))[0]!;
+  y = await hAt(page, col.x, col.z);
+  // low, from the burrow side of the mound
+  await look(page, [col.x + 2.2, col.z + 4.5], 1.1, [col.x, y + 0.15, col.z]);
+  await page.waitForTimeout(4000);
+  expect((await info(page)).extras.mound ?? 0).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/liveops-steppe-squirrel-mound-956x440.png' });
   expect(errors).toEqual([]);
   await browser.close();
 });

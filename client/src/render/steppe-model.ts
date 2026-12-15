@@ -148,3 +148,90 @@ export function waveAt(x: number, z: number, t: number, dx: number, dz: number, 
 export function plumeLean(str: number, gust: number, wave: number): number {
   return 0.08 + 0.22 * str + 0.18 * gust + wave * (0.18 + 0.4 * str);
 }
+
+// ---- S2: wormwood, ground-squirrel mounds, thorn-scrub islands ----
+
+export type ExtraKind = 'wormwood' | 'mound' | 'bush';
+export const EXTRA_KINDS: readonly ExtraKind[] = ['wormwood', 'mound', 'bush'];
+
+export const EXTRA = {
+  /** A coarser cell (m) for the things that are fewer than the grass. */
+  cell: 24,
+  /** Wormwood: silvery dwarf shrubs in the gaps between the feather-grass stands (stand below `gapBelow`), per cell. */
+  wormwoodTries: 10,
+  gapBelow: 0.35,
+  /** Ground-squirrel colonies: where the colony field (scale m) is above `colonyMin` a cell holds a few mounds. */
+  colonyScale: 70,
+  colonyMin: 0.64,
+  moundTries: 6,
+  /** Thorn-scrub islands: the chance a cell holds one, and its bushes (count range, spread radius m). */
+  scrubChance: 0.2,
+  bushMin: 4,
+  bushMax: 9,
+  scrubRadius: 4.5,
+  /** Items keep at least this far apart from the other items of their cell (m). */
+  gap: 1.2,
+} as const;
+
+export interface Extra {
+  kind: ExtraKind;
+  x: number;
+  z: number;
+  yaw: number;
+  s: number;
+  tint: number;
+}
+
+/** How likely a ground-squirrel colony is here, 0..1. */
+export function colonyAt(seed: number, x: number, z: number): number {
+  return valueNoise(seed + 101, x, z, EXTRA.colonyScale);
+}
+
+/** The wormwood, mounds and scrub of coarse cell (cx, cz). */
+export function cellExtras(env: SteppeEnv, seed: number, cx: number, cz: number): Extra[] {
+  const out: Extra[] = [];
+  const C = EXTRA.cell;
+  const H = (k: number) => hash01(seed + 3, cx, cz, k);
+  const fits = (x: number, z: number, r: number) =>
+    steppeGround(env, x, z) && !(env.keep ?? []).some((q) => Math.hypot(q.x - x, q.z - z) < q.r + r) && !out.some((o) => Math.hypot(o.x - x, o.z - z) < EXTRA.gap + (o.kind === 'bush' ? 1 : 0));
+  // thorn scrub: an island of a few bushes round one centre
+  if (H(1) < EXTRA.scrubChance) {
+    const ox = (cx + 0.2 + 0.6 * H(2)) * C, oz = (cz + 0.2 + 0.6 * H(3)) * C;
+    if (steppeGround(env, ox, oz)) {
+      const n = EXTRA.bushMin + Math.floor(H(4) * (EXTRA.bushMax - EXTRA.bushMin + 1));
+      for (let k = 0; k < n; k++) {
+        const a = H(10 + k * 3) * Math.PI * 2, r = EXTRA.scrubRadius * Math.sqrt(H(11 + k * 3)) * (k === 0 ? 0 : 1);
+        const x = ox + Math.cos(a) * r, z = oz + Math.sin(a) * r;
+        if (!fits(x, z, 1.5)) continue;
+        // the middle of the island is the oldest and tallest
+        out.push({ kind: 'bush', x, z, yaw: H(12 + k * 3) * Math.PI * 2, s: (1.25 - 0.5 * (r / EXTRA.scrubRadius)) * (0.8 + 0.4 * H(40 + k)), tint: H(60 + k) });
+      }
+    }
+  }
+  // a ground-squirrel colony: a scatter of mounds
+  for (let k = 0; k < EXTRA.moundTries; k++) {
+    const x = (cx + H(100 + k * 3)) * C, z = (cz + H(101 + k * 3)) * C;
+    if (colonyAt(seed, x, z) < EXTRA.colonyMin || !fits(x, z, 1)) continue;
+    out.push({ kind: 'mound', x, z, yaw: H(102 + k * 3) * Math.PI * 2, s: 0.75 + 0.5 * H(130 + k), tint: H(150 + k) });
+  }
+  // wormwood in the gaps of the stands
+  for (let k = 0; k < EXTRA.wormwoodTries; k++) {
+    const x = (cx + H(200 + k * 3)) * C, z = (cz + H(201 + k * 3)) * C;
+    if (standAt(seed, x, z) >= EXTRA.gapBelow || !fits(x, z, 0.5)) continue;
+    out.push({ kind: 'wormwood', x, z, yaw: H(202 + k * 3) * Math.PI * 2, s: 0.7 + 0.6 * H(240 + k), tint: H(260 + k) });
+  }
+  return out;
+}
+
+/** Coarse cells whose square touches the disc of radius `r` round (x, z). */
+export function extraCellsAround(x: number, z: number, r: number): [number, number][] {
+  const c = EXTRA.cell;
+  const out: [number, number][] = [];
+  for (let cx = Math.floor((x - r) / c); cx <= Math.floor((x + r) / c); cx++) {
+    for (let cz = Math.floor((z - r) / c); cz <= Math.floor((z + r) / c); cz++) {
+      const nx = Math.max(cx * c, Math.min(x, (cx + 1) * c)), nz = Math.max(cz * c, Math.min(z, (cz + 1) * c));
+      if (Math.hypot(nx - x, nz - z) <= r) out.push([cx, cz]);
+    }
+  }
+  return out;
+}
