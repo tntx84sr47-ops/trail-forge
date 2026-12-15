@@ -165,6 +165,7 @@ import { Mangroves } from './render/mangroves.ts'; // ==== LIVEOPS ==== GFX-MANG
 import { Windmill } from './render/windmill.ts'; // ==== LIVEOPS ==== GFX-WINDMILL
 import { Fields } from './render/fields.ts'; // ==== LIVEOPS ==== GFX-FIELDS
 import { Places } from './render/places.ts'; // ==== LIVEOPS ==== GFX-PLACES
+import { Homesteads } from './render/homesteads.ts'; // ==== LIVEOPS ==== GFX-HOMESTEADS
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
@@ -522,6 +523,7 @@ const mangroves = new Mangroves(scene, location.search); // ==== LIVEOPS ==== GF
 const windmill = new Windmill(scene, location.search); // ==== LIVEOPS ==== GFX-WINDMILL: Meadow tower mill by windmill_view, sails turn with the wind (Moontrail v2, 3 draws near); ?windmill=0 off
 const fields = new Fields(scene, location.search); // ==== LIVEOPS ==== GFX-FIELDS: crop-field patchwork round the Meadow village, wind gusts over the wheat (Moontrail v2, 1 draw); ?fields=0 off
 const places = new Places(scene, location.search); // ==== LIVEOPS ==== GFX-PLACES: the named discoveries get their landmark (jetty, reed hide, Marta's table…; v2, 0–2 draws); ?places=0 off
+const homesteads = new Homesteads(scene, location.search); // ==== LIVEOPS ==== GFX-HOMESTEADS: kitchen gardens and washing lines round the villages (v2); ?homesteads=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1754,6 +1756,7 @@ function frame(now: number) {
   windmill.update(dt, game); // ==== LIVEOPS ==== GFX-WINDMILL
   fields.update(game); // ==== LIVEOPS ==== GFX-FIELDS
   places.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-PLACES
+  homesteads.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-HOMESTEADS
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {
