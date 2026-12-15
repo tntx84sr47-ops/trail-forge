@@ -158,7 +158,7 @@ export function onFloor(x: number, z: number, builds: readonly { id: string; x: 
   return false;
 }
 
-export type Ground = 'snow' | 'shore' | 'mud';
+export type Ground = 'snow' | 'shore' | 'mud' | 'wet'; // W104: 'wet' = a damp print after a puddle (render/world2/wet-feet.ts)
 
 /**
  * W91 PRINT-WEATHERING: a print ages by place and weather, not only by time. Lake / river waves wash a print at the water's

@@ -10,6 +10,8 @@ import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
 import { PUDDLE, puddleFill, puddleSites, puddleSize, wetnessStep, type PuddleSite } from './puddles-model';
 import { roadsideCtx } from './roadside-mesh';
+import { SplashDrops } from './splash-drops';
+import { wetFeet } from './wet-feet'; // W104 WET-STEPS: the puddles drawn → the print layer; its splashes → here
 
 /** Drawn within this distance of the camera; at most this many puddles and rain rings. */
 export const PUDDLE_DRAW = { nearM: 140, max: 160, ringsNearM: 28, ringsMax: 220, ringLifeS: 0.9, ringsPerPuddle: 3 } as const;
@@ -84,7 +86,7 @@ interface Ring { i: number; x: number; z: number; y: number; age: number; size: 
 
 export class PuddlesView {
   readonly group = new THREE.Group();
-  readonly stats = { sites: 0, shown: 0, rings: 0, wet: 0, weather: '', sample: [] as { x: number; z: number; fill: number }[] };
+  readonly stats = { sites: 0, shown: 0, rings: 0, wet: 0, weather: '', splashes: 0, drops: 0, sample: [] as { x: number; z: number; fill: number; yaw: number }[] };
   private readonly off: boolean;
   private built = '';
   private sites: PuddleSite[] = [];
@@ -94,6 +96,9 @@ export class PuddlesView {
   private rim: THREE.InstancedMesh;
   private rings: THREE.InstancedMesh;
   private ringList: Ring[] = [];
+  /** W104: drops thrown by a step into a puddle */
+  private drops = new SplashDrops();
+  private static readonly NOWHERE = { position: { x: 0, z: 0 } };
   private uniforms: Record<string, THREE.IUniform>;
   private skyLinked = false;
   private m = new THREE.Matrix4();
@@ -136,7 +141,7 @@ export class PuddlesView {
     this.rim.renderOrder = 1;
     this.water.renderOrder = 2;
     this.rings.renderOrder = 3;
-    this.group.add(this.rim, this.water, this.rings);
+    this.group.add(this.rim, this.water, this.rings, this.drops.points);
     (window as unknown as { __tfPuddles: unknown }).__tfPuddles = { stats: this.stats, setWet: (w: number) => { this.wet = Math.max(0, Math.min(1, w)); } };
   }
 
@@ -166,7 +171,7 @@ export class PuddlesView {
       this.stats.sites = this.sites.length;
     }
     this.group.visible = !!c;
-    if (!c) return;
+    if (!c) { wetFeet.puddles.length = 0; wetFeet.splashes.length = 0; return; }
     if (scene) this.linkSky(scene);
     const step = Math.max(0, Math.min(0.25, dt));
     this.time += step;
@@ -177,7 +182,7 @@ export class PuddlesView {
     const cam = camera.position;
     let n = 0;
     const raining = st.weather === 'rain' || st.weather === 'storm';
-    const sample: { x: number; z: number; fill: number }[] = [];
+    const sample: { x: number; z: number; fill: number; yaw: number }[] = [];
     const near: { p: PuddleSite; a: number; c: number; y: number; d: number }[] = [];
     if (this.wet > 0) {
       for (const p of this.sites) {
@@ -189,7 +194,7 @@ export class PuddlesView {
         if (f <= 0.02) continue;
         const s = puddleSize(p, f);
         near.push({ p, a: s.a, c: s.c, y: p.y + PUDDLE.depthM * (0.4 + 0.6 * f), d });
-        if (sample.length < 12) sample.push({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10, fill: +f.toFixed(2) });
+        if (sample.length < 12) sample.push({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10, fill: +f.toFixed(2), yaw: +p.yaw.toFixed(3) });
       }
       near.sort((a, b) => a.d - b.d);
     }
@@ -202,6 +207,17 @@ export class PuddlesView {
       this.rim.setMatrixAt(n, this.m);
       n++;
     }
+    // W104: the puddles as drawn (the print layer splashes and soaks feet in these)
+    wetFeet.puddles.length = 0;
+    for (let k = 0; k < n; k++) { const e = near[k]!; wetFeet.puddles.push({ x: e.p.x, z: e.p.z, y: e.y, a: e.a, c: e.c, yaw: e.p.yaw }); }
+    for (const sp of wetFeet.splashes.splice(0)) {
+      this.drops.burst(sp.x, sp.y, sp.z, sp.drops);
+      // the foot's own ring, wider than a raindrop's, plus a second one a moment later
+      this.ringList.push({ i: -1, x: sp.x, z: sp.z, y: sp.y + 0.005, age: 0, size: 0.45 + sp.drops * 0.03 }, { i: -1, x: sp.x, z: sp.z, y: sp.y + 0.005, age: -0.15, size: 0.3 + sp.drops * 0.02 });
+      this.stats.splashes++;
+    }
+    this.drops.update(PuddlesView.NOWHERE, Number.NaN, 0, step);
+    this.stats.drops = this.drops.stats.live;
     this.water.count = this.rim.count = n;
     this.water.visible = this.rim.visible = n > 0; // dry weather: no draw calls
     this.water.instanceMatrix.needsUpdate = this.rim.instanceMatrix.needsUpdate = true;

@@ -24,6 +24,7 @@ import { waterAt } from '@shared/world/water.ts';
 import { snowlineActive, snowUniform } from '../snowline.ts';
 import { groundFix } from '../mesh-ground.ts';
 import { trail } from './tracks-store.ts';
+import { WET, WET_AGE_K, puddleAt, soak, wetFeet, wetStartAge, wetStep } from './wet-feet'; // W104 WET-STEPS
 import { MUD, TRACKS, dryingFor, washAt, wearRate, muddy, onFloor, printGone, printShade, shoreAt, snowyAt, startWalker, stepWalker, tracksOn, sidePair, wheelPair, ANIMAL_TRACKS, gaitOf, type Gait, type Ground, type Kind, type Walker } from './snow-tracks-model.ts';
 import { combatTrackers } from '../../combat/combat-tracks.ts'; // ==== COMBAT ==== COMBAT-TRACKS
 
@@ -31,7 +32,7 @@ interface Print { x: number; y: number; z: number; t: number; kind: Kind; yaw: n
 
 export class SnowTracks {
   readonly group = Object.assign(new THREE.Group(), { name: 'snow-tracks' });
-  readonly stats = { prints: 0, laid: 0, on: false, snow: 0, shore: 0, mud: 0, steep: 0, dry: 0, floor: 0, wet: false, washing: 0, rate: 1, clock: 0, wheel: 0, animal: 0 };
+  readonly stats = { prints: 0, laid: 0, on: false, snow: 0, shore: 0, mud: 0, steep: 0, dry: 0, floor: 0, wet: false, washing: 0, rate: 1, clock: 0, wheel: 0, animal: 0, wetPrint: 0, splashes: 0 };
   /** W90: seconds since the last rain (starts dry) */
   private drying = Infinity;
   /** W88: the world's height / water context (cached per world). */
@@ -100,12 +101,13 @@ export class SnowTracks {
     return this.ctx;
   }
 
-  private lay(game: Game, x: number, z: number, yaw: number, kind: Kind, line: number, frost: number, len = 0, size?: readonly [number, number], sp?: string): void {
+  private lay(game: Game, x: number, z: number, yaw: number, kind: Kind, line: number, frost: number, len = 0, size?: readonly [number, number], sp?: string, who?: string): void {
     const y = game.heightAt(x, z);
     const n = this.normal(game, x, z);
     const snow = snowlineActive() && snowUniform.value.w > 0 && snowyAt(x, y, z, n.y, line, frost);
     let ground: Ground = 'snow';
     let wash = false;
+    let age0 = 0;
     if (!snow) {
       const c = this.water(game);
       const probe = (px: number, pz: number): number | null => {
@@ -118,9 +120,16 @@ export class SnowTracks {
       if (onFloor(x, z, game.state.builds)) { this.stats.floor++; return; } // W90: a floor takes no print
       if (shoreAt(x, z, y, probe)) { ground = 'shore'; this.stats.shore++; wash = washAt(x, z, y, probe); }
       else if (this.stats.wet && n.y >= MUD.minUp && probe(x, z) === null) { ground = 'mud'; this.stats.mud++; }
-      else { this.stats.dry++; return; }
+      else {
+        // W104: feet fresh out of a puddle or the shallows leave a dark wet print on dry ground, fainter each step
+        const s = who ? wetStep(wetFeet, who) : 0;
+        if (s <= 0) { this.stats.dry++; return; }
+        ground = 'wet';
+        age0 = wetStartAge(s);
+        this.stats.wetPrint++;
+      }
     } else this.stats.snow++;
-    const pr: Print = { x, y: y + groundFix(this.terrain, game.heightAt, x, z), z, t: this.time, kind, yaw, nx: n.x, ny: n.y, nz: n.z, ground, age: 0, wash, len, size, sp };
+    const pr: Print = { x, y: y + groundFix(this.terrain, game.heightAt, x, z), z, t: this.time, kind, yaw, nx: n.x, ny: n.y, nz: n.z, ground, age: age0, wash, len, size, sp };
     if (this.prints.length < TRACKS.cap) this.prints.push(pr);
     else this.prints[this.head] = pr;
     this.head = (this.head + 1) % TRACKS.cap;
@@ -135,9 +144,19 @@ export class SnowTracks {
     if (!w) this.walkers.set(id, (w = startWalker(x, z)));
     const pr = stepWalker(w, x, z, kind, gait);
     if (!pr) return;
-    if (kind === 'wheel') for (const q of wheelPair(pr.x, pr.z, pr.yaw)) this.lay(game, q.x, q.z, pr.yaw, kind, line, frost, pr.len);
-    else if (gait?.hop) for (const q of sidePair(pr.x, pr.z, pr.yaw, gait.side)) this.lay(game, q.x, q.z, pr.yaw, kind, line, frost, 0, gait.size, sp); // W99: both hind feet
-    else this.lay(game, pr.x, pr.z, pr.yaw, kind, line, frost, 0, gait?.size, sp);
+    // W104: a step into a rain puddle splashes and soaks the feet (no print under water); the shallows soak them too
+    const pd = puddleAt(wetFeet.puddles, pr.x, pr.z);
+    if (pd) {
+      soak(wetFeet, id);
+      wetFeet.splashes.push({ x: pr.x, y: pd.y, z: pr.z, drops: WET.drops[kind] ?? WET.drops.foot! });
+      this.stats.splashes++;
+      return;
+    }
+    const wa = waterAt(this.water(game), pr.x, pr.z, 1.3);
+    if (wa.kind !== 'dry' && wa.depth > 0 && wa.depth < WET.shallowM) soak(wetFeet, id);
+    if (kind === 'wheel') { const s0 = wetFeet.soaked.get(id); for (const q of wheelPair(pr.x, pr.z, pr.yaw)) { if (s0 !== undefined) wetFeet.soaked.set(id, s0); this.lay(game, q.x, q.z, pr.yaw, kind, line, frost, pr.len, undefined, undefined, id); } } // W104: both wheels equally wet
+    else if (gait?.hop) for (const q of sidePair(pr.x, pr.z, pr.yaw, gait.side)) this.lay(game, q.x, q.z, pr.yaw, kind, line, frost, 0, gait.size, sp, id); // W99: both hind feet
+    else this.lay(game, pr.x, pr.z, pr.yaw, kind, line, frost, 0, gait?.size, sp, id);
   }
 
   update(game: Game, camera: THREE.Camera, dt: number, terrain?: THREE.Mesh | null): void {
@@ -197,7 +216,7 @@ export class SnowTracks {
     this.stats.rate = sky;
     let washing = 0;
     for (const pr of this.prints) {
-      pr.age += dt * (pr.wash ? wearRate(true, st.weather) : sky);
+      pr.age += dt * (pr.ground === 'wet' ? WET_AGE_K : pr.wash ? wearRate(true, st.weather) : sky); // W104: wet prints dry fast
       if (pr.wash && !printGone(pr.age)) washing++;
     }
     this.stats.washing = washing;
@@ -217,14 +236,15 @@ export class SnowTracks {
       this.q.setFromUnitVectors(this.up, this.n.set(pr.nx, pr.ny, pr.nz));
       this.qy.setFromAxisAngle(this.up, pr.yaw);
       this.q.multiply(this.qy);
-      this.m.compose(this.p.set(pr.x, pr.y + 0.025, pr.z), this.q, this.s.set(w, 1, l));
+      const k = pr.ground === 'wet' ? WET.spread : 1; // W104
+      this.m.compose(this.p.set(pr.x, pr.y + 0.025, pr.z), this.q, this.s.set(w * k, 1, l * k));
       this.mesh.setMatrixAt(i, this.m);
       // fade 1 → 0 as the print melts; tint = the dent's shade
       const fade = (1 - printShade(age)) / (1 - TRACKS.depth);
-      this.fade.setX(i, fade);
+      this.fade.setX(i, pr.ground === 'wet' ? fade * WET.alphaK : fade); // W104: wet ground reads darker
       if (pr.kind !== 'slot' && pr.kind !== 'paw') trail.dots.push({ x: pr.x, z: pr.z, a: fade });
       else if (pr.sp && age <= TRACKS.holdS) trail.animals.push({ x: pr.x, z: pr.z, sp: pr.sp, yaw: pr.yaw, age });
-      this.mesh.setColorAt(i, this.c.setRGB(...(pr.ground === 'mud' ? MUD.tint : pr.ground === 'shore' ? TRACKS.shoreTint : TRACKS.snowTint)));
+      this.mesh.setColorAt(i, this.c.setRGB(...(pr.ground === 'wet' ? WET.tint : pr.ground === 'mud' ? MUD.tint : pr.ground === 'shore' ? TRACKS.shoreTint : TRACKS.snowTint)));
       i++;
     }
     this.mesh.count = i;
