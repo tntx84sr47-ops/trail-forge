@@ -611,3 +611,13 @@ What cost time
 ### Speed-up ideas
 1. **A shared `memberColor(state, pid)`** (UI / LEAD), a stable colour per family member (by character, then pid hash). Use it on the map «You» mark, the minimap trail, chips, fight sites and team UI.
 2. **A "story card" pattern** for map objects: title / status / who / when lines with a coloured rim. Lairs and fight sites already share it in map-lairs.ts; WORLD's village / stable cards could use the same box.
+
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-19, session 015UK89S)
+
+- **GFX-19 (items on the ground) was the best ratio so far: ~250 lines, 71 items fixed, 0 new assets.** The game already had held-tool, worn-gear and goods art; the gap was that `drops.ts` used none of it. **An audit question finds such gaps fast: "where does item X appear, and which art does each place use?"** The ground, the hand, the bag, the crate, the cart, the horse, the market and the tooltip all draw items. A unit test (`no item falls back to the cube`) now pins the ground.
+- **Two items read wrong at first sight** (horseshoe = dark ball, saddle = box). Each came from reusing a table made for another context (GFX-7 crate goods). Reuse is right, but every place needs its own visual check.
+- **Picking the next task took longer than doing one.** I checked 4 ideas (workpiece on the bench, wet clothes, horse tack wear, lost items on the map) and found 3 already done or in another lane's files. TASKS.md has no list of open visual gaps; HANDOFF has hundreds of lines to grep.
+
+1. **A short `coord/GAPS.md`** (LEAD): open visual / realism gaps, one line each with the files involved; each lane appends and strikes through. It would save every lane ~20 minutes per stage.
+2. **An "item appearance matrix" test** (ITEMS, me): for every item, which of hand / back / ground / crate / cart / horse / tooltip has art. Missing cells are the backlog.
+3. **The map needs a lane-neutral pin registry** (WORLD): a three-free `mapPins.add({x, z, kind, ttl})` that any lane can feed without editing map-v2.ts. COMBAT and LIVEOPS each added their own import there; "lost items on the map" (a dropped legendary axe) would be the next one.
