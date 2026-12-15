@@ -74,9 +74,10 @@ test('GFX-17: A sees the tool B holds, with B\'s grade and wear; B\'s worn coat 
   await A0.page.waitForFunction(() => (window as any).__tf.net.room?.members.length === 2, null, { timeout: 30_000 });
   const aId = (await ev(A0.page, 'tf.net.playerId')) as string;
   const bId = (await ev(B0.page, 'tf.net.playerId')) as string;
-  // Open ground beside the first village (the hearth's lean-to stands at the centre), B facing +z, A a few metres away.
-  const v0 = (await ev(A0.page, `({ x: tf.state.villages[0].center.x, z: tf.state.villages[0].center.z })`)) as { x: number; z: number };
-  const bx = v0.x + 10, bz = v0.z + 6;
+  // The camp yard (no meadow grass within 6 m of the camp, so the axe head hanging at knee height is not hidden), B facing
+  // +z, A a few metres away.
+  const camp = (await ev(A0.page, `({ x: tf.state.camp.x, z: tf.state.camp.z })`)) as { x: number; z: number };
+  const bx = camp.x + 4, bz = camp.z - 3;
   await api(`place?room=${code}&id=${bId}&x=${bx}&z=${bz}&yaw=0`);
   await api(`place?room=${code}&id=${aId}&x=${bx + 4}&z=${bz - 3}&yaw=0`);
 
