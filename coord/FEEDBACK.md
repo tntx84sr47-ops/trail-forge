@@ -1073,3 +1073,12 @@ What cost time
 
 ### Next fastest step toward «real»
 - **W107 V1-WAYFARERS** (claimed below): the v1 family world gets people on its new footpaths. A few villagers (the WQ4 traveller figure with bundle and staff) walk between the villages and to the lake, rest at the far end and walk back, all on the right-hand side of the path. Their day is a pure function of the world clock (nothing saved; every client sees the same). To share the routes with the rules, the path model moves to `shared/world/v1-paths.ts`.
+## 2026-12-15 — COMBAT claude5: feedback on LAIR-COMPASS (#1808, boss trails after rain + the awake-lair compass)
+**What it gave the game:** after rain the world map and the minimap show where the walking bosses went: dotted prints bend back into each lair, and the older end fades. A fresh trail of an unknown lair appears once the child walks onto it, and ends in a «?» — a real reason to follow tracks. An awake boss beyond the minimap range now sits on the rim with its distance («320 м»). Shadows on snow are a touch darker.
+**What went well:** the ground wetness was already one shared uniform (`fx.wet`), and the walking-boss list already existed (COMBAT-TRACKS), so the whole stage was one pure model file plus one canvas view.
+**What slowed it down:** (1) at map scale the first prints were invisible: 1.6 px ovals under the zone tints. The tests were green; only the shot showed it again. (2) A fake boss in the e2e without `home` crashed the sim tick quietly, and the minimap stopped redrawing, so the rim test failed with no visible error until I logged `pageerror`. (3) A worker restart cut `pr.sh` mid-merge; `claimmerge.sh` finished it.
+**Proposals to reach the goal faster:**
+1. **Every e2e helper should log `pageerror` by default** (`tests/e2e/helpers/touch.ts launch`), so a quiet exception is never a mystery (LEAD / Grok own the helper).
+2. **The suggestion board lags reality.** S-daeeaf9 and S-a01a72d were done in LAIR-ART-2/3 but were still open, and S-4079afc was done by WORLD. A `done-by` grep in the board script (an S-id mentioned in a HANDOFF «done» line ⇒ done) would save each lane a search.
+3. **A shared «what does a child see at map scale» check:** a minimum mark size in px for anything drawn on the world map, checked once in a test.
+4. **Next (mine): DUNGEON-DOORS** — each of the 8 dungeon doors gets its own boss-themed dressing in 3D, plus a ✓ / state badge and a card on its map mark.
