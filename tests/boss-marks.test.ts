@@ -1,7 +1,8 @@
 /* BOSS-GROUND-MARKS: pure model (shared/combat/boss-marks-model.ts). */
 import { describe, expect, it } from 'vitest';
 import bossesJson from '../data/bosses.json';
-import { MARKS, MARK_OF, markAlpha, markGone, markOf, markPieces, markSeed, markWear, type MarkKind } from '../shared/combat/boss-marks-model.ts';
+import { LAIR_SCAR_S, MARKS, MARK_OF, MOB_MARK_OF, markAlpha, markGone, markHold, markOf, markPieces, markSeed, markWear, mobMarkOf, type MarkKind } from '../shared/combat/boss-marks-model.ts';
+import mobsJson from '../data/mobs.json';
 
 const bosses = (bossesJson as unknown as { bosses: { id: string; attacks: { id: string; shape: string; radius: number; length?: number; angle?: number }[] }[] }).bosses;
 
@@ -69,5 +70,37 @@ describe('BOSS-GROUND-MARKS model', () => {
     for (const b of bosses) for (const a of b.attacks) { const kd = markOf(a.id); if (kd) worst = Math.max(worst, markPieces({ kind: kd, x: 0, z: 0, yaw: 0, radius: a.radius, length: a.length ?? a.radius, angle: a.angle, seed: 1 }).length); }
     expect(worst * MARKS.maxMarks * 0.75).toBeLessThan(MARKS.cap * 1.5);
     expect(worst).toBeLessThan(60);
+  });
+
+  it('BOSS-GROUND-MARKS-2: ground-bound mobs leave small marks; flyers, swarms, spells and volleys none', () => {
+    const mobs = (mobsJson as unknown as { mobs: { id: string; attack: { id: string } }[] }).mobs;
+    const ids = new Set(mobs.map((m) => m.id));
+    for (const id of Object.keys(MOB_MARK_OF)) expect(ids.has(id), id).toBe(true);
+    for (const id of ['touched_raven', 'cave_bat', 'mist_wisp', 'murk_swarm', 'artel_archer', 'light_eater', 'touched_eel', 'touched_pike']) expect(mobMarkOf(id), id).toBeNull();
+    expect(mobMarkOf('touched_boar')).toBe('furrow');
+    expect(mobMarkOf('murk_mole')).toBe('crater');
+  });
+
+  it('a small (mob) mark is about half the size of a boss mark and has fewer pieces', () => {
+    const ext = (ps: { x: number; z: number; w: number; l: number }[]) => Math.max(...ps.map((p) => Math.hypot(p.x, p.z) + Math.max(p.w, p.l) / 2));
+    for (const kind of ['scuff', 'furrow', 'crater'] as MarkKind[]) {
+      const big = markPieces({ kind, x: 0, z: 0, yaw: 0, radius: 1.6, length: 2.5, angle: 1.05, seed: 4 });
+      const small = markPieces({ kind, x: 0, z: 0, yaw: 0, radius: 1.6, length: 2.5, angle: 1.05, seed: 4, small: true });
+      expect(small.length, kind).toBeLessThanOrEqual(big.length); // a furrow keeps its length (pieces every 0.55 m), only thinner
+      const area = (ps: typeof big) => ps.reduce((a, p) => a + p.w * p.l, 0);
+      expect(area(small), kind).toBeLessThan(area(big) * 0.55);
+      expect(ext(small), kind).toBeLessThanOrEqual(ext(big) + 0.01);
+    }
+  });
+
+  it('a mark inside a boss lair is a scar that holds much longer', () => {
+    const lairs = [{ x: 100, z: 50, radius: 30 }];
+    expect(markHold(110, 60, lairs)).toBe(LAIR_SCAR_S);
+    expect(markHold(200, 60, lairs)).toBe(MARKS.holdS);
+    expect(markHold(0, 0, [])).toBe(MARKS.holdS);
+    expect(LAIR_SCAR_S).toBeGreaterThan(MARKS.holdS * 4);
+    expect(markAlpha(MARKS.holdS + 20, LAIR_SCAR_S)).toBe(1);
+    expect(markGone(MARKS.holdS + MARKS.fadeS, LAIR_SCAR_S)).toBe(false);
+    expect(markGone(LAIR_SCAR_S + MARKS.fadeS, LAIR_SCAR_S)).toBe(true);
   });
 });

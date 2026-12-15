@@ -8,13 +8,15 @@
 import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
 import { BOSS_DEFS } from '@shared/combat/bosses.ts';
-import { MARKS, MARK_TINT, markAlpha, markGone, markOf, markPieces, markSeed, markWear, type MarkGround, type MarkKind, type MarkPiece } from '@shared/combat/boss-marks-model.ts';
+import { MARKS, MARK_TINT, markAlpha, markGone, markHold, markOf, markPieces, markSeed, markWear, mobMarkOf, type MarkGround, type MarkKind, type MarkPiece } from '@shared/combat/boss-marks-model.ts';
+import { MOB_DEFS } from '@shared/combat/mobs.ts';
+import { allLairs } from '@shared/combat/lair-marks.ts';
 import { coverAt } from '../render/snowline-model.ts';
 import { snowUniform } from '../render/snowline.ts';
 
-export const bossMarkStats = { marks: 0, pieces: 0, laid: 0, kinds: {} as Record<string, number>, grounds: {} as Record<string, number> };
+export const bossMarkStats = { marks: 0, pieces: 0, laid: 0, mob: 0, scars: 0, kinds: {} as Record<string, number>, grounds: {} as Record<string, number> };
 
-interface Mark { key: string; kind: MarkKind; ground: MarkGround; age: number; x: number; z: number; pieces: (MarkPiece & { y: number; nx: number; ny: number; nz: number })[] }
+interface Mark { key: string; kind: MarkKind; ground: MarkGround; age: number; hold: number; mob: boolean; x: number; z: number; pieces: (MarkPiece & { y: number; nx: number; ny: number; nz: number })[] }
 
 function softTex(): THREE.Texture {
   const c = document.createElement('canvas');
@@ -34,6 +36,9 @@ function softTex(): THREE.Texture {
 export class BossMarksLayer {
   private marks: Mark[] = [];
   private seen = new Set<string>();
+  /** BOSS-GROUND-MARKS-2: each mob's last mode and blow count (a blow = entering 'attack'). */
+  private mobLast = new Map<string, { mode: string; n: number }>();
+  private lairs: { x: number; z: number; radius: number }[] = [];
   private geo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
   private fade = new THREE.InstancedBufferAttribute(new Float32Array(MARKS.cap), 1).setUsage(THREE.DynamicDrawUsage);
   private mesh: THREE.InstancedMesh;
@@ -82,22 +87,40 @@ export class BossMarksLayer {
     return this.n.set(-dx, 2 * e, -dz).normalize();
   }
 
-  /** Test / QA hook: lay one mark directly (same path as a seen blow). */
+  /** Test / QA hook: lay one boss mark directly (same path as a seen blow). */
   lay(bossId: string, attack: string, aim: { x: number; z: number; yaw: number }, key: string, weather?: string): boolean {
     const kind = markOf(attack);
     const a = BOSS_DEFS[bossId]?.attacks.find((t) => t.id === attack);
-    if (!kind || !a || this.seen.has(key)) return false;
+    if (!kind || !a) return false;
+    return this.add(kind, bossId, a, aim, key, weather, false);
+  }
+
+  /** Test / QA hook: lay one mob mark directly (BOSS-GROUND-MARKS-2). */
+  layMob(mobId: string, aim: { x: number; z: number; yaw: number }, key: string, weather?: string): boolean {
+    const kind = mobMarkOf(mobId);
+    const a = MOB_DEFS[mobId]?.attack;
+    if (!kind || !a) return false;
+    return this.add(kind, mobId, a, aim, key, weather, true);
+  }
+
+  private add(kind: MarkKind, who: string, a: { radius: number; length?: number; angle?: number }, aim: { x: number; z: number; yaw: number }, key: string, weather: string | undefined, mob: boolean): boolean {
+    if (this.seen.has(key)) return false;
     this.seen.add(key);
-    const raw = markPieces({ kind, x: aim.x, z: aim.z, yaw: aim.yaw, radius: a.radius, length: a.length ?? a.radius, angle: (a as { angle?: number }).angle, seed: markSeed(key, 7) });
+    const raw = markPieces({ kind, x: aim.x, z: aim.z, yaw: aim.yaw, radius: a.radius, length: a.length ?? a.radius, angle: a.angle, seed: markSeed(key, 7), small: mob });
     const cy = this.heightAt(aim.x, aim.z);
-    const ground = this.groundOf(bossId, aim.x, cy, aim.z, this.normal(aim.x, aim.z).y, weather);
+    const ground = this.groundOf(who, aim.x, cy, aim.z, this.normal(aim.x, aim.z).y, weather);
     const pieces = raw.map((pc) => {
       const nv = this.normal(pc.x, pc.z);
       return { ...pc, y: this.heightAt(pc.x, pc.z), nx: nv.x, ny: nv.y, nz: nv.z };
     });
-    this.marks.push({ key, kind, ground, age: 0, x: aim.x, z: aim.z, pieces });
-    while (this.marks.length > MARKS.maxMarks) this.marks.shift();
+    const hold = markHold(aim.x, aim.z, this.lairs);
+    this.marks.push({ key, kind, ground, age: 0, hold, mob, x: aim.x, z: aim.z, pieces });
+    // separate budgets: a wolf pack never pushes a boss's crater out (oldest of the same class goes)
+    const cap = mob ? MARKS.maxMobMarks : MARKS.maxMarks;
+    if (this.marks.filter((m) => m.mob === mob).length > cap) this.marks.splice(this.marks.findIndex((m) => m.mob === mob), 1);
     bossMarkStats.laid++;
+    if (mob) bossMarkStats.mob++;
+    if (hold > MARKS.holdS) bossMarkStats.scars++;
     bossMarkStats.kinds[kind] = (bossMarkStats.kinds[kind] ?? 0) + 1;
     bossMarkStats.grounds[ground] = (bossMarkStats.grounds[ground] ?? 0) + 1;
     this.dirty = true;
@@ -108,13 +131,26 @@ export class BossMarksLayer {
     for (const b of state.combat?.bosses ?? []) {
       if (b.mode !== 'attack' || !b.cur || !b.aim) continue;
       const key = `${b.uid}:${b.next}:${b.phase}`;
-      if (!this.seen.has(key)) this.lay(b.id, b.cur, b.aim, key, state.weather);
+      if (!this.seen.has(key)) { this.lairs = allLairs(state); this.lay(b.id, b.cur, b.aim, key, state.weather); }
     }
+    // BOSS-GROUND-MARKS-2: a mob's blow = its step into 'attack' (mobs carry no attack counter)
+    const mobs = state.combat?.mobs ?? [];
+    for (const m of mobs) {
+      let last = this.mobLast.get(m.uid);
+      if (!last) this.mobLast.set(m.uid, (last = { mode: m.mode, n: 0 }));
+      if (m.mode === 'attack' && last.mode !== 'attack' && m.aim && mobMarkOf(m.id)) {
+        last.n++;
+        if (!this.lairs.length) this.lairs = allLairs(state);
+        this.layMob(m.id, m.aim, `${m.uid}:m${last.n}`, state.weather);
+      }
+      last.mode = m.mode;
+    }
+    if (this.mobLast.size > mobs.length + 32) { const live = new Set(mobs.map((m) => m.uid)); for (const k of this.mobLast.keys()) if (!live.has(k)) this.mobLast.delete(k); }
     if (!this.marks.length) { if (this.mesh.count) { this.mesh.count = 0; bossMarkStats.marks = 0; bossMarkStats.pieces = 0; } return; }
     const wear = markWear(state.weather);
     for (const mk of this.marks) mk.age += dt * wear;
     const before = this.marks.length;
-    this.marks = this.marks.filter((mk) => !markGone(mk.age));
+    this.marks = this.marks.filter((mk) => !markGone(mk.age, mk.hold));
     if (this.marks.length !== before) this.dirty = true;
     if (this.seen.size > 400) this.seen = new Set([...this.seen].slice(-200));
     this.clock += dt;
@@ -128,7 +164,7 @@ export class BossMarksLayer {
     const cx = cam.position.x, cz = cam.position.z;
     for (const mk of this.marks) {
       if ((mk.x - cx) ** 2 + (mk.z - cz) ** 2 > MARKS.range ** 2) continue;
-      const a = markAlpha(mk.age);
+      const a = markAlpha(mk.age, mk.hold);
       const tint = MARK_TINT[mk.ground];
       for (const pc of mk.pieces) {
         if (i >= MARKS.cap) break;
