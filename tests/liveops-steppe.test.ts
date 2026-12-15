@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { STEPPE, WAVE, cellClumps, cellsAround, plumeLean, slopeDeg, standAt, steppeGround, steppeOn, waveAt } from '../client/src/render/steppe-model.ts';
+import { EXTRA, STEPPE, WAVE, cellClumps, cellExtras, colonyAt, cellsAround, plumeLean, slopeDeg, standAt, steppeGround, steppeOn, waveAt } from '../client/src/render/steppe-model.ts';
+import type { Extra } from '../client/src/render/steppe-model.ts';
 import { steppeEnv } from '../client/src/render/steppe-env.ts';
 
 function env(seed: number) {
@@ -92,4 +93,29 @@ describe('GFX-STEPPE S1: feather grass on the dry plain', () => {
     expect(plumeLean(0.5, 0, 1)).toBeGreaterThan(plumeLean(0.5, 0, 0) + 0.3);
     expect(plumeLean(1, 0, 0)).toBeGreaterThan(plumeLean(0.2, 0, 0));
   });
+});
+
+describe('GFX-STEPPE S2: wormwood, ground-squirrel mounds, thorn scrub', () => {
+  for (const seed of [1, 42]) {
+    it(`seed ${seed}: all three on steppe ground; wormwood in the gaps, mounds in colonies, bushes in islands`, () => {
+      const { e, seed: s } = env(seed);
+      const all: Extra[] = [];
+      for (let cx = -40; cx < 40; cx++) for (let cz = -40; cz < 40; cz++) all.push(...cellExtras(e, s, cx, cz));
+      const by = (k: string) => all.filter((x) => x.kind === k);
+      expect(by('wormwood').length).toBeGreaterThan(100);
+      expect(by('mound').length).toBeGreaterThan(20);
+      expect(by('bush').length).toBeGreaterThan(30);
+      for (const x of all) {
+        expect(steppeGround(e, x.x, x.z)).toBe(true);
+        expect((e.keep ?? []).some((k) => Math.hypot(k.x - x.x, k.z - x.z) < k.r)).toBe(false);
+      }
+      for (const w of by('wormwood')) expect(standAt(s, w.x, w.z)).toBeLessThan(EXTRA.gapBelow);
+      for (const m of by('mound')) expect(colonyAt(s, m.x, m.z)).toBeGreaterThanOrEqual(EXTRA.colonyMin);
+      // islands: most bushes have another bush close by
+      const bushes = by('bush');
+      const paired = bushes.filter((b) => bushes.some((o) => o !== b && Math.hypot(o.x - b.x, o.z - b.z) < EXTRA.scrubRadius * 2)).length;
+      expect(paired / bushes.length).toBeGreaterThan(0.8);
+      expect(cellExtras(e, s, 7, -3)).toEqual(cellExtras(e, s, 7, -3));
+    });
+  }
 });
