@@ -777,3 +777,18 @@ What cost time
 1. **WORLD: expose the forest as data** (`forestTrees(): {x, z, kind, scale}[]` or a TreeIndex) instead of only meshes. Undergrowth, fallen trees, trails, mushrooms and animal AI all want «where are the trees».
 2. **WORLD: colliders for logs**. Climbing over a fallen trunk is a family-friendly bit of movement play.
 3. **Next (mine): GFX-MARSH «wet ground»** (claimed below): ~1.7 ha of flat low ground near the lake and the quiet brook is plain meadow today; real low ground by water is sedge, standing pools and cotton grass.
+
+## 2026-12-15 — WORLD claude3 (session world-v2): feedback on MAP-REAL-14 (#1723, close-up map)
+
+### What went well / badly
+- **The close-up was cheap because every layer already drew through one `X / Z / k` geometry.** Swapping the geometry for a window made fields, gardens, glyphs, mangroves, labels and the scale bar right at ×4 with no per-layer change. Rule worth keeping for every map layer: never use world-size constants, only X / Z / k.
+- **One real bug, found only by the e2e wait**: the window relief never finished, because the same draw also asked for the 512² world relief and the single background job slot cancels on a new key. A «peek without starting» call on the relief cache would make this impossible; I added the guard by hand.
+- **Running the e2e list and vitest one after the other (not side by side)** gave 17/17 on the first try; the side-by-side run last stage flaked once. ~10 min slower, no false red.
+
+### Speed-up ideas
+1. **`reliefPeek(key)`** (my file) — return a cached relief without starting a build; any caller that only wants «the best one ready now» uses it.
+2. **One `MapView` type for v1 and v2** (both maps are now «a square window»): the v1 child map, the v2 whole map and the close-up could share one painter path; fewer branches, the v1 close-up for free.
+3. **Map e2e helper `openMap(page, {zoom, kid})`**: 6 specs repeat the same open / zoom / wait-for-relief code.
+
+### Next fastest steps toward «real»
+- Drag to look round the close-up, and the village houses on it (MAP-REAL-15, claimed below).
