@@ -2,14 +2,15 @@
  * GFX-CRAGS (LIVEOPS; placement in crags-model.ts / crags-env.ts, art in crags-art.ts): bare rock breaking out of the
  * steep v2 Moontrail slopes (the Ridge above all) — outcrops of a few layered slabs half-sunk into the hill, leaning
  * with one bedding plane, lichen on their tops; the snowline shader whitens the high ones by itself. C2: below each, a
- * scree fan — loose stones (bigger ones rolled farther) on a soft-edged gravel apron laid on the slope (+2 draws). Two InstancedMeshes
+ * scree fan — loose stones (bigger ones rolled farther) on a soft-edged gravel apron laid on the slope (+2 draws). C3:
+ * erratics — lone lichen-grown boulders (now and then a boulder field) on the gentle Ridge foothills, in the same meshes. Two InstancedMeshes
  * (a ledge and a knuckle variant), filled from a deterministic cell grid round the camera within CRAGS.reach[quality] m
  * and refilled when the camera has moved a few metres; cells are computed once and cached. They cast shadows (a crag
  * without its shadow floats). Off on Low graphics and battery saver. ?crags=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
-import { CRAGS, cellCrags, cellsAround, cragsOn, type CragEnv, type Outcrop } from './crags-model.ts';
+import { CRAGS, cellCrags, cellErratics, cellsAround, cragsOn, type CragEnv, type Outcrop } from './crags-model.ts';
 import { cragEnv } from './crags-env.ts';
 import { apronGeometry, rockGeometry, rockTint } from './crags-art.ts';
 
@@ -24,7 +25,7 @@ const CACHE_MAX = 3000;
 export class Crags {
   /** For specs (window.__tfCrags). */
   readonly info = {
-    on: true, reach: 0, hidden: false, crags: 0, slabs: 0, stones: 0, aprons: 0, refills: 0,
+    on: true, reach: 0, hidden: false, crags: 0, erratics: 0, slabs: 0, stones: 0, aprons: 0, refills: 0,
     /** For specs: every outcrop within `r` m of (x, z). */
     near: (x: number, z: number, r: number): Outcrop[] => {
       if (!this.env || !this.seed) return [];
@@ -115,7 +116,7 @@ export class Crags {
     let it = this.cells.get(k);
     if (!it) {
       if (this.cells.size > CACHE_MAX) this.cells.clear();
-      it = cellCrags(this.env!, this.seed, cx, cz);
+      it = [...cellCrags(this.env!, this.seed, cx, cz), ...cellErratics(this.env!, this.seed, cx, cz)];
       this.cells.set(k, it);
     }
     return it;
@@ -124,13 +125,13 @@ export class Crags {
   private refill(cam: THREE.Vector3, reach: number): void {
     this.info.refills++;
     const n = [0, 0];
-    let crags = 0, ns = 0, na = 0;
+    let crags = 0, erratics = 0, ns = 0, na = 0;
     const stones = this.stones!, aprons = this.aprons!;
     const h = (x: number, z: number) => this.env!.height(x, z);
     for (const [cx, cz] of cellsAround(cam.x, cam.z, reach)) {
       for (const o of this.cell(cx, cz)) {
         if (Math.hypot(o.x - cam.x, o.z - cam.z) > reach) continue;
-        crags++;
+        if (o.scree.length || o.apron || o.slope >= CRAGS.slopeMin) crags++; else erratics++;
         for (const s of o.slabs) {
           const v = s.tint < 0.55 ? 0 : 1;
           if (n[v]! >= CAP) continue;
@@ -180,6 +181,7 @@ export class Crags {
     this.info.stones = ns;
     this.info.aprons = na;
     this.info.crags = crags;
+    this.info.erratics = erratics;
     this.info.slabs = n[0]! + n[1]!;
   }
 }

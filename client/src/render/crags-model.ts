@@ -38,6 +38,8 @@ export interface CragEnv {
   camp: { x: number; z: number };
   /** circles kept clear (other lanes' things, gatherable nodes) */
   keep: readonly { x: number; z: number; r: number }[];
+  /** C3: RegionId (world2-spawn regionAt) */
+  region?(x: number, z: number): string;
 }
 
 /** One rock slab of an outcrop: unit rock scaled (sx, sy, sz), turned by yaw, tipped by `dip` about its own x axis. */
@@ -186,4 +188,47 @@ export function cellsAround(x: number, z: number, r: number): [number, number][]
     }
   }
   return out;
+}
+
+/**
+ * C3: erratics — big lone boulders the old glaciers dropped on gentle ground below the Ridge, lichen-covered and half
+ * buried; now and then a boulder field of several together. Chance per cell by region (the Ridge foothills most).
+ */
+export const ERRATIC = {
+  chance: { ridge: 0.09, wild: 0.012, forest: 0.02 } as Readonly<Record<string, number>>,
+  /** Only on ground gentler than this (steep ground has crags instead). */
+  slopeMax: CRAGS.slopeMin,
+  rMin: 1.1,
+  rMax: 2.6,
+  /** Share of erratics that are a boulder field instead (4–8 boulders within ~9 m). */
+  field: 0.22,
+} as const;
+
+export function cellErratics(env: CragEnv, seed: number, cx: number, cz: number): Outcrop[] {
+  const u = (j: number) => hash01(seed ^ 0x51e7, cx, cz, j);
+  const C = CRAGS.cell;
+  const x = (cx + 0.15 + 0.7 * u(1)) * C, z = (cz + 0.15 + 0.7 * u(2)) * C;
+  const reg = env.region?.(x, z) ?? '';
+  if (u(3) >= (ERRATIC.chance[reg] ?? 0)) return [];
+  if (Math.hypot(x - env.camp.x, z - env.camp.z) < CRAGS.campClear) return [];
+  const sl = slopeAt(env, x, z);
+  if (sl.deg >= ERRATIC.slopeMax) return [];
+  const field = u(4) < ERRATIC.field;
+  const n = field ? 4 + Math.floor(u(5) * 5) : 1;
+  const slabs: Slab[] = [];
+  let reach = 0;
+  for (let i = 0; i < n; i++) {
+    const v = (j: number) => u(10 + i * 9 + j);
+    const a = v(1) * Math.PI * 2, d = i === 0 ? 0 : 2.5 + 6.5 * v(2);
+    const px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d;
+    const r = (ERRATIC.rMin + (ERRATIC.rMax - ERRATIC.rMin) * v(3)) * (field && i > 0 ? 0.6 : 1);
+    if (!env.ok(px, pz) || env.keep.some((q) => Math.hypot(q.x - px, q.z - pz) < q.r + r)) continue;
+    if (slabs.some((b) => Math.hypot(b.x - px, b.z - pz) < (b.sx + r) * 0.9)) continue;
+    const lo = Math.min(env.height(px, pz), env.height(px + r, pz), env.height(px - r, pz), env.height(px, pz + r), env.height(px, pz - r));
+    // rounded (the knuckle variant: tint ≥ 0.55), sunk about a third
+    slabs.push({ x: px, z: pz, y: lo - r * 0.3, sx: r, sy: r * (0.7 + 0.25 * v(4)), sz: r * (0.8 + 0.3 * v(5)), yaw: v(6) * Math.PI * 2, dip: (v(7) - 0.5) * 0.3, tint: 0.55 + 0.45 * v(8) });
+    reach = Math.max(reach, d + r);
+  }
+  if (!slabs.length) return [];
+  return [{ x, z, slope: sl.deg, dx: sl.dx, dz: sl.dz, r: reach, slabs, scree: [], apron: null }];
 }

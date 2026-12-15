@@ -10,7 +10,7 @@ const VP = { width: 956, height: 440 };
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type O = { x: number; z: number; slope: number; dx: number; dz: number; r: number; slabs: unknown[] };
-type CI = { on: boolean; reach: number; hidden: boolean; crags: number; slabs: number; stones: number; aprons: number; near(x: number, z: number, r: number): O[] };
+type CI = { on: boolean; reach: number; hidden: boolean; crags: number; erratics: number; slabs: number; stones: number; aprons: number; near(x: number, z: number, r: number): O[] };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -44,15 +44,15 @@ const look = (page: import('@playwright/test').Page, o: O, back: number, up: num
 
 const info = (page: import('@playwright/test').Page) => page.evaluate(() => {
   const c = (window as unknown as { __tfCrags: CI }).__tfCrags;
-  return { on: c.on, reach: c.reach, crags: c.crags, slabs: c.slabs, stones: c.stones, aprons: c.aprons };
+  return { on: c.on, reach: c.reach, crags: c.crags, erratics: c.erratics, slabs: c.slabs, stones: c.stones, aprons: c.aprons };
 });
 
-test('GFX-CRAGS C1–C2: rock outcrops and scree fans on the steep Ridge slopes', async () => {
+test('GFX-CRAGS C1–C3: rock outcrops, scree fans and erratics on the steep Ridge slopes', async () => {
   test.setTimeout(600_000);
   const { browser, page, errors } = await open('?gpu=1&world=2');
   const ridge = await page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __tfCrags: CI }).__tfCrags.near(-600, -500, 320))) as O[]);
   expect(ridge.length).toBeGreaterThan(40);
-  const big = [...ridge].sort((a, b) => b.r - a.r)[0]!;
+  const big = [...ridge].filter((o) => o.slope >= 16).sort((a, b) => b.r - a.r)[0]!;
   await look(page, big, 14, 2.2);
   await page.waitForTimeout(4500);
   const s1 = await info(page);
@@ -71,6 +71,13 @@ test('GFX-CRAGS C1–C2: rock outcrops and scree fans on the steep Ridge slopes'
   expect(s2.stones).toBeGreaterThan(20);
   expect(s2.aprons).toBeGreaterThan(2);
   await page.screenshot({ path: 'docs/shots/liveops-crags-scree-956x440.png' });
+  // C3: a boulder field (an erratic group on gentle ground), from 16 m away
+  const field = [...ridge].filter((o) => o.slope < 16 && o.slabs.length >= 4).sort((a, b) => b.slabs.length - a.slabs.length)[0];
+  expect(field).toBeTruthy();
+  await look(page, field!, 16, 2.4, 4);
+  await page.waitForTimeout(3500);
+  expect((await info(page)).erratics).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/liveops-crags-erratics-956x440.png' });
   // the crag with most others within 60 m, from 45 m downhill and a little to the side
   const near = (o: O) => ridge.filter((q) => Math.hypot(q.x - o.x, q.z - o.z) < 60).length;
   const hub = [...ridge].sort((a, b) => near(b) - near(a))[0]!;

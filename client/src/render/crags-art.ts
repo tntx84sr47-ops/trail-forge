@@ -38,7 +38,7 @@ export function rockGeometry(variant: 0 | 1): THREE.BufferGeometry {
   const nor = g.getAttribute('normal') as THREE.BufferAttribute;
   const col = new Float32Array(pos.count * 3);
   const c = new THREE.Color();
-  const light = new THREE.Color(0xc4c1b8), dark = new THREE.Color(0x96938b), buff = new THREE.Color(0xb3aa9a);
+  const light = new THREE.Color(0xaba8a0), dark = new THREE.Color(0x85827b), buff = new THREE.Color(0x9c968a);
   const lichenSage = new THREE.Color(0xa3a590), lichenRust = new THREE.Color(0xa88a62), soil = new THREE.Color(0x4a4236);
   for (let f = 0; f < pos.count; f += 3) {
     // one colour per face (flat facets), from the face centre
@@ -85,8 +85,10 @@ function mergeClose(src: THREE.BufferGeometry): THREE.BufferGeometry {
 
 /** Per-slab tint: a little lighter or warmer per crag, so two crags never look cloned. */
 export function rockTint(t: number, out: THREE.Color): THREE.Color {
-  const v = 0.88 + 0.24 * t;
-  return out.setRGB(v * (1 + (t - 0.5) * 0.06), v, v * (1 - (t - 0.5) * 0.06));
+  // not t itself: t also picks the variant (crags.ts), and the knuckles must not all be the light ones
+  const w = (t * 7.137) % 1;
+  const v = 0.8 + 0.22 * w;
+  return out.setRGB(v * (1 + (w - 0.5) * 0.05), v, v * (1 - (w - 0.5) * 0.03));
 }
 
 /**
