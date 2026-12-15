@@ -6,7 +6,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { FLOOR_PARTS, QUARRY, quarries, quarryOn, quarryYaw, rockTop } from '../client/src/render/quarry-model.ts';
+import { FLOOR_PARTS, QUARRY, WALLS, fieldWalls, quarries, quarryOn, quarryYaw, rockTop } from '../client/src/render/quarry-model.ts';
+import { wallEnv } from '../client/src/render/quarry-env.ts';
+import { insideField } from '../client/src/render/fields-model.ts';
 import { partAt } from '../client/src/render/woodcraft-model.ts';
 import { woodEnv } from '../client/src/render/woodcraft-env.ts';
 import { TreeIndex } from '../client/src/render/windthrow-model.ts';
@@ -92,6 +94,31 @@ describe('GFX-QUARRY', () => {
     expect(bad).toBe(0);
     expect(firing).toBeGreaterThan(all * 0.3);
     expect(firing).toBeLessThan(all);
+  });
+
+  it('Q3: dry-stone walls round the Meadow fields, outside them, a gate toward the village, never on a road or water', () => {
+    for (const seed of [1, 42]) {
+      const g = createGame({ seed, worldV: 2, mapId: 'moontrail' } as never);
+      g.tick(0.25);
+      const e = wallEnv(g.state)!;
+      expect(e.fields.length).toBeGreaterThan(5);
+      const w = fieldWalls(e.fields, g.state.seed, e.village, e.blocked);
+      expect(w.pieces.length).toBeGreaterThan(e.fields.length * 20);
+      expect(w.gates.length).toBeGreaterThanOrEqual(e.fields.length * 0.6);
+      let bad = 0;
+      for (const p of w.pieces) {
+        if (e.blocked(p.x, p.z)) bad++;
+        // never inside a field's crop: just outside its edge
+        if (e.fields.some((f) => insideField(f, p.x, p.z, WALLS.offset - 0.3))) bad++;
+        if (p.s <= 0 || p.s > 1 + 1e-9) bad++;
+      }
+      // no two pieces on top of each other (neighbouring fields share one wall)
+      const keys = new Set(w.pieces.map((p) => `${Math.round(p.x)},${Math.round(p.z)}`));
+      expect(keys.size).toBeGreaterThan(w.pieces.length * 0.9);
+      for (const q of w.gates) if (w.pieces.some((p) => Math.hypot(p.x - q.x, p.z - q.z) < WALLS.gate / 2)) bad++;
+      expect(bad).toBe(0);
+      expect(JSON.stringify(fieldWalls(e.fields, g.state.seed, e.village, e.blocked))).toBe(JSON.stringify(w));
+    }
   });
 
   it('?quarry=0 turns it off', () => {

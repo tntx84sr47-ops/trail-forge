@@ -14,6 +14,7 @@
  */
 import type { TreeIndex } from './windthrow-model.ts';
 import { partAt, type WoodEnv } from './woodcraft-model.ts';
+import { fieldPoint, insideField, type Field } from './fields-model.ts';
 
 export const QUARRY = {
   /** Distance from the village's edge (m). */
@@ -184,4 +185,80 @@ export function rockTop(q: Quarry, lx: number, lz: number): number {
   if (lz < B) return q.faceH * QUARRY.bench * (1 - 0.6 * edge * edge) + faceBlock(q, lx, 0).dy * 0.6 + n;
   const back = lz - B;
   return q.faceH * (1 - 0.8 * edge * edge) + faceBlock(q, lx, 1).dy - 0.25 * back - 0.4 * Math.max(0, back - 2.5) ** 1.5 + n;
+}
+
+// ==== Q3: dry-stone walls round the Meadow fields ====
+
+export const WALLS = {
+  /** The wall runs this far outside the field's edge (m); the fields' gap is 4 m. */
+  offset: 1.2,
+  /** One wall piece (m) along the wall. */
+  piece: 2,
+  /** The gate's gap (m), one per field on the side toward the village. */
+  gate: 3.2,
+  /** Share of the field corners with a heap of stones picked off the field. */
+  heaps: 0.35,
+  salt: 6311,
+  reach: { low: 0, medium: 150, high: 210, ultra: 260 } as Readonly<Record<string, number>>,
+} as const;
+
+export interface WallPiece { x: number; z: number; yaw: number; s: number }
+export interface Walls { pieces: WallPiece[]; gates: { x: number; z: number; yaw: number }[]; heaps: { x: number; z: number; s: number }[] }
+
+/**
+ * The walls of the fields: each field's outer edges walled `offset` m out; between two neighbouring fields one wall
+ * (the earlier field's); the side facing the village has a gate gap; pieces never on a road or water. Deterministic.
+ */
+export function fieldWalls(fields: readonly Field[], seed: number, village: { x: number; z: number } | null, blocked: (x: number, z: number) => boolean): Walls {
+  const out: Walls = { pieces: [], gates: [], heaps: [] };
+  fields.forEach((f, fi) => {
+    const o = WALLS.offset;
+    // the four edges: (u, v) of the edge's middle, its outward normal in (u, v), its length, its yaw along it
+    const edges = [
+      { u: f.len / 2 + o, v: 0, nu: 1, nv: 0, L: f.wid + 2 * o },
+      { u: -f.len / 2 - o, v: 0, nu: -1, nv: 0, L: f.wid + 2 * o },
+      { u: 0, v: f.wid / 2 + o, nu: 0, nv: 1, L: f.len + 2 * o },
+      { u: 0, v: -f.wid / 2 - o, nu: 0, nv: -1, L: f.len + 2 * o },
+    ];
+    // the gate: on the long side facing the village
+    let gateEdge = -1;
+    if (village) {
+      let best = -Infinity;
+      edges.forEach((e, k) => {
+        if (k < 2) return;
+        const m = fieldPoint(f, e.u, e.v), c = fieldPoint(f, 0, 0);
+        const dot = ((m.x - c.x) * (village.x - c.x) + (m.z - c.z) * (village.z - c.z)) / (Math.hypot(village.x - c.x, village.z - c.z) || 1);
+        if (dot > best) { best = dot; gateEdge = k; }
+      });
+    }
+    edges.forEach((e, k) => {
+      const probe = fieldPoint(f, e.u + e.nu * 4, e.v + e.nv * 4);
+      const other = fields.findIndex((g, gi) => gi !== fi && insideField(g, probe.x, probe.z, 0.5));
+      if (other >= 0 && other < fi) return; // the neighbour walls this side
+      // along the edge: t from −L/2 to L/2 in (u, v) = (e.u, e.v) + t·(−nv, nu)
+      const du = -e.nv, dv = e.nu;
+      const gateAt = k === gateEdge ? (hash01(seed, fi * 4 + k, WALLS.salt) - 0.5) * (e.L - WALLS.gate * 3) : NaN;
+      const n = Math.ceil(e.L / WALLS.piece);
+      for (let i = 0; i < n; i++) {
+        const t0 = -e.L / 2 + i * WALLS.piece, t1 = Math.min(e.L / 2, t0 + WALLS.piece);
+        const tm = (t0 + t1) / 2;
+        if (Math.abs(tm - gateAt) < WALLS.gate / 2 + 0.5) continue;
+        const p = fieldPoint(f, e.u + du * tm, e.v + dv * tm);
+        if (blocked(p.x, p.z)) continue;
+        const a = fieldPoint(f, e.u + du * t0, e.v + dv * t0), b = fieldPoint(f, e.u + du * t1, e.v + dv * t1);
+        out.pieces.push({ x: p.x, z: p.z, yaw: Math.atan2(b.x - a.x, b.z - a.z), s: (t1 - t0) / WALLS.piece });
+      }
+      if (k === gateEdge) {
+        const g = fieldPoint(f, e.u + du * gateAt, e.v + dv * gateAt), a = fieldPoint(f, e.u + du * (gateAt - 1), e.v + dv * (gateAt - 1));
+        if (!blocked(g.x, g.z)) out.gates.push({ x: g.x, z: g.z, yaw: Math.atan2(g.x - a.x, g.z - a.z) });
+      }
+    });
+    // heaps of stones picked off the field, just inside its walls at some corners
+    for (const [su, sv] of [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const) {
+      if (hash01(seed, fi * 8 + su * 2 + sv, WALLS.salt + 1) > WALLS.heaps) continue;
+      const p = fieldPoint(f, su * (f.len / 2 - 0.6), sv * (f.wid / 2 - 0.6));
+      if (!blocked(p.x, p.z)) out.heaps.push({ x: p.x, z: p.z, s: 0.7 + 0.5 * hash01(seed, fi, su * 3 + sv + 50) });
+    }
+  });
+  return out;
 }
