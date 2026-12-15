@@ -32,6 +32,12 @@ export const WINDTHROW = {
   /** Two fallen trees at least this far apart (base to base, m). */
   gap: 9,
   campClear: 50,
+  /** W2: of the fallen, this share is snapped (a snag and its top) and this share old rotting logs; the rest thrown. */
+  snagShare: 0.25,
+  logShare: 0.22,
+  /** A snag stands this tall (m). */
+  snagMin: 2.2,
+  snagMax: 5,
   /** Drawn within this many metres of the camera, per graphics quality. */
   reach: { low: 0, medium: 75, high: 115, ultra: 150 } as Readonly<Record<string, number>>,
 } as const;
@@ -53,7 +59,12 @@ export interface Fallen {
   /** 0 fresh (bark, no moss) .. 1 old (mossy, grey) */
   age: number;
   tint: number;
+  /** W2: a snapped tree: the snag's height (m) standing at the base end, set back SNAG_BACK m behind the lying top; 0 otherwise */
+  snagH: number;
 }
+
+/** A snag stands this far behind the base of its broken top (m). */
+export const SNAG_BACK = 0.9;
 
 export interface WindEnv extends FloorEnv {
   height(x: number, z: number): number;
@@ -70,13 +81,20 @@ export function cellFallen(env: WindEnv, seed: number, cx: number, cz: number): 
     if (d < WINDTHROW.minDensity) continue;
     if (h(3) > WINDTHROW.chance * ((d - WINDTHROW.minDensity) / (1 - WINDTHROW.minDensity)) ** 0.7) continue;
     if (Math.hypot(x - env.camp.x, z - env.camp.z) < WINDTHROW.campClear) continue;
-    const yaw = WINDTHROW.fallYaw + (h(4) * 2 - 1) * WINDTHROW.spread;
-    const len = WINDTHROW.lenMin + (WINDTHROW.lenMax - WINDTHROW.lenMin) * h(5);
+    const u = h(10);
+    const kind: FallKind = u < WINDTHROW.snagShare ? 'snag' : u < WINDTHROW.snagShare + WINDTHROW.logShare ? 'log' : 'thrown';
+    // old logs lie any way (the storm that threw them is long forgotten); the rest fell downwind
+    const yaw = kind === 'log' ? h(4) * Math.PI * 2 : WINDTHROW.fallYaw + (h(4) * 2 - 1) * WINDTHROW.spread;
+    let len = WINDTHROW.lenMin + (WINDTHROW.lenMax - WINDTHROW.lenMin) * h(5);
     const r = WINDTHROW.rMin + (WINDTHROW.rMax - WINDTHROW.rMin) * (0.4 * h(6) + 0.6 * (len - WINDTHROW.lenMin) / (WINDTHROW.lenMax - WINDTHROW.lenMin));
-    const plate = 0.9 + r * 3.2 + 0.3 * h(7);
-    if (!lies(env, x, z, yaw, len, plate)) continue;
+    const snagH = kind === 'snag' ? WINDTHROW.snagMin + (WINDTHROW.snagMax - WINDTHROW.snagMin) * h(11) : 0;
+    // the snapped top is the tree less its snag; a rotten log is what is left of one
+    if (kind === 'snag') len = Math.max(4, len - snagH * 0.6);
+    if (kind === 'log') len = Math.max(3.5, len * 0.55);
+    const plate = kind === 'thrown' ? 0.9 + r * 3.2 + 0.3 * h(7) : 0;
+    if (!lies(env, x, z, yaw, len, kind === 'thrown' ? plate : kind === 'snag' ? SNAG_BACK + r + 0.5 : 0.5)) continue;
     if (out.some((o) => Math.hypot(o.x - x, o.z - z) < WINDTHROW.gap)) continue;
-    out.push({ kind: 'thrown', x, z, yaw, len, r, plate, age: h(8), tint: h(9) });
+    out.push({ kind, x, z, yaw, len, r, plate, age: kind === 'log' ? 0.75 + 0.25 * h(8) : h(8) * 0.8, tint: h(9), snagH });
   }
   return out;
 }
@@ -118,11 +136,13 @@ export function trunkEnds(f: Fallen, height: (x: number, z: number) => number): 
   const dx = Math.sin(f.yaw), dz = Math.cos(f.yaw);
   const tx = f.x + dx * f.len, tz = f.z + dz * f.len;
   // the base hangs off the plate a little above the ground; the crown end lies on it
-  const by = height(f.x, f.z) + f.r + (f.kind === 'thrown' ? 0.35 + f.plate * 0.12 : 0);
+  // a thrown trunk's base rides on its plate; a snapped top rests on its splintered end; an old log has sunk into the moss
+  const sink = f.kind === 'log' ? 0.45 : 1;
+  const by = height(f.x, f.z) + (f.kind === 'thrown' ? f.r + 0.35 + f.plate * 0.12 : f.kind === 'snag' ? f.r * 0.85 : f.r * sink);
   // the trunk must clear the ground along its length: lift the tip where a hump rises in between
-  let ty = height(tx, tz) + f.r * 0.55;
+  let ty = height(tx, tz) + f.r * 0.55 * sink;
   for (let s = 0.25; s < 1; s += 0.25) {
-    const g = height(f.x + dx * f.len * s, f.z + dz * f.len * s) + f.r * (1 - 0.45 * s) * 0.9;
+    const g = height(f.x + dx * f.len * s, f.z + dz * f.len * s) + f.r * (1 - 0.45 * s) * 0.9 * sink;
     const onLine = by + (ty - by) * s;
     if (g > onLine) ty += (g - onLine) / s;
   }
@@ -170,7 +190,7 @@ export function amongTrees(f: Fallen, trees: TreeIndex): boolean {
   const dx = Math.sin(f.yaw), dz = Math.cos(f.yaw);
   const mx = f.x + dx * f.len * 0.5, mz = f.z + dz * f.len * 0.5;
   if (trees.near(mx, mz, AMONG.radius).length < AMONG.minTrees) return false;
-  const back = f.kind === 'thrown' ? f.plate : 0;
+  const back = f.kind === 'thrown' ? f.plate : f.kind === 'snag' ? SNAG_BACK + f.r : 0;
   for (const p of trees.near(mx, mz, f.len / 2 + back + 2)) {
     // distance from the tree to the segment base − back·dir .. tip
     const s = Math.max(-back, Math.min(f.len, (p.x - f.x) * dx + (p.z - f.z) * dz));

@@ -3,13 +3,14 @@
  * fallen giants in the dense v2 woods. W1: wind-thrown trees, the trunk lying downwind from its base raised on the
  * torn-up root plate to its tip on the ground, moss along its top (more on old ones, grey weathered bark), the plate
  * on end with its roots in the air, the dark pit behind it. A cell grid round the camera within WINDTHROW.reach[quality],
- * cells cached, refilled on MOVE_M moves; 3 instanced draws. None on Low or battery saver; ?windthrow=0 off.
+ * cells cached, refilled on MOVE_M moves. W2: snapped trees (a jagged snag standing over its broken top) and old
+ * logs half sunk into the moss, green all over (the trunk draw again). 4 instanced draws. None on Low or battery saver; ?windthrow=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
-import { TreeIndex, WINDTHROW, amongTrees, cellFallen, fallCellsAround, trunkEnds, windthrowOn, type Fallen, type WindEnv } from './windthrow-model.ts';
+import { SNAG_BACK, TreeIndex, WINDTHROW, amongTrees, cellFallen, fallCellsAround, trunkEnds, windthrowOn, type Fallen, type WindEnv } from './windthrow-model.ts';
 import { windEnv } from './windthrow-env.ts';
-import { pitGeometry, plateGeometry, trunkGeometry } from './windthrow-art.ts';
+import { pitGeometry, plateGeometry, snagGeometry, trunkGeometry } from './windthrow-art.ts';
 
 const CAP = 160;
 const MOVE_M = 8;
@@ -18,13 +19,14 @@ const CACHE = 400;
 export class Windthrow {
   /** For specs (window.__tfWindthrow). */
   readonly info = {
-    on: true, reach: 0, hidden: false, trees: 0, shown: { trunk: 0, plate: 0, pit: 0 },
+    on: true, reach: 0, hidden: false, trees: 0, shown: { trunk: 0, plate: 0, pit: 0, snag: 0, log: 0 },
     near: (x: number, z: number, r: number): Fallen[] => this.around(x, z, r),
   };
   private readonly root = new THREE.Group();
   private readonly trunk: THREE.InstancedMesh;
   private readonly plate: THREE.InstancedMesh;
   private readonly pit: THREE.InstancedMesh;
+  private readonly snag: THREE.InstancedMesh;
   private env: WindEnv | null = null;
   private trees: TreeIndex | null = null;
   private treeSrc: { mesh: THREE.Object3D | null; count: number } = { mesh: null, count: -1 };
@@ -49,7 +51,8 @@ export class Windthrow {
     const pitMat = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide });
     this.pit = new THREE.InstancedMesh(pitGeometry(), pitMat, CAP);
     this.pit.renderOrder = -1;
-    for (const m of [this.trunk, this.plate, this.pit]) {
+    this.snag = new THREE.InstancedMesh(snagGeometry(), solid, CAP);
+    for (const m of [this.trunk, this.plate, this.pit, this.snag]) {
       m.count = 0;
       m.frustumCulled = false;
       m.raycast = () => undefined;
@@ -118,7 +121,7 @@ export class Windthrow {
   private refill(game: Game, cam: THREE.Vector3, reach: number): void {
     const h = (x: number, z: number) => game.heightAt(x, z);
     const list = this.around(cam.x, cam.z, reach + WINDTHROW.lenMax / 2).sort((p, q) => Math.hypot(p.x - cam.x, p.z - cam.z) - Math.hypot(q.x - cam.x, q.z - cam.z));
-    let nt = 0, np = 0, nq = 0;
+    let nt = 0, np = 0, nq = 0, ns = 0, nl = 0;
     for (const f of list) {
       if (nt >= CAP) break;
       const e = trunkEnds(f, h);
@@ -128,15 +131,30 @@ export class Windthrow {
       // the trunk: local +z along base → tip, rolled a little so the stubs and the moss are not all the same way up
       this.dummy.position.copy(this.a);
       this.dummy.quaternion.setFromUnitVectors(this.zAxis, this.b.clone().sub(this.a).normalize());
-      this.dummy.rotateZ((f.tint - 0.5) * 0.8);
+      // an old log has rolled over: its stubs (rotted short) point into the moss
+      this.dummy.rotateZ((f.tint - 0.5) * 0.8 + (f.kind === 'log' ? Math.PI : 0));
       this.dummy.scale.set(f.r, f.r, len);
       this.dummy.updateMatrix();
       this.trunk.setMatrixAt(nt, this.dummy.matrix);
-      // older logs: greyer and paler bark (the moss is in the geometry)
+      // older logs: greyer and paler bark (the moss is in the geometry); a rotting log is green with moss all over
       const v = 0.85 + 0.2 * f.tint;
-      this.col.setRGB(v * (1 + 0.08 * f.age), v * (1 + 0.1 * f.age), v * (1 + 0.04 * f.age));
+      if (f.kind === 'log') this.col.setRGB(v * 0.62, v * 0.74, v * 0.48);
+      else this.col.setRGB(v * (1 + 0.08 * f.age), v * (1 + 0.1 * f.age), v * (1 + 0.04 * f.age));
       this.trunk.setColorAt(nt, this.col);
       nt++;
+      if (f.kind === 'log') nl++;
+      if (f.kind === 'snag') {
+        // the snag stands behind the broken top's base, leaning a little the way the top fell
+        const dx = Math.sin(f.yaw), dz = Math.cos(f.yaw);
+        const sx = f.x - dx * SNAG_BACK, sz = f.z - dz * SNAG_BACK;
+        this.dummy.position.set(sx, h(sx, sz) - 0.15, sz);
+        this.dummy.rotation.set(0, f.yaw + f.tint * 6, 0);
+        this.dummy.scale.set(f.r * 1.05, f.snagH, f.r * 1.05);
+        this.dummy.updateMatrix();
+        this.snag.setMatrixAt(ns, this.dummy.matrix);
+        this.snag.setColorAt(ns, this.col.setRGB(v * 0.78, v * 0.76, v * 0.74));
+        ns++;
+      }
       if (f.kind !== 'thrown') continue;
       // the root plate on end at the base, facing back (its torn face away from the trunk), leaning back a little
       const g0 = h(f.x, f.z);
@@ -162,10 +180,11 @@ export class Windthrow {
     this.trunk.count = nt;
     this.plate.count = np;
     this.pit.count = nq;
-    for (const m of [this.trunk, this.plate, this.pit]) {
+    this.snag.count = ns;
+    for (const m of [this.trunk, this.plate, this.pit, this.snag]) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
-    this.info.shown = { trunk: nt, plate: np, pit: nq };
+    this.info.shown = { trunk: nt, plate: np, pit: nq, snag: ns, log: nl };
   }
 }

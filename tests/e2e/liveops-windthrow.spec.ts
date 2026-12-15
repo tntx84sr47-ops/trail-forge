@@ -9,8 +9,8 @@ import { APP, SWIFT } from './helpers/touch';
 const VP = { width: 956, height: 440 };
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
-type F = { kind: string; x: number; z: number; yaw: number; len: number; r: number; plate: number; age: number };
-type WI = { on: boolean; reach: number; trees: number; shown: { trunk: number; plate: number; pit: number }; near(x: number, z: number, r: number): F[] };
+type F = { kind: string; x: number; z: number; yaw: number; len: number; r: number; plate: number; age: number; snagH: number };
+type WI = { on: boolean; reach: number; trees: number; shown: { trunk: number; plate: number; pit: number; snag: number; log: number }; near(x: number, z: number, r: number): F[] };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -54,7 +54,7 @@ test('GFX-WINDTHROW W1: a wind-thrown tree, its root plate on end over the pit',
   });
   expect(all.length).toBeGreaterThan(3);
   // a big one: the longest of the ten nearest
-  const f = all.slice(0, 6).sort((a, b) => b.len - a.len)[0]!;
+  const f = all.filter((q) => q.kind === 'thrown').slice(0, 6).sort((a, b) => b.len - a.len)[0]!;
   console.log('[wt ' + JSON.stringify({ n: all.length, f }));
   const dx = Math.sin(f.yaw), dz = Math.cos(f.yaw);
   const mid: [number, number] = [f.x + dx * f.len * 0.45, f.z + dz * f.len * 0.45];
@@ -81,4 +81,37 @@ test('GFX-WINDTHROW W1: a wind-thrown tree, its root plate on end over the pit',
   const off = await open('?gpu=1&world=2&windthrow=0');
   expect(await off.page.evaluate(() => (window as unknown as { __tfWindthrow?: WI }).__tfWindthrow?.on ?? false)).toBe(false);
   await off.browser.close();
+});
+
+test('GFX-WINDTHROW W2: a snapped tree over its broken top, an old log sunk in the moss', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  const all = await page.evaluate(() => {
+    const tf = (window as unknown as { __tf: TF }).__tf;
+    const c = tf.state.player.position;
+    const l = (window as unknown as { __tfWindthrow: WI }).__tfWindthrow.near(c.x, c.z, 320);
+    return JSON.parse(JSON.stringify(l.sort((p, q) => Math.hypot(p.x - c.x, p.z - c.z) - Math.hypot(q.x - c.x, q.z - c.z)))) as F[];
+  });
+  const snag = all.filter((q) => q.kind === 'snag').slice(0, 5).sort((a, b) => b.snagH - a.snagH)[0]!;
+  const log = all.find((q) => q.kind === 'log')!;
+  expect(snag).toBeTruthy();
+  expect(log).toBeTruthy();
+  const gy = (x: number, z: number) => page.evaluate(([a, b]) => (window as unknown as { __tf: TF }).__tf.heightAt(a as number, b as number), [x, z] as const);
+  // the snag and its top: from the side, 8 m off, looking at the snag's middle
+  let dx = Math.sin(snag.yaw), dz = Math.cos(snag.yaw);
+  const sx = snag.x - dx * 0.9, sz = snag.z - dz * 0.9;
+  await look(page, [sx + dz * 8 + dx * 3, sz - dx * 8 + dz * 3], 1.6, [sx + dx * 2, (await gy(sx, sz)) + snag.snagH * 0.45, sz + dz * 2]);
+  await page.waitForTimeout(4000);
+  const s = await info(page);
+  expect(s.shown.snag).toBeGreaterThan(0);
+  expect(s.shown.log).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/liveops-windthrow-snag-956x440.png' });
+  // the old log: from 4 m off its middle, low
+  dx = Math.sin(log.yaw); dz = Math.cos(log.yaw);
+  const mx = log.x + dx * log.len * 0.5, mz = log.z + dz * log.len * 0.5;
+  await look(page, [mx + dz * 4 - dx * 1.5, mz - dx * 4 - dz * 1.5], 1.3, [mx, (await gy(mx, mz)) + 0.2, mz]);
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: 'docs/shots/liveops-windthrow-old-log-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
 });
