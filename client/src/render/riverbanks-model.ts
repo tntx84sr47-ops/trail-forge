@@ -45,6 +45,8 @@ export interface BankEnv {
   road(x: number, z: number): boolean;
   /** is this point in the lake (rivers end in it: their mouths are the lake's shore, R3) */
   inLake?(x: number, z: number): boolean;
+  /** R3: the lake, with its real shoreline radius per direction (shared/world/croc-shore.ts bankR; null = no bank there) */
+  lake?: { x: number; z: number; level: number; bank(ang: number): number | null };
 }
 
 export interface Boulder {
@@ -224,4 +226,67 @@ export function bankThings(env: BankEnv): BankThing[] {
     }
   }
   return out;
+}
+
+export const SHORE = {
+  /** Shoreline samples (about 3 m apart round the 80 m lake). */
+  dirs: 168,
+  /** Shingle patches: probability per sample at the most exposed shore, and the gap between two. */
+  shingle: 0.3,
+  shingleGap: 18,
+  /** Shore stones per sample. */
+  stone: 0.22,
+  /** Driftwood logs washed up on the beach: probability per sample and the gap between two. */
+  drift: 0.08,
+  driftGap: 22,
+  /** Clear of the river mouths by this much past the river's half-width. */
+  mouthClear: 4,
+} as const;
+
+/** R3: shingle at the lake's waterline, stones along it and driftwood logs washed up on the beach. Rivers end in the lake: none in their mouths. */
+export function lakeShore(env: BankEnv): { bars: GravelBar[]; things: BankThing[] } {
+  const bars: GravelBar[] = [], things: BankThing[] = [];
+  const L = env.lake;
+  if (!L) return { bars, things };
+  const ok = (x: number, z: number, rad: number) => {
+    for (const b of env.bridges) if (Math.hypot(b.x - x, b.z - z) < BANKS.bridgeClear + rad) return false;
+    for (const k of env.keep) if (Math.hypot(k.x - x, k.z - z) < k.r + rad) return false;
+    for (const r of env.rivers) for (const p of r.pts) if (Math.hypot(p.x - x, p.z - z) < r.width / 2 + SHORE.mouthClear + rad) return false;
+    return !env.road(x, z);
+  };
+  // one long and one short wave round the shore: exposed shingle beaches and sheltered muddy coves
+  const phase = hash01('lake', 1) * Math.PI * 2;
+  let lastBar = -Infinity, lastDrift = -Infinity, arc = 0, prevR = 0;
+  for (let i = 0; i < SHORE.dirs; i++) {
+    const a = (i / SHORE.dirs) * Math.PI * 2;
+    const r = L.bank(a);
+    if (r === null) { prevR = 0; continue; }
+    arc += prevR ? (r * Math.PI * 2) / SHORE.dirs : 0;
+    prevR = r;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const yawT = Math.atan2(-sa, ca); // along the shore
+    const exposed = 0.5 + 0.35 * Math.sin(a * 2 + phase) + 0.15 * Math.sin(a * 5 + phase * 2);
+    const u = hash01('lake', i * 13 + 2), v = hash01('lake', i * 13 + 3);
+    const at = (dr: number) => ({ x: L.x + ca * (r + dr), z: L.z + sa * (r + dr) });
+    if (u < SHORE.shingle * exposed && arc - lastBar > SHORE.shingleGap) {
+      const len = 6 + 5 * v, wide = 2.6 + 1.6 * hash01('lake', i * 13 + 4);
+      const p = at(-0.2);
+      if (ok(p.x, p.z, len / 2)) {
+        bars.push({ river: 'lake', x: p.x, z: p.z, surface: L.level, flow: yawT, len, wide });
+        lastBar = arc;
+      }
+    }
+    if (v < SHORE.stone * (0.4 + exposed)) {
+      const p = at(-0.8 + 2 * hash01('lake', i * 13 + 5));
+      if (ok(p.x, p.z, 0.8)) things.push({ river: 'lake', kind: 'bankstone', x: p.x, z: p.z, surface: L.level, yaw: hash01('lake', i * 13 + 6) * Math.PI * 2, s: 0.8 + 0.6 * hash01('lake', i * 13 + 7) });
+    }
+    if (hash01('lake', i * 13 + 8) < SHORE.drift && arc - lastDrift > SHORE.driftGap) {
+      const p = at(1.2 + 1.5 * hash01('lake', i * 13 + 9)); // up the beach, where the storm left it
+      if (ok(p.x, p.z, 3)) {
+        things.push({ river: 'lake', kind: 'snag', x: p.x, z: p.z, surface: L.level, yaw: yawT + (hash01('lake', i * 13 + 10) - 0.5) * 0.9, s: 1 + 0.5 * hash01('lake', i * 13 + 11) });
+        lastDrift = arc;
+      }
+    }
+  }
+  return { bars, things };
 }

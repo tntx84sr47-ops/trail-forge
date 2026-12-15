@@ -126,3 +126,30 @@ test('GFX-RIVERBANKS R2: rushes, bank stones and driftwood snags', async () => {
   expect(errors).toEqual([]);
   await browser.close();
 });
+
+test('GFX-RIVERBANKS R3: shingle, stones and driftwood on the lake shore', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  const all = await info(page);
+  const bars = all.bars.filter((b) => b.river === 'lake');
+  const drift = all.banks.filter((t) => t.river === 'lake' && t.kind === 'snag');
+  expect(bars.length).toBeGreaterThan(3);
+  expect(all.banks.filter((t) => t.river === 'lake' && t.kind === 'bankstone').length).toBeGreaterThan(15);
+  expect(drift.length).toBeGreaterThan(2);
+  // the shingle patch with a driftwood log nearest to it
+  const d = (b: G) => Math.min(...drift.map((t) => Math.hypot(t.x - b.x, t.z - b.z)));
+  const bar = [...bars].sort((a, b) => d(a) - d(b))[0]!;
+  const side = await page.evaluate(([x, z, f]) => {
+    const tf = (window as unknown as { __tf: TF }).__tf;
+    const nx = Math.cos(f as number), nz = -Math.sin(f as number);
+    return tf.heightAt((x as number) + nx * 6, (z as number) + nz * 6) > tf.heightAt((x as number) - nx * 6, (z as number) - nz * 6) ? 1 : -1;
+  }, [bar.x, bar.z, bar.flow] as const);
+  await look(page, bar.x, bar.z, bar.flow, 5 * side, 9);
+  await page.waitForTimeout(3500);
+  const s = await info(page);
+  expect(s.shown.bar).toBeGreaterThan(0);
+  expect(s.shown.bankstone + s.shown.snag).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/liveops-riverbanks-lake-shore-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
+});
