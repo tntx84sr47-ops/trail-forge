@@ -71,6 +71,13 @@ export class SplashDrops {
     if (live > 0 || rate > 0) (this.points.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
   }
 
+  /** W104: a step into a puddle throws n drops at once (the drops fly on in update). */
+  burst(x: number, y: number, z: number, n: number): void {
+    for (let i = 0; i < n; i++) this.throwDrop(x, y, z);
+    this.points.visible = true;
+    (this.points.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+  }
+
   private throwDrop(x: number, y: number, z: number): void {
     const i = this.next;
     this.next = (this.next + 1) % POOL;
