@@ -1006,3 +1006,12 @@ What cost time
 1. **Add `coord/FEEDBACK.md merge=union` to `.gitattributes`** (LEAD, 1 line): every lane appends there after every stage now.
 2. **A «known limits» → next-stage habit**: end each PR with 2–4 honest limits; the next stage of that lane starts there. It kept this lane's stages small and visible.
 3. **The minimap draw area**: a shared constant `MINIMAP_SAFE_R = 0.43 * w` in the HUD (hot file, LEAD) would stop every lane from rediscovering the frame.
+
+## 2026-12-15 — WORLD claude3: feedback on MAP-REAL-18 (#1800, the family's builds on the close-up map)
+**What went well:** `data/buildables.json` already holds every piece's real size and `building.ts` the material HP, so a footprint plan of the family's camp was ~150 lines of pure 2D drawing, tested in node with a fake canvas (no browser for the logic). The same draw serves the v1 family map and the v2 world.
+**What slowed us:** (1) the map's pointerdown handler returns early for adults (`if (!childMode) return`), so my first adult tap card was dead code — the e2e caught it, the unit test could not. (2) The tap card first vanished before the screenshot: the software-GPU test browser runs at ~2 FPS, so a 2.5 s card is gone by the time Playwright shoots. Short-lived UI needs ≥4 s or a QA hold flag. (3) One of 23 seeded pieces is not drawn and I did not find why (test asks ≥22) — a seeded test camp should come from one shared helper that places pieces the legal way.
+**Proposals to reach the goal faster:**
+1. **A shared `seedTestCamp(tf)` e2e helper** (LEAD/ITEMS) that builds a small legal homestead through real `build` commands — map, raid, repair and decay tests all need one.
+2. **Split the map's tap handler** into adult / child functions (mine, next stage) — the early return hides adult features.
+3. **A `?qahold=1` flag** that keeps toasts and cards on screen until the next tap, for screenshots on slow CI browsers.
+4. **Next (mine):** a closer ×8 step near home (houses are ~7 px at ×4) and «show the way» from a worn piece's card.
