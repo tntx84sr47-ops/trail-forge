@@ -175,6 +175,7 @@ import { CaravanView } from './world/caravan-view.ts'; // ==== ITEMS ==== GFX-13
 import { CartLoad } from './world/cart-load.ts'; // ==== ITEMS ==== GFX-14 the cart shows its load
 import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 import { GearWear } from './actors/gear-wear.ts'; // ==== ITEMS ==== GFX-16 worn gear shows its wear
+import { RemoteHeld } from './net/remote-held.ts'; // ==== ITEMS ==== GFX-17 other members' tools and wear
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -605,6 +606,7 @@ const caravanView = new CaravanView(scene); // ==== ITEMS ==== GFX-13: village c
 const cartLoad = new CartLoad(scene); // ==== ITEMS ==== GFX-14: the cart's goods lie in its bed (1 merged mesh, ?load=0 off)
 const heldLook = new HeldLook(); // ==== ITEMS ==== GFX-15: the held tool's metal shows its grade and wear (?toollook=0 off)
 const gearWear = new GearWear(); // ==== ITEMS ==== GFX-16: worn gear fades / scuffs / rusts with its condition (?gearwear=0 off)
+const remoteHeld = new RemoteHeld(); // ==== ITEMS ==== GFX-17: other members hold their real tool; their tools and gear show grade and wear (?remoteheld=0 off)
 const storyWorld = createStoryWorld(scene, game);
 /** Test API (P2): window.__tf — state / command / sceneInfo */
 function refreshTfApi() {
@@ -1717,6 +1719,7 @@ function frame(now: number) {
   // G194: remotes wear the same wardrobe as their state slice
   remotePlayers.sync(net, dt, camRig.camera, (x, z) => game.heightAt(x, z), (id) => remoteGearOf(game.state, id));
   remotePacks.update(scene, remotePlayers.ids, game.state.market?.packs, (id) => !!remoteGearOf(game.state, id)?.equipment?.bag); // ==== ITEMS ==== GFX-11
+  remoteHeld.update(scene, remotePlayers.snapshot(), game.state); // ==== ITEMS ==== GFX-17
 
   // Fade companions that occlude the hero (between camera and player)
 
