@@ -113,6 +113,17 @@ test('GFX-17: A sees the tool B holds, with B\'s grade and wear; B\'s worn coat 
       return out;
     }, bId);
     console.log('MESHES', JSON.stringify(meshes));
+    const bb = await A0.page.evaluate((i) => {
+      const H = (window as any).__tfRemoteHeld;
+      const root = H.scene.getObjectByName(`remote-${i}`);
+      const sock = root.getObjectByName('hero-held-tool');
+      const e = sock.matrixWorld.elements;
+      const ax = sock.children[0];
+      const pts: number[][] = [];
+      ax.traverse((o: any) => { if (o.isMesh) { o.geometry.computeBoundingBox(); const m = o.matrixWorld.elements; pts.push([+(m[12] - root.position.x).toFixed(2), +(m[13] - root.position.y).toFixed(2), +(m[14] - root.position.z).toFixed(2), o.geometry.type]); } });
+      return { sock: [e[12] - root.position.x, e[13] - root.position.y, e[14] - root.position.z].map((v) => +v.toFixed(2)), pts, rootRot: root.rotation.toArray() };
+    }, bId);
+    console.log('BB', JSON.stringify(bb));
     for (const a of [0, 1.57, 3.14, 4.71, 0.8, 2.4]) {
       await closeUp(A0.page, bId, a === 0.8 || a === 2.4 ? 3 : 1.3, a);
       await A0.page.screenshot({ path: `${process.env.GFX17_PROBE}/probe-${a}.png` });
