@@ -5667,3 +5667,16 @@ S-f86baa8	S-f86baa8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3517	W2 (mine, next): sn
 S-d9cdf77	S-d9cdf77	2026-12-15	LIVEOPS	coord/HANDOFF.md:3518	GX-LIFE: a woodpecker drumming on the snags, toadstools on the old logs
 S-2a23006	S-2a23006	2026-12-15	LIVEOPS	coord/HANDOFF.md:3518	ITEMS: dry dead wood from a snag (no axe needed, a toddler-friendly gather)
 S-77e6784	S-77e6784	2026-12-15	LIVEOPS	coord/HANDOFF.md:3518	WORLD: a collider on the logs
+S-02bfe05	S-02bfe05	2026-12-15	COMBAT	coord/HANDOFF.md:3522	the hero and horse breathe too (ART-11 / HORSE lanes, same coldness())
+S-04d07e7	S-04d07e7	2026-12-15	COMBAT	coord/HANDOFF.md:3522	breath sound: none — keep it visual
+S-2276e96	S-2276e96	2026-12-15	COMBAT	coord/HANDOFF.md:3522	a wet coat could darken the creature tint while wet (mobs lane shader)
+S-1a1ceee	S-1a1ceee	2026-12-15	COMBAT	coord/HANDOFF.md:3522	a puff on a calm success (a sigh) in the cold
+S-fe57ad8	S-fe57ad8	2026-12-15	COMBAT	coord/HANDOFF.md:3522	breath shown in the lair card art at dawn
+S-52aed52	S-52aed52	2026-12-15	LIVEOPS	coord/HANDOFF.md:3522	M2 (mine, next): cotton grass, marsh marigolds, grey dead trunks in the wet
+S-c092192	S-c092192	2026-12-15	LIVEOPS	coord/HANDOFF.md:3522	WORLD: slow walking in deep marsh (the physics has water depth already)
+S-8231aba	S-8231aba	2026-12-15	LIVEOPS	coord/HANDOFF.md:3522	GX-LIFE: frogs calling at dusk by the pools (a real recording, owner rule)
+S-02bfe05	S-02bfe05	2026-12-15	COMBAT	coord/HANDOFF.md:3523	the hero and horse breathe too (ART-11 / HORSE lanes, same coldness())
+S-04d07e7	S-04d07e7	2026-12-15	COMBAT	coord/HANDOFF.md:3523	breath sound: none — keep it visual
+S-2276e96	S-2276e96	2026-12-15	COMBAT	coord/HANDOFF.md:3523	a wet coat could darken the creature tint while wet (mobs lane shader)
+S-1a1ceee	S-1a1ceee	2026-12-15	COMBAT	coord/HANDOFF.md:3523	a puff on a calm success (a sigh) in the cold
+S-fe57ad8	S-fe57ad8	2026-12-15	COMBAT	coord/HANDOFF.md:3523	breath shown in the lair card art at dawn

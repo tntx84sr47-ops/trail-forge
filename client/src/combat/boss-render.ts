@@ -73,6 +73,8 @@ import { t as i18nT } from '../i18n'; // S-be00b74
 import { FireRing } from './fire-ring';
 import { WeaponChip } from './weapon-chip';
 import { kickFx, kickStats } from './kick-fx'; // SURFACE-KICK
+import { BreathFx } from './breath-fx'; // BEAST-BREATH
+import { bossMuzzle } from '@shared/combat/beast-breath.ts';
 import type { KickKind } from '@shared/combat/surface-kick.ts';
 import { setSoloBody } from '@shared/combat/companions.ts';
 
@@ -269,6 +271,7 @@ export class BossRender {
 
   private readonly alive = new Set<string>();
 
+  private readonly breath = new BreathFx(); // BEAST-BREATH
   private lastState: GameState | null = null; // SURFACE-KICK QA reads the live weather / builds
   update(state: GameState, dt: number, cam: THREE.Camera): void {
     this.lastState = state;
@@ -280,6 +283,7 @@ export class BossRender {
     for (const uid of shakeQueue.splice(0)) { this.shrugs.set(uid, 0); shotStats.shrugs++; } // S-6d679bd
     for (const [uid, t] of this.shrugs) if (t + dt >= SHRUG_SEC) this.shrugs.delete(uid); else this.shrugs.set(uid, t + dt);
     const shook = this.shakeDust.watch(bosses); // S-d47587d
+    this.breath.frame(dt); // BEAST-BREATH
     for (const b of bosses) {
       alive.add(b.uid);
       let v = this.views.get(b.uid);
@@ -364,6 +368,7 @@ export class BossRender {
           feelStats.steps++;
         }
       }
+      if (air < 0.3) this.breath.step(state, b.uid, sp.x, sp.z, sp.yaw, bossMuzzle(size * 3), Math.min(2.4, 0.8 + size * 0.6), pose.speed, b.mode, dt, cam.position, v.sockets.mouth); // BEAST-BREATH: steam in the cold, a shake + drips after water
       applyBody(v.group, sp.yaw, pose);
       const fs = this.fin.step(b.uid, b.mode, b.t);
       if (fs.banner && (b.mode === 'calmed' || b.mode === 'defeated')) this.finishWait.set(b.uid, finishLine(b.id, getLocale() === 'ru', b.mode) + helpLine(state, b.uid, getLocale() === 'ru') + this.dizzyHits.line(b.uid, getLocale() === 'ru')); // SQ3 squire help count; S-13a1ddc hits while dizzy
@@ -399,6 +404,7 @@ export class BossRender {
     this.tierPips.keep(alive); // S-79ec6c1
     this.motion.sweep();
     this.motion.tick(dt);
+    this.breath.sweep(); // BEAST-BREATH
     this.enc.keep(alive);
     this.fin.keep(alive);
     for (const uid of this.finishWait.keys()) if (!alive.has(uid)) this.finishWait.delete(uid);

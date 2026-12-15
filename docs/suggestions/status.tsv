@@ -734,3 +734,4 @@ date	id	status	by	target	note
 2026-12-15	SURFACE-KICK	claimed	claude5	COMBAT	footfalls, ground blows and running mobs kick up the ground they are on: water spray + ring, snow powder, mud clods (and no dust in rain), dust + grit on dry ground
 2026-12-15	SURFACE-KICK	done	COMBAT		footfalls / blows / running mobs kick up their ground: spray+ring, snow powder, mud clods, dust+grit
 2026-12-15	BEAST-BREATH	claimed	claude5	COMBAT	bosses and beasts breathe visible steam in the cold (snow, frost, cold dawn and night; panting faster when running), and a beast that came out of water shakes itself off and drips for a while
+2026-12-15	BEAST-BREATH	done	COMBAT		breath steam in the cold from the model's mouth; shake + drips after water

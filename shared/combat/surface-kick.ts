@@ -10,7 +10,7 @@ export type KickGround = 'water' | 'snow' | 'mud' | 'sand' | 'grass' | 'stone' |
 /** step = a boss's heavy footfall; strike = a blow that meets the ground; shake = a phase-shake ring puff; run = a running mob's footfall. */
 export type KickAct = 'step' | 'strike' | 'shake' | 'run';
 /** Particle kinds of the shared pool this module uses ('snow' and 'clod' are SURFACE-KICK's own, appended to the pool). */
-export type KickKind = 'dust' | 'stone' | 'leaf' | 'water' | 'ring' | 'wood' | 'snow' | 'clod';
+export type KickKind = 'dust' | 'stone' | 'leaf' | 'water' | 'ring' | 'wood' | 'snow' | 'clod' | 'breath'; // breath: BEAST-BREATH
 export interface KickPart {
   kind: KickKind;
   n: number;

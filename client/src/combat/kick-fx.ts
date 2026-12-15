@@ -34,6 +34,17 @@ export class KickFx {
     this.waterLevel = waterLevel;
   }
 
+  /** BEAST-BREATH: a plain burst through the same pool, and the water line. */
+  emit(kind: KickKind, x: number, y: number, z: number, n: number, scale: number): void {
+    this.emitFn?.(kind, x, y, z, n, scale);
+  }
+  water(): number {
+    return this.waterLevel();
+  }
+  height(x: number, z: number): number {
+    return this.heightAt(x, z);
+  }
+
   get on(): boolean {
     return this.emitFn !== null;
   }
