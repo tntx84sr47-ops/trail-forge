@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5443** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4206** distinct after merging repeats (`map.tsv`)
+- **5446** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4209** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 66
-- next (P0) 0 · open 3794 · claimed 2 · done 352 · rejected 32 · dup 2
+- next (P0) 0 · open 3797 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -37,7 +37,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-79d10da | P0 | 14 | ART | claimed (LEAD) | 1 | 2026-12-07 | the interface in every window must be simple and intuitive (owner: "looks like a 1.5-year-old built it") — fewer buttons, clear groups, big icons |
-| S-2b31e8d | P0 | 6 | WORLD | claimed (WORLD) | 1 | 2026-12-14 | the trail on the big v1 kid map too (breadcrumbs back to camp) |
 
 ## P1 by lane
 
@@ -78,6 +77,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-a7de8c7 | P1 | 8 | WORLD | open | 1 | 2026-12-14 | The weather owner could start storms over the ridge first (caps darken and flicker before rain reaches the camp) as a natural «storm coming» warning for kids |
 | S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
+| S-8586c95 | P1 | 7 | WORLD | open | 1 | 2026-12-15 | keep the trail in the session save so a reload keeps it |
 | S-38c84ed | P1 | 7 | WORLD | open | 2 | 2026-12-14 | a real-iPhone look at v1 groves on High (480 trees) before tuning further |
 | S-6e48165 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | stage 2: the same relief under the v1 child map (it has its own simple shading today) |
 | S-a6be00a | P1 | 7 | WORLD | open | 2 | 2026-12-14 | v1 family map woods from its decorative forest _(maybe done: 524986f26)_ |
@@ -85,7 +85,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-dd2a505 | P1 | 7 | WORLD | open | 1 | 2026-12-14 | a north tick on the bronze rim (the minimap turns with you, children lose north) |
 | S-e080139 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | Map: the v2 map could tint the fields (map owner) |
 | S-fedf426 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | S-a7de8c7 storms over the ridge first (weather owner) |
-| S-a16d815 | P1 | 7 | WORLD | open | 1 | 2026-12-11 | L2 maps `pro_arrive` to the first camp arrival only after someone checks the framing on a real seed — a tree blocks the shot in both frames I saw |
 
 ### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -177,8 +176,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 152 | 1706 |
-| WORLD | 13 | 31 | 464 |
+| LEAD | 25 | 150 | 1708 |
+| WORLD | 13 | 33 | 465 |
 | COMBAT | 2 | 15 | 255 |
 | ITEMS | 12 | 23 | 409 |
 | ART | 4 | 11 | 269 |
