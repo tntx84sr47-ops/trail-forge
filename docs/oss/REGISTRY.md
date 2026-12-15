@@ -497,3 +497,4 @@
 | 2026-12-15 | LIVEOPS | terracettes / slips (GFX-HILLSIDE H1) | — (searched npm/GitHub for terracette, contour path, hillside erosion) | — | — | READ | nothing to adopt; contour-following tracks (~30 lines) and draped slip grids in one mesh, 1 draw |
 | 2026-12-15 | WORLD | map pan gesture (MAP-REAL-15) | Hammer.js | MIT | 7 KB gz | REJECT | unmaintained since 2016; one-finger slide is 30 lines of Pointer Events (setPointerCapture + CSS translate, commit on release) |
 | 2026-12-15 | WORLD | map pan gesture (MAP-REAL-15) | @use-gesture/vanilla | MIT | ~9 KB gz | READ | the right pick if pinch between zoom steps and momentum come next; not needed for a plain slide |
+| 2026-12-15 | LIVEOPS | dry gullies (GFX-HILLSIDE H2) | — (searched npm/GitHub for gully, erosion decal, rill mesh) | — | — | READ | nothing small to adopt; fall-line walk + draped strip + instanced crags rocks, 1 extra draw |

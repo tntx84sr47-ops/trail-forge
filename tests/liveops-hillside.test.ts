@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { HILL, cellHill, hillGround, hillMarks, hillsideOn } from '../client/src/render/hillside-model.ts';
+import { GULLY, HILL, cellGully, cellHill, gullies, hillGround, hillMarks, hillsideOn } from '../client/src/render/hillside-model.ts';
 import { hillEnv } from '../client/src/render/hillside-env.ts';
 
 function env(seed: number) {
@@ -59,4 +59,28 @@ describe('GFX-HILLSIDE H1: terracettes and slips', () => {
     expect(hillsideOn('?hillside=0')).toBe(false);
     expect(HILL.reach.low).toBe(0);
   });
+});
+
+describe('GFX-HILLSIDE H2: dry gullies', () => {
+  for (const seed of [1, 42]) {
+    it(`seed ${seed}: gullies start on steep open slopes, run downhill, widen, stones in the bed`, () => {
+      const { e, seed: s } = env(seed);
+      const gs = gullies(e, s);
+      expect(gs.length).toBeGreaterThan(6);
+      for (const g of gs) {
+        const p0 = g.pts[0]!, pn = g.pts[g.pts.length - 1]!;
+        expect(hillGround(e, p0.x, p0.z).deg).toBeGreaterThanOrEqual(GULLY.startMin);
+        expect(e.height(pn.x, pn.z)).toBeLessThan(e.height(p0.x, p0.z) - 1);
+        expect(pn.w).toBeGreaterThan(p0.w);
+        expect(g.pts.length * GULLY.step).toBeGreaterThanOrEqual(GULLY.minLen);
+        for (const p of g.pts) for (const k of e.keep) expect(Math.hypot(k.x - p.x, k.z - p.z)).toBeGreaterThanOrEqual(k.r);
+        expect(g.stones.length).toBeGreaterThan(0);
+        for (const st of g.stones) {
+          const d = Math.min(...g.pts.map((p) => Math.hypot(p.x - st.x, p.z - st.z)));
+          expect(d).toBeLessThan(GULLY.w1 + GULLY.step);
+        }
+      }
+      expect(cellGully(env(seed).e, s, 2, -3)).toEqual(cellGully(e, s, 2, -3));
+    });
+  }
 });

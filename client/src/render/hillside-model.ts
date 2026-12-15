@@ -134,3 +134,77 @@ export function hillMarks(env: CragEnv, seed: number, half = 980): { bands: Band
   }
   return { bands, slips };
 }
+
+// ---- H2: dry gullies ----
+
+export const GULLY = {
+  /** One candidate per cell (m). */
+  cell: 56,
+  chance: 0.8,
+  /** It starts on slopes at least this steep (degrees) and in open ground (density below). */
+  startMin: 17,
+  maxDensity: 0.45,
+  /** Step down the fall line (m), the length range (m), and where it peters out (degrees). */
+  step: 1.5,
+  minLen: 12,
+  maxLen: 48,
+  endBelow: 7,
+  /** Width at its head and at its foot (m). */
+  w0: 0.5,
+  w1: 1.5,
+  /** Loose stones per metre of gully. */
+  stonesPerM: 0.8,
+} as const;
+
+export interface Gully {
+  pts: { x: number; z: number; w: number }[];
+  /** the gravel fan at its foot */
+  fan: { x: number; z: number; yaw: number; len: number; wide: number };
+  stones: { x: number; z: number; s: number; yaw: number }[];
+}
+
+/** The gully of cell (cx, cz), if any: from a steep open start, down the fall line (meandering a little) until the slope eases. */
+export function cellGully(env: CragEnv, seed: number, cx: number, cz: number): Gully | null {
+  const h = (i: number) => hash01(seed ^ 0x6011, cx, cz, i);
+  if (h(1) > GULLY.chance) return null;
+  const x0 = (cx + 0.15 + 0.7 * h(2)) * GULLY.cell, z0 = (cz + 0.15 + 0.7 * h(3)) * GULLY.cell;
+  const s0 = slopeAt(env, x0, z0);
+  if (s0.deg < GULLY.startMin || env.density(x0, z0) >= GULLY.maxDensity || !clear(env, x0, z0, 3)) return null;
+  const pts: { x: number; z: number; w: number }[] = [];
+  let x = x0, z = z0, len = 0;
+  const limit = GULLY.minLen + (GULLY.maxLen - GULLY.minLen) * h(4);
+  while (len < limit) {
+    const g = slopeAt(env, x, z);
+    if (g.deg < GULLY.endBelow || !env.ok(x, z) || !clear(env, x, z, 1.5)) break;
+    pts.push({ x, z, w: 0 });
+    const wob = Math.sin(len * 0.18 + h(5) * 6) * 0.35;
+    const dx = g.dx + g.dz * wob, dz = g.dz - g.dx * wob, l = Math.hypot(dx, dz) || 1;
+    x += (dx / l) * GULLY.step; z += (dz / l) * GULLY.step;
+    len += GULLY.step;
+  }
+  if (len < GULLY.minLen || pts.length < 8) return null;
+  pts.forEach((p, i) => { p.w = GULLY.w0 + (GULLY.w1 - GULLY.w0) * (i / (pts.length - 1)); });
+  const a = pts[pts.length - 2]!, b = pts[pts.length - 1]!;
+  const yaw = Math.atan2(b.x - a.x, b.z - a.z);
+  const fan = { x: b.x + Math.sin(yaw) * 1.5, z: b.z + Math.cos(yaw) * 1.5, yaw, len: 3 + 2.5 * h(6), wide: 2.5 + 2 * h(7) };
+  const stones: Gully['stones'] = [];
+  const n = Math.round(len * GULLY.stonesPerM);
+  for (let k = 0; k < n; k++) {
+    const i = Math.floor(h(20 + k * 3) * pts.length);
+    const p = pts[i]!, q = pts[Math.min(pts.length - 1, i + 1)]!;
+    const tx = q.x - p.x, tz = q.z - p.z, tl = Math.hypot(tx, tz) || 1;
+    const off = (h(21 + k * 3) - 0.5) * p.w * 0.9;
+    stones.push({ x: p.x + (-tz / tl) * off, z: p.z + (tx / tl) * off, s: 0.2 + 0.3 * h(22 + k * 3) * (0.5 + i / pts.length), yaw: h(23 + k * 3) * Math.PI * 2 });
+  }
+  return { pts, fan, stones };
+}
+
+export function gullies(env: CragEnv, seed: number, half = 980): Gully[] {
+  const out: Gully[] = [];
+  const n = Math.ceil(half / GULLY.cell);
+  for (let cx = -n; cx < n; cx++) for (let cz = -n; cz < n; cz++) {
+    const g = cellGully(env, seed, cx, cz);
+    if (g) out.push(g);
+  }
+  return out;
+}
