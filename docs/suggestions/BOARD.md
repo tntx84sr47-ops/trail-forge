@@ -2,17 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-<<<<<<< HEAD
-- **5827** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4524** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 82
-- next (P0) 0 · open 4112 · claimed 1 · done 353 · rejected 32 · dup 2
-=======
 - **5839** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4528** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 155
+- possibly already done (a later commit matches; check before taking): 82
 - next (P0) 0 · open 4112 · claimed 1 · done 357 · rejected 32 · dup 2
->>>>>>> origin/main
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -24,11 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-<<<<<<< HEAD
-| WORLD | 2026-12-15 18:01 | WORLD: FEEDBACK on MAP-REAL-18, claim MAP-REAL-19 (#1801) |
-=======
 | WORLD | 2026-12-15 18:29 | WORLD W106 V1-FOOTPATHS: meandering footpaths on the v1 family world + rut puddles (#1806) |
->>>>>>> origin/main
 | COMBAT | 2026-12-15 18:06 | COMBAT: feedback on CREATURE-SHADOWS, claim LAIR-COMPASS (#1804) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-15 18:23 | LIVEOPS GFX-QUARRY Q1: stone quarries in the hills by the villages (#1805) |
@@ -94,24 +83,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-68e87cd | P1 | 7 | WORLD | open | 2 | 2026-12-15 | the toddler map could show only the friendliest glyph per zone |
 | S-8586c95 | P1 | 7 | WORLD | open | 1 | 2026-12-15 | keep the trail in the session save so a reload keeps it |
 
-<<<<<<< HEAD
-### COMBAT (7)
-=======
 ### COMBAT (5)
->>>>>>> origin/main
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 | S-07aed6e | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the child could get a calm sound cue (existing sounds) at the territory edge |
 | S-4abf744 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | tap a fight site → walk there (like a lair tap) |
 | S-8ef5cf5 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | footprints + marks show the 9-year-old where a fight happened |
-<<<<<<< HEAD
 | S-b02f1c2 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | a family member's fight shows with their colour _(maybe done: 5536d740f)_ |
-| S-b8c29ab | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the kid map draws fight sites as paw clusters |
-| S-cc43c9f | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | boss shadows a touch darker on snow |
-=======
-| S-b02f1c2 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | a family member's fight shows with their colour _(maybe done: 5536d740)_ |
->>>>>>> origin/main
 
 ### ITEMS (13)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -197,17 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-<<<<<<< HEAD
-| LEAD | 24 | 130 | 1879 |
-| WORLD | 9 | 48 | 536 |
-| COMBAT | 7 | 17 | 269 |
-| ITEMS | 13 | 29 | 431 |
-=======
 | LEAD | 25 | 130 | 1880 |
 | WORLD | 10 | 49 | 536 |
 | COMBAT | 5 | 17 | 267 |
 | ITEMS | 13 | 28 | 432 |
->>>>>>> origin/main
 | ART | 4 | 8 | 292 |
 | AUDIO | 0 | 1 | 58 |
 | LIVEOPS | 1 | 3 | 50 |
