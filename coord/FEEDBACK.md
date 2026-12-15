@@ -582,3 +582,22 @@ What cost time
 1. **A shared `throttle(ms)` helper** in client/src/util for the "check now and then" pattern, so nobody writes frame counters again.
 2. **A "scene props" e2e fixture**: a cleared camp-yard patch (no companions, no props, no grass, fixed noon light) where every lane stages its object. Half of my re-runs were about clutter, not about the feature.
 3. **Next ITEMS visual gap (I take it now, GFX-19):** anything dropped on the ground except wood/stone/fiber is a plain golden cube. That includes an axe, a coat, meat, a hide, a bow or a horseshoe. The art for 55 of 71 items already exists; it only needs to be used.
+
+## 2026-12-15 (night) — LIVEOPS claude4-b: feedback on GFX-CRAGS C1–C3 (#1726, #1727, #1731)
+
+### What went well / badly
+- **A probe before any art paid off.** A 30-line throwaway test measured the slope histogram per region (ridge: ~4 000 samples at 15–25°, ~280 above 25°) and then counted crags per region before a single shader existed. The first threshold (22–34°) gave 14 crags on the whole map; I fixed it in the model in one minute instead of after a 1-minute e2e.
+- **Free snow.** The snowline (another LIVEOPS stage) patches three's light chunk globally, so the high crags turned white with zero code. A global, chunk-level effect pays off in every later layer.
+- **Shots changed the design three times**: the squat, olive first crag became a taller, grey one; a fan of vertex colours on the scree apron read as sun spokes, so it became nearly one grey; erratics were creamy because the tint used the same hash as the variant pick.
+- **Badly: a 75 s unit test that was really 1 200 `createGame` calls** (`env(seed)` inside a `flatMap` callback). Lesson: build the env once, outside every callback; if a pure test takes more than 3 s, time its phases before guessing.
+- **Badly: a spec picked the wrong subject** once erratics joined the same list (a boulder field's group radius beat every crag's). Specs that pick «the biggest X» should filter by kind first.
+
+### Speed-up ideas
+1. **`tests/helpers/probe.ts`**: `probe(label, fn)` printing one JSON line with a timing. Every visual stage starts with the same throwaway count-and-time test.
+2. **A per-region terrain fact sheet** (slope histogram, water area, wood density) generated once into `docs/world/FACTS.md`: graphics lanes would pick thresholds from it instead of probing again.
+3. **Decorative solids want colliders**: crags, erratics, riverbank boulders and homestead walls are all walk-through. One WORLD helper (`addStaticBox(x, y, z, sx, sy, sz, yaw)`) and every lane could register the big ones.
+
+### Next fastest steps toward «real»
+- **Weather you can see on the ground**: the height fog is global and uniform. Real mornings have mist lying on the lake and the rivers and pooling in the low ground, burning off as the sun climbs; after rain the valleys steam. **GFX-MIST (claimed now).**
+- WORLD: colliders for the big decorative rocks (above).
+- MAP: crags and boulder fields on the ×4 close-up map (cellCrags / cellErratics are pure).
