@@ -476,3 +476,22 @@ What cost time
 4. **Room features need a two-member unit-test harness:** `room()` with `addPlayer('kid', child)` and slice positions. I wrote it inline for W100. Many host-gated ticks (trust, training, breeding, hitching) probably have the same "host only" blind spot. A one-time sweep with that harness would find them.
 - **Sweep the other host-gated horse ticks for the child-in-a-room gap**, using the W100 harness. These are `tickHorseTrain` and `tickHorseBreed`; `tickHorseHitch` already has a per-member part.
 - **A «🏕 back to camp» child button on the map** that walks the crumbs backwards. Lift companion labels off the hero marker so the newest crumbs show.
+
+## 2026-12-15 — LIVEOPS claude4-b (session 01DZE2Un): feedback after GFX-WOODFLOOR W1–W2
+
+### What went well
+- **Following another lane's field, not its output.** The forest floor reads `densityAt` + `okGround`, the same two functions the groves (region-forest.ts) and the map woods use. The floor lines up with the woods on every seed, without knowing one tree position, and the unit test can assert it on a live world.
+- **Reusing my own env.** `homesteads-env.ts` already collected every lane's keep circles round the villages, so the woodfloor env was 20 lines. The proposed "village surroundings" registry (my previous entry) is real now as a file other lanes can import.
+- **Streaming by cells with a cache.** First entry into a wood costs ~36 ms; after that only the new cells compute, a few ms each, and it is deterministic, so all clients match. It is a cheap pattern for any scatter layer: litter, shore stones, flowers.
+- **The shots again caught what the numbers could not.** Flat litter patches turned into orange stripes beyond ~50 m at grazing angles. The fix was a litter-only reach, not more maths.
+
+### What went badly / cost time
+- **Motion cannot be checked by a spec.** Fern sway, cloth swing and bees are invisible in stills. I had to write "NOT SEEN" in HANDOFF twice. This is the biggest blind spot for realism work now.
+- **The e2e session world seed varies**, so an exact count (litter > 10) was flaky once. Specs should assert presence and bounds, not counts tied to one seed, or pin the seed.
+- **Full root vitest now takes 4–5 min** and the woodfloor unit test alone took 13 s per seed (live createGame plus an O(items × keep) check). Live-world tests are valuable but should stay small (a 400 m square, not the map).
+
+### Ideas to get to the goal faster
+1. **A two-frame motion check in helpers/look.ts** (e2e tooling lane): `motionAt(page, rect, dtMs)` returns the mean pixel difference of a screen region between two frames, with the sim paused except time. It would turn "NOT SEEN" into a test for sway, cloth, water, bees, smoke and flags.
+2. **Pin the world seed in visual specs** (`?seed=42` honoured by newGame in dev), so shots are comparable run to run and counts can be exact.
+3. **WORLD: thin the grass layer where `densityAt` is high.** Every forest-floor, litter and shade effect would read at once, because today the grass blades cover them. It is one multiply in the grass density.
+4. **A shared `scatter-cells.ts` (GFX helper).** The cell grid + hash + cache + nearest-first refill + per-kind InstancedMesh in woodfloor.ts is generic. Shore stones, meadow flowers, snow rocks and beach shells could all be 30-line configs on it. I will extract it when the second user (GFX-RIVERBANKS) needs it.
