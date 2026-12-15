@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5843** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4532** distinct after merging repeats (`map.tsv`)
+- **5847** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4536** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 82
-- next (P0) 0 · open 4116 · claimed 1 · done 357 · rejected 32 · dup 2
+- next (P0) 0 · open 4120 · claimed 1 · done 357 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 18:29 | WORLD W106 V1-FOOTPATHS: meandering footpaths on the v1 family world + rut puddles (#1806) |
-| COMBAT | 2026-12-15 18:06 | COMBAT: feedback on CREATURE-SHADOWS, claim LAIR-COMPASS (#1804) |
+| WORLD | 2026-12-15 18:47 | WORLD: feedback on W106, claim W107 V1-WAYFARERS (#1807) |
+| COMBAT | 2026-12-15 18:48 | COMBAT: feedback on LAIR-COMPASS, claim DUNGEON-DOORS (#1813) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-15 18:23 | LIVEOPS GFX-QUARRY Q1: stone quarries in the hills by the villages (#1805) |
+| LIVEOPS | 2026-12-15 18:38 | LIVEOPS GFX-QUARRY Q2: the lime kiln beside each quarry (#1810) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 130 | 1883 |
-| WORLD | 10 | 50 | 536 |
+| LEAD | 25 | 129 | 1886 |
+| WORLD | 10 | 51 | 536 |
 | COMBAT | 5 | 17 | 267 |
-| ITEMS | 13 | 28 | 432 |
+| ITEMS | 13 | 28 | 433 |
 | ART | 4 | 8 | 292 |
 | AUDIO | 0 | 1 | 58 |
 | LIVEOPS | 1 | 2 | 51 |

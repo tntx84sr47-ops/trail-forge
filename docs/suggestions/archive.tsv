@@ -5842,3 +5842,7 @@ S-ec60f75	S-ec60f75	2026-12-15	WORLD	coord/HANDOFF.md:3575	WQ4 talk for the v1 w
 S-ed60a2c	S-ed60a2c	2026-12-15	WORLD	coord/HANDOFF.md:3575	a bench or a spring at the v1 path forks (WQ4 sights) so they stop on the way
 S-2b4489a	S-2b4489a	2026-12-15	WORLD	coord/HANDOFF.md:3575	the v1 family map could show the walkers as tiny dots (window.__tfTravel.poses)
 S-9baac90	S-9baac90	2026-12-15	WORLD	coord/HANDOFF.md:3575	the toddler could wave and the walker waves back (npcLife already has a wave)
+S-201d379	S-201d379	2026-12-15	WORLD	coord/HANDOFF.md:3576	WQ4 talk for the v1 wayfarers (traveller-ui v1 branch: where they go, the next sight)
+S-ee81921	S-ee81921	2026-12-15	WORLD	coord/HANDOFF.md:3576	the v1 family map could show the wayside springs (the v2 map already draws springs, W77)
+S-03e8f63	S-03e8f63	2026-12-15	WORLD	coord/HANDOFF.md:3576	a drink at the spring could also fill the waterskin if ITEMS adds one
+S-673e281	S-673e281	2026-12-15	WORLD	coord/HANDOFF.md:3576	the toddler mode could use the bench as a «rest» spot in its routine
