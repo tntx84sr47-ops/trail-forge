@@ -5548,3 +5548,8 @@ S-fa08fcc	S-fa08fcc	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3473	a shared 'conditi
 S-e640307	S-e640307	2026-12-15	LIVEOPS	coord/HANDOFF.md:3474	A short e2e video/two-frame diff helper for motion (sway, cloth, bees) so motion can be checked by a spec, not only by eye
 S-a79d4eb	S-a79d4eb	2026-12-15	LIVEOPS	coord/HANDOFF.md:3474	WORLD: thin the grass where densityAt is high (the floor would read at once)
 S-d38c5c8	S-d38c5c8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3474	Autumn: if a season clock ever comes, litter tint + bracken rust can follow it from one uniform
+S-22e538d	S-22e538d	2026-12-15	COMBAT	coord/HANDOFF.md:3479	the site card shows the calm result («успокоен») when a fight ended
+S-f52866a	S-f52866a	2026-12-15	COMBAT	coord/HANDOFF.md:3479	family members' fights in their colour
+S-90629e9	S-90629e9	2026-12-15	COMBAT	coord/HANDOFF.md:3479	a «go look» arrow on the HUD after tapping a site
+S-b8c29ab	S-b8c29ab	2026-12-15	COMBAT	coord/HANDOFF.md:3479	the kid map draws fight sites as paw clusters
+S-1ea9e7d	S-1ea9e7d	2026-12-15	COMBAT	coord/HANDOFF.md:3479	old grey sites leave a faint dot on the minimap trail

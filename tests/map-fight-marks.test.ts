@@ -1,6 +1,7 @@
 /* MAP-FIGHT-MARKS: fight sites from the ground marks (client/src/combat/marks-store.ts; three-free). */
 import { describe, expect, it } from 'vitest';
-import { SITES, fightSites, foughtLine, lairFoughtAgo, type FightMark } from '../client/src/combat/marks-store.ts';
+import { MOB_NAMES, SITES, fightSites, foughtLine, lairFoughtAgo, siteCardLines, siteTitle, type FightMark } from '../client/src/combat/marks-store.ts';
+import { MOB_MARK_OF } from '../shared/combat/boss-marks-model.ts';
 import { LAIR_SCAR_S, MARKS } from '../shared/combat/boss-marks-model.ts';
 
 const mk = (x: number, z: number, boss: boolean, age: number, hold: number = MARKS.holdS): FightMark => ({ x, z, boss, age, hold });
@@ -37,5 +38,21 @@ describe('MAP-FIGHT-MARKS', () => {
     expect(foughtLine(20, false)).toBe('Signs of a scuffle · just now');
     expect(foughtLine(185, true)).toBe('Следы схватки · 3 мин назад');
     expect(foughtLine(185, false)).toBe('Signs of a scuffle · 3 min ago');
+  });
+
+  it('MAP-FIGHT-MARKS-2: a site knows who struck last and turns grey after 5 min; its card names them RU / EN', () => {
+    const [s] = fightSites([{ ...mk(0, 0, true, 400, LAIR_SCAR_S), who: 'boss_white_elk' }, { ...mk(2, 0, false, 20), who: 'touched_wolf' }]);
+    expect(s.who).toBe('touched_wolf'); // the freshest blow
+    expect(s.boss).toBe(true);
+    expect(s.old).toBe(false);
+    const [o] = fightSites([{ ...mk(0, 0, true, SITES.oldS + 10, LAIR_SCAR_S), who: 'boss_white_elk' }]);
+    expect(o.old).toBe(true);
+    expect(siteCardLines(o, true)).toEqual(['Белый олень', 'Следы схватки · 5 мин назад']);
+    expect(siteCardLines(o, false)[1]).toBe('Signs of a scuffle · 5 min ago');
+    expect(siteTitle('touched_boar', false, false)).toBe('Touched boar');
+    expect(siteTitle(undefined, true, false)).toBe('A lair keeper scuffle');
+    expect(siteTitle('nope', false, true)).toBe('Стычка');
+    // every mob that leaves a mark has a name
+    for (const id of Object.keys(MOB_MARK_OF)) expect(MOB_NAMES[id], id).toBeTruthy();
   });
 });
