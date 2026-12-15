@@ -571,3 +571,14 @@ What cost time
 1. **CI: `gfx-hooks-audit --check` in Tests** (third time it would have saved a regenerate in someone else's PR).
 2. **`scripts/merge.sh` prints the mergeable state while it waits**, and has a 10-min cap with a clear "READY TO MERGE" fallback.
 3. **The map-v2 zoom keeps a lair centred when you tap 🔍 over it** (WORLD): every lair-level overlay (scars, flowers, sites) becomes readable.
+
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-18, session 015UK89S)
+
+- **GFX-18 (building damage) went in one PR without touching the build renderer.** A separate overlay layer over known box faces was exact, cheap (≤3 draws) and avoided another lane's hot file. **"Draw over, don't edit inside"** keeps working for visual layers: GFX-7/9/11/13/14/18 all did it.
+- **Frame-count throttles lie in e2e.** `tick % 15` meant "every 3–5 s" under SwiftShader (≈3 fps), so the first assertions saw nothing. A time throttle (`now < next`) behaves the same on a phone and in CI. Lanes should use time, not frames, for "check occasionally".
+- **The rules shaped the visuals, and a test pins it.** In Family/Classic decay stops at a quarter, so holes never show there; the e2e first failed on that rule, not on a bug. Reading `collapse-rules.ts` before choosing the stage cut-offs would have saved a run.
+- **Screenshots still need 2 passes per stage.** The first pass is always too subtle (streaks and cracks were invisible at 5 m). I now start from strong contrast and tone down after seeing it.
+
+1. **A shared `throttle(ms)` helper** in client/src/util for the "check now and then" pattern, so nobody writes frame counters again.
+2. **A "scene props" e2e fixture**: a cleared camp-yard patch (no companions, no props, no grass, fixed noon light) where every lane stages its object. Half of my re-runs were about clutter, not about the feature.
+3. **Next ITEMS visual gap (I take it now, GFX-19):** anything dropped on the ground except wood/stone/fiber is a plain golden cube. That includes an axe, a coat, meat, a hide, a bow or a horseshoe. The art for 55 of 71 items already exists; it only needs to be used.
