@@ -1,9 +1,10 @@
 /** Items lying on the ground after a gather hit (state.drops): tossed out of the node, then a bobbing pile to walk over. */
 import * as THREE from 'three';
-import type { GameState } from '../../../shared/types.ts';
+import type { GameState, GroundDrop } from '../../../shared/types.ts';
 import { markPile, unmarkPile } from '../combat/pile-owner'; // ==== COMBAT ==== S-03cb5b1 another member's boss pile: dimmer + owner tag
 import { gradeBoxMat, lootGlow, updateLootGlow } from './loot-glow.ts'; // ==== ITEMS ==== GFX-4 loot glow
 import { dropGrade } from './loot-glow-model.ts'; // ==== ITEMS ==== GFX-4
+import { dropLook } from './drop-look.ts'; // ==== ITEMS ==== GFX-19 things on the ground look like what they are
 
 const GEO = {
   log: new THREE.CylinderGeometry(0.13, 0.13, 0.75, 8).rotateZ(Math.PI / 2),
@@ -18,8 +19,15 @@ const MAT = {
   other: new THREE.MeshLambertMaterial({ color: 0xd9b24c }),
 };
 
-function pile(item: string, grade = -1): THREE.Group { // ==== ITEMS ==== GFX-4: grade of the unique item, -1 = plain pile
+function pile(item: string, grade = -1, d?: GroundDrop): THREE.Group { // ==== ITEMS ==== GFX-4: grade of the unique item, -1 = plain pile
   const g = new THREE.Group();
+  const look = d ? dropLook(d) : null; // ==== ITEMS ==== GFX-19: the item's own art, lying still (null = the pile / cube below)
+  if (look) {
+    g.add(look);
+    for (const o of lootGlow(grade)) g.add(o);
+    g.userData.still = true;
+    return g;
+  }
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, ry = 0) => {
     const m = new THREE.Mesh(geo, mat);
     m.position.set(x, y, z);
@@ -59,7 +67,7 @@ export class DropRender {
       live.add(d.id);
       let v = this.views.get(d.id);
       if (!v) {
-        v = pile(d.item, dropGrade(d)); // ==== ITEMS ==== GFX-4
+        v = pile(d.item, dropGrade(d), d); // ==== ITEMS ==== GFX-4 / GFX-19
         this.scene.add(v);
         this.views.set(d.id, v);
       }
@@ -69,15 +77,16 @@ export class DropRender {
         // ITEMS I-B1: physical drop — the shared sim (server-authoritative) owns the position; ease toward it between snapshots
         const far = Math.hypot(v.position.x - d.x, v.position.y - d.y, v.position.z - d.z) > 3 || d.t < 0.05;
         if (far) v.position.set(d.x, d.y, d.z);
-        else v.position.lerp(TMP.set(d.x, d.y + (pd.rest ? Math.sin(time * 3 + d.x) * 0.04 : 0), d.z), 0.5);
-        v.rotation.y = pd.rest ? time * 0.6 + d.z : v.rotation.y + 0.25;
+        else v.position.lerp(TMP.set(d.x, d.y + (pd.rest && !v.userData.still ? Math.sin(time * 3 + d.x) * 0.04 : 0), d.z), 0.5);
+        v.rotation.y = pd.rest ? (v.userData.still ? 0 : time * 0.6 + d.z) : v.rotation.y + 0.25; // GFX-19: an item lies still
         v.scale.setScalar(1);
         continue;
       }
       const k = Math.min(1, d.t / 0.5);
       const arc = Math.sin(k * Math.PI) * 1.4;
-      v.position.set(d.fx + (d.x - d.fx) * k, d.fy + (d.y - d.fy) * k + arc + (k >= 1 ? Math.sin(time * 3 + d.x) * 0.04 : 0), d.fz + (d.z - d.fz) * k);
-      v.rotation.y = k < 1 ? k * 6 : time * 0.6 + d.z;
+      const still = !!v.userData.still; // GFX-19: an item lies still once landed
+      v.position.set(d.fx + (d.x - d.fx) * k, d.fy + (d.y - d.fy) * k + arc + (k >= 1 && !still ? Math.sin(time * 3 + d.x) * 0.04 : 0), d.fz + (d.z - d.fz) * k);
+      v.rotation.y = k < 1 ? k * 6 : still ? 0 : time * 0.6 + d.z;
       v.scale.setScalar(k < 1 ? 0.6 + 0.4 * k : 1);
     }
     for (const [id, v] of this.views)
