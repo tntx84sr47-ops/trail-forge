@@ -235,3 +235,52 @@ export function extraCellsAround(x: number, z: number, r: number): [number, numb
   }
   return out;
 }
+
+// ---- S3: the far grass sea ----
+
+export const FAR = {
+  /** Grid step of the draped far mesh (m) and the world half-size it covers. */
+  step: 8,
+  half: 960,
+  /** Fades in from (reach - fadeIn) to reach, so it takes over where the clumps shrink away. */
+  fadeIn: 20,
+} as const;
+
+/** The far cover at (x, z): 0 (bare) .. 1 (a thick stand), only on steppe ground. */
+export function farCover(env: SteppeEnv, seed: number, x: number, z: number): number {
+  const st = standAt(seed, x, z);
+  if (st <= 0 || !steppeGround(env, x, z)) return 0;
+  return st;
+}
+
+/**
+ * The far mesh's vertex grid: every FAR.step m, the cover at each vertex. Only grid squares with some cover are kept
+ * (`quads` holds the index of each kept square's lower-left vertex), so the mesh stays the size of the plain.
+ */
+export function farGrid(env: SteppeEnv, seed: number): { n: number; cover: Float32Array; quads: number[] } {
+  const b = farBuilder(env, seed);
+  while (!b.step(1e9)) { /* all rows at once */ }
+  return b.result();
+}
+
+/** The same grid built a few rows at a time (`step(rows)` returns true when done), so a world load never stalls a frame. */
+export function farBuilder(env: SteppeEnv, seed: number) {
+  const n = Math.floor((FAR.half * 2) / FAR.step) + 1;
+  const cover = new Float32Array(n * n);
+  let row = 0;
+  return {
+    step(rows: number): boolean {
+      const end = Math.min(n, row + rows);
+      for (; row < end; row++) for (let i = 0; i < n; i++) cover[row * n + i] = farCover(env, seed, -FAR.half + i * FAR.step, -FAR.half + row * FAR.step);
+      return row >= n;
+    },
+    result(): { n: number; cover: Float32Array; quads: number[] } {
+      const quads: number[] = [];
+      for (let j = 0; j < n - 1; j++) for (let i = 0; i < n - 1; i++) {
+        const a = j * n + i;
+        if (cover[a]! + cover[a + 1]! + cover[a + n]! + cover[a + n + 1]! > 0) quads.push(a);
+      }
+      return { n, cover, quads };
+    },
+  };
+}
