@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { FALLS, falls, fallsOn, pointGrades, whiteReaches, whiteness } from '../client/src/render/falls-model.ts';
+import { FALLS, SPRAY, fallRocks, falls, fallsOn, pointGrades, sprayPuffs, whiteReaches, whiteness } from '../client/src/render/falls-model.ts';
 import { bankEnv } from '../client/src/render/riverbanks-env.ts';
 
 function env(seed: number) {
@@ -65,5 +65,34 @@ describe('GFX-FALLS F1: white water and falls', () => {
     expect(fallsOn('')).toBe(true);
     expect(fallsOn('?falls=0')).toBe(false);
     expect(FALLS.reach.low).toBe(0);
+  });
+
+  it('F2: wet rocks line both sides of each fall, mossier toward the spray; taller falls throw more spray', () => {
+    const f = falls(env(1));
+    for (const a of f) {
+      const rocks = fallRocks(a);
+      expect(rocks.filter((r) => r.lip).length).toBe(2);
+      expect(rocks.length).toBeGreaterThanOrEqual(2 * (SPRAY.rocksBase + 1));
+      expect(rocks.length).toBeLessThanOrEqual(2 * (SPRAY.rocksMax + 1));
+      const tx = Math.sin(a.flow), tz = Math.cos(a.flow);
+      for (const r of rocks) {
+        // beside the water, not in the middle of the fall: across-distance from the fall line
+        const across = Math.abs((r.x - a.x) * tz - (r.z - a.z) * tx);
+        expect(across).toBeGreaterThanOrEqual(a.width / 2);
+        expect(r.level).toBeLessThanOrEqual(a.top + 1e-6);
+        expect(r.level).toBeGreaterThanOrEqual(a.foot - 1e-6);
+        expect(r.moss).toBeGreaterThanOrEqual(0);
+        expect(r.moss).toBeLessThanOrEqual(1);
+      }
+      const side = rocks.filter((r) => !r.lip);
+      const lip = rocks.filter((r) => r.lip);
+      expect(Math.max(...side.map((r) => r.moss))).toBeGreaterThan(Math.max(...lip.map((r) => r.moss)));
+      expect(fallRocks(a)).toEqual(rocks);
+      expect(sprayPuffs(a)).toBeGreaterThanOrEqual(SPRAY.puffBase);
+      expect(sprayPuffs(a)).toBeLessThanOrEqual(SPRAY.puffMax);
+    }
+    const small = { ...f[0]!, drop: 2.2 }, big = { ...f[0]!, drop: 9 };
+    expect(sprayPuffs(big)).toBeGreaterThan(sprayPuffs(small));
+    expect(fallRocks(big).length).toBeGreaterThan(fallRocks(small).length);
   });
 });
