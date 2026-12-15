@@ -36,6 +36,8 @@ import { firstFightAid } from './first-fight-aid'; // S-a9f217c
 import { getLocale } from '../i18n';
 import { FLOATERS, MOB_STYLE, Motion, applyBody, type Shape } from './motion';
 import { kickFx, kickStats } from './kick-fx'; // SURFACE-KICK
+import { BreathFx } from './breath-fx'; // BEAST-BREATH
+import { muzzleOf } from '@shared/combat/beast-breath.ts';
 import { KickBudget, RUN_KICK, runKickOf } from '@shared/combat/surface-kick.ts';
 /** S-eb13f78: quiet — a light shaft on grass, not a footstep. */
 const THUD_GAIN = 0.45;
@@ -72,6 +74,7 @@ export class MobRender {
   private readonly smooth = new Smoother();
   /** OD-2b: body motion (leg clip by real speed, lean, bank, hop, rear-back, lunge, wobble, settle). */
   readonly motion = new Motion();
+  private readonly breath = new BreathFx(); // BEAST-BREATH
   private readonly kicks = new KickBudget(); // SURFACE-KICK: at most RUN_KICK.perS running kicks a second
   private readonly root = new THREE.Group();
   private lightT = 0;
@@ -151,6 +154,7 @@ export class MobRender {
     mobFinishes.frame(dt); // S-c95c690
     heavySteps.frame(dt); // S-5260b51
     this.kicks.tick(dt); // SURFACE-KICK
+    this.breath.frame(dt); // BEAST-BREATH
     for (const m of mobs) {
       alive.add(m.uid);
       let v = this.views.get(m.uid);
@@ -176,6 +180,7 @@ export class MobRender {
         const rk = runKickOf(m.id); // SURFACE-KICK: a running creature kicks up its ground just behind the paws
         kickFx.kick(state, 'run', sp.x - Math.sin(sp.yaw) * 0.35, sp.z - Math.cos(sp.yaw) * 0.35, rk.n, rk.scale, m.id);
       } else if (body.foot && body.speed >= RUN_KICK.minSpeed && kickFx.on) kickStats.dropped++;
+      if (!FLOATERS.has(m.id)) { const mz = muzzleOf(m.id); this.breath.step(state, m.uid, sp.x, sp.z, sp.yaw, mz, mz ? Math.min(1.8, Math.max(0.6, mz.up / 0.6)) : 0.8, body.speed, m.mode, dt, cam.position, v.sockets.mouth); } // BEAST-BREATH
       if (dz >= 0) {
         const w = dizzyPose(dz);
         body.roll += w.roll;
@@ -204,6 +209,7 @@ export class MobRender {
     this.dizzy.sweep(alive);
     this.motion.sweep();
     this.motion.tick(dt);
+    this.breath.sweep(); // BEAST-BREATH
     combatFeel.tick(dt);
     calmMarks().update(dt, cam);
     this.smooth.keep(alive);

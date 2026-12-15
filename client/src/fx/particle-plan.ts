@@ -4,7 +4,7 @@ export const MAX_PARTICLES=1500;
 export const STRIP_RESERVE=40;
 export function particleBudget(quality:Quality,battery=false):number{return battery||quality==='low'?200:quality==='medium'?600:1500;}
 export function pointBudget(quality:Quality,battery=false):number{return particleBudget(quality,battery)-STRIP_RESERVE;}
-export const KINDS=['wood','dust','leaf','stone','spark','water','ring','star','smoke','fire','firefly','pollen','butterfly','rope','snow','clod'] as const; // ==== COMBAT ==== SURFACE-KICK: snow powder + mud clods appended LAST (shader indices of the others unchanged)
+export const KINDS=['wood','dust','leaf','stone','spark','water','ring','star','smoke','fire','firefly','pollen','butterfly','rope','snow','clod','breath'] as const; // ==== COMBAT ==== SURFACE-KICK / BEAST-BREATH: snow powder, mud clods, breath steam appended LAST (shader indices of the others unchanged)
 export type Kind=typeof KINDS[number];
 export function gatherKind(kind:string):Kind{return kind==='tree'?'wood':kind==='fiber'?'leaf':kind==='water'?'water':kind==='scrap'||kind==='ore'||kind==='iron'?'spark':'stone';}
 export function stepKind(surface:string):Kind{return surface==='water'?'water':surface==='grass'?'leaf':surface==='stone'?'stone':surface==='wood'?'wood':'dust';}

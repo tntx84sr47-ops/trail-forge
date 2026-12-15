@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5668** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4388** distinct after merging repeats (`map.tsv`)
+- **5681** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4396** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 151
-- next (P0) 0 · open 3976 · claimed 1 · done 353 · rejected 32 · dup 2
+- next (P0) 0 · open 3984 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-15 09:43 | GFX-WINDTHROW W2: snapped snags over their broken tops, old mossy logs (#1755) |
+| ChatGPT/art | 2026-12-15 09:58 | GFX-MARSH M1: sedge tussocks, dark pools and wet moss on low ground by the water (#1759) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -128,7 +128,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
 | S-dec47ba | P1 | 8 | Grok | open | 1 | 2026-12-07 | a Team-menu hint: when she is home, show “Jacqueline is at home” instead of hiding her completely, so the kid knows she can come back |
 
-## Waiting for the owner (Viktor) — top 40 of 130
+## Waiting for the owner (Viktor) — top 40 of 131
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -170,17 +170,17 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
 | S-38f03f5 | ASK | 6 | ITEMS | open | 1 | 2026-12-15 | a horse carrying a trade pack (G185 forbids stashing, but a pack saddle could show the crate) — owner decision |
+| S-8231aba | ASK | 6 | LEAD | open | 1 | 2026-12-15 | GX-LIFE: frogs calling at dusk by the pools (a real recording, owner rule) |
 | S-f542659 | ASK | 6 | WORLD | open | 1 | 2026-12-14 | WORLD: the existing ferry bell could ring once at the call, only if the owner wants (no new sound) |
-| S-00b0796 | ASK | 6 | LEAD | open | 1 | 2026-12-12 | owner picks the face A/B/C (hair colours differ) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 22 | 138 | 1799 |
-| WORLD | 12 | 41 | 508 |
-| COMBAT | 7 | 16 | 263 |
+| LEAD | 22 | 138 | 1800 |
+| WORLD | 12 | 41 | 510 |
+| COMBAT | 7 | 16 | 265 |
 | ITEMS | 12 | 27 | 422 |
-| ART | 4 | 9 | 285 |
+| ART | 4 | 9 | 287 |
 | AUDIO | 0 | 1 | 54 |
 | LIVEOPS | 1 | 4 | 49 |
 | Grok | 2 | 4 | 166 |
