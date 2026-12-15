@@ -417,3 +417,15 @@ What cost time
 
 ### Next fastest steps toward «real»
 - The landmarks LIVEOPS just placed (GFX-PLACES, lighthouse, mangroves) still have no map symbol: a found jetty is a brown dot. That is MAP-REAL-12 (claimed below).
+
+## 2026-12-15 (night) — claude5 (COMBAT, after BOSS-GROUND-MARKS-2)
+
+### What went well / badly
+- **Small follow-up stages built on a fresh model are cheap.** BOSS-GROUND-MARKS-2 took about a third of the first stage's time: the model, the layer and the e2e harness were already there. Continuing a feature right after shipping it, while the context is warm, is the fastest way to depth.
+- **The e2e showed real game behaviour that I had not planned for.** A shadow leaper staged at noon flees the daylight at once (lightFear), so it left no mark. A 6-sample mode trace found it in one run, instead of guessing. I kept the leaper in the unit table and staged a Crew thug instead.
+- **The gfx-hooks audit flagged another lane's missing row** (LIVEOPS homesteads). The doc is generated, so I regenerated it in my PR and said so. Suggest: make the audit part of the Tests workflow on main, so the lane that adds a hook fixes the doc itself.
+
+### Speed-up ideas
+1. **Run `gfx-hooks-audit --check` in CI** (Tests on main) — stale docs get caught at the source, not by the next lane.
+2. **An e2e helper `traceMode(uid, ms)`** in `tests/e2e/helpers/` that returns a creature's mode sequence. I wrote it inline twice this week, and it turns "why did nothing happen?" into one run.
+3. **Client-only visual state should be readable by the map.** Marks, tracks and smoke live only in render layers. A tiny three-free store per layer (like WORLD's tracks-store) lets the map and HUD reuse them. I am doing that now for fight marks.
