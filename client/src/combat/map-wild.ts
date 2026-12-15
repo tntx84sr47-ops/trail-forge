@@ -6,9 +6,9 @@
  * map walk ignores them (a child is not sent toward wolves). Drawn first by drawMapLairs, under every other mark.
  */
 import type { GameState } from '@shared/types.ts';
-import { edgeFactor, wildCardLines, wildNests, wildZones, type WildZone } from '@shared/combat/wild-zones.ts';
+import { edgeFactor, liveLine, roamR, wildCardLines, wildNests, wildNow, wildZones, zoneAt, type WildZone } from '@shared/combat/wild-zones.ts';
+import { fightMarks, foughtLine, lairFoughtAgo } from './marks-store'; // MAP-WILD-2: the last scuffle inside a zone
 import { getLocale } from '../i18n';
-import { LEASH } from '@shared/combat/ecology.ts';
 import { lairMarks } from '@shared/combat/lair-marks.ts';
 import type { MapBox } from '@shared/world/map-walk.ts';
 
@@ -41,7 +41,7 @@ export function drawWild(ctx: CanvasRenderingContext2D, st: GameState, X: (x: nu
   for (const z of zones) {
     const cx = X(z.x), cy = Z(z.z);
     // the roaming ground: the spawn circle plus how far a creature follows before it goes home (ecology LEASH)
-    const pr = Math.max(side / 34, Math.abs(X(z.x + z.radius + LEASH) - cx));
+    const pr = Math.max(side / 34, Math.abs(X(z.x + roamR(z)) - cx));
     if (cx + pr < 0 || cy + pr < 0 || cx - pr > side || cy - pr > side || pr < 3) continue;
     const tint = TINT[z.id] ?? '120,110,90';
     ctx.beginPath();
@@ -88,7 +88,17 @@ export function drawWild(ctx: CanvasRenderingContext2D, st: GameState, X: (x: nu
     ctx.stroke();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    gl.forEach((s, i) => ctx.fillText(s, px + 4 + fs * 1.15 * (i + 0.5), py + h / 2 + 1));
+    gl.forEach((s, i) => {
+      const gx = px + 4 + fs * 1.15 * (i + 0.5), gy = py + h / 2 + 1;
+      if (z.night && i > 0) {
+        // MAP-WILD-2: a light disc behind each creature glyph on the dark night pill, so dark ones (bat, spider) read
+        ctx.fillStyle = 'rgba(214,222,240,.82)';
+        ctx.beginPath();
+        ctx.arc(gx, gy - 1, fs * 0.55, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillText(s, gx, gy);
+    });
     pills.push({ z, px, py, w, h });
     wildStats.zones++;
     wildStats.glyphs.push(z.glyphs);
@@ -139,13 +149,55 @@ export function closeWildCard(): void {
 }
 
 /** The open card, if any; `box` draws it (the lairs' card style). */
-export function drawWildCard(box: (px: number, py: number, r: number, lines: string[], rim: string) => void): boolean {
+export function drawWildCard(st: GameState, box: (px: number, py: number, r: number, lines: string[], rim: string) => void): boolean {
   wildStats.card = [];
   if (!card || card.until <= performance.now()) return false;
   const p = pills.find((q) => q.z.id === card!.id);
   if (!p) return false;
-  const lines = wildCardLines(p.z, getLocale() === 'ru');
+  const ru = getLocale() === 'ru';
+  // MAP-WILD-2: who is out there right now, else the last scuffle inside the roaming ground
+  const ago = lairFoughtAgo({ x: p.z.x, z: p.z.z, radius: roamR(p.z) / 1.1 }, fightMarks.list);
+  const lines = wildCardLines(p.z, ru, liveLine(wildNow(st, p.z.id, ru), ru, ago === null ? null : foughtLine(ago, ru)));
   box(p.px + p.w / 2, p.py + p.h / 2, p.h / 2, lines, `rgb(${TINT[p.z.id] ?? '120,110,90'})`);
   wildStats.card = lines;
   return true;
+}
+
+export const miniWildStats = { zone: '', glyphs: [] as string[] };
+
+/**
+ * MAP-WILD-2 (round minimap): standing inside a known territory tints the rim in the zone's colour and shows its
+ * creatures out now as a small pill at the top («you are in wolf land»), adult and child alike.
+ */
+export function drawMiniWild(ctx: CanvasRenderingContext2D, st: GameState, w: number): void {
+  const p = st.player.position;
+  const z = zoneAt(st, p.x, p.z);
+  miniWildStats.zone = z?.id ?? '';
+  miniWildStats.glyphs = z?.glyphs ?? [];
+  if (!z) return;
+  const tint = TINT[z.id] ?? '120,110,90';
+  ctx.save();
+  ctx.strokeStyle = `rgba(${tint},0.85)`;
+  ctx.lineWidth = Math.max(3, w * 0.035);
+  ctx.setLineDash([w * 0.05, w * 0.03]);
+  ctx.beginPath();
+  ctx.arc(w / 2, w / 2, w / 2 - ctx.lineWidth / 2 - w * 0.07, 0, Math.PI * 2); // inside the wooden frame that covers the canvas edge
+  ctx.stroke();
+  ctx.setLineDash([]);
+  const gl = z.night ? ['🌙', ...z.glyphs] : z.glyphs;
+  const fs = Math.max(9, Math.round(w * 0.085));
+  ctx.font = `${fs}px system-ui`;
+  const pw = gl.length * fs * 1.1 + 6, ph = fs + 4;
+  const px = w / 2 - pw / 2, py = w * 0.15;
+  ctx.fillStyle = z.night ? 'rgba(46,52,82,.85)' : 'rgba(250,243,226,.9)';
+  ctx.strokeStyle = `rgba(${tint},0.95)`;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.roundRect(px, py, pw, ph, ph / 2);
+  ctx.fill();
+  ctx.stroke();
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  gl.forEach((s, i) => ctx.fillText(s, px + 3 + fs * 1.1 * (i + 0.5), py + ph / 2 + 1));
+  ctx.restore();
 }

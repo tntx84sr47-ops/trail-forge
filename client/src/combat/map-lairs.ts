@@ -17,7 +17,7 @@ import { labelHits, shortName, type MapBox } from '@shared/world/map-walk.ts';
 import { BOSS_TITLES } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { memberName } from '../ui/panels/text'; // FIGHT-OUTCOME
-import { closeWildCard, drawWild, drawWildCard, wildTap } from './map-wild'; // MAP-WILD
+import { closeWildCard, drawMiniWild, drawWild, drawWildCard, wildTap } from './map-wild'; // MAP-WILD
 import { fightMarks, fightSites, foughtLine, lairFoughtAgo, memberColor, siteCardLines, sitePulse, type FightSite } from './marks-store'; // MAP-FIGHT-MARKS
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
@@ -303,6 +303,7 @@ export function drawMinimapLairs(ctx: CanvasRenderingContext2D, g: Game, w: numb
     ns++;
   }
   mapLairStats.miniSites = ns;
+  drawMiniWild(ctx, st, w); // MAP-WILD-2: inside a territory → a tinted rim + its creatures
   for (const m of lairMarks(st)) {
     const dx = m.x - p.x;
     const dz = m.z - p.z;
@@ -338,7 +339,7 @@ export function drawLairCard(ctx: CanvasRenderingContext2D, g: Game, side: numbe
   if (!open) {
     // MAP-FIGHT-MARKS-2: a tapped fight site's card (the site nearest where it was tapped; it may have merged / moved a little)
     if (!siteCard || siteCard.until <= performance.now()) {
-      drawWildCard((x, y, r, lines, rim) => drawCardBox(ctx, side, x, y, r, lines, null, rim)); // MAP-WILD: a zone's card
+      drawWildCard(st, (x, y, r, lines, rim) => drawCardBox(ctx, side, x, y, r, lines, null, rim)); // MAP-WILD: a zone's card
       return;
     }
     const { x: tx, z: tz } = siteCard;
