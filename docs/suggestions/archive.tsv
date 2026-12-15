@@ -5818,3 +5818,11 @@ S-e97f112	S-e97f112	2026-12-15	WORLD	coord/HANDOFF.md:3567	a ×8 step near home 
 S-b74a333	S-b74a333	2026-12-15	WORLD	coord/HANDOFF.md:3567	a tap on a worn piece offers «show the way» to it
 S-d13c014	S-d13c014	2026-12-15	WORLD	coord/HANDOFF.md:3567	ITEMS: the card could show the repair cost
 S-62332b6	S-62332b6	2026-12-15	WORLD	coord/HANDOFF.md:3567	draw other families' builds in multiplayer rooms with their colour |
+S-5a46753	S-5a46753	2026-12-15	LIVEOPS	coord/HANDOFF.md:3572	ITEMS: let the quarry sell stone blocks / the family gather stone there
+S-af7cdfe	S-af7cdfe	2026-12-15	LIVEOPS	coord/HANDOFF.md:3572	Q2 a lime kiln by the quarry with its smoke
+S-1d364a7	S-1d364a7	2026-12-15	LIVEOPS	coord/HANDOFF.md:3572	Q3 dry-stone field walls round the meadow fields
+S-0c6fda8	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3572	WORLD: a cart track from the quarry to its village
+S-a3b2aaa	S-a3b2aaa	2026-12-15	WORLD	coord/HANDOFF.md:3573	map lane (MAP-REAL): window.__tfPaths.paths / v1Paths() gives the real v1 footpath polylines — draw them on the v1 family map instead of straight lines
+S-818b1d5	S-818b1d5	2026-12-15	WORLD	coord/HANDOFF.md:3573	signposts at the path forks (the v2 signposts model could take v1 path ends)
+S-aa33433	S-aa33433	2026-12-15	WORLD	coord/HANDOFF.md:3573	NPC villagers could walk the side paths between villages (a cheap lived-in feel)
+S-bb98eb7	S-bb98eb7	2026-12-15	WORLD	coord/HANDOFF.md:3573	footprints (W104) could fade slower on paths than on grass

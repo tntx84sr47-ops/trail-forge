@@ -1,0 +1,40 @@
+/**
+ * WORLD W106 V1-FOOTPATHS — the GPU side: the v1 footpaths (v1-paths-model.ts) baked into a one-channel distance texture
+ * (v1-paths-bake.ts) for the v1 ground shader (render/terrain.ts: TF_V1P replaces the six straight path segments).
+ * ?paths=0 keeps the old straight segments. QA: window.__tfPaths { stats, field, at(x, z) }.
+ */
+import * as THREE from 'three';
+import type { Game } from '@shared/index.ts';
+import { createHeightContext } from '@shared/terrain.ts';
+import { v1Paths, type V1Path } from './v1-paths-model';
+import { PATH_FIELD, bakePathField, sampleField, type PathField } from './v1-paths-bake';
+
+export interface V1PathFieldGpu { tex: THREE.DataTexture; rect: THREE.Vector4; span: number; lo: number; field: PathField; paths: V1Path[] }
+
+export function v1PathField(game: Game): V1PathFieldGpu | null {
+  const st = game.state;
+  const stats = { paths: 0, metres: 0, texels: 0, ms: 0, list: [] as { id: string; m: number; a: [number, number]; b: [number, number] }[] };
+  const qa = { stats, field: null as PathField | null, at: (_x: number, _z: number): number => PATH_FIELD.hi, paths: [] as V1Path[] };
+  (globalThis as unknown as { __tfPaths?: unknown }).__tfPaths = qa;
+  if (/[?&]paths=0/.test(globalThis.location?.search ?? '') || st.worldV === 2) return null;
+  const t0 = performance.now();
+  const c = createHeightContext(st.seed, st.mapId, 1);
+  const paths = v1Paths(c, st.seed, (st.villages ?? []).map((v) => ({ id: v.id, x: v.center.x, z: v.center.z, r: v.radius })));
+  const field = bakePathField(paths);
+  if (!field) return null;
+  const tex = new THREE.DataTexture(field.data, field.w, field.h, THREE.RedFormat, THREE.UnsignedByteType);
+  tex.magFilter = tex.minFilter = THREE.LinearFilter;
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.needsUpdate = true;
+  const t = field.texelM;
+  const rect = new THREE.Vector4(field.minX - t / 2, field.minZ - t / 2, 1 / (field.w * t), 1 / (field.h * t));
+  stats.paths = paths.length;
+  stats.metres = Math.round(paths.reduce((s, p) => s + p.length, 0));
+  stats.texels = field.w * field.h;
+  stats.ms = +(performance.now() - t0).toFixed(1);
+  stats.list = paths.map((p) => ({ id: p.id, m: Math.round(p.length), a: [Math.round(p.pts[0]!.x), Math.round(p.pts[0]!.z)], b: [Math.round(p.pts[p.pts.length - 1]!.x), Math.round(p.pts[p.pts.length - 1]!.z)] }));
+  qa.field = field;
+  qa.paths = paths;
+  qa.at = (x, z) => sampleField(field, x, z);
+  return { tex, rect, span: PATH_FIELD.lo + PATH_FIELD.hi, lo: PATH_FIELD.lo, field, paths };
+}

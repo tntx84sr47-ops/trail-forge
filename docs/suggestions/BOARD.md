@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5819** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4516** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 155
-- next (P0) 0 · open 4104 · claimed 1 · done 353 · rejected 32 · dup 2
+- **5827** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4524** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 82
+- next (P0) 0 · open 4112 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,9 +18,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | none in last 400 |  |
 | WORLD | 2026-12-15 18:01 | WORLD: FEEDBACK on MAP-REAL-18, claim MAP-REAL-19 (#1801) |
-| COMBAT | 2026-12-14 18:17 | COMBAT-TRACKS: combat mobs and walking bosses leave tracks (#1665) |
+| COMBAT | 2026-12-15 18:06 | COMBAT: feedback on CREATURE-SHADOWS, claim LAIR-COMPASS (#1804) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-15 18:02 | LIVEOPS: feedback on GFX-WOODCRAFT, claim GFX-QUARRY (#1802) |
+| LIVEOPS | 2026-12-15 18:23 | LIVEOPS GFX-QUARRY Q1: stone quarries in the hills by the villages (#1805) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
@@ -47,10 +47,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-222746a | P1 | 9 | LEAD | open | 2 | 2026-12-11 | the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8) |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c264214)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-6e7ec65 | P1 | 8 | LEAD | open | 3 | 2026-12-15 | a «🏕 back to camp» child button that walks the crumbs backwards |
-| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b279)_ |
+| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b2796)_ |
 | S-e6e6f43 | P1 | 8 | LEAD | open | 1 | 2026-12-14 | a «whose tracks?» card for the 9-year-old: tap a fresh print → the animal's name and picture (journal / album hook) |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-7eb08a0 | P1 | 8 | LEAD | open | 1 | 2026-12-11 | 1) S-e090f20: show the hint again right after the first world is saved (the moment «your worlds stay safe» means most) |
@@ -81,21 +81,21 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-8586c95 | P1 | 7 | WORLD | open | 1 | 2026-12-15 | keep the trail in the session save so a reload keeps it |
 | S-cfeb988 | P1 | 7 | WORLD | open | 2 | 2026-12-15 | the same close-up for the v1 family map |
 
-### COMBAT (8)
+### COMBAT (7)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 | S-07aed6e | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the child could get a calm sound cue (existing sounds) at the territory edge |
 | S-4abf744 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | tap a fight site → walk there (like a lair tap) |
 | S-8ef5cf5 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | footprints + marks show the 9-year-old where a fight happened |
-| S-b02f1c2 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | a family member's fight shows with their colour _(maybe done: 5536d740)_ |
+| S-b02f1c2 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | a family member's fight shows with their colour _(maybe done: 5536d740f)_ |
 | S-b8c29ab | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the kid map draws fight sites as paw clusters |
 | S-cc43c9f | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | boss shadows a touch darker on snow |
-| S-d662a4f | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the kid map shows fight sites as paw-print clusters |
 
-### ITEMS (12)
+### ITEMS (13)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-5a46753 | P1 | 9 | ITEMS | open | 1 | 2026-12-15 | ITEMS: let the quarry sell stone blocks / the family gather stone there |
 | S-6a19286 | P1 | 9 | ITEMS | open | 1 | 2026-12-10 | 1) S-593d984 for adults: a long-press on a broken worn slot could open Repair without changing the tap |
 | S-dbbb800 | P1 | 9 | ITEMS | open | 1 | 2026-12-10 | STILL RED (for FIN-2): g150 (stale: 'old orb hidden'), lead-coin-gift, lead-courier en+ru, lead-craft-lean, lead-g3-perf-budget, lead-item-chain ru, lead-pc-input WASD, l |
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 132 | 1873 |
-| WORLD | 9 | 47 | 535 |
-| COMBAT | 8 | 16 | 269 |
-| ITEMS | 12 | 29 | 431 |
-| ART | 4 | 8 | 291 |
+| LEAD | 24 | 130 | 1879 |
+| WORLD | 9 | 48 | 536 |
+| COMBAT | 7 | 17 | 269 |
+| ITEMS | 13 | 29 | 431 |
+| ART | 4 | 8 | 292 |
 | AUDIO | 0 | 1 | 58 |
 | LIVEOPS | 1 | 3 | 50 |
 | Grok | 2 | 4 | 166 |
