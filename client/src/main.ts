@@ -164,11 +164,13 @@ import { Rainbow } from './render/rainbow.ts'; // ==== LIVEOPS ==== GFX-RAINBOW
 import { Mangroves } from './render/mangroves.ts'; // ==== LIVEOPS ==== GFX-MANGROVES
 import { Windmill } from './render/windmill.ts'; // ==== LIVEOPS ==== GFX-WINDMILL
 import { Fields } from './render/fields.ts'; // ==== LIVEOPS ==== GFX-FIELDS
+import { Places } from './render/places.ts'; // ==== LIVEOPS ==== GFX-PLACES
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
 import { CaravanView } from './world/caravan-view.ts'; // ==== ITEMS ==== GFX-13 village caravans
 import { CartLoad } from './world/cart-load.ts'; // ==== ITEMS ==== GFX-14 the cart shows its load
+import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -519,6 +521,7 @@ const lighthouse = new Lighthouse(scene, location.search); // ==== LIVEOPS ==== 
 const mangroves = new Mangroves(scene, location.search); // ==== LIVEOPS ==== GFX-MANGROVES: mangroves on the Warm Coast river banks + sea end (Florida v2, 1 instanced draw); ?mangroves=0 off
 const windmill = new Windmill(scene, location.search); // ==== LIVEOPS ==== GFX-WINDMILL: Meadow tower mill by windmill_view, sails turn with the wind (Moontrail v2, 3 draws near); ?windmill=0 off
 const fields = new Fields(scene, location.search); // ==== LIVEOPS ==== GFX-FIELDS: crop-field patchwork round the Meadow village, wind gusts over the wheat (Moontrail v2, 1 draw); ?fields=0 off
+const places = new Places(scene, location.search); // ==== LIVEOPS ==== GFX-PLACES: the named discoveries get their landmark (jetty, reed hide, Marta's table…; v2, 0–2 draws); ?places=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -593,6 +596,7 @@ const carryLoad = new CarryLoad(); // ==== ITEMS ==== GFX-9: what the player car
 const remotePacks = new RemotePacks(); // ==== ITEMS ==== GFX-11: other players' trade packs show on their avatars
 const caravanView = new CaravanView(scene); // ==== ITEMS ==== GFX-13: village caravans walk the world (?caravans=0 off)
 const cartLoad = new CartLoad(scene); // ==== ITEMS ==== GFX-14: the cart's goods lie in its bed (1 merged mesh, ?load=0 off)
+const heldLook = new HeldLook(); // ==== ITEMS ==== GFX-15: the held tool's metal shows its grade and wear (?toollook=0 off)
 const storyWorld = createStoryWorld(scene, game);
 /** Test API (P2): window.__tf — state / command / sceneInfo */
 function refreshTfApi() {
@@ -1527,6 +1531,7 @@ function frame(now: number) {
   // crafting: the hero holds a hammer while the craft queue runs
   const toolHeld = p.anim === 'craft' ? craftTool(craftStyle(game.state.craftQueue[0]?.recipeId)) : character.poser?.flashTool() ?? game.state.hotbar[game.state.hotbarIndex]; // ==== ITEMS ==== OD-2c tool per craft / repair gesture
   const tool = p.mounted && toolHeld && !MOUNTED_TOOLS.has(toolHeld) ? null : toolHeld; // ==== LEAD ==== a rider does not hold an axe out in front of the horse (acceptance frame 05); weapons stay
+  heldLook.update(character.root, game.state, tool); // ==== ITEMS ==== GFX-15
   if (tool !== toolPulse) {
     toolPulse = tool || '';
     character.holdTool(tool);
@@ -1748,6 +1753,7 @@ function frame(now: number) {
   mangroves.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-MANGROVES
   windmill.update(dt, game); // ==== LIVEOPS ==== GFX-WINDMILL
   fields.update(game); // ==== LIVEOPS ==== GFX-FIELDS
+  places.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-PLACES
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {

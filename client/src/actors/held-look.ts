@@ -1,0 +1,75 @@
+/**
+ * GFX-15 (ITEMS/GFX): applies held-look-model.ts to the tool the hero holds (the `tool:<kind>` group made by
+ * tool-meshes.ts shapedToolMesh, a fresh clone per hold). Its materials are shared caches (render/gfx/materials.ts
+ * matFor), so the first change gives each mesh of this clone its own copy; later changes re-tint those copies. Metal
+ * parts (metalness ≥ 0.4) take the grade steel and the rust; wood / leather darken with wear. Re-made only when the
+ * look key changes (grade or a 20 % wear band). 0 extra draws. Off with ?toollook=0. QA readout: window.__tfHeldLook.
+ */
+import * as THREE from 'three';
+import type { GameState } from '@shared/types.ts';
+import { heldCondition, lookKey, RUST, tintHex, toolLook } from './held-look-model.ts';
+
+type Base = { color: number; rough: number; metal: number; metalPart: boolean };
+
+export function heldLookOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
+  return new URLSearchParams(search).get('toollook') !== '0';
+}
+
+export class HeldLook {
+  private on = heldLookOn();
+  /** Last applied key per held group (e2e: `key`, `metal` = first metal part's colour). */
+  key = '';
+  metal = -1;
+  private held: THREE.Object3D | null = null;
+
+  constructor() {
+    if (this.on) (globalThis as { __tfHeldLook?: HeldLook }).__tfHeldLook = this;
+  }
+
+  update(root: THREE.Object3D | undefined, state: GameState, tool: string | null | undefined): void {
+    if (!this.on || !root || !tool) return;
+    const held = root.getObjectByName(`tool:${tool}`);
+    if (!held) return;
+    this.held = held;
+    const c = heldCondition(state, tool);
+    if (!c) return;
+    const key = lookKey(tool, c.grade, c.cond);
+    if (held.userData.heldLookKey === key) return;
+    held.userData.heldLookKey = key;
+    this.key = key;
+    const look = toolLook(c.grade, c.cond);
+    let firstMetal = -1;
+    held.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const src = mesh.material as THREE.MeshStandardMaterial;
+      if (!src || Array.isArray(src) || !(src as { isMeshStandardMaterial?: boolean }).isMeshStandardMaterial) return;
+      let base = mesh.userData.heldBase as Base | undefined;
+      let mat = src;
+      if (!base) {
+        base = { color: src.color.getHex(), rough: src.roughness, metal: src.metalness, metalPart: src.metalness >= 0.4 };
+        mesh.userData.heldBase = base;
+        mat = src.clone();
+        mesh.material = mat;
+      }
+      if (base.metalPart) {
+        mat.color.setHex(tintHex(base.color, look.metal, RUST, look.rust));
+        mat.roughness = Math.min(1, base.rough + look.rough);
+        mat.metalness = base.metal * (1 - look.rust * 0.6);
+        mat.emissive.setHex(look.glow);
+        mat.emissiveIntensity = look.glowI;
+        if (firstMetal < 0) firstMetal = mat.color.getHex();
+      } else {
+        mat.color.setHex(tintHex(base.color, [1, 1, 1], 0x2a1c12, look.grime));
+      }
+    });
+    this.metal = firstMetal;
+  }
+
+  /** World centre of the held tool's bounds (e2e close-ups), or null. */
+  where(): { x: number; y: number; z: number } | null {
+    if (!this.held?.parent) return null;
+    const v = new THREE.Box3().setFromObject(this.held).getCenter(new THREE.Vector3());
+    return { x: v.x, y: v.y, z: v.z };
+  }
+}

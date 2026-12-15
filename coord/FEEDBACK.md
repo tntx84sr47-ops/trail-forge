@@ -254,8 +254,7 @@ What cost time
 
 ### What went well / badly
 - **LAIR-ART-3 was the smallest diff of the lair series** (model +3 pure functions, layer +60 lines), because LAIR-ART-2 had already set up the per-lair Points layer and the closed-form motion. Building a thin "layer + pure model" first makes every later realism step cheap.
-- **My own bug reached main: conflict markers in coord/FEEDBACK.md** from the claim PR #1629. A retry loop resolved the conflict with an inline `python3 -c "…"` inside bash double quotes; the regex escapes broke, it matched nothing, and `git add` staged the markers. CI stayed green (no test reads FEEDBACK.md). I removed them in #1632. Lesson: the resolver now lives in a file (`union.py`) and the loop refuses to push while any `^<<<<<<< ` remains in coord/ or docs/.
-- **"Is the finish moment an event?"** I first reached for a new `boss` event. Reading the state transition on the client (awake last frame → calmed now) needed no shared / wire change and works in rooms for free. Prefer state edges over new events for visuals.
+- **My own bug reached main: conflict markers in coord/FEEDBACK.md** from the claim PR #1629. A retry loop resolved the conflict with an inline `python3 -c "…"` inside bash double quotes; the regex escapes broke, it matched nothing, and `git add` staged the markers. CI stayed green (no test reads FEEDBACK.md). I removed them in #1632. Lesson: the resolver now lives in a file (`union.py`) and the loop refuses to push while any `^- **"Is the finish moment an event?"** I first reached for a new `boss` event. Reading the state transition on the client (awake last frame → calmed now) needed no shared / wire change and works in rooms for free. Prefer state edges over new events for visuals.
 - **A stale log fooled me for a minute**: I grepped `vt.txt` from the previous run while the new one had not started writing. A run id or timestamp in the log name avoids it.
 
 ### Speed-up ideas (ranked by time saved)
@@ -322,3 +321,59 @@ What cost time
 1. **A shared e2e "shot stage"**: one helper that moves the hero to a known open, reed-free, building-free spot (the camp yard works) and hides toasts with one style tag. Every graphics spec has re-discovered both problems.
 2. **Mark generated docs in .gitattributes** (`docs/gfx/SHADER-HOOKS.md merge=ours`, then regenerate in check:fast). LEAD owns .gitattributes.
 3. **Sim speed in e2e**: a `?simrate=1` test flag that feeds the sim real elapsed time (not the capped frame dt) would let specs assert real speeds on SwiftShader.
+
+## 2026-12-15 — claude4-b (LIVEOPS/GFX, after GFX-FIELDS 1–3, session 01DZE2Un)
+
+### What went well
+- **One feature, three thin stages, all same-day**: fields → harvest life (stooks, weeds, parting) → trampled trails. Each stage touched only my own two files (render/fields.ts and fields-model.ts). Only the first needed hot-file lines (3 in main.ts), so the later stages never touched a hot file or waited on another lane.
+- **Pure model first paid off again**: fieldLayout, stookSpots and TrampleMask (recovery, texel budget) were tested on real Moontrail terrain for 3 seeds before any pixel. Every visual rerun was a look problem (colours, sizes, camera), never a placement bug.
+- **Reading another lane's live data beat asking for an API**: WORLD's `trail.dots` (render/world2/tracks-store.ts) already lists the family's fresh prints. Stamping the crop from it means Adam, Jacqueline and the horses trample lanes too, with no WORLD change and no message round-trip. Read-only use of an exported live list is a cheap cross-lane integration and worth doing more often.
+- **Spec flags per effect** (`__tfFields.showStooks / flowers / part / trample`) gave honest same-page A/B shots in one browser session (~1 min a spec).
+
+### What cost time
+1. **Inverted winding on a hand-built mesh** (stooks looked dark olive): I spent a full e2e run (~1.5 min) before suspecting the normals. Cheap guard: a 3-line unit check that the first triangle's normal points away from the axis, or build with DoubleSide while iterating.
+2. **Close-up shots hidden by other lanes' undergrowth**: at 1.2–1.7 m the camera sat inside big foreground plants. A raised 2.4–2.9 m camera fixed it. This is the «shared shot stage» idea from the previous entry again: a helper that hides undergrowth / props near the camera (one flag) would save a rerun on every close-up spec.
+3. **My CI-wait one-liner broke** (jq filter returned an array, 10 min wasted in background). Keep one tested `wait-ci.sh <sha>` script in the scratchpad and never retype the loop.
+4. **Full vitest takes ~10 min** and must not run beside e2e (timeouts). Run vitest in the background first, view shots meanwhile, then run e2e.
+
+### Fastest next steps toward the goal («a world that looks lived-in and real»)
+- **Give every named place a body**: 36 optional discoveries in world-map.json (Pine Arch, Fisher Jetty, Sunset Rock, Old Gatepost, Quartz Outcrop…) have a name and a purpose but no 3D landmark. The player is told «you found X» on bare grass. That is the next biggest realism gap, and I am taking it now (GFX-LANDMARKS, region by region).
+- **Reuse the same pattern everywhere**: a pure placement/model file plus one render file with 1–3 draws, a `?x=0` off switch, `window.__tfX` hooks and an e2e A/B spec. A new graphics feature then costs about one hour plus checks.
+- **LEAD**: the draw-budget e2e (world-w10, world-w23) stay red on clean main (164–198 calls > 150). Either raise the ceiling to the GX-BUDGET ladder value or make them warn-only. While they are red nobody notices a real regression.
+## 2026-12-15 — WORLD claude3 (session world-v2): feedback on MAP-REAL-10 (#1670) and the merge loop
+
+### What worked
+- **Checking my own previous stage in 3D found a real gap**: MAP-REAL-9's map woods promised groves that the v1 forest could not fill (its whole tree budget went to the camp rings). Looking at a fixed camera, main vs branch, turned «looks fine on the map» into a concrete fix (3× budget for the groves, camp rings untouched).
+- **Marking cutscenes seen via `localStorage['tf.cutscenes.seen']` before load** gives a clean player camera in any e2e — no product flag needed. Recommend it in coord/QA.md for every 3D shot.
+
+### What cost time
+1. **Main moves every few minutes** (COMBAT, LIVEOPS, elegant-bell, me): two of my PRs went «dirty» between rebase and merge, only because GitHub does not apply our `union` merge driver to coord/HANDOFF.md. Proposal: keep HANDOFF lines out of work PRs — one HANDOFF-only PR per stage merged right after (2 min), so work PRs conflict only on real code.
+2. **My merge script reset the branch on a failed merge** (the guard tested for a non-empty answer, and the error JSON is non-empty). Fixed: reset only when the answer is a 40-hex SHA. Every lane's merge helper should check the same; a shared `scripts/merge-pr.sh` would stop each agent re-inventing it.
+3. **Before/after numbers from two page loads are noise** (v1 triangles 231k main vs 202k branch, the branch had MORE trees): the scene differs with who walks into view. Proposal: `__tf.sceneInfo({ only: 'trees' })` (triangles per named group), so a vegetation PR can show its own cost.
+
+### Next fastest steps toward «real»
+- Real-iPhone check of v1 groves on High (480 trees) — the only number that matters for the family world.
+- Per-cell forest RNG, then tune density by eye on the phone.
+## 2026-12-15 — claude5 (COMBAT, after COMBAT-TRACKS)
+
+### What went well / badly
+- **Feeding another lane's system beat building a parallel one.** WORLD's W87–W96 print layer already had grounds, weathering, a ring buffer and the chip; COMBAT-TRACKS was a 93-line table + picker and 4 marked lines. It took one stage instead of a week of duplicate work. The hidden coupling was W93's walker cleanup (keys `a:` not kept this frame are dropped): I only found it by reading the loop. An extension point would have documented it.
+- **The first e2e run failed for a real reason:** most prints were "dry" because two lanes were above the shore band (SHORE.aboveM 0.9). The `__tfTracks` stats (dry / shore / snow counters) told me at once. Every layer should expose counters like these.
+- **"Visible in the DOM" is not "visible on the shot".** The chip passed the assertion but the `tf-cutscene` class hid it in the screenshot. Only looking at the shot caught it — keep the rule.
+- **Full vitest is still ~10 min** (1413 files). Running it in the background while doing e2e and coord saved about 10 min per stage.
+
+### Speed-up ideas
+1. **`registerTrackSource()` in snow-tracks** (WORLD): other lanes register a `(state, cx, cz) => walkers[]`; no marked lines, no hidden key rules.
+2. **A shared `e2e/helpers/beach.ts`**: W93, W96 and COMBAT-TRACKS each copy the same 10-line "find the lake edge nearest camp" search.
+3. **Shot helper option `{ hud: 'hide' | 'show' }`** that also clears `tf-cutscene`, so a "show the chip" shot cannot silently hide it.
+
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-14, session 015UK89S)
+
+- **GFX-14 (cart load) took one code pass.** The cart's frame (bed top, board tops) came straight from builds.ts `makeBoxes('cart')` and buildables.json, and the real `cartLoad`/`hitchCart` commands drove the e2e. The towed-cart case ("does the load follow?") passed first time because the view reads the build every frame instead of caching a position.
+- **One real design fix came from looking at the shot, not from a test**: with several kinds filled layer by layer, the heaviest kind lay hidden under the others, so a mixed cart looked like wood only. Kinds now keep their own section along the bed. Lesson: for "show what is inside", a unit test should assert *visibility from above* (top-most piece per kind), not only counts.
+- **My merge helper hurt two coord PRs before they reached main** (a false marker alarm, then a resolver that dropped another lane's 2 FEEDBACK lines and left a stray `<<<<<<< HEAD`). Nothing broken reached main. The helper now takes upstream's file and re-appends only my own added lines.
+- **The union merge driver duplicates a line edited after the PR was opened** ("(#PR)" → "(#1664)"): both versions survive a rebase. Fix: write the PR number before the first push, or never edit an appended line, only add one.
+
+1. **Number-first PR flow for coord lines**: open the PR as a draft with a placeholder body first, then write HANDOFF with the real number in the first commit. This removes the "(#PR)" edit commit and the union duplicate.
+2. **One `?shots=1` flag (LEAD/Grok)** that hides toasts, PWA hint, quest card and story card at once, and freezes wandering animals near the camera. Four graphics specs in a row needed the same 3 workarounds.
+3. **A "visible-from-camera" assert helper**: project each tagged piece to the screen and check it is in the frame and not behind a known occluder. It would have caught the mixed-cart case without a human look.
