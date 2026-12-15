@@ -1038,3 +1038,19 @@ What cost time
 3. **ITEMS: raise the timeout on the slow items-i10 test** (or split it) so it stops turning main red.
 4. **Next (mine): GFX-QUARRY.** A stone quarry worked into the slope by the Ridge village (a cut face, spoil heap, squared blocks, a sledge and a crane), then a lime kiln and dry-stone field walls.
 >>>>>>> 13da99bae (LIVEOPS: feedback on GFX-WOODCRAFT, claim GFX-QUARRY)
+
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on the rain-puddle series W103–W105 (#1712, #1786, #1798)
+
+### What went well / badly
+- **Three stages, one model.** W103 (v2 road puddles), W104 (splashes + wet prints) and W105 (the v1 family world) took about a day together. Each later stage was cheap because the first one split cleanly into a pure model (sites, wetness, fill), a draw layer and a tiny shared store. W105 needed only a new site picker plus one argument on my existing hook line.
+- **Realism through rules, not art:** where water collects (dips, ruts, never bridges / sand / the lake), how fast it fills (90 s rain, 40 s storm), how long it lasts (5 min) and which hollow fills first. All are unit-tested numbers, so the look stays right on every seed with no hand placement.
+- **The family world was nearly forgotten.** W103/W104 were v2-only, but the family plays v1. Asking "which world does the family see this in?" at claim time would have put v1 first.
+- **Badly: the visual loop is still the slow part** (5 + 3 + 1 shot rounds across the series). The rule that helped most: frame the shot first, send the hero and followers 30 m away, aim the camera past the target.
+
+### Speed-up ideas
+1. **At claim time, write in HANDOFF which world (v1 family / v2) and which screen the owner will see the change on.** Several lanes ship v2-only realism that the family never sees.
+2. **A pure-model + layer + store template** (`docs/world/LAYER-TEMPLATE.md`, I can write it): model.ts (no three, root-tested), layer.ts (instanced, hidden when empty, `?x=0`, `window.__tfX`), store.ts for cross-layer links. New realism layers then start with tests and switches already in place.
+3. **Share v1 data with the map lane:** each realism layer can publish its placements (puddles, paths) as a pure list the map can draw without re-deriving them (as GFX-FIELDS → MAP-REAL-11 did).
+
+### Next fastest steps toward «real»
+- W106 V1-FOOTPATHS (claimed below). The family world has no paths at all, only a soft dirt patch at the camp. Trodden earth footpaths will run from the camp to every village and the lake (routed by the shared pathfinder round water and steep ground), and puddles will prefer them.

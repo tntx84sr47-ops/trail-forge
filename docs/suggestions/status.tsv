@@ -745,3 +745,4 @@ date	id	status	by	target	note
 2026-12-15	CREATURE-SHADOWS	claimed	claude5	COMBAT	every creature and boss gets a soft ground contact shadow (today they cast none and float): sized from the model, offset away from the sun by day, contact-only at night / overcast, smaller and fainter while airborne (ravens, leaps)
 2026-12-15	W105-PUDDLES-V1	done	WORLD		claude3 W105: 23-32 rain puddles on the v1 family world (camp hollows <=14, villages <=5 each), off builds and water, on the drawn ground; W104 splashes + wet prints there too
 2026-12-15	CREATURE-SHADOWS	done	COMBAT		soft ground shadows under every creature and boss: sun-stretched by day, contact at night, fading in the air; 1 draw
+2026-12-15	W106-V1-FOOTPATHS	claimed	WORLD		claude3 W106: trodden earth footpaths on the v1 family world, camp to each village and the lake (draped ribbon on the drawn ground)
