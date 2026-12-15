@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { clothSwing, HOME, homesteadLots, homesteadsOn, laundryOut, lotPoints, lotRing, LOTS } from '../client/src/render/homesteads-model.ts';
+import { beeAt, beesOut, clothSwing, HOME, homesteadLots, homesteadsOn, laundryOut, lotPoints, lotRing, LOTS } from '../client/src/render/homesteads-model.ts';
 import { homeEnv } from '../client/src/render/homesteads-env.ts';
 
 function world(seed: number, mapId: 'moontrail' | 'florida') {
@@ -15,7 +15,7 @@ function world(seed: number, mapId: 'moontrail' | 'florida') {
   return g;
 }
 
-describe('GFX-HOMESTEADS H1: kitchen gardens and washing lines round the villages', () => {
+describe('GFX-HOMESTEADS H1–H2: gardens, washing lines, orchards and bee yards round the villages', () => {
   for (const mapId of ['moontrail', 'florida'] as const) {
     for (const seed of [1, 42, 777]) {
       it(`${mapId} seed ${seed}: each village gets its lots on free ground`, () => {
@@ -54,6 +54,10 @@ describe('GFX-HOMESTEADS H1: kitchen gardens and washing lines round the village
           expect(Math.hypot(l.x + Math.sin(l.yaw) - v.x, l.z + Math.cos(l.yaw) - v.z)).toBeGreaterThan(Math.hypot(l.x - v.x, l.z - v.z));
           for (const o of lots) if (o !== l) expect(Math.hypot(o.x - l.x, o.z - l.z)).toBeGreaterThan(Math.hypot(o.w, o.d) / 2 + Math.hypot(l.w, l.d) / 2 + HOME.gap - 1e-6);
         }
+        // H2: an orchard and a bee yard in most villages; adding them never moved an H1 lot
+        expect(lots.filter((l) => l.kind === 'orchard').length).toBeGreaterThanOrEqual(env.villages.length - 1);
+        expect(lots.filter((l) => l.kind === 'bees').length).toBeGreaterThanOrEqual(env.villages.length - 1);
+        expect(homesteadLots(env, st.seed, LOTS.filter((d) => d.stage === 1))).toEqual(lots.filter((l) => l.stage === 1));
         // deterministic: the same world gives the same lots
         expect(homesteadLots(homeEnv(world(seed, mapId).state)!, seed)).toEqual(lots);
       });
@@ -89,6 +93,27 @@ describe('GFX-HOMESTEADS H1: kitchen gardens and washing lines round the village
     };
     expect(range(1)).toBeGreaterThan(range(0.1) * 2);
     for (let t = 0; t < 20; t += 0.37) expect(Math.abs(clothSwing(1, 1, 0, t, 1, 1))).toBeLessThanOrEqual(1.1);
+  });
+
+  it('H2: bees fly on dry mild days near their hive, low over the flowers', () => {
+    expect(beesOut('clear', 0.5, 0.3)).toBe(true);
+    expect(beesOut('rain', 0.5, 0.3)).toBe(false);
+    expect(beesOut('storm', 0.5, 0.3)).toBe(false);
+    expect(beesOut('clear', 0.1, 0.3)).toBe(false);
+    expect(beesOut('clear', 0.5, 0.95)).toBe(false);
+    let moved = 0;
+    for (let i = 0; i < 24; i++) {
+      let last = beeAt(i, 0, 2.4);
+      for (let t = 0; t < 30; t += 0.25) {
+        const q = beeAt(i, t, 2.4);
+        expect(Math.hypot(q.x, q.z)).toBeLessThan(2.4 + 0.2);
+        expect(q.y).toBeGreaterThan(0.2);
+        expect(q.y).toBeLessThan(1.5);
+        moved += Math.hypot(q.x - last.x, q.z - last.z);
+        last = q;
+      }
+    }
+    expect(moved / 24 / 120).toBeGreaterThan(0.05); // they keep moving
   });
 
   it('?homesteads=0 switches them off', () => {

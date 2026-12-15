@@ -28,6 +28,9 @@ export const LOTS: readonly LotDef[] = [
   { kind: 'garden', w: 8, d: 5.5, stage: 1 },
   { kind: 'washing', w: 7, d: 2.6, stage: 1 },
   { kind: 'garden', w: 6.5, d: 5, stage: 1 },
+  // H2: further round the ring, an orchard (two rows of fruit trees) and a bee yard
+  { kind: 'orchard', w: 15, d: 6.5, stage: 2 },
+  { kind: 'bees', w: 4.6, d: 3, stage: 2 },
 ];
 
 export const HOME = {
@@ -149,6 +152,27 @@ export function homesteadLots(env: HomeEnv, seed: number, defs: readonly LotDef[
 }
 
 /** Laundry is taken in when it rains (a real household does) and at night. */
+/** Bees fly on dry, mild days only (they stay in the hive in rain, wind gusts and the dark). */
+export function beesOut(weather: string, timeOfDay: number, wind: number): boolean {
+  return weather !== 'rain' && weather !== 'storm' && timeOfDay > 0.3 && timeOfDay < 0.75 && wind < 0.85;
+}
+
+/**
+ * Where bee `i` of a hive is at time t (local to the hive mouth): out to a flower patch and back on a loop of its own,
+ * low over the ground (0.3–1.4 m), never more than `range` m away.
+ */
+export function beeAt(i: number, t: number, range: number): { x: number; y: number; z: number } {
+  const k = i * 2.399; // golden-angle spread of the loops
+  const sp = 0.35 + (i % 5) * 0.07;
+  const a = t * sp + k;
+  const r = range * 0.75 * (0.45 + 0.55 * Math.abs(Math.sin(t * sp * 0.5 + k))); // x and z loops together reach 1.22 r at most
+  return {
+    x: Math.cos(a + k) * r + Math.sin(t * 7.3 + k) * 0.08,
+    y: 0.3 + 0.55 * (1 + Math.sin(t * 1.7 + k)) + Math.sin(t * 11 + k) * 0.05,
+    z: Math.sin(a * 1.3 + k) * r * 0.7 + Math.cos(t * 6.1 + k) * 0.08,
+  };
+}
+
 export function laundryOut(weather: string, timeOfDay: number): boolean {
   return weather !== 'rain' && weather !== 'storm' && timeOfDay > 0.27 && timeOfDay < 0.8;
 }
