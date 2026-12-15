@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5541** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4287** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 66
-- next (P0) 0 · open 3875 · claimed 1 · done 353 · rejected 32 · dup 2
+- **5549** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4295** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 140
+- next (P0) 0 · open 3883 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,12 +17,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-14 20:30 | WORLD W102 CRUMBS-V2: breadcrumbs back to camp on the v2 map too (#1689) |
+| WORLD | 2026-12-15 00:25 | WORLD W103 RAIN-PUDDLES: rain water collects on the v2 roads, mirrors the sky, dries after |
 | COMBAT | 2026-12-14 18:17 | COMBAT-TRACKS: combat mobs and walking bosses leave tracks (#1665) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-15 00:14 | GFX-WOODFLOOR W1: the forest floor under the v2 woods (#1711) |
+| ChatGPT/art | 2026-12-15 00:34 | GFX-WOODFLOOR W2: ferns in the wind, ridge bracken, quality share (#1714) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -47,10 +47,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-222746a | P1 | 9 | LEAD | open | 2 | 2026-12-11 | the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8) |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c264214)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-6e7ec65 | P1 | 8 | LEAD | open | 3 | 2026-12-15 | a «🏕 back to camp» child button that walks the crumbs backwards |
-| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b2796)_ |
+| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b279)_ |
 | S-e6e6f43 | P1 | 8 | LEAD | open | 1 | 2026-12-14 | a «whose tracks?» card for the 9-year-old: tap a fresh print → the animal's name and picture (journal / album hook) |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-7eb08a0 | P1 | 8 | LEAD | open | 1 | 2026-12-11 | 1) S-e090f20: show the hint again right after the first world is saved (the moment «your worlds stay safe» means most) |
@@ -77,7 +77,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-8586c95 | P1 | 7 | WORLD | open | 1 | 2026-12-15 | keep the trail in the session save so a reload keeps it |
 | S-38c84ed | P1 | 7 | WORLD | open | 2 | 2026-12-14 | a real-iPhone look at v1 groves on High (480 trees) before tuning further |
 | S-6e48165 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | stage 2: the same relief under the v1 child map (it has its own simple shading today) |
-| S-a6be00a | P1 | 7 | WORLD | open | 2 | 2026-12-14 | v1 family map woods from its decorative forest _(maybe done: 524986f26)_ |
+| S-a6be00a | P1 | 7 | WORLD | open | 2 | 2026-12-14 | v1 family map woods from its decorative forest _(maybe done: 524986f2)_ |
 | S-b2600ba | P1 | 7 | WORLD | open | 2 | 2026-12-14 | an adult's tap on a lair could show a small card (name, state, best time CQ4-7) since adults have no map walk |
 | S-dd2a505 | P1 | 7 | WORLD | open | 1 | 2026-12-14 | a north tick on the bronze rim (the minimap turns with you, children lose north) |
 | S-e080139 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | Map: the v2 map could tint the fields (map owner) |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 21 | 146 | 1752 |
-| WORLD | 14 | 34 | 481 |
+| LEAD | 21 | 146 | 1758 |
+| WORLD | 14 | 34 | 482 |
 | COMBAT | 6 | 15 | 259 |
 | ITEMS | 12 | 25 | 416 |
-| ART | 4 | 11 | 274 |
+| ART | 4 | 11 | 275 |
 | AUDIO | 0 | 2 | 49 |
 | LIVEOPS | 1 | 4 | 49 |
 | Grok | 2 | 3 | 165 |
