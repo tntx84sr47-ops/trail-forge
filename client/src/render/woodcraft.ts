@@ -10,6 +10,7 @@
  * small GPU-animated point cloud per yard in reach). W4: the washing place on the river by each village (the landing
  * with its tub, the line on its forked poles, the washing flapping in the world wind: 3 draws). W5: the fishers' shore
  * on the lake by the lakeside village (an upturned boat on logs, nets drying on a rack, fish drying on a pole: 3 draws).
+ * W6: at dusk and night the burning kilns' vents and chimney glow ember-orange and breathe (one additive point draw).
  * None on Low or battery saver; ?woodcraft=0 off.
  */
 import * as THREE from 'three';
@@ -57,6 +58,42 @@ const CLOTHES = 6;
 /** Washing colours (linear): white linen, faded blue, red, ochre, white, green. */
 const DYES = [[0.85, 0.84, 0.8], [0.22, 0.32, 0.55], [0.55, 0.1, 0.08], [0.6, 0.42, 0.12], [0.8, 0.8, 0.78], [0.2, 0.38, 0.18]];
 
+const GLOW_VERT = /* glsl */ `
+attribute float aPhase;
+uniform float uTime, uPx, uDay;
+varying float vA;
+void main() {
+  vec4 mv = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * mv;
+  float night = 1.0 - smoothstep(0.15, 0.55, uDay);
+  float breathe = 0.65 + 0.35 * sin(uTime * (0.9 + 0.4 * fract(aPhase * 7.0)) + aPhase * 6.2832);
+  vA = night * breathe;
+  gl_PointSize = clamp(uPx * 0.3 / max(0.5, -mv.z), 2.0, 56.0) * (0.8 + 0.4 * breathe);
+}`;
+const GLOW_FRAG = /* glsl */ `
+varying float vA;
+void main() {
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  float a = (1.0 - smoothstep(0.0, 1.0, d)) * vA;
+  if (a < 0.01) discard;
+  gl_FragColor = vec4(vec3(1.0, 0.38, 0.08) * 1.6 * a, a);
+  #include <colorspace_fragment>
+}`;
+
+/** W6: the glowing points of a kiln of radius 1 and height 1 (its shoulder vents and its chimney), local. */
+export function kilnGlowPoints(): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  // kilnGeometry: the vents are ring 3 of 7 (every third of 18 sides), the chimney is the top
+  const t = 3 / 7;
+  const r = Math.cos(t * Math.PI * 0.5) * (1 - 0.06 * t) + 0.04, y = Math.sin(t * Math.PI * 0.5) - 0.05;
+  for (let i = 0; i < 18; i += 3) {
+    const a = (i / 18) * Math.PI * 2;
+    out.push([Math.cos(a) * r * 1.03, y, Math.sin(a) * r * 1.03]);
+  }
+  out.push([0, 0.97, 0]);
+  return out;
+}
+
 const rnd = (i: number): number => {
   const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
   return s - Math.floor(s);
@@ -100,7 +137,7 @@ export class Woodcraft {
   /** For specs (window.__tfWoodcraft). */
   readonly info = {
     on: true, reach: 0, hidden: false, trees: 0, hearths: [] as Hearth[], cuttings: [] as Cutting[], yards: [] as BeeYard[], washes: [] as WashPlace[], shores: [] as FishShore[],
-    shown: { hearths: 0, smoke: 0, cuttings: 0, stumps: 0, yards: 0, bees: 0, washes: 0, clothes: 0, shores: 0 },
+    shown: { hearths: 0, smoke: 0, cuttings: 0, stumps: 0, yards: 0, bees: 0, washes: 0, clothes: 0, shores: 0, glow: 0 },
   };
   private readonly root = new THREE.Group();
   private readonly ground: THREE.Mesh;
@@ -131,6 +168,7 @@ export class Woodcraft {
   private beeGeo: THREE.BufferGeometry | null = null;
   private beeMat: THREE.ShaderMaterial | null = null;
   private readonly beePx = { value: 400 };
+  private readonly glow: THREE.Points;
   private env: WoodEnv | null = null;
   private trees: TreeIndex | null = null;
   private treeSrc: { mesh: THREE.Object3D | null; count: number } = { mesh: null, count: -1 };
@@ -173,6 +211,24 @@ export class Woodcraft {
     this.landing = new THREE.InstancedMesh(landingGeometry(WASH.reach, WASH.width), solid, CAP);
     this.line = new THREE.InstancedMesh(lineGeometry(WASH.lineLen, WASH.lineBack), solid, CAP);
     this.cloth = new THREE.InstancedMesh(clothGeometry(), this.clothMat(), CAP * CLOTHES);
+    this.glow = new THREE.Points(new THREE.BufferGeometry(), new THREE.ShaderMaterial({
+      uniforms: { uTime: fx.time, uPx: this.beePx, uDay: fx.day },
+      vertexShader: GLOW_VERT,
+      fragmentShader: GLOW_FRAG,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }));
+    this.glow.name = 'tf-woodcraft-glow';
+    this.glow.frustumCulled = false;
+    this.glow.renderOrder = 2;
+    this.glow.raycast = () => undefined;
+    const gsize = new THREE.Vector2(), gpx = this.beePx;
+    this.glow.onBeforeRender = (renderer, _s, camera) => {
+      renderer.getDrawingBufferSize(gsize);
+      gpx.value = gsize.y * 0.5 * ((camera as THREE.PerspectiveCamera).projectionMatrix.elements[5] ?? 1.7);
+    };
+    this.root.add(this.glow);
     this.boat = new THREE.InstancedMesh(boatGeometry(), solid, CAP);
     this.nets = new THREE.InstancedMesh(netRackGeometry(), solid, CAP);
     this.fishRack = new THREE.InstancedMesh(fishRackGeometry(), solid, CAP);
@@ -421,6 +477,8 @@ export class Woodcraft {
     this.block.count = nc;
     this.fresh.count = nf;
     let nk = 0, nh = 0, ns = 0, nu = 0, nsm = 0;
+    const gpos: number[] = [], gph: number[] = [];
+    const vents = kilnGlowPoints();
     for (const q of near) {
       const y = h(q.x, q.z);
       const v = 0.9 + 0.2 * q.tint;
@@ -432,6 +490,12 @@ export class Woodcraft {
         this.dummy.updateMatrix();
         this.kiln.setMatrixAt(nk, this.dummy.matrix);
         this.kiln.setColorAt(nk++, this.col.setRGB(v, v, v));
+        const kr = LAYOUT.kilnR * (0.9 + 0.2 * q.tint), kh = LAYOUT.kilnH * (0.9 + 0.2 * q.tint);
+        const c = Math.cos(q.yaw), sn = Math.sin(q.yaw);
+        vents.forEach(([vx, vy, vz], k) => {
+          gpos.push(q.x + (vx * c + vz * sn) * kr, y - 0.05 + vy * kh, q.z + (-vx * sn + vz * c) * kr);
+          gph.push(rnd(q.x + k * 3.7));
+        });
         let sm = this.smokes[nsm];
         if (!sm) {
           sm = createSmokeFx(SMOKE_SCALE, SMOKE_ALPHA);
@@ -466,6 +530,12 @@ export class Woodcraft {
       this.hut.setColorAt(nu++, this.col.setRGB(v, v, v));
     }
     for (let i = nsm; i < this.smokes.length; i++) this.smokes[i]!.visible = false;
+    const gg = new THREE.BufferGeometry();
+    gg.setAttribute('position', new THREE.Float32BufferAttribute(gpos, 3));
+    gg.setAttribute('aPhase', new THREE.Float32BufferAttribute(gph, 1));
+    this.glow.geometry.dispose();
+    this.glow.geometry = gg;
+    this.glow.visible = gpos.length > 0;
     this.kiln.count = nk;
     this.heap.count = nh;
     this.stack.count = ns;
@@ -474,6 +544,6 @@ export class Woodcraft {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
-    this.info.shown = { hearths: near.length, smoke: nsm, cuttings: nearC.length, stumps: nf, yards: nearY.length, bees: nbz, washes: nw, clothes: ncl, shores: nfs };
+    this.info.shown = { hearths: near.length, smoke: nsm, cuttings: nearC.length, stumps: nf, yards: nearY.length, bees: nbz, washes: nw, clothes: ncl, shores: nfs, glow: gpos.length / 3 };
   }
 }

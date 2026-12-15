@@ -13,7 +13,7 @@ type HE = { village: string; x: number; z: number; yaw: number; burning: boolean
 type CU = { village: string; x: number; z: number; yaw: number; stumps: { x: number; z: number }[] };
 type YA = { village: string; x: number; z: number; yaw: number };
 type WA = { village: string; x: number; z: number; yaw: number; surface: number; bank: number };
-type SI = { on: boolean; reach: number; trees: number; hearths: HE[]; cuttings: CU[]; yards: YA[]; washes: WA[]; shores: WA[]; shown: { hearths: number; smoke: number; cuttings: number; stumps: number; yards: number; bees: number; washes: number; clothes: number; shores: number } };
+type SI = { on: boolean; reach: number; trees: number; hearths: HE[]; cuttings: CU[]; yards: YA[]; washes: WA[]; shores: WA[]; shown: { hearths: number; smoke: number; cuttings: number; stumps: number; yards: number; bees: number; washes: number; clothes: number; shores: number; glow: number } };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -143,6 +143,24 @@ test('GFX-WOODCRAFT W5: the fishers\' shore on the lake', async () => {
   const i = await info(page);
   expect(i.shown.shores).toBeGreaterThan(0);
   await page.screenshot({ path: 'docs/shots/liveops-woodcraft-fishers-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-WOODCRAFT W6: a kiln glowing at night', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  await look(page, [0, 0], 2, [10, 0, 10]);
+  await page.waitForFunction(() => (window as unknown as { __tfWoodcraft: SI }).__tfWoodcraft.hearths.length > 0, null, { timeout: 60_000 });
+  const q = [...(await info(page)).hearths].filter((h) => h.burning).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0]!;
+  const y = await hAt(page, q.x, q.z);
+  const a = q.yaw + 2.6;
+  await look(page, [q.x + Math.sin(a) * 9, q.z + Math.cos(a) * 9], 2.2, [q.x, y + 1, q.z]);
+  await page.evaluate(() => { (window as unknown as { __tf: TF }).__tf.state.timeOfDay = 0.95; });
+  await page.waitForTimeout(5000);
+  const i = await info(page);
+  expect(i.shown.glow).toBeGreaterThan(5);
+  await page.screenshot({ path: 'docs/shots/liveops-woodcraft-kiln-night-956x440.png' });
   expect(errors).toEqual([]);
   await browser.close();
 });
