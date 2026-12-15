@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { BANKS, BANKS2, bankThings, boulders, gradeAt, gravelBars, riverAtS, riverbanksOn } from '../client/src/render/riverbanks-model.ts';
+import { BANKS, BANKS2, SHORE, bankThings, lakeShore, boulders, gradeAt, gravelBars, riverAtS, riverbanksOn } from '../client/src/render/riverbanks-model.ts';
 import { bankEnv } from '../client/src/render/riverbanks-env.ts';
 
 function env(seed: number, mapId: 'moontrail' | 'florida' = 'moontrail') {
@@ -77,6 +77,28 @@ describe('GFX-RIVERBANKS R1: boulders, foam and gravel bars in the v2 rivers', (
         expect(e.inLake!(t.x, t.z)).toBe(false);
       }
       expect(bankThings(env(seed))).toEqual(ts);
+    });
+  }
+
+  for (const seed of [1, 42]) {
+    it(`seed ${seed} R3: shingle, stones and driftwood at the lake's real shoreline, none in the river mouths`, () => {
+      const e = env(seed);
+      const L = e.lake!;
+      const { bars, things } = lakeShore(e);
+      expect(bars.length).toBeGreaterThan(3);
+      expect(things.filter((t) => t.kind === 'bankstone').length).toBeGreaterThan(15);
+      expect(things.filter((t) => t.kind === 'snag').length).toBeGreaterThan(2);
+      for (const t of [...bars, ...things]) {
+        const a = Math.atan2(t.z - L.z, t.x - L.x);
+        const shore = L.bank(a)!;
+        const d = Math.hypot(t.x - L.x, t.z - L.z) - shore;
+        expect(d).toBeGreaterThan(-1); // not out in the lake
+        expect(d).toBeLessThan(3); // not up in the meadow
+        for (const r of e.rivers) for (const p of r.pts) expect(Math.hypot(p.x - t.x, p.z - t.z)).toBeGreaterThanOrEqual(r.width / 2 + SHORE.mouthClear);
+        for (const k of e.keep) expect(Math.hypot(k.x - t.x, k.z - t.z)).toBeGreaterThanOrEqual(k.r);
+        expect(e.road(t.x, t.z)).toBe(false);
+      }
+      expect(lakeShore(env(seed))).toEqual({ bars, things });
     });
   }
 

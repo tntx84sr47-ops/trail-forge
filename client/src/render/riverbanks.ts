@@ -4,11 +4,11 @@
  * and whiter where the river falls steeply) — and gravel bars on the inside of their bends. Everything is computed once
  * per world; one InstancedMesh per kind (3 draws) holds what lies within BANKS.reach[quality] of the camera, refilled
  * when the camera has moved a few metres. R2: rush clumps (swaying) along calm water, stones on the banks of fast water,
- * driftwood snags on the outside of the bends (3 more draws). None on Low graphics or battery saver. ?riverbanks=0 off.
+ * driftwood snags on the outside of the bends (3 more draws). R3: shingle, stones and washed-up driftwood round the lake. None on Low graphics or battery saver. ?riverbanks=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
-import { BANKS, bankThings, boulders, gravelBars, riverbanksOn, type BankKind, type BankThing, type Boulder, type GravelBar } from './riverbanks-model.ts';
+import { BANKS, bankThings, lakeShore, boulders, gravelBars, riverbanksOn, type BankKind, type BankThing, type Boulder, type GravelBar } from './riverbanks-model.ts';
 import { bankEnv } from './riverbanks-env.ts';
 import { bankStoneGeometry, barGeometry, boulderGeometry, foamGeometry, rushGeometry, snagGeometry } from './riverbanks-art.ts';
 import { windU } from './wind.ts';
@@ -128,8 +128,9 @@ export class Riverbanks {
       this.key = key;
       const env = bankEnv(st);
       this.info.boulders = env ? boulders(env) : [];
-      this.info.bars = env ? gravelBars(env) : [];
-      this.info.banks = env ? bankThings(env) : [];
+      const shore = env ? lakeShore(env) : { bars: [], things: [] };
+      this.info.bars = env ? [...gravelBars(env), ...shore.bars] : [];
+      this.info.banks = env ? [...bankThings(env), ...shore.things] : [];
       this.last.reach = -1;
     }
     const t = ((st.timeOfDay % 1) + 1) % 1;

@@ -7,6 +7,7 @@ import type { GameState } from '@shared/types.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { waterAt } from '@shared/world/water.ts';
 import { divingStone } from '@shared/world/diving-stone.ts';
+import { bankR } from '@shared/world/croc-shore.ts';
 import { homeEnv } from './homesteads-env.ts';
 import type { BankEnv } from './riverbanks-model.ts';
 
@@ -25,5 +26,6 @@ export function bankEnv(st: GameState): BankEnv | null {
     keep,
     road: (x, z) => !!w.roadAt(x, z),
     inLake: (x, z) => waterAt(c, x, z, 1.3).source === 'lake',
+    lake: { x: c.lake.x, z: c.lake.z, level: c.waterLevel, bank: (a) => bankR({ lake: c.lake, lakeRadius: c.lakeRadius, waterLevel: c.waterLevel, heightAt: c.heightAt }, a) },
   };
 }
