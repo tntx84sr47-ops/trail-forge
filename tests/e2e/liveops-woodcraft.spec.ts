@@ -10,7 +10,8 @@ const VP = { width: 956, height: 440 };
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type HE = { village: string; x: number; z: number; yaw: number; burning: boolean };
-type SI = { on: boolean; reach: number; trees: number; hearths: HE[]; shown: { hearths: number; smoke: number } };
+type CU = { village: string; x: number; z: number; yaw: number; stumps: { x: number; z: number }[] };
+type SI = { on: boolean; reach: number; trees: number; hearths: HE[]; cuttings: CU[]; shown: { hearths: number; smoke: number; cuttings: number; stumps: number } };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -51,7 +52,6 @@ test('GFX-WOODCRAFT W1: a charcoal hearth out of a village', async () => {
   await page.waitForFunction(() => (window as unknown as { __tfWoodcraft: SI }).__tfWoodcraft.hearths.length > 0, null, { timeout: 60_000 });
   const i0 = await info(page);
   expect(i0.trees).toBeGreaterThan(100);
-  console.log('HEARTHS', i0.hearths.length, i0.hearths.filter((q) => q.burning).length);
   const q = [...i0.hearths].filter((h) => h.burning).sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0]!;
   const y = await hAt(page, q.x, q.z);
   // from the side away from the hut and stack, a little up, looking across the kiln
@@ -66,6 +66,26 @@ test('GFX-WOODCRAFT W1: a charcoal hearth out of a village', async () => {
   await look(page, [q.x, q.z], 2, [q.x + 5, y, q.z], 'low');
   await page.waitForTimeout(800);
   expect((await info(page)).reach).toBe(0);
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-WOODCRAFT W2: a woodcutters\' clearing', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  await look(page, [0, 0], 2, [10, 0, 10]);
+  await page.waitForFunction(() => (window as unknown as { __tfWoodcraft: SI }).__tfWoodcraft.cuttings.length > 0, null, { timeout: 60_000 });
+  const i0 = await info(page);
+  const q = [...i0.cuttings].sort((a, b) => b.stumps.length - a.stumps.length || Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0]!;
+  const y = await hAt(page, q.x, q.z);
+  // from the village side, a little up, looking into the clearing
+  const a = q.yaw + Math.PI + 0.5;
+  await look(page, [q.x + Math.sin(a) * 9, q.z + Math.cos(a) * 9], 2.6, [q.x, y + 0.4, q.z]);
+  await page.waitForTimeout(4000);
+  const i = await info(page);
+  expect(i.shown.cuttings).toBeGreaterThan(0);
+  expect(i.shown.stumps).toBeGreaterThan(1);
+  await page.screenshot({ path: 'docs/shots/liveops-woodcraft-cutting-956x440.png' });
   expect(errors).toEqual([]);
   await browser.close();
 });

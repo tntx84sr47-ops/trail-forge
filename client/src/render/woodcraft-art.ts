@@ -6,6 +6,12 @@
  *   off into a ring round it.
  * - stackGeometry: a cordwood stack, billets 1 m long laid across, between end posts (length 1 along x, scaled).
  * - hutGeometry: the charcoal burner's hut, a cone of poles covered in bark slabs with a door gap (about 2.6 m).
+ * W2, the woodcutters' clearing (in metres):
+ * - logPileGeometry: felled trunks stacked in a low pyramid between stakes, 4 m long along x, pale sawn ends.
+ * - sawbuckGeometry: an X-legged sawbuck with a log across it, a half-sawn cut showing pale wood.
+ * - blockGeometry: the chopping block (a thick round of trunk) with split billets scattered round it and a few in a
+ *   leaning heap.
+ * - freshStumpGeometry: a stump cut level, pale sawn top with rings, bark sides (radius 0.3 m, 0.4 m high).
  */
 import * as THREE from 'three';
 import { buf, done, tube, type Buf } from './burns-art.ts';
@@ -128,5 +134,112 @@ export function hutGeometry(): THREE.BufferGeometry {
     b.col.push(...VENT);
   }
   for (let i = 0; i < N; i++) b.idx.push(c, c + 1 + i, c + 1 + ((i + 1) % N));
+  return done(b);
+}
+
+const BARK_F = [0.13, 0.1, 0.07], CUTW = [0.6, 0.48, 0.3], RING = [0.42, 0.32, 0.18];
+
+/** A sawn end disc (pale wood with a darker ring) of a log of radius r centred at c, facing ±dir (a unit axis). */
+function sawnEnd(b: Buf, c: number[], dir: number[], r: number, sides: number): void {
+  const ax = new THREE.Vector3(dir[0], dir[1], dir[2]);
+  const u = Math.abs(ax.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+  const n1 = new THREE.Vector3().crossVectors(ax, u).normalize(), n2 = new THREE.Vector3().crossVectors(ax, n1);
+  const s = b.pos.length / 3;
+  b.pos.push(c[0]!, c[1]!, c[2]!);
+  b.col.push(...CUTW);
+  for (const [rr, col] of [[r * 0.6, CUTW], [r * 0.98, RING]] as const) {
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2, cc = Math.cos(a) * rr, ss = Math.sin(a) * rr;
+      b.pos.push(c[0]! + n1.x * cc + n2.x * ss, c[1]! + n1.y * cc + n2.y * ss, c[2]! + n1.z * cc + n2.z * ss);
+      b.col.push(...col);
+    }
+  }
+  for (let i = 0; i < sides; i++) {
+    const a = s + 1 + i, bb = s + 1 + ((i + 1) % sides);
+    b.idx.push(s, a, bb, s, bb, a);
+    b.idx.push(a, a + sides, bb, bb, a + sides, bb + sides);
+    b.idx.push(a, bb, a + sides, bb, bb + sides, a + sides);
+  }
+}
+
+function log(b: Buf, p0: number[], p1: number[], r: number, k: number): void {
+  const c = BARK_F.map((v) => v * (0.8 + 0.45 * rnd(k)));
+  tube(b, p0, p1, r, r * 0.92, 7, 2, (t, i) => c.map((v) => v * (0.85 + 0.3 * rnd(i * 7 + Math.round(t * 9) + k))), false);
+  const d = [p1[0]! - p0[0]!, p1[1]! - p0[1]!, p1[2]! - p0[2]!];
+  const l = Math.hypot(d[0]!, d[1]!, d[2]!);
+  sawnEnd(b, p0, [-d[0]! / l, -d[1]! / l, -d[2]! / l], r, 7);
+  sawnEnd(b, p1, [d[0]! / l, d[1]! / l, d[2]! / l], r * 0.92, 7);
+}
+
+export function logPileGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  const rows = [4, 3, 2];
+  let k = 0;
+  rows.forEach((n, row) => {
+    for (let i = 0; i < n; i++) {
+      const r = 0.2 + 0.05 * rnd(k * 3);
+      const z = (i - (n - 1) / 2) * 0.46, y = 0.2 + row * 0.38;
+      const j = 0.25 * (rnd(k * 5) - 0.5);
+      log(b, [-2 + j, y, z], [2 + j + 0.2 * rnd(k * 7), y, z], r, k++);
+    }
+  });
+  for (const x of [-1.2, 1.2]) for (const z of [-1.05, 1.05]) tube(b, [x, -0.2, z], [x + 0.05, 1.1, z * 0.92], 0.05, 0.04, 5, 1, () => BARK_D);
+  return done(b);
+}
+
+export function sawbuckGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  // two X frames 1.1 m apart along x; each X from two legs crossing at 0.75 m
+  for (const x of [-0.55, 0.55]) {
+    tube(b, [x, -0.05, -0.5], [x, 1.05, 0.35], 0.045, 0.04, 5, 1, () => BARK_L);
+    tube(b, [x, -0.05, 0.5], [x, 1.05, -0.35], 0.045, 0.04, 5, 1, () => BARK_L);
+  }
+  tube(b, [-0.6, 0.35, 0], [0.6, 0.35, 0], 0.035, 0.035, 5, 1, () => BARK_L);
+  // the log in the crotches, a fresh cut halfway through it
+  log(b, [-1.4, 0.88, 0], [1.6, 0.88, 0], 0.17, 91);
+  const s = b.pos.length / 3;
+  b.pos.push(0.9, 0.95, -0.17, 0.9, 0.95, 0.17, 0.9, 1.06, 0.17, 0.9, 1.06, -0.17);
+  for (let q = 0; q < 4; q++) b.col.push(...CUTW);
+  b.idx.push(s, s + 1, s + 2, s, s + 2, s + 3, s, s + 2, s + 1, s, s + 3, s + 2);
+  // sawdust heap under the cut
+  tube(b, [0.9, -0.02, 0], [0.9, 0.07, 0], 0.35, 0.05, 8, 1, () => CUTW.map((v) => v * 0.8));
+  return done(b);
+}
+
+export function blockGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  // the block: a thick round, sawn top
+  log(b, [0, -0.05, 0], [0, 0.5, 0], 0.32, 7);
+  // a split billet standing on it, ready for the axe
+  const billet = (c: number[], yaw: number, up: boolean, k: number) => {
+    const s = b.pos.length / 3, L = 0.42, w = 0.11;
+    const d = up ? [0, 1, 0] : [Math.cos(yaw), 0.05, Math.sin(yaw)];
+    const side = up ? [Math.cos(yaw), 0, Math.sin(yaw)] : [-Math.sin(yaw), 0, Math.cos(yaw)];
+    const nrm = up ? [-Math.sin(yaw), 0, Math.cos(yaw)] : [0, 1, 0];
+    // a quarter round: the split face (pale) and the bark back, as a wedge prism
+    const pts = [[0, 0], [w, 0], [0, w]];
+    for (const e of [0, L]) for (const [a, c2] of pts) b.pos.push(c[0]! + d[0]! * e + side[0]! * a! + nrm[0]! * c2!, c[1]! + d[1]! * e + side[1]! * a! + nrm[1]! * c2!, c[2]! + d[2]! * e + side[2]! * a! + nrm[2]! * c2!);
+    for (let q = 0; q < 6; q++) b.col.push(...(q % 3 === 1 ? BARK_F : CUTW).map((v) => v * (0.85 + 0.3 * rnd(k + q))));
+    b.idx.push(s, s + 1, s + 2, s + 3, s + 5, s + 4, s, s + 3, s + 1, s + 1, s + 3, s + 4, s + 1, s + 4, s + 2, s + 2, s + 4, s + 5, s + 2, s + 5, s, s, s + 5, s + 3);
+  };
+  billet([-0.05, 0.5, -0.05], 0.4, true, 1);
+  for (let k = 0; k < 14; k++) {
+    const a = rnd(k * 3 + 2) * Math.PI * 2, d = 0.55 + 0.9 * rnd(k * 3 + 3);
+    billet([Math.cos(a) * d, 0.01, Math.sin(a) * d], rnd(k * 3 + 4) * 6.3, false, k * 7);
+  }
+  // a small leaning heap of split wood by the block
+  for (let k = 0; k < 10; k++) billet([0.9 + 0.12 * (k % 4), 0.02 + 0.1 * Math.floor(k / 4), -0.6 + 0.05 * k], 1.5 + 0.2 * rnd(k), false, 50 + k);
+  return done(b);
+}
+
+export function freshStumpGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  tube(b, [0, -0.1, 0], [0, 0.4, 0], 0.34, 0.29, 8, 2, (t, i) => BARK_F.map((v) => v * (0.8 + 0.4 * rnd(i * 5 + t * 7))), false);
+  // flared roots
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2 + 0.5;
+    tube(b, [Math.cos(a) * 0.2, 0.12, Math.sin(a) * 0.2], [Math.cos(a) * 0.62, -0.06, Math.sin(a) * 0.62], 0.1, 0.03, 5, 1, () => BARK_F);
+  }
+  sawnEnd(b, [0, 0.4, 0], [0, 1, 0], 0.29, 8);
   return done(b);
 }

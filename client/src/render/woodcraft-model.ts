@@ -3,7 +3,8 @@
  * charcoal for their smiths: in a clearing of the wood a short walk out of each village stands a charcoal hearth — the
  * earth-covered kiln (a turf dome over a stack of billets, smoking while it chars), a flat black hearth ring round
  * it, a cordwood stack waiting for the next burn and the charcoal burner's bark hut. W1: the working hearths, one or
- * two per village. Placed in an opening of the real trees (the renderer passes windthrow-model's TreeIndex of the
+ * two per village. W2: the woodcutters' clearing nearer each village — log piles of felled trunks, a sawbuck with a
+ * log on it, the chopping block among split firewood and the fresh pale stumps of the trees they took. Placed in an opening of the real trees (the renderer passes windthrow-model's TreeIndex of the
  * standing trees: no tree inside the site, the wood round it). Deterministic per world (seed, village id); decorative
  * only: no collision, nothing saved.
  */
@@ -13,6 +14,7 @@ export interface WoodEnv {
   height(x: number, z: number): number;
   ok(x: number, z: number): boolean;
   density(x: number, z: number): number;
+  region(x: number, z: number): string;
   camp: { x: number; z: number };
   keep?: readonly { x: number; z: number; r: number }[];
   villages: readonly { id: string; x: number; z: number; r: number }[];
@@ -51,6 +53,30 @@ export const LAYOUT = {
   hut: { x: -4.8, z: 2.4 },
 } as const;
 
+/** W2: the woodcutters' clearing, in its own frame: the chopping block at the origin. */
+export const CUT = {
+  perVillage: 1,
+  dMin: 25,
+  dMax: 120,
+  salt: 7001,
+  chipsR: 4.2,
+  /** log piles (x, z, yaw offset), the sawbuck, fresh stumps round the clearing */
+  piles: [[4.6, 1.5, 0], [4.2, -3.2, 0.25]] as const,
+  buck: { x: -3.6, z: 1.6 },
+  stumps: 6,
+  stumpR: [5.5, 8.5] as const,
+} as const;
+
+export interface Cutting {
+  village: string;
+  x: number;
+  z: number;
+  yaw: number;
+  tint: number;
+  /** the fresh stumps (world positions) */
+  stumps: { x: number; z: number; s: number }[];
+}
+
 export interface Hearth {
   village: string;
   x: number;
@@ -86,22 +112,27 @@ export function partAt(h: { x: number; z: number; yaw: number }, lx: number, lz:
   return { x: h.x + lx * c + lz * s, z: h.z - lx * s + lz * c };
 }
 
+const HEARTH_PARTS: readonly (readonly [number, number])[] = [[0, 0], [LAYOUT.stack.x, LAYOUT.stack.z], [LAYOUT.hut.x, LAYOUT.hut.z], [0, LAYOUT.hearthR], [0, -LAYOUT.hearthR]];
+
 /** Is the spot good for a hearth (all its parts on good flat ground, clear of every keep circle and the camp)? */
-export function siteOk(env: WoodEnv, x: number, z: number, yaw: number): boolean {
+export function siteOk(env: WoodEnv, x: number, z: number, yaw: number, parts: readonly (readonly [number, number])[] = HEARTH_PARTS, villageGap: number = WOOD.dMin - 5): boolean {
   if (Math.hypot(x - env.camp.x, z - env.camp.z) < WOOD.campClear) return false;
   if (env.density(x, z) < WOOD.minDensity) return false;
   if ((env.keep ?? []).some((k) => Math.hypot(k.x - x, k.z - z) < k.r + WOOD.siteR)) return false;
-  if (env.villages.some((v) => Math.hypot(v.x - x, v.z - z) < v.r + WOOD.dMin - 5)) return false;
+  if (env.villages.some((v) => Math.hypot(v.x - x, v.z - z) < v.r + villageGap)) return false;
   const h = { x, z, yaw };
-  for (const [lx, lz] of [[0, 0], [LAYOUT.stack.x, LAYOUT.stack.z], [LAYOUT.hut.x, LAYOUT.hut.z], [0, LAYOUT.hearthR], [0, -LAYOUT.hearthR]] as const) {
+  for (const [lx, lz] of parts) {
     const p = partAt(h, lx, lz);
     if (!env.ok(p.x, p.z) || slopeDeg(env, p.x, p.z) > WOOD.maxSlope) return false;
   }
   return true;
 }
 
-/** The hearths of every village. `trees` (optional): the real standing trees (a hearth sits in a clearing of a wood). */
-export function hearths(env: WoodEnv, seed: number, trees?: TreeIndex): Hearth[] {
+/**
+ * The hearths of every village. `trees` (optional): the real standing trees (a hearth sits in a clearing of a wood);
+ * `avoid`: circles to keep clear of (GFX-BURNS' fire scars).
+ */
+export function hearths(env: WoodEnv, seed: number, trees?: TreeIndex, avoid: readonly { x: number; z: number; r?: number }[] = []): Hearth[] {
   const out: Hearth[] = [];
   for (const v of env.villages) {
     const vh = strHash(v.id);
@@ -112,9 +143,43 @@ export function hearths(env: WoodEnv, seed: number, trees?: TreeIndex): Hearth[]
       const x = v.x + Math.sin(a) * d, z = v.z + Math.cos(a) * d;
       const yaw = H(2) * Math.PI * 2;
       if (out.some((o) => Math.hypot(o.x - x, o.z - z) < WOOD.siteR * 4)) continue;
+      if (avoid.some((o) => Math.hypot(o.x - x, o.z - z) < (o.r ?? 0) + WOOD.siteR * 2)) continue;
       if (!siteOk(env, x, z, yaw)) continue;
       if (trees && (trees.near(x, z, WOOD.siteR).length > WOOD.clearTrees || trees.near(x, z, WOOD.woodR).length < WOOD.woodTrees)) continue;
       out.push({ village: v.id, x, z, yaw, burning: H(3) < WOOD.burning, tint: H(4) });
+      got++;
+    }
+  }
+  return out;
+}
+
+/** W2: the woodcutters' clearings, one per village, nearer than the hearths and clear of them. */
+export function cuttings(env: WoodEnv, seed: number, trees?: TreeIndex, avoid: readonly { x: number; z: number; r?: number }[] = []): Cutting[] {
+  const out: Cutting[] = [];
+  for (const v of env.villages) {
+    const vh = strHash(v.id) ^ CUT.salt;
+    for (let n = 0, got = 0; n < WOOD.tries && got < CUT.perVillage; n++) {
+      const H = (k: number) => hash01(seed, vh, n * 16 + k);
+      const a = H(0) * Math.PI * 2, d = v.r + CUT.dMin + (CUT.dMax - CUT.dMin) * H(1);
+      const x = v.x + Math.sin(a) * d, z = v.z + Math.cos(a) * d;
+      // the clearing faces back toward its village (the way the logs go)
+      const yaw = Math.atan2(v.x - x, v.z - z) + (H(2) - 0.5) * 0.8;
+      if (out.some((o) => Math.hypot(o.x - x, o.z - z) < WOOD.siteR * 4)) continue;
+      if (avoid.some((o) => Math.hypot(o.x - x, o.z - z) < (o.r ?? WOOD.siteR * 2) + WOOD.siteR * 2)) continue;
+      if (!siteOk(env, x, z, yaw, [[0, 0], ...CUT.piles.map(([px, pz]) => [px, pz] as const), [CUT.buck.x, CUT.buck.z]], CUT.dMin - 5)) continue;
+      if (trees && (trees.near(x, z, WOOD.siteR).length > WOOD.clearTrees || trees.near(x, z, WOOD.woodR).length < WOOD.woodTrees)) continue;
+      const c: Cutting = { village: v.id, x, z, yaw, tint: H(4), stumps: [] };
+      for (let k = 0; k < CUT.stumps * 3 && c.stumps.length < CUT.stumps; k++) {
+        const sa = H(20 + k) * Math.PI * 2, sd = CUT.stumpR[0] + (CUT.stumpR[1] - CUT.stumpR[0]) * H(40 + k);
+        const sx = x + Math.sin(sa) * sd, sz = z + Math.cos(sa) * sd;
+        if (!env.ok(sx, sz) || (env.keep ?? []).some((kk) => Math.hypot(kk.x - sx, kk.z - sz) < kk.r)) continue;
+        if (trees && trees.near(sx, sz, 1.5).length) continue;
+        if (c.stumps.some((o) => Math.hypot(o.x - sx, o.z - sz) < 2)) continue;
+        // not under a log pile or the sawbuck
+        if ([...CUT.piles.map(([px, pz]) => partAt(c, px, pz)), partAt(c, CUT.buck.x, CUT.buck.z)].some((p) => Math.hypot(p.x - sx, p.z - sz) < 3)) continue;
+        c.stumps.push({ x: sx, z: sz, s: 0.8 + 0.5 * H(60 + k) });
+      }
+      out.push(c);
       got++;
     }
   }
