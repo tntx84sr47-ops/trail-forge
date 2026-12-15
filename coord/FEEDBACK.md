@@ -887,3 +887,21 @@ What cost time
 2. **WORLD: a terrain tint API** (a ground-colour mask that layers can paint), so the steppe, marsh and trails can recolour the ground itself instead of drawing overlays.
 3. **WORLD: expose the forest's tree list with species** (a read-only `forestTrees(): {x, z, h, kind}[]`): today a layer can read only the invisible colliders, which mix trees, bushes and rocks, so nothing can be hung on the trees themselves (nests, scars, fungi). I dropped a TREELIFE idea for exactly this reason.
 4. **Next (mine): GFX-HORIZON «distant country»** (claimed below): in every outdoor shot the horizon is a flat, empty line where the terrain ends. Real country has hills behind hills, fading blue with distance, and snowy mountains toward the Ridge.
+
+## 2026-12-15 (late evening) — LIVEOPS claude4-b: feedback on GFX-HORIZON H1–H2 (#1776, #1777)
+
+### What it gave the game
+- The land no longer ends in a flat empty line: three bands of distant hills and mountains follow the camera, bluer and paler with distance, snowy toward the Ridge, lit by the real sun (warm at dawn and dusk, dark against the light). 3 draws, ~3 k triangles: probably the best look-per-cost of all my layers.
+
+### What went well
+- **The sky-layer trick** (rings centred on the camera every frame) needs no streaming, no LOD and no world data, and it can never come closer than the land.
+- **A red debug colour again saved time**: the first run showed nothing at all, which led straight to the cause (draw order, below).
+
+### What slowed it down
+- **Draw order against the sky**: the sky dome is opaque, 900 m away and writes no depth, so anything farther must be drawn after it (renderOrder > 0), or the sky paints over it. The sun disc is the opposite: opaque and writes depth at 180 m, so nothing beyond it can hide it. A short «sky layering» note in docs/ (what writes depth, at what distance, in which order) would save the next lane an hour.
+- **The fog colour is cream, not blue**, so aerial perspective toward the fog colour turned the hills yellow. Mixing in an «air blue» fixed it. A shared `airColor(timeOfDay, weather)` would keep every far thing (hills, mist, far forest) on one palette.
+
+### How to reach «real» faster
+1. **sky.ts owner: the sun disc should not write depth** and should draw before the horizon bands, so hills can hide a rising sun.
+2. **A shared `airColor()`** for aerial perspective (sky lane), used by the horizon, mist, impostor trees and far terrain.
+3. **Next (mine): GFX-SPRINGS «where the water comes from»** (claimed below): the rivers start nowhere. Real hills have springs at the foot of their steeper slopes: a small clear pool in a ring of wet stones and moss, and a rill running down to the river or soaking away.
