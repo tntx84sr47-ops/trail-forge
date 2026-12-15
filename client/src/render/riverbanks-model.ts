@@ -154,3 +154,74 @@ export function gravelBars(env: BankEnv): GravelBar[] {
   }
   return out;
 }
+
+// ---- R2: the banks ----
+
+export type BankKind = 'rush' | 'bankstone' | 'snag';
+
+export interface BankThing {
+  river: string;
+  kind: BankKind;
+  x: number;
+  z: number;
+  surface: number;
+  /** along the flow (snags lie along it) or a random turn */
+  yaw: number;
+  s: number;
+}
+
+export const BANKS2 = {
+  /** Sample step along each bank (m). */
+  step: 3,
+  /** Rush clumps per sample on a flat, calm reach (fewer where the water runs fast: rushes like slow water). */
+  rushCalm: 0.55,
+  /** Bank stones per sample per unit of gradient (a mountain stream's banks are stony). */
+  stonePerGrade: 6,
+  stoneMax: 0.5,
+  /** One snag (driftwood caught on the outer bank) per bend at most, sharper than this (rad over ±bendSpan). */
+  snagBend: 0.17,
+  snagGap: 35,
+} as const;
+
+/** Rushes and stones along both banks, driftwood snags on the outside of the bends. */
+export function bankThings(env: BankEnv): BankThing[] {
+  const out: BankThing[] = [];
+  for (const r of env.rivers) {
+    const end = r.pts[r.pts.length - 1]!.s;
+    for (let s = BANKS2.step, k = 0; s < end - BANKS2.step; s += BANKS2.step, k++) {
+      const c = riverAtS(r, s);
+      const g = gradeAt(r, s);
+      for (const side of [-1, 1] as const) {
+        const u = hash01(r.id, k * 11 + (side > 0 ? 1 : 2));
+        const pRush = BANKS2.rushCalm * Math.max(0, 1 - g * 10);
+        const pStone = Math.min(BANKS2.stoneMax, g * BANKS2.stonePerGrade);
+        const kind: BankKind | null = u < pRush ? 'rush' : u < pRush + pStone ? 'bankstone' : null;
+        if (!kind) continue;
+        // at the water's edge: rushes stand a little into the shallows, stones lie on the bank line
+        const off = r.width / 2 + (kind === 'rush' ? -0.4 : 0.1) + hash01(r.id, k * 11 + 3 + side) * 0.9;
+        const x = c.x + c.tz * off * side, z = c.z - c.tx * off * side;
+        if (!clearOf(env, r, x, z, 0.8)) continue;
+        out.push({ river: r.id, kind, x, z, surface: c.surface, yaw: hash01(r.id, k * 11 + 6) * Math.PI * 2, s: 0.75 + 0.5 * hash01(r.id, k * 11 + 7) });
+      }
+    }
+    // snags: driftwood caught on the outside of a bend, where the current throws it
+    const p = r.pts;
+    let lastS = -Infinity;
+    for (let i = BANKS.bendSpan; i + BANKS.bendSpan < p.length; i++) {
+      const a = p[i - BANKS.bendSpan]!, m = p[i]!, b = p[i + BANKS.bendSpan]!;
+      let turn = Math.atan2(b.x - m.x, b.z - m.z) - Math.atan2(m.x - a.x, m.z - a.z);
+      while (turn > Math.PI) turn -= Math.PI * 2;
+      while (turn < -Math.PI) turn += Math.PI * 2;
+      if (Math.abs(turn) < BANKS2.snagBend || m.s - lastS < BANKS2.snagGap) continue;
+      const c = riverAtS(r, m.s);
+      const side = turn > 0 ? -1 : 1; // the outside: away from the inside (see gravelBars)
+      const off = r.width / 2 - 0.3;
+      const x = c.x + c.tz * off * side, z = c.z - c.tx * off * side;
+      if (!clearOf(env, r, x, z, 2.5)) continue;
+      // lying roughly along the flow, its root end up on the bank
+      out.push({ river: r.id, kind: 'snag', x, z, surface: c.surface, yaw: Math.atan2(c.tx, c.tz) + (hash01(r.id, i * 5 + 9) - 0.5) * 0.6, s: 1.1 + 0.4 * hash01(r.id, i * 5 + 8) });
+      lastS = m.s;
+    }
+  }
+  return out;
+}
