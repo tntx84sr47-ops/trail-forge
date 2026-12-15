@@ -4,14 +4,17 @@
  * one): the earth-covered kiln smoking while it chars (or, when cold, opened into a black heap of charcoal), the black
  * hearth ring round it, a cordwood stack and the charcoal burner's bark hut. Built once per world (and when the
  * standing trees change); drawn within WOOD.reach[quality]: 5 instanced/draped draws plus one smoke draw per burning
- * kiln in reach (the campfire's smoke, larger). None on Low or battery saver; ?woodcraft=0 off.
+ * kiln in reach (the campfire's smoke, larger). W2: the woodcutters' clearing nearer each village (log piles, a
+ * sawbuck with a log, the chopping block in split wood, fresh pale stumps, wood chips on the ground): 5 draws.
+ * None on Low or battery saver; ?woodcraft=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
 import { TreeIndex } from './windthrow-model.ts';
-import { LAYOUT, WOOD, hearths, partAt, woodcraftOn, type Hearth, type WoodEnv } from './woodcraft-model.ts';
+import { burns } from './burns-model.ts';
+import { CUT, LAYOUT, WOOD, cuttings, hearths, partAt, woodcraftOn, type Cutting, type Hearth, type WoodEnv } from './woodcraft-model.ts';
 import { woodEnv } from './woodcraft-env.ts';
-import { hutGeometry, kilnGeometry, stackGeometry } from './woodcraft-art.ts';
+import { blockGeometry, freshStumpGeometry, hutGeometry, kilnGeometry, logPileGeometry, sawbuckGeometry, stackGeometry } from './woodcraft-art.ts';
 import { createSmokeFx } from './campfire-fx.ts';
 
 const CAP = 24;
@@ -25,9 +28,8 @@ const rnd = (i: number): number => {
 };
 
 /** The draped black hearth rings (and the trodden ground out to the hut and the stack): colour with alpha. */
-export function hearthGroundGeometry(list: readonly Hearth[], h: (x: number, z: number) => number): THREE.BufferGeometry {
+export function hearthGroundGeometry(list: readonly { x: number; z: number; yaw: number }[], h: (x: number, z: number) => number, R: number = LAYOUT.hearthR, coal = [0.012, 0.011, 0.01], soil = [0.06, 0.045, 0.03]): THREE.BufferGeometry {
   const pos: number[] = [], col: number[] = [], idx: number[] = [];
-  const coal = [0.012, 0.011, 0.01], soil = [0.06, 0.045, 0.03];
   const NS = 32, RINGS = 6;
   list.forEach((hh, hi) => {
     const base = pos.length / 3;
@@ -38,7 +40,7 @@ export function hearthGroundGeometry(list: readonly Hearth[], h: (x: number, z: 
       const t = j / RINGS;
       // the ring reaches out a little toward the hut and the stack (trodden, dusted with coal)
       const toward = Math.max(0, Math.cos(a - Math.PI / 2 - hh.yaw)) ** 4 * 0.5 + Math.max(0, Math.cos(a + Math.PI / 2 - hh.yaw)) ** 4 * 0.45;
-      const rr = LAYOUT.hearthR * (t * 1.35) * (1 + toward * t) * (j === RINGS ? 1 : 0.92 + 0.16 * rnd(hi * 97 + j * 13 + i));
+      const rr = R * (t * 1.35) * (1 + toward * t) * (j === RINGS ? 1 : 0.92 + 0.16 * rnd(hi * 97 + j * 13 + i));
       const x = hh.x + Math.sin(a) * rr, z = hh.z + Math.cos(a) * rr;
       pos.push(x, h(x, z) + 0.08, z);
       const e = Math.max(0, (t - 0.55) / 0.45);
@@ -62,7 +64,7 @@ export function hearthGroundGeometry(list: readonly Hearth[], h: (x: number, z: 
 export class Woodcraft {
   /** For specs (window.__tfWoodcraft). */
   readonly info = {
-    on: true, reach: 0, hidden: false, trees: 0, hearths: [] as Hearth[], shown: { hearths: 0, smoke: 0 },
+    on: true, reach: 0, hidden: false, trees: 0, hearths: [] as Hearth[], cuttings: [] as Cutting[], shown: { hearths: 0, smoke: 0, cuttings: 0, stumps: 0 },
   };
   private readonly root = new THREE.Group();
   private readonly ground: THREE.Mesh;
@@ -71,6 +73,12 @@ export class Woodcraft {
   private readonly stack: THREE.InstancedMesh;
   private readonly hut: THREE.InstancedMesh;
   private readonly smokes: THREE.Points[] = [];
+  private readonly chips: THREE.Mesh;
+  private readonly pile: THREE.InstancedMesh;
+  private readonly buck: THREE.InstancedMesh;
+  private readonly block: THREE.InstancedMesh;
+  private readonly fresh: THREE.InstancedMesh;
+  private cuts: Cutting[] = [];
   private env: WoodEnv | null = null;
   private trees: TreeIndex | null = null;
   private treeSrc: { mesh: THREE.Object3D | null; count: number } = { mesh: null, count: -1 };
@@ -93,12 +101,21 @@ export class Woodcraft {
     this.ground.receiveShadow = true;
     this.ground.raycast = () => undefined;
     this.root.add(this.ground);
+    this.chips = new THREE.Mesh(new THREE.BufferGeometry(), groundMat);
+    this.chips.renderOrder = -1;
+    this.chips.receiveShadow = true;
+    this.chips.raycast = () => undefined;
+    this.root.add(this.chips);
     const solid = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
     this.kiln = new THREE.InstancedMesh(kilnGeometry(false), solid, CAP);
     this.heap = new THREE.InstancedMesh(kilnGeometry(true), solid, CAP);
     this.stack = new THREE.InstancedMesh(stackGeometry(), solid, CAP);
     this.hut = new THREE.InstancedMesh(hutGeometry(), solid, CAP);
-    for (const m of [this.kiln, this.heap, this.stack, this.hut]) {
+    this.pile = new THREE.InstancedMesh(logPileGeometry(), solid, CAP * 2);
+    this.buck = new THREE.InstancedMesh(sawbuckGeometry(), solid, CAP);
+    this.block = new THREE.InstancedMesh(blockGeometry(), solid, CAP);
+    this.fresh = new THREE.InstancedMesh(freshStumpGeometry(), solid, CAP * CUT.stumps);
+    for (const m of [this.kiln, this.heap, this.stack, this.hut, this.pile, this.buck, this.block, this.fresh]) {
       m.count = 0;
       m.frustumCulled = false;
       m.raycast = () => undefined;
@@ -124,8 +141,12 @@ export class Woodcraft {
     }
     this.syncTrees();
     if (this.env && this.trees && !this.list) {
-      this.list = hearths(this.env, this.seed, this.trees);
+      // keep clear of the fire scars (GFX-BURNS places them with the same ground rules and trees)
+      const scars = burns(this.env, this.seed, this.trees).map((b) => ({ x: b.x, z: b.z, r: b.r * 1.3 }));
+      this.list = hearths(this.env, this.seed, this.trees, scars);
       this.info.hearths = this.list;
+      this.cuts = cuttings(this.env, this.seed, this.trees, [...this.list, ...scars]);
+      this.info.cuttings = this.cuts;
     }
     const reach = this.list && !st.batterySaver && !this.info.hidden ? WOOD.reach[st.quality] ?? 0 : 0;
     this.info.reach = reach;
@@ -154,11 +175,51 @@ export class Woodcraft {
   private refill(game: Game, cam: THREE.Vector3, reach: number): void {
     const h = (x: number, z: number) => game.heightAt(x, z);
     const near = (this.list ?? []).filter((q) => Math.hypot(q.x - cam.x, q.z - cam.z) <= reach).slice(0, CAP);
-    const sk = near.map((q) => `${q.x.toFixed(1)},${q.z.toFixed(1)}`).join('|');
+    const nearC = this.cuts.filter((q) => Math.hypot(q.x - cam.x, q.z - cam.z) <= reach).slice(0, CAP);
+    const sk = [...near, ...nearC].map((q) => `${q.x.toFixed(1)},${q.z.toFixed(1)}`).join('|');
     if (sk === this.shownKey) return;
     this.shownKey = sk;
     this.ground.geometry.dispose();
     this.ground.geometry = hearthGroundGeometry(near, h);
+    this.chips.geometry.dispose();
+    this.chips.geometry = hearthGroundGeometry(nearC, h, CUT.chipsR, [0.2, 0.15, 0.085], [0.07, 0.05, 0.03]);
+    let np = 0, nb = 0, nc = 0, nf = 0;
+    for (const q of nearC) {
+      const v = 0.9 + 0.2 * q.tint;
+      for (const [px, pz, py] of CUT.piles) {
+        const p = partAt(q, px, pz);
+        this.dummy.position.set(p.x, Math.min(h(p.x, p.z), h(p.x + 1.5, p.z), h(p.x - 1.5, p.z)) - 0.06, p.z);
+        this.dummy.rotation.set(0, q.yaw + Math.PI / 2 + py, 0);
+        this.dummy.scale.setScalar(0.9 + 0.2 * q.tint);
+        this.dummy.updateMatrix();
+        this.pile.setMatrixAt(np, this.dummy.matrix);
+        this.pile.setColorAt(np++, this.col.setRGB(v, v, v));
+      }
+      const bp = partAt(q, CUT.buck.x, CUT.buck.z);
+      this.dummy.position.set(bp.x, h(bp.x, bp.z) - 0.03, bp.z);
+      this.dummy.rotation.set(0, q.yaw + 0.3, 0);
+      this.dummy.scale.setScalar(1);
+      this.dummy.updateMatrix();
+      this.buck.setMatrixAt(nb, this.dummy.matrix);
+      this.buck.setColorAt(nb++, this.col.setRGB(v, v, v));
+      this.dummy.position.set(q.x, h(q.x, q.z) - 0.03, q.z);
+      this.dummy.rotation.set(0, q.yaw, 0);
+      this.dummy.updateMatrix();
+      this.block.setMatrixAt(nc, this.dummy.matrix);
+      this.block.setColorAt(nc++, this.col.setRGB(v, v, v));
+      for (const st of q.stumps) {
+        this.dummy.position.set(st.x, h(st.x, st.z) - 0.05, st.z);
+        this.dummy.rotation.set(0, st.x * 1.7, 0);
+        this.dummy.scale.set(st.s, 0.8 + 0.4 * st.s, st.s);
+        this.dummy.updateMatrix();
+        this.fresh.setMatrixAt(nf, this.dummy.matrix);
+        this.fresh.setColorAt(nf++, this.col.setRGB(v, v, v));
+      }
+    }
+    this.pile.count = np;
+    this.buck.count = nb;
+    this.block.count = nc;
+    this.fresh.count = nf;
     let nk = 0, nh = 0, ns = 0, nu = 0, nsm = 0;
     for (const q of near) {
       const y = h(q.x, q.z);
@@ -209,10 +270,10 @@ export class Woodcraft {
     this.heap.count = nh;
     this.stack.count = ns;
     this.hut.count = nu;
-    for (const m of [this.kiln, this.heap, this.stack, this.hut]) {
+    for (const m of [this.kiln, this.heap, this.stack, this.hut, this.pile, this.buck, this.block, this.fresh]) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
-    this.info.shown = { hearths: near.length, smoke: nsm };
+    this.info.shown = { hearths: near.length, smoke: nsm, cuttings: nearC.length, stumps: nf };
   }
 }
