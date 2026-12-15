@@ -88,3 +88,46 @@ export function rockTint(t: number, out: THREE.Color): THREE.Color {
   const v = 0.88 + 0.24 * t;
   return out.setRGB(v * (1 + (t - 0.5) * 0.06), v, v * (1 - (t - 0.5) * 0.06));
 }
+
+/**
+ * C2: the scree apron under a crag: a unit disc (radius 1 in x and z, the fall line along +z) of grey gravel whose
+ * alpha fades out at the rim, thicker (more opaque, coarser grey) at the crag end; laid on the slope plane.
+ */
+export function apronGeometry(): THREE.BufferGeometry {
+  const rings = 6, seg = 24;
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const g0 = new THREE.Color(0x8e8a82), g1 = new THREE.Color(0x6f6c66), g2 = new THREE.Color(0xa7a296);
+  const c = new THREE.Color();
+  pos.push(0, 0, 0);
+  c.copy(g0);
+  col.push(c.r, c.g, c.b, 0.85);
+  for (let r = 1; r <= rings; r++) {
+    for (let i = 0; i < seg; i++) {
+      const a = (i / seg) * Math.PI * 2;
+      const wob = 1 + 0.12 * Math.sin(a * 3 + r) + 0.08 * Math.sin(a * 7);
+      const rr = (r / rings) * wob;
+      const x = Math.sin(a) * rr, z = Math.cos(a) * rr;
+      pos.push(x, 0, z);
+      // nearly one grey: per-vertex contrast in a fan reads as spokes
+      const h = hash(i, r, 3);
+      c.copy(g0).lerp(h < 0.5 ? g1 : g2, 0.12 + 0.1 * Math.abs(h - 0.5));
+      // the crag end (−z) is denser, the toe fades
+      const fade = Math.max(0, 1 - (r / rings) ** 2.2) * (0.75 + 0.25 * Math.max(0, -z));
+      col.push(c.r, c.g, c.b, Math.min(0.9, fade));
+    }
+  }
+  for (let i = 0; i < seg; i++) idx.push(0, 1 + i, 1 + ((i + 1) % seg));
+  for (let r = 1; r < rings; r++) {
+    const a0 = 1 + (r - 1) * seg, a1 = 1 + r * seg;
+    for (let i = 0; i < seg; i++) {
+      const j = (i + 1) % seg;
+      idx.push(a0 + i, a1 + i, a1 + j, a0 + i, a1 + j, a0 + j);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
