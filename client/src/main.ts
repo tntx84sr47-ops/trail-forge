@@ -179,6 +179,7 @@ import { CaravanView } from './world/caravan-view.ts'; // ==== ITEMS ==== GFX-13
 import { CartLoad } from './world/cart-load.ts'; // ==== ITEMS ==== GFX-14 the cart shows its load
 import { BuildDamage } from './world/build-damage.ts'; // ==== ITEMS ==== GFX-18 damaged buildings show it
 import { WorkTrace } from './world/work-trace.ts'; // ==== ITEMS ==== GFX-21 work leaves a trace
+import { ItemMoment } from './fx/item-moment.ts'; // ==== ITEMS ==== GFX-22 item moments in the world
 import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 import { GearWear } from './actors/gear-wear.ts'; // ==== ITEMS ==== GFX-16 worn gear shows its wear
 import { RemoteHeld } from './net/remote-held.ts'; // ==== ITEMS ==== GFX-17 other members' tools and wear
@@ -616,6 +617,7 @@ const caravanView = new CaravanView(scene); // ==== ITEMS ==== GFX-13: village c
 const cartLoad = new CartLoad(scene); // ==== ITEMS ==== GFX-14: the cart's goods lie in its bed (1 merged mesh, ?load=0 off)
 const buildDamage = new BuildDamage(scene); // ==== ITEMS ==== GFX-18: weathering / cracks / holes over damaged pieces (≤3 instanced draws, ?bdamage=0 off)
 const workTrace = new WorkTrace(scene); // ==== ITEMS ==== GFX-21: chips / flakes / stems around worked nodes (≤3 instanced draws, ?worktrace=0 off)
+const itemMoment = new ItemMoment(scene, () => character?.root); // ==== ITEMS ==== GFX-22: repair glint + sparks, break chips + puff at the hands (?itemfx=0 off)
 const heldLook = new HeldLook(); // ==== ITEMS ==== GFX-15: the held tool's metal shows its grade and wear (?toollook=0 off)
 const gearWear = new GearWear(); // ==== ITEMS ==== GFX-16: worn gear fades / scuffs / rusts with its condition (?gearwear=0 off)
 const remoteHeld = new RemoteHeld(); // ==== ITEMS ==== GFX-17: other members hold their real tool; their tools and gear show grade and wear (?remoteheld=0 off)
@@ -1501,6 +1503,7 @@ function frame(now: number) {
     if (ev.type === 'toast') hud.toast(ev.key, ev.args);
     if (ev.type === 'capture') hud.setScore(game.state.captureScore);
     actionFx.handle(ev, game);
+    itemMoment.handle(ev, game.state.activeId, (k, x, y, z, n) => actionFx.burst(k, x, y, z, n)); // ==== ITEMS ==== GFX-22
     craftReveal(ev as never); // ==== LEAD ==== CRAFT-2 crafted item moment
     storyWorld.handle(ev);
     rockBurst.handle(ev, (x, z) => game.state.resources.find((r) => r.hp <= 0 && Math.hypot(r.x - x, r.z - z) < 0.5)?.id ?? null); // ==== WORLD ==== W-C3b
@@ -1833,6 +1836,7 @@ function frame(now: number) {
   sfx.master = game.state.audio.master;
   sfx.muted = game.state.audio.muted;
   actionFx.update(dt, game, character.poser, renderer.info.render.calls);
+  itemMoment.update(dt); // ==== ITEMS ==== GFX-22
   mobRender.update(game.state, dt, camRig.camera);
   craftFocusUi(game); // ==== LEAD ==== CRAFT-2 6 focus ring
   bossRender.update(game.state, dt, camRig.camera);
