@@ -128,3 +128,58 @@ export function puddleSize(p: PuddleSite, fill: number): { a: number; c: number 
   const k = Math.sqrt(fill);
   return { a: p.ra * k, c: p.rc * k };
 }
+
+/** W105 PUDDLES-V1: the family's v1 world has no road model — puddles collect in the low, flat hollows of the trodden
+ *  ground round the camp and inside the villages instead. */
+export const PUDDLE_V1 = {
+  /** Candidate grid step (m) and probe radius for the dip / slope. */
+  gridM: 4,
+  probeM: 2.5,
+  /** Round the camp this far; inside a village its radius (default when unknown). */
+  campR: 60,
+  villageR: 28,
+  /** How many at most: round the camp, per village. */
+  camp: 14,
+  village: 5,
+  /** Keep off the lake: ground at least this far above the water level (m). */
+  aboveWaterM: 0.35,
+  maxSlope: 0.06,
+} as const;
+
+export function puddleSitesV1(c: HeightContext, seed: number, villages: readonly { x: number; z: number; r?: number }[]): PuddleSite[] {
+  const out: PuddleSite[] = [];
+  const areas = [{ x: c.camp.x, z: c.camp.z, r: PUDDLE_V1.campR, n: PUDDLE_V1.camp }, ...villages.map((v) => ({ x: v.x, z: v.z, r: v.r ?? PUDDLE_V1.villageR, n: PUDDLE_V1.village }))];
+  let ai = 0;
+  for (const ar of areas) {
+    ai++;
+    const cands: { s: PuddleSite; score: number }[] = [];
+    const g = PUDDLE_V1.gridM, pr = PUDDLE_V1.probeM;
+    for (let gx = -ar.r; gx <= ar.r; gx += g) {
+      for (let gz = -ar.r; gz <= ar.r; gz += g) {
+        if (gx * gx + gz * gz > ar.r * ar.r) continue;
+        const h1 = hash01(Math.round(gx * 7 + ai * 1009), Math.round(gz * 13) + seed);
+        const x = ar.x + gx + (h1 - 0.5) * g * 0.8, z = ar.z + gz + (hash01(Math.round(gz * 11 + ai), Math.round(gx * 5) + seed + 3) - 0.5) * g * 0.8;
+        if (Math.hypot(x - c.camp.x, z - c.camp.z) < 4) continue; // not in the fire
+        const y = c.heightAt(x, z);
+        if (y < c.waterLevel + PUDDLE_V1.aboveWaterM) continue;
+        const ya = c.heightAt(x + pr, z), yb = c.heightAt(x - pr, z), yc = c.heightAt(x, z + pr), yd = c.heightAt(x, z - pr);
+        const dip = (ya + yb + yc + yd) / 4 - y;
+        const slope = Math.max(Math.abs(ya - yb), Math.abs(yc - yd)) / (2 * pr);
+        if (dip < PUDDLE.minDip || slope > PUDDLE_V1.maxSlope) continue;
+        const r = PUDDLE.r[0] + (PUDDLE.r[1] - PUDDLE.r[0]) * hash01(Math.round(x * 3), Math.round(z * 3) + seed);
+        const stretch = 1 + 0.6 * h1;
+        const t = Math.max(0.02, Math.min(0.6, 0.32 - dip * 12 + slope * 3 + (h1 - 0.5) * 0.2));
+        cands.push({ s: { x, z, y, ra: r * Math.sqrt(stretch), rc: r / Math.sqrt(stretch), yaw: h1 * Math.PI * 2, t }, score: dip * 40 - slope * 6 + h1 * 0.15 });
+      }
+    }
+    cands.sort((p, q) => q.score - p.score);
+    let took = 0;
+    for (const cd of cands) {
+      if (took >= ar.n) break;
+      if (out.some((q) => Math.hypot(q.x - cd.s.x, q.z - cd.s.z) < PUDDLE.spacingM)) continue;
+      out.push(cd.s);
+      took++;
+    }
+  }
+  return out;
+}

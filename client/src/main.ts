@@ -1910,7 +1910,7 @@ function frame(now: number) {
   boatView.update(game.state, game.waterLevel, 1 / 60); boatUi.update(game); // ==== WORLD ==== WQ3 B1
   tracksChip.update(game); // ==== WORLD ==== W96 TRACKS-CHIP
   snowTracks.update(game, camRig.camera, dt, terrain); // ==== WORLD ==== W87 SNOW-TRACKS + W88 shores (prints on the drawn ground)
-  puddles.update(game, camRig.camera, dt, scene); // ==== WORLD ==== W103 RAIN-PUDDLES
+  puddles.update(game, camRig.camera, dt, scene, terrain); // ==== WORLD ==== W103 RAIN-PUDDLES (+ W105 v1 on the drawn ground)
   roadsideView.update(game); roadsideUi.update(game); // ==== WORLD ==== WQ4 A2 roadside sights
   findsView.update(game); findsUi.update(game); // ==== WORLD ==== T-33 T33a region finds
   travellerView.update(game, dt); travellerUi.update(game); // ==== WORLD ==== WQ4 A3 road travellers, A4 talk
