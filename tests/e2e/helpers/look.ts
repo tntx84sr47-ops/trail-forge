@@ -84,3 +84,20 @@ export function freeView(page: Page, at: { x: number; y: number; z: number }, di
 export function hideOneOffs(page: Page) {
   return page.addStyleTag({ content: '#toast,#toastStack,.toast-item,#pwaHint{display:none!important}' });
 }
+
+/**
+ * Points the free camera at the hero, `dist` m away along (-sin yaw, -cos yaw) plus `side` m across, eye at `eyeUp`,
+ * aimed at `aimUp` above the feet: gear / held-item close-ups (GFX-15/16). NOTE: the hero's yaw follows the camera, so
+ * this frames the hero's back three-quarter, not the face.
+ */
+export function heroFront(page: Page, dist = 2.2, eyeUp = 1.5, aimUp = 1.0, side = 0.6) {
+  return page.evaluate(
+    ([d, eu, au, sd]) => {
+      const tf = (window as unknown as { __tf: { state: { player: { position: { x: number; y: number; z: number }; yaw?: number } }; camAt(e: number[], t: number[]): void } }).__tf;
+      const p = tf.state.player.position, y = tf.state.player.yaw ?? 0;
+      const fx = -Math.sin(y), fz = -Math.cos(y);
+      tf.camAt([p.x + fx * d + fz * sd, p.y + eu, p.z + fz * d - fx * sd], [p.x, p.y + au, p.z]);
+    },
+    [dist, eyeUp, aimUp, side] as const,
+  );
+}

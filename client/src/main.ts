@@ -172,6 +172,7 @@ import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-1
 import { CaravanView } from './world/caravan-view.ts'; // ==== ITEMS ==== GFX-13 village caravans
 import { CartLoad } from './world/cart-load.ts'; // ==== ITEMS ==== GFX-14 the cart shows its load
 import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
+import { GearWear } from './actors/gear-wear.ts'; // ==== ITEMS ==== GFX-16 worn gear shows its wear
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -599,6 +600,7 @@ const remotePacks = new RemotePacks(); // ==== ITEMS ==== GFX-11: other players'
 const caravanView = new CaravanView(scene); // ==== ITEMS ==== GFX-13: village caravans walk the world (?caravans=0 off)
 const cartLoad = new CartLoad(scene); // ==== ITEMS ==== GFX-14: the cart's goods lie in its bed (1 merged mesh, ?load=0 off)
 const heldLook = new HeldLook(); // ==== ITEMS ==== GFX-15: the held tool's metal shows its grade and wear (?toollook=0 off)
+const gearWear = new GearWear(); // ==== ITEMS ==== GFX-16: worn gear fades / scuffs / rusts with its condition (?gearwear=0 off)
 const storyWorld = createStoryWorld(scene, game);
 /** Test API (P2): window.__tf — state / command / sceneInfo */
 function refreshTfApi() {
@@ -1588,6 +1590,7 @@ function frame(now: number) {
       adam.wearGear?.(eq, grades);
     }
   }
+  gearWear.update([character.root, jacq.root, adam.root], game.state); // ==== ITEMS ==== GFX-16
   // ==== L2 review: local full-rig cast only, actual simulation positions, no root or gameplay changes ====
   if (cinematicOwnsSpeech()) {
     const cast: CinematicActor[] = [];
