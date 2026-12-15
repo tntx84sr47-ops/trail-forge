@@ -22,13 +22,13 @@ function shadowMaterial(): THREE.MeshBasicMaterial {
     for (let x = 0; x < n; x++) {
       const r = Math.hypot(x - (n - 1) / 2, y - (n - 1) / 2) / ((n - 1) / 2);
       const a = Math.max(0, 1 - r);
-      data.set([0, 0, 0, Math.round(255 * a * a * 0.9)], (y * n + x) * 4);
+      data.set([0, 0, 0, Math.round(255 * Math.pow(a, 1.4))], (y * n + x) * 4);
     }
   const tex = new THREE.DataTexture(data, n, n, THREE.RGBAFormat);
   tex.needsUpdate = true;
   tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.LinearFilter;
-  shadowMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  shadowMat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.8, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
   return shadowMat;
 }
 

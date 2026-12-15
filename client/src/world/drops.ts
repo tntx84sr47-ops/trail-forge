@@ -87,7 +87,7 @@ export class DropRender {
         else v.position.lerp(TMP.set(d.x, d.y + (pd.rest && !v.userData.still ? Math.sin(time * 3 + d.x) * 0.04 : 0), d.z), 0.5);
         v.rotation.y = pd.rest ? (v.userData.still ? 0 : time * 0.6 + d.z) : v.rotation.y + 0.25; // GFX-19: an item lies still
         v.scale.setScalar(1);
-        if (pd.rest && v.userData.landAt === undefined) v.userData.landAt = time; // GFX-20
+        if (!pd.rest) v.userData.flew = true; else if (v.userData.landAt === undefined) v.userData.landAt = v.userData.flew ? time : -1e9; // GFX-20: seen in the air = just landed
         if (v.userData.still) tipOver(v, v.userData.landAt === undefined ? null : time - (v.userData.landAt as number));
         continue;
       }
