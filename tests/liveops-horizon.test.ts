@@ -4,7 +4,7 @@
  * only on the far ring's high crests, and fade more with distance, at their foot and in fog.
  */
 import { describe, expect, it } from 'vitest';
-import { HORIZON, RINGS, elevationDeg, hazeAt, horizonOn, ridgeAngle, ridgeHeight } from '../client/src/render/horizon-model.ts';
+import { HORIZON, RINGS, elevationDeg, sunOnBand, hazeAt, horizonOn, ridgeAngle, ridgeHeight } from '../client/src/render/horizon-model.ts';
 
 describe('GFX-HORIZON H1: distant country', () => {
   const ra = ridgeAngle({ x: 0, z: 0 });
@@ -66,5 +66,26 @@ describe('GFX-HORIZON H1: distant country', () => {
     expect(HORIZON.foot).toBeLessThan(0);
     expect(horizonOn('')).toBe(true);
     expect(horizonOn('?horizon=0')).toBe(false);
+  });
+});
+
+describe('GFX-HORIZON H2: the sun on the hills', () => {
+  it('front light brightens, backlight darkens at a low sun, warmth only from a low sun in front, most on snow', () => {
+    const low = [0.995, 0.1, 0].map((v, _i, a) => v / Math.hypot(...a)) as [number, number, number]; // dawn, east (+x)
+    const noon = [0.2, 0.98, 0].map((v, _i, a) => v / Math.hypot(...a)) as [number, number, number];
+    // band to the west (outward -x): the sun is behind the camera -> front light
+    const west = sunOnBand(low[0], low[1], low[2], -1, 0, false);
+    const east = sunOnBand(low[0], low[1], low[2], 1, 0, false);
+    expect(west.k).toBeGreaterThan(1);
+    expect(east.k).toBeLessThan(1);
+    expect(west.warm).toBeGreaterThan(0.3);
+    expect(east.warm).toBe(0);
+    expect(sunOnBand(low[0], low[1], low[2], -1, 0, true).warm).toBeGreaterThan(west.warm);
+    // high sun: no warmth, no backlight darkening
+    const n = sunOnBand(noon[0], noon[1], noon[2], 1, 0, true);
+    expect(n.warm).toBe(0);
+    expect(n.k).toBeCloseTo(1, 5);
+    // sun below the horizon: nothing
+    expect(sunOnBand(1, -0.3, 0, -1, 0, true)).toEqual({ k: 1, warm: 0 });
   });
 });

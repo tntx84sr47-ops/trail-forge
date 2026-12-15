@@ -106,3 +106,19 @@ export function hazeAt(ring: number, v: number, weather: string): number {
   const wx = weather === 'fog' ? 1 : weather === 'storm' ? 0.75 : weather === 'rain' ? 0.55 : 0;
   return Math.min(1, base + (1 - base) * wx * (0.75 + 0.25 * ring / (RINGS.length - 1)));
 }
+
+/**
+ * H2: how a band's face is lit by the sun. `sunX, sunY, sunZ` is the unit direction TO the sun; (ox, oz) the band's
+ * outward direction at this column (from the camera). The face the camera sees looks back toward the camera, so it is
+ * lit when the sun is on the camera's side (front light) and in shadow when the sun stands behind the hills (backlit).
+ * Returns the brightness factor and how warm (0..1) the light is: low sun, front light, more on snow (alpenglow).
+ */
+export function sunOnBand(sunX: number, sunY: number, sunZ: number, ox: number, oz: number, snow: boolean): { k: number; warm: number } {
+  const day = Math.max(0, Math.min(1, sunY * 6 + 0.45));
+  const h = Math.hypot(sunX, sunZ) || 1;
+  const facing = -(sunX / h) * ox - (sunZ / h) * oz; // 1 = sun behind the camera, -1 = sun behind the hills
+  const low = Math.max(0, 1 - Math.max(0, sunY) * 3.2) * day;
+  const k = 1 + 0.25 * Math.max(0, facing) * day - 0.3 * Math.max(0, -facing) * low;
+  const warm = Math.min(1, low * Math.max(0, facing) * (snow ? 1 : 0.6));
+  return { k, warm };
+}

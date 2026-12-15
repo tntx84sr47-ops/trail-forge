@@ -31,7 +31,7 @@ const look = (page: import('@playwright/test').Page, eye: [number, number], up: 
     [...document.querySelectorAll('button')].find((b) => /^(Skip|Пропустить)$/.test((b.textContent ?? '').trim()))?.click();
     document.querySelectorAll('.q1-scene,.q1-foot,#storyCard').forEach((e) => e.remove());
     tf.command({ type: 'setQuality', q });
-    tf.state.timeOfDay = 0.42;
+    tf.state.timeOfDay = (window as unknown as { __tfTime?: number }).__tfTime ?? 0.42;
     tf.state.weather = (window as unknown as { __tfWx?: string }).__tfWx ?? 'clear';
     const p = tf.state.player.position;
     p.x = (ex as number) + 18; p.z = (ez as number) + 18; p.y = tf.heightAt(p.x, p.z) + 0.1;
@@ -65,6 +65,23 @@ test('GFX-HORIZON H1: hills and snowy mountains on the horizon', async () => {
   await look(page, [ex, ez], 2.5, [ax, y + 25, az], 'low');
   await page.waitForTimeout(800);
   expect((await info(page)).visible).toBe(false);
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-HORIZON H2: the low sun warms the hills it faces, the far side stands dark against the light', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  await page.evaluate(() => { (window as unknown as { __tfTime?: number }).__tfTime = 0.272; });
+  const ex = 300, ez = 200;
+  const y = await hAt(page, ex, ez);
+  // the sun rises in the east (+x): looking west it is behind us
+  await look(page, [ex, ez], 1.7, [ex - 400, y + 3, ez]);
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: 'docs/shots/liveops-horizon-dawn-west-956x440.png' });
+  await look(page, [ex, ez], 1.7, [ex + 400, y + 3, ez]);
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: 'docs/shots/liveops-horizon-dawn-east-956x440.png' });
   expect(errors).toEqual([]);
   await browser.close();
 });
