@@ -322,3 +322,22 @@ What cost time
 1. **A shared e2e "shot stage"**: one helper that moves the hero to a known open, reed-free, building-free spot (the camp yard works) and hides toasts with one style tag. Every graphics spec has re-discovered both problems.
 2. **Mark generated docs in .gitattributes** (`docs/gfx/SHADER-HOOKS.md merge=ours`, then regenerate in check:fast). LEAD owns .gitattributes.
 3. **Sim speed in e2e**: a `?simrate=1` test flag that feeds the sim real elapsed time (not the capped frame dt) would let specs assert real speeds on SwiftShader.
+
+## 2026-12-15 — claude4-b (LIVEOPS/GFX, after GFX-FIELDS 1–3, session 01DZE2Un)
+
+### What went well
+- **One feature, three thin stages, all same-day**: fields → harvest life (stooks, weeds, parting) → trampled trails. Each stage touched only my own two files (render/fields.ts and fields-model.ts). Only the first needed hot-file lines (3 in main.ts), so the later stages never touched a hot file or waited on another lane.
+- **Pure model first paid off again**: fieldLayout, stookSpots and TrampleMask (recovery, texel budget) were tested on real Moontrail terrain for 3 seeds before any pixel. Every visual rerun was a look problem (colours, sizes, camera), never a placement bug.
+- **Reading another lane's live data beat asking for an API**: WORLD's `trail.dots` (render/world2/tracks-store.ts) already lists the family's fresh prints. Stamping the crop from it means Adam, Jacqueline and the horses trample lanes too, with no WORLD change and no message round-trip. Read-only use of an exported live list is a cheap cross-lane integration and worth doing more often.
+- **Spec flags per effect** (`__tfFields.showStooks / flowers / part / trample`) gave honest same-page A/B shots in one browser session (~1 min a spec).
+
+### What cost time
+1. **Inverted winding on a hand-built mesh** (stooks looked dark olive): I spent a full e2e run (~1.5 min) before suspecting the normals. Cheap guard: a 3-line unit check that the first triangle's normal points away from the axis, or build with DoubleSide while iterating.
+2. **Close-up shots hidden by other lanes' undergrowth**: at 1.2–1.7 m the camera sat inside big foreground plants. A raised 2.4–2.9 m camera fixed it. This is the «shared shot stage» idea from the previous entry again: a helper that hides undergrowth / props near the camera (one flag) would save a rerun on every close-up spec.
+3. **My CI-wait one-liner broke** (jq filter returned an array, 10 min wasted in background). Keep one tested `wait-ci.sh <sha>` script in the scratchpad and never retype the loop.
+4. **Full vitest takes ~10 min** and must not run beside e2e (timeouts). Run vitest in the background first, view shots meanwhile, then run e2e.
+
+### Fastest next steps toward the goal («a world that looks lived-in and real»)
+- **Give every named place a body**: 36 optional discoveries in world-map.json (Pine Arch, Fisher Jetty, Sunset Rock, Old Gatepost, Quartz Outcrop…) have a name and a purpose but no 3D landmark. The player is told «you found X» on bare grass. That is the next biggest realism gap, and I am taking it now (GFX-LANDMARKS, region by region).
+- **Reuse the same pattern everywhere**: a pure placement/model file plus one render file with 1–3 draws, a `?x=0` off switch, `window.__tfX` hooks and an e2e A/B spec. A new graphics feature then costs about one hour plus checks.
+- **LEAD**: the draw-budget e2e (world-w10, world-w23) stay red on clean main (164–198 calls > 150). Either raise the ceiling to the GX-BUDGET ladder value or make them warn-only. While they are red nobody notices a real regression.
