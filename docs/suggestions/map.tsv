@@ -1402,14 +1402,17 @@ S-25d7ce1	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Saving the mask i
 S-28ad350	P3	4	work	AUDIO	open		1	2026-12-15	2026-12-15	LIVEOPS	Sound lane: Rock Echo could actually echo the hero's shout (a delay on the voice within 8 m of placeSpots('rock_echo'))		player recent		coord/HANDOFF.md:3452
 S-29090d2	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Collision: walls are decorative today; a WORLD-owned solid along the runs would make them real (wallRuns() is pure, reusable)		player recent		coord/HANDOFF.md:3463
 S-2a4522d	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: horses could prefer the lanes already trampled (pathing cost from TrampleMask.at)		player recent		coord/HANDOFF.md:3439
+S-2c0da07	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	the wet ground could darken the road texture while wet (G167 wetness model exists: share one wetness value)		player recent		coord/HANDOFF.md:3472
 S-2da7234	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: «carry a sheaf» from a stook to the mill (stookSpots() is pure and deterministic) → grain/flour chain		player recent		coord/HANDOFF.md:3435
 S-2ddf533	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Fauna: a hedgehog or squirrel crossing the floor		player recent		coord/HANDOFF.md:3471
 S-3780c60	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the hotbar / gear slot icons could take the same condition tint		player recent		coord/HANDOFF.md:3461
 S-3943d7c	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	The canoe beside the Mangrove Window could be the WORLD canoe (mangrove_canoe) when that one is idle		player recent		coord/HANDOFF.md:3453
 S-3cdb04e	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the 40 kg saddlebag cap shows only 4 logs: a bigger pack-saddle tier would read as a real pack horse		player recent		coord/HANDOFF.md:3394
 S-40b559e	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	the same crumbs on the v2 map		player recent		coord/HANDOFF.md:3440
+S-4948ca1	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	splash prints: the W90 mud prints could fill as little puddles too		player recent		coord/HANDOFF.md:3472
 S-49a90d0	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Fauna: pelicans gliding over Rosa's hide		player recent		coord/HANDOFF.md:3453
 S-4ebbd0e	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	village building footprints on that deep zoom from st.villages buildings		player recent		coord/HANDOFF.md:3465
+S-5b4f4e7	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	LEAD: the W23 draw budget is over on main (char-adam 19-21 calls alone) — someone should own that		player recent		coord/HANDOFF.md:3472
 S-5f863a6	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Seasons: snow caps on the beds and an empty line in winter if a winter season comes		player recent		coord/HANDOFF.md:3455
 S-5fa0bcc	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	homesteads (GFX-HOMESTEADS gardens / orchards / bees) as tiny map hatching round villages		player recent		coord/HANDOFF.md:3462
 S-5fd4ef7	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	ITEMS/GFX	remote players' gear wear (their equipQ is in the room slice already)		player recent		coord/HANDOFF.md:3461
@@ -1444,6 +1447,7 @@ S-e1d27a4	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	ITEMS/GFX	worn armour / 
 S-e1e278e	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	a deeper zoom step (×4, only the 600 m round you, relief at 1024² for that window) so village plans, lots and glyph signs become properly readable		player recent		coord/HANDOFF.md:3465
 S-e41e179	P3	4	work	ART	open		1	2026-12-15	2026-12-15	WORLD	harvested (stubble/stooks) fields shown hatched when GFX-FIELDS-2 harvest state changes		player recent		coord/HANDOFF.md:3446
 S-e6e92ca	P3	4	work	ART	open		1	2026-12-15	2026-12-15	WORLD	GFX-LANDMARKS / LAIR-ART landmarks as tiny map symbols the same way (lighthouse, mangroves)		player recent		coord/HANDOFF.md:3446
+S-eaaf11e	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	horses and the hero splash (a few drops) when they step in one		player recent		coord/HANDOFF.md:3472
 S-ec56701	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: the fallen oak trunk and the bridge pier could be solid (they are big)		player recent		coord/HANDOFF.md:3452
 S-f1385a8	P3	4	work	AUDIO	open		1	2026-12-15	2026-12-15	LIVEOPS	The same mask could tell the sound lane to swap footsteps for a rustle while in the crop (cropAt() is pure)		player recent		coord/HANDOFF.md:3439
 S-f4b31e2	P3	4	work	ART	open		1	2026-12-15	2026-12-15	LIVEOPS	Animate the butterflies (a tiny flutter shader on the wing quads) — ChatGPT/gfx or me next		player recent		coord/HANDOFF.md:3451

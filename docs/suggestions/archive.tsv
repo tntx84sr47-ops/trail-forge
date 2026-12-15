@@ -5536,3 +5536,7 @@ S-76e2e9e	S-76e2e9e	2026-12-15	LIVEOPS	coord/HANDOFF.md:3471	WORLD: the grass la
 S-19a49b2	S-19a49b2	2026-12-15	LIVEOPS	coord/HANDOFF.md:3471	W2: ferns sway in the wind (windU), bracken turns rust in the Ridge, density per quality
 S-051a16c	S-051a16c	2026-12-15	LIVEOPS	coord/HANDOFF.md:3471	ITEMS: toadstools / cones as gatherables would be a natural extension (not poison: «look, don't eat» for the kids)
 S-2ddf533	S-2ddf533	2026-12-15	LIVEOPS	coord/HANDOFF.md:3471	Fauna: a hedgehog or squirrel crossing the floor
+S-5b4f4e7	S-5b4f4e7	2026-12-15	WORLD	coord/HANDOFF.md:3472	LEAD: the W23 draw budget is over on main (char-adam 19-21 calls alone) — someone should own that
+S-2c0da07	S-2c0da07	2026-12-15	WORLD	coord/HANDOFF.md:3472	the wet ground could darken the road texture while wet (G167 wetness model exists: share one wetness value)
+S-4948ca1	S-4948ca1	2026-12-15	WORLD	coord/HANDOFF.md:3472	splash prints: the W90 mud prints could fill as little puddles too
+S-eaaf11e	S-eaaf11e	2026-12-15	WORLD	coord/HANDOFF.md:3472	horses and the hero splash (a few drops) when they step in one
