@@ -155,3 +155,57 @@ export function springs(env: SpringEnv, seed: number, half = 980): Spring[] {
   }
   return out;
 }
+
+// ---- S2: what grows round a spring ----
+
+export type SpringPlantKind = 'marigold' | 'fern';
+
+export const PLANTS = {
+  /** Marigolds round the rim and along the rill's first `rillRun` m, ferns on the bank above the pool. */
+  marigolds: 7,
+  rillRun: 9,
+  ferns: 5,
+  /** Plants keep this far off the water's middle line (m) and off the ring stones. */
+  waterClear: 0.25,
+} as const;
+
+export interface SpringPlant {
+  kind: SpringPlantKind;
+  x: number;
+  z: number;
+  yaw: number;
+  s: number;
+}
+
+/** The plants of one spring (deterministic from its position). */
+export function springPlants(sp: Spring, seed: number): SpringPlant[] {
+  const out: SpringPlant[] = [];
+  const kx = Math.round(sp.x * 10), kz = Math.round(sp.z * 10);
+  const H = (k: number) => hash01(seed, kx, kz, 7700 + k);
+  const lip = Math.atan2(sp.rill[0]!.x - sp.x, sp.rill[0]!.z - sp.z);
+  const free = (x: number, z: number) =>
+    Math.hypot(x - sp.x, z - sp.z) > sp.r + 0.15 &&
+    !sp.stones.some((st) => Math.hypot(st.x - x, st.z - z) < st.s + 0.15) && !out.some((o) => Math.hypot(o.x - x, o.z - z) < 0.35);
+  // ferns: on the bank above the pool (the side away from the lip), in its shade and seep
+  for (let k = 0; k < PLANTS.ferns; k++) {
+    const a = lip + Math.PI + (H(k * 3) - 0.5) * 2.2, rr = sp.r + 0.55 + 0.7 * H(k * 3 + 1);
+    const x = sp.x + Math.sin(a) * rr, z = sp.z + Math.cos(a) * rr;
+    if (free(x, z)) out.push({ kind: 'fern', x, z, yaw: H(k * 3 + 2) * Math.PI * 2, s: 0.8 + 0.4 * H(50 + k) });
+  }
+  // marigolds: round the rim, then on the rill's wet banks
+  for (let k = 0; k < PLANTS.marigolds; k++) {
+    let x: number, z: number;
+    if (k < 4) {
+      const a = H(100 + k) * Math.PI * 2, rr = sp.r + 0.25 + 0.3 * H(110 + k);
+      x = sp.x + Math.sin(a) * rr; z = sp.z + Math.cos(a) * rr;
+    } else {
+      const i = Math.min(sp.rill.length - 2, Math.floor(H(120 + k) * (PLANTS.rillRun / SPRING.step)));
+      const p = sp.rill[i]!, q = sp.rill[i + 1]!;
+      const tx = q.x - p.x, tz = q.z - p.z, l = Math.hypot(tx, tz) || 1;
+      const side = H(130 + k) < 0.5 ? -1 : 1, off = p.w * 0.5 + PLANTS.waterClear + 0.25 * H(140 + k);
+      x = p.x + (-tz / l) * off * side; z = p.z + (tx / l) * off * side;
+    }
+    if (free(x, z)) out.push({ kind: 'marigold', x, z, yaw: H(150 + k) * Math.PI * 2, s: 0.8 + 0.4 * H(160 + k) });
+  }
+  return out;
+}

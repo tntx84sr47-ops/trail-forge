@@ -10,7 +10,7 @@ const VP = { width: 956, height: 440 };
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type SP = { x: number; z: number; r: number; rill: { x: number; z: number; w: number }[]; end: string };
-type SI = { on: boolean; view: number; built: boolean; springs: SP[]; stones: number };
+type SI = { on: boolean; view: number; built: boolean; springs: SP[]; stones: number; marigolds: number; ferns: number };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -63,6 +63,25 @@ test('GFX-SPRINGS S1: a hillside spring, its pool and its rill', async () => {
   await look(page, [p.x, p.z], 1.7, [s.x, y, s.z], 'low');
   await page.waitForTimeout(800);
   expect((await info(page)).view).toBe(0);
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-SPRINGS S2: marigolds and ferns round a spring', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  await page.waitForFunction(() => (window as unknown as { __tfSprings: SI }).__tfSprings.built, null, { timeout: 90_000 });
+  const i = await info(page);
+  expect(i.marigolds).toBeGreaterThan(i.springs.length * 2);
+  expect(i.ferns).toBeGreaterThan(i.springs.length);
+  const s = [...i.springs].filter((q) => q.rill.length > 8).sort((a, b) => Math.hypot(a.x - 300, a.z - 200) - Math.hypot(b.x - 300, b.z - 200))[0]!;
+  const p = s.rill[2]!;
+  const tx = p.x - s.x, tz = p.z - s.z, l = Math.hypot(tx, tz) || 1;
+  const y = await hAt(page, s.x, s.z);
+  // close, from the rill's side, looking across the pool to the fern bank
+  await look(page, [s.x + (tx / l) * 3 + (tz / l) * 1.2, s.z + (tz / l) * 3 - (tx / l) * 1.2], 1.4, [s.x - (tx / l) * 1.5, y - 0.2, s.z - (tz / l) * 1.5]);
+  await page.waitForTimeout(4000);
+  await page.screenshot({ path: 'docs/shots/liveops-springs-plants-956x440.png' });
   expect(errors).toEqual([]);
   await browser.close();
 });
