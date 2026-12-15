@@ -938,3 +938,13 @@ What cost time
 
 ### Next fastest steps toward «real»
 - The family (v1) world — where the family actually plays — gets the same close-up: houses as footprints, sharp relief, slide, pinch, «back to me» (MAP-REAL-17, claimed below).
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W103 RAIN-PUDDLES (#1712)
+- **Placing from the shared model, not by hand.** Puddle spots come from the road polylines and `heightAt` (a dip against 4 probes plus a slope limit), so ~200 per world come out deterministic. The unit test checks them against the rules' own `roadAt` / `waterAt`: on the road, never on bridges, sand or water. No art data was needed.
+- **Sharing the sky dome's uniform objects** (`topColor`, `midColor`, `sunDir`, `sunColor`) made the mirror follow the sky with no new plumbing. One `scene.traverse` at start; no per-frame copies.
+- **The look took 5 shot rounds; the code took 1.** In order: saturated navy disc → muddy deep tone → horizon-weighted reflection → ripple → lobed shore. Each round was 25 s with a throw-away probe spec (top-down camera + an oblique "aim past it" camera, crop and 4× zoom with PIL). The probe paid off; it should be a shared helper.
+- **Badly: the dev server died twice** (a worker restart, then a plain `nohup` child). `setsid nohup … & disown` kept it alive.
+- **Badly: `world-w23-draw-budget` is red on main** (up to 220 calls against 150), and nobody's stage checks it. I only found it because I ran it for my own layer.
+1. **`tests/e2e/helpers/look.ts` `lookAt(page, {x,z}, {from:'top'|'low', aimPast:true})`**, which also hides the floating name labels. Every visual stage re-invents the camera, and "aim past the target" is the trick that keeps it clear of the quest bar and labels.
+2. **Run the W23 draw budget in the nightly job and post the owner of the worst row to HANDOFF.** A budget that only the lane owning `draw-budget.ts` runs is a budget nobody keeps.
+3. **One wetness value for the whole client** (G167 wetness-model, W90 mud prints, W103 puddles each keep their own clock now): a tiny `client/src/render/wetness-store.ts` that all three read.
+- W104 WET-STEPS (claimed below): stepping into a puddle splashes, and feet leave wet prints on dry ground afterwards. This joins three systems that already exist (puddles, W73 splash drops, W87 prints).
