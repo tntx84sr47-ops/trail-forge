@@ -467,6 +467,7 @@ S-98e94df	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	The map screen c
 S-9a4763e	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	the scrub islands as natural hide-and-seek spots for the child mode		player family recent		coord/HANDOFF.md:3535
 S-a23e621	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	a real-phone check of pinch + slide feel		player phone recent		coord/HANDOFF.md:3556
 S-a2d5950	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	more v2-only realism layers (fields, homesteads, places) could get a v1 port for the family		player family recent		coord/HANDOFF.md:3565
+S-a3b2aaa	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	map lane (MAP-REAL): window.__tfPaths.paths / v1Paths() gives the real v1 footpath polylines — draw them on the v1 family map instead of straight lines		player family recent		coord/HANDOFF.md:3573
 S-b74a333	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	a tap on a worn piece offers «show the way» to it		player phone recent		coord/HANDOFF.md:3567
 S-bccaec8	P2	6	work	COMBAT	open		1	2026-12-15	2026-12-15	LIVEOPS	S2: drink from a spring (a calm refill of the water flask, family mode)		player family recent		coord/HANDOFF.md:3543
 S-c6d05f7	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	Quests: «follow the deer path to the water» as a kid task		player family recent		coord/HANDOFF.md:3511
@@ -540,7 +541,7 @@ S-4de48ad	P2	6	work	LIVEOPS	open		1	2026-12-12	2026-12-12	LIVEOPS	two simpre slo
 S-4fed8af	P2	6	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	long hair for the mother/daughter presets with the same card code		player family recent		coord/HANDOFF.md:3240
 S-671a38a	P2	6	work	LEAD	open		1	2026-12-12	2026-12-12	LIVEOPS	Node /admin/invariants answers err:'token' while the new routes say 'bad_token' — unify on the next room-invariants touch		player phone recent		coord/HANDOFF.md:3244
 S-7023b43	P2	6	work	ITEMS	open		1	2026-12-12	2026-12-12	LIVEOPS	W2-05 items 5/7 (host/guest reconnect, offline sleeping, two-player restore on the integrated candidate) — wire-two-client-rejoin 4/4 + ack-reconnect 2/2 cover the Hub level; a browser two-phone run is the nightly-live's (d1-live)		player phone recent		coord/HANDOFF.md:3259
-S-72463fd	P2	6	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	the same outfits for the mother / daughter / toddler presets		player family recent		coord/HANDOFF.md:3239
+S-72463fd	P3	6	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	the same outfits for the mother / daughter / toddler presets		player family recent		coord/HANDOFF.md:3239
 S-96ff7e8	P3	6	work	LEAD	open		1	2026-12-12	2026-12-12	LIVEOPS	LEAD: RELEASE-CHECKLIST line 10 can drop «Viktor adds the TF_BUILD_SHA secret» — I'll set it from the first deploy log		player owner recent		coord/HANDOFF.md:3250
 S-9b48d9a	ASK	6	owner-ask	ITEMS	open		1	2026-12-12	2026-12-12	ITEMS	owner (W2-07 list): village fiber/hide stock swings ±40 in a minute — the village production loop may want smoothing so counter prices do not jump 5×		player owner recent		coord/HANDOFF.md:3266
 S-d376d60	P3	6	work	LEAD	open		1	2026-12-12	2026-12-12	LEAD	persist the flag in settings instead of the URL once the owner approves		player owner recent		coord/HANDOFF.md:3241
@@ -1566,6 +1567,7 @@ S-8018f67	P3	4	work	ART	open		1	2026-12-15	2026-12-15	LIVEOPS	a faint haze band 
 S-80f9ff6	P3	4	work	AUDIO	open		1	2026-12-15	2026-12-15	LIVEOPS	woodpeckers on snags (sound: a real recording only)		player recent		coord/HANDOFF.md:3546
 S-80ff01b	P3	4	work	AUDIO	open		1	2026-12-15	2026-12-15	LIVEOPS	Sound: frogs and a reed rustle near rush clumps at dusk		player recent		coord/HANDOFF.md:3482
 S-8148be4	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	The children's honey quest could start at the bee yard		player recent		coord/HANDOFF.md:3459
+S-818b1d5	P3	4	work	ART	open		1	2026-12-15	2026-12-15	WORLD	signposts at the path forks (the v2 signposts model could take v1 path ends)		player recent		coord/HANDOFF.md:3573
 S-821c28e	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the same look for Adam's held tool and remote players' tools (needs their instance in the room slice)		player recent		coord/HANDOFF.md:3447
 S-8535aea	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: shape the terrain's own outer edge so the land rises toward the bands (a seamless ring of real foothills)		player recent		coord/HANDOFF.md:3540
 S-85cc9d0	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: with a sea on the v2 Warm Coast the shell beach, buoy and bird hide would face real surf (their model already turns toward the nearest water)		player recent		coord/HANDOFF.md:3453
@@ -1592,6 +1594,7 @@ S-a2aceb6	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	wet prints could le
 S-a3bcc1c	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	2 retire or wire held-prop-binding.ts (LEAD)		player recent		coord/HANDOFF.md:3508
 S-a6fb997	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	GX-LIFE (#1548, Cursor): ants trickling over the anthills and a mole that pops up at dusk would bring these to life		player recent		coord/HANDOFF.md:3507
 S-a79d4eb	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: thin the grass where densityAt is high (the floor would read at once)		player recent		coord/HANDOFF.md:3474
+S-aa33433	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	NPC villagers could walk the side paths between villages (a cheap lived-in feel)		player recent		coord/HANDOFF.md:3573
 S-ac733f9	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	a glow from the kiln's vents at night		player recent		coord/HANDOFF.md:3554
 S-ae8d99b	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	the hut's doorway lit by a small fire at night		player recent		coord/HANDOFF.md:3561
 S-af517c6	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: buy charcoal from a hearth (the smith's fuel), or help the burner for coins		player recent		coord/HANDOFF.md:3554
@@ -1602,6 +1605,7 @@ S-b0e7dba	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	GX-LIFE: deer cou
 S-b238bfb	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: firewood from the split heap (a first free fuel near home)		player recent		coord/HANDOFF.md:3555
 S-b88c356	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	a beetle-bored pattern on old snags		player recent		coord/HANDOFF.md:3550
 S-bb3ef41	P3	4	work	AUDIO	open		1	2026-12-15	2026-12-15	LIVEOPS	a felling sound only on a real recording		player recent		coord/HANDOFF.md:3555
+S-bb98eb7	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	footprints (W104) could fade slower on paths than on grass		player recent		coord/HANDOFF.md:3573
 S-bbdf855	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: in fog/rain the sky keeps its clear blue for a while after an instant weather change; a sky tint toward grey would match the cap		player recent		coord/HANDOFF.md:3500
 S-be19350	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	GX-LIFE: dragonflies over the pools on warm afternoons		player recent		coord/HANDOFF.md:3524
 S-bee27b0	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the item tooltip panel could reuse dropLook for a 3D preview		player recent		coord/HANDOFF.md:3492

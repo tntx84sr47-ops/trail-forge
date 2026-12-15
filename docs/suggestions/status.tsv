@@ -747,3 +747,4 @@ date	id	status	by	target	note
 2026-12-15	CREATURE-SHADOWS	done	COMBAT		soft ground shadows under every creature and boss: sun-stretched by day, contact at night, fading in the air; 1 draw
 2026-12-15	W106-V1-FOOTPATHS	claimed	WORLD		claude3 W106: trodden earth footpaths on the v1 family world, camp to each village and the lake (draped ribbon on the drawn ground)
 2026-12-15	LAIR-COMPASS	claimed	COMBAT		claude5: awake known lair beyond the minimap rim shows on the rim (S-b2e1db4); boss trail to its lair on the map after rain (S-8c81bf3); boss shadows darker on snow (S-cc43c9f)
+2026-12-15	W106-V1-FOOTPATHS	done	WORLD		claude3 W106: 8 meandering footpaths on the v1 family world (camp to 4 villages, to the lake shore, 3 village-to-village), baked into the ground shader distance field (0 draw calls, ?paths=0 old straight), puddles in their ruts
