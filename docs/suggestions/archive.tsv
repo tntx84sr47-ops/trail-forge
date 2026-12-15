@@ -5522,3 +5522,13 @@ S-e1e278e	S-e1e278e	2026-12-15	WORLD	coord/HANDOFF.md:3465	a deeper zoom step (�
 S-4ebbd0e	S-4ebbd0e	2026-12-15	WORLD	coord/HANDOFF.md:3465	village building footprints on that deep zoom from st.villages buildings
 S-87811c2	S-87811c2	2026-12-15	WORLD	coord/HANDOFF.md:3465	tap a place glyph → its name and purpose card
 S-baadbe6	S-baadbe6	2026-12-15	WORLD	coord/HANDOFF.md:3465	`mapSymbol` registry for other lanes' signs
+S-4abf744	S-4abf744	2026-12-15	COMBAT	coord/HANDOFF.md:3467	tap a fight site → walk there (like a lair tap)
+S-d662a4f	S-d662a4f	2026-12-15	COMBAT	coord/HANDOFF.md:3467	the kid map shows fight sites as paw-print clusters
+S-b02f1c2	S-b02f1c2	2026-12-15	COMBAT	coord/HANDOFF.md:3467	a family member's fight shows with their colour
+S-b4e12b2	S-b4e12b2	2026-12-15	COMBAT	coord/HANDOFF.md:3467	sites older than 5 min turn grey before they vanish
+S-f0718d2	S-f0718d2	2026-12-15	COMBAT	coord/HANDOFF.md:3467	a toast «Adam calmed a wolf near the lake» linked to the site
+S-4abf744	S-4abf744	2026-12-15	COMBAT	coord/HANDOFF.md:3470	tap a fight site → walk there (like a lair tap)
+S-d662a4f	S-d662a4f	2026-12-15	COMBAT	coord/HANDOFF.md:3470	the kid map shows fight sites as paw-print clusters
+S-b02f1c2	S-b02f1c2	2026-12-15	COMBAT	coord/HANDOFF.md:3470	a family member's fight shows with their colour
+S-b4e12b2	S-b4e12b2	2026-12-15	COMBAT	coord/HANDOFF.md:3470	sites older than 5 min turn grey before they vanish
+S-f0718d2	S-f0718d2	2026-12-15	COMBAT	coord/HANDOFF.md:3470	a toast «Adam calmed a wolf near the lake» linked to the site

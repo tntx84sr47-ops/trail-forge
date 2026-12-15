@@ -16,6 +16,7 @@ import { gentle } from '@shared/combat/rules.ts';
 import { labelHits, shortName, type MapBox } from '@shared/world/map-walk.ts';
 import { BOSS_TITLES } from './boss-encounter';
 import { getLocale } from '../i18n';
+import { fightMarks, fightSites, foughtLine, lairFoughtAgo } from './marks-store'; // MAP-FIGHT-MARKS
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -41,7 +42,7 @@ export function lairLine(m: LairMark, gentleWorld: boolean, kid: boolean): strin
 }
 
 /** QA: what the last map draw showed (`minimap`: marks on the minimap, `tap`: the last lair a child tapped). */
-export const mapLairStats = { drawn: 0, labels: 0, last: '', minimap: 0, tap: '', card: '', cardLines: [] as string[], at: {} as Record<string, [number, number]> };
+export const mapLairStats = { sites: 0, miniSites: 0, siteAt: [] as [number, number, number][], drawn: 0, labels: 0, last: '', minimap: 0, tap: '', card: '', cardLines: [] as string[], at: {} as Record<string, [number, number]> };
 
 /** MAP-LAIRS-3: an adult's tapped lair card (id, shown until performance.now() ms). */
 export const CARD_MS = 3000;
@@ -64,7 +65,7 @@ export function lairCardTap(e: { clientX: number; clientY: number }, canvas: HTM
 }
 
 /** The card lines (RU / EN): full name, state, best finish time. */
-export function lairCardLines(m: LairMark, gentleWorld: boolean, best?: number): string[] {
+export function lairCardLines(m: LairMark, gentleWorld: boolean, best?: number, foughtAgo?: number | null): string[] {
   const t = BOSS_TITLES[m.id];
   const out = [t ? L(t[0], t[1]) : m.id];
   const done = gentleWorld ? L('успокоен', 'calmed') : L('побеждён', 'beaten');
@@ -73,6 +74,7 @@ export function lairCardLines(m: LairMark, gentleWorld: boolean, best?: number):
   else if (m.state === 'resting') out.push(`${done} ×${m.wins} · ${L('отдыхает', 'resting')} ${Math.max(1, Math.ceil(m.restSec / 60))} ${L('мин', 'min')}`);
   else out.push(`${done} ×${m.wins} · ${L('можно снова', 'ready again')}`);
   out[1] = out[1]!.charAt(0).toUpperCase() + out[1]!.slice(1);
+  if (foughtAgo !== undefined && foughtAgo !== null) out.push(foughtLine(foughtAgo, getLocale() === 'ru')); // MAP-FIGHT-MARKS
   if (best !== undefined && Number.isFinite(best)) out.push(`${L('Лучшее время', 'Best time')} ${Math.floor(best / 60)}:${String(Math.round(best % 60)).padStart(2, '0')}`);
   return out;
 }
@@ -89,6 +91,28 @@ export function lairTapTo(px: number, py: number, me: { x: number; z: number }):
   if (!h) return null;
   mapLairStats.tap = h.id;
   return lairApproach(h.m, me);
+}
+
+/**
+ * MAP-FIGHT-MARKS: a fresh fight site — a small dark disc with three scuff strokes (the ground torn up), amber for a boss
+ * fight, brown for a mob scuffle, as faded as its marks.
+ */
+function drawSite(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, boss: boolean, a: number): void {
+  ctx.globalAlpha = Math.max(0.25, a);
+  ctx.fillStyle = 'rgba(40,28,18,.72)';
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = boss ? '#f0a43a' : '#c9a27a';
+  ctx.lineWidth = Math.max(1.4, r * 0.22);
+  ctx.lineCap = 'round';
+  for (let i = -1; i <= 1; i++) {
+    ctx.beginPath();
+    ctx.moveTo(x - r * 0.45 + i * r * 0.38, y + r * 0.5);
+    ctx.lineTo(x + r * 0.05 + i * r * 0.38, y - r * 0.5);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
 }
 
 /** World map: one mark per known lair; returns the boxes drawn (later marks keep off them). */
@@ -109,6 +133,18 @@ export function drawMapLairs(
   const marks = lairMarks(st);
   hits = [];
   ctx.save();
+  // MAP-FIGHT-MARKS: fresh fight sites first (the lair marks draw over them)
+  const rs = Math.max(5, r * 0.62);
+  mapLairStats.siteAt = [];
+  for (const sx of fightSites(fightMarks.list)) {
+    const x = X(sx.x);
+    const y = Z(sx.z);
+    if (x < rs || y < rs || x > side - rs || y > side - rs) continue;
+    drawSite(ctx, x, y, rs, sx.boss, sx.a);
+    out.push({ x0: x - rs, y0: y - rs, x1: x + rs, y1: y + rs });
+    mapLairStats.siteAt.push([Math.round(x), Math.round(y), sx.boss ? 1 : 0]);
+  }
+  mapLairStats.sites = mapLairStats.siteAt.length;
   for (const m of marks) {
     const x = X(m.x);
     const y = Z(m.z);
@@ -187,6 +223,18 @@ export function drawMinimapLairs(ctx: CanvasRenderingContext2D, g: Game, w: numb
   const r = Math.max(6, w * 0.05);
   let n = 0;
   ctx.save();
+  // MAP-FIGHT-MARKS: fresh fight sites nearby
+  let ns = 0;
+  for (const sx of fightSites(fightMarks.list)) {
+    const dx = sx.x - p.x;
+    const dz = sx.z - p.z;
+    if (Math.hypot(dx, dz) > range * 0.92) continue;
+    const rx = -dx * Math.cos(yaw) + dz * Math.sin(yaw);
+    const rz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
+    drawSite(ctx, w / 2 + rx * scale, w / 2 - rz * scale, Math.max(5, w * 0.05), sx.boss, sx.a);
+    ns++;
+  }
+  mapLairStats.miniSites = ns;
   for (const m of lairMarks(st)) {
     const dx = m.x - p.x;
     const dz = m.z - p.z;
@@ -221,7 +269,7 @@ export function drawLairCard(ctx: CanvasRenderingContext2D, g: Game, side: numbe
   if (!open) return;
   ctx.save();
   const best = (st.combat as { arenas?: Record<string, { best?: number }> } | undefined)?.arenas?.[open.id]?.best;
-  const lines = lairCardLines(open.m, gentle(st), best);
+  const lines = lairCardLines(open.m, gentle(st), best, lairFoughtAgo(open.m, fightMarks.list));
   const fs = Math.round(side / 48);
   ctx.font = `600 ${fs}px system-ui`;
   const cw = Math.max(...lines.map((q) => ctx.measureText(q).width)) + 16;
