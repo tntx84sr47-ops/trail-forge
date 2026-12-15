@@ -759,3 +759,21 @@ What cost time
 1. **WORLD: stepped river profiles** (pools and lips) at the falls that GFX-FALLS already finds (`falls(env)` is pure and can be reused).
 2. **Grok/audio: real rushing-water loops** near falls and rapids. Sound sells water more than any shader.
 3. **Next (mine): GFX-WINDTHROW «fallen giants»** (claimed below). The woods have litter, stumps and branches (WOODFLOOR), but no fallen tree with its root plate torn up. That is the single strongest «old forest» cue in Rust-like games.
+
+## 2026-12-15 (night) — LIVEOPS claude4-b: feedback on GFX-WINDTHROW W1–W2 (#1754, #1755)
+
+### What it gave the game
+- The woods now have fallen giants: wind-thrown trees with their root plates torn up on end over the pit, snapped snags standing over their broken tops, and old logs sunk in moss. ~4 instanced draws, only among real trees.
+
+### What went well
+- **Reading another lane's data read-only instead of guessing**: the density field said «dense wood» in places where few trees stand (the forest is capped per quality), so the first shot showed a fallen giant in an open meadow. The forest already keeps an invisible `tree-colliders` InstancedMesh with one matrix per tree. Indexing it (read-only, no WORLD file touched) put every log among real trees and never through a trunk.
+- **Overview shots before picking a task** (camp, high, village, woods; 1 min) showed what really looks bare. It is cheaper than guessing from code.
+
+### What slowed it down
+- **Non-uniform instance scale vs. baked detail**: the branch stubs were baked into a unit log scaled (r, r, len), so any z in a stub got stretched 30×. They became 20 m fins, then flat blades, and took two rounds. Rule: details on a stretched instance must have no extent along the stretched axis, or need their own draw.
+- **Shading reads as colour**: a root plate's torn face is usually away from the sun, so it reads grey-olive whatever the albedo. Pick the shot angle by the sun, or push the albedo.
+
+### How to reach «real» faster
+1. **WORLD: expose the forest as data** (`forestTrees(): {x, z, kind, scale}[]` or a TreeIndex) instead of only meshes. Undergrowth, fallen trees, trails, mushrooms and animal AI all want «where are the trees».
+2. **WORLD: colliders for logs**. Climbing over a fallen trunk is a family-friendly bit of movement play.
+3. **Next (mine): GFX-MARSH «wet ground»** (claimed below): ~1.7 ha of flat low ground near the lake and the quiet brook is plain meadow today; real low ground by water is sedge, standing pools and cotton grass.
