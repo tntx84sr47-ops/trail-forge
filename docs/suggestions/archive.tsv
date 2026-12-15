@@ -5621,3 +5621,24 @@ S-420aaa9	S-420aaa9	2026-12-15	COMBAT	coord/HANDOFF.md:3499	colour the player ar
 S-8de75c8	S-8de75c8	2026-12-15	COMBAT	coord/HANDOFF.md:3499	a legend chip for the rings
 S-b2eccee	S-b2eccee	2026-12-15	COMBAT	coord/HANDOFF.md:3499	longer card hold on child taps
 S-69a77be	S-69a77be	2026-12-15	COMBAT	coord/HANDOFF.md:3499	fade the ring with site age
+S-bbdf855	S-bbdf855	2026-12-15	LIVEOPS	coord/HANDOFF.md:3500	WORLD: in fog/rain the sky keeps its clear blue for a while after an instant weather change; a sky tint toward grey would match the cap
+S-9a6882f	S-9a6882f	2026-12-15	LIVEOPS	coord/HANDOFF.md:3500	Sound: muffled distant sounds inside the cap (realistic)
+S-2fb67b7	S-2fb67b7	2026-12-15	LIVEOPS	coord/HANDOFF.md:3500	MAP lane: a grey mist mark on the close-up map at dawn (pure waterSheets/lowSheets)
+S-25768a1	S-25768a1	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3502	1 a «what already exists» list of visual systems in coord/README
+S-451f277	S-451f277	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3502	2 persistent visuals read state, not events
+S-ffc2156	S-ffc2156	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3502	3 double the debris budget on ultra
+S-352306a	S-352306a	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3502	4 GFX-22 item moments (claimed next)
+S-c977ed1	S-c977ed1	2026-12-15	LIVEOPS	coord/HANDOFF.md:3504	WORLD: a pond behind the dam (the surface a few dm higher for ~20 m upstream) would complete it
+S-9320720	S-9320720	2026-12-15	LIVEOPS	coord/HANDOFF.md:3504	QUEST/story lane: «find the beavers' house» as a calm Family discovery
+S-955d8ad	S-955d8ad	2026-12-15	LIVEOPS	coord/HANDOFF.md:3504	S2 next (mine): molehills in the meadows and anthills under the pines
+S-1aca957	S-1aca957	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3505	1 a freezeAt convention for timed visuals
+S-3bd8865	S-3bd8865	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3505	2 a ?studio=1 empty spot for close-ups
+S-770cf53	S-770cf53	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3505	3 a list of what swaps socket contents (LEAD)
+S-1dab705	S-1dab705	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3505	4 GFX-23 the kit on the body (claimed next)
+S-a6fb997	S-a6fb997	2026-12-15	LIVEOPS	coord/HANDOFF.md:3507	GX-LIFE (#1548, Cursor): ants trickling over the anthills and a mole that pops up at dusk would bring these to life
+S-49eb269	S-49eb269	2026-12-15	LIVEOPS	coord/HANDOFF.md:3507	ITEMS: «pine needles» gatherable at an anthill? No — kids would poke it; keep it a sight only
+S-b04124a	S-b04124a	2026-12-15	LIVEOPS	coord/HANDOFF.md:3507	S3 next (mine): game trails from the woods down to the water
+S-c87c72d	S-c87c72d	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3508	1 one «body slots» map for all lanes (LEAD)
+S-a3bcc1c	S-a3bcc1c	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3508	2 retire or wire held-prop-binding.ts (LEAD)
+S-f28f1fc	S-f28f1fc	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3508	3 move the e2e around(page, ang) helper into helpers/look.ts
+S-1515256	S-1515256	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3508	4 GFX-24 a quiver that shows your arrows (claimed next)
