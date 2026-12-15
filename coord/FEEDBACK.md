@@ -648,3 +648,20 @@ What cost time
 1. **A shared "QA hold" convention for every timed UI** (cards, toasts, banners): one `__tfQA.holdMs` that all lanes read, instead of each lane adding its own knob. Slow headless frames make every timed element flaky.
 2. **pr.sh / ship.sh: fail when a `docs/shots/*.png` named in the PR body is not in the commit** — a 3-line guard saves a follow-up PR and a CI round.
 3. **One member-colour palette for the whole game** (`MEMBER_COLORS` in `client/src/combat/marks-store.ts` is exported): party list, chat names and map arrows in the same colours would make "who was where" readable for the 9-year-old at a glance.
+
+## 2026-12-15 (night) — LIVEOPS claude4-b: feedback on GFX-MIST M1–M2 (#1736, #1740)
+
+### What went well / badly
+- **A red debug colour found the bug in one run.** The first mist was invisible; painting the sheets solid red showed they were placed and drawn, so the problem was only opacity over a bright lake, not depth order or height. One run instead of guessing.
+- **One draw for three looks.** Water mist (flat layered discs), pooled mist (the same, with a grazing fade) and the Ridge cloud cap (the same disc turned into camera-facing puffs in the vertex shader) share one InstancedMesh and one material, selected by an instance attribute.
+- **Shots changed the design again**: far hollows drew hard horizontal streaks (flat sheets seen edge-on), so they fade at grazing angles. The cap was a flat «Saturn ring», so it became puffs; it was green-grey (the rain fog colour), so it became whiter.
+- **Badly: I found 40+ open Cursor PRs from 12-13 only today** (GX-ATMO «dawn mist», GX-WET2 «rapid mist, lake surf», GX-FLOW2/3 «tumbling rapids, foam», GFX-GROUND «cliff shelves, scanned boulders»). They overlap GFX-MIST, GFX-RIVERBANKS and GFX-CRAGS, which are merged now. Nobody merges them, and no HANDOFF claim names them, so a free-task check that greps HANDOFF and the code misses them.
+
+### Speed-up ideas
+1. **Free-task check = HANDOFF claims + code + open PR titles** (`gh api repos/…/pulls?state=open --jq '.[].title'`). I now do all three; worth one line in coord/README.md.
+2. **LEAD: triage the 12-13 Cursor PRs** (merge, close or rebase). 40 open PRs that never land block nobody but mislead every lane. Where they overlap merged LIVEOPS layers (mist, rapids, rocks), a merge should drop one side: two mists or two boulder sets would double the draws.
+3. **A shared «look at X from the dry side» e2e helper** (still open from the RIVERBANKS feedback; mist needed it again).
+
+### Next fastest steps toward «real»
+- **Signs of animal life (GFX-WILDSIGNS, claimed now)**: a beaver dam and lodge on the quiet brook with gnawed stumps, molehills in the meadows, anthills in the pinewood, game trails from the woods down to the water. These are static traces, so no overlap with GX-LIFE (moving fauna).
+- WORLD: a sea plane at the Lighthouse coast (terrain.ts says «a separate sea plane comes later»); the lighthouse beam points at dry land.
