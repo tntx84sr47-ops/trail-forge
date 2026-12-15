@@ -12,6 +12,7 @@ import { getLocale } from '../i18n';
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-6
 import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-6 (+10 v1)
 import { drawFarm, farmFor, mapFieldsStats } from './panels/map-fields'; // MAP-REAL-11
+import { drawHomes, homesFor, mapHomesStats } from './panels/map-homesteads'; // MAP-REAL-13
 import { drawLightStar, drawMangroves, mapPlacesStats, placesFor } from './panels/map-places'; // MAP-REAL-12
 
 const HALF = 320; // m: minimap range (180) + rebuild drift (100) + margin
@@ -174,6 +175,7 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
       mapFieldsStats.mini = drawFarm(cv.getContext('2d')!, near, tx, tz, 1 / cell, true);
       const lm = placesFor(st); // MAP-REAL-12: the mangrove belt and the lighthouse on the tile
       const near2 = (p: { x: number; z: number }) => Math.abs(p.x - b.cx) < HALF + 20 && Math.abs(p.z - b.cz) < HALF + 20;
+      mapHomesStats.mini = drawHomes(cv.getContext('2d')!, homesFor(st), tx, tz, 1 / cell, true); // MAP-REAL-13: village gardens + walls
       mapPlacesStats.mini = drawMangroves(cv.getContext('2d')!, lm.mangroves.filter(near2), tx, tz, 1 / cell, true);
       if (lm.light && near2(lm.light)) { drawLightStar(cv.getContext('2d')!, tx(lm.light.x), tz(lm.light.z), 7); mapPlacesStats.mini++; }
     }

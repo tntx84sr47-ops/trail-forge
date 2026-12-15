@@ -39,6 +39,7 @@ import { onReliefReady, reliefCanvas, reliefCanvasV1, RES, RES_ZOOM } from './ma
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
 import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1)
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
+import { drawHomes, HOME_TINT, homesFor, homesKey, mapHomesStats } from './map-homesteads'; // MAP-REAL-13
 import { drawGlyph, drawLighthouse, drawMangroves, GLYPH, glyphR, lightR, mapPlacesStats, placesFor } from './map-places'; // MAP-REAL-12
 import { crumbTrail, drawCrumbs, recordCrumb } from './map-breadcrumbs'; // W101 (S-2b31e8d)
 
@@ -85,7 +86,7 @@ function drawScaleBar(ctx: CanvasRenderingContext2D, side: number, k: number, ra
  * bottom left, above the world-switch button (bottom-left corner); its box goes to `mapLegend` (test hook).
  */
 export const mapLegend = { shown: false, items: [] as string[], box: [0, 0, 0, 0] as [number, number, number, number] };
-function drawMapLegend(ctx: CanvasRenderingContext2D, side: number, fields = false, more: { light?: boolean; mangroves?: boolean } = {}): void {
+function drawMapLegend(ctx: CanvasRenderingContext2D, side: number, fields = false, more: { light?: boolean; mangroves?: boolean; gardens?: boolean } = {}): void {
   const fs = Math.max(9, Math.round(side / 42));
   const all: [string, (x: number, y: number) => void][] = [
     [
@@ -130,6 +131,22 @@ function drawMapLegend(ctx: CanvasRenderingContext2D, side: number, fields = fal
       },
     ],
     [
+      L('Сады', 'Gardens'), // MAP-REAL-13
+      (x, y) => {
+        ctx.fillStyle = HOME_TINT.garden;
+        ctx.fillRect(x, y - fs * 0.35, fs * 0.55, fs * 0.7);
+        ctx.fillStyle = HOME_TINT.orchard;
+        ctx.fillRect(x + fs * 0.65, y - fs * 0.35, fs * 0.65, fs * 0.7);
+        ctx.fillStyle = HOME_TINT.tree;
+        for (const [dx, dy] of [[0.78, -0.15], [1.05, -0.15], [0.9, 0.15], [1.17, 0.15]] as const) ctx.fillRect(x + dx * fs - 1, y + dy * fs - 1, 2, 2);
+        ctx.strokeStyle = HOME_TINT.gardenRow;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (const dy of [-0.15, 0.1]) { ctx.moveTo(x + 1, y + dy * fs); ctx.lineTo(x + fs * 0.55 - 1, y + dy * fs); }
+        ctx.stroke();
+      },
+    ],
+    [
       L('Мангры', 'Mangroves'), // MAP-REAL-12
       (x, y) => {
         ctx.fillStyle = 'rgba(38,72,44,.85)';
@@ -154,7 +171,7 @@ function drawMapLegend(ctx: CanvasRenderingContext2D, side: number, fields = fal
       },
     ],
   ];
-  const off = new Set([fields ? '' : L('Поля', 'Fields'), more.mangroves ? '' : L('Мангры', 'Mangroves'), more.light ? '' : L('Маяк', 'Lighthouse')]); // MAP-REAL-11/12
+  const off = new Set([fields ? '' : L('Поля', 'Fields'), more.mangroves ? '' : L('Мангры', 'Mangroves'), more.light ? '' : L('Маяк', 'Lighthouse'), more.gardens ? '' : L('Сады', 'Gardens')]); // MAP-REAL-11/12
   const items = all.filter(([t]) => !off.has(t)); // only what this world has
   ctx.font = `600 ${fs}px Georgia, serif`;
   const sw = fs * 1.3 + 5;
@@ -595,6 +612,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     mapFieldsStats.drawn = drawFarm(ctx, farmFor(g.state.seed, g.state.mapId, g.state.worldV), X, Z, k); // MAP-REAL-11: Meadow fields + mill
     const lm = placesFor(g.state); // MAP-REAL-12: GFX-PLACES / lighthouse / mangroves
     drawMangroves(ctx, lm.mangroves, X, Z, k);
+    mapHomesStats.drawn = drawHomes(ctx, homesFor(g.state), X, Z, k); // MAP-REAL-13: village gardens, orchards, walls
     const st = g.state;
     ctx.fillStyle = '#6fa8c8';
     ctx.beginPath();
@@ -620,7 +638,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     drawScaleBar(ctx, side, k, !!g.state.childMode); // MAP-REAL-5 (+6: above a child's goal button)
     mapLegend.shown = false;
-    if (relief && !opts.toddler?.()) drawMapLegend(ctx, side, mapFieldsStats.drawn > 0, { light: !!lm.light, mangroves: lm.mangroves.length > 0 }); // MAP-REAL-7 (a toddler cannot read it; +11 fields)
+    if (relief && !opts.toddler?.()) drawMapLegend(ctx, side, mapFieldsStats.drawn > 0, { light: !!lm.light, mangroves: lm.mangroves.length > 0, gardens: mapHomesStats.drawn > 0 }); // MAP-REAL-7 (a toddler cannot read it; +11 fields)
     // region names from data/world-map.json
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -754,18 +772,19 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     for (const v of w.villages) {
       const x = X(v.x);
       const z = Z(v.z);
+      const q = zoom > 1 && mapHomesStats.drawn ? 0.6 : 1; // MAP-REAL-13: zoomed in, a smaller house so its gardens show round it
       ctx.fillStyle = '#a2552e';
       ctx.beginPath();
-      ctx.moveTo(x - 6, z + 1);
-      ctx.lineTo(x, z - 6);
-      ctx.lineTo(x + 6, z + 1);
+      ctx.moveTo(x - 6 * q, z + q);
+      ctx.lineTo(x, z - 6 * q);
+      ctx.lineTo(x + 6 * q, z + q);
       ctx.closePath();
       ctx.fill();
       ctx.fillStyle = '#f1e2c0';
-      ctx.fillRect(x - 4, z + 1, 8, 5);
+      ctx.fillRect(x - 4 * q, z + q, 8 * q, 5 * q);
       ctx.strokeStyle = '#6b3a1e';
       ctx.lineWidth = 1;
-      ctx.strokeRect(x - 4, z + 1, 8, 5);
+      ctx.strokeRect(x - 4 * q, z + q, 8 * q, 5 * q);
       const n = VILLAGE_NAME[v.id];
       ctx.fillStyle = '#3d2a14';
       let vl = n ? L(n[0], n[1]) : v.id;
@@ -924,7 +943,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.cx = canvas.dataset.cz = '0';
     const st = g.state;
     const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
-    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}`; // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
+    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}|${homesKey(st)}`; // MAP-REAL-13: + village growth (homestead lots) // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
     if (key !== baseKey) {
       const s0 = performance.now();
       drawStatic(g, w, geo, found);
