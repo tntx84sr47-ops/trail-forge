@@ -35,6 +35,11 @@ export interface WildEnv extends BankEnv {
   height(x: number, z: number): number;
   /** dry ground something may stand on (world2-spawn okGround) */
   ok(x: number, z: number): boolean;
+  /** S2: wood density 0..1 (region-trees densityAt), RegionId, the camp, worked ground (Meadow fields, mill) */
+  density?(x: number, z: number): number;
+  region?(x: number, z: number): string;
+  camp?: { x: number; z: number };
+  blocked?(x: number, z: number): boolean;
 }
 
 export interface Stump {
@@ -116,6 +121,90 @@ export function beaverSites(env: WildEnv): BeaverSite[] {
     const lx = butt ? butt.x - nx * 0.4 : lodge.x + c.tx * 5, lz = butt ? butt.z - nz * 0.4 : lodge.z + c.tz * 5;
     const log = { x: lx, z: lz, yaw: Math.atan2(-nx + c.tx * 0.5, -nz + c.tz * 0.5), len: 5 + 2 * hash01(r.id, 7004) };
     out.push({ river: r.id, s, x: c.x, z: c.z, surface: c.surface, flow: Math.atan2(c.tx, c.tz), width: r.width, side, lodge, stumps, log });
+  }
+  return out;
+}
+
+/**
+ * S2: molehills and anthills. A mole pushes up a line of fresh earth mounds along its tunnel, a metre or two apart, in
+ * open grass (never in the woods or on worked fields); red wood ants pile a cone of needles on the floor of pine woods.
+ * World on a CELL m grid: a cell has a mole run or an anthill with a chance by region and cover.
+ */
+export const MOUNDS = {
+  cell: 24,
+  /** Mole runs per cell, by region, in open ground (wood density below `openMax`). */
+  mole: { meadow: 0.22, wild: 0.1, lake: 0.08 } as Readonly<Record<string, number>>,
+  openMax: 0.25,
+  /** Hills per run, and their spacing along the tunnel (m). */
+  hillsMin: 5,
+  hillsMax: 12,
+  gapMin: 1.2,
+  gapMax: 2.6,
+  /** Anthills per cell under pines (wood density above `woodMin`), by region. */
+  ant: { forest: 0.14, ridge: 0.08 } as Readonly<Record<string, number>>,
+  woodMin: 0.4,
+  /** Gentle ground only (m of rise per m). */
+  maxSlope: 0.2,
+  campClear: 40,
+  reach: { low: 0, medium: 60, high: 95, ultra: 125 } as Readonly<Record<string, number>>,
+} as const;
+
+export interface Mound {
+  kind: 'mole' | 'ant';
+  x: number;
+  z: number;
+  /** radius (m) */
+  r: number;
+  yaw: number;
+}
+
+const hh = (seed: number, cx: number, cz: number, k: number) => hash01(`${seed}:${cx}:${cz}`, k);
+
+function moundOk(env: WildEnv, x: number, z: number, r: number): boolean {
+  if (!env.ok(x, z) || env.road(x, z) || env.blocked?.(x, z)) return false;
+  if (env.camp && Math.hypot(x - env.camp.x, z - env.camp.z) < MOUNDS.campClear) return false;
+  if (env.keep.some((k) => Math.hypot(k.x - x, k.z - z) < k.r + r)) return false;
+  const e = 1;
+  const g = Math.hypot(env.height(x + e, z) - env.height(x - e, z), env.height(x, z + e) - env.height(x, z - e)) / (2 * e);
+  return g <= MOUNDS.maxSlope;
+}
+
+/** The mounds of cell (cx, cz). */
+export function cellMounds(env: WildEnv, seed: number, cx: number, cz: number): Mound[] {
+  const out: Mound[] = [];
+  if (!env.region || !env.density) return out;
+  const C = MOUNDS.cell;
+  const x0 = (cx + 0.2 + 0.6 * hh(seed, cx, cz, 1)) * C, z0 = (cz + 0.2 + 0.6 * hh(seed, cx, cz, 2)) * C;
+  const reg = env.region(x0, z0), d = env.density(x0, z0);
+  const u = hh(seed, cx, cz, 3);
+  if (d < MOUNDS.openMax && u < (MOUNDS.mole[reg] ?? 0)) {
+    // a meandering tunnel line
+    const n = MOUNDS.hillsMin + Math.floor(hh(seed, cx, cz, 4) * (MOUNDS.hillsMax - MOUNDS.hillsMin + 1));
+    let a = hh(seed, cx, cz, 5) * Math.PI * 2, x = x0, z = z0;
+    for (let i = 0; i < n; i++) {
+      const r = 0.28 + 0.16 * hh(seed, cx, cz, 10 + i);
+      if (moundOk(env, x, z, r)) out.push({ kind: 'mole', x, z, r, yaw: hh(seed, cx, cz, 30 + i) * Math.PI * 2 });
+      a += (hh(seed, cx, cz, 50 + i) - 0.5) * 1.1;
+      const step = MOUNDS.gapMin + (MOUNDS.gapMax - MOUNDS.gapMin) * hh(seed, cx, cz, 70 + i);
+      x += Math.cos(a) * step;
+      z += Math.sin(a) * step;
+    }
+  } else if (d > MOUNDS.woodMin && u < (MOUNDS.ant[reg] ?? 0)) {
+    const r = 0.5 + 0.45 * hh(seed, cx, cz, 6);
+    if (moundOk(env, x0, z0, r)) out.push({ kind: 'ant', x: x0, z: z0, r, yaw: hh(seed, cx, cz, 7) * Math.PI * 2 });
+  }
+  return out;
+}
+
+/** Cells whose square touches the disc of radius `r` round (x, z). */
+export function moundCellsAround(x: number, z: number, r: number): [number, number][] {
+  const c = MOUNDS.cell;
+  const out: [number, number][] = [];
+  for (let cx = Math.floor((x - r) / c); cx <= Math.floor((x + r) / c); cx++) {
+    for (let cz = Math.floor((z - r) / c); cz <= Math.floor((z + r) / c); cz++) {
+      const nx = Math.max(cx * c, Math.min(x, (cx + 1) * c)), nz = Math.max(cz * c, Math.min(z, (cz + 1) * c));
+      if (Math.hypot(nx - x, nz - z) <= r) out.push([cx, cz]);
+    }
   }
   return out;
 }

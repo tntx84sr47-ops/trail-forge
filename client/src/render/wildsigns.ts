@@ -4,19 +4,39 @@
  * a dam of peeled sticks and mud across the channel, bowed upstream; the lodge on the bank above it; gnawed pointed
  * stumps with chips round them; one felled trunk lying from the bank into the pond. Each site is a group (dam, lodge,
  * log: 3 draws) shown within WILD reach of the camera; the stumps of all sites are one InstancedMesh. None on Low or
- * battery saver; ?wildsigns=0 off.
+ * battery saver; ?wildsigns=0 off. S2: lines of molehills along mole tunnels in the open grass and wood-ant hills on
+ * the floor of the pine woods, from a cell grid round the camera (2 instanced draws).
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
-import { BEAVER, beaverSites, wildsignsOn, type BeaverSite } from './wildsigns-model.ts';
+import { BEAVER, MOUNDS, beaverSites, cellMounds, moundCellsAround, wildsignsOn, type BeaverSite, type Mound, type WildEnv } from './wildsigns-model.ts';
 import { wildEnv } from './wildsigns-env.ts';
-import { damGeometry, lodgeGeometry, logGeometry, stumpGeometry } from './wildsigns-art.ts';
+import { antHillGeometry, damGeometry, lodgeGeometry, logGeometry, moleHillGeometry, stumpGeometry } from './wildsigns-art.ts';
 
 const STUMP_CAP = 40;
+/** S2: mounds drawn at most, per kind; refill after this many metres; cells cached. */
+const MOUND_CAP = { mole: 700, ant: 60 } as const;
+const MOVE_M = 6;
+const CACHE_MAX = 3000;
 
 export class WildSigns {
   /** For specs (window.__tfWildSigns). */
-  readonly info = { on: true, reach: 0, hidden: false, beavers: [] as BeaverSite[], shown: { beaver: 0, stump: 0 } };
+  readonly info = {
+    on: true, reach: 0, moundReach: 0, hidden: false, beavers: [] as BeaverSite[], shown: { beaver: 0, stump: 0, mole: 0, ant: 0 },
+    /** For specs: the mounds within `r` m of (x, z). */
+    near: (x: number, z: number, r: number): Mound[] => {
+      if (!this.env) return [];
+      const out: Mound[] = [];
+      for (const [cx, cz] of moundCellsAround(x, z, r)) for (const m of this.cell(cx, cz)) if (Math.hypot(m.x - x, m.z - z) <= r) out.push(m);
+      return out;
+    },
+  };
+  private env: WildEnv | null = null;
+  private seed = 0;
+  private readonly cells = new Map<string, Mound[]>();
+  private moles: THREE.InstancedMesh | null = null;
+  private ants: THREE.InstancedMesh | null = null;
+  private last = { x: Infinity, z: Infinity, reach: -1 };
   private readonly root = new THREE.Group();
   private readonly mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92, metalness: 0 });
   private readonly wet = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.55, metalness: 0 });
@@ -37,6 +57,18 @@ export class WildSigns {
     this.stumps.receiveShadow = true;
     this.stumps.raycast = () => undefined;
     this.root.add(this.stumps);
+    this.moles = new THREE.InstancedMesh(moleHillGeometry(), this.mat, MOUND_CAP.mole);
+    this.ants = new THREE.InstancedMesh(antHillGeometry(), this.mat, MOUND_CAP.ant);
+    for (const m of [this.moles, this.ants]) {
+      m.count = 0;
+      m.frustumCulled = false;
+      m.castShadow = false;
+      m.receiveShadow = true;
+      m.raycast = () => undefined;
+      this.root.add(m);
+    }
+    this.moles.name = 'tf-wild-molehills';
+    this.ants.name = 'tf-wild-anthills';
     scene.add(this.root);
     (window as unknown as { __tfWildSigns?: unknown }).__tfWildSigns = this.info;
   }
@@ -51,7 +83,6 @@ export class WildSigns {
     }
     const reach = this.info.beavers.length && !st.batterySaver && !this.info.hidden ? BEAVER.reach[st.quality] ?? 0 : 0;
     this.info.reach = reach;
-    this.root.visible = reach > 0;
     let shown = 0;
     this.sites.forEach((g, i) => {
       const b = this.info.beavers[i]!;
@@ -60,6 +91,47 @@ export class WildSigns {
     });
     this.info.shown.beaver = shown;
     this.stumps.visible = shown > 0;
+    // S2: the mounds round the camera
+    const mr = reach || (this.env && !st.batterySaver && !this.info.hidden) ? MOUNDS.reach[st.quality] ?? 0 : 0;
+    this.info.moundReach = mr;
+    this.moles!.visible = this.ants!.visible = mr > 0;
+    this.root.visible = reach > 0 || mr > 0;
+    if (!mr || !this.env) return;
+    if (mr === this.last.reach && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < MOVE_M) return;
+    this.last = { x: cam.x, z: cam.z, reach: mr };
+    this.refill(game, cam, mr);
+  }
+
+  private cell(cx: number, cz: number): Mound[] {
+    const k = `${cx},${cz}`;
+    let it = this.cells.get(k);
+    if (!it) {
+      if (this.cells.size > CACHE_MAX) this.cells.clear();
+      it = cellMounds(this.env!, this.seed, cx, cz);
+      this.cells.set(k, it);
+    }
+    return it;
+  }
+
+  private refill(game: Game, cam: THREE.Vector3, reach: number): void {
+    const n = { mole: 0, ant: 0 };
+    const dummy = new THREE.Object3D();
+    for (const [cx, cz] of moundCellsAround(cam.x, cam.z, reach)) {
+      for (const m of this.cell(cx, cz)) {
+        if (n[m.kind] >= MOUND_CAP[m.kind] || Math.hypot(m.x - cam.x, m.z - cam.z) > reach) continue;
+        dummy.position.set(m.x, game.heightAt(m.x, m.z), m.z);
+        dummy.rotation.set(0, m.yaw, 0);
+        dummy.scale.setScalar(m.r);
+        dummy.updateMatrix();
+        (m.kind === 'mole' ? this.moles! : this.ants!).setMatrixAt(n[m.kind]++, dummy.matrix);
+      }
+    }
+    for (const [k, mesh] of [['mole', this.moles!], ['ant', this.ants!]] as const) {
+      mesh.count = n[k];
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+    this.info.shown.mole = n.mole;
+    this.info.shown.ant = n.ant;
   }
 
   private rebuild(game: Game): void {
@@ -69,6 +141,10 @@ export class WildSigns {
     }
     this.sites = [];
     const env = wildEnv(game.state);
+    this.env = env;
+    this.seed = game.state.seed;
+    this.cells.clear();
+    this.last.reach = -1;
     this.info.beavers = env ? beaverSites(env) : [];
     const h = (x: number, z: number) => game.heightAt(x, z);
     const dummy = new THREE.Object3D();

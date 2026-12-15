@@ -6,9 +6,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { BEAVER, beaverSites, wildsignsOn } from '../client/src/render/wildsigns-model.ts';
+import { BEAVER, MOUNDS, beaverSites, cellMounds, wildsignsOn } from '../client/src/render/wildsigns-model.ts';
 import { gradeAt, riverAtS } from '../client/src/render/riverbanks-model.ts';
 import { wildEnv } from '../client/src/render/wildsigns-env.ts';
+import { regionAt } from '../shared/world2-spawn.ts';
 
 function env(seed: number) {
   const g = createGame({ seed, worldV: 2, mapId: 'moontrail' } as never);
@@ -51,9 +52,39 @@ describe('GFX-WILDSIGNS S1: beaver works', () => {
     });
   }
 
+  it('S2: molehills in lines in the open grass, anthills under the pines, clear of everything', () => {
+    const e = env(42);
+    const all: ReturnType<typeof cellMounds> = [];
+    for (let cx = -41; cx < 41; cx++) for (let cz = -41; cz < 41; cz++) all.push(...cellMounds(e, 42, cx, cz));
+    const moles = all.filter((m) => m.kind === 'mole'), ants = all.filter((m) => m.kind === 'ant');
+    expect(moles.length).toBeGreaterThan(500);
+    expect(ants.length).toBeGreaterThan(10);
+    // moles: open ground, mostly meadow and wild; each hill has a neighbour within the tunnel spacing (they come in lines)
+    expect(moles.filter((m) => ['meadow', 'wild', 'lake'].includes(regionAt(m.x, m.z))).length / moles.length).toBeGreaterThan(0.95);
+    let lonely = 0;
+    for (const m of moles) if (!moles.some((o) => o !== m && Math.hypot(o.x - m.x, o.z - m.z) <= MOUNDS.gapMax + 1e-9)) lonely++;
+    expect(lonely / moles.length).toBeLessThan(0.1);
+    // ants: under the pines (forest, ridge) in the woods
+    for (const a of ants) {
+      expect(['forest', 'ridge']).toContain(regionAt(a.x, a.z));
+      expect(e.density!(a.x, a.z)).toBeGreaterThan(MOUNDS.woodMin);
+    }
+    for (const m of all) {
+      expect(e.ok(m.x, m.z)).toBe(true);
+      expect(e.road(m.x, m.z)).toBe(false);
+      expect(e.blocked!(m.x, m.z)).toBe(false);
+      expect(Math.hypot(m.x - e.camp!.x, m.z - e.camp!.z)).toBeGreaterThanOrEqual(MOUNDS.campClear);
+      let gap = Infinity;
+      for (const k of e.keep) gap = Math.min(gap, Math.hypot(k.x - m.x, k.z - m.z) - k.r - m.r);
+      expect(gap).toBeGreaterThanOrEqual(0);
+    }
+    expect(cellMounds(env(42), 42, 3, -2)).toEqual(cellMounds(e, 42, 3, -2));
+  });
+
   it('reach per quality; ?wildsigns=0', () => {
     expect(BEAVER.reach.low).toBe(0);
     expect(BEAVER.reach.medium!).toBeLessThan(BEAVER.reach.high!);
+    expect(MOUNDS.reach.low).toBe(0);
     expect(wildsignsOn('?wildsigns=0')).toBe(false);
     expect(wildsignsOn('')).toBe(true);
   });
