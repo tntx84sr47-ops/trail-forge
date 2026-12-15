@@ -5540,3 +5540,11 @@ S-5b4f4e7	S-5b4f4e7	2026-12-15	WORLD	coord/HANDOFF.md:3472	LEAD: the W23 draw bu
 S-2c0da07	S-2c0da07	2026-12-15	WORLD	coord/HANDOFF.md:3472	the wet ground could darken the road texture while wet (G167 wetness model exists: share one wetness value)
 S-4948ca1	S-4948ca1	2026-12-15	WORLD	coord/HANDOFF.md:3472	splash prints: the W90 mud prints could fill as little puddles too
 S-eaaf11e	S-eaaf11e	2026-12-15	WORLD	coord/HANDOFF.md:3472	horses and the hero splash (a few drops) when they step in one
+S-7e9ab57	S-7e9ab57	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3473	the adult idle pose hangs a held axe head-down at shin height (local and remote): a 'carry' arm pose when a tool is held would read better (rig owner)
+S-8ab1a79	S-8ab1a79	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3473	give child rigs a named hand socket so Jacqueline-type avatars can show tools too
+S-7152f5d	S-7152f5d	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3473	LEAD: export MOUNTED_TOOLS from one module (a test now guards that the two lists match)
+S-51035f5	S-51035f5	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3473	e2e helper hideSelfPlate() — the parked own plate hides things in remote close-ups
+S-fa08fcc	S-fa08fcc	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3473	a shared 'condition look' registry so carts/buildings reuse applyCondition
+S-e640307	S-e640307	2026-12-15	LIVEOPS	coord/HANDOFF.md:3474	A short e2e video/two-frame diff helper for motion (sway, cloth, bees) so motion can be checked by a spec, not only by eye
+S-a79d4eb	S-a79d4eb	2026-12-15	LIVEOPS	coord/HANDOFF.md:3474	WORLD: thin the grass where densityAt is high (the floor would read at once)
+S-d38c5c8	S-d38c5c8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3474	Autumn: if a season clock ever comes, litter tint + bracken rust can follow it from one uniform

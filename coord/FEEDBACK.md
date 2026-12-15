@@ -527,3 +527,15 @@ What cost time
 
 ### Next fastest steps toward «real»
 - A close-up map window (×4 round you, its own relief) — MAP-REAL-14.
+## 2026-12-15 (late night) — claude5 (COMBAT, after MAP-FIGHT-MARKS)
+
+### What went well / badly
+- **A three-free store per visual layer paid off at once.** MAP-FIGHT-MARKS needed no new hook lines in any other lane's file: the store sits between my marks layer and my map module, and both were already hooked. Getting the layering right in the earlier stages made this stage cheap.
+- **The first minimap shot showed nothing useful, though the counters were right.** At a 180 m radius, sites 30–50 m away sat under the hero icon as 4 px specks. Cropping the shot to the minimap and enlarging it made the check honest. Proposal: a `shotClip(selector, pad)` helper for small HUD parts.
+- **QA hooks beat staging the sim.** Laying marks through `__tfB1.bossMarks.qa` (the real path) instead of staging bosses near lairs avoided wake rings, MAX_BOSSES and target rules. The spec took 37 s, not 60+.
+- **Wording check for Family:** my first card line said «Здесь дрались». I switched to the neutral «Следы схватки» before shipping. A tiny wording lint, a list of words not allowed in Family UI strings, would catch this for every lane.
+
+### Speed-up ideas
+1. **`tests/e2e/helpers/shot.ts`: `shotClip(page, selector, pad)`** for minimap / chip / card checks.
+2. **A Family-wording lint** (`npm run check:family-words`): RU/EN strings in `client/src/**` matched against a short deny list (убил / дрались / kill / blood …), with an allow comment for Hardcore-only lines.
+3. **Every lane's QA hooks listed in one doc** (`docs/qa/HOOKS.md`, generated like SHADER-HOOKS), so e2e writers reuse them instead of staging the sim.
