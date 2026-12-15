@@ -1,7 +1,8 @@
 /**
  * GFX-HOMESTEADS (LIVEOPS; placement in homesteads-model.ts, art in homesteads-art.ts): the worked land just outside
  * each village on v2 worlds — kitchen gardens behind wattle fences and a washing line whose cloth swings in the real
- * wind (taken in when it rains and at night). One merged, vertex-coloured, flat-shaded mesh per lot plus a few cloth
+ * wind (taken in when it rains and at night); H2 an orchard (two offset rows of fruit trees, windfalls, a ladder) and a bee
+ * yard (skeps on a roofed bench, bees out over the flowers on dry, mild days). One merged, vertex-coloured, flat-shaded mesh per lot plus a few cloth
  * meshes, drawn only within REACH of the camera. Keeps clear of every other lane's things around a village (stables,
  * pastures, hitching rails, piers, roadside sights, quest sites, region props, the places, the Meadow fields and mill).
  * ?homesteads=0 off.
@@ -14,7 +15,7 @@ import { rails } from '@shared/world/horse-hitch.ts';
 import { fx } from './fx.ts';
 import { windU } from './wind.ts';
 import { lotArt } from './homesteads-art.ts';
-import { clothSwing, homesteadLots, homesteadsOn, laundryOut, type Lot } from './homesteads-model.ts';
+import { beeAt, beesOut, clothSwing, homesteadLots, homesteadsOn, laundryOut, type Lot } from './homesteads-model.ts';
 import { homeEnv } from './homesteads-env.ts';
 
 /** Drawn within this many metres of the camera. */
@@ -24,13 +25,19 @@ interface LotView {
   lot: Lot;
   group: THREE.Group;
   cloths: { mesh: THREE.Mesh; light: number; phase: number }[];
+  /** the bee cloud of a bee yard (local to the lot group) and its hive mouths */
+  bees?: { pts: THREE.Points; hives: { x: number; y: number; z: number; yaw: number }[] };
 }
+
+/** Bees in the air per hive while they fly. */
+export const BEES_PER_HIVE = 8;
 
 export class Homesteads {
   /** For specs (window.__tfHomesteads). */
-  readonly info = { lots: [] as Lot[], hidden: false, shown: 0, laundryOut: true, swing: 0 };
+  readonly info = { lots: [] as Lot[], hidden: false, shown: 0, laundryOut: true, swing: 0, beesFlying: 0 };
   private readonly root = new THREE.Group();
   private readonly mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92, metalness: 0, side: THREE.DoubleSide });
+  private readonly beeMat = new THREE.PointsMaterial({ color: 0x2e2410, size: 0.045, sizeAttenuation: true });
   private readonly clothMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
   /** Daylight through the cloth (0 at night). */
   private readonly glow = { value: 0.3 };
@@ -67,12 +74,17 @@ export class Homesteads {
     this.glow.value = 0.3 * Math.max(0, Math.min(1, (0.5 - Math.abs(st.timeOfDay - 0.5)) * 6 - 0.6));
     const dirX = windU.dir.value.x, dirZ = windU.dir.value.y;
     const str = windU.str.value * windU.sway.value, gust = windU.gust.value * windU.sway.value;
-    let shown = 0;
+    const flying = beesOut(st.weather, st.timeOfDay, str + gust * 0.5);
+    let shown = 0, beesFlying = 0;
     for (const v of this.views) {
       const vis = !this.info.hidden && Math.hypot(v.lot.x - cam.x, v.lot.z - cam.z) < REACH;
       v.group.visible = vis;
       if (!vis) continue;
       shown++;
+      if (v.bees) {
+        v.bees.pts.visible = flying;
+        if (flying) beesFlying += this.flyBees(v.bees, t);
+      }
       if (!v.cloths.length) continue;
       // the wind against the line's normal (local +z)
       const dot = Math.max(-1, Math.min(1, dirX * Math.sin(v.lot.yaw) + dirZ * Math.cos(v.lot.yaw)));
@@ -83,6 +95,23 @@ export class Homesteads {
       }
     }
     this.info.shown = shown;
+    this.info.beesFlying = beesFlying;
+  }
+
+  private flyBees(b: NonNullable<LotView['bees']>, t: number): number {
+    const pos = b.pts.geometry.attributes.position as THREE.BufferAttribute;
+    let n = 0;
+    b.hives.forEach((h, k) => {
+      const c = Math.cos(h.yaw), s = Math.sin(h.yaw);
+      for (let i = 0; i < BEES_PER_HIVE; i++, n++) {
+        const q = beeAt(k * BEES_PER_HIVE + i, t, 2.4);
+        // the loops lean out in front of the hive (+z of the lot): forage is on that side
+        const lx = q.x, lz = Math.abs(q.z) + 0.15;
+        pos.setXYZ(n, h.x + lx * c + lz * s, h.y + q.y - 0.3, h.z - lx * s + lz * c);
+      }
+    });
+    pos.needsUpdate = true;
+    return n;
   }
 
   private build(game: Game): void {
@@ -133,6 +162,20 @@ export class Homesteads {
         group.add(mesh);
         view.cloths.push({ mesh, light: c.light, phase: i * 1.7 + lot.x * 0.13 });
       });
+      if (art.hives?.length) {
+        const hives = art.hives.map((h) => {
+          const wx = lot.x + h.x * cy + h.z * sy, wz = lot.z - h.x * sy + h.z * cy;
+          return { x: wx - lot.x, y: g(wx, wz) - base + h.y, z: wz - lot.z, yaw: lot.yaw };
+        });
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(hives.length * BEES_PER_HIVE * 3), 3).setUsage(THREE.DynamicDrawUsage));
+        const pts = new THREE.Points(geo, this.beeMat);
+        pts.frustumCulled = false;
+        pts.raycast = () => undefined;
+        pts.visible = false;
+        group.add(pts);
+        view.bees = { pts, hives };
+      }
       this.root.add(group);
       this.views.push(view);
     }

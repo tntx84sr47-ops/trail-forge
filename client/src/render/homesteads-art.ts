@@ -28,6 +28,8 @@ export interface Cloth {
 export interface LotArt {
   parts: HomePart[];
   cloths: Cloth[];
+  /** hive mouths (local x, z; height over the ground) the bees fly from */
+  hives?: { x: number; z: number; y: number }[];
 }
 
 const C = {
@@ -36,6 +38,8 @@ const C = {
   pepper: 0xb8321e, pepperG: 0x3f7a2c, tomato: 0xc23a22, stake: 0x9a8566,
   barrel: 0x6e5236, hoop: 0x3a3632, water: 0x2a4048, can: 0x7c8a8c, straw: 0xc9ad62, burlap: 0xa48b62, coat: 0x5a4e6a, hat: 0x6a5838,
   rope: 0xb3a27a, basket: 0x9c7c48,
+  bark: 0x5a4434, barkGrey: 0x6f665a, leaf: 0x4f7a2e, leafDark: 0x3b5f24, leafCitrus: 0x2f5a26, apple: 0xb8352a, appleY: 0xc9b03c, pear: 0xb7b040,
+  orange: 0xe08a1c, grass: 0x5d7d34, skep: 0xc8a75a, skepDark: 0x8a6c38, plank: 0x7a6044, lavender: 0x8a6cc0, clover: 0xe8e2f0,
   linen: 0xeeeadf, sheetB: 0xc6d4e0, red: 0xa8362c, yellow: 0xe2c044, green: 0x6a8a4a, stripe: 0x2f4a7a, shirt: 0xd9d2bd, peg: 0xb89a6a,
 };
 
@@ -289,6 +293,111 @@ function washing(w: number, outNow: boolean): LotArt {
   return { parts, cloths };
 }
 
+// ---- the orchard ----
+
+/** A fruit tree: a short trunk splitting into a rounded open crown, fruit hung on the outside of it. */
+function fruitTree(h: number, warm: boolean, fruitHex: number, fruitN: number): THREE.BufferGeometry {
+  const gs: THREE.BufferGeometry[] = [];
+  const lean = (rnd() - 0.5) * 0.12;
+  gs.push(cyl(0.14, 0.1, h * 0.45, warm ? C.barkGrey : C.bark, 0, h * 0.22, 0, lean, 0, 0, 7));
+  // three or four scaffold limbs
+  const limbs = 3 + Math.floor(rnd() * 2);
+  for (let i = 0; i < limbs; i++) {
+    const a = (i / limbs) * Math.PI * 2 + rnd();
+    gs.push(cyl(0.07, 0.045, h * 0.35, warm ? C.barkGrey : C.bark, Math.sin(a) * 0.22, h * 0.5, Math.cos(a) * 0.22, Math.cos(a) * 0.7, 0, -Math.sin(a) * 0.7, 5));
+  }
+  // the crown: overlapping lumps, darker inside and underneath
+  const cr = h * 0.36;
+  const cy = h * 0.68;
+  const lumps: [number, number, number, number][] = [[0, cy + cr * 0.25, 0, cr]];
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + rnd();
+    lumps.push([Math.sin(a) * cr * 0.6, cy + (rnd() - 0.3) * cr * 0.4, Math.cos(a) * cr * 0.6, cr * (0.6 + rnd() * 0.2)]);
+  }
+  for (const [x, y, z, r] of lumps) gs.push(lump(r, 0.78, warm ? C.leafCitrus : rnd() < 0.5 ? C.leaf : C.leafDark, C.leafDark, x, y, z));
+  // fruit on the outside of the crown, more on the sunny top half
+  for (let i = 0; i < fruitN; i++) {
+    const a = rnd() * Math.PI * 2, e = (rnd() - 0.35) * 1.2;
+    const rr = cr * 1.02;
+    gs.push(lump(warm ? 0.095 : 0.085, 1, fruitHex, fruitHex, Math.sin(a) * Math.cos(e) * rr * 1.15, cy + cr * 0.15 + Math.sin(e) * rr * 0.8, Math.cos(a) * Math.cos(e) * rr * 1.15));
+  }
+  return merge(gs);
+}
+
+function ladder(len: number): THREE.BufferGeometry {
+  const gs: THREE.BufferGeometry[] = [];
+  for (const sx of [-0.2, 0.2]) gs.push(box(0.05, len, 0.05, C.plank, sx, len / 2, 0));
+  for (let y = 0.3; y < len - 0.1; y += 0.32) gs.push(box(0.42, 0.035, 0.04, C.plank, 0, y, 0));
+  return merge(gs);
+}
+
+function orchard(w: number, d: number, warm: boolean): LotArt {
+  const parts: HomePart[] = [];
+  const cols = Math.max(2, Math.floor(w / 3.8));
+  const step = w / cols;
+  const fruit = warm ? C.orange : rnd() < 0.6 ? C.apple : C.pear;
+  const ladderAt = Math.floor(rnd() * cols);
+  for (let r = 0; r < 2; r++) {
+    const z = r ? d * 0.24 : -d * 0.24;
+    for (let i = 0; i < cols; i++) {
+      // the rows are offset (quincunx), as an orchard is planted
+      const x = -w / 2 + step * (i + 0.5) + (r ? step * 0.25 : -step * 0.25);
+      const h = 3 + rnd() * 0.9;
+      const hex = !warm && fruit === C.apple && rnd() < 0.3 ? C.appleY : fruit;
+      parts.push({ g: fruitTree(h, warm, hex, 10 + Math.floor(rnd() * 8)).rotateY(rnd() * 6.28), x, z });
+      // windfalls in the grass under the crown
+      const falls = Math.floor(rnd() * 4);
+      for (let k = 0; k < falls; k++) {
+        const a = rnd() * 6.28, rr = 0.4 + rnd() * 0.9;
+        parts.push({ g: lump(0.08, 0.9, hex, hex, 0, 0.06, 0), x: x + Math.sin(a) * rr, z: z + Math.cos(a) * rr });
+      }
+      if (r === 0 && i === ladderAt) {
+        // a picker's ladder leaning into the crown, a basket of fruit at its foot
+        parts.push({ g: ladder(2.9).rotateX(-0.32).rotateY(rnd() - 0.5), x: x + 0.1, z: z - 1.15 });
+        const basket = [cyl(0.24, 0.29, 0.3, C.basket, 0, 0.15, 0, 0, 0, 0, 10)];
+        for (let k = 0; k < 7; k++) basket.push(lump(0.065, 1, hex, hex, (rnd() - 0.5) * 0.3, 0.3 + rnd() * 0.05, (rnd() - 0.5) * 0.3));
+        parts.push({ g: merge(basket), x: x + 0.8, z: z - 1.4 });
+      }
+    }
+  }
+  return { parts, cloths: [] };
+}
+
+// ---- the bee yard ----
+
+/** A straw skep: coils of straw rope, narrowing to a domed top, a dark entrance at the foot. */
+function skep(): THREE.BufferGeometry {
+  const gs: THREE.BufferGeometry[] = [];
+  const rings = 7;
+  for (let i = 0; i < rings; i++) {
+    const t = i / rings;
+    const r = 0.3 * Math.cos(t * Math.PI * 0.48) + 0.02;
+    gs.push(place(painted(new THREE.TorusGeometry(r, 0.045, 4, 12), i % 2 ? C.skep : C.skepDark, 0.05), 0, 0.05 + i * 0.075, 0, Math.PI / 2));
+    gs.push(cyl(r, r, 0.08, C.skep, 0, 0.05 + i * 0.075, 0, 0, 0, 0, 12));
+  }
+  gs.push(box(0.12, 0.06, 0.06, 0x231a12, 0, 0.04, 0.29));
+  return merge(gs);
+}
+
+function bees(w: number, d: number): LotArt {
+  const parts: HomePart[] = [];
+  // a plank bench on two log stumps, the skeps on it facing the morning side (+z, away from the houses)
+  parts.push({ g: merge([cyl(0.16, 0.16, 0.42, C.bark, -1.3, 0.21, 0, 0, 0, 0, 8), cyl(0.16, 0.16, 0.42, C.bark, 1.3, 0.21, 0, 0, 0, 0, 8), box(3.3, 0.07, 0.5, C.plank, 0, 0.45, 0)]), x: 0, z: -0.2 });
+  const hives: { x: number; z: number; y: number }[] = [];
+  for (const sx of [-1, 0, 1]) {
+    parts.push({ g: skep().translate(0, 0.48, 0).rotateY((rnd() - 0.5) * 0.3), x: sx * 1.05, z: -0.2 });
+    hives.push({ x: sx * 1.05, z: 0.15, y: 0.55 });
+  }
+  // a little roof of boards over the bench against the rain
+  parts.push({ g: merge([box(0.06, 1.3, 0.06, C.postDark, -1.6, 0.65, -0.5), box(0.06, 1.3, 0.06, C.postDark, 1.6, 0.65, -0.5), box(0.06, 1.1, 0.06, C.postDark, -1.6, 0.55, 0.3), box(0.06, 1.1, 0.06, C.postDark, 1.6, 0.55, 0.3), box(3.5, 0.05, 1.15, C.plank, 0, 1.25, -0.1, 0.18)]), x: 0, z: -0.2 });
+  // lavender and clover round it: forage close by
+  for (let i = 0; i < 14; i++) {
+    const x = (rnd() - 0.5) * (w - 0.4), z = 0.6 + rnd() * (d / 2 - 0.7);
+    parts.push({ g: tuft(0.34, rnd() < 0.6 ? C.lavender : C.clover, 7, 0.35), x, z });
+  }
+  return { parts, cloths: [], hives };
+}
+
 /** The parts (and the hanging cloth) of a lot; seeded by its id so every client builds the same thing. */
 export function lotArt(kind: LotKind, w: number, d: number, id: string, opts: { warm: boolean; laundryOut: boolean }): LotArt {
   seedN = 1;
@@ -296,6 +405,8 @@ export function lotArt(kind: LotKind, w: number, d: number, id: string, opts: { 
   switch (kind) {
     case 'garden': return garden(w, d, opts.warm);
     case 'washing': return washing(w, opts.laundryOut);
+    case 'orchard': return orchard(w, d, opts.warm);
+    case 'bees': return bees(w, d);
     default: return { parts: [], cloths: [] };
   }
 }
