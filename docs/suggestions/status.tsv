@@ -741,3 +741,4 @@ date	id	status	by	target	note
 2026-12-15	MAP-WILD-2	claimed	claude5	COMBAT	wild zones live: the zone card says who is out there right now (live zone creatures) or when the last scuffle was; walking into a territory tints the minimap rim with its creature glyphs; night pills readable
 2026-12-15	MAP-WILD-2	done	COMBAT		zone card live line (who is out now / last scuffle / quiet); minimap territory rim + glyphs; readable night pills
 2026-12-15	W104-WET-STEPS	done	WORLD		claude3 W104: a foot / hoof / wheel stepping into a W103 puddle splashes (drops + rings) and soaks; the next 8 steps on dry ground leave dark wet prints, fainter each step, dry within 50 s; the shallows soak feet too
+2026-12-15	W105-PUDDLES-V1	claimed	WORLD		claude3 W105: rain puddles on the v1 family world too (camp and village hollows, drawn ground), with W104 splashes and wet prints

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5773** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4476** distinct after merging repeats (`map.tsv`)
+- **5802** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4504** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 82
-- next (P0) 0 · open 4064 · claimed 1 · done 353 · rejected 32 · dup 2
+- next (P0) 0 · open 4092 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,12 +17,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 00:25 | WORLD W103 RAIN-PUDDLES: rain water collects on the v2 roads, mirrors the sky, dries after |
+| WORLD | 2026-12-15 14:33 | WORLD W104 WET-STEPS: puddle splashes and wet footprints (#1786) |
 | COMBAT | 2026-12-14 18:17 | COMBAT-TRACKS: combat mobs and walking bosses leave tracks (#1665) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-15 14:27 | GFX-WOODCRAFT W1: charcoal hearths in clearings out of the villages (#1787) |
+| ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -40,7 +40,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (24)
+### LEAD (25)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-f68fda0 | P1 | 11 | LEAD | open | 2 | 2026-12-14 | a legend tap shows a one-line hint per symbol for the child |
@@ -64,11 +64,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-24b356e | P1 | 7 | LEAD | open | 2 | 2026-12-15 | the kid card uses a big ✓ and an emoji instead of text |
 | S-35de964 | P1 | 7 | LEAD | open | 1 | 2026-12-15 | The discovery markers (red flag + basket) could hide once the place has its landmark, so the place reads as itself |
 | S-644a9a5 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | tap a place sign → its name/purpose card |
+| S-824925f | P1 | 7 | LEAD | open | 1 | 2026-12-15 | W3: a quarry at the Ridge village (cut stone face, blocks, shear-legs crane) |
 | S-8bd76be | P1 | 7 | LEAD | open | 1 | 2026-12-15 | keep the crumbs in the session save |
 | S-ab59762 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | count raccoons etc. per family member nearby, not only the hero |
 | S-d830665 | P1 | 7 | LEAD | open | 1 | 2026-12-15 | W2: a quarry by the Ridge (a cut stone face, blocks, a crane of poles) |
 
-### WORLD (10)
+### WORLD (9)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6d6d767 | P1 | 8 | WORLD | open | 1 | 2026-12-15 | the mill as a tap target on the child map (walk there) |
@@ -80,7 +81,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-68e87cd | P1 | 7 | WORLD | open | 2 | 2026-12-15 | the toddler map could show only the friendliest glyph per zone |
 | S-8586c95 | P1 | 7 | WORLD | open | 1 | 2026-12-15 | keep the trail in the session save so a reload keeps it |
 | S-cfeb988 | P1 | 7 | WORLD | open | 2 | 2026-12-15 | the same close-up for the v1 family map |
-| S-e003e1a | P1 | 7 | WORLD | open | 2 | 2026-12-15 | WORLD: put the «Finds n / N» labels into the map avoid list so pills never touch them |
 
 ### COMBAT (7)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 132 | 1850 |
-| WORLD | 10 | 45 | 527 |
-| COMBAT | 7 | 18 | 267 |
-| ITEMS | 12 | 28 | 427 |
-| ART | 4 | 9 | 289 |
-| AUDIO | 0 | 1 | 57 |
+| LEAD | 25 | 131 | 1866 |
+| WORLD | 9 | 47 | 532 |
+| COMBAT | 7 | 16 | 269 |
+| ITEMS | 12 | 29 | 430 |
+| ART | 4 | 9 | 290 |
+| AUDIO | 0 | 1 | 58 |
 | LIVEOPS | 1 | 3 | 50 |
 | Grok | 2 | 4 | 166 |
