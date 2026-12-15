@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { BANKS, boulders, gradeAt, gravelBars, riverAtS, riverbanksOn } from '../client/src/render/riverbanks-model.ts';
+import { BANKS, BANKS2, bankThings, boulders, gradeAt, gravelBars, riverAtS, riverbanksOn } from '../client/src/render/riverbanks-model.ts';
 import { bankEnv } from '../client/src/render/riverbanks-env.ts';
 
 function env(seed: number, mapId: 'moontrail' | 'florida' = 'moontrail') {
@@ -53,6 +53,30 @@ describe('GFX-RIVERBANKS R1: boulders, foam and gravel bars in the v2 rivers', (
       }
       for (let i = 1; i < bars.length; i++) if (bars[i]!.river === bars[i - 1]!.river) expect(Math.hypot(bars[i]!.x - bars[i - 1]!.x, bars[i]!.z - bars[i - 1]!.z)).toBeGreaterThan(BANKS.barGap * 0.5);
       expect(boulders(env(seed))).toEqual(bs); // deterministic
+    });
+  }
+
+  for (const seed of [1, 42]) {
+    it(`seed ${seed} R2: rushes on calm water, stones on fast water, snags on the outer banks`, () => {
+      const e = env(seed);
+      const ts = bankThings(e);
+      const per = (id: string, k: string) => ts.filter((t) => t.river === id && t.kind === k).length / (e.rivers.find((r) => r.id === id)!.pts.at(-1)!.s / 100);
+      expect(per('lake_outflow', 'rush')).toBeGreaterThan(per('ridge_run', 'rush') * 2);
+      expect(per('ridge_run', 'bankstone')).toBeGreaterThan(per('lake_outflow', 'bankstone') * 3);
+      expect(ts.filter((t) => t.kind === 'snag').length).toBeGreaterThan(0);
+      for (const t of ts) {
+        const r = e.rivers.find((q) => q.id === t.river)!;
+        let best = Infinity;
+        for (const p of r.pts) best = Math.min(best, Math.hypot(p.x - t.x, p.z - t.z));
+        // on the water's edge, not mid-channel and not up the bank
+        expect(best).toBeGreaterThan(r.width / 2 - 0.4 - BANKS2.step);
+        expect(best).toBeLessThan(r.width / 2 + 1 + BANKS2.step);
+        for (const br of e.bridges) expect(Math.hypot(br.x - t.x, br.z - t.z)).toBeGreaterThanOrEqual(BANKS.bridgeClear + r.width / 2);
+        for (const k of e.keep) expect(Math.hypot(k.x - t.x, k.z - t.z)).toBeGreaterThanOrEqual(k.r);
+        expect(e.road(t.x, t.z)).toBe(false);
+        expect(e.inLake!(t.x, t.z)).toBe(false);
+      }
+      expect(bankThings(env(seed))).toEqual(ts);
     });
   }
 

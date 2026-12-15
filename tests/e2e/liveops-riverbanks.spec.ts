@@ -12,7 +12,8 @@ const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleW
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type B = { river: string; x: number; z: number; surface: number; r: number; flow: number; foam: number };
 type G = { river: string; x: number; z: number; surface: number; flow: number; len: number; wide: number };
-type RB = { on: boolean; reach: number; hidden: boolean; boulders: B[]; bars: G[]; shown: { boulder: number; bar: number } };
+type K = { river: string; kind: 'rush' | 'bankstone' | 'snag'; x: number; z: number; surface: number; yaw: number; s: number };
+type RB = { on: boolean; reach: number; hidden: boolean; boulders: B[]; bars: G[]; banks: K[]; shown: { boulder: number; bar: number; rush: number; bankstone: number; snag: number } };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -88,4 +89,40 @@ test('GFX-RIVERBANKS R1: boulders with foam and wakes, gravel bars', async () =>
   const off = await open('?gpu=1&world=2&riverbanks=0');
   expect(await off.page.evaluate(() => !!(window as unknown as { __tfRiverbanks?: unknown }).__tfRiverbanks)).toBe(false);
   await off.browser.close();
+});
+
+/** The flow direction at a bank thing from its neighbours of the same river (sorted along the bank by the generator). */
+function bankDir(all: K[], t: K) {
+  const same = all.filter((o) => o.river === t.river && o !== t && Math.hypot(o.x - t.x, o.z - t.z) < 25);
+  const far = same.sort((a, b) => Math.hypot(b.x - t.x, b.z - t.z) - Math.hypot(a.x - t.x, a.z - t.z))[0];
+  return far ? Math.atan2(far.x - t.x, far.z - t.z) : t.yaw;
+}
+
+test('GFX-RIVERBANKS R2: rushes, bank stones and driftwood snags', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  const all = await info(page);
+  const rushes = all.banks.filter((t) => t.kind === 'rush');
+  const stones = all.banks.filter((t) => t.kind === 'bankstone');
+  const snags = all.banks.filter((t) => t.kind === 'snag');
+  expect(rushes.length).toBeGreaterThan(50);
+  expect(stones.length).toBeGreaterThan(20);
+  expect(snags.length).toBeGreaterThan(0);
+  const dense = (xs: K[]) => [...xs].sort((a, b) => xs.filter((o) => Math.hypot(o.x - b.x, o.z - b.z) < 10).length - xs.filter((o) => Math.hypot(o.x - a.x, o.z - a.z) < 10).length)[0]!;
+  const shots: [K, string, keyof RB['shown']][] = [[dense(rushes), 'rushes', 'rush'], [dense(stones.filter((t) => t.river === 'ridge_run')), 'bank-stones', 'bankstone'], [snags[0]!, 'snag', 'snag']];
+  for (const [t, name, kind] of shots) {
+    const dir = bankDir(all.banks, t);
+    // pick the dry side of the bank line: the side whose ground is higher
+    const side = await page.evaluate(([x, z, d]) => {
+      const tf = (window as unknown as { __tf: TF }).__tf;
+      const nx = Math.cos(d as number), nz = -Math.sin(d as number);
+      return tf.heightAt((x as number) + nx * 6, (z as number) + nz * 6) > tf.heightAt((x as number) - nx * 6, (z as number) - nz * 6) ? 1 : -1;
+    }, [t.x, t.z, dir] as const);
+    await look(page, t.x, t.z, dir, 4 * side, 7);
+    await page.waitForTimeout(3500);
+    expect((await info(page)).shown[kind]).toBeGreaterThan(0);
+    await page.screenshot({ path: `docs/shots/liveops-riverbanks-${name}-956x440.png` });
+  }
+  expect(errors).toEqual([]);
+  await browser.close();
 });
