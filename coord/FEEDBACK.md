@@ -1058,3 +1058,17 @@ What cost time
 2. **A shared ground-decal service** (one InstancedMesh, per-kind textures): boss marks, calm marks, creature shadows and kick scars are four copies of the same idea.
 3. **A `?qadebug=opaque` switch for decals** so a «can't see it» bug is one URL away, not a code edit.
 4. **Next (mine): LAIR-COMPASS** — an awake known lair beyond the minimap rim shows on the rim; after rain a boss leaves a trail on the map that leads to its lair; boss shadows a touch darker on snow.
+
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W107 V1-WAYFARERS (#1811)
+
+### What went well / badly
+- **Well: reuse paid off.** The WQ4 road traveller was already a pure plan driven by the world clock, so v1 walkers needed only a path source (W106 moved into `shared/world/v1-paths.ts`) and two parameters on `plan()` (side offset, rest time). About 60 new lines of rules; v2 travellers unchanged (their e2e still green).
+- **Well: the shot was right on the first try.** I reused the W103–W106 framing rule: send the hero 30 m away and put the camera beside the target and a little ahead of it.
+- **Badly: a stale generated board after merging main.** Conflict markers in `docs/suggestions/*` got committed once (caught by the suggestions-map test). The fix: take main's generated files, then run `npm run suggestions` again.
+
+### Speed-up ideas
+1. **`npm run suggestions` could resolve its own merge conflicts** (re-derive everything from `archive.tsv` + HANDOFF): every lane hits this on every merge.
+2. **Port v2 "life" layers to v1 by data source, not by copy.** WQ4 travellers took one function because the plan was separate from the road model. Roadside sights, finds and region props have the same shape; each needs a v1 source (`v1Paths`) and nothing else.
+
+### Next fastest step toward «real»
+- **W108 V1-WAYSIDE** (claimed below): a spring or a bench beside the v1 footpaths, with a waymarker post naming the villages each way and the metres along the path. The family can drink or rest there (the WQ4 sight rules), and the W107 wayfarers stop there on their way.
