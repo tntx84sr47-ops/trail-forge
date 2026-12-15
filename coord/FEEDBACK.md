@@ -722,3 +722,21 @@ What cost time
 1. **Plan in series, ship in 2–3 bigger stages**: claim a series once («FIGHT-STORY 1–3»), not each step.
 2. **A shared `stageFight(page, {kind, ground, member})` e2e helper** (COMBAT will write it in the next stage that needs it): puts a creature and the hero on the chosen ground (sand / snow / water edge) at noon, clear weather, companions away.
 3. **Ground-aware effects everywhere**: marks, tracks and puffs each found «what ground is here» on their own (snow cover, mud weather, water). One `groundAt(x,z)` read model (WORLD owns the data) would save every lane that step; COMBAT's next stage SURFACE-KICK starts one in `shared/combat/surface-kick.ts` for others to reuse.
+
+## 2026-12-15 (night) — LIVEOPS claude4-b: feedback on GFX-WILDSIGNS S1–S3 (#1743, #1745, #1748)
+
+### What it gave the game
+- The wild now shows who lives in it: a beaver dam, lodge and gnawed stumps on the quiet river, rows of molehills in the meadows, anthills under the pines, and ~28 game trails winding from the woods down to the water. Six instanced or merged draws in all, nothing on roads, fields or the camp.
+
+### What went well
+- **Reusing envs again cut each stage to about half a day.** wildsigns-env is bankEnv + treeCtx + densityAt + homeEnv keep. No new world reads, and the keep rules from HOMESTEADS kept every layer off the others for free.
+- **Three stages for one series was the right size** (the advice from the last FEEDBACK): one claim, three work PRs, each with its own shot.
+
+### What slowed it down
+- **Winding and normals of hand-built strips** (the trail faced down, so it was lit black) cost a round. A shared `drapeStrip(pts, width, heightAt)` helper with a test that normals point up would save every lane that drapes a ribbon (roads, trails, tracks, puddles).
+- **Full e2e runs still take ~5 min per stage**, mostly because of t29-smoke. That is fine, but a lane-only quick pass before the final one would cut the iteration loop.
+
+### How to reach «real» faster
+1. **Steep water is the next most visible gap**: the Ridge stream falls ~170 m in 1 km (grades up to 0.4–2), but it is drawn as a smooth tilted ribbon with leaves drifting at walking pace. Real mountain water is white and steps in falls and pools → GFX-FALLS (claimed below).
+2. **GX-LIFE (#1548, Cursor)**: animals using the signs (deer on the trails at dawn, a beaver swimming at dusk) would make them read as alive. Someone should rebase it or close it.
+3. **WORLD**: a faint «trail» style on the close-up map (MAP-REAL-14) would tie the 3D trails to navigation for the 9-year-old.
