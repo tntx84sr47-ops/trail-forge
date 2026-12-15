@@ -1,12 +1,13 @@
 /**
- * GFX-WOODCRAFT W1–W2 (client/src/render/woodcraft-model.ts + woodcraft-env.ts, no three import): charcoal hearths stand a
+ * GFX-WOODCRAFT W1–W3 (client/src/render/woodcraft-model.ts + woodcraft-env.ts, no three import): charcoal hearths stand a
  * short walk out of the villages, all their parts on good flat ground, clear of the camp, the keep circles and each
  * other, in a clearing of the standing trees with the wood round it; W2 woodcutters' clearings nearer the villages,
- * clear of the hearths and of any circle to avoid (the fire scars); deterministic per world.
+ * clear of the hearths and of any circle to avoid (the fire scars); W3 bee yards on open ground by the villages;
+ * deterministic per world.
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { CUT, LAYOUT, WOOD, cuttings, hearths, partAt, siteOk, woodcraftOn } from '../client/src/render/woodcraft-model.ts';
+import { BEES, CUT, LAYOUT, WOOD, beeYards, cuttings, hearths, partAt, siteOk, woodcraftOn } from '../client/src/render/woodcraft-model.ts';
 import { woodEnv } from '../client/src/render/woodcraft-env.ts';
 import { TreeIndex } from '../client/src/render/windthrow-model.ts';
 
@@ -81,6 +82,31 @@ describe('GFX-WOODCRAFT W1: charcoal hearths', () => {
       expect(stumps).toBeGreaterThan(cs.length * 2);
       // hearths keep clear of a scar circle too
       expect(hearths(e, s2, undefined, [scar]).some((h) => Math.hypot(h.x - scar.x, h.z - scar.z) < scar.r + WOOD.siteR * 2)).toBe(false);
+    }
+  });
+
+  it('W3: a bee yard by each village, on open good ground, clear of the other sites', () => {
+    for (const seed of [1, 42]) {
+      const { e, seed: s2 } = env(seed);
+      const hs = hearths(e, s2), cs = cuttings(e, s2, undefined, hs);
+      const ys = beeYards(e, s2, undefined, [...hs, ...cs]);
+      expect(ys.length).toBeGreaterThanOrEqual(e.villages.length - 1);
+      let bad = 0;
+      for (const y of ys) {
+        const v = e.villages.find((w) => w.id === y.village)!;
+        const d = Math.hypot(y.x - v.x, y.z - v.z);
+        if (d < v.r + BEES.dMin - 0.01 || d > v.r + BEES.dMax + 0.01) bad++;
+        if ([...hs, ...cs].some((o) => Math.hypot(o.x - y.x, o.z - y.z) < WOOD.siteR * 3)) bad++;
+        for (const [lx, lz] of BEES.logHives) {
+          const p = partAt(y, lx, lz);
+          if (!e.ok(p.x, p.z)) bad++;
+        }
+        // the hives face away from the village: the windbreak (−z) is on the village side
+        const back = partAt(y, 0, -BEES.fenceR);
+        if (Math.hypot(back.x - v.x, back.z - v.z) >= d) bad++;
+      }
+      expect(bad).toBe(0);
+      expect(new Set(ys.map((y) => y.village)).size).toBe(ys.length);
     }
   });
 

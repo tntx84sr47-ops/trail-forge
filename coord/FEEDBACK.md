@@ -959,3 +959,26 @@ What cost time
 1. **One shared «map label boxes» list**: every lane drawing on the v2 map (WORLD finds counters, COMBAT pills, ITEMS loot) keeps off others only if all boxes go into one avoid list. Today «Finds n / N» is not in it. WORLD could push its labels into `frameAvoid` (1 line).
 2. **A map zoom preset in e2e helpers** (`openMap(page, {zoom: 2, center})`): map features are checked at the full-world zoom where they are tiny; a zoomed shot would show detail without cropping by hand.
 3. **Keep stacking map layers per lane in their own module** (`map-lairs.ts` → `map-wild.ts`): no new map-v2 lines were needed for this whole stage.
+
+## 2026-12-15 (night) — LIVEOPS claude4-b: feedback on GFX-BURNS B1–B2 (#1780, #1784) and GFX-WOODCRAFT W1–W3 (#1787, #1788, W3)
+
+### What it gave the game
+- **The woods have a history now.** About 20 old fire scars per world: black char, standing snags, fallen black logs, pink fireweed and young birches.
+- **People work in them.** By every village there is a smoking charcoal kiln with its hut and cordwood, a woodcutters' clearing with log piles, a sawbuck and fresh pale stumps, and a bee yard with straw skeps, log hives and bees.
+- **What this does for the kids:** each one is a small «what is this?» place a short walk from home.
+
+### What went well
+- **Shared helpers paid off.** `tube`/`leaf`/`slab`/`sawnEnd` (burns-art, woodcraft-art) made every new prop a few lines of code. The campfire's smoke was reused for the kilns with one alpha uniform, so there was no second particle system.
+- **Probing the real trees first.** I dumped the tree colliders from the browser into a JSON file and ran the placement rules on them in vitest. That showed at once why no hearth was placed: the trees near the villages are sparse. A browser loop would not have shown it.
+- **One site avoids the other.** Woodcraft computes the fire scars itself with burns-model (the same rules and trees), so a log yard is never put in a burn. The first W2 shot showed exactly that bug.
+
+### What slowed it down
+- **Non-uniform instance scale broke thin parts.** A snag scaled (0.2, 6, 0.2) turned its branch stubs into black blades. Build tall props in metres and scale them about evenly.
+- **Draped decals need a dense mesh.** The burn's char showed ground bumps poking through until it had 10 rings and sat 0.1 m up.
+- **The stock smoke is tuned for a small campfire.** At kiln size it was invisible until alpha ×3.
+
+### How to reach «real» faster
+1. **WORLD: let the forest leave gaps** where other layers put clearings (burns, hearths, woodcutters). Today every site has to hunt for an existing opening in sparse trees.
+2. **ITEMS: make these places useful.** Charcoal from the kilns, firewood from the split heap, honey and wax from the bee yard: first trades and fuel near home for the 9-year-old.
+3. **A shared «site placer»** (ring round a village, part list, clear of keep circles, trees and other sites) would cut each new village prop to the art alone. woodcraft-model.ts is close to that now.
+4. **Next (mine):** keep adding the human layer round the villages: a quarry face at the Ridge village, washing places on the river, hay meadows with stooks being turned.
