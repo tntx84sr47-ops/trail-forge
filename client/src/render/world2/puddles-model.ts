@@ -144,9 +144,17 @@ export const PUDDLE_V1 = {
   /** Keep off the lake: ground at least this far above the water level (m). */
   aboveWaterM: 0.35,
   maxSlope: 0.06,
+  /** W106: on the trodden footpaths (puddles gather in the ruts): one try every this many metres, at most this many in
+   *  all, a shallower dip is enough (packed earth does not soak), and they come a little smaller and stretched along. */
+  pathEveryM: 9,
+  pathMax: 26,
+  pathDipK: 0.5,
+  pathR: 0.8,
+  /** a rut holds water on a gentle grade too (the ground under a footpath is packed) */
+  pathMaxSlope: 0.09,
 } as const;
 
-export function puddleSitesV1(c: HeightContext, seed: number, villages: readonly { x: number; z: number; r?: number }[]): PuddleSite[] {
+export function puddleSitesV1(c: HeightContext, seed: number, villages: readonly { x: number; z: number; r?: number }[], paths: readonly { width: number; pts: readonly { x: number; z: number }[] }[] = []): PuddleSite[] {
   const out: PuddleSite[] = [];
   const areas = [{ x: c.camp.x, z: c.camp.z, r: PUDDLE_V1.campR, n: PUDDLE_V1.camp }, ...villages.map((v) => ({ x: v.x, z: v.z, r: v.r ?? PUDDLE_V1.villageR, n: PUDDLE_V1.village }))];
   let ai = 0;
@@ -179,6 +187,38 @@ export function puddleSitesV1(c: HeightContext, seed: number, villages: readonly
       if (out.some((q) => Math.hypot(q.x - cd.s.x, q.z - cd.s.z) < PUDDLE.spacingM)) continue;
       out.push(cd.s);
       took++;
+    }
+  }
+  // W106: in the ruts of the footpaths, stretched along the path
+  let onPaths = 0, pi = 0;
+  const pr = PUDDLE_V1.probeM;
+  for (const path of paths) {
+    pi++;
+    const pts = path.pts;
+    let next = PUDDLE_V1.pathEveryM * (0.4 + 0.6 * hash01(pi * 31, seed + 17));
+    let s = 0;
+    for (let i = 1; i < pts.length - 1 && onPaths < PUDDLE_V1.pathMax; i++) {
+      s += Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z);
+      if (s < next) continue;
+      next = s + PUDDLE_V1.pathEveryM * (0.7 + 0.6 * hash01(i * 7 + pi, seed + 5));
+      const a = pts[i - 1]!, b = pts[i + 1]!, q = pts[i]!;
+      const tx = b.x - a.x, tz = b.z - a.z, tl = Math.hypot(tx, tz) || 1;
+      const h = hash01(i * 13 + pi * 101, seed + 29);
+      const off = (h - 0.5) * path.width * 0.45;
+      const x = q.x + (tz / tl) * off, z = q.z - (tx / tl) * off;
+      if (Math.hypot(x - c.camp.x, z - c.camp.z) < 6) continue;
+      const y = c.heightAt(x, z);
+      if (y < c.waterLevel + PUDDLE_V1.aboveWaterM) continue;
+      const ya = c.heightAt(x + pr, z), yb = c.heightAt(x - pr, z), yc = c.heightAt(x, z + pr), yd = c.heightAt(x, z - pr);
+      const dip = (ya + yb + yc + yd) / 4 - y;
+      const slope = Math.max(Math.abs(ya - yb), Math.abs(yc - yd)) / (2 * pr);
+      if (dip < PUDDLE.minDip * PUDDLE_V1.pathDipK || slope > PUDDLE_V1.pathMaxSlope) continue;
+      if (out.some((o) => Math.hypot(o.x - x, o.z - z) < PUDDLE.spacingM)) continue;
+      const r = (PUDDLE.r[0] + (PUDDLE.r[1] - PUDDLE.r[0]) * h) * PUDDLE_V1.pathR;
+      const stretch = 1.5 + 0.5 * h;
+      const t = Math.max(0.02, Math.min(0.6, 0.3 - dip * 12 + slope * 3));
+      out.push({ x, z, y, ra: r * Math.sqrt(stretch), rc: r / Math.sqrt(stretch), yaw: Math.atan2(tx, tz), t });
+      onPaths++;
     }
   }
   return out;

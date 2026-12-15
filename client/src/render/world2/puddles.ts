@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
 import { PUDDLE, puddleFill, puddleSites, puddleSitesV1, puddleSize, wetnessStep, type PuddleSite } from './puddles-model';
 import { createHeightContext } from '@shared/terrain.ts';
+import { v1Paths } from './v1-paths-model';
 import { groundFix } from '../mesh-ground'; // W105: v1 puddles sit on the DRAWN ground (near patch)
 import { roadsideCtx } from './roadside-mesh';
 import { SplashDrops } from './splash-drops';
@@ -174,7 +175,8 @@ export class PuddlesView {
       else if (c2) this.sites = puddleSites(c2);
       else {
         const builds = st.builds;
-        this.sites = puddleSitesV1(createHeightContext(st.seed, st.mapId, 1), st.seed, st.villages.map((v) => ({ x: v.center.x, z: v.center.z, r: v.radius })))
+        const c1 = createHeightContext(st.seed, st.mapId, 1), vs = st.villages.map((v) => ({ id: v.id, x: v.center.x, z: v.center.z, r: v.radius }));
+        this.sites = puddleSitesV1(c1, st.seed, vs, new URLSearchParams(location.search).get('paths') === '0' ? [] : v1Paths(c1, st.seed, vs)) // W106: + in the footpath ruts
           .filter((p) => !builds.some((b) => Math.abs(b.x - p.x) < 2.5 + p.ra && Math.abs(b.z - p.z) < 2.5 + p.ra));
       }
       this.stats.sites = this.sites.length;

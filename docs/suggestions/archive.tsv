@@ -5818,7 +5818,38 @@ S-e97f112	S-e97f112	2026-12-15	WORLD	coord/HANDOFF.md:3567	a ×8 step near home 
 S-b74a333	S-b74a333	2026-12-15	WORLD	coord/HANDOFF.md:3567	a tap on a worn piece offers «show the way» to it
 S-d13c014	S-d13c014	2026-12-15	WORLD	coord/HANDOFF.md:3567	ITEMS: the card could show the repair cost
 S-62332b6	S-62332b6	2026-12-15	WORLD	coord/HANDOFF.md:3567	draw other families' builds in multiplayer rooms with their colour |
+S-a9324c6	S-a9324c6	2026-12-15	COMBAT	coord/HANDOFF.md:3572	a «follow the trail» quest step for the child
+S-5c8c9d7	S-5c8c9d7	2026-12-15	COMBAT	coord/HANDOFF.md:3572	prints that also show in the 3D ground after rain
+S-63454ee	S-63454ee	2026-12-15	COMBAT	coord/HANDOFF.md:3572	tap a trail on the map → «show the way» to its start
+S-6e684cf	S-6e684cf	2026-12-15	COMBAT	coord/HANDOFF.md:3572	LEAD: own lead-g3-perf-budget (red on main)
 S-5a46753	S-5a46753	2026-12-15	LIVEOPS	coord/HANDOFF.md:3572	ITEMS: let the quarry sell stone blocks / the family gather stone there
 S-af7cdfe	S-af7cdfe	2026-12-15	LIVEOPS	coord/HANDOFF.md:3572	Q2 a lime kiln by the quarry with its smoke
 S-1d364a7	S-1d364a7	2026-12-15	LIVEOPS	coord/HANDOFF.md:3572	Q3 dry-stone field walls round the meadow fields
 S-0c6fda8	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3572	WORLD: a cart track from the quarry to its village
+S-a3b2aaa	S-a3b2aaa	2026-12-15	WORLD	coord/HANDOFF.md:3573	map lane (MAP-REAL): window.__tfPaths.paths / v1Paths() gives the real v1 footpath polylines — draw them on the v1 family map instead of straight lines
+S-818b1d5	S-818b1d5	2026-12-15	WORLD	coord/HANDOFF.md:3573	signposts at the path forks (the v2 signposts model could take v1 path ends)
+S-aa33433	S-aa33433	2026-12-15	WORLD	coord/HANDOFF.md:3573	NPC villagers could walk the side paths between villages (a cheap lived-in feel)
+S-bb98eb7	S-bb98eb7	2026-12-15	WORLD	coord/HANDOFF.md:3573	footprints (W104) could fade slower on paths than on grass
+S-a9324c6	S-a9324c6	2026-12-15	COMBAT	coord/HANDOFF.md:3573	a «follow the trail» quest step for the child
+S-5c8c9d7	S-5c8c9d7	2026-12-15	COMBAT	coord/HANDOFF.md:3573	prints that also show in the 3D ground after rain
+S-63454ee	S-63454ee	2026-12-15	COMBAT	coord/HANDOFF.md:3573	tap a trail on the map → «show the way» to its start
+S-6e684cf	S-6e684cf	2026-12-15	COMBAT	coord/HANDOFF.md:3573	LEAD: own lead-g3-perf-budget (red on main)
+S-a9324c6	S-a9324c6	2026-12-15	COMBAT	coord/HANDOFF.md:3574	a «follow the trail» quest step for the child
+S-5c8c9d7	S-5c8c9d7	2026-12-15	COMBAT	coord/HANDOFF.md:3574	prints that also show in the 3D ground after rain
+S-63454ee	S-63454ee	2026-12-15	COMBAT	coord/HANDOFF.md:3574	tap a trail on the map → «show the way» to its start
+S-6e684cf	S-6e684cf	2026-12-15	COMBAT	coord/HANDOFF.md:3574	LEAD: own lead-g3-perf-budget (red on main)
+S-a3b2aaa	S-a3b2aaa	2026-12-15	WORLD	coord/HANDOFF.md:3574	map lane (MAP-REAL): window.__tfPaths.paths / v1Paths() gives the real v1 footpath polylines — draw them on the v1 family map instead of straight lines
+S-818b1d5	S-818b1d5	2026-12-15	WORLD	coord/HANDOFF.md:3574	signposts at the path forks (the v2 signposts model could take v1 path ends)
+S-aa33433	S-aa33433	2026-12-15	WORLD	coord/HANDOFF.md:3574	NPC villagers could walk the side paths between villages (a cheap lived-in feel)
+S-bb98eb7	S-bb98eb7	2026-12-15	WORLD	coord/HANDOFF.md:3574	footprints (W104) could fade slower on paths than on grass
+S-a9324c6	S-a9324c6	2026-12-15	COMBAT	coord/HANDOFF.md:3575	a «follow the trail» quest step for the child
+S-5c8c9d7	S-5c8c9d7	2026-12-15	COMBAT	coord/HANDOFF.md:3575	prints that also show in the 3D ground after rain
+S-63454ee	S-63454ee	2026-12-15	COMBAT	coord/HANDOFF.md:3575	tap a trail on the map → «show the way» to its start
+S-6e684cf	S-6e684cf	2026-12-15	COMBAT	coord/HANDOFF.md:3575	LEAD: own lead-g3-perf-budget (red on main)
+S-1778db0	S-1778db0	2026-12-15	WORLD	coord/HANDOFF.md:3576	LIVEOPS/LEAD: an adult «walk there» (walkTo for adults behind a setting) would let the card offer «go repair»
+S-b1c61c0	S-b1c61c0	2026-12-15	WORLD	coord/HANDOFF.md:3576	ITEMS: the card could list the repair cost
+S-9159f2b	S-9159f2b	2026-12-15	WORLD	coord/HANDOFF.md:3576	a «needs repair» count chip on the minimap
+S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3576	rings for raid/decay damage too |
+S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3577	ITEMS: quicklime as a building material (mortar for stone walls)
+S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3577	Q3 dry-stone field walls
+S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3577	a cart track to the village (WORLD)

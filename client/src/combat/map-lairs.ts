@@ -17,6 +17,7 @@ import { labelHits, shortName, type MapBox } from '@shared/world/map-walk.ts';
 import { BOSS_TITLES } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { memberName } from '../ui/panels/text'; // FIGHT-OUTCOME
+import { drawMapTrails, drawMiniTrails } from './lair-trails-view'; // LAIR-COMPASS
 import { closeWildCard, drawMiniWild, drawWild, drawWildCard, wildTap } from './map-wild'; // MAP-WILD
 import { fightMarks, fightSites, foughtLine, lairFoughtAgo, memberColor, siteCardLines, sitePulse, type FightSite } from './marks-store'; // MAP-FIGHT-MARKS
 
@@ -192,6 +193,7 @@ export function drawMapLairs(
   const marks = lairMarks(st);
   hits = [];
   drawWild(ctx, st, X, Z, side, avoid); // MAP-WILD: creature territories + Murk nests, under every other mark
+  drawMapTrails(ctx, st, X, Z, side); // LAIR-COMPASS: boss trails to their lairs after rain
   ctx.save();
   // MAP-FIGHT-MARKS: fresh fight sites first (the lair marks draw over them)
   const rs = Math.max(5, r * 0.62);
@@ -304,6 +306,7 @@ export function drawMinimapLairs(ctx: CanvasRenderingContext2D, g: Game, w: numb
   }
   mapLairStats.miniSites = ns;
   drawMiniWild(ctx, st, w); // MAP-WILD-2: inside a territory → a tinted rim + its creatures
+  drawMiniTrails(ctx, st, w, range, LAIR_ICON); // LAIR-COMPASS: trails after rain + awake lairs beyond the rim
   for (const m of lairMarks(st)) {
     const dx = m.x - p.x;
     const dz = m.z - p.z;

@@ -18,6 +18,7 @@ import { createRiverMeshes } from './world2/rivers-mesh';
 import { createDivingStoneMesh } from './world2/diving-stone-mesh'; // W63
 import { LAKE_LEAVES, lakeDriftDir } from '@shared/world/lake-leaves.ts'; // W51
 import { wantExtraTerrainNormals } from './terrain-normals.ts';
+import { v1PathField } from './world2/v1-paths-field'; // W106 V1-FOOTPATHS
 
 const SIZE = 1600;
 const SIZE_V2 = 2200;
@@ -134,6 +135,9 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
     const dl = Math.hypot(dx, dz) || 1;
     addPath(camp.x, camp.z, lake.x + (dx / dl) * 96, lake.z + (dz / dl) * 96);
   }
+  // W106: the v1 footpaths meander (and side paths join the villages): a baked distance field replaces the straight segments
+  const pathField = w2 ? null : v1PathField(game);
+  if (pathField) paths.length = 0;
   while (paths.length < 4 * PATHS) paths.push(1e5, 1e5, 1e5, 1e5);
   const pathVecs = Array.from({ length: PATHS }, (_, i) => new THREE.Vector4(paths[i * 4], paths[i * 4 + 1], paths[i * 4 + 2], paths[i * 4 + 3]));
 
@@ -162,6 +166,10 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
     shader.uniforms.uDetail = fx.groundDetail;
     shader.uniforms.uWaterY = { value: game.waterLevel };
     shader.uniforms.uPath = { value: pathVecs };
+    if (pathField) {
+      shader.uniforms.uPathTex = { value: pathField.tex };
+      shader.uniforms.uPathRect = { value: pathField.rect };
+    }
     shader.uniforms.uTfHole = { value: holeRect };
     if (groundTex) {
       shader.uniforms.uGround = { value: groundTex };
@@ -195,6 +203,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         `#include <common>
         #define TF_PATHS ${PATHS}
         ${groundTex ? '#define TF_W2 1' : ''}
+        ${pathField ? `#define TF_V1P 1\n        uniform sampler2D uPathTex;\n        uniform vec4 uPathRect;\n        float tfPathD(vec2 p) { return texture2D(uPathTex, (p - uPathRect.xy) * uPathRect.zw).r * ${pathField.span.toFixed(3)} - ${pathField.lo.toFixed(3)}; }` : ''}
         varying vec3 vTint;
         varying float vTfPatch;
         uniform vec4 uTfHole;
@@ -265,6 +274,9 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
 
         float pd = 1e4;
         for (int i = 0; i < TF_PATHS; i++) pd = min(pd, tfSegDist(wp, uPath[i]));
+        #ifdef TF_V1P
+        pd = min(pd, tfPathD(wp));
+        #endif
         float pe = pd + (tfNoise(wp * 0.8) - 0.5) * 0.55 + (nMid - 0.5) * 0.3;
         float pathK = (1.0 - smoothstep(1.05, 1.4, pe)) * (1.0 - steep) * (1.0 - smoothstep(0.0, 1.0, sW * 1.4));
         float rim = smoothstep(1.2, 1.55, pe) * (1.0 - smoothstep(1.55, 2.3, pe)) * (1.0 - steep);
