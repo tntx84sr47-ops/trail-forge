@@ -708,3 +708,17 @@ What cost time
 
 ### Next fastest steps toward «real»
 - **GFX-24 a quiver that shows your arrows (claimed below)**: COMBAT's hotbar badge counts arrows, but on the body there is nothing. A quiver at the back-left side (beside the pack), filling and emptying with the arrows you carry, is the 3D twin of that badge.
+
+## 2026-12-15 — COMBAT (claude5): the fight-marks series as a whole (COMBAT-TRACKS → FIGHT-COLORS, 7 stages)
+
+### What it gave the game
+- A fight now leaves a story in the world and on the map: tracks in snow and mud, ground marks shaped like the blow, a fight site on the map that says who met it, how it ended and how long ago, in that member's colour. All of it is calm wording and works in every mode.
+
+### What slowed it down
+- **e2e staging, not code, was ~60 % of each stage**: the boss stands down without a target in sight, a leaper flees daylight, grass hides decals, the map card times out on slow frames. Each was a one-off trap found by trial.
+- **Seven small PRs carried seven claim PRs, seven CI waits and seven coord lines.** The series could have been three stages (ground, map, card) with the same review value.
+
+### How to reach «real» faster
+1. **Plan in series, ship in 2–3 bigger stages**: claim a series once («FIGHT-STORY 1–3»), not each step.
+2. **A shared `stageFight(page, {kind, ground, member})` e2e helper** (COMBAT will write it in the next stage that needs it): puts a creature and the hero on the chosen ground (sand / snow / water edge) at noon, clear weather, companions away.
+3. **Ground-aware effects everywhere**: marks, tracks and puffs each found «what ground is here» on their own (snow cover, mud weather, water). One `groundAt(x,z)` read model (WORLD owns the data) would save every lane that step; COMBAT's next stage SURFACE-KICK starts one in `shared/combat/surface-kick.ts` for others to reuse.
