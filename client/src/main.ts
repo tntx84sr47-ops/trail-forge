@@ -140,6 +140,7 @@ import { HorseRopes } from './render/world2/horse-rope'; // ==== WORLD ==== WQ3 
 import { updateFamilyCameraFade } from './render/gfx/companion-camera-fade'; // ==== LEAD ==== ChatGPT W2-01 non-destructive family fade
 import { makeBoatView } from './render/world2/boats-art-live'; // ==== LEAD ==== ChatGPT marine art wraps the WORLD BoatView (WQ3 B1)
 import { SnowTracks } from './render/world2/snow-tracks'; // ==== WORLD ==== W87 SNOW-TRACKS (S-2ffc5fb)
+import { PuddlesView } from './render/world2/puddles'; // ==== WORLD ==== W103 RAIN-PUDDLES
 import { mountBoatUi } from './ui/panels/boat-ui'; // ==== WORLD ==== WQ3 B1
 import { mountTracksChip } from './ui/panels/tracks-chip'; // ==== WORLD ==== W96 TRACKS-CHIP
 import { RoadsideView } from './render/world2/roadside-mesh'; import { mountRoadsideUi } from './ui/panels/roadside-ui'; // ==== WORLD ==== WQ4 A2
@@ -543,6 +544,7 @@ const horseLeadUi = mountHorseLeadUi(uiRoot, () => game); // ==== WORLD ==== WQ3
 const horseRopes = new HorseRopes(); scene.add(horseRopes.group); (window as unknown as { __tfRopes?: unknown }).__tfRopes = horseRopes.stats; // ==== WORLD ==== WQ3 H5a
 const boatView = makeBoatView(() => camRig.camera.position); scene.add(boatView.group); /* ==== LEAD ==== ChatGPT marine art, ?marine16=0 off */ (window as unknown as { __tfBoats?: unknown }).__tfBoats = boatView.stats; // ==== WORLD ==== WQ3 B1
 const snowTracks = new SnowTracks(location.search); scene.add(snowTracks.group); // ==== WORLD ==== W87 footprints / hoof prints in the snow, ?tracks=0 off
+const puddles = new PuddlesView(location.search); scene.add(puddles.group); // ==== WORLD ==== W103 rain puddles on the v2 roads, ?puddles=0 off
 const boatUi = mountBoatUi(uiRoot, () => game); // ==== WORLD ==== WQ3 B1 boat chips
 const tracksChip = mountTracksChip(uiRoot); // ==== WORLD ==== W96 TRACKS-CHIP «whose tracks?»
 const roadsideView = new RoadsideView(); scene.add(roadsideView.group); (window as unknown as { __tfRoadside?: unknown }).__tfRoadside = roadsideView.stats; const roadsideUi = mountRoadsideUi(uiRoot, () => game); // ==== WORLD ==== WQ4 A2
@@ -1850,6 +1852,7 @@ function frame(now: number) {
   boatView.update(game.state, game.waterLevel, 1 / 60); boatUi.update(game); // ==== WORLD ==== WQ3 B1
   tracksChip.update(game); // ==== WORLD ==== W96 TRACKS-CHIP
   snowTracks.update(game, camRig.camera, dt, terrain); // ==== WORLD ==== W87 SNOW-TRACKS + W88 shores (prints on the drawn ground)
+  puddles.update(game, camRig.camera, dt, scene); // ==== WORLD ==== W103 RAIN-PUDDLES
   roadsideView.update(game); roadsideUi.update(game); // ==== WORLD ==== WQ4 A2 roadside sights
   findsView.update(game); findsUi.update(game); // ==== WORLD ==== T-33 T33a region finds
   travellerView.update(game, dt); travellerUi.update(game); // ==== WORLD ==== WQ4 A3 road travellers, A4 talk
