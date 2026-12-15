@@ -50,7 +50,7 @@ const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
  *  `raised` above a child's «Go to the goal» button, which sits in that corner. */
 export function scaleBarMetres(pxPerM: number, side: number): number {
   const want = (side * 0.2) / pxPerM;
-  const nice = [50, 100, 200, 250, 500, 1000];
+  const nice = [10, 20, 25, 50, 100, 200, 250, 500, 1000]; // MAP-REAL-19: short lengths for the ×8 home step
   return nice.reduce((a, b) => (Math.abs(b - want) < Math.abs(a - want) ? b : a));
 }
 function drawScaleBar(ctx: CanvasRenderingContext2D, side: number, k: number, raised = false): void {

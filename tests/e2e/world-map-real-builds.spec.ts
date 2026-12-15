@@ -99,18 +99,19 @@ test('MAP-REAL-19: the ×8 home step — pieces at a readable size, a red ring o
   const { browser, page, cdp } = await closeUp('?world=1&bgfast=1', ['2', '4', '8']);
   const info = await page.evaluate(() => {
     const c = document.getElementById('mapV2Canvas')!;
-    return { close: c.dataset.close, worn: c.dataset.wornRings, st: (window as any).__tfMapBuilds, btn: document.getElementById('mapZoom')!.textContent };
+    return { close: c.dataset.close, worn: c.dataset.wornRings, st: (window as any).__tfMapBuilds, btn: document.getElementById('mapZoom')!.textContent, scale: (window as any).__tfMapScale };
   });
   console.log('MAP-REAL-19 home', JSON.stringify(info));
   expect(Number(info.close!.split(',')[2])).toBeCloseTo(31.25);
   expect(info.btn).toBe('🔍−');
+  expect(info.scale.m).toBeLessThanOrEqual(25); // a short printed bar, clear of the world-switch button
   expect(Number(info.worn)).toBeGreaterThanOrEqual(1);
   expect(info.st.drawn).toBeGreaterThanOrEqual(18); // most of the camp fits the 62 m window
   await page.screenshot({ path: 'docs/shots/world-map-real-builds-home-956x440.png' });
   const pt = await page.evaluate(() => { // the worn wall, in page px
     const c = document.getElementById('mapV2Canvas')!;
     const r = c.getBoundingClientRect();
-    const b = (window as any).__tf.state.builds.find((q: any) => q.uid.startsWith('t18-') && q.hp === 20);
+    const b = (window as any).__tf.state.builds.find((q: any) => q.uid.startsWith('t18-') && q.id === 'wall' && (q.hp ?? 100) < 40);
     const [cx, cz, half] = c.dataset.close!.split(',').map(Number);
     const side = parseFloat(c.style.width);
     const k = side / (2 * half!);
