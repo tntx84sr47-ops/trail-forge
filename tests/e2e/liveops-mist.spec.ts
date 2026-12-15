@@ -10,7 +10,7 @@ const VP = { width: 956, height: 440 };
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type S = { x: number; z: number; y: number; r: number; phase: number; kind: string };
-type MI = { on: boolean; reach: number; level: number; sheets: number; shown: number; hidden: boolean; all: S[] };
+type MI = { on: boolean; reach: number; level: number; low: number; cap: number; sheets: number; shown: number; hidden: boolean; all: S[] };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -42,7 +42,7 @@ const look = (page: import('@playwright/test').Page, eye: [number, number], tgt:
 
 const info = (page: import('@playwright/test').Page) => page.evaluate(() => {
   const m = (window as unknown as { __tfMist: MI }).__tfMist;
-  return { on: m.on, reach: m.reach, level: m.level, sheets: m.sheets, shown: m.shown };
+  return { on: m.on, reach: m.reach, level: m.level, low: m.low, cap: m.cap, sheets: m.sheets, shown: m.shown };
 });
 
 test('GFX-MIST M1: mist on the lake and the rivers at dawn, none at noon, thick in fog', async () => {
@@ -89,4 +89,31 @@ test('GFX-MIST M1: mist on the lake and the rivers at dawn, none at noon, thick 
   const off = await open('?gpu=1&world=2&mist=0');
   expect(await off.page.evaluate(() => (window as unknown as { __tfMist?: MI }).__tfMist?.on ?? false)).toBe(false);
   await off.browser.close();
+});
+
+test('GFX-MIST M2: mist pooled in a hollow at dawn, the cloud cap on the Ridge in rain', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  const all = await page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __tfMist: MI }).__tfMist.all)) as S[]);
+  const lows = all.filter((s) => s.kind === 'low');
+  const caps = all.filter((s) => s.kind === 'cap');
+  expect(lows.length).toBeGreaterThan(20);
+  expect(caps.length).toBeGreaterThan(20);
+  // the deepest (widest) hollow, from 45 m off and 6 m up
+  const h = [...lows].sort((a, b) => b.r - a.r)[0]!;
+  await look(page, [h.x + 32, h.z + 32], [h.x, h.z], h.y, 0.27, 'clear', 'high', 6);
+  await page.waitForTimeout(4000);
+  const s1 = await info(page);
+  expect(s1.low).toBeGreaterThan(0.3);
+  await page.screenshot({ path: 'docs/shots/liveops-mist-hollow-dawn-956x440.png' });
+  // the Ridge tops from ~420 m away on lower ground, in rain
+  const cx = caps.reduce((a, s) => a + s.x, 0) / caps.length, cz = caps.reduce((a, s) => a + s.z, 0) / caps.length;
+  const ex = cx + 300, ez = cz + 300;
+  await look(page, [ex, ez], [cx, cz], 150, 0.45, 'rain', 'high', 4);
+  await page.waitForTimeout(4000);
+  const s2 = await info(page);
+  expect(s2.cap).toBeGreaterThan(0.5);
+  await page.screenshot({ path: 'docs/shots/liveops-mist-ridge-cap-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
 });

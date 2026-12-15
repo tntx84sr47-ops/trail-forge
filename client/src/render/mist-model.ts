@@ -61,6 +61,9 @@ export interface MistRiver {
 
 export interface MistEnv {
   rivers: readonly MistRiver[];
+  /** M2: the ground, and the half-size of the play area (m) */
+  height?(x: number, z: number): number;
+  half?: number;
   lake: { x: number; z: number; level: number; radius: number; inLake(x: number, z: number): boolean } | null;
 }
 
@@ -72,8 +75,8 @@ export interface MistSheet {
   r: number;
   /** 0..1, a fixed per-sheet phase for the noise */
   phase: number;
-  /** 'water' (M1) or 'low' (M2) */
-  kind: 'water' | 'low';
+  /** 'water' (M1), 'low' (M2: pooled in a hollow) or 'cap' (M2: the cloud on the Ridge tops, layers 4× apart) */
+  kind: 'water' | 'low' | 'cap';
 }
 
 /** Fast deterministic hash → [0, 1). */
@@ -109,4 +112,68 @@ export function waterSheets(env: MistEnv): MistSheet[] {
     }
   }
   return out;
+}
+
+export const LOW = {
+  /** Search grid (m), the ring the hollow is compared with (m) and how much lower it must be (m). */
+  grid: 40,
+  ring: 60,
+  depth: 2,
+  /** Sheet radius: grows with the hollow's depth. */
+  rMin: 16,
+  rMax: 28,
+  /** Kept off the lake (it has its own sheets) by this much past its radius. */
+  lakeClear: 20,
+} as const;
+
+export const CAP = {
+  grid: 40,
+  /** Ground above this (m) is under the cloud cap; the cap's base sits at `base` (m), its layers `layerScale` × apart. */
+  above: 150,
+  base: 166,
+  layerScale: 4,
+  r: 34,
+} as const;
+
+/** M2: sheets pooled in the hollows (lower than the ground round them), off the lake and the rivers. */
+export function lowSheets(env: MistEnv): MistSheet[] {
+  const out: MistSheet[] = [];
+  const h = env.height;
+  if (!h) return out;
+  const half = env.half ?? 990;
+  for (let x = -half + LOW.grid; x < half; x += LOW.grid) for (let z = -half + LOW.grid; z < half; z += LOW.grid) {
+    if (env.lake && Math.hypot(x - env.lake.x, z - env.lake.z) < env.lake.radius + LOW.lakeClear) continue;
+    const y = h(x, z);
+    let ring = 0;
+    for (let i = 0; i < 8; i++) ring += h(x + Math.cos((i * Math.PI) / 4) * LOW.ring, z + Math.sin((i * Math.PI) / 4) * LOW.ring);
+    const deep = ring / 8 - y;
+    if (deep < LOW.depth) continue;
+    // a river valley already has the river's mist
+    if (env.rivers.some((r) => r.pts.some((p) => Math.hypot(p.x - x, p.z - z) < LOW.rMin))) continue;
+    const k = `${x},${z}`;
+    out.push({ x, z, y: y + 0.2, r: Math.min(LOW.rMax, LOW.rMin + (deep - LOW.depth) * 3), phase: hash01(k, 3), kind: 'low' });
+  }
+  return out;
+}
+
+/** M2: the cloud cap over the high Ridge (ground above CAP.above). */
+export function capSheets(env: MistEnv): MistSheet[] {
+  const out: MistSheet[] = [];
+  const h = env.height;
+  if (!h) return out;
+  const half = env.half ?? 990;
+  for (let x = -half + CAP.grid; x < half; x += CAP.grid) for (let z = -half + CAP.grid; z < half; z += CAP.grid) {
+    if (h(x, z) < CAP.above) continue;
+    out.push({ x, z, y: CAP.base + 16 * hash01(`${x},${z}`, 6), r: CAP.r, phase: hash01(`${x},${z}`, 5), kind: 'cap' });
+  }
+  return out;
+}
+
+/** M2: how thick the cloud cap on the Ridge is (0..1): down on the tops in fog and rain, still there in a storm, a wisp at dawn. */
+export function capLevel(t: number, weather: string): number {
+  const d = ((t % 1) + 1) % 1;
+  if (weather === 'fog') return 1;
+  if (weather === 'rain') return 0.85;
+  if (weather === 'storm') return 0.7;
+  return 0.35 * bell(d, 0.27, 0.05);
 }
