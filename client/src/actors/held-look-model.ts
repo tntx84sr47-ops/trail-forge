@@ -29,8 +29,10 @@ export type ToolLook = {
   rust: number;
   /** Added roughness on metal (dull, pitted). */
   rough: number;
-  /** Wood / leather darkening 0..1 (grime). */
+  /** Wood / leather / cloth darkening 0..1 (grime). */
   grime: number;
+  /** Cloth / leather fading toward dust 0..1 (sun and wear; 0 for held tools). */
+  fade: number;
   /** Faint glint of a legendary tool (emissive colour and intensity). */
   glow: number;
   glowI: number;
@@ -38,6 +40,8 @@ export type ToolLook = {
 
 /** Rust brown the metal turns to. */
 export const RUST = 0x7a3f1c;
+/** Dusty grey-beige worn cloth and leather fade toward. */
+export const DUST = 0x9a8f7c;
 
 /** Grade steel: standard plain, fine a little brighter, superior cool steel, masterwork blued, legendary warm gold. */
 const GRADE_METAL: readonly [number, number, number][] = [
@@ -61,6 +65,7 @@ export function toolLook(g: Grade, cond: number): ToolLook {
     rust,
     rough: rust * 0.4,
     grime: wear * 0.35,
+    fade: 0,
     glow: g === 4 ? 0xffc860 : 0x000000,
     glowI: g === 4 ? 0.16 * (1 - rust) : 0,
   };

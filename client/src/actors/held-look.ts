@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
-import { heldCondition, lookKey, RUST, tintHex, toolLook } from './held-look-model.ts';
+import { DUST, heldCondition, lookKey, RUST, tintHex, toolLook, type ToolLook } from './held-look-model.ts';
 
 type Base = { color: number; rough: number; metal: number; metalPart: boolean };
 
@@ -37,33 +37,7 @@ export class HeldLook {
     if (held.userData.heldLookKey === key) return;
     held.userData.heldLookKey = key;
     this.key = key;
-    const look = toolLook(c.grade, c.cond);
-    let firstMetal = -1;
-    held.traverse((o) => {
-      const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      const src = mesh.material as THREE.MeshStandardMaterial;
-      if (!src || Array.isArray(src) || !(src as { isMeshStandardMaterial?: boolean }).isMeshStandardMaterial) return;
-      let base = mesh.userData.heldBase as Base | undefined;
-      let mat = src;
-      if (!base) {
-        base = { color: src.color.getHex(), rough: src.roughness, metal: src.metalness, metalPart: src.metalness >= 0.4 };
-        mesh.userData.heldBase = base;
-        mat = src.clone();
-        mesh.material = mat;
-      }
-      if (base.metalPart) {
-        mat.color.setHex(tintHex(base.color, look.metal, RUST, look.rust));
-        mat.roughness = Math.min(1, base.rough + look.rough);
-        mat.metalness = base.metal * (1 - look.rust * 0.6);
-        mat.emissive.setHex(look.glow);
-        mat.emissiveIntensity = look.glowI;
-        if (firstMetal < 0) firstMetal = mat.color.getHex();
-      } else {
-        mat.color.setHex(tintHex(base.color, [1, 1, 1], 0x2a1c12, look.grime));
-      }
-    });
-    this.metal = firstMetal;
+    this.metal = applyCondition(held, toolLook(c.grade, c.cond));
   }
 
   /** World centre of the held tool's bounds (e2e close-ups), or null. */
@@ -72,4 +46,41 @@ export class HeldLook {
     const v = new THREE.Box3().setFromObject(this.held).getCenter(new THREE.Vector3());
     return { x: v.x, y: v.y, z: v.z };
   }
+}
+
+/**
+ * Tints every mesh under `obj` for a condition look (GFX-15 held tools, GFX-16 worn gear). The first call gives each
+ * mesh its own copy of its (shared, cached) material and remembers the built colour; later calls re-tint from that.
+ * Metal parts (metalness ≥ 0.4) take the grade steel, rust, roughness and the legendary glint; other parts fade toward
+ * dust (`look.fade`) and darken with grime. Returns the first metal part's colour (or −1): an e2e readout.
+ */
+export function applyCondition(obj: THREE.Object3D, look: ToolLook): number {
+  let firstMetal = -1;
+  obj.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const src = mesh.material as THREE.MeshStandardMaterial;
+    if (!src || Array.isArray(src) || !(src as { isMeshStandardMaterial?: boolean }).isMeshStandardMaterial) return;
+    let base = mesh.userData.heldBase as Base | undefined;
+    let mat = src;
+    if (!base) {
+      base = { color: src.color.getHex(), rough: src.roughness, metal: src.metalness, metalPart: src.metalness >= 0.4 };
+      mesh.userData.heldBase = base;
+      mat = src.clone();
+      mesh.material = mat;
+    }
+    if (base.metalPart) {
+      mat.color.setHex(tintHex(base.color, look.metal, RUST, look.rust));
+      mat.roughness = Math.min(1, base.rough + look.rough);
+      mat.metalness = base.metal * (1 - look.rust * 0.6);
+      mat.emissive.setHex(look.glow);
+      mat.emissiveIntensity = look.glowI;
+      if (firstMetal < 0) firstMetal = mat.color.getHex();
+    } else {
+      const faded = tintHex(base.color, [1, 1, 1], DUST, look.fade);
+      mat.color.setHex(tintHex(faded, [1, 1, 1], 0x2a1c12, look.grime));
+      mat.roughness = Math.min(1, base.rough + look.fade * 0.3);
+    }
+  });
+  return firstMetal;
 }
