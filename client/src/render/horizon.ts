@@ -16,11 +16,23 @@ const SNOW: readonly [number, number, number] = [0.78, 0.8, 0.84];
 const VERT = /* glsl */ `
 attribute vec3 color;
 attribute float aV;
+attribute vec2 aOut;
+attribute float aSnow;
+uniform vec3 uSun;
 varying vec3 vCol;
 varying float vV;
+varying float vK;
+varying float vWarm;
 void main() {
   vCol = color;
   vV = aV;
+  // H2 (horizon-model sunOnBand): front light / backlight and the warm low sun, alpenglow on the snow
+  float day = clamp(uSun.y * 6.0 + 0.45, 0.0, 1.0);
+  vec2 sh = normalize(uSun.xz + vec2(1e-4, 0.0));
+  float facing = -dot(sh, aOut);
+  float low = max(0.0, 1.0 - max(0.0, uSun.y) * 3.2) * day;
+  vK = 1.0 + 0.25 * max(0.0, facing) * day - 0.3 * max(0.0, -facing) * low;
+  vWarm = min(1.0, low * max(0.0, facing) * mix(0.6, 1.0, aSnow));
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
 
@@ -32,12 +44,16 @@ uniform float uFar;
 uniform float uDay;
 varying vec3 vCol;
 varying float vV;
+varying float vK;
+varying float vWarm;
 void main() {
   // night: the hills go dark before the sky does; then aerial perspective (horizon-model hazeAt)
-  vec3 c = vCol * (0.12 + 0.88 * uDay);
+  vec3 c = vCol * (0.12 + 0.88 * uDay) * vK;
+  c *= mix(vec3(1.0), vec3(1.35, 1.0, 0.72), vWarm);
   float h = uHaze + 0.22 * (1.0 - clamp(vV, 0.0, 1.0));
   h = min(1.0, h + (1.0 - h) * uWx * (0.75 + 0.25 * uFar));
-  gl_FragColor = vec4(mix(c, uFog, h), 1.0);
+  // warm light carries through a little of the haze too (the air glows at dusk)
+  gl_FragColor = vec4(mix(c, uFog, h * (1.0 - 0.25 * vWarm)), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -46,7 +62,7 @@ void main() {
 export function ringGeometry(seed: number, ring: number, ridgeAng: number): THREE.BufferGeometry {
   const r = RINGS[ring]!;
   const N = HORIZON.segments;
-  const pos: number[] = [], col: number[] = [], vv: number[] = [], idx: number[] = [];
+  const pos: number[] = [], col: number[] = [], vv: number[] = [], out: number[] = [], sn: number[] = [], idx: number[] = [];
   const rows = [0, 0.5, 0.82, 1];
   const hs: number[] = [];
   for (let i = 0; i < N; i++) hs.push(ridgeHeight(seed, ring, (i / N) * Math.PI * 2, ridgeAng));
@@ -66,6 +82,8 @@ export function ringGeometry(seed: number, ring: number, ridgeAng: number): THRE
       const kk = snow ? 0.85 + 0.15 * light : k * (0.75 + 0.25 * f);
       col.push(c[0] * kk, c[1] * kk, c[2] * kk);
       vv.push(f);
+      out.push(Math.sin(ang), Math.cos(ang));
+      sn.push(snow ? 1 : 0);
     }
   }
   for (let i = 0; i < N; i++) for (let j = 0; j < rows.length - 1; j++) {
@@ -77,6 +95,8 @@ export function ringGeometry(seed: number, ring: number, ridgeAng: number): THRE
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setAttribute('aV', new THREE.Float32BufferAttribute(vv, 1));
+  g.setAttribute('aOut', new THREE.Float32BufferAttribute(out, 2));
+  g.setAttribute('aSnow', new THREE.Float32BufferAttribute(sn, 1));
   g.setIndex(idx);
   g.computeBoundingSphere();
   return g;
@@ -89,6 +109,9 @@ export class Horizon {
   private readonly mats: THREE.ShaderMaterial[] = [];
   private key = '';
   private readonly scene: THREE.Scene;
+  /** H2: unit direction to the sun, from the scene's shadow-casting sun light (read only). */
+  private readonly sunDir = { value: new THREE.Vector3(0.3, 0.8, 0.5).normalize() };
+  private sun: THREE.DirectionalLight | null = null;
 
   constructor(scene: THREE.Scene, search: string) {
     this.scene = scene;
@@ -99,7 +122,7 @@ export class Horizon {
       this.mats.push(new THREE.ShaderMaterial({
         vertexShader: VERT,
         fragmentShader: FRAG,
-        uniforms: { uFog: { value: new THREE.Color(0.7, 0.78, 0.86) }, uHaze: { value: r.haze }, uWx: { value: 0 }, uFar: { value: i / (RINGS.length - 1) }, uDay: fx.day },
+        uniforms: { uSun: this.sunDir, uFog: { value: new THREE.Color(0.7, 0.78, 0.86) }, uHaze: { value: r.haze }, uWx: { value: 0 }, uFar: { value: i / (RINGS.length - 1) }, uDay: fx.day },
         side: THREE.DoubleSide,
         fog: false,
       }));
@@ -138,6 +161,10 @@ export class Horizon {
     this.info.visible = show;
     if (!show) return;
     this.root.position.set(cam.x, 0, cam.z);
+    if (!this.sun) {
+      this.scene.traverse((o) => { if (!this.sun && (o as THREE.DirectionalLight).isDirectionalLight && o.castShadow) this.sun = o as THREE.DirectionalLight; });
+    }
+    if (this.sun) this.sunDir.value.copy(this.sun.position).sub(this.sun.target.position).normalize();
     const fog = this.scene.fog as THREE.FogExp2 | THREE.Fog | null;
     const wx = st.weather === 'fog' ? 1 : st.weather === 'storm' ? 0.75 : st.weather === 'rain' ? 0.55 : 0;
     for (const m of this.mats) {
