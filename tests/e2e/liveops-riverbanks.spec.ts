@@ -1,0 +1,91 @@
+import { test, expect, chromium } from '@playwright/test';
+import { APP, SWIFT } from './helpers/touch';
+
+/**
+ * GFX-RIVERBANKS at 956x440 on the iPhone path (iPhone UA = composer off, ?gpu=1, v2 Moontrail world, High graphics):
+ * the Ridge run's rapids (the densest boulder cluster, foam and wakes), a boulder in the quiet river, and a gravel bar,
+ * each from the bank; the rapids also without the layer on the same page; Low draws nothing; ?riverbanks=0 adds nothing.
+ * SwiftShader: colours and shapes, not phone speed.
+ */
+const VP = { width: 956, height: 440 };
+const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
+type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
+type B = { river: string; x: number; z: number; surface: number; r: number; flow: number; foam: number };
+type G = { river: string; x: number; z: number; surface: number; flow: number; len: number; wide: number };
+type RB = { on: boolean; reach: number; hidden: boolean; boulders: B[]; bars: G[]; shown: { boulder: number; bar: number } };
+
+async function open(query: string) {
+  const browser = await chromium.launch({ headless: true, args: SWIFT });
+  const context = await browser.newContext({ viewport: VP, hasTouch: true, isMobile: true, userAgent: IPHONE_UA });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on('console', (m) => { if (m.type() === 'error' && /shader|webgl|program/i.test(m.text())) errors.push(m.text().slice(0, 300)); });
+  await page.goto(APP + query, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => !!(window as unknown as { __tf?: TF }).__tf?.camAt, null, { timeout: 90_000 });
+  await page.addStyleTag({ content: '#tf-region-card,#pwaHint{display:none!important}' });
+  await page.waitForTimeout(2500);
+  return { browser, page, errors };
+}
+
+/** From the bank beside (x, z), looking across and a little upstream at it (flow = downstream yaw). */
+const look = (page: import('@playwright/test').Page, x: number, z: number, flow: number, side: number, back: number, quality = 'high') =>
+  page.evaluate(([px, pz, fl, sd, bk, q]) => {
+    const tf = (window as unknown as { __tf: TF }).__tf;
+    document.getElementById('tutSkip')?.click();
+    [...document.querySelectorAll('button')].find((b) => /^(Skip|Пропустить)$/.test((b.textContent ?? '').trim()))?.click();
+    document.querySelectorAll('.q1-scene,.q1-foot,#storyCard').forEach((e) => e.remove());
+    tf.command({ type: 'setQuality', q });
+    tf.state.timeOfDay = 0.45;
+    tf.state.weather = 'clear';
+    const tx = Math.sin(fl as number), tz = Math.cos(fl as number);
+    // to the right bank (sd m across) and downstream (bk m), so the wakes run toward the camera
+    const ex = (px as number) + tz * (sd as number) + tx * (bk as number), ez = (pz as number) - tx * (sd as number) + tz * (bk as number);
+    const p = tf.state.player.position;
+    p.x = ex + tz * 20; p.z = ez - tx * 20; p.y = tf.heightAt(p.x, p.z) + 0.1;
+    tf.camAt([ex, tf.heightAt(ex, ez) + 2.6, ez], [px as number, tf.heightAt(px as number, pz as number) + 0.2, pz as number]);
+  }, [x, z, flow, side, back, quality] as const);
+
+const info = (page: import('@playwright/test').Page) => page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __tfRiverbanks: RB }).__tfRiverbanks)) as RB);
+
+test('GFX-RIVERBANKS R1: boulders with foam and wakes, gravel bars', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  const all = await info(page);
+  expect(all.boulders.length).toBeGreaterThan(80);
+  const ridge = all.boulders.filter((b) => b.river === 'ridge_run');
+  const quiet = all.boulders.filter((b) => b.river !== 'ridge_run');
+  expect(ridge.length).toBeGreaterThan(quiet.length); // the mountain stream is the rocky one
+  // the rapids: the ridge boulder with most others within 12 m
+  const near = (b: B) => ridge.filter((o) => Math.hypot(o.x - b.x, o.z - b.z) < 12).length;
+  const rapid = [...ridge].sort((a, b) => near(b) - near(a))[0]!;
+  await look(page, rapid.x, rapid.z, rapid.flow, 7, 6);
+  await page.waitForTimeout(4500);
+  const s1 = await info(page);
+  expect(s1.reach).toBe(110);
+  expect(s1.shown.boulder).toBeGreaterThan(2);
+  await page.screenshot({ path: 'docs/shots/liveops-riverbanks-rapids-956x440.png' });
+  await page.evaluate(() => { (window as unknown as { __tfRiverbanks: RB }).__tfRiverbanks.hidden = true; });
+  await look(page, rapid.x + 0.01, rapid.z, rapid.flow, 7, 6);
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: 'docs/shots/liveops-riverbanks-rapids-off-956x440.png' });
+  await page.evaluate(() => { (window as unknown as { __tfRiverbanks: RB }).__tfRiverbanks.hidden = false; });
+  const calm = quiet.sort((a, b) => a.foam - b.foam)[0]!;
+  await look(page, calm.x, calm.z, calm.flow, 5, 4);
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: 'docs/shots/liveops-riverbanks-calm-956x440.png' });
+  expect(all.bars.length).toBeGreaterThan(2);
+  const bar = [...all.bars].sort((a, b) => b.len - a.len)[0]!;
+  await look(page, bar.x, bar.z, bar.flow, -7, 7);
+  await page.waitForTimeout(3500);
+  expect((await info(page)).shown.bar).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/liveops-riverbanks-gravel-bar-956x440.png' });
+  await look(page, calm.x, calm.z, calm.flow, 5, 4, 'low');
+  await page.waitForTimeout(700);
+  expect((await info(page)).reach).toBe(0);
+  expect(errors).toEqual([]);
+  await browser.close();
+
+  const off = await open('?gpu=1&world=2&riverbanks=0');
+  expect(await off.page.evaluate(() => !!(window as unknown as { __tfRiverbanks?: unknown }).__tfRiverbanks)).toBe(false);
+  await off.browser.close();
+});

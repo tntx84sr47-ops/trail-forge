@@ -168,6 +168,7 @@ import { Fields } from './render/fields.ts'; // ==== LIVEOPS ==== GFX-FIELDS
 import { Places } from './render/places.ts'; // ==== LIVEOPS ==== GFX-PLACES
 import { Homesteads } from './render/homesteads.ts'; // ==== LIVEOPS ==== GFX-HOMESTEADS
 import { WoodFloor } from './render/woodfloor.ts'; // ==== LIVEOPS ==== GFX-WOODFLOOR
+import { Riverbanks } from './render/riverbanks.ts'; // ==== LIVEOPS ==== GFX-RIVERBANKS
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
@@ -529,6 +530,7 @@ const fields = new Fields(scene, location.search); // ==== LIVEOPS ==== GFX-FIEL
 const places = new Places(scene, location.search); // ==== LIVEOPS ==== GFX-PLACES: the named discoveries get their landmark (jetty, reed hide, Marta's table…; v2, 0–2 draws); ?places=0 off
 const homesteads = new Homesteads(scene, location.search); // ==== LIVEOPS ==== GFX-HOMESTEADS: kitchen gardens and washing lines round the villages (v2); ?homesteads=0 off
 const woodfloor = new WoodFloor(scene, location.search); // ==== LIVEOPS ==== GFX-WOODFLOOR: litter, ferns, stumps, branches under the v2 woods (≤ 7 draws); ?woodfloor=0 off
+const riverbanks = new Riverbanks(scene, location.search); // ==== LIVEOPS ==== GFX-RIVERBANKS: boulders with foam and wakes, gravel bars in the v2 rivers (3 draws); ?riverbanks=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1768,6 +1770,7 @@ function frame(now: number) {
   places.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-PLACES
   homesteads.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-HOMESTEADS
   woodfloor.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-WOODFLOOR
+  riverbanks.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-RIVERBANKS
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {
