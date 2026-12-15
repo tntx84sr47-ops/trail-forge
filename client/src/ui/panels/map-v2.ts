@@ -39,6 +39,7 @@ import { onReliefReady, reliefCanvas, reliefCanvasV1, RES, RES_ZOOM } from './ma
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
 import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1)
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
+import { drawGlyph, drawLighthouse, drawMangroves, GLYPH, glyphR, lightR, mapPlacesStats, placesFor } from './map-places'; // MAP-REAL-12
 import { crumbTrail, drawCrumbs, recordCrumb } from './map-breadcrumbs'; // W101 (S-2b31e8d)
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
@@ -84,7 +85,7 @@ function drawScaleBar(ctx: CanvasRenderingContext2D, side: number, k: number, ra
  * bottom left, above the world-switch button (bottom-left corner); its box goes to `mapLegend` (test hook).
  */
 export const mapLegend = { shown: false, items: [] as string[], box: [0, 0, 0, 0] as [number, number, number, number] };
-function drawMapLegend(ctx: CanvasRenderingContext2D, side: number, fields = false): void {
+function drawMapLegend(ctx: CanvasRenderingContext2D, side: number, fields = false, more: { light?: boolean; mangroves?: boolean } = {}): void {
   const fs = Math.max(9, Math.round(side / 42));
   const all: [string, (x: number, y: number) => void][] = [
     [
@@ -129,6 +130,18 @@ function drawMapLegend(ctx: CanvasRenderingContext2D, side: number, fields = fal
       },
     ],
     [
+      L('Мангры', 'Mangroves'), // MAP-REAL-12
+      (x, y) => {
+        ctx.fillStyle = 'rgba(38,72,44,.85)';
+        for (const [dx, dy] of [[0.15, -0.1], [0.45, 0.15], [0.75, -0.15], [1.05, 0.1], [0.3, 0.3], [0.9, 0.3]] as const) {
+          ctx.beginPath();
+          ctx.arc(x + dx * fs, y + dy * fs, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      },
+    ],
+    [L('Маяк', 'Lighthouse'), (x, y) => drawLighthouse(ctx, x + fs * 0.65, y + fs * 0.1, fs * 0.45)], // MAP-REAL-12
+    [
       L('Горизонтали', 'Contours'),
       (x, y) => {
         ctx.strokeStyle = 'rgba(70,50,25,.55)';
@@ -141,7 +154,8 @@ function drawMapLegend(ctx: CanvasRenderingContext2D, side: number, fields = fal
       },
     ],
   ];
-  const items = fields ? all : all.filter(([t]) => t !== L('Поля', 'Fields')); // MAP-REAL-11: only where fields exist
+  const off = new Set([fields ? '' : L('Поля', 'Fields'), more.mangroves ? '' : L('Мангры', 'Mangroves'), more.light ? '' : L('Маяк', 'Lighthouse')]); // MAP-REAL-11/12
+  const items = all.filter(([t]) => !off.has(t)); // only what this world has
   ctx.font = `600 ${fs}px Georgia, serif`;
   const sw = fs * 1.3 + 5;
   const colW = Math.max(...items.map(([t]) => ctx.measureText(t).width)) + sw + 10;
@@ -579,6 +593,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.setLineDash([]);
     }
     mapFieldsStats.drawn = drawFarm(ctx, farmFor(g.state.seed, g.state.mapId, g.state.worldV), X, Z, k); // MAP-REAL-11: Meadow fields + mill
+    const lm = placesFor(g.state); // MAP-REAL-12: GFX-PLACES / lighthouse / mangroves
+    drawMangroves(ctx, lm.mangroves, X, Z, k);
     const st = g.state;
     ctx.fillStyle = '#6fa8c8';
     ctx.beginPath();
@@ -604,7 +620,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     drawScaleBar(ctx, side, k, !!g.state.childMode); // MAP-REAL-5 (+6: above a child's goal button)
     mapLegend.shown = false;
-    if (relief && !opts.toddler?.()) drawMapLegend(ctx, side, mapFieldsStats.drawn > 0); // MAP-REAL-7 (a toddler cannot read it; +11 fields)
+    if (relief && !opts.toddler?.()) drawMapLegend(ctx, side, mapFieldsStats.drawn > 0, { light: !!lm.light, mangroves: lm.mangroves.length > 0 }); // MAP-REAL-7 (a toddler cannot read it; +11 fields)
     // region names from data/world-map.json
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -659,8 +675,11 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     canvas.dataset.finds = ft ? `${ff}/${ft}` : '';
     // places: only those the family has found (fog of war, `discovered` = poi:<id>)
+    let glyphs = 0;
     for (const p of w.poi) {
       if (!found.has(p.id)) continue;
+      const sp = lm.spots.find((q) => q.id === p.id); // MAP-REAL-12: the landmark's own sign at its 3D spot
+      if (sp) { drawGlyph(ctx, GLYPH[sp.art], X(sp.x), Z(sp.z), glyphR(side), sp.yaw); glyphs++; continue; }
       ctx.fillStyle = '#6b4a24';
       ctx.strokeStyle = '#f6ecd2';
       ctx.lineWidth = 1.5;
@@ -669,6 +688,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fill();
       ctx.stroke();
     }
+    mapPlacesStats.glyphs = glyphs;
+    if (lm.light) drawLighthouse(ctx, X(lm.light.x), Z(lm.light.z), lightR(side)); // MAP-REAL-12: seen from the whole coast
     // WQ4 A6: places a traveller told you about, not found yet — a '?' (discovered = rumour:<id>)
     const heard = new Set((st.discovered ?? []).filter((d) => d.startsWith('rumour:')).map((d) => d.slice(7)));
     ctx.font = `800 ${Math.round(side / 24)}px system-ui`;
@@ -989,6 +1010,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     crumbsQa(drawCrumbs(ctx, crumbTrail.crumbs, X, Z)); // W102: the way back to camp on the v2 map too (over the goal route, under the marks)
     frameAvoid = [...v2Boxes]; // W68
     { const fm = farmFor(g.state.seed, g.state.mapId, g.state.worldV).mill; if (fm) { const mr = Math.max(4, Math.min(7, k * 14)) + 2; frameAvoid.push({ x0: X(fm.x) - mr, y0: Z(fm.z) - mr, x1: X(fm.x) + mr, y1: Z(fm.z) + mr }); } } // MAP-REAL-11: marks keep off the mill symbol
+    { const lh = placesFor(g.state).light; if (lh) { const r = lightR(side) * 1.4; frameAvoid.push({ x0: X(lh.x) - r, y0: Z(lh.z) - r * 1.3, x1: X(lh.x) + r, y1: Z(lh.z) + r }); } } // MAP-REAL-12: and off the lighthouse
     frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // S-fbcf548: 🎯 straw targets
     frameAvoid.push(...drawMapLairs(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // ==== COMBAT ==== MAP-LAIRS boss lairs
     drawRegionPop(ctx); // W76 (S-9d9f295)
