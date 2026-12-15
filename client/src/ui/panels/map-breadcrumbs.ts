@@ -1,5 +1,5 @@
 /**
- * WORLD W101 MAP-BREADCRUMBS (S-2b31e8d) — the way walked since leaving camp, for the big v1 family map: a crumb every
+ * WORLD W101 MAP-BREADCRUMBS (S-2b31e8d) — the way walked since leaving camp, for the big v1 family map (W102: and the v2 map): a crumb every
  * few metres while the player is out of camp, so a child who wandered off sees the way back. The trail starts fresh
  * when you are back at camp, and a jump (a ferry crossing, a new game, a map walk that teleports) starts a new piece
  * instead of a straight line across the map. Session-only (not in the save); pure, no three / i18n (root-testable).
@@ -16,6 +16,8 @@ export const CRUMBS = {
   /** Drawn crumb radius (px) and the alpha of the oldest / newest crumb. */
   dotPx: 2.2,
   alpha: [0.5, 1] as const,
+  /** W102: on a small-scale map (v2, ~0.2 px/m) crumbs closer than this on screen are skipped (no brown smear). */
+  gapPx: 5,
 } as const;
 
 export interface Crumb { x: number; z: number; /** first crumb after a jump: not joined to the previous one */ brk?: true }
@@ -46,17 +48,30 @@ export function crumbPieces(crumbs: readonly Crumb[]): Crumb[][] {
   return out;
 }
 
+/** W102: the crumbs to draw as dots, at least gapPx apart on screen (the newest always kept). Indexes into crumbs. */
+export function spacedCrumbs(crumbs: readonly Crumb[], X: (x: number) => number, Z: (z: number) => number, gapPx: number = CRUMBS.gapPx): number[] {
+  const out: number[] = [];
+  let lx = Number.NaN, lz = Number.NaN;
+  for (let i = crumbs.length - 1; i >= 0; i--) {
+    const sx = X(crumbs[i]!.x), sz = Z(crumbs[i]!.z);
+    if (out.length && Math.hypot(sx - lx, sz - lz) < gapPx) continue;
+    out.push(i);
+    lx = sx; lz = sz;
+  }
+  return out.reverse();
+}
+
 /** Alpha of crumb i of n: older crumbs are fainter. */
 export const crumbAlpha = (i: number, n: number): number => CRUMBS.alpha[0] + (CRUMBS.alpha[1] - CRUMBS.alpha[0]) * (n > 1 ? i / (n - 1) : 1);
 
-/** Draw the trail: a dotted brown line through each piece plus a crumb dot at each point. Returns the crumbs drawn. */
+/** Draw the trail: a dotted brown line through each piece plus a crumb dot at each point. Returns the dots drawn (px). */
 export function drawCrumbs(
   ctx: CanvasRenderingContext2D,
   crumbs: readonly Crumb[],
   X: (x: number) => number,
   Z: (z: number) => number,
-): number {
-  if (!crumbs.length) return 0;
+): [number, number][] {
+  if (!crumbs.length) return [];
   ctx.save();
   ctx.strokeStyle = 'rgba(110,70,30,.55)';
   ctx.lineWidth = 1.5;
@@ -70,7 +85,8 @@ export function drawCrumbs(
   }
   ctx.setLineDash([]);
   const n = crumbs.length;
-  for (let i = 0; i < n; i++) {
+  const shown = spacedCrumbs(crumbs, X, Z);
+  for (const i of shown) {
     const c = crumbs[i]!;
     const a = crumbAlpha(i, n);
     ctx.beginPath();
@@ -82,5 +98,5 @@ export function drawCrumbs(
     ctx.stroke();
   }
   ctx.restore();
-  return n;
+  return shown.map((i) => [Math.round(X(crumbs[i]!.x)), Math.round(Z(crumbs[i]!.z))]);
 }
