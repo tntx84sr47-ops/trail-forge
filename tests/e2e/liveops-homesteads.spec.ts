@@ -11,7 +11,8 @@ const VP = { width: 956, height: 440 };
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type L = { id: string; village: string; kind: string; x: number; z: number; yaw: number; w: number; d: number };
-type HI = { lots: L[]; hidden: boolean; shown: number; laundryOut: boolean; swing: number; beesFlying: number };
+type W = { id: string; village: string; kind: string; pts: { x: number; z: number }[] };
+type HI = { walls: W[]; wallsShown: number; lots: L[]; hidden: boolean; shown: number; laundryOut: boolean; swing: number; beesFlying: number };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -51,7 +52,7 @@ const look = (page: import('@playwright/test').Page, id: string, weather: string
     return l.kind;
   }, [id, weather] as const);
 
-test('GFX-HOMESTEADS H1–H2: gardens, washing lines, orchards and bee yards round the villages', async () => {
+test('GFX-HOMESTEADS H1–H3: gardens, washing lines, orchards, bee yards, walls and hedges round the villages', async () => {
   test.setTimeout(600_000);
   const { browser, page, errors } = await open('?gpu=1&world=2');
   const info = await page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __tfHomesteads: HI }).__tfHomesteads)) as HI);
@@ -74,6 +75,28 @@ test('GFX-HOMESTEADS H1–H2: gardens, washing lines, orchards and bee yards rou
       expect(st.out).toBe(true);
       expect(st.swing).toBeGreaterThan(0.05);
     }
+  }
+  // H3: a dry-stone wall (Lakeside) and a hedgerow (Meadow) along a road out of the village, seen along the verge
+  for (const village of ['lakeside', 'meadow']) {
+    const w = info.walls.filter((q) => q.village === village).sort((a, b) => b.pts.length - a.pts.length)[0];
+    expect(w, village).toBeTruthy();
+    const kind = await page.evaluate((wid) => {
+      const tf = (window as unknown as { __tf: TF }).__tf;
+      const run = (window as unknown as { __tfHomesteads: HI }).__tfHomesteads.walls.find((q) => q.id === wid)!;
+      tf.state.timeOfDay = 0.45; tf.state.weather = 'clear';
+      const a = run.pts[0]!, b = run.pts[Math.min(run.pts.length - 1, 12)]!;
+      const L = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      const tx = (b.x - a.x) / L, tz = (b.z - a.z) / L;
+      // stand behind the start, a little to the side, looking along the wall
+      const ex = a.x - tx * 5 - tz * 3, ez = a.z - tz * 5 + tx * 3;
+      const p = tf.state.player.position;
+      p.x = ex - tx * 15; p.z = ez - tz * 15; p.y = tf.heightAt(p.x, p.z) + 0.1;
+      tf.camAt([ex, tf.heightAt(ex, ez) + 2.2, ez], [b.x, tf.heightAt(b.x, b.z) + 0.5, b.z]);
+      return run.kind;
+    }, w!.id);
+    await page.waitForTimeout(3500);
+    await page.screenshot({ path: `docs/shots/liveops-homesteads-${village}-${kind}-wall-956x440.png` });
+    expect(await page.evaluate(() => (window as unknown as { __tfHomesteads: HI }).__tfHomesteads.wallsShown)).toBeGreaterThanOrEqual(1);
   }
   // rain: the washing is taken in
   expect(washing).not.toBe('');

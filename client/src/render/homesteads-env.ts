@@ -54,6 +54,7 @@ export function homeEnv(st: GameState): HomeEnv | null {
     road: (x, z) => !!w.roadAt(x, z),
     water: wet,
     blocked: penv.blocked,
+    roads: w.roads,
     keep,
     villages: st.villages.map((v) => ({
       id: v.id, x: v.center.x, z: v.center.z, radius: v.radius,

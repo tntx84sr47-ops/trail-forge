@@ -6,7 +6,7 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { LotKind } from './homesteads-model.ts';
+import type { LotKind, WallKind } from './homesteads-model.ts';
 
 export interface HomePart {
   g: THREE.BufferGeometry;
@@ -40,6 +40,8 @@ const C = {
   rope: 0xb3a27a, basket: 0x9c7c48,
   bark: 0x5a4434, barkGrey: 0x6f665a, leaf: 0x4f7a2e, leafDark: 0x3b5f24, leafCitrus: 0x2f5a26, apple: 0xb8352a, appleY: 0xc9b03c, pear: 0xb7b040,
   orange: 0xe08a1c, grass: 0x5d7d34, skep: 0xc8a75a, skepDark: 0x8a6c38, plank: 0x7a6044, lavender: 0x8a6cc0, clover: 0xe8e2f0,
+  wallA: 0xa29d91, wallB: 0x8c877c, wallC: 0xb3ac9e, wallLichen: 0xa9a77a, wallMoss: 0x5e6e38, hedge: 0x3f6a2a, hedgeB: 0x4d7a30, hedgeDark: 0x2f5020,
+  blossom: 0xf1eee4, haw: 0x8e1f1a,
   linen: 0xeeeadf, sheetB: 0xc6d4e0, red: 0xa8362c, yellow: 0xe2c044, green: 0x6a8a4a, stripe: 0x2f4a7a, shirt: 0xd9d2bd, peg: 0xb89a6a,
 };
 
@@ -396,6 +398,70 @@ function bees(w: number, d: number): LotArt {
     parts.push({ g: tuft(0.34, rnd() < 0.6 ? C.lavender : C.clover, 7, 0.35), x, z });
   }
   return { parts, cloths: [], hives };
+}
+
+// ---- H3: dry-stone walls and hedgerows ----
+
+/** One metre (or so) of dry-stone wall along local x: a battered core, face stones in courses, coping stones on edge. */
+function stoneBay(L: number): THREE.BufferGeometry {
+  const gs: THREE.BufferGeometry[] = [];
+  const core = new THREE.BoxGeometry(L + 0.06, 0.78, 0.62);
+  const p = core.attributes.position!;
+  for (let i = 0; i < p.count; i++) if (p.getY(i) > 0) p.setZ(i, p.getZ(i) * 0.62); // the batter: wide foot, narrow top
+  gs.push(place(painted(core, C.wallB, 0.05), 0, 0.39, 0));
+  const pal = [C.wallA, C.wallB, C.wallC, C.wallA, C.wallLichen];
+  for (const side of [-1, 1]) {
+    for (let c = 0; c < 3; c++) {
+      const y = 0.12 + c * 0.24, inset = 0.31 - c * 0.07;
+      for (let x = -L / 2 + 0.1 + rnd() * 0.12; x < L / 2 - 0.08; x += 0.26 + rnd() * 0.16) {
+        const w = 0.2 + rnd() * 0.14, h = 0.13 + rnd() * 0.08;
+        gs.push(box(w, h, 0.12, pal[Math.floor(rnd() * pal.length)]!, x, y + (rnd() - 0.5) * 0.04, side * inset, (rnd() - 0.5) * 0.15, (rnd() - 0.5) * 0.2, (rnd() - 0.5) * 0.12));
+      }
+    }
+    if (rnd() < 0.35) gs.push(box(0.4, 0.05, 0.1, C.wallMoss, (rnd() - 0.5) * L * 0.6, 0.03, side * 0.33)); // moss at the foot
+  }
+  // coping: flat stones stood on edge across the top
+  for (let x = -L / 2 + 0.06; x < L / 2; x += 0.14 + rnd() * 0.05) {
+    gs.push(box(0.09 + rnd() * 0.04, 0.2 + rnd() * 0.07, 0.42, pal[Math.floor(rnd() * 3)]!, x, 0.86, 0, 0, 0, (rnd() - 0.5) * 0.25));
+  }
+  return merge(gs);
+}
+
+/** One metre (or so) of hedgerow: overlapping bushes (hawthorn, blackthorn), a few haws and blossom heads on top. */
+function hedgeBay(L: number): THREE.BufferGeometry {
+  const gs: THREE.BufferGeometry[] = [];
+  const n = Math.max(1, Math.round(L / 0.7));
+  for (let i = 0; i < n; i++) {
+    const x = -L / 2 + (L * (i + 0.5)) / n;
+    const r = 0.5 + rnd() * 0.22;
+    gs.push(lump(r, 1.25, rnd() < 0.5 ? C.hedge : C.hedgeB, C.hedgeDark, x + (rnd() - 0.5) * 0.15, 0.45 + r * 0.6, (rnd() - 0.5) * 0.25));
+    if (rnd() < 0.5) gs.push(lump(r * 0.6, 1.1, C.hedgeB, C.hedgeDark, x + (rnd() - 0.5) * 0.3, 0.3, (rnd() - 0.5) * 0.4));
+    for (let k = 0; k < 2; k++) if (rnd() < 0.55) {
+      const a = rnd() * 6.28;
+      gs.push(lump(0.05, 1, rnd() < 0.6 ? C.haw : C.blossom, C.haw, x + Math.sin(a) * r * 0.8, 0.5 + r * 1.1 + rnd() * 0.15, Math.cos(a) * r * 0.75));
+    }
+  }
+  return merge(gs);
+}
+
+/**
+ * A wall or hedge along `pts` (x, z relative to the run's first point): one bay per step, each turned along the line;
+ * every part sits on the ground under its own origin.
+ */
+export function wallParts(kind: WallKind, pts: readonly { x: number; z: number }[], id: string): HomePart[] {
+  seedN = 1;
+  for (let i = 0; i < id.length; i++) seedN = (seedN * 31 + id.charCodeAt(i)) % 2147483647 || 1;
+  const out: HomePart[] = [];
+  for (let i = 0; i + 1 < pts.length; i++) {
+    const a = pts[i]!, b = pts[i + 1]!;
+    const L = Math.hypot(b.x - a.x, b.z - a.z);
+    if (L < 0.2) continue;
+    const g = kind === 'stone' ? stoneBay(L) : hedgeBay(L);
+    // local x along a → b
+    g.rotateY(Math.atan2(-(b.z - a.z), b.x - a.x));
+    out.push({ g, x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 });
+  }
+  return out;
 }
 
 /** The parts (and the hanging cloth) of a lot; seeded by its id so every client builds the same thing. */

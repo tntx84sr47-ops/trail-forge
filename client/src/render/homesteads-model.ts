@@ -68,6 +68,8 @@ export interface HomeEnv {
   keep?: readonly { x: number; z: number; r: number }[];
   /** other ground kept clear (the Meadow crop fields, the mill) */
   blocked?(x: number, z: number): boolean;
+  /** the road centre lines (H3 walls run beside them) */
+  roads?: readonly WallRoad[];
 }
 
 export interface Lot {
@@ -186,4 +188,104 @@ export function clothSwing(strength: number, gust: number, across: number, t: nu
   const lean = (0.12 + 0.55 * strength + 0.35 * gust) * push * (0.7 + 0.3 * light);
   const flutter = (0.05 + 0.12 * strength + 0.18 * gust) * light * Math.sin(t * (2.4 + 1.3 * light) + phase) + 0.03 * Math.sin(t * 5.1 + phase * 2.3);
   return Math.max(-1.1, Math.min(1.1, lean + flutter));
+}
+
+// ---- H3: dry-stone walls and hedgerows along the roads leaving a village ----
+
+export type WallKind = 'stone' | 'hedge';
+
+export const WALLS = {
+  /** Walls start at the lot ring's inner edge and run out this far beyond its outer edge (m). */
+  beyond: 20,
+  /** Outside the road's blend band by this much (m). */
+  verge: 0.7,
+  /** Sample step along the road (m). */
+  step: 1,
+  /** Shortest run kept (m). */
+  minRun: 4,
+  /** Clear of a lot rectangle by this much (m). */
+  lotClear: 0.8,
+  /** Neighbouring wall points further apart than this start a new run (m). */
+  maxJump: 2.2,
+} as const;
+
+/** Stone where the country is stony (the Ridge, the lake shore), hedges on the farm land (Meadow, Forest). */
+export const WALL_OF: Readonly<Record<string, WallKind>> = { ridge: 'stone', lakeside: 'stone', meadow: 'hedge', forest: 'hedge' };
+/** Road surfaces that get no walls (boardwalks and bridges stand over water or marsh). */
+const NO_WALL = new Set(['boardwalk', 'bridge', 'bridge_or_ferry']);
+
+export interface WallRoad {
+  id: string;
+  surface: string;
+  halfWidth: number;
+  pts: readonly { x: number; z: number; band: number }[];
+}
+
+export interface WallRun {
+  id: string;
+  village: string;
+  kind: WallKind;
+  /** points along the wall, about WALLS.step apart */
+  pts: { x: number; z: number }[];
+}
+
+/** Is (x, z) inside lot `l` grown by `m` metres? */
+export function inLot(l: Lot, x: number, z: number, m: number): boolean {
+  const dx = x - l.x, dz = z - l.z;
+  const cy = Math.cos(l.yaw), sy = Math.sin(l.yaw);
+  const lx = dx * cy - dz * sy, lz = dx * sy + dz * cy;
+  return Math.abs(lx) <= l.w / 2 + m && Math.abs(lz) <= l.d / 2 + m;
+}
+
+/** The walls and hedges of one world: both verges of each road leaving a village, broken where the ground is not free. */
+export function wallRuns(env: HomeEnv, roads: readonly WallRoad[], lots: readonly Lot[]): WallRun[] {
+  const out: WallRun[] = [];
+  for (const v of env.villages) {
+    const kind = WALL_OF[v.id];
+    if (!kind) continue;
+    const [rIn, rOut] = lotRing(v.radius);
+    const far = rOut + WALLS.beyond;
+    for (const r of roads) {
+      if (NO_WALL.has(r.surface)) continue;
+      for (const side of [-1, 1] as const) {
+        let run: { x: number; z: number }[] = [];
+        let n = 0;
+        const flush = (): void => {
+          if (run.length * WALLS.step >= WALLS.minRun) out.push({ id: `${v.id}:${r.id}:${side}:${n++}`, village: v.id, kind, pts: run });
+          run = [];
+        };
+        // walk the centre line in WALLS.step steps, keep the stretch inside [rIn, far] of this village
+        for (let i = 0; i + 1 < r.pts.length; i++) {
+          const a = r.pts[i]!, b = r.pts[i + 1]!;
+          const L = Math.hypot(b.x - a.x, b.z - a.z);
+          if (L < 1e-6) continue;
+          const tx = (b.x - a.x) / L, tz = (b.z - a.z) / L;
+          for (let s = 0; s < L; s += WALLS.step) {
+            const cx = a.x + tx * s, cz = a.z + tz * s;
+            const dv = Math.hypot(cx - v.x, cz - v.z);
+            if (dv < rIn || dv > far) { flush(); continue; }
+            const band = a.band + (b.band - a.band) * (s / L);
+            const off = r.halfWidth + band + WALLS.verge;
+            // left of the travel direction is (−tz, tx)
+            const x = cx - tz * off * side, z = cz + tx * off * side;
+            if (!wallFree(env, v, x, z, lots)) { flush(); continue; }
+            // the blend band widens where the road cuts deeper: a jump in the verge line ends the run (a gap, not a zig-zag)
+            const last = run[run.length - 1];
+            if (last && Math.hypot(last.x - x, last.z - z) > WALLS.maxJump) flush();
+            run.push({ x, z });
+          }
+        }
+        flush();
+      }
+    }
+  }
+  return out;
+}
+
+function wallFree(env: HomeEnv, v: HomeVillage, x: number, z: number, lots: readonly Lot[]): boolean {
+  if (env.road(x, z) || env.water(x, z) || env.blocked?.(x, z)) return false;
+  for (const k of env.keep ?? []) if (Math.hypot(k.x - x, k.z - z) < k.r) return false;
+  for (const b of v.buildings) if (Math.hypot(b.x - x, b.z - z) < b.r + HOME.buildingClear) return false;
+  for (const l of lots) if (inLot(l, x, z, WALLS.lotClear)) return false;
+  return true;
 }
