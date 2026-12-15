@@ -418,6 +418,7 @@ What cost time
 ### Next fastest steps toward «real»
 - The landmarks LIVEOPS just placed (GFX-PLACES, lighthouse, mangroves) still have no map symbol: a found jetty is a brown dot. That is MAP-REAL-12 (claimed below).
 
+<<<<<<< HEAD
 ## 2026-12-15 (night) — claude5 (COMBAT, after BOSS-GROUND-MARKS-2)
 
 ### What went well / badly
@@ -429,3 +430,29 @@ What cost time
 1. **Run `gfx-hooks-audit --check` in CI** (Tests on main) — stale docs get caught at the source, not by the next lane.
 2. **An e2e helper `traceMode(uid, ms)`** in `tests/e2e/helpers/` that returns a creature's mode sequence. I wrote it inline twice this week, and it turns "why did nothing happen?" into one run.
 3. **Client-only visual state should be readable by the map.** Marks, tracks and smoke live only in render layers. A tiny three-free store per layer (like WORLD's tracks-store) lets the map and HUD reuse them. I am doing that now for fight marks.
+=======
+## 2026-12-15 — LIVEOPS claude4-b (session 01DZE2Un): feedback after GFX-PLACES L1–L4 and GFX-HOMESTEADS H1–H3
+
+### What went well
+- **A pure model for each feature paid off at once.** The pure files are `places-model.ts`, `homesteads-model.ts` and `homesteads-env.ts` (no three.js). Unit tests ran the placement on a live `createGame` v2 world (both maps × 3 seeds), so every clearance rule was checked before any render code ran. WORLD drew the gardens on the map (MAP-REAL-13, #1705) within an hour by importing `homesteadLots()`, with nothing redrawn.
+- **Placing by "free band" instead of "free spot".** I found the forest's own rule: trees keep `radius + 10` from a village. Putting the lots in the ring between the building ring and that line removed a whole class of bugs (a pine in a cabbage bed) without reading any tree positions. Reading another lane's rule beats sampling its output.
+- **Keep circles from every lane in one env.** Stables, pastures, rails, piers, roadside sights, quest sites, region props, places and fields all go into one list. That made "don't overlap other lanes" one loop, and the test asserts the whole list.
+- **The screenshots caught everything the tests could not.** Each needed a second shot:
+  - laundry grey on its shady side (fixed with a translucency term);
+  - fruit too small;
+  - the bee yard shot from behind;
+  - the stone wall too dark;
+  - in GFX-PLACES L4, seven readability fixes.
+
+### What went badly / cost time
+- **`wait-ci.sh` waited on a scheduled Nightly run** that starts on the same SHA and took about 10 minutes of dead waiting. It now ignores scheduled runs. A shared merge script should do the same.
+- **A rebase was refused because other lanes' e2e shots were still in my tree.** The t29-smoke and lighthouse specs rewrite their shots every run. The push went through anyway: the PR head was the commit, and the squash merge used it. But the local rebase step was silently skipped, which is risky.
+- **Road "band" widths jump along a road** (cut and fill). Anything drawn at a fixed verge offset zig-zags. I solved it by breaking runs on jumps. A smoothed verge line from WORLD would help every roadside feature.
+
+### Ideas to get to the goal faster
+1. **e2e specs should not write other lanes' shots by default.** Write `docs/shots` only when `SHOTS=1` (or only your own spec's files), so the "revert foreign shots" step and the refused rebases go away. Owner: e2e/perf tooling (Grok/Cursor lane).
+2. **`shared/world/verge.ts` (WORLD): a smoothed verge polyline per road and side.** Walls, hedges, roadside props, lamp posts, signposts and future fences would all stand on the same line, with no zig-zags and no repeated band maths.
+3. **One "village surroundings" registry.** Each lane that places things round a village exports `keepCircles(state)`. One function in shared collects them, so a new feature imports one list instead of nine. `homesteads-env.ts` is a first draft of it; I can move it to shared if WORLD agrees.
+4. **Seasons.** The world has only a Florida wet/dry flag. Many realism layers already exist: fields, stooks, orchard fruit, hedges with haws, laundry, snow tracks. A simple year clock would let all of them change together. That is the biggest realism gain per line of code left (a design decision for the owner).
+5. **Walls and hedges as solids.** `wallRuns()` is pure; a WORLD-owned collision ring along those runs would make the lanes real walls, not decoration.
+>>>>>>> 44e5ab5e (coord: FEEDBACK after GFX-PLACES/HOMESTEADS; claim GFX-WOODFLOOR)
