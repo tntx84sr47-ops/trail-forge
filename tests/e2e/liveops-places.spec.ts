@@ -2,8 +2,8 @@ import { test, expect, chromium } from '@playwright/test';
 import { APP, SWIFT } from './helpers/touch';
 
 /**
- * GFX-PLACES L1 at 956x440 on the iPhone path (iPhone UA = composer off, ?gpu=1, v2 world, Moontrail): each lake-country
- * discovery seen from the land side toward the water (or the road), shots to docs/shots; the jetty also hidden / shown on
+ * GFX-PLACES L1 + L2 at 956x440 on the iPhone path (iPhone UA = composer off, ?gpu=1, v2 world, Moontrail): each lake-country and
+ * Hay Meadow discovery seen from the land side toward the water (or the road), shots to docs/shots; the jetty also hidden / shown on
  * the same page. Shaders compile; only landmarks near the camera are drawn; ?places=0 adds nothing; none of the
  * Moontrail ones on a Florida world. SwiftShader: colours and shapes, not phone speed.
  */
@@ -31,12 +31,13 @@ const look = (page: import('@playwright/test').Page, id: string) =>
     const tf = (window as unknown as { __tf: TF }).__tf;
     const s = (window as unknown as { __tfPlaces: LD }).__tfPlaces.spots.find((q) => q.id === lid)!;
     document.getElementById('tutSkip')?.click();
+    [...document.querySelectorAll('button')].find((b) => /^(Skip|Пропустить)$/.test((b.textContent ?? '').trim()))?.click(); // a story cutscene
     document.querySelectorAll('.q1-scene,.q1-foot,#storyCard').forEach((e) => e.remove());
     tf.command({ type: 'setQuality', q: 'high' });
     tf.state.timeOfDay = 0.6;
     tf.state.weather = 'clear';
     const dx = Math.sin(s.yaw), dz = Math.cos(s.yaw), sx = dz, sz = -dx;
-    const far = s.art === 'jetty' ? 11 : s.art === 'mooring' ? 9 : s.art === 'long_table' || s.art === 'reed_hide' ? 8 : 6;
+    const far = s.art === 'jetty' || s.art === 'paddock' ? 11 : s.art === 'mooring' || s.art === 'sunset_rock' || s.art === 'flower_picnic' ? 9 : s.art === 'long_table' || s.art === 'reed_hide' || s.art === 'gateposts' || s.art === 'memory_stone' ? 8 : 6;
     const ex = s.x - dx * far + sx * far * 0.45, ez = s.z - dz * far + sz * far * 0.45;
     const p = tf.state.player.position;
     p.x = ex - dx * 25; p.z = ez - dz * 25; p.y = tf.heightAt(p.x, p.z) + 0.1; // hero out of the frame, behind the camera
@@ -45,8 +46,8 @@ const look = (page: import('@playwright/test').Page, id: string) =>
     return { id: s.id, reach: s.reach, water: s.water };
   }, id);
 
-test('GFX-PLACES L1: the lake-country discoveries get their landmarks', async () => {
-  test.setTimeout(500_000);
+test('GFX-PLACES L1 + L2: the lake-country and Hay Meadow discoveries get their landmarks', async () => {
+  test.setTimeout(700_000);
   const { browser, page, errors } = await open('?gpu=1&world=2');
   const info = await page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __tfPlaces: LD }).__tfPlaces)) as LD);
   const seen: unknown[] = [];
@@ -78,7 +79,7 @@ test('GFX-PLACES L1: the lake-country discoveries get their landmarks', async ()
   await fl.browser.close();
   console.log('[GFX-PLACES]', JSON.stringify({ n: info.spots.length, seen, shown, offState, flIds, errors }));
   expect(errors).toEqual([]);
-  expect(info.spots.map((s) => s.id).sort()).toEqual(['camp_fern_circle', 'fisher_jetty', 'lake_view', 'marta_table', 'old_mooring', 'quiet_pebbles', 'reed_hide']);
+  expect(info.spots.map((s) => s.id).sort()).toEqual(['butterfly_hollow', 'camp_fern_circle', 'fisher_jetty', 'glade_memory', 'greta_paddock', 'hay_bales', 'lake_view', 'marta_table', 'moon_picnic', 'old_gatepost', 'old_mooring', 'quiet_pebbles', 'reed_hide', 'sunset_rock', 'wildflower_strip']);
   for (const v of Object.values(shown)) { expect(v).toBeGreaterThanOrEqual(1); expect(v).toBeLessThanOrEqual(4); }
   expect(offState).toBe(false);
   expect(flIds).toEqual([]);

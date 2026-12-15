@@ -22,6 +22,8 @@ export interface Part {
 const C = {
   wood: 0x6b5238, woodDark: 0x463627, woodGrey: 0x8f8574, woodPale: 0x9a8566, rope: 0xa58f62, ropeDark: 0x5e5038,
   reed: 0xb59a5a, reedDark: 0x7c6838, stone: 0x8a857c, stoneDark: 0x5d5a55, moss: 0x4f6a2c, fern: 0x3d6b22, fernTip: 0x7aa244,
+  hay: 0xc9ad62, hayDark: 0x9c8443, petalW: 0xf1ede0, petalY: 0xe6c23a, petalP: 0x9a5fb0, petalB: 0x5876c8, petalR: 0xc0392b, stem: 0x4b6e2a,
+  rail: 0x84705a, granite: 0x9c978e, lichen: 0xb7b27a, willow: 0x7f9a3e,
   cloth: 0xe9e2d0, clothRed: 0xa8362c, clay: 0x9c5a37, bread: 0xb07a3a, boat: 0x4f7a78, tar: 0x2a2622, net: 0x8a8576,
 };
 
@@ -253,6 +255,182 @@ function mooring(reach: boolean): Part[] {
   return parts;
 }
 
+// ---------------------------------------------------------------- L2: the Hay Meadow
+/** A flower: a thin stem with a small head (flat star of petals) of the given colour. */
+function flower(h: number, hex: number, x: number, z: number, head = 0.06): THREE.BufferGeometry {
+  const lean = (rnd() - 0.5) * 0.25;
+  return merge([
+    cyl(0.008, 0.006, h, C.stem, x, h / 2, z, lean, 0, 0, 3),
+    place(painted(new THREE.CylinderGeometry(head, head * 0.6, 0.02, 6), hex, 0.1), x, h, z + Math.sin(lean) * h * 0.5, lean, rnd() * 6, 0),
+  ]);
+}
+
+function paddock(): Part[] {
+  // a round post-and-rail corral, 9 m across, a gate on the near side, a trough and a hay rack inside
+  const R = 4.5, N = 14;
+  const parts: Part[] = [];
+  for (let i = 0; i < N; i++) {
+    const a0 = (i / N) * Math.PI * 2, a1 = ((i + 1) / N) * Math.PI * 2;
+    const x0 = Math.sin(a0) * R, z0 = Math.cos(a0) * R, x1 = Math.sin(a1) * R, z1 = Math.cos(a1) * R;
+    parts.push({ g: cyl(0.08, 0.07, 1.45, C.woodDark, 0, 0.72, 0, 0, 0, 0, 6), x: x0, z: z0, sit: 'ground' });
+    if (i === 0) continue; // the gate gap toward +z
+    const L = Math.hypot(x1 - x0, z1 - z0), yaw = Math.atan2(x1 - x0, z1 - z0);
+    parts.push({ g: merge([box(0.07, 0.09, L + 0.1, C.rail, 0, 1.2, 0, 0, yaw, 0), box(0.07, 0.09, L + 0.1, C.rail, 0, 0.72, 0, 0, yaw, 0)]), x: (x0 + x1) / 2, z: (z0 + z1) / 2, sit: 'ground' });
+  }
+  // the gate, swung half open
+  const ga = Math.PI / N;
+  parts.push({ g: merge([box(1.8, 0.08, 0.06, C.rail, 0.9, 1.15, 0), box(1.8, 0.08, 0.06, C.rail, 0.9, 0.7, 0), box(1.9, 0.07, 0.06, C.rail, 0.9, 0.93, 0, 0, 0, 0.27), box(0.08, 1.0, 0.08, C.woodDark, 1.75, 0.9, 0)]), x: Math.sin(0) * R, z: Math.cos(0) * R, sit: 'ground' });
+  void ga;
+  // water trough (a hollowed log on legs) and a hay rack with hay
+  parts.push({ g: merge([box(1.6, 0.35, 0.5, C.woodDark, 0, 0.35, 0), box(1.45, 0.05, 0.36, 0x355a66, 0, 0.5, 0)]), x: -2.2, z: -1.2, sit: 'ground' });
+  parts.push({ g: merge([box(0.08, 1.4, 0.08, C.woodDark, -0.6, 0.7, 0), box(0.08, 1.4, 0.08, C.woodDark, 0.6, 0.7, 0), box(1.3, 0.06, 0.6, C.woodDark, 0, 0.7, 0), place(painted(new THREE.BoxGeometry(1.1, 0.5, 0.55), C.hay, 0.1), 0, 1.0, 0, 0.1, 0, 0.05)]), x: 2.0, z: -1.8, sit: 'ground' });
+  // a horseshoe nailed on the gatepost (luck), a bucket by the trough
+  parts.push({ g: place(painted(new THREE.TorusGeometry(0.07, 0.015, 4, 8, Math.PI * 1.4), 0x56585c), 0, 1.3, 0.09, 0, 0, Math.PI * 0.8), x: 0, z: R, sit: 'ground' });
+  parts.push({ g: cyl(0.14, 0.12, 0.28, 0x7c6a4f, 0, 0.14, 0, 0, 0, 0, 8), x: -1.2, z: -0.7, sit: 'ground' });
+  return parts;
+}
+
+function flowerPicnic(): Part[] {
+  const parts: Part[] = [];
+  // a long strip of meadow flowers: ox-eye daisies, buttercups, cornflowers, knapweed, poppies
+  const tones = [C.petalW, C.petalW, C.petalY, C.petalB, C.petalP, C.petalR];
+  const fl: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 260; i++) {
+    const u = (rnd() - 0.5) * 9, v = (rnd() - 0.5) * 2.2 * (1 - Math.abs(u) / 11);
+    fl.push(flower(0.25 + rnd() * 0.35, tones[Math.floor(rnd() * tones.length)]!, u, v - 1.6));
+  }
+  parts.push({ g: merge(fl), x: 0, z: 0, sit: 'ground' });
+  // the picnic: a checked blanket, a basket, two cups and an apple
+  const cl: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) cl.push(box(0.3, 0.015, 0.3, (i + j) % 2 ? 0xb33a33 : C.cloth, -0.75 + i * 0.3, 0.02, -0.6 + j * 0.3));
+  cl.push(merge([cyl(0.22, 0.25, 0.26, C.reedDark, 0.55, 0.15, 0.1, 0, 0, 0, 8), place(painted(new THREE.TorusGeometry(0.2, 0.02, 4, 10, Math.PI), C.reedDark), 0.55, 0.28, 0.1, 0, Math.PI / 2, 0)]));
+  cl.push(cyl(0.04, 0.035, 0.08, C.cloth, -0.3, 0.06, 0.2, 0, 0, 0, 8), cyl(0.04, 0.035, 0.08, C.cloth, -0.1, 0.06, 0.3, 0, 0, 0, 8));
+  cl.push(place(painted(new THREE.SphereGeometry(0.045, 6, 4), 0xa83a24), 0.1, 0.06, -0.2));
+  parts.push({ g: merge(cl), x: 0.3, z: 0.9, sit: 'ground' });
+  return parts;
+}
+
+function hayStack(): Part[] {
+  const parts: Part[] = [];
+  // small square bales stacked three-two-one, one tumbled off (the «domestic comedy»), a pitchfork in it
+  const bale = (x: number, y: number, z: number, yaw: number, roll = 0): THREE.BufferGeometry => merge([
+    place(painted(new THREE.BoxGeometry(0.9, 0.38, 0.46), C.hay, 0.1), x, y + 0.19, z, roll, yaw, 0),
+    place(painted(new THREE.BoxGeometry(0.02, 0.39, 0.47), C.ropeDark), x - 0.22 * Math.cos(yaw), y + 0.19, z + 0.22 * Math.sin(yaw), roll, yaw, 0),
+    place(painted(new THREE.BoxGeometry(0.02, 0.39, 0.47), C.ropeDark), x + 0.22 * Math.cos(yaw), y + 0.19, z - 0.22 * Math.sin(yaw), roll, yaw, 0),
+  ]);
+  const gs: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 3; i++) gs.push(bale(-0.95 + i * 0.95, 0, 0, 0), bale(-0.95 + i * 0.95, 0, 0.5, 0));
+  for (let i = 0; i < 2; i++) gs.push(bale(-0.48 + i * 0.95, 0.38, 0.25, 0.04 * (i ? 1 : -1)));
+  gs.push(bale(0, 0.76, 0.25, 0.12));
+  parts.push({ g: merge(gs), x: 0, z: 0, sit: 'ground' });
+  parts.push({ g: bale(0, 0, 0, 0.9, 0.25), x: 1.7, z: 1.2, sit: 'ground' });
+  // loose hay scattered round the tumbled bale
+  const loose: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 40; i++) loose.push(box(0.25 + rnd() * 0.2, 0.01, 0.015, C.hay, (rnd() - 0.5) * 1.6, 0.02, (rnd() - 0.5) * 1.2, 0, rnd() * 6, 0));
+  parts.push({ g: merge(loose), x: 1.5, z: 1.2, sit: 'ground' });
+  // the pitchfork stuck in the top bale
+  parts.push({ g: merge([cyl(0.022, 0.022, 1.5, C.woodPale, 0, 0.75, 0, 0.25, 0, 0.12, 5), box(0.22, 0.03, 0.03, 0x5c5e60, 0.1, 0.02, -0.2, 0.25, 0, 0.12), box(0.015, 0.26, 0.015, 0x5c5e60, 0.03, -0.1, -0.22, 0.25, 0, 0.12), box(0.015, 0.26, 0.015, 0x5c5e60, 0.12, -0.1, -0.22, 0.25, 0, 0.12), box(0.015, 0.26, 0.015, 0x5c5e60, 0.21, -0.1, -0.22, 0.25, 0, 0.12)]), x: 0.1, z: 0.2, sit: 'ground', });
+  parts[parts.length - 1]!.g.translate(0, 1.05, 0);
+  return parts;
+}
+
+function butterflyPatch(): Part[] {
+  const parts: Part[] = [];
+  // tall flowering stands (purple knapweed and thistle, white yarrow) round a low resting log, butterflies on the heads
+  const fl: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 140; i++) {
+    const a = rnd() * Math.PI * 2, r = 1.0 + rnd() * 2.0;
+    const tone = rnd() < 0.55 ? C.petalP : rnd() < 0.6 ? C.petalW : C.petalY;
+    fl.push(flower(0.5 + rnd() * 0.45, tone, Math.sin(a) * r, Math.cos(a) * r, 0.05 + rnd() * 0.04));
+  }
+  parts.push({ g: merge(fl), x: 0, z: 0, sit: 'ground' });
+  parts.push({ g: merge([cyl(0.22, 0.2, 1.8, C.woodDark, 0, 0.2, 0, 0, 0, Math.PI / 2, 7), cyl(0.2, 0.2, 0.02, C.woodPale, 0.9, 0.2, 0, 0, 0, Math.PI / 2, 7)]), x: 0, z: -0.3, sit: 'ground' });
+  // butterflies: two little wings each, opened at different angles (peacock red, brimstone yellow, common blue)
+  const bf: THREE.BufferGeometry[] = [];
+  const wings = [0xc0502c, 0xe8d24a, 0x6a8ee0, 0xf0ece0];
+  for (let i = 0; i < 12; i++) {
+    const a = rnd() * Math.PI * 2, r = 1.0 + rnd() * 2.0, y = 0.55 + rnd() * 1.0, open = 0.3 + rnd() * 0.9, hex = wings[i % 4]!;
+    const yaw = rnd() * 6.28;
+    const x = Math.sin(a) * r, z = Math.cos(a) * r;
+    bf.push(place(painted(new THREE.PlaneGeometry(0.07, 0.06).translate(0.035, 0, 0), hex), x, y, z, 0, yaw, open));
+    bf.push(place(painted(new THREE.PlaneGeometry(0.07, 0.06).translate(-0.035, 0, 0), hex), x, y, z, 0, yaw, -open));
+  }
+  parts.push({ g: merge(bf), x: 0, z: 0, sit: 'ground' });
+  return parts;
+}
+
+function sunsetRock(): Part[] {
+  // a big flat-topped granite boulder looking west, lichen on top, smaller stones at its foot, a worn step to climb it
+  const parts: Part[] = [];
+  parts.push({ g: rock(1.75, 0.5, 0x8f8a82, 0xb9b4a8, 0, 0.5, 0), x: 0, z: 0, sit: 'ground' });
+  parts.push({ g: rock(0.7, 0.6, 0x8f8a82, 0xa7a294, 0, 0.2, 0), x: 1.4, z: -1.5, sit: 'ground' });
+  // a few rusty-orange lichen rosettes on the sunny top
+  const li: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 7; i++) li.push(place(painted(new THREE.CircleGeometry(0.1 + rnd() * 0.12, 7), rnd() < 0.5 ? 0xc78a3c : C.lichen), (rnd() - 0.5) * 1.6, 0.97, (rnd() - 0.5) * 1.4, -Math.PI / 2, 0, 0));
+  parts.push({ g: merge(li), x: 0, z: 0, sit: 'ground' });
+  parts.push({ g: rock(0.45, 0.55, C.stoneDark, null, 0, 0.12, 0), x: -0.6, z: -1.9, sit: 'ground' });
+  parts.push({ g: rock(0.4, 0.4, C.granite, C.moss, 0, 0.12, 0), x: 0.2, z: -1.7, sit: 'ground' }); // the step
+  return parts;
+}
+
+function gateposts(): Part[] {
+  // two old stone gateposts with notched sides (the old fence level), a fallen gate rotting between them,
+  // and the tumbled remains of the dry-stone wall running off both ways
+  const parts: Part[] = [];
+  for (const s of [-1, 1]) {
+    const gs = [box(0.38, 1.55, 0.38, C.granite, 0, 0.77, 0), box(0.4, 0.06, 0.4, C.lichen, 0, 1.56, 0)];
+    for (let k = 0; k < 4; k++) gs.push(box(0.06, 0.05, 0.4, C.stoneDark, -s * 0.18, 0.4 + k * 0.28, 0));
+    parts.push({ g: merge(gs), x: s * 1.3, z: 0, sit: 'ground' });
+    for (let i = 0; i < 9; i++) {
+      const u = s * (1.8 + i * 0.55);
+      parts.push({ g: rock(0.18 + rnd() * 0.12, 0.6, rnd() < 0.5 ? C.granite : C.stone, rnd() < 0.4 ? C.moss : null, 0, 0.1 + (i < 4 ? 0.12 : 0), 0), x: u, z: (rnd() - 0.5) * 0.3, sit: 'ground' });
+      if (i < 4) parts.push({ g: rock(0.16 + rnd() * 0.1, 0.6, C.stone, null, 0, 0.36, 0), x: u + 0.1, z: (rnd() - 0.5) * 0.2, sit: 'ground' });
+    }
+  }
+  parts.push({ g: merge([box(2.2, 0.07, 0.08, C.woodGrey, 0, 0.05, -0.4), box(2.2, 0.07, 0.08, C.woodGrey, 0, 0.05, 0.4), box(0.08, 0.07, 0.9, C.woodGrey, -0.9, 0.06, 0), box(0.08, 0.07, 0.9, C.woodGrey, 0.9, 0.06, 0), box(2.3, 0.07, 0.07, C.woodDark, 0, 0.07, 0, 0, 0.36, 0)]), x: 0, z: 0.8, sit: 'ground' });
+  return parts;
+}
+
+function moonBench(): Part[] {
+  // a bench whose backrest board has a crescent moon cut through it, a low stump table, a lantern on a hook
+  const back = new THREE.Shape();
+  back.moveTo(-0.85, 0); back.lineTo(0.85, 0); back.lineTo(0.85, 0.42); back.lineTo(-0.85, 0.42); back.lineTo(-0.85, 0);
+  const moon = new THREE.Path();
+  for (let i = 0; i <= 16; i++) { const a = -Math.PI / 2 + (i / 16) * Math.PI; moon.lineTo(Math.cos(a) * 0.15, 0.21 + Math.sin(a) * 0.15); }
+  for (let i = 16; i >= 0; i--) { const a = -Math.PI / 2 + (i / 16) * Math.PI; moon.lineTo(0.06 + Math.cos(a) * 0.1, 0.21 + Math.sin(a) * 0.12); }
+  back.holes.push(moon);
+  const backG = new THREE.ExtrudeGeometry(back, { depth: 0.04, bevelEnabled: false });
+  const gs: THREE.BufferGeometry[] = [
+    box(1.8, 0.05, 0.38, C.woodPale, 0, 0.46, 0),
+    place(painted(backG, C.woodPale), 0, 0.55, -0.24, -0.12, 0, 0),
+  ];
+  for (const x of [-0.75, 0.75]) gs.push(box(0.08, 0.46, 0.36, C.woodDark, x, 0.23, 0), box(0.08, 1.0, 0.06, C.woodDark, x, 0.7, -0.23, -0.12));
+  const parts: Part[] = [{ g: merge(gs), x: 0, z: 0, sit: 'ground' }];
+  parts.push({ g: merge([cyl(0.32, 0.36, 0.5, C.woodDark, 0, 0.25, 0, 0, 0, 0, 9), cyl(0.31, 0.31, 0.02, C.woodPale, 0, 0.51, 0, 0, 0, 0, 9), cyl(0.06, 0.05, 0.12, C.clay, 0.08, 0.58, 0.05, 0, 0, 0, 8)]), x: 0.2, z: 0.85, sit: 'ground' });
+  parts.push({ g: merge([cyl(0.05, 0.04, 1.9, C.woodDark, 0, 0.95, 0), box(0.35, 0.04, 0.04, C.woodDark, 0.15, 1.85, 0), box(0.14, 0.2, 0.14, 0x3a3328, 0.3, 1.65, 0), box(0.09, 0.13, 0.09, 0xf2d28a, 0.3, 1.65, 0)]), x: 1.25, z: -0.1, sit: 'ground' });
+  return parts;
+}
+
+function memoryStone(): Part[] {
+  // a standing stone with a carved willow leaf and lines (Willow's pages), a ring of white pebbles, a young weeping willow
+  const parts: Part[] = [];
+  const st: THREE.BufferGeometry[] = [place(painted(new THREE.CylinderGeometry(0.32, 0.42, 1.7, 6).scale(1, 1, 0.55), C.granite, 0.04), 0, 0.85, 0, 0.04, 0, 0.03)];
+  // the carving: a pale leaf outline and three lines below it on the face toward +z
+  st.push(box(0.04, 0.42, 0.02, 0xd9d4c6, 0, 1.18, 0.2, 0, 0, 0.35), box(0.04, 0.42, 0.02, 0xd9d4c6, 0.03, 1.18, 0.2, 0, 0, -0.35));
+  for (let k = 0; k < 3; k++) st.push(box(0.36 - k * 0.06, 0.025, 0.02, 0xd9d4c6, 0, 0.82 - k * 0.1, 0.21));
+  parts.push({ g: merge(st), x: 0, z: 0, sit: 'ground' });
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; parts.push({ g: rock(0.07 + rnd() * 0.04, 0.6, 0xe3dfd4, null, 0, 0.03, 0), x: Math.sin(a) * 0.9, z: Math.cos(a) * 0.9, sit: 'ground' }); }
+  // the young willow: a leaning trunk, a crown, long hanging strands
+  const wl: THREE.BufferGeometry[] = [cyl(0.09, 0.06, 2.4, 0x5b4a36, 0, 1.2, 0, 0.08, 0, 0.06, 6)];
+  for (let i = 0; i < 26; i++) {
+    const a = (i / 26) * Math.PI * 2 + rnd() * 0.2, r = 0.5 + rnd() * 0.45, L = 1.2 + rnd() * 0.7;
+    wl.push(box(0.05, L, 0.015, rnd() < 0.5 ? C.willow : 0x92ab52, Math.sin(a) * r + 0.12, 2.45 - L / 2, Math.cos(a) * r, 0, a, 0));
+  }
+  wl.push(place(painted(new THREE.IcosahedronGeometry(0.75, 0).scale(1, 0.45, 1), C.willow), 0.12, 2.5, 0));
+  parts.push({ g: merge(wl), x: -1.8, z: -0.9, sit: 'ground' });
+  return parts;
+}
+
 /** The parts of a landmark (deterministic per id). */
 export function placeParts(art: PlaceArt, reach: boolean, id: string): Part[] {
   seedN = 1;
@@ -265,5 +443,13 @@ export function placeParts(art: PlaceArt, reach: boolean, id: string): Part[] {
     case 'jetty': return jetty(reach);
     case 'view_bench': return viewBench();
     case 'mooring': return mooring(reach);
+    case 'paddock': return paddock();
+    case 'flower_picnic': return flowerPicnic();
+    case 'hay_stack': return hayStack();
+    case 'butterfly_patch': return butterflyPatch();
+    case 'sunset_rock': return sunsetRock();
+    case 'gateposts': return gateposts();
+    case 'moon_bench': return moonBench();
+    case 'memory_stone': return memoryStone();
   }
 }

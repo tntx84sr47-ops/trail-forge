@@ -9,7 +9,8 @@
  */
 
 export type PlaceArt =
-  | 'fern_circle' | 'pebbles' | 'reed_hide' | 'long_table' | 'jetty' | 'view_bench' | 'mooring';
+  | 'fern_circle' | 'pebbles' | 'reed_hide' | 'long_table' | 'jetty' | 'view_bench' | 'mooring'
+  | 'paddock' | 'flower_picnic' | 'hay_stack' | 'butterfly_patch' | 'sunset_rock' | 'gateposts' | 'moon_bench' | 'memory_stone';
 
 export interface PlaceDef {
   /** discovery id in world-map.json */
@@ -21,6 +22,8 @@ export interface PlaceDef {
   water?: 'face' | 'reach';
   mapId: 'moontrail' | 'florida';
   stage: 1 | 2 | 3 | 4;
+  /** a fixed facing (yaw) instead of water / road: a rock that looks west at the sunset */
+  face?: number;
 }
 
 /** L1: lake country + the camp's fern circle. */
@@ -32,6 +35,15 @@ export const PLACES: readonly PlaceDef[] = [
   { id: 'fisher_jetty', art: 'jetty', foot: 3, water: 'reach', mapId: 'moontrail', stage: 1 },
   { id: 'lake_view', art: 'view_bench', foot: 1.8, water: 'face', mapId: 'moontrail', stage: 1 },
   { id: 'old_mooring', art: 'mooring', foot: 2.2, water: 'reach', mapId: 'moontrail', stage: 1 },
+  // L2: the Hay Meadow (windmill_view already has the windmill, GFX-WINDMILL)
+  { id: 'greta_paddock', art: 'paddock', foot: 5, mapId: 'moontrail', stage: 2 },
+  { id: 'wildflower_strip', art: 'flower_picnic', foot: 3.5, mapId: 'moontrail', stage: 2 },
+  { id: 'hay_bales', art: 'hay_stack', foot: 2.4, mapId: 'moontrail', stage: 2 },
+  { id: 'butterfly_hollow', art: 'butterfly_patch', foot: 3, mapId: 'moontrail', stage: 2 },
+  { id: 'sunset_rock', art: 'sunset_rock', foot: 2.6, mapId: 'moontrail', stage: 2, face: -Math.PI / 2 },
+  { id: 'old_gatepost', art: 'gateposts', foot: 3.2, mapId: 'moontrail', stage: 2 },
+  { id: 'moon_picnic', art: 'moon_bench', foot: 2.2, mapId: 'moontrail', stage: 2 },
+  { id: 'glade_memory', art: 'memory_stone', foot: 2.4, mapId: 'moontrail', stage: 2 },
 ];
 
 /** Search rings round the discovery point (m) and directions per ring. */
@@ -58,6 +70,8 @@ export interface PlaceEnv {
   poi: readonly { id: string; kind?: string; x: number; z: number; radius?: number }[];
   /** the lake (a 'face' landmark with no water within FACE_M turns toward it: a bench above the lake) */
   lake?: { x: number; z: number };
+  /** other ground kept clear (the Meadow crop fields) */
+  blocked?(x: number, z: number): boolean;
   /** WORLD's pier lines (shore → moor), kept clear */
   piers?: readonly { shore: { x: number; z: number }; moor: { x: number; z: number } }[];
 }
@@ -103,6 +117,7 @@ function free(env: PlaceEnv, def: PlaceDef, x: number, z: number, placed: readon
   for (const [px, pz] of pts) {
     if (env.roadAt(px, pz)) return false;
     if (env.water(px, pz)) return false;
+    if (env.blocked?.(px, pz)) return false;
   }
   for (const v of env.villages) if (Math.hypot(v.x - x, v.z - z) < v.radius + def.foot + VILLAGE_CLEAR) return false;
   for (const p of env.piers ?? []) if (segDist(x, z, p.shore, p.moor) < PIER_CLEAR + def.foot) return false;
@@ -142,7 +157,7 @@ export function placeSpots(env: PlaceEnv, mapId: string, defs: readonly PlaceDef
     const lakeYaw = def.water && !wet && env.lake ? Math.atan2(env.lake.x - at.x, env.lake.z - at.z) : null;
     out.push({
       id: def.id, art: def.art, x: at.x, z: at.z,
-      yaw: wet ? wet.yaw : lakeYaw ?? (road ? road.yaw : 0),
+      yaw: def.face ?? (wet ? wet.yaw : lakeYaw ?? (road ? road.yaw : 0)),
       water: wet ? { x: wet.x, z: wet.z, d: wet.d } : null,
       reach: def.water === 'reach' && !!wet && wet.d <= REACH_M,
       stage: def.stage,
