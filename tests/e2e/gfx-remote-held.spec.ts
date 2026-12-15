@@ -93,6 +93,18 @@ test('GFX-17: A sees the tool B holds, with B\'s grade and wear; B\'s worn coat 
   await closeUp(A0.page, bId);
   await A0.page.screenshot({ path: 'docs/shots/gfx17-remote-axe-legendary-956x440.png' });
   if (process.env.GFX17_PROBE) {
+    const dbg = await A0.page.evaluate(async (i) => {
+      const H = (window as any).__tfRemoteHeld;
+      const root = H.scene.getObjectByName(`remote-${i}`);
+      const sock = root.getObjectByName('hero-held-tool');
+      const THREE = await import('/node_modules/.vite/deps/three.js' as any).catch(() => null);
+      const chain: string[] = [];
+      for (let o = sock; o; o = o.parent) chain.push(`${o.name || o.type}:${o.visible ? 1 : 0}:${o.scale.x.toFixed(2)}`);
+      let size = null;
+      if (THREE && sock.children[0]) { const b = new THREE.Box3().setFromObject(sock.children[0]); size = b.getSize(new THREE.Vector3()).toArray(); }
+      return { where: H.where(i), root: root.position.toArray(), kids: sock.children.length, child: sock.children[0]?.name, chain, size, rp: (window as any).__tf.remotePlayers() };
+    }, bId);
+    console.log('PROBE', JSON.stringify(dbg));
     for (const a of [0, 1.57, 3.14, 4.71, 0.8, 2.4]) {
       await closeUp(A0.page, bId, 1.3, a);
       await A0.page.screenshot({ path: `${process.env.GFX17_PROBE}/probe-${a}.png` });
