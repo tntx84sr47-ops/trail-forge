@@ -5463,3 +5463,14 @@ S-8fcd351	S-8fcd351	2026-12-15	LIVEOPS	coord/HANDOFF.md:3448	Marta's table is th
 S-cf04509	S-cf04509	2026-12-15	WORLD	coord/HANDOFF.md:3449	companion name labels (e.g. «Blizzard») sit right on the hero and hide the newest crumbs: a label could lift above the hero marker
 S-6e7ec65	S-6e7ec65	2026-12-15	WORLD	coord/HANDOFF.md:3449	a «🏕 back to camp» child button that walks the crumbs backwards
 S-8bd76be	S-8bd76be	2026-12-15	WORLD	coord/HANDOFF.md:3449	keep the crumbs in the session save
+S-770d445	S-6e7ec65	2026-12-15	WORLD	coord/HANDOFF.md:3440	a «🏕 back to camp» button on the child map that walks the crumbs backwards
+S-43097fa	S-43097fa	2026-12-15	COMBAT	coord/HANDOFF.md:3445	grass around a crater flattened for a while (WORLD grass hook)
+S-9965729	S-9965729	2026-12-15	COMBAT	coord/HANDOFF.md:3445	mob blows (touched boar charge) leave small scuffs too
+S-0c59677	S-0c59677	2026-12-15	COMBAT	coord/HANDOFF.md:3445	a lair keeps a few old scars until the next snow
+S-3fc4709	S-3fc4709	2026-12-15	COMBAT	coord/HANDOFF.md:3445	Hardcore: the defeated boss leaves a long drag mark
+S-50f048f	S-50f048f	2026-12-15	COMBAT	coord/HANDOFF.md:3445	dust puff timed with the mark appearing
+S-43097fa	S-43097fa	2026-12-15	COMBAT	coord/HANDOFF.md:3450	grass around a crater flattened for a while (WORLD grass hook)
+S-9965729	S-9965729	2026-12-15	COMBAT	coord/HANDOFF.md:3450	mob blows (touched boar charge) leave small scuffs too
+S-0c59677	S-0c59677	2026-12-15	COMBAT	coord/HANDOFF.md:3450	a lair keeps a few old scars until the next snow
+S-3fc4709	S-3fc4709	2026-12-15	COMBAT	coord/HANDOFF.md:3450	Hardcore: the defeated boss leaves a long drag mark
+S-50f048f	S-50f048f	2026-12-15	COMBAT	coord/HANDOFF.md:3450	dust puff timed with the mark appearing
