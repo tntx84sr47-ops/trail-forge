@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5815** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4512** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 155
-- next (P0) 0 · open 4100 · claimed 1 · done 353 · rejected 32 · dup 2
+- **5819** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4516** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 82
+- next (P0) 0 · open 4104 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 16:13 | WORLD W105 PUDDLES-V1: rain puddles on the family's v1 world (#1798) |
+| WORLD | 2026-12-15 18:01 | WORLD: FEEDBACK on MAP-REAL-18, claim MAP-REAL-19 (#1801) |
 | COMBAT | 2026-12-14 18:17 | COMBAT-TRACKS: combat mobs and walking bosses leave tracks (#1665) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
+| LIVEOPS | 2026-12-15 18:02 | LIVEOPS: feedback on GFX-WOODCRAFT, claim GFX-QUARRY (#1802) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
@@ -47,10 +47,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-222746a | P1 | 9 | LEAD | open | 2 | 2026-12-11 | the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8) |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c264214)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-6e7ec65 | P1 | 8 | LEAD | open | 3 | 2026-12-15 | a «🏕 back to camp» child button that walks the crumbs backwards |
-| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b279)_ |
+| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b2796)_ |
 | S-e6e6f43 | P1 | 8 | LEAD | open | 1 | 2026-12-14 | a «whose tracks?» card for the 9-year-old: tap a fresh print → the animal's name and picture (journal / album hook) |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-7eb08a0 | P1 | 8 | LEAD | open | 1 | 2026-12-11 | 1) S-e090f20: show the hint again right after the first world is saved (the moment «your worlds stay safe» means most) |
@@ -88,7 +88,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-07aed6e | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the child could get a calm sound cue (existing sounds) at the territory edge |
 | S-4abf744 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | tap a fight site → walk there (like a lair tap) |
 | S-8ef5cf5 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | footprints + marks show the 9-year-old where a fight happened |
-| S-b02f1c2 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | a family member's fight shows with their colour _(maybe done: 5536d740)_ |
+| S-b02f1c2 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | a family member's fight shows with their colour _(maybe done: 5536d740f)_ |
 | S-b8c29ab | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the kid map draws fight sites as paw clusters |
 | S-cc43c9f | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | boss shadows a touch darker on snow |
 | S-d662a4f | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the kid map shows fight sites as paw-print clusters |
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 132 | 1870 |
+| LEAD | 24 | 132 | 1873 |
 | WORLD | 9 | 47 | 535 |
 | COMBAT | 8 | 16 | 269 |
-| ITEMS | 12 | 29 | 430 |
+| ITEMS | 12 | 29 | 431 |
 | ART | 4 | 8 | 291 |
 | AUDIO | 0 | 1 | 58 |
 | LIVEOPS | 1 | 3 | 50 |
