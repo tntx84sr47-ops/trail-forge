@@ -748,3 +748,8 @@ date	id	status	by	target	note
 2026-12-15	W106-V1-FOOTPATHS	claimed	WORLD		claude3 W106: trodden earth footpaths on the v1 family world, camp to each village and the lake (draped ribbon on the drawn ground)
 2026-12-15	LAIR-COMPASS	claimed	COMBAT		claude5: awake known lair beyond the minimap rim shows on the rim (S-b2e1db4); boss trail to its lair on the map after rain (S-8c81bf3); boss shadows darker on snow (S-cc43c9f)
 2026-12-15	W106-V1-FOOTPATHS	done	WORLD		claude3 W106: 8 meandering footpaths on the v1 family world (camp to 4 villages, to the lake shore, 3 village-to-village), baked into the ground shader distance field (0 draw calls, ?paths=0 old straight), puddles in their ruts
+2026-12-15	LAIR-COMPASS	done	COMBAT		after rain the world map + minimap show walking bosses' trails back to their lairs (unknown lair: found by walking on it, «?» at the end); an awake known lair beyond the minimap range sits on its rim with the distance; creature shadows darker on snow (bosses +35 %)
+2026-12-15	S-8c81bf3	done	COMBAT		claude5 LAIR-COMPASS: after rain the map shows walking bosses' trails back to their lairs
+2026-12-15	S-b2e1db4	done	COMBAT		claude5 LAIR-COMPASS: an awake known lair beyond the minimap range sits on its rim with the distance
+2026-12-15	S-cc43c9f	done	COMBAT		claude5 LAIR-COMPASS: creature shadows darker on snow (bosses +35 %)
+2026-12-15	S-4079afc	done	COMBAT		claude5: already covered by WORLD W93-W99 snow tracks + whose-tracks chip and COMBAT-TRACKS
