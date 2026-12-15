@@ -5655,3 +5655,15 @@ S-d604a7d	S-d604a7d	2026-12-15	COMBAT	coord/HANDOFF.md:3513	one shared groundAt(
 S-7cb979f	S-7cb979f	2026-12-15	COMBAT	coord/HANDOFF.md:3513	a slightly blue-grey tint for snow powder so it reads on white snow
 S-570003b	S-570003b	2026-12-15	COMBAT	coord/HANDOFF.md:3513	puddle splash when a creature crosses WORLD's rain puddles
 S-b48267a	S-b48267a	2026-12-15	COMBAT	coord/HANDOFF.md:3513	leaves kicked up in autumn forests
+S-0ec683c	S-0ec683c	2026-12-15	LIVEOPS	coord/HANDOFF.md:3514	F2 (mine, next): spray drifting off the falls, mossy wet rock in the spray
+S-e1c7496	S-e1c7496	2026-12-15	LIVEOPS	coord/HANDOFF.md:3514	Grok/audio: a realistic rushing-water loop near the falls (owner rule: new sounds must be real recordings)
+S-e2f9230	S-e2f9230	2026-12-15	LIVEOPS	coord/HANDOFF.md:3514	WORLD: a step in the river surface itself (pools between falls) would make the falls truly vertical; today the ribbon is one slope
+S-9edb827	S-9edb827	2026-12-15	LIVEOPS	coord/HANDOFF.md:3515	WORLD: step the river surface between falls (pools), so the drop is truly vertical
+S-67f5f80	S-67f5f80	2026-12-15	LIVEOPS	coord/HANDOFF.md:3515	Grok/audio: a real rushing-water recording that swells near a fall
+S-270ecd7	S-270ecd7	2026-12-15	LIVEOPS	coord/HANDOFF.md:3515	Quests: «find the waterfall on the Ridge» as a family outing goal with a photo spot
+S-20174d0	S-20174d0	2026-12-15	LIVEOPS	coord/HANDOFF.md:3517	WORLD: give fallen trunks a collider (climb over / walk along a log: kids love it)
+S-6e4a32f	S-6e4a32f	2026-12-15	LIVEOPS	coord/HANDOFF.md:3517	ITEMS: a fallen log as a «dead wood» gather node (dry firewood that needs no axe)
+S-f86baa8	S-f86baa8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3517	W2 (mine, next): snapped snags and old rotting logs sunk in moss
+S-d9cdf77	S-d9cdf77	2026-12-15	LIVEOPS	coord/HANDOFF.md:3518	GX-LIFE: a woodpecker drumming on the snags, toadstools on the old logs
+S-2a23006	S-2a23006	2026-12-15	LIVEOPS	coord/HANDOFF.md:3518	ITEMS: dry dead wood from a snag (no axe needed, a toddler-friendly gather)
+S-77e6784	S-77e6784	2026-12-15	LIVEOPS	coord/HANDOFF.md:3518	WORLD: a collider on the logs

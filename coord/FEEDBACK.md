@@ -792,3 +792,14 @@ What cost time
 
 ### Next fastest steps toward «real»
 - Drag to look round the close-up, and the village houses on it (MAP-REAL-15, claimed below).
+## 2026-12-15 — COMBAT (claude5): SURFACE-KICK
+
+### What went well / what cost time
+- **One bigger stage instead of three small ones** (water, snow, mud, running mobs in one PR) — as proposed in the series feedback. Code + unit + e2e + shots in one pass; the e2e passed the first time because the staging was copied from boss-marks (lake edge near camp, `__tfSnow.force`).
+- **The shared particle pool was easy to extend**: appending kinds at the END of `KINDS` keeps the shader's index checks valid. A comment in `particle-plan.ts` saying «append only» would protect that for others.
+- **Lost time: `.gitignore` `*face*.png`** (the no-photos guard) silently ignored `surface-kick-*.png`. The script fell back without an error. Any shot name with «face» in it (surface, interface, facet) vanishes.
+
+### Speed-up ideas
+1. **Guard the guard**: `npm run check:photos` could warn when a `docs/shots/*.png` named in a test is ignored by git. Or narrow the rule to `*-face-*.png` / `face*.png`.
+2. **One ground read for everyone**: COMBAT now has `kickGround` (water / snow / mud / sand / grass / stone / wood, weather-aware) in `shared/combat/surface-kick.ts`. The hero landing (`fx/action-fx.ts stepKind`) and horse hooves could reuse it, so all feet agree.
+3. **Expose rain puddles as data** (WORLD's `puddles-model.ts`): a tiny `puddleAt(x,z)` read through a shared store would let creatures, the hero and carts splash in them without a main.ts line.
