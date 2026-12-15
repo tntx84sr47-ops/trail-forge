@@ -5838,3 +5838,7 @@ S-a9324c6	S-a9324c6	2026-12-15	COMBAT	coord/HANDOFF.md:3574	a «follow the trail
 S-5c8c9d7	S-5c8c9d7	2026-12-15	COMBAT	coord/HANDOFF.md:3574	prints that also show in the 3D ground after rain
 S-63454ee	S-63454ee	2026-12-15	COMBAT	coord/HANDOFF.md:3574	tap a trail on the map → «show the way» to its start
 S-6e684cf	S-6e684cf	2026-12-15	COMBAT	coord/HANDOFF.md:3574	LEAD: own lead-g3-perf-budget (red on main)
+S-ec60f75	S-ec60f75	2026-12-15	WORLD	coord/HANDOFF.md:3575	WQ4 talk for the v1 wayfarers (where they go, a greeting) — traveller-ui uses roadsideCtx, needs a v1 branch
+S-ed60a2c	S-ed60a2c	2026-12-15	WORLD	coord/HANDOFF.md:3575	a bench or a spring at the v1 path forks (WQ4 sights) so they stop on the way
+S-2b4489a	S-2b4489a	2026-12-15	WORLD	coord/HANDOFF.md:3575	the v1 family map could show the walkers as tiny dots (window.__tfTravel.poses)
+S-9baac90	S-9baac90	2026-12-15	WORLD	coord/HANDOFF.md:3575	the toddler could wave and the walker waves back (npcLife already has a wave)
