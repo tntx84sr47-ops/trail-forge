@@ -5,6 +5,7 @@ import { markPile, unmarkPile } from '../combat/pile-owner'; // ==== COMBAT ====
 import { gradeBoxMat, lootGlow, updateLootGlow } from './loot-glow.ts'; // ==== ITEMS ==== GFX-4 loot glow
 import { dropGrade } from './loot-glow-model.ts'; // ==== ITEMS ==== GFX-4
 import { dropLook } from './drop-look.ts'; // ==== ITEMS ==== GFX-19 things on the ground look like what they are
+import { addContactShadow, fadePlainRing, releasePile, tipOver } from './drop-settle.ts'; // ==== ITEMS ==== GFX-20 items settle naturally
 
 const GEO = {
   log: new THREE.CylinderGeometry(0.13, 0.13, 0.75, 8).rotateZ(Math.PI / 2),
@@ -26,6 +27,8 @@ function pile(item: string, grade = -1, d?: GroundDrop): THREE.Group { // ==== I
     g.add(look);
     for (const o of lootGlow(grade)) g.add(o);
     g.userData.still = true;
+    g.userData.look = look; // GFX-20: tips over after landing
+    addContactShadow(g, look); // GFX-20
     return g;
   }
   const add = (geo: THREE.BufferGeometry, mat: THREE.Material, x: number, y: number, z: number, ry = 0) => {
@@ -48,6 +51,7 @@ function pile(item: string, grade = -1, d?: GroundDrop): THREE.Group { // ==== I
     add(GEO.tuft, MAT.fiber, -0.15, 0.22, 0.15);
   } else add(GEO.box, grade >= 0 ? gradeBoxMat(grade) : MAT.other, 0, 0.2, 0); // ==== ITEMS ==== GFX-4 a unique item's box in its grade colour
   for (const o of lootGlow(grade)) g.add(o); // ==== ITEMS ==== GFX-4 grade-coloured ring (+ light beam for Superior+)
+  addContactShadow(g, null); // ==== ITEMS ==== GFX-20
   return g;
 }
 
@@ -63,15 +67,18 @@ export class DropRender {
     const list = state.drops ?? [];
     updateLootGlow(time); // ==== ITEMS ==== GFX-4 beams breathe
     const live = new Set<string>();
+    const me = state.player.position; // GFX-20
     for (const d of list) {
       live.add(d.id);
       let v = this.views.get(d.id);
       if (!v) {
         v = pile(d.item, dropGrade(d), d); // ==== ITEMS ==== GFX-4 / GFX-19
+        v.userData.grade = dropGrade(d); // GFX-20
         this.scene.add(v);
         this.views.set(d.id, v);
       }
       markPile(v, d, state); // ==== COMBAT ==== S-03cb5b1
+      fadePlainRing(v, v.userData.grade as number, Math.hypot(d.x - me.x, d.z - me.z)); // ==== ITEMS ==== GFX-20 common rings only near you
       const pd = d as typeof d & { vx?: number; rest?: boolean };
       if (pd.vx !== undefined) {
         // ITEMS I-B1: physical drop — the shared sim (server-authoritative) owns the position; ease toward it between snapshots
@@ -80,6 +87,8 @@ export class DropRender {
         else v.position.lerp(TMP.set(d.x, d.y + (pd.rest && !v.userData.still ? Math.sin(time * 3 + d.x) * 0.04 : 0), d.z), 0.5);
         v.rotation.y = pd.rest ? (v.userData.still ? 0 : time * 0.6 + d.z) : v.rotation.y + 0.25; // GFX-19: an item lies still
         v.scale.setScalar(1);
+        if (pd.rest && v.userData.landAt === undefined) v.userData.landAt = time; // GFX-20
+        if (v.userData.still) tipOver(v, v.userData.landAt === undefined ? null : time - (v.userData.landAt as number));
         continue;
       }
       const k = Math.min(1, d.t / 0.5);
@@ -88,10 +97,12 @@ export class DropRender {
       v.position.set(d.fx + (d.x - d.fx) * k, d.fy + (d.y - d.fy) * k + arc + (k >= 1 && !still ? Math.sin(time * 3 + d.x) * 0.04 : 0), d.fz + (d.z - d.fz) * k);
       v.rotation.y = k < 1 ? k * 6 : still ? 0 : time * 0.6 + d.z;
       v.scale.setScalar(k < 1 ? 0.6 + 0.4 * k : 1);
+      if (still) tipOver(v, k < 1 ? null : d.t - 0.5); // GFX-20: lands tilted, tips over onto its side
     }
     for (const [id, v] of this.views)
       if (!live.has(id)) {
         unmarkPile(v); // ==== COMBAT ==== S-03cb5b1
+        releasePile(v); // GFX-20
         this.scene.remove(v);
         this.views.delete(id);
       }
