@@ -1,0 +1,75 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { test, expect } from '@playwright/test';
+import path from 'node:path';
+import { launch, tap } from './helpers/touch';
+
+const SHARED = '/@fs' + path.resolve('shared');
+
+/**
+ * MAP-FIGHT-MARKS (COMBAT): fresh fight sites (the ground marks of boss and mob blows) on the v2 world map and the round
+ * minimap; the lair card says «Следы схватки · только что» / "Signs of a scuffle · just now" while its scars are fresh.
+ * Marks are laid through the real marks layer (QA hook __tfB1.bossMarks.qa). 956x440 emulated touch.
+ * Shots: docs/shots/map-fight-marks-{map,card,minimap}-956x440.png.
+ */
+test('fight sites on the world map and the minimap; the lair card tells a fresh scuffle', async () => {
+  test.setTimeout(300_000);
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, '?world=2');
+  const setup = await page.evaluate(async (shared) => {
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    document.getElementById('tutSkip')?.click();
+    if (st.story) st.story.card = null;
+    st.discovered = [...(st.discovered ?? []), 'region:forest', 'region:ridge', 'region:lighthouse'];
+    st.combat ??= {};
+    st.combat.arenas = { ...(st.combat.arenas ?? {}), boss_white_elk: { wins: 1 } };
+    const elk = (await import(/* @vite-ignore */ shared + '/combat/lair-marks.ts')).allLairs(st).find((a: any) => a.id === 'boss_white_elk');
+    await new Promise((r) => setTimeout(r, 2500)); // the layer refreshes the lair circles every 2 s
+    const qa = (window as any).__tfB1.bossMarks.qa;
+    const p = st.player.position;
+    // a scar inside the White Elk's lair, and two mob scuffles near the hero (separate sites)
+    const okLair = qa.lay('boss_white_elk', 'antler_sweep', elk.x + 6, elk.z + 4, 0.5);
+    const okA = qa.layMob('touched_boar', p.x + 70, p.z + 25, 1);
+    const okB = qa.layMob('touched_wolf', p.x - 55, p.z - 75, 2);
+    const okC = qa.lay('boss_breakwood', 'stomp', p.x + 95, p.z - 60, 0);
+    await new Promise((r) => setTimeout(r, 900));
+    return { okLair, okA, okB, okC, scars: (window as any).__tfB1.bossMarks.scars, elk: [Math.round(elk.x), Math.round(elk.z)] };
+  }, SHARED);
+  console.log('MFM setup', JSON.stringify(setup));
+  expect(setup.okLair && setup.okA && setup.okB && setup.okC).toBe(true);
+  expect(setup.scars).toBeGreaterThanOrEqual(1);
+  // the round minimap: the three sites near the hero (HUD on)
+  await page.waitForTimeout(1200);
+  const mini = await page.evaluate(() => (window as any).__tfB1.mapLairs.miniSites);
+  // the minimap, cropped and enlarged (the HUD's round map is ~130 px on 956x440)
+  const mb = await page.evaluate(() => { const c = [...document.querySelectorAll('canvas')].find((x) => x.dataset.lairs !== undefined && (x as HTMLCanvasElement).width < 400)!; const r = c.getBoundingClientRect(); return { x: r.left, y: r.top, width: r.width, height: r.height }; });
+  await page.screenshot({ path: 'docs/shots/map-fight-marks-minimap-956x440.png', clip: { x: Math.max(0, mb.x - 140), y: Math.max(0, mb.y - 10), width: Math.min(956, mb.width + 160), height: Math.min(440, mb.height + 60) }, scale: 'css' });
+  console.log('MFM minimap', mini);
+  expect(mini).toBe(3);
+  // the world map
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('mapV2Open')!).display !== 'none', null, { timeout: 20_000 });
+  const ob = (await page.locator('#mapV2Open').boundingBox())!;
+  await tap(cdp, { x: ob.x + ob.width / 2, y: ob.y + ob.height / 2 });
+  await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 10_000 });
+  await page.waitForTimeout(1000);
+  const m = await page.evaluate(() => ({ sites: (window as any).__tfB1.mapLairs.sites, at: (window as any).__tfB1.mapLairs.siteAt }));
+  await page.screenshot({ path: 'docs/shots/map-fight-marks-map-956x440.png' });
+  console.log('MFM map', JSON.stringify(m));
+  expect(m.sites).toBeGreaterThanOrEqual(2); // the lair scar + the hero's area (sites a few metres apart can share a pixel)
+  expect(m.at.some((s: number[]) => s[2] === 1)).toBe(true); // a boss site (amber)
+  // tap the White Elk's lair: its card tells the fresh scuffle
+  const pt = await page.evaluate(() => {
+    const at = (window as any).__tfB1.mapLairs.at as Record<string, [number, number]>;
+    const c = document.getElementById('mapV2Canvas')!;
+    const r = c.getBoundingClientRect();
+    const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
+    const [px, py] = at.boss_white_elk!;
+    return { x: r.left + (px * r.width) / side, y: r.top + (py * r.height) / side };
+  });
+  await tap(cdp, pt);
+  await page.waitForTimeout(500);
+  const lines = await page.evaluate(() => (window as any).__tfB1.mapLairs.cardLines as string[]);
+  await page.screenshot({ path: 'docs/shots/map-fight-marks-card-956x440.png' });
+  console.log('MFM card', JSON.stringify(lines));
+  expect(lines.some((l) => /Следы схватки · только что|Signs of a scuffle · just now/.test(l))).toBe(true);
+  await browser.close();
+});
