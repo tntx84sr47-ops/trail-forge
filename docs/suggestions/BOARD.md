@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5461** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4224** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 67
-- next (P0) 0 · open 3812 · claimed 1 · done 353 · rejected 32 · dup 2
+- **5464** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4226** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 66
+- next (P0) 0 · open 3814 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -61,12 +61,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-35de964 | P1 | 7 | LEAD | open | 1 | 2026-12-15 | The discovery markers (red flag + basket) could hide once the place has its landmark, so the place reads as itself |
+| S-6e7ec65 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | a «🏕 back to camp» child button that walks the crumbs backwards |
+| S-8bd76be | P1 | 7 | LEAD | open | 1 | 2026-12-15 | keep the crumbs in the session save |
 | S-5aec481 | P1 | 7 | LEAD | open | 2 | 2026-12-14 | a «whose tracks?» card: tap a fresh print → the animal's name and picture |
 | S-f2faa08 | P1 | 7 | LEAD | open | 1 | 2026-12-13 | the card could abort the in-flight fetch on ✕ (AbortController) to save a request |
 | S-fdf5f89 | P1 | 7 | LEAD | open | 1 | 2026-12-13 | H16: lead-carry-fit is red on every commit where BACK_FRAC ≤ 0 (740d874 was) — keep it > 0 or move the assertion with the tuning |
 | S-067a7b0 | P1 | 7 | LEAD | open | 1 | 2026-12-11 | FIN-4: add a v2 autosave with a finished project to the old-save fixtures |
-| S-0b2ed22 | P1 | 7 | LEAD | open | 2 | 2026-12-11 | LEAD: the one-time 'Click the game to take the mouse' card overlaps the bow stats line at 956x440 — move it down 30 px |
-| S-3cab987 | P1 | 7 | LEAD | open | 2 | 2026-12-11 | the same once-hint for the lasso on PC |
 
 ### WORLD (14)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,8 +176,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 149 | 1715 |
-| WORLD | 14 | 34 | 468 |
+| LEAD | 24 | 150 | 1717 |
+| WORLD | 14 | 33 | 468 |
 | COMBAT | 2 | 15 | 255 |
 | ITEMS | 12 | 23 | 411 |
 | ART | 4 | 11 | 272 |
