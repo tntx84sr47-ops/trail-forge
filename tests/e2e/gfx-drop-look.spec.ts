@@ -81,7 +81,7 @@ test('GFX-19: dropped items lie as what they are; a real dropItem too; ?droplook
   const b = await arts(page);
   expect(b['gfx19-coat']!.ry).toBe(a['gfx19-coat']!.ry);
   await cleanUi(page);
-  await view(page, [0.2, 2.6, 3.4], [0, 0.05, 0.25]);
+  await view(page, [-3.3, 3.2, 0.7], [0.1, 0.05, 0.3]);
   await page.waitForTimeout(800);
   await page.screenshot({ path: 'docs/shots/gfx19-ground-items-956x440.png' });
   await view(page, [-0.8, 1.1, 0.4], [-0.8, 0.05, -0.75]);

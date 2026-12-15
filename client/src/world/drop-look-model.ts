@@ -28,7 +28,7 @@ const BUNDLES: ReadonlySet<string> = new Set(['arrow', 'blunt_arrow', 'crossbow_
 
 /** Folded-block colours for horse tack and kits (leather, cloth, iron, wood). */
 export const TACK_LOOK: Readonly<Record<string, [number, [number, number, number]]>> = {
-  saddle: [0x6a3f22, [0.5, 0.2, 0.4]],
+  saddle: [0x6a3f22, [0.5, 0.2, 0.38]],
   pack_saddle: [0x7a5532, [0.55, 0.22, 0.45]],
   horse_blanket: [0x8c3b2e, [0.55, 0.08, 0.42]],
   quilted_barding: [0x6d6a8a, [0.6, 0.12, 0.45]],

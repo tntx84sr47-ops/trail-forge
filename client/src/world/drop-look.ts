@@ -106,18 +106,25 @@ function tackMesh(item: string): THREE.Object3D {
   const [hex, [w, h, d]] = TACK_LOOK[item]!;
   const g = new THREE.Group();
   const metal = /iron|studded/.test(item) ? 0.6 : 0;
+  if (item === 'saddle' || item === 'pack_saddle') {
+    // a saddle set down on its side: a curved seat (half a squashed cylinder), a raised cantle and pommel, a hanging girth
+    const seat = new THREE.Mesh(geoOf(`seat:${w}`, () => new THREE.CylinderGeometry(d / 2, d / 2, w, 14, 1, false, 0, Math.PI).rotateZ(Math.PI / 2).scale(1, 0.55, 1)), matOf(hex));
+    seat.position.y = 0.02;
+    g.add(seat);
+    for (const [x, hh] of [[-w * 0.42, 0.16], [w * 0.42, 0.12]] as const) {
+      const rise = new THREE.Mesh(geoOf(`rise:${hh}`, () => new THREE.CylinderGeometry(0.07, 0.09, hh, 10)), matOf(hex));
+      rise.position.set(x, hh / 2 + 0.04, 0);
+      g.add(rise);
+    }
+    const girth = new THREE.Mesh(geoOf('girth', () => new THREE.BoxGeometry(0.06, 0.012, d * 1.6)), matOf(0x3e2616));
+    girth.position.set(w * 0.05, 0.01, 0);
+    g.add(girth);
+    return g;
+  }
   const body = new THREE.Mesh(geoOf(`tack:${w}:${h}:${d}`, () => new THREE.BoxGeometry(w, h, d)), matOf(hex, metal));
   body.position.y = h / 2;
   g.add(body);
-  if (item === 'saddle' || item === 'pack_saddle') {
-    // the folded saddle: a raised cantle and a strap with a buckle
-    const cantle = new THREE.Mesh(geoOf('cantle', () => new THREE.BoxGeometry(0.12, 0.12, 0.36)), matOf(hex));
-    cantle.position.set(-w * 0.38, h + 0.05, 0);
-    g.add(cantle);
-    const strap = new THREE.Mesh(geoOf('strap', () => new THREE.BoxGeometry(0.05, 0.012, 0.62)), matOf(0x3e2616));
-    strap.position.set(w * 0.15, h + 0.006, 0);
-    g.add(strap);
-  } else if (item === 'horse_blanket' || item === 'quilted_barding') {
+  if (item === 'horse_blanket' || item === 'quilted_barding') {
     const fold = new THREE.Mesh(geoOf(`fold:${w}`, () => new THREE.BoxGeometry(w * 0.96, h * 0.9, d * 0.5)), matOf(hex));
     fold.position.set(0, h * 1.45, -d * 0.22);
     g.add(fold);
@@ -125,13 +132,16 @@ function tackMesh(item: string): THREE.Object3D {
   return g;
 }
 
+/** A horseshoe: an open iron arc lying flat (the GFX-7 'stone' lump reads as a ball on the ground). */
+const SHOE = () => new THREE.TorusGeometry(0.06, 0.014, 5, 14, Math.PI * 1.45).rotateX(Math.PI / 2).rotateY(Math.PI * 0.27);
+
 function goodsMesh(item: string, qty: number, id: string): THREE.Object3D | null {
   const look = goodsLook(item);
   if (!look) return null;
   const [shape, hex] = look;
   const g = new THREE.Group();
   const n = goodsPieces(qty);
-  const geo = geoOf(`goods:${shape}`, () => geometry(shape));
+  const geo = item === 'horseshoe' ? geoOf('shoe', SHOE) : geoOf(`goods:${shape}`, () => geometry(shape));
   const metal = /ingot|iron|rivet|horseshoe|scrap/.test(item) ? 0.55 : 0;
   const yaw = restYaw(id);
   for (let i = 0; i < n; i++) {
@@ -139,7 +149,7 @@ function goodsMesh(item: string, qty: number, id: string): THREE.Object3D | null
     const a = yaw + i * 2.1;
     m.position.set(i ? Math.cos(a) * 0.13 : 0, 0, i ? Math.sin(a) * 0.13 : 0);
     m.rotation.y = a;
-    m.scale.setScalar(1.25);
+    m.scale.setScalar(item === 'horseshoe' ? 1.6 : 1.25);
     g.add(m);
   }
   if (n === 3) g.children[2]!.position.set(0.02, 0.12, 0.03); // the third on top
