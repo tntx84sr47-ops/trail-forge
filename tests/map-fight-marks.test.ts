@@ -1,6 +1,6 @@
 /* MAP-FIGHT-MARKS: fight sites from the ground marks (client/src/combat/marks-store.ts; three-free). */
 import { describe, expect, it } from 'vitest';
-import { MOB_NAMES, SITES, fightSites, foughtLine, lairFoughtAgo, outcomeLine, outcomeOf, siteCardLines, siteTitle, type FightMark } from '../client/src/combat/marks-store.ts';
+import { MOB_NAMES, SITES, fightSites, foughtLine, lairFoughtAgo, outcomeLine, outcomeOf, siteCardLines, siteTitle, MEMBER_COLORS, memberColor, sitePulse, type FightMark } from '../client/src/combat/marks-store.ts';
 import { MOB_MARK_OF } from '../shared/combat/boss-marks-model.ts';
 import { LAIR_SCAR_S, MARKS } from '../shared/combat/boss-marks-model.ts';
 
@@ -73,5 +73,22 @@ describe('MAP-FIGHT-MARKS', () => {
     expect(s.pid).toBe('p1');
     expect(siteCardLines(s, true, 'Вы')).toEqual(['Тронутый кабан', 'Успокоен ✓', 'Встреча: Вы', 'Следы схватки · 1 мин назад']);
     expect(siteCardLines(s, false)).toEqual(['Touched boar', 'Calmed ✓', 'Signs of a scuffle · 1 min ago']);
+  });
+
+  it('FIGHT-COLORS: a stable colour per member (by character, else a pid hash); only an unfinished fight pulses', () => {
+    const st = { players: { a: { char: 'hero' }, b: { char: 'adam' }, c: { char: 'jacqueline' }, d: { char: 'stranger' } } };
+    expect(memberColor(st, 'a')).toBe(MEMBER_COLORS.hero);
+    expect(memberColor(st, 'b')).toBe(MEMBER_COLORS.adam);
+    expect(memberColor(st, 'c')).toBe(MEMBER_COLORS.jacqueline);
+    expect(new Set([memberColor(st, 'a'), memberColor(st, 'b'), memberColor(st, 'c')]).size).toBe(3);
+    expect(memberColor(st, 'd')).toMatch(/^#[0-9a-f]{6}$/);
+    expect(memberColor(st, 'd')).toBe(memberColor(st, 'd')); // stable
+    expect(memberColor(st, 'zz9')).toMatch(/^#[0-9a-f]{6}$/);
+    expect(memberColor(st, undefined)).toBeNull();
+    expect(sitePulse({ out: 'calmed' }, 1000)).toBe(0);
+    expect(sitePulse({}, 1000)).toBe(0);
+    const ps = [0, 300, 600, 900].map((t) => sitePulse({ out: 'here' }, t));
+    for (const p of ps) { expect(p).toBeGreaterThanOrEqual(0); expect(p).toBeLessThanOrEqual(1); }
+    expect(Math.max(...ps) - Math.min(...ps)).toBeGreaterThan(0.3); // it breathes
   });
 });
