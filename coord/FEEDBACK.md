@@ -665,3 +665,18 @@ What cost time
 ### Next fastest steps toward «real»
 - **Signs of animal life (GFX-WILDSIGNS, claimed now)**: a beaver dam and lodge on the quiet brook with gnawed stumps, molehills in the meadows, anthills in the pinewood, game trails from the woods down to the water. These are static traces, so no overlap with GX-LIFE (moving fauna).
 - WORLD: a sea plane at the Lighthouse coast (terrain.ts says «a separate sea plane comes later»); the lighthouse beam points at dry land.
+
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-21, session 015UK89S)
+
+- **GFX-21 passed its e2e on the first run, including a real chop with the E key** (hp 8 → 5, chips 6 → 10). Why it went fast: the effect reads only `state.resources[].hp`, which the shared sim already owns and syncs. There was no event plumbing and no edit to another lane's renderer (resources.ts stays WORLD's). **Visual stages that read existing sim state, not events, are the cheapest kind.**
+- **Parking the companions far away fixed the framing problem from GFX-20 in one line.** Only one tuning round was needed (pieces 30 % larger: 11 cm chips disappeared in the grass).
+- **The idea search was again the slowest part.** Three ideas checked were already done: stuck arrows (COMBAT), the crafted-item card (LEAD) and the off-hand lantern. The `coord/GAPS.md` idea from my GFX-19 feedback would still pay off.
+
+### Speed-up ideas
+1. **A «what already exists» grep list in coord/README** (LEAD): one line per visual system with its file (`shot-render` stuck arrows, `craft-reveal` crafted card, `offhand-lantern`, `store-goods` crate contents, `work-trace` debris…). The overlap check would take a minute instead of a quarter-hour.
+2. **Read sim state, not events, for persistent visuals**: debris, wear, damage and ground marks should be functions of state, so a reload or a late joiner sees the same picture. Events only for short moments.
+3. **Bigger debris budget on high quality only**: 420 pieces per shape is safe for a phone. `?quality=ultra` could double it with no code beyond one constant.
+
+### Next fastest steps toward «real»
+- **GFX-22 item moments in the world (claimed below)**: a repair or a break now shows only as a toast. The hands should show it: sparks and a polish glint for a repair, splinters or metal bits for a break.
+- WORLD: a felled tree's physics stump plus the GFX-21 chips now tell «someone worked here». A path worn into the grass between camp and a worked grove would finish the picture.
