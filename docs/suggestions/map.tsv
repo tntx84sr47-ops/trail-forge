@@ -212,9 +212,10 @@ S-b02f1c2	P1	7	work	COMBAT	open		2	2026-12-15	2026-12-15	COMBAT	a family member'
 S-b8c29ab	P1	7	work	COMBAT	open		2	2026-12-15	2026-12-15	COMBAT	the kid map draws fight sites as paw clusters		player family x2 recent		coord/HANDOFF.md:3479 coord/HANDOFF.md:3480
 S-cfeb988	P1	7	work	WORLD	open		2	2026-12-15	2026-12-15	WORLD	the same close-up for the v1 family map		player family x2 recent		coord/HANDOFF.md:3527 coord/HANDOFF.md:3538
 S-d662a4f	P1	7	work	COMBAT	open		2	2026-12-15	2026-12-15	COMBAT	the kid map shows fight sites as paw-print clusters		player family x2 recent		coord/HANDOFF.md:3467 coord/HANDOFF.md:3470
+S-d830665	P1	7	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	W2: a quarry by the Ridge (a cut stone face, blocks, a crane of poles)		player bug/save recent		coord/HANDOFF.md:3554
 S-e003e1a	P1	7	work	WORLD	open		2	2026-12-15	2026-12-15	COMBAT	WORLD: put the «Finds n / N» labels into the map avoid list so pills never touch them		player phone x2 recent		coord/HANDOFF.md:3535 coord/HANDOFF.md:3536
 S-1259d72	-	7	work	WORLD	done	WORLD	2	2026-12-14	2026-12-14	WORLD	fix world-t33e-map-finds (minimap tap → map)	6d58d0da8 WORLD W83: world-t33e-map-finds skips the camp-lantern cutscene before the minim	player phone x2 recent	claude3 W83: world-t33e-map-finds skips a story cutscene (the camp lantern starts after the walk back and hides the HUD) before the minimap tap; green again	coord/HANDOFF.md:3343 coord/HANDOFF.md:3344
-S-38c84ed	P1	7	work	WORLD	open		2	2026-12-14	2026-12-14	WORLD	a real-iPhone look at v1 groves on High (480 trees) before tuning further		player phone x2 recent		coord/HANDOFF.md:3430 coord/HANDOFF.md:3431
+S-38c84ed	P2	7	work	WORLD	open		2	2026-12-14	2026-12-14	WORLD	a real-iPhone look at v1 groves on High (480 trees) before tuning further		player phone x2 recent		coord/HANDOFF.md:3430 coord/HANDOFF.md:3431
 S-4079afc	P2	7	work	COMBAT	open		2	2026-12-14	2026-12-14	WORLD	a deer / fox trail in the snow the child can follow to find animals (calm capture)		player family x2 recent		coord/HANDOFF.md:3405 coord/HANDOFF.md:3409
 S-57fb35b	-	7	work	WORLD	done	WORLD	1	2026-12-14	2026-12-14	LIVEOPS	WORLD: a cylinder collider for the tower (r 3.2 m) so the player cannot walk through it — the site comes from towerSite() in lighthouse-model.ts (pure)		player bug/save recent	claude3 W98 LIGHTHOUSE-SOLID: the Warm Coast lighthouse tower (r 3.2 m + body 0.35 m) is solid for the player on Florida v1 and v2, at the drawn site (parity test)	coord/HANDOFF.md:3382
 S-5aec481	P2	7	work	LEAD	open		2	2026-12-14	2026-12-14	WORLD	a «whose tracks?» card: tap a fresh print → the animal's name and picture		player phone x2 recent		coord/HANDOFF.md:3415 coord/HANDOFF.md:3417
@@ -545,7 +546,7 @@ S-425f99b	-	6	work	COMBAT	done	COMBAT	1	2026-12-11	2026-12-11	COMBAT	tap the rin
 S-434d2f3	P2	6	work	LEAD	open		3	2026-12-11	2026-12-11	COMBAT	show lasso rope wear the same way		player x3 recent		coord/HANDOFF.md:3141 coord/HANDOFF.md:3146 coord/HANDOFF.md:3147
 S-4bd5a0a	P2	6	work	ITEMS	open		1	2026-12-11	2026-12-11	ITEMS	next ITEMS: an audit of every other path that adds durable goods as plain units (caravan, parcels, family store)		player family recent		coord/HANDOFF.md:3191
 S-605d350	ASK	6	owner-ask	LEAD	open		1	2026-12-11	2026-12-11	ITEMS	owner: decide on village self-production (cap / more demand / keep)		player owner recent		coord/HANDOFF.md:3177
-S-6a1c27c	P2	6	work	LEAD	open		3	2026-12-11	2026-12-11	COMBAT	a gamepad pass of the same hold/release check		player x3 recent		coord/HANDOFF.md:3160 coord/HANDOFF.md:3165 coord/HANDOFF.md:3166
+S-6a1c27c	P3	6	work	LEAD	open		3	2026-12-11	2026-12-11	COMBAT	a gamepad pass of the same hold/release check		player x3 recent		coord/HANDOFF.md:3160 coord/HANDOFF.md:3165 coord/HANDOFF.md:3166
 S-6c82b25	P3	6	work	WORLD	open		1	2026-12-11	2026-12-11	LEAD	world-part/forest lifetime (dispose on rebuild) only with a phone renderer.info before/after		player phone recent		coord/HANDOFF.md:3152
 S-74ce344	P3	6	work	LEAD	open		1	2026-12-11	2026-12-11	LEAD	next phone bench should be a village at dawn (the new props)		player phone recent		coord/HANDOFF.md:3225
 S-8bacfd1	P3	6	work	LEAD	open		3	2026-12-11	2026-12-11	COMBAT	short pulse when the count drops to 3		player x3 recent		coord/HANDOFF.md:3141 coord/HANDOFF.md:3146 coord/HANDOFF.md:3147
@@ -1515,6 +1516,7 @@ S-6e4a32f	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: a fallen 
 S-6fa2bdf	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Birds (blackbirds, sparrows) hopping on the hedges		player recent		coord/HANDOFF.md:3463
 S-70362e6	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	L4 (Warm Coast, 6 places) is next in my queue		player recent		coord/HANDOFF.md:3452
 S-71390e9	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	ITEMS/GFX	repair could play a quick "polish" shine on the held tool		player recent		coord/HANDOFF.md:3447
+S-733f7e9	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	a villager NPC tending the kiln (NPC lane)		player recent		coord/HANDOFF.md:3554
 S-73d3038	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: crags are decorative, so you can walk through them; a cheap physics box per big slab would make them climbable obstacles		player recent		coord/HANDOFF.md:3486
 S-73ec42e	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	erosion of the bed after heavy weather (seasonal re-roll)		player recent		coord/HANDOFF.md:3528
 S-768fa8a	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	S2: silvery wormwood, ground-squirrel mounds, thorn-scrub islands (claimed)	e9ad397c8 GFX-STEPPE S2: wormwood, ground-squirrel mounds and thorn-scrub islands (#1772)	player recent		coord/HANDOFF.md:3532
@@ -1555,6 +1557,8 @@ S-a2aceb6	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	wet prints could le
 S-a3bcc1c	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	2 retire or wire held-prop-binding.ts (LEAD)		player recent		coord/HANDOFF.md:3508
 S-a6fb997	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	GX-LIFE (#1548, Cursor): ants trickling over the anthills and a mole that pops up at dusk would bring these to life		player recent		coord/HANDOFF.md:3507
 S-a79d4eb	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: thin the grass where densityAt is high (the floor would read at once)		player recent		coord/HANDOFF.md:3474
+S-ac733f9	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	a glow from the kiln's vents at night		player recent		coord/HANDOFF.md:3554
+S-af517c6	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: buy charcoal from a hearth (the smith's fuel), or help the burner for coins		player recent		coord/HANDOFF.md:3554
 S-afc36e9	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: Greta's horses could graze inside the paddock (it is a 9 m circle at a pure spot)		player recent		coord/HANDOFF.md:3451
 S-b04124a	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	S3 next (mine): game trails from the woods down to the water	8b69dbc3d GFX-WILDSIGNS S3: game trails from the woods down to the water (#1748)	player recent		coord/HANDOFF.md:3507
 S-b0e7dba	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	GX-LIFE: deer could actually walk these trails at dawn		player recent		coord/HANDOFF.md:3511
@@ -1582,6 +1586,7 @@ S-cf04509	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	companion name labe
 S-cf4e566	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	a smoky haze over a fresh burn on dry days		player recent		coord/HANDOFF.md:3546
 S-cfac231	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	A seasonal pass could turn more wheat into stubble + stooks over the summer (one rule in cropOf)		player recent		coord/HANDOFF.md:3435
 S-d38c5c8	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Autumn: if a season clock ever comes, litter tint + bracken rust can follow it from one uniform		player recent		coord/HANDOFF.md:3474
+S-d3f354e	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	W2: a sawpit and log piles at a woodcutters' clearing		player recent		coord/HANDOFF.md:3554
 S-d76f5f1	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	village names on the close-up placed beside the houses, not over them		player recent		coord/HANDOFF.md:3527
 S-d7fba90	P3	4	work	AUDIO	open		1	2026-12-15	2026-12-15	LIVEOPS	Sound lane: a realistic stream babble near the rapids		player recent		coord/HANDOFF.md:3479
 S-d8ec44d	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	moss only on the shady (north) side of stone for more realism		player recent		coord/HANDOFF.md:3481

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5768** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4471** distinct after merging repeats (`map.tsv`)
+- **5773** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4476** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 82
-- next (P0) 0 · open 4059 · claimed 1 · done 353 · rejected 32 · dup 2
+- next (P0) 0 · open 4064 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-15 14:05 | GFX-BURNS B2: fire-felled logs and burnt-out stumps in the burns (#1784) |
+| ChatGPT/art | 2026-12-15 14:27 | GFX-WOODCRAFT W1: charcoal hearths in clearings out of the villages (#1787) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -40,7 +40,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (23)
+### LEAD (24)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-f68fda0 | P1 | 11 | LEAD | open | 2 | 2026-12-14 | a legend tap shows a one-line hint per symbol for the child |
@@ -66,8 +66,9 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-644a9a5 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | tap a place sign → its name/purpose card |
 | S-8bd76be | P1 | 7 | LEAD | open | 1 | 2026-12-15 | keep the crumbs in the session save |
 | S-ab59762 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | count raccoons etc. per family member nearby, not only the hero |
+| S-d830665 | P1 | 7 | LEAD | open | 1 | 2026-12-15 | W2: a quarry by the Ridge (a cut stone face, blocks, a crane of poles) |
 
-### WORLD (11)
+### WORLD (10)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6d6d767 | P1 | 8 | WORLD | open | 1 | 2026-12-15 | the mill as a tap target on the child map (walk there) |
@@ -80,7 +81,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-8586c95 | P1 | 7 | WORLD | open | 1 | 2026-12-15 | keep the trail in the session save so a reload keeps it |
 | S-cfeb988 | P1 | 7 | WORLD | open | 2 | 2026-12-15 | the same close-up for the v1 family map |
 | S-e003e1a | P1 | 7 | WORLD | open | 2 | 2026-12-15 | WORLD: put the «Finds n / N» labels into the map avoid list so pills never touch them |
-| S-38c84ed | P1 | 7 | WORLD | open | 2 | 2026-12-14 | a real-iPhone look at v1 groves on High (480 trees) before tuning further |
 
 ### COMBAT (7)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 23 | 133 | 1846 |
-| WORLD | 11 | 44 | 527 |
+| LEAD | 24 | 132 | 1850 |
+| WORLD | 10 | 45 | 527 |
 | COMBAT | 7 | 18 | 267 |
-| ITEMS | 12 | 28 | 426 |
+| ITEMS | 12 | 28 | 427 |
 | ART | 4 | 9 | 289 |
 | AUDIO | 0 | 1 | 57 |
 | LIVEOPS | 1 | 3 | 50 |

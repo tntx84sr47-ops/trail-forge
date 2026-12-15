@@ -5767,3 +5767,8 @@ S-ab59762	S-ab59762	2026-12-15	COMBAT	coord/HANDOFF.md:3551	count raccoons etc. 
 S-f194243	S-f194243	2026-12-15	WORLD	coord/HANDOFF.md:3552	a puddle splash sound (realistic, recorded water step — Grok audio lane: needs a new CC0 sample)
 S-a2aceb6	S-a2aceb6	2026-12-15	WORLD	coord/HANDOFF.md:3552	wet prints could lean warmer brown on dirt and cooler grey on stone
 S-99c5f08	S-99c5f08	2026-12-15	WORLD	coord/HANDOFF.md:3552	the hero's boots could look darker for a while after (ITEMS/ART wear tint, GFX-16 has the hook)
+S-af517c6	S-af517c6	2026-12-15	LIVEOPS	coord/HANDOFF.md:3554	ITEMS: buy charcoal from a hearth (the smith's fuel), or help the burner for coins
+S-d830665	S-d830665	2026-12-15	LIVEOPS	coord/HANDOFF.md:3554	W2: a quarry by the Ridge (a cut stone face, blocks, a crane of poles)
+S-d3f354e	S-d3f354e	2026-12-15	LIVEOPS	coord/HANDOFF.md:3554	W2: a sawpit and log piles at a woodcutters' clearing
+S-ac733f9	S-ac733f9	2026-12-15	LIVEOPS	coord/HANDOFF.md:3554	a glow from the kiln's vents at night
+S-733f7e9	S-733f7e9	2026-12-15	LIVEOPS	coord/HANDOFF.md:3554	a villager NPC tending the kiln (NPC lane)
