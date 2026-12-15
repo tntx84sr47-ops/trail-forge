@@ -4,23 +4,26 @@
  * edge) in an opening of the wood, with black fire-killed snags still standing, pink drifts of fireweed and young
  * birches coming back. A cell grid round the camera within BURN.reach[quality] (cells cached, cleared when the standing
  * trees change, refilled on MOVE_M moves) into 4 draws: the draped char ground, the snags, the fireweed and the saplings
- * (both swaying in the world wind). None on Low or battery saver; ?burns=0 off.
+ * (both swaying in the world wind). B2: fire-felled logs lying near one way and black burnt-out stumps (2 draws).
+ * None on Low or battery saver; ?burns=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
 import { TreeIndex } from './windthrow-model.ts';
 import { BURN, EDGE_N, burnsOn, cellBurn, edgeAt, type Burn, type BurnEnv } from './burns-model.ts';
 import { burnEnv } from './burns-env.ts';
-import { SNAG_H, charSnagGeometry, fireweedGeometry, saplingGeometry } from './burns-art.ts';
+import { LOG_L, SNAG_H, charLogGeometry, charSnagGeometry, fireweedGeometry, saplingGeometry, stumpGeometry } from './burns-art.ts';
 import { windU } from './wind.ts';
 import { fx } from './fx.ts';
 
 const CAP_SNAG = 200;
 const CAP_FW = 2400;
 const CAP_SAP = 300;
+const CAP_LOG = 120;
+const CAP_STUMP = 160;
 const MOVE_M = 10;
 const CACHE = 200;
-const RINGS = 6;
+const RINGS = 10;
 
 const rnd = (i: number): number => {
   const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
@@ -35,7 +38,7 @@ export function charGeometry(list: readonly Burn[], h: (x: number, z: number) =>
   list.forEach((b, bi) => {
     const base = pos.length / 3;
     // the centre
-    pos.push(b.x, h(b.x, b.z) + 0.06, b.z);
+    pos.push(b.x, h(b.x, b.z) + 0.1, b.z);
     col.push(char[0]!, char[1]!, char[2]!, 0.9);
     for (let j = 1; j <= RINGS + 1; j++) {
       for (let i = 0; i < NS; i++) {
@@ -45,7 +48,7 @@ export function charGeometry(list: readonly Burn[], h: (x: number, z: number) =>
         const jit = j > 1 && j <= RINGS ? 0.9 + 0.2 * rnd(bi * 977 + j * 61 + i) : 1;
         const rr = e * t * jit;
         const x = b.x + Math.sin(a) * rr, z = b.z + Math.cos(a) * rr;
-        pos.push(x, h(x, z) + 0.06, z);
+        pos.push(x, h(x, z) + 0.1, z);
         // char with grey ash patches inside; scorched brown at the edge, then nothing
         const n = 0.5 + 0.25 * Math.sin(x * 0.45 + bi) * Math.cos(z * 0.38 - bi) + 0.25 * Math.sin(x * 0.13 - z * 0.17 + bi * 3);
         const ashy = j < RINGS ? Math.max(0, Math.min(1, (n - 0.62) * 4)) * 0.75 : 0;
@@ -74,7 +77,7 @@ export function charGeometry(list: readonly Burn[], h: (x: number, z: number) =>
 export class Burns {
   /** For specs (window.__tfBurns). */
   readonly info = {
-    on: true, reach: 0, hidden: false, trees: 0, shown: { burns: 0, snag: 0, fireweed: 0, sapling: 0 },
+    on: true, reach: 0, hidden: false, trees: 0, shown: { burns: 0, snag: 0, fireweed: 0, sapling: 0, log: 0, stump: 0 },
     near: (x: number, z: number, r: number): Burn[] => this.around(x, z, r),
   };
   private readonly root = new THREE.Group();
@@ -82,6 +85,8 @@ export class Burns {
   private readonly snag: THREE.InstancedMesh;
   private readonly fireweed: THREE.InstancedMesh;
   private readonly sapling: THREE.InstancedMesh;
+  private readonly log: THREE.InstancedMesh;
+  private readonly stump: THREE.InstancedMesh;
   private env: BurnEnv | null = null;
   private trees: TreeIndex | null = null;
   private treeSrc: { mesh: THREE.Object3D | null; count: number } = { mesh: null, count: -1 };
@@ -93,6 +98,9 @@ export class Burns {
   private shownKey = '';
   private readonly dummy = new THREE.Object3D();
   private readonly col = new THREE.Color();
+  private readonly a = new THREE.Vector3();
+  private readonly b = new THREE.Vector3();
+  private readonly zAxis = new THREE.Vector3(0, 0, 1);
 
   constructor(scene: THREE.Scene, search: string) {
     this.scene = scene;
@@ -104,11 +112,13 @@ export class Burns {
     this.ground.receiveShadow = true;
     this.ground.raycast = () => undefined;
     this.root.add(this.ground);
-    const solid = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0 });
+    const solid = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
     this.snag = new THREE.InstancedMesh(charSnagGeometry(), solid, CAP_SNAG);
     this.fireweed = new THREE.InstancedMesh(fireweedGeometry(), this.swayMat('tf-burns-fw'), CAP_FW);
     this.sapling = new THREE.InstancedMesh(saplingGeometry(), this.swayMat('tf-burns-sap'), CAP_SAP);
-    for (const m of [this.snag, this.fireweed, this.sapling]) {
+    this.log = new THREE.InstancedMesh(charLogGeometry(), solid, CAP_LOG);
+    this.stump = new THREE.InstancedMesh(stumpGeometry(), solid, CAP_STUMP);
+    for (const m of [this.snag, this.fireweed, this.sapling, this.log, this.stump]) {
       m.count = 0;
       m.frustumCulled = false;
       m.raycast = () => undefined;
@@ -206,7 +216,7 @@ export class Burns {
       this.ground.geometry.dispose();
       this.ground.geometry = charGeometry(list, h);
     }
-    let ns = 0, nf = 0, np = 0;
+    let ns = 0, nf = 0, np = 0, nl = 0, nt = 0;
     for (const b of list) {
       for (const it of b.items) {
         const y = h(it.x, it.z);
@@ -227,6 +237,27 @@ export class Burns {
           this.fireweed.setMatrixAt(nf, this.dummy.matrix);
           const v = 0.85 + 0.3 * it.tint;
           this.fireweed.setColorAt(nf++, this.col.setRGB(v, v * (0.92 + 0.1 * it.tint), v));
+        } else if (it.kind === 'log' && nl < CAP_LOG) {
+          // lying on the ground from end to end, sunk a little
+          const dx = Math.sin(it.yaw) * it.s * 0.5, dz = Math.cos(it.yaw) * it.s * 0.5;
+          this.a.set(it.x - dx, h(it.x - dx, it.z - dz), it.z - dz);
+          this.b.set(it.x + dx, h(it.x + dx, it.z + dz), it.z + dz);
+          this.dummy.position.set(it.x, (this.a.y + this.b.y) / 2 - 0.08, it.z);
+          this.dummy.quaternion.setFromUnitVectors(this.zAxis, this.b.sub(this.a).normalize());
+          const w = 0.85 + 0.3 * it.tint;
+          this.dummy.scale.set(w, w, it.s / LOG_L);
+          this.dummy.updateMatrix();
+          this.log.setMatrixAt(nl, this.dummy.matrix);
+          const v = 0.85 + 0.3 * it.tint;
+          this.log.setColorAt(nl++, this.col.setRGB(v, v, v));
+        } else if (it.kind === 'stump' && nt < CAP_STUMP) {
+          this.dummy.position.set(it.x, y - 0.02, it.z);
+          this.dummy.rotation.set(0, it.yaw, 0);
+          this.dummy.scale.set(it.s, it.s * (0.8 + 0.4 * it.tint), it.s);
+          this.dummy.updateMatrix();
+          this.stump.setMatrixAt(nt, this.dummy.matrix);
+          const v = 0.85 + 0.3 * it.tint;
+          this.stump.setColorAt(nt++, this.col.setRGB(v, v, v));
         } else if (it.kind === 'sapling' && np < CAP_SAP) {
           this.dummy.position.set(it.x, y - 0.03, it.z);
           this.dummy.rotation.set(0, it.yaw, 0);
@@ -241,10 +272,12 @@ export class Burns {
     this.snag.count = ns;
     this.fireweed.count = nf;
     this.sapling.count = np;
-    for (const m of [this.snag, this.fireweed, this.sapling]) {
+    this.log.count = nl;
+    this.stump.count = nt;
+    for (const m of [this.snag, this.fireweed, this.sapling, this.log, this.stump]) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
-    this.info.shown = { burns: list.length, snag: ns, fireweed: nf, sapling: np };
+    this.info.shown = { burns: list.length, snag: ns, fireweed: nf, sapling: np, log: nl, stump: nt };
   }
 }
