@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { CRAGS, SCREE, cellCrags, cellsAround, cragsOn, rockChance, slopeAt } from '../client/src/render/crags-model.ts';
+import { CRAGS, ERRATIC, SCREE, cellCrags, cellErratics, cellsAround, cragsOn, rockChance, slopeAt } from '../client/src/render/crags-model.ts';
 import { cragEnv } from '../client/src/render/crags-env.ts';
 import { regionAt } from '../shared/world2-spawn.ts';
 
@@ -68,6 +68,30 @@ describe('GFX-CRAGS C1: rock outcrops on the steep v2 slopes', () => {
       expect(cellsAround(-600, -500, 420).flatMap(([cx, cz]) => cellCrags(e2, seed, cx, cz))).toEqual(all);
     });
   }
+
+  it('C3: erratics on gentle ground, most on the Ridge, some as boulder fields, clear of everything', () => {
+    const { e, st } = env(42);
+    const all: ReturnType<typeof cellErratics> = [];
+    for (let cx = -42; cx < 42; cx++) for (let cz = -42; cz < 42; cz++) all.push(...cellErratics(e, 42, cx, cz));
+    expect(all.length).toBeGreaterThan(30);
+    const ridge = all.filter((o) => regionAt(o.x, o.z) === 'ridge').length;
+    expect(ridge).toBeGreaterThan(all.filter((o) => regionAt(o.x, o.z) === 'forest').length);
+    expect(all.filter((o) => o.slabs.length >= 4).length).toBeGreaterThan(2);
+    for (const o of all) {
+      expect(['ridge', 'wild', 'forest']).toContain(regionAt(o.x, o.z));
+      expect(o.slope).toBeLessThan(ERRATIC.slopeMax);
+      expect(o.scree).toEqual([]);
+      for (const b of o.slabs) {
+        expect(e.ok(b.x, b.z)).toBe(true);
+        expect(b.tint).toBeGreaterThanOrEqual(0.55); // the rounded variant
+        expect(b.y).toBeLessThan(e.height(b.x, b.z));
+        let gap = Infinity;
+        for (const k of e.keep) gap = Math.min(gap, Math.hypot(k.x - b.x, k.z - b.z) - k.r - b.sx);
+        expect(gap).toBeGreaterThanOrEqual(0);
+      }
+    }
+    void st;
+  });
 
   it('gentle ground and deep woods stay rock-free; reach per quality; ?crags=0', () => {
     expect(rockChance(CRAGS.slopeMin - 1, 0)).toBe(0);

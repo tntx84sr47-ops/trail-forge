@@ -7,7 +7,7 @@
 import type { GameState } from '@shared/types.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { densityAt, treeCtx } from '@shared/world/region-trees.ts';
-import { okGround } from '@shared/world2-spawn.ts';
+import { okGround, regionAt } from '@shared/world2-spawn.ts';
 import { homeEnv } from './homesteads-env.ts';
 import type { CragEnv } from './crags-model.ts';
 
@@ -25,5 +25,6 @@ export function cragEnv(st: GameState): CragEnv | null {
     density: (x, z) => densityAt(st.seed, x, z),
     camp: c.camp,
     keep,
+    region: (x, z) => regionAt(x, z),
   };
 }
