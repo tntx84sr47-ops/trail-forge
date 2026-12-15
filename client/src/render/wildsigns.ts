@@ -1,0 +1,114 @@
+/**
+ * GFX-WILDSIGNS (LIVEOPS; placement in wildsigns-model.ts / wildsigns-env.ts, art in wildsigns-art.ts): the traces
+ * animals leave in the v2 Moontrail world. S1: beaver works on the calm streams (the quiet brook, the lake outflow):
+ * a dam of peeled sticks and mud across the channel, bowed upstream; the lodge on the bank above it; gnawed pointed
+ * stumps with chips round them; one felled trunk lying from the bank into the pond. Each site is a group (dam, lodge,
+ * log: 3 draws) shown within WILD reach of the camera; the stumps of all sites are one InstancedMesh. None on Low or
+ * battery saver; ?wildsigns=0 off.
+ */
+import * as THREE from 'three';
+import type { Game } from '@shared/types.ts';
+import { BEAVER, beaverSites, wildsignsOn, type BeaverSite } from './wildsigns-model.ts';
+import { wildEnv } from './wildsigns-env.ts';
+import { damGeometry, lodgeGeometry, logGeometry, stumpGeometry } from './wildsigns-art.ts';
+
+const STUMP_CAP = 40;
+
+export class WildSigns {
+  /** For specs (window.__tfWildSigns). */
+  readonly info = { on: true, reach: 0, hidden: false, beavers: [] as BeaverSite[], shown: { beaver: 0, stump: 0 } };
+  private readonly root = new THREE.Group();
+  private readonly mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92, metalness: 0 });
+  private readonly wet = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.55, metalness: 0 });
+  private sites: THREE.Group[] = [];
+  private stumps: THREE.InstancedMesh | null = null;
+  private key = '';
+  private readonly lodgeGeo = lodgeGeometry();
+  private readonly logGeo = logGeometry();
+
+  constructor(scene: THREE.Scene, search: string) {
+    this.info.on = wildsignsOn(search);
+    this.root.name = 'tf-wildsigns';
+    if (!this.info.on) return;
+    this.stumps = new THREE.InstancedMesh(stumpGeometry(), this.mat, STUMP_CAP);
+    this.stumps.count = 0;
+    this.stumps.frustumCulled = false;
+    this.stumps.castShadow = true;
+    this.stumps.receiveShadow = true;
+    this.stumps.raycast = () => undefined;
+    this.root.add(this.stumps);
+    scene.add(this.root);
+    (window as unknown as { __tfWildSigns?: unknown }).__tfWildSigns = this.info;
+  }
+
+  update(game: Game, cam: THREE.Vector3): void {
+    if (!this.info.on || !this.stumps) return;
+    const st = game.state;
+    const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}|${(st.builds ?? []).length}`;
+    if (key !== this.key) {
+      this.key = key;
+      this.rebuild(game);
+    }
+    const reach = this.info.beavers.length && !st.batterySaver && !this.info.hidden ? BEAVER.reach[st.quality] ?? 0 : 0;
+    this.info.reach = reach;
+    this.root.visible = reach > 0;
+    let shown = 0;
+    this.sites.forEach((g, i) => {
+      const b = this.info.beavers[i]!;
+      g.visible = reach > 0 && Math.hypot(b.x - cam.x, b.z - cam.z) < reach;
+      if (g.visible) shown++;
+    });
+    this.info.shown.beaver = shown;
+    this.stumps.visible = shown > 0;
+  }
+
+  private rebuild(game: Game): void {
+    for (const g of this.sites) {
+      this.root.remove(g);
+      g.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.geometry !== this.lodgeGeo && m.geometry !== this.logGeo) m.geometry.dispose(); });
+    }
+    this.sites = [];
+    const env = wildEnv(game.state);
+    this.info.beavers = env ? beaverSites(env) : [];
+    const h = (x: number, z: number) => game.heightAt(x, z);
+    const dummy = new THREE.Object3D();
+    let n = 0;
+    for (const b of this.info.beavers) {
+      const g = new THREE.Group();
+      g.name = `tf-beaver-${b.river}`;
+      const dam = new THREE.Mesh(damGeometry(b.width), this.wet);
+      dam.position.set(b.x, b.surface, b.z);
+      dam.rotation.y = b.flow;
+      const lodge = new THREE.Mesh(this.lodgeGeo, this.wet);
+      lodge.position.set(b.lodge.x, b.lodge.surface, b.lodge.z);
+      lodge.scale.set(b.lodge.r, b.lodge.r * 0.62, b.lodge.r);
+      lodge.rotation.y = b.flow;
+      const log = new THREE.Mesh(this.logGeo, this.mat);
+      const by = h(b.log.x, b.log.z) + 0.1;
+      log.position.set(b.log.x, by, b.log.z);
+      log.rotation.order = 'YXZ';
+      log.rotation.set(Math.atan2(Math.max(0, by - (b.surface - 0.05)), b.log.len), b.log.yaw, 0);
+      log.scale.set(1.2, 1.2, b.log.len);
+      for (const m of [dam, lodge, log]) {
+        m.castShadow = true;
+        m.receiveShadow = true;
+        m.raycast = () => undefined;
+        g.add(m);
+      }
+      g.visible = false;
+      this.sites.push(g);
+      this.root.add(g);
+      for (const s of b.stumps) {
+        if (n >= STUMP_CAP) break;
+        dummy.position.set(s.x, h(s.x, s.z) - 0.05, s.z);
+        dummy.rotation.set(0, s.yaw, 0);
+        dummy.scale.setScalar(s.r);
+        dummy.updateMatrix();
+        this.stumps!.setMatrixAt(n++, dummy.matrix);
+      }
+    }
+    this.stumps!.count = n;
+    this.stumps!.instanceMatrix.needsUpdate = true;
+    this.info.shown.stump = n;
+  }
+}
