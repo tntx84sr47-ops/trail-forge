@@ -3,17 +3,20 @@
  * v2 Moontrail worlds. M1: flat low ground by the lake and the rivers turns to marsh: a darker ground of wet moss and
  * peat, sedge tussocks (swaying in the world wind like the grass), and dark standing pools that mirror the sky with
  * soft edges and a faint shiver of wind on them. Computed once per world; what lies within MARSH.reach[quality] of
- * the camera is refilled on MOVE_M moves; 3 instanced draws. None on Low or battery saver; ?marsh=0 off.
+ * the camera is refilled on MOVE_M moves. M2: cotton grass nodding white over the wet cells (it sways too), yellow marsh
+ * marigolds round the pools' rims, and silver-grey dead trunks standing in the wettest ground. 6 instanced draws. None on Low or battery saver; ?marsh=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
-import { MARSH, cellTussocks, marshOn, marshPools, wetCells, type Pool, type Tussock, type WetCell } from './marsh-model.ts';
+import { MARSH, cellTussocks, marshBlooms, marshOn, marshPools, wetCells, type Bloom, type BloomKind, type Pool, type Tussock, type WetCell } from './marsh-model.ts';
 import { marshEnv } from './marsh-env.ts';
-import { tussockGeometry, wetGroundGeometry } from './marsh-art.ts';
+import { cottonGeometry, marigoldGeometry, tussockGeometry, wetGroundGeometry } from './marsh-art.ts';
+import { snagGeometry } from './windthrow-art.ts';
+import { TreeIndex } from './windthrow-model.ts';
 import { windU } from './wind.ts';
 import { fx } from './fx.ts';
 
-const CAP = { tussock: 900, ground: 900, pool: 80 } as const;
+const CAP = { tussock: 900, ground: 900, pool: 80, cotton: 700, marigold: 300, deadwood: 40 } as const;
 const MOVE_M = 8;
 
 const POOL_VERT = /* glsl */ `
@@ -69,19 +72,24 @@ const POOL_FRAG = /* glsl */ `
 
 export class Marsh {
   /** For specs (window.__tfMarsh). */
-  readonly info = { on: true, reach: 0, hidden: false, cells: [] as WetCell[], pools: [] as Pool[], tussocks: 0, shown: { tussock: 0, ground: 0, pool: 0 } };
+  readonly info = { on: true, reach: 0, hidden: false, cells: [] as WetCell[], pools: [] as Pool[], blooms: [] as Bloom[], tussocks: 0, shown: { tussock: 0, ground: 0, pool: 0, cotton: 0, marigold: 0, deadwood: 0 } };
   private readonly root = new THREE.Group();
   private readonly tus: THREE.InstancedMesh;
   private readonly ground: THREE.InstancedMesh;
   private readonly pool: THREE.InstancedMesh;
   private all: Tussock[] = [];
+  private readonly bloom = new Map<BloomKind, THREE.InstancedMesh>();
   private readonly u = { uTime: fx.time, uDay: { value: 1 }, uSky: { value: new THREE.Color(0xa8c8e0) }, uWind: windU.dir, uWindStr: windU.str };
   private key = '';
+  private readonly scene: THREE.Scene;
+  private treeSrc: { mesh: THREE.Object3D | null; count: number } = { mesh: null, count: -1 };
+  private seed = 0;
   private last = { x: Infinity, z: Infinity, reach: -1 };
   private readonly dummy = new THREE.Object3D();
   private readonly col = new THREE.Color();
 
   constructor(scene: THREE.Scene, search: string) {
+    this.scene = scene;
     this.info.on = marshOn(search);
     this.root.name = 'tf-marsh';
     // sedge bends with the world wind, more at the tips (the uniforms the grass reads)
@@ -116,6 +124,19 @@ export class Marsh {
     disc.rotateX(-Math.PI / 2);
     this.pool = new THREE.InstancedMesh(disc, pMat, CAP.pool);
     this.pool.renderOrder = 0;
+    // M2: cotton grass sways like the sedge; marigolds and dead trunks stand still
+    const still = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.8, metalness: 0, side: THREE.DoubleSide });
+    const kinds: [BloomKind, THREE.BufferGeometry, THREE.Material][] = [['cotton', cottonGeometry(), tMat], ['marigold', marigoldGeometry(), still], ['deadwood', snagGeometry(), still]];
+    for (const [k, g, mat] of kinds) {
+      const m = new THREE.InstancedMesh(g, mat, CAP[k]);
+      m.count = 0;
+      m.frustumCulled = false;
+      m.raycast = () => undefined;
+      m.receiveShadow = true;
+      m.castShadow = k === 'deadwood';
+      this.bloom.set(k, m);
+      this.root.add(m);
+    }
     for (const m of [this.tus, this.ground, this.pool]) {
       m.count = 0;
       m.frustumCulled = false;
@@ -136,11 +157,11 @@ export class Marsh {
       this.key = key;
       const env = marshEnv(st);
       this.info.cells = env ? wetCells(env) : [];
-      this.info.pools = marshPools(this.info.cells, st.seed);
-      this.all = this.info.cells.flatMap((c) => cellTussocks(c, st.seed, this.info.pools));
-      this.info.tussocks = this.all.length;
-      this.last.reach = -1;
+      this.seed = st.seed;
+      this.treeSrc = { mesh: null, count: -1 };
+      this.place(null);
     }
+    this.syncTrees();
     const t = ((st.timeOfDay % 1) + 1) % 1;
     this.u.uDay.value = Math.max(0.12, Math.min(1, (0.5 - Math.abs(t - 0.5)) * 6 - 0.6));
     const reach = this.info.cells.length && !st.batterySaver && !this.info.hidden ? MARSH.reach[st.quality] ?? 0 : 0;
@@ -150,6 +171,28 @@ export class Marsh {
     if (reach === this.last.reach && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < MOVE_M) return;
     this.last = { x: cam.x, z: cam.z, reach };
     this.refill(game, cam, reach);
+  }
+
+  /** Pools, tussocks and flowers; with the standing trees known, no pool lies under a tree (its tussocks stay). */
+  private place(trees: TreeIndex | null): void {
+    const pools = marshPools(this.info.cells, this.seed);
+    this.all = this.info.cells.flatMap((c) => cellTussocks(c, this.seed, pools));
+    this.info.pools = trees ? pools.filter((p) => trees.near(p.x, p.z, p.r * Math.max(1, p.stretch) + 0.8).length === 0) : pools;
+    this.info.tussocks = this.all.length;
+    this.info.blooms = marshBlooms(this.info.cells, pools, this.seed);
+    this.last.reach = -1;
+  }
+
+  /** The forest's tree colliders (read-only, one per tree), when they appear or change. */
+  private syncTrees(): void {
+    if (!this.info.cells.length) return;
+    const m = this.scene.getObjectByName('tree-colliders') as THREE.InstancedMesh | undefined;
+    if (!m || (m === this.treeSrc.mesh && m.count === this.treeSrc.count)) return;
+    this.treeSrc = { mesh: m, count: m.count };
+    const e = m.instanceMatrix.array;
+    const pts: { x: number; z: number }[] = [];
+    for (let i = 0; i < m.count; i++) pts.push({ x: e[i * 16 + 12]!, z: e[i * 16 + 14]! });
+    this.place(new TreeIndex(pts));
   }
 
   private refill(game: Game, cam: THREE.Vector3, reach: number): void {
@@ -185,6 +228,25 @@ export class Marsh {
       const v = 0.85 + 0.3 * q.tint;
       this.tus.setColorAt(nt++, this.col.setRGB(v, v * (0.95 + 0.1 * q.tint), v * 0.9));
     }
+    const nb: Record<BloomKind, number> = { cotton: 0, marigold: 0, deadwood: 0 };
+    for (const b of this.info.blooms) {
+      const m = this.bloom.get(b.kind)!;
+      if (nb[b.kind] >= CAP[b.kind] || !near(b.x, b.z)) continue;
+      this.dummy.position.set(b.x, h(b.x, b.z) - (b.kind === 'deadwood' ? 0.2 : 0.02), b.z);
+      this.dummy.rotation.set(0, b.yaw, 0);
+      if (b.kind === 'deadwood') this.dummy.scale.set(b.s, b.h, b.s);
+      else this.dummy.scale.setScalar(b.s);
+      this.dummy.updateMatrix();
+      m.setMatrixAt(nb[b.kind], this.dummy.matrix);
+      // dead trunks bleach silver-grey in the wet; the flowers keep their colours
+      const v = b.kind === 'deadwood' ? 1.1 + 0.2 * b.tint : 0.9 + 0.2 * b.tint;
+      m.setColorAt(nb[b.kind]++, b.kind === 'deadwood' ? this.col.setRGB(v * 1.12, v * 1.18, v * 1.3) : this.col.setRGB(v, v, v));
+    }
+    for (const [k, m] of this.bloom) {
+      m.count = nb[k];
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
     this.tus.count = nt;
     this.ground.count = ng;
     this.pool.count = np;
@@ -192,6 +254,6 @@ export class Marsh {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
-    this.info.shown = { tussock: nt, ground: ng, pool: np };
+    this.info.shown = { tussock: nt, ground: ng, pool: np, ...nb };
   }
 }

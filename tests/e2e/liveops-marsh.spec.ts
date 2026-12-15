@@ -11,7 +11,8 @@ const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleW
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Cell = { x: number; z: number; wet: number };
 type Pool = { x: number; z: number; r: number };
-type MI = { on: boolean; reach: number; cells: Cell[]; pools: Pool[]; tussocks: number; shown: { tussock: number; ground: number; pool: number } };
+type Bloom = { kind: string; x: number; z: number; h: number };
+type MI = { on: boolean; reach: number; cells: Cell[]; pools: Pool[]; blooms: Bloom[]; tussocks: number; shown: { tussock: number; ground: number; pool: number; cotton: number; marigold: number; deadwood: number } };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -23,6 +24,9 @@ async function open(query: string) {
   await page.waitForFunction(() => !!(window as unknown as { __tf?: TF }).__tf?.camAt, null, { timeout: 90_000 });
   await page.addStyleTag({ content: '#tf-region-card,#pwaHint{display:none!important}' });
   await page.waitForTimeout(2500);
+  // the forest loads its trees after the world: pools under a tree are dropped then (the windthrow layer counts the trees)
+  await page.waitForFunction(() => ((window as unknown as { __tfWindthrow?: { trees: number } }).__tfWindthrow?.trees ?? 0) > 0, null, { timeout: 60_000 }).catch(() => undefined);
+  await page.waitForTimeout(500);
   return { browser, page, errors };
 }
 
@@ -82,4 +86,27 @@ test('GFX-MARSH M1: sedge tussocks, dark pools and wet moss on the low ground by
   const off = await open('?gpu=1&world=2&marsh=0');
   expect(await off.page.evaluate(() => (window as unknown as { __tfMarsh?: MI }).__tfMarsh?.on ?? false)).toBe(false);
   await off.browser.close();
+});
+
+test('GFX-MARSH M2: cotton grass and marigolds round a pool, a dead trunk in the wet', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  const all = await info(page);
+  // the pool with the most cotton grass and marigolds within 8 m
+  const score = (p: Pool) => all.blooms.filter((b) => b.kind !== 'deadwood' && Math.hypot(b.x - p.x, b.z - p.z) < 8).length;
+  const p = [...all.pools].sort((a, b) => score(b) - score(a))[0]!;
+  const gy = await page.evaluate(([x, z]) => (window as unknown as { __tf: TF }).__tf.heightAt(x as number, z as number), [p.x, p.z] as const);
+  await look(page, [p.x + 5.5, p.z + 3], 1.3, [p.x, gy + 0.2, p.z]);
+  await page.waitForTimeout(4000);
+  const s = await info(page);
+  expect(s.shown.cotton + s.shown.marigold).toBeGreaterThan(3);
+  await page.screenshot({ path: 'docs/shots/liveops-marsh-cotton-marigold-956x440.png' });
+  const d = all.blooms.find((b) => b.kind === 'deadwood')!;
+  const dy = await page.evaluate(([x, z]) => (window as unknown as { __tf: TF }).__tf.heightAt(x as number, z as number), [d.x, d.z] as const);
+  await look(page, [d.x + 9, d.z + 5], 1.8, [d.x, dy + d.h * 0.4, d.z]);
+  await page.waitForTimeout(3000);
+  expect((await info(page)).shown.deadwood).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/liveops-marsh-deadwood-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
 });

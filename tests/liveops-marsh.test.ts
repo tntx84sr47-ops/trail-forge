@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { MARSH, cellTussocks, marshOn, marshPools, wetCells } from '../client/src/render/marsh-model.ts';
+import { BLOOM, MARSH, cellTussocks, marshBlooms, marshOn, marshPools, wetCells } from '../client/src/render/marsh-model.ts';
 import { marshEnv } from '../client/src/render/marsh-env.ts';
 
 function env(seed: number) {
@@ -60,5 +60,32 @@ describe('GFX-MARSH M1: wet ground', () => {
     expect(marshOn('')).toBe(true);
     expect(marshOn('?marsh=0')).toBe(false);
     expect(MARSH.reach.low).toBe(0);
+  });
+
+  it('M2: cotton grass in the wet cells, marigolds on the pool rims, dead trunks spaced apart in the wettest ground', () => {
+    for (const seed0 of [1, 42]) {
+      const { e, seed } = env(seed0);
+      const cells = wetCells(e);
+      const pools = marshPools(cells, seed);
+      const b = marshBlooms(cells, pools, seed);
+      const by = (k: string) => b.filter((q) => q.kind === k);
+      expect(by('cotton').length).toBeGreaterThan(50);
+      expect(by('marigold').length).toBeGreaterThan(pools.length);
+      expect(by('deadwood').length).toBeGreaterThanOrEqual(1);
+      const cellAt = (x: number, z: number) => cells.find((c) => c.cx === Math.floor(x / MARSH.cell) && c.cz === Math.floor(z / MARSH.cell));
+      for (const q of by('cotton')) expect(cellAt(q.x, q.z)!.wet).toBeGreaterThanOrEqual(BLOOM.cottonWet);
+      for (const q of [...by('cotton'), ...by('deadwood')]) for (const p of pools) expect(Math.hypot(p.x - q.x, p.z - q.z)).toBeGreaterThan(p.r * Math.max(1, p.stretch));
+      // marigolds sit on a rim: just outside one pool, close to it
+      for (const q of by('marigold')) {
+        const d = Math.min(...pools.map((p) => Math.hypot(p.x - q.x, p.z - q.z) / (p.r * p.stretch)));
+        expect(d).toBeLessThan(1.15);
+      }
+      const dead = by('deadwood');
+      for (const a of dead) {
+        expect(a.h).toBeGreaterThanOrEqual(2.5);
+        for (const c of dead) if (a !== c) expect(Math.hypot(a.x - c.x, a.z - c.z)).toBeGreaterThanOrEqual(BLOOM.deadGap);
+      }
+      expect(marshBlooms(cells, pools, seed)).toEqual(b);
+    }
   });
 });
