@@ -1482,6 +1482,7 @@ S-0412e6a	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the GFX-4 plai
 S-07deb73	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	continuous pinch zoom (any scale, not 3 steps) once the close-up relief can be built per scale band		player recent		coord/HANDOFF.md:3538
 S-07e7c42	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	GX-LIFE: sheep grazing on the terracettes in the Meadow and the Wild		player recent		coord/HANDOFF.md:3526
 S-0921018	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	GX-NIGHT: count the kiln glow as a fill light source for fireflies' spawn rules		player recent		coord/HANDOFF.md:3561
+S-0b8c5b3	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	a sheep fold (round walled pen) on the open meadow		player recent		coord/HANDOFF.md:3580
 S-0be150c	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	a smaller label font on the close-up for region names that now fall half off the window		player recent		coord/HANDOFF.md:3483
 S-0d717de	P3	4	work	ART	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the hotbar icon could take the same tint for one-glance reading		player recent		coord/HANDOFF.md:3447
 S-0ec683c	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	F2 (mine, next): spray drifting off the falls, mossy wet rock in the spray	5c728cf24 GFX-FALLS F2: spray off the falls, wet mossy rocks down their sides (#1752)	player recent		coord/HANDOFF.md:3514
@@ -1494,7 +1495,7 @@ S-18b3cec	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	frost rims on the
 S-19a49b2	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	W2: ferns sway in the wind (windU), bracken turns rust in the Ridge, density per quality	270f8ccf4 GFX-WOODFLOOR W2: ferns in the wind, ridge bracken, quality share (#1714)	player recent		coord/HANDOFF.md:3471
 S-1a29b49	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	the camp's builds (tent, fire, workbench) as footprints on the v1 close-up too		player recent		coord/HANDOFF.md:3556
 S-1aca957	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	1 a freezeAt convention for timed visuals		player recent		coord/HANDOFF.md:3505
-S-1d364a7	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Q3 dry-stone field walls round the meadow fields		player recent		coord/HANDOFF.md:3572
+S-1d364a7	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Q3 dry-stone field walls round the meadow fields	5f26b1e14 LIVEOPS GFX-QUARRY Q3: dry-stone walls round the Meadow fields (#1814)	player recent		coord/HANDOFF.md:3572
 S-1d50b8e	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: tint the terrain itself under the steppe stands (a grass-mask API would replace this overlay)		player recent		coord/HANDOFF.md:3537
 S-1dab705	P3	4	work	ART	open		1	2026-12-15	2026-12-15	ITEMS/GFX	4 GFX-23 the kit on the body (claimed next)		player recent		coord/HANDOFF.md:3505
 S-1f4b310	P3	4	work	ART	open		1	2026-12-15	2026-12-15	LIVEOPS	bees could visit GFX-BURNS' fireweed (a famous honey plant)		player recent		coord/HANDOFF.md:3557
@@ -1547,6 +1548,7 @@ S-5f14548	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	ground squirrels 
 S-5f863a6	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Seasons: snow caps on the beds and an empty line in winter if a winter season comes		player recent		coord/HANDOFF.md:3455
 S-5fa0bcc	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	homesteads (GFX-HOMESTEADS gardens / orchards / bees) as tiny map hatching round villages		player recent		coord/HANDOFF.md:3462
 S-5fd4ef7	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	ITEMS/GFX	remote players' gear wear (their equipQ is in the room slice already)		player recent		coord/HANDOFF.md:3461
+S-6198794	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: let the player walk through the gates only (collision on the walls)		player recent		coord/HANDOFF.md:3580
 S-62332b6	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	draw other families' builds in multiplayer rooms with their colour |		player recent		coord/HANDOFF.md:3567
 S-639fa41	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	splash rings by the landing when someone is washing (NPC lane)		player recent		coord/HANDOFF.md:3558
 S-67dc037	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: the river ribbon could get a faster, whiter surface on steep reaches (the gradient is in River.pts) — my foam would sit in real rapids		player recent		coord/HANDOFF.md:3479
@@ -1593,6 +1595,7 @@ S-9658c25	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	RIVERBANKS: a st
 S-97e61d4	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	evening: a warm rim on the plume sheen		player recent		coord/HANDOFF.md:3537
 S-99c5f08	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	WORLD	the hero's boots could look darker for a while after (ITEMS/ART wear tint, GFX-16 has the hook)		player recent		coord/HANDOFF.md:3552
 S-9a6882f	P3	4	work	AUDIO	open		1	2026-12-15	2026-12-15	LIVEOPS	Sound: muffled distant sounds inside the cap (realistic)		player recent		coord/HANDOFF.md:3500
+S-9ae65c6	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: «stone» from the heaps as a gather node		player recent		coord/HANDOFF.md:3580
 S-9c235bc	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	R3 next (mine): shingle and driftwood on the lake shore	49bcf718f GFX-RIVERBANKS R3: shingle, stones and driftwood on the lake shore (#1724)	player recent		coord/HANDOFF.md:3482
 S-9c42510	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	found-place glyphs on the minimap too (needs a tile redraw on discovery)		player recent		coord/HANDOFF.md:3462
 S-9e337af	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	mud splashes on boots after rain (W90 mud + this tint)		player recent		coord/HANDOFF.md:3461

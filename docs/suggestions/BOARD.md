@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5868** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4534** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 82
-- next (P0) 0 · open 4118 · claimed 1 · done 357 · rejected 32 · dup 2
+- **5871** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4537** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 83
+- next (P0) 0 · open 4121 · claimed 1 · done 357 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 18:47 | WORLD: feedback on W106, claim W107 V1-WAYFARERS (#1807) |
+| WORLD | 2026-12-15 18:52 | WORLD: feedback on W107, claim W108 V1-WAYSIDE (#1812) |
 | COMBAT | 2026-12-15 18:48 | COMBAT: feedback on LAIR-COMPASS, claim DUNGEON-DOORS (#1813) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-15 18:38 | LIVEOPS GFX-QUARRY Q2: the lime kiln beside each quarry (#1810) |
+| LIVEOPS | 2026-12-15 18:55 | LIVEOPS GFX-QUARRY Q3: dry-stone walls round the Meadow fields (#1814) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 127 | 1885 |
-| WORLD | 11 | 49 | 535 |
+| LEAD | 25 | 127 | 1886 |
+| WORLD | 11 | 49 | 536 |
 | COMBAT | 4 | 18 | 267 |
-| ITEMS | 13 | 31 | 432 |
+| ITEMS | 13 | 31 | 433 |
 | ART | 4 | 7 | 293 |
 | AUDIO | 0 | 1 | 58 |
 | LIVEOPS | 1 | 3 | 51 |
