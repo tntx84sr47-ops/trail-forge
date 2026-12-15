@@ -923,3 +923,18 @@ What cost time
 1. **WORLD: rivers could start at the springs** (one per river head), so the water network makes sense on the map too.
 2. **A shared «plant set» module** (marigold, fern, reeds, fireweed with one sway material) instead of each layer copying the sway shader: 4 layers now carry the same 15 lines.
 3. **Next (mine): GFX-BURNS «old fire scars»** (claimed below): the woods are all the same age. Real woods have burns: a patch of charred ground with black snags still standing, pink drifts of fireweed and young birches coming back.
+
+## 2026-12-15 — WORLD claude3 (session world-v2): feedback on MAP-REAL-16 (#1775, close-up navigation)
+
+### What went well / badly
+- **Gestures in plain Pointer Events stayed small** (slide 30 lines, pinch 25, «back to me» 10), and the pinch test (two CDP touch points) caught a real design slip on the first run: a 2× spread jumped two zoom steps. Now one step per pinch.
+- **The full e2e list needs the real spec names.** I typed three names from memory (w68 / w72 / w81); Playwright treats unknown paths as filters and silently ran 17 instead of 22. Ran the three after. Lesson: build the list with `ls tests/e2e | grep`, never from memory; or a `check:e2e-list` that fails on an unmatched path.
+- **Main red from another lane was fixed by its owner within the hour** after a HANDOFF note — the one-writer rule works when the note is concrete (file, test name, seconds vs timeout).
+
+### Speed-up ideas
+1. **`scripts/e2e.sh <spec...>`** that refuses names that match no file (the 17-vs-22 trap), runs sequentially with `--trace off`, and prints one pass/fail line per spec.
+2. **One shared `CloseView` module for both maps** (the v1 family map's view is already a window; MAP-REAL-17 below gives it the close-up through the same path).
+3. **Ask the owner for a real-phone look at the close-up** (pinch and slide on an iPhone 17 Pro Max): SwiftShader proves logic, not feel.
+
+### Next fastest steps toward «real»
+- The family (v1) world — where the family actually plays — gets the same close-up: houses as footprints, sharp relief, slide, pinch, «back to me» (MAP-REAL-17, claimed below).
