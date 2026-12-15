@@ -47,14 +47,14 @@ type Rec = { tool: string | null; key: string; metal: number; socket: boolean; g
 const rec = (page: Page, id: string) => page.evaluate((i) => (window as any).__tfRemoteHeld?.members[i] ?? null, id) as Promise<Rec | null>;
 
 /** Close-up of B's held tool on A's screen, from B's front-right. */
-async function closeUp(page: Page, id: string, d = 0.9) {
-  const ok = await page.evaluate(([i, dd]) => {
+async function closeUp(page: Page, id: string, d = 0.9, ang = Number(process.env.GFX17_ANG ?? 0.8)) {
+  const ok = await page.evaluate(([i, dd, a]) => {
     const w = (window as any).__tfRemoteHeld.where(i);
     if (!w) return false;
-    const fx = Math.sin(w.yaw), fz = Math.cos(w.yaw);
-    (window as any).__tf.camAt([w.x + fx * dd + fz * dd, w.y + 0.35, w.z + fz * dd - fx * dd], [w.x, w.y - 0.05, w.z]);
+    const h = w.yaw + a;
+    (window as any).__tf.camAt([w.x + Math.sin(h) * dd, w.y + 0.45, w.z + Math.cos(h) * dd], [w.x, w.y - 0.05, w.z]);
     return true;
-  }, [id, d] as const);
+  }, [id, d, ang] as const);
   expect(ok).toBe(true);
   await page.waitForTimeout(600);
 }
@@ -74,9 +74,9 @@ test('GFX-17: A sees the tool B holds, with B\'s grade and wear; B\'s worn coat 
   await A0.page.waitForFunction(() => (window as any).__tf.net.room?.members.length === 2, null, { timeout: 30_000 });
   const aId = (await ev(A0.page, 'tf.net.playerId')) as string;
   const bId = (await ev(B0.page, 'tf.net.playerId')) as string;
-  // Open ground near the camp yard, B facing +z, A a few metres away.
-  const camp = (await ev(A0.page, `({ x: tf.state.camp.x, z: tf.state.camp.z })`)) as { x: number; z: number };
-  const bx = camp.x + 9, bz = camp.z - 9;
+  // Open ground beside the first village (the hearth's lean-to stands at the centre), B facing +z, A a few metres away.
+  const v0 = (await ev(A0.page, `({ x: tf.state.villages[0].center.x, z: tf.state.villages[0].center.z })`)) as { x: number; z: number };
+  const bx = v0.x + 10, bz = v0.z + 6;
   await api(`place?room=${code}&id=${bId}&x=${bx}&z=${bz}&yaw=0`);
   await api(`place?room=${code}&id=${aId}&x=${bx + 4}&z=${bz - 3}&yaw=0`);
 
@@ -92,6 +92,12 @@ test('GFX-17: A sees the tool B holds, with B\'s grade and wear; B\'s worn coat 
   await hideOneOffs(A0.page);
   await closeUp(A0.page, bId);
   await A0.page.screenshot({ path: 'docs/shots/gfx17-remote-axe-legendary-956x440.png' });
+  if (process.env.GFX17_PROBE) {
+    for (const a of [0, 1.57, 3.14, 4.71, 0.8, 2.4]) {
+      await closeUp(A0.page, bId, 1.3, a);
+      await A0.page.screenshot({ path: `${process.env.GFX17_PROBE}/probe-${a}.png` });
+    }
+  }
 
   // 2) A standard axe that is nearly broken, and a canvas coat worn to almost nothing.
   const max = (await ev(B0.page, `tf.state.inventory.find(r => r.uid === 'gfx17-axe-l').dur`)) as number | undefined;
