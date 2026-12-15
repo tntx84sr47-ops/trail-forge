@@ -5430,3 +5430,8 @@ S-fedf426	S-fedf426	2026-12-14	WORLD	coord/HANDOFF.md:3433	S-a7de8c7 storms over
 S-f3505be	S-f3505be	2026-12-14	WORLD	coord/HANDOFF.md:3433	the landmark solids for mobs and villagers (COMBAT mob-physics, villages sim)
 S-122bf12	S-122bf12	2026-12-14	WORLD	coord/HANDOFF.md:3433	an «old» note for tracks > 45 s
 S-a1cdecf	S-a1cdecf	2026-12-14	WORLD	coord/HANDOFF.md:3433	deer tracks in the album / journal on the first read (ITEMS / LEAD)
+S-2da7234	S-2da7234	2026-12-15	LIVEOPS	coord/HANDOFF.md:3435	ITEMS: «carry a sheaf» from a stook to the mill (stookSpots() is pure and deterministic) → grain/flour chain
+S-03564a9	S-03564a9	2026-12-15	LIVEOPS	coord/HANDOFF.md:3435	Leave a real trampled trail in the crop (a small ring buffer of player positions → shader), like WORLD's footprint tracks
+S-9034722	S-9034722	2026-12-15	LIVEOPS	coord/HANDOFF.md:3435	Fauna lane: hares and partridges flushing from the stubble near the stooks
+S-43f4e69	S-43f4e69	2026-12-15	LIVEOPS	coord/HANDOFF.md:3435	Night: stooks are perfect silhouettes against the harvest moon (sky owner)
+S-cfac231	S-cfac231	2026-12-15	LIVEOPS	coord/HANDOFF.md:3435	A seasonal pass could turn more wheat into stubble + stooks over the summer (one rule in cropOf)

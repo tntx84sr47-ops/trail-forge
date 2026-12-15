@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5431** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4194** distinct after merging repeats (`map.tsv`)
+- **5436** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4199** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 66
-- next (P0) 0 · open 3783 · claimed 2 · done 351 · rejected 32 · dup 2
+- next (P0) 0 · open 3788 · claimed 2 · done 351 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-14 18:26 | GFX-FIELDS: crop-field patchwork round the Meadow village (#1669) |
+| ChatGPT/art | 2026-12-14 19:06 | GFX-FIELDS-2: harvest life on the Meadow fields (#1674) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -177,10 +177,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 151 | 1701 |
-| WORLD | 13 | 31 | 461 |
+| LEAD | 25 | 151 | 1703 |
+| WORLD | 13 | 32 | 462 |
 | COMBAT | 2 | 15 | 255 |
-| ITEMS | 12 | 24 | 407 |
+| ITEMS | 12 | 23 | 409 |
 | ART | 4 | 11 | 269 |
 | AUDIO | 0 | 2 | 46 |
 | LIVEOPS | 2 | 3 | 49 |
