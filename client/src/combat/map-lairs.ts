@@ -17,6 +17,7 @@ import { labelHits, shortName, type MapBox } from '@shared/world/map-walk.ts';
 import { BOSS_TITLES } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { memberName } from '../ui/panels/text'; // FIGHT-OUTCOME
+import { closeWildCard, drawWild, drawWildCard, wildTap } from './map-wild'; // MAP-WILD
 import { fightMarks, fightSites, foughtLine, lairFoughtAgo, memberColor, siteCardLines, sitePulse, type FightSite } from './marks-store'; // MAP-FIGHT-MARKS
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
@@ -66,13 +67,20 @@ export function lairCardTap(e: { clientX: number; clientY: number }, canvas: HTM
   if (!h) {
     // MAP-FIGHT-MARKS-2: a fight site → its card (who, how long ago)
     const sh = siteHits.find((q) => Math.hypot(px - q.px, py - q.py) <= q.r + 5);
-    if (!sh) return false;
+    if (!sh) {
+      if (!wildTap(px, py)) return false; // MAP-WILD: a zone's creature pill → its card
+      siteCard = null;
+      card = null;
+      return true;
+    }
+    closeWildCard();
     siteCard = { x: sh.s.x, z: sh.s.z, until: performance.now() + (mapLairStats.cardMs || CARD_MS) }; // by world place: the card follows its site if the view moves
     card = null;
     mapLairStats.siteTap = `card:${sh.s.who ?? '?'}`;
     return true;
   }
   siteCard = null;
+  closeWildCard(); // MAP-WILD
   card = { id: h.id, until: performance.now() + CARD_MS };
   mapLairStats.card = h.id;
   return true;
@@ -183,6 +191,7 @@ export function drawMapLairs(
   const pulse = 0.5 + 0.5 * Math.sin(performance.now() / 160);
   const marks = lairMarks(st);
   hits = [];
+  drawWild(ctx, st, X, Z, side, avoid); // MAP-WILD: creature territories + Murk nests, under every other mark
   ctx.save();
   // MAP-FIGHT-MARKS: fresh fight sites first (the lair marks draw over them)
   const rs = Math.max(5, r * 0.62);
@@ -328,7 +337,10 @@ export function drawLairCard(ctx: CanvasRenderingContext2D, g: Game, side: numbe
   mapLairStats.siteCard = [];
   if (!open) {
     // MAP-FIGHT-MARKS-2: a tapped fight site's card (the site nearest where it was tapped; it may have merged / moved a little)
-    if (!siteCard || siteCard.until <= performance.now()) return;
+    if (!siteCard || siteCard.until <= performance.now()) {
+      drawWildCard((x, y, r, lines, rim) => drawCardBox(ctx, side, x, y, r, lines, null, rim)); // MAP-WILD: a zone's card
+      return;
+    }
     const { x: tx, z: tz } = siteCard;
     const sh = siteHits.slice().sort((a, b) => Math.hypot(a.s.x - tx, a.s.z - tz) - Math.hypot(b.s.x - tx, b.s.z - tz))[0];
     if (!sh || Math.hypot(sh.s.x - tx, sh.s.z - tz) > 20) return; // the site merged away or vanished

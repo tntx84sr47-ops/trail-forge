@@ -5702,3 +5702,18 @@ S-8e41503	S-8e41503	2026-12-15	LIVEOPS	coord/HANDOFF.md:3532	let trampling (wind
 S-2c704ee	S-2c704ee	2026-12-15	LIVEOPS	coord/HANDOFF.md:3532	a soft «swish» when the hero walks through it (realistic recorded sound, new sound rule)
 S-ca78a4c	S-ca78a4c	2026-12-15	LIVEOPS	coord/HANDOFF.md:3532	seasonal colour: green in spring, silver in summer, straw in autumn
 S-781a39e	S-781a39e	2026-12-15	LIVEOPS	coord/HANDOFF.md:3532	horses graze at the edge of the stands
+S-e003e1a	S-e003e1a	2026-12-15	COMBAT	coord/HANDOFF.md:3535	WORLD: put the «Finds n / N» labels into the map avoid list so pills never touch them
+S-fc90bdf	S-fc90bdf	2026-12-15	COMBAT	coord/HANDOFF.md:3535	the minimap edge could tint when you walk into a territory
+S-206f520	S-206f520	2026-12-15	COMBAT	coord/HANDOFF.md:3535	the zone card could add «last seen: N min ago» from the fight marks
+S-516c37e	S-516c37e	2026-12-15	COMBAT	coord/HANDOFF.md:3535	a lighter night pill so dark glyphs read
+S-68e87cd	S-68e87cd	2026-12-15	COMBAT	coord/HANDOFF.md:3535	the toddler map could show only the friendliest glyph per zone
+S-5f14548	S-5f14548	2026-12-15	LIVEOPS	coord/HANDOFF.md:3535	ground squirrels themselves (WILDSIGNS/fauna): one sits up on a mound and dives into the burrow when the hero comes near
+S-c3cdb7f	S-c3cdb7f	2026-12-15	LIVEOPS	coord/HANDOFF.md:3535	gather haws and sloes from the thorn islands (ITEMS: food)
+S-ee30007	S-ee30007	2026-12-15	LIVEOPS	coord/HANDOFF.md:3535	birds (shrikes) perched on top of the thorn bushes
+S-5c0b549	S-5c0b549	2026-12-15	LIVEOPS	coord/HANDOFF.md:3535	wormwood as a herb for a calm-tea recipe
+S-9a4763e	S-9a4763e	2026-12-15	LIVEOPS	coord/HANDOFF.md:3535	the scrub islands as natural hide-and-seek spots for the child mode
+S-e003e1a	S-e003e1a	2026-12-15	COMBAT	coord/HANDOFF.md:3536	WORLD: put the «Finds n / N» labels into the map avoid list so pills never touch them
+S-fc90bdf	S-fc90bdf	2026-12-15	COMBAT	coord/HANDOFF.md:3536	the minimap edge could tint when you walk into a territory
+S-206f520	S-206f520	2026-12-15	COMBAT	coord/HANDOFF.md:3536	the zone card could add «last seen: N min ago» from the fight marks
+S-516c37e	S-516c37e	2026-12-15	COMBAT	coord/HANDOFF.md:3536	a lighter night pill so dark glyphs read
+S-68e87cd	S-68e87cd	2026-12-15	COMBAT	coord/HANDOFF.md:3536	the toddler map could show only the friendliest glyph per zone
