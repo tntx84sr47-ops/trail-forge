@@ -498,3 +498,4 @@
 | 2026-12-15 | WORLD | map pan gesture (MAP-REAL-15) | Hammer.js | MIT | 7 KB gz | REJECT | unmaintained since 2016; one-finger slide is 30 lines of Pointer Events (setPointerCapture + CSS translate, commit on release) |
 | 2026-12-15 | WORLD | map pan gesture (MAP-REAL-15) | @use-gesture/vanilla | MIT | ~9 KB gz | READ | the right pick if pinch between zoom steps and momentum come next; not needed for a plain slide |
 | 2026-12-15 | LIVEOPS | dry gullies (GFX-HILLSIDE H2) | — (searched npm/GitHub for gully, erosion decal, rill mesh) | — | — | READ | nothing small to adopt; fall-line walk + draped strip + instanced crags rocks, 1 extra draw |
+| 2026-12-15 | LIVEOPS | feather grass / grass waves (GFX-STEPPE S1) | three.js grass examples (webgl instanced blades), «Grass» shader tutorials | MIT | — | READ | full blade fields are GPU-heavy for the phone; own clumps (2 LOD instanced draws) + a travelling-wave vertex shader |
