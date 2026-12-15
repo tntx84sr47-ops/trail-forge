@@ -509,11 +509,16 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const cell = ((w.bounds.maxX - w.bounds.minX) / res) * 2; // 2 × 2 relief pixels per sample
     return coarseWoods((x, z) => woodsCoverAt(wc, x, z), cell);
   }
-  // W101 (S-2b31e8d): breadcrumbs of the way walked since leaving camp, for the v1 family map (recorded with the map shut too)
+  /** W102 QA: the crumb dots drawn (count + first / last screen px). */
+  const crumbsQa = (pts: [number, number][]): void => {
+    canvas.dataset.crumbs = String(pts.length);
+    canvas.dataset.crumbPts = pts.length ? `${pts[0]!.join(',')};${pts[pts.length - 1]!.join(',')}` : '';
+  };
+  // W101 (S-2b31e8d) + W102: breadcrumbs of the way walked since leaving camp, for the v1 and v2 maps (recorded with the map shut too)
   window.setInterval(() => {
     const st = getGame()?.state;
-    if (!st || st.worldV === 2 || !st.camp) return;
-    recordCrumb(crumbTrail, `${st.seed}|${st.mapId}`, st.player.position.x, st.player.position.z, st.camp);
+    if (!st || !st.camp) return;
+    recordCrumb(crumbTrail, `${st.worldV ?? 1}|${st.seed}|${st.mapId}`, st.player.position.x, st.player.position.z, st.camp); // W102: v2 too
   }, 500);
   // MAP-REAL: build the relief in the background once a v2 world is running, so the first map open already has it
   let v1Prewarm = '';
@@ -968,6 +973,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.stroke();
       ctx.restore();
     }
+    crumbsQa(drawCrumbs(ctx, crumbTrail.crumbs, X, Z)); // W102: the way back to camp on the v2 map too (over the goal route, under the marks)
     frameAvoid = [...v2Boxes]; // W68
     frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // S-fbcf548: 🎯 straw targets
     frameAvoid.push(...drawMapLairs(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // ==== COMBAT ==== MAP-LAIRS boss lairs
@@ -1288,7 +1294,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     syncHorse(ctx, st, X, Z); // S-f1ed640
     drawCompanions(ctx, st, X, Z, side); // W47 (S-3c89c35)
     drawStableHorses(ctx, st, X, Z, side, frameAvoid); // W75 (S-6afaf84): the toddler 🐴 on the v1 child map too
-    canvas.dataset.crumbs = String(drawCrumbs(ctx, crumbTrail.crumbs, X, Z)); // W101 (S-2b31e8d): the way back to camp
+    crumbsQa(drawCrumbs(ctx, crumbTrail.crumbs, X, Z)); // W101 (S-2b31e8d): the way back to camp
     drawWalk(ctx, st, X, Z);
     drawFerry(ctx, st, X, Z, side); // W38
     drawPin(ctx, X, Z, side, performance.now() / 1000); // S-fef2336: «Show on the map» from the market works in v1 too
