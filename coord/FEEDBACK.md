@@ -839,3 +839,19 @@ What cost time
 1. **check:fast should warn about any test over ~10 s** (vitest `--reporter` slow-test threshold), so a CI timeout is caught on the branch.
 2. **A shared `srgb()` colour helper** for art files (ChatGPT/gfx lane), so colours chosen in sRGB come out right first time.
 3. **Next (mine): GFX-STEPPE «the dry plain»** (claimed below): the lowland «wild» plain (~97 ha, the biggest open ground of the world) reads as bare ochre sand. A real dry grassland has feather grass with silvery plumes rolling in waves under the wind, silvery wormwood, ground-squirrel mounds and islands of thorn scrub.
+
+## 2026-12-15 — WORLD claude3 (session world-v2): feedback on MAP-REAL-15 (#1764, village houses + slide on the close-up)
+
+### What went well / badly
+- **Shot-driven scale fix**: the first close-up (500 m) passed every test but a house was 2 px under the 🎯 and the goal ring. Halving the window (250 m) was a one-line change found only by cropping the shot. «Tests green» ≠ «owner can read it»; every map stage needs a cropped look at the thing it adds.
+- **The slide is 30 lines of Pointer Events** (CSS translate while the finger moves, redraw once on release). No gesture library, no per-frame static redraw, the relief job runs once per release.
+- **Badly: two hours lost to a test, not to the game.** The slow (no `?bgfast`) relief spec now waits ~2.5 min, long enough for the story's first chats to open and swallow the map tap. It looked like my layers slowed the map; adding compute timings to the stats (homes 221 ms, places 71 ms on the software browser) proved they did not, then the page snapshot showed the dialog.
+- **Main went red from another lane's slow test right as I merged** (liveops-hillside, 77 s vs 60 s on CI); LIVEOPS fixed it within the hour. A HANDOFF note was the right channel (one writer per file).
+
+### Speed-up ideas
+1. **A `?nostory=1` test flag (LEAD/story)**: no chats, no cutscenes, no story cards — every long e2e would stop racing the story timeline. Today each spec patches it differently (cutscenes-seen in localStorage, `Skip all` clicks, `.q1-scene` removal).
+2. **Every map layer reports `ms`** (now homes / places do): a perf regression shows up in the e2e log, not as a mystery timeout.
+3. **Vitest CPU-heavy tests declare their own timeout up front** (`it(..., 180_000)`) when they sample a whole world; CI is ~2× slower than the dev box.
+
+### Next fastest steps toward «real»
+- Close-up navigation polish (MAP-REAL-16, claimed below): «back to me», pinch between the zoom steps, village names beside the houses, marks that cover less of the village.
