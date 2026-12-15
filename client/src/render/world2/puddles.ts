@@ -8,7 +8,9 @@
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
-import { PUDDLE, puddleFill, puddleSites, puddleSize, wetnessStep, type PuddleSite } from './puddles-model';
+import { PUDDLE, puddleFill, puddleSites, puddleSitesV1, puddleSize, wetnessStep, type PuddleSite } from './puddles-model';
+import { createHeightContext } from '@shared/terrain.ts';
+import { groundFix } from '../mesh-ground'; // W105: v1 puddles sit on the DRAWN ground (near patch)
 import { roadsideCtx } from './roadside-mesh';
 import { SplashDrops } from './splash-drops';
 import { wetFeet } from './wet-feet'; // W104 WET-STEPS: the puddles drawn → the print layer; its splashes → here
@@ -161,17 +163,25 @@ export class PuddlesView {
     });
   }
 
-  update(game: Game, camera: THREE.Camera, dt: number, scene?: THREE.Object3D): void {
+  update(game: Game, camera: THREE.Camera, dt: number, scene?: THREE.Object3D, terrain?: THREE.Mesh | null): void {
     const st = game.state;
-    const c = this.off ? null : roadsideCtx(game);
-    const key = c ? `${st.seed}|${st.mapId}` : 'none';
+    const c2 = this.off ? null : roadsideCtx(game);
+    // v2: the road puddles; W105 v1 (the family world): the hollows round the camp and in the villages, off placed builds
+    const key = this.off ? 'none' : c2 ? `2|${st.seed}|${st.mapId}` : `1|${st.seed}|${st.mapId}|${st.villages.map((v) => v.id).join()}|${st.builds.length}`;
     if (key !== this.built) {
       this.built = key;
-      this.sites = c ? puddleSites(c) : [];
+      if (this.off) this.sites = [];
+      else if (c2) this.sites = puddleSites(c2);
+      else {
+        const builds = st.builds;
+        this.sites = puddleSitesV1(createHeightContext(st.seed, st.mapId, 1), st.seed, st.villages.map((v) => ({ x: v.center.x, z: v.center.z, r: v.radius })))
+          .filter((p) => !builds.some((b) => Math.abs(b.x - p.x) < 2.5 + p.ra && Math.abs(b.z - p.z) < 2.5 + p.ra));
+      }
       this.stats.sites = this.sites.length;
     }
-    this.group.visible = !!c;
-    if (!c) { wetFeet.puddles.length = 0; wetFeet.splashes.length = 0; return; }
+    this.group.visible = !this.off;
+    if (this.off) { wetFeet.puddles.length = 0; wetFeet.splashes.length = 0; return; }
+    const v1 = !c2;
     if (scene) this.linkSky(scene);
     const step = Math.max(0, Math.min(0.25, dt));
     this.time += step;
@@ -193,7 +203,8 @@ export class PuddlesView {
         const f = puddleFill(p.t, this.wet);
         if (f <= 0.02) continue;
         const s = puddleSize(p, f);
-        near.push({ p, a: s.a, c: s.c, y: p.y + PUDDLE.depthM * (0.4 + 0.6 * f), d });
+        const gy = v1 ? game.heightAt(p.x, p.z) + groundFix(terrain, game.heightAt, p.x, p.z) : p.y; // W105: the drawn v1 ground
+        near.push({ p, a: s.a, c: s.c, y: gy + PUDDLE.depthM * (0.4 + 0.6 * f), d });
         if (sample.length < 12) sample.push({ x: Math.round(p.x * 10) / 10, z: Math.round(p.z * 10) / 10, fill: +f.toFixed(2), yaw: +p.yaw.toFixed(3) });
       }
       near.sort((a, b) => a.d - b.d);
