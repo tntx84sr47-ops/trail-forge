@@ -5,11 +5,12 @@
  * stumps with chips round them; one felled trunk lying from the bank into the pond. Each site is a group (dam, lodge,
  * log: 3 draws) shown within WILD reach of the camera; the stumps of all sites are one InstancedMesh. None on Low or
  * battery saver; ?wildsigns=0 off. S2: lines of molehills along mole tunnels in the open grass and wood-ant hills on
- * the floor of the pine woods, from a cell grid round the camera (2 instanced draws).
+ * the floor of the pine woods, from a cell grid round the camera (2 instanced draws). S3: game trails worn from the
+ * woods' edge down to the water, one draped strip mesh for the world, faded out toward its reach (1 draw).
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
-import { BEAVER, MOUNDS, beaverSites, cellMounds, moundCellsAround, wildsignsOn, type BeaverSite, type Mound, type WildEnv } from './wildsigns-model.ts';
+import { BEAVER, MOUNDS, TRAILS, beaverSites, cellMounds, gameTrails, moundCellsAround, wildsignsOn, type BeaverSite, type Mound, type Trail, type WildEnv } from './wildsigns-model.ts';
 import { wildEnv } from './wildsigns-env.ts';
 import { antHillGeometry, damGeometry, lodgeGeometry, logGeometry, moleHillGeometry, stumpGeometry } from './wildsigns-art.ts';
 
@@ -22,7 +23,7 @@ const CACHE_MAX = 3000;
 export class WildSigns {
   /** For specs (window.__tfWildSigns). */
   readonly info = {
-    on: true, reach: 0, moundReach: 0, hidden: false, beavers: [] as BeaverSite[], shown: { beaver: 0, stump: 0, mole: 0, ant: 0 },
+    on: true, reach: 0, moundReach: 0, trailReach: 0, hidden: false, beavers: [] as BeaverSite[], trails: [] as Trail[], shown: { beaver: 0, stump: 0, mole: 0, ant: 0 },
     /** For specs: the mounds within `r` m of (x, z). */
     near: (x: number, z: number, r: number): Mound[] => {
       if (!this.env) return [];
@@ -37,6 +38,18 @@ export class WildSigns {
   private moles: THREE.InstancedMesh | null = null;
   private ants: THREE.InstancedMesh | null = null;
   private last = { x: Infinity, z: Infinity, reach: -1 };
+  private trailMesh: THREE.Mesh | null = null;
+  private readonly trailFade = { value: new THREE.Vector4(0, 0, 0, 180) };
+  private readonly trailMat = (() => {
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
+    m.onBeforeCompile = (sh) => {
+      sh.uniforms.uTfTrail = this.trailFade;
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTfTw;').replace('#include <project_vertex>', '#include <project_vertex>\nvTfTw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      // thin lines alias in the distance: fade out toward the reach
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vTfTw;\nuniform vec4 uTfTrail;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= 1.0 - smoothstep(uTfTrail.w * 0.65, uTfTrail.w, distance(vTfTw.xz, uTfTrail.xz));');
+    };
+    return m;
+  })();
   private readonly root = new THREE.Group();
   private readonly mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92, metalness: 0 });
   private readonly wet = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.55, metalness: 0 });
@@ -91,11 +104,16 @@ export class WildSigns {
     });
     this.info.shown.beaver = shown;
     this.stumps.visible = shown > 0;
+    // S3: the trails, faded toward their reach
+    const tr = this.trailMesh && !st.batterySaver && !this.info.hidden ? TRAILS.reach[st.quality] ?? 0 : 0;
+    this.info.trailReach = tr;
+    if (this.trailMesh) this.trailMesh.visible = tr > 0;
+    this.trailFade.value.set(cam.x, cam.y, cam.z, tr || 1);
     // S2: the mounds round the camera
     const mr = reach || (this.env && !st.batterySaver && !this.info.hidden) ? MOUNDS.reach[st.quality] ?? 0 : 0;
     this.info.moundReach = mr;
     this.moles!.visible = this.ants!.visible = mr > 0;
-    this.root.visible = reach > 0 || mr > 0;
+    this.root.visible = reach > 0 || mr > 0 || tr > 0;
     if (!mr || !this.env) return;
     if (mr === this.last.reach && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < MOVE_M) return;
     this.last = { x: cam.x, z: cam.z, reach: mr };
@@ -146,6 +164,17 @@ export class WildSigns {
     this.cells.clear();
     this.last.reach = -1;
     this.info.beavers = env ? beaverSites(env) : [];
+    // S3: the trails, one draped mesh for the world
+    if (this.trailMesh) { this.root.remove(this.trailMesh); this.trailMesh.geometry.dispose(); this.trailMesh = null; }
+    this.info.trails = env ? gameTrails(env, game.state.seed) : [];
+    if (this.info.trails.length) {
+      this.trailMesh = new THREE.Mesh(trailGeometry(this.info.trails, (x, z) => game.heightAt(x, z)), this.trailMat);
+      this.trailMesh.name = 'tf-wild-trails';
+      this.trailMesh.receiveShadow = true;
+      this.trailMesh.renderOrder = -1;
+      this.trailMesh.raycast = () => undefined;
+      this.root.add(this.trailMesh);
+    }
     const h = (x: number, z: number) => game.heightAt(x, z);
     const dummy = new THREE.Object3D();
     let n = 0;
@@ -187,4 +216,39 @@ export class WildSigns {
     this.stumps!.instanceMatrix.needsUpdate = true;
     this.info.shown.stump = n;
   }
+}
+
+/** S3: every trail as a draped strip (3 vertices across: edge, centre, edge), worn earth fading to the grass at its sides. */
+function trailGeometry(trails: readonly Trail[], h: (x: number, z: number) => number): THREE.BufferGeometry {
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const earth = new THREE.Color(0x6a5238), dark = new THREE.Color(0x574330), c = new THREE.Color();
+  for (const t of trails) {
+    const p = t.pts;
+    let prev = -1; // the index of the previous centre vertex in this run
+    for (let i = 0; i < p.length; i++) {
+      if (!p[i]!.on) { prev = -1; continue; }
+      const a = p[Math.max(0, i - 1)]!, b = p[Math.min(p.length - 1, i + 1)]!;
+      const dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
+      const nx = -dz / l, nz = dx / l;
+      const w = (TRAILS.width / 2) * (0.8 + 0.4 * Math.abs(Math.sin(i * 0.7 + p.length)));
+      // it starts faint at the wood's edge and is worn deepest near the water
+      const k = Math.min(1, i / 6) * (0.65 + 0.3 * (i / p.length));
+      c.copy(i % 3 ? earth : dark);
+      const base = pos.length / 3;
+      for (const [o, al] of [[-1.6, 0], [0, k], [1.6, 0]] as const) {
+        const x = p[i]!.x + nx * w * o, z = p[i]!.z + nz * w * o;
+        pos.push(x, h(x, z) + 0.05, z);
+        col.push(c.r, c.g, c.b, al);
+      }
+      if (prev >= 0) idx.push(prev, prev + 1, base, prev + 1, base + 1, base, prev + 1, prev + 2, base + 1, prev + 2, base + 2, base + 1); // counter-clockwise from above: normals up
+      prev = base;
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return g;
 }

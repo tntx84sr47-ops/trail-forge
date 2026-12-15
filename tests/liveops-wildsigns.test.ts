@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { BEAVER, MOUNDS, beaverSites, cellMounds, wildsignsOn } from '../client/src/render/wildsigns-model.ts';
+import { BEAVER, MOUNDS, TRAILS, beaverSites, cellMounds, gameTrails, wildsignsOn } from '../client/src/render/wildsigns-model.ts';
 import { gradeAt, riverAtS } from '../client/src/render/riverbanks-model.ts';
 import { wildEnv } from '../client/src/render/wildsigns-env.ts';
 import { regionAt } from '../shared/world2-spawn.ts';
@@ -81,10 +81,36 @@ describe('GFX-WILDSIGNS S1: beaver works', () => {
     expect(cellMounds(env(42), 42, 3, -2)).toEqual(cellMounds(e, 42, 3, -2));
   });
 
+  for (const seed of [1, 42]) {
+    it(`seed ${seed} S3: game trails from the woods' edge to the water, never over roads or keep circles`, () => {
+      const e = env(seed);
+      const ts = gameTrails(e, seed);
+      expect(ts.length).toBeGreaterThan(10);
+      expect(ts.length).toBeLessThanOrEqual(TRAILS.max);
+      for (const t of ts) {
+        const a = t.pts[0]!, z = t.pts[t.pts.length - 1]!;
+        const d = e.density!(a.x, a.z);
+        expect(d).toBeGreaterThanOrEqual(TRAILS.edgeMin);
+        expect(d).toBeLessThanOrEqual(TRAILS.edgeMax);
+        // it ends at the water: at a river's edge or in the lake
+        const atRiver = e.rivers.some((r) => r.pts.some((p) => Math.hypot(p.x - z.x, p.z - z.z) < r.width / 2 + 1));
+        expect(atRiver || e.inLake!(z.x, z.z)).toBe(true);
+        for (let i = 1; i < t.pts.length; i++) expect(Math.hypot(t.pts[i]!.x - t.pts[i - 1]!.x, t.pts[i]!.z - t.pts[i - 1]!.z)).toBeCloseTo(TRAILS.step, 6);
+        for (const p of t.pts) if (p.on) {
+          expect(e.road(p.x, p.z)).toBe(false);
+          expect(e.keep.some((k) => Math.hypot(k.x - p.x, k.z - p.z) < k.r)).toBe(false);
+        }
+        for (const o of ts) if (o !== t) expect(Math.hypot(o.pts[0]!.x - a.x, o.pts[0]!.z - a.z)).toBeGreaterThanOrEqual(TRAILS.apart);
+      }
+      expect(gameTrails(env(seed), seed)).toEqual(ts);
+    });
+  }
+
   it('reach per quality; ?wildsigns=0', () => {
     expect(BEAVER.reach.low).toBe(0);
     expect(BEAVER.reach.medium!).toBeLessThan(BEAVER.reach.high!);
     expect(MOUNDS.reach.low).toBe(0);
+    expect(TRAILS.reach.low).toBe(0);
     expect(wildsignsOn('?wildsigns=0')).toBe(false);
     expect(wildsignsOn('')).toBe(true);
   });
