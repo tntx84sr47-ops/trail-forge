@@ -6,7 +6,8 @@ import { launch, tap } from './helpers/touch';
  * WORLD MAP-REAL-18: the family's own builds on the ×4 close-up of both maps — foundations, walls, a door, roofs, the
  * fire, a tent, a bench, a pen and farm plots at their real size and turn, coloured by material, a worn wall paler with a
  * dashed edge; an adult's tap on a piece shows «what · material · state». 956x440 emulated touch.
- * Shots: docs/shots/world-map-real-builds-{v1,v2}-956x440.png.
+ * MAP-REAL-19: a ×8 «home» step (~62 m round you) where the pieces are big; worn pieces get a pulsing red ring; the card
+ * says how far and which way. Shots: docs/shots/world-map-real-builds-{v1,v2,home}[-card]-956x440.png.
  */
 function seedHomestead() {
   const tf = (window as any).__tf;
@@ -24,7 +25,7 @@ function seedHomestead() {
   at('campfire', 'stone', 5, -6); at('tent', 'wood', -9, 7, 0.4); at('workbench', 'wood', 6, -2);
   at('pen', 'wood', -16, -12); at('farm_plot', 'wood', 20, -8); at('farm_plot', 'wood', 22.2, -8); at('farm_plot', 'wood', 20, -10.2);
 }
-async function closeUp(q: string) {
+async function closeUp(q: string, steps = ['2', '4']) {
   const { browser, page, cdp } = await launch({ width: 956, height: 440 }, q);
   if (q.includes('world=2')) await page.waitForFunction(() => ((window as any).__tfRelief?.readyMs ?? -1) >= 0, null, { timeout: 180_000, polling: 250 });
   else {
@@ -45,7 +46,7 @@ async function closeUp(q: string) {
     if (await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 8_000 }).then(() => true, () => false)) break;
   }
   const zb = (await page.locator('#mapZoom').boundingBox())!;
-  for (const z of ['2', '4']) {
+  for (const z of steps) {
     await tap(cdp, { x: zb.x + zb.width / 2, y: zb.y + zb.height / 2 });
     await page.waitForFunction((zz) => document.getElementById('mapV2Canvas')!.dataset.zoom === zz, z, { timeout: 5_000 });
   }
@@ -90,5 +91,37 @@ test('MAP-REAL-18: the v2 world close-up shows the same homestead', async () => 
   test.setTimeout(480_000);
   const { browser, page, cdp } = await closeUp('?world=2&bgfast=1');
   await checkAndTap(page, cdp, 'v2');
+  await browser.close();
+});
+
+test('MAP-REAL-19: the ×8 home step — pieces at a readable size, a red ring on the worn wall, the card says how far', async () => {
+  test.setTimeout(420_000);
+  const { browser, page, cdp } = await closeUp('?world=1&bgfast=1', ['2', '4', '8']);
+  const info = await page.evaluate(() => {
+    const c = document.getElementById('mapV2Canvas')!;
+    return { close: c.dataset.close, worn: c.dataset.wornRings, st: (window as any).__tfMapBuilds, btn: document.getElementById('mapZoom')!.textContent };
+  });
+  console.log('MAP-REAL-19 home', JSON.stringify(info));
+  expect(Number(info.close!.split(',')[2])).toBeCloseTo(31.25);
+  expect(info.btn).toBe('🔍−');
+  expect(Number(info.worn)).toBeGreaterThanOrEqual(1);
+  expect(info.st.drawn).toBeGreaterThanOrEqual(18); // most of the camp fits the 62 m window
+  await page.screenshot({ path: 'docs/shots/world-map-real-builds-home-956x440.png' });
+  const pt = await page.evaluate(() => { // the worn wall, in page px
+    const c = document.getElementById('mapV2Canvas')!;
+    const r = c.getBoundingClientRect();
+    const b = (window as any).__tf.state.builds.find((q: any) => q.uid.startsWith('t18-') && q.hp === 20);
+    const [cx, cz, half] = c.dataset.close!.split(',').map(Number);
+    const side = parseFloat(c.style.width);
+    const k = side / (2 * half!);
+    const s = r.width / side;
+    return { uid: b.uid, x: r.left + (b.x - cx! + half!) * k * s, y: r.top + (b.z - cz! + half!) * k * s };
+  });
+  await tap(cdp, { x: pt.x, y: pt.y });
+  await page.waitForFunction((u: string) => document.getElementById('mapV2Canvas')!.dataset.buildCard === u, pt.uid, { timeout: 10_000, polling: 200 });
+  await page.screenshot({ path: 'docs/shots/world-map-real-builds-home-card-956x440.png' });
+  const text = await page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.buildCardText);
+  console.log('MAP-REAL-19 card', text);
+  expect(text).toMatch(/(Wall|Стена).*20%.*(needs repair|нужен ремонт).*\d+ (m|м) [↑↗→↘↓↙←↖]/);
   await browser.close();
 });

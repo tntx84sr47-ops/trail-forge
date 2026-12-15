@@ -179,11 +179,45 @@ export function buildAtTap(hits: readonly BuildHit[], px: number, py: number): B
   return best;
 }
 
-/** «Wall · Stone · 72 %» — what the card under a tapped piece says (tr = i18n t; repair = «needs repair» in the player's language). */
-export function buildCardText(b: PlacedBuild, tr: (key: string) => string, repair: string): string {
+/** MAP-REAL-19: which way a piece lies from you on the map (north up: −z is up the page). */
+export function mapArrow(dx: number, dz: number): string {
+  const a = Math.atan2(dx, -dz); // 0 = up the map, clockwise
+  return ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'][((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8]!;
+}
+
+/** «Wall · Stone · 72 %» — what the card under a tapped piece says (tr = i18n t; repair = «needs repair» in the player's
+ *  language). MAP-REAL-19: with `from` (where you stand) it adds how far and which way, «· 14 m ↗», when ≥ 2 m away. */
+export function buildCardText(b: PlacedBuild, tr: (key: string) => string, repair: string, from?: { x: number; z: number }, m = 'm'): string {
   const pct = Math.round((100 * Math.max(0, Math.min(maxHp(b.mat), hpOf(b)))) / maxHp(b.mat));
   const fix = pct / 100 < WORN ? ` · ${repair}` : '';
-  return `${tr(`bld.${b.id}`)} · ${tr(`mat.${b.mat}`)} · ${pct}%${fix}`;
+  const d = from ? Math.hypot(b.x - from.x, b.z - from.z) : 0;
+  const way = from && d >= 2 ? ` · ${Math.round(d)} ${m} ${mapArrow(b.x - from.x, b.z - from.z)}` : '';
+  return `${tr(`bld.${b.id}`)} · ${tr(`mat.${b.mat}`)} · ${pct}%${fix}${way}`;
+}
+
+/** MAP-REAL-19: the pieces that need repair (below the worn line), for the map's pulsing red rings. */
+export function wornBuilds(list: readonly PlacedBuild[]): PlacedBuild[] {
+  return mapBuilds(list).filter((b) => hpOf(b) / maxHp(b.mat) < WORN);
+}
+
+/** MAP-REAL-19: a soft pulsing red ring round each worn piece on the close-up; returns how many are on the map. */
+export function drawWornRings(ctx: CanvasRenderingContext2D, list: readonly PlacedBuild[], X: (x: number) => number, Z: (z: number) => number, k: number, side: number, t: number): number {
+  let n = 0;
+  ctx.save();
+  for (const b of wornBuilds(list)) {
+    const x = X(b.x), y = Z(b.z);
+    if (x < -10 || y < -10 || x > side + 10 || y > side + 10) continue;
+    const [sw, , sd] = SIZE.get(b.id)!;
+    const r = Math.max(7, (Math.hypot(sw, sd) * k) / 2 + 4) + 2 * Math.sin(t * 4);
+    ctx.strokeStyle = 'rgba(192,57,43,.85)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    n++;
+  }
+  ctx.restore();
+  return n;
 }
 
 if (typeof window !== 'undefined') (window as unknown as { __tfMapBuilds?: unknown }).__tfMapBuilds = mapBuildsStats;
