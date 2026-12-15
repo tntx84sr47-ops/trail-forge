@@ -9,6 +9,10 @@
  * - blockStackGeometry: squared blocks stacked ready (three, two on top, one lying askew).
  * - sledgeGeometry: a hauling sledge on two runners turned up in front, a block on it, the rope lying out ahead.
  * - shearLegsGeometry: three barked poles lashed at the top (about 5.2 m), the rope down to a slung block.
+ * Q2, the lime kiln (in metres, the draw-hole toward −z):
+ * - limeKilnGeometry: a squat tapering tower of rubble stone (3.4 m), the sooty arched draw-hole under a lintel, the
+ *   dark pot inside a rim of stones at the top.
+ * - limeHeapGeometry: a low heap of white burnt lime lumps. brushGeometry: tied bundles of twigs piled for the fire.
  */
 import * as THREE from 'three';
 import { buf, done, tube, type Buf } from './burns-art.ts';
@@ -297,5 +301,109 @@ export function shearLegsGeometry(): THREE.BufferGeometry {
   // the hauling line from the top down to a stake out on the floor
   tube(b, [0.05, LEGS_H - 0.05, 0.05], [0.9, 0.05, -3.6], 0.025, 0.025, 4, 1, () => ROPE, false);
   tube(b, [0.9, -0.1, -3.6], [0.9, 0.45, -3.6], 0.06, 0.05, 5, 1, () => POLE_END);
+  return done(b);
+}
+
+const KILN_STONE = [0.25, 0.23, 0.19], MORTAR = [0.13, 0.12, 0.1], SOOT = [0.03, 0.028, 0.026], LIME = [0.62, 0.62, 0.57];
+const TWIG = [0.12, 0.085, 0.05];
+
+/** Q2: the lime kiln's height and the draw-hole's arch (m), for the glow and the smoke. */
+export const LIME_KILN = { h: 3.4, r0: 2.0, r1: 1.45, archW: 0.95, archH: 1.15 } as const;
+
+/**
+ * Q2: a lime kiln (in metres, the draw-hole facing −z): a squat tapering tower of rubble stone in courses with dark
+ * mortar, a soot-blackened arched draw-hole at its foot under a lintel stone, a rim of bigger stones at the top round
+ * the dark pot, soot streaks up from the arch.
+ */
+export function limeKilnGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  const { h: H, r0, r1, archW, archH } = LIME_KILN;
+  const S = 16, C = 9;
+  const R = (t: number) => r0 + (r1 - r0) * t;
+  const base = b.pos.length / 3;
+  for (let j = 0; j <= C; j++) {
+    const t = j / C, y = t * H - 0.12;
+    for (let i = 0; i < S; i++) {
+      // the front (−z, angle −π/2) is the draw-hole side
+      const a = (i / S) * Math.PI * 2;
+      const r = R(t) * (j === 0 || j === C ? 1 : 0.96 + 0.08 * rnd(i * 5 + j * 11));
+      b.pos.push(Math.cos(a) * r, y, Math.sin(a) * r);
+      const front = Math.max(0, -Math.sin(a));
+      const soot = front ** 6 * Math.max(0, 1 - Math.abs(t - 0.55) * 1.6);
+      const c = (j % 2 === 0 ? MORTAR : KILN_STONE).map((v) => v * (0.85 + 0.3 * rnd(i * 13 + j * 7)));
+      b.col.push(...c.map((v, k) => v * (1 - soot) + SOOT[k]! * soot));
+    }
+  }
+  for (let j = 0; j < C; j++) for (let i = 0; i < S; i++) {
+    const a = base + j * S + i, bb = base + j * S + ((i + 1) % S), c = a + S, d = bb + S;
+    b.idx.push(a, c, bb, bb, c, d);
+  }
+  // the courses as proud stones: a few rough chunks bulging from the wall
+  for (let k = 0; k < 34; k++) {
+    const t = rnd(k * 3 + 50), a = rnd(k * 3 + 51) * Math.PI * 2;
+    if (-Math.sin(a) > 0.8 && t < 0.45) continue; // keep the arch clear
+    const r = R(t) + 0.02;
+    chunk(b, [Math.cos(a) * r, t * H, Math.sin(a) * r], 0.18 + 0.1 * rnd(k), KILN_STONE, k + 300);
+  }
+  // the pot: a dark disc just inside the top, the rim of bigger stones round it
+  const top = b.pos.length / 3;
+  b.pos.push(0, H - 0.35, 0);
+  b.col.push(...SOOT);
+  for (let i = 0; i < S; i++) {
+    const a = (i / S) * Math.PI * 2;
+    b.pos.push(Math.cos(a) * r1 * 0.98, H - 0.12, Math.sin(a) * r1 * 0.98);
+    b.col.push(...SOOT.map((v) => v * 2));
+  }
+  for (let i = 0; i < S; i++) b.idx.push(top, top + 1 + ((i + 1) % S), top + 1 + i);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + 0.2;
+    chunk(b, [Math.cos(a) * r1, H - 0.02, Math.sin(a) * r1], 0.26, KILN_STONE, 400 + i);
+  }
+  // the draw-hole: a black arch on the front, a little proud of the wall, under a lintel stone
+  const zf = -(R(archH / H * 0.5) + 0.04);
+  const arch = b.pos.length / 3;
+  b.pos.push(0, -0.05, zf);
+  b.col.push(...SOOT.map((v) => v * 0.5));
+  const AN = 10;
+  for (let i = 0; i <= AN; i++) {
+    const u = i / AN, a = Math.PI * u;
+    const x = -Math.cos(a) * archW / 2, y = archH - archW / 2 + Math.sin(a) * archW / 2;
+    b.pos.push(x, y, zf - 0.02);
+    b.col.push(...SOOT.map((v) => v * 0.5));
+  }
+  b.pos.push(-archW / 2, -0.05, zf, archW / 2, -0.05, zf);
+  b.col.push(...SOOT.map((v) => v * 0.5), ...SOOT.map((v) => v * 0.5));
+  const bl = arch + AN + 2, br = arch + AN + 3;
+  // the fan from the bottom centre over the arch, then the two legs
+  for (let i = 0; i < AN; i++) b.idx.push(arch, arch + 1 + i, arch + 2 + i);
+  b.idx.push(arch, bl, arch + 1, arch, arch + 1 + AN, br);
+  box(b, [0, archH + 0.18, zf + 0.12], [archW + 0.7, 0.32, 0.45], 0, KILN_STONE.map((v) => v * 1.15), 77);
+  return done(b);
+}
+
+/** Q2: the heap of burnt lime: white lumps in a low pile, a few grey unburnt stones among them. */
+export function limeHeapGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  for (let k = 0; k < 30; k++) {
+    const a = rnd(k * 3 + 600) * Math.PI * 2, t = rnd(k * 3 + 601);
+    const r = 1.3 * Math.sqrt(t);
+    chunk(b, [Math.cos(a) * r, Math.max(0, 0.65 * (1 - r / 1.4)) + 0.05, Math.sin(a) * r * 0.8], 0.14 + 0.14 * rnd(k + 602), k % 6 === 0 ? FRESH : LIME, k + 600);
+  }
+  return done(b);
+}
+
+/** Q2: brushwood for the kiln: bundles (faggots) of twigs tied in the middle, piled crosswise. */
+export function brushGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  for (let n = 0; n < 7; n++) {
+    const row = n < 4 ? 0 : 1, i = row === 0 ? n : n - 4;
+    const cx = -1.05 + i * 0.7 + row * 0.35, cy = 0.22 + row * 0.38, yaw = (rnd(n + 700) - 0.5) * 0.25;
+    for (let k = 0; k < 9; k++) {
+      const ox = (rnd(n * 17 + k) - 0.5) * 0.36, oy = (rnd(n * 19 + k) - 0.5) * 0.3, spread = 0.12 + 0.1 * rnd(n * 23 + k);
+      const l = 1.6;
+      tube(b, [cx + ox * 0.5, cy + oy * 0.5, -l / 2], [cx + ox * (1 + spread * 4), cy + oy * (1 + spread * 3), l / 2 + yaw], 0.025, 0.012, 3, 1, () => TWIG.map((v) => v * (0.8 + 0.4 * rnd(n * 29 + k))), false);
+    }
+    tube(b, [cx - 0.2, cy, 0], [cx + 0.2, cy, 0], 0.17, 0.17, 6, 1, () => ROPE, false);
+  }
   return done(b);
 }

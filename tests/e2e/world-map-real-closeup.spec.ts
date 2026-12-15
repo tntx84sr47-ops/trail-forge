@@ -34,7 +34,7 @@ async function zoomTo4(page: any, cdp: any) {
   expect(await page.locator('#mapZoom').textContent()).toBe('🔍+'); // one more step on v2
   await tap(cdp, { x: zb.x + zb.width / 2, y: zb.y + zb.height / 2 });
   await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.zoom === '4', null, { timeout: 5_000 });
-  expect(await page.locator('#mapZoom').textContent()).toBe('🔍−');
+  expect(await page.locator('#mapZoom').textContent()).toBe('🔍+'); // MAP-REAL-19: one more step, ×8 «home»
   await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.reliefWin === '1', null, { timeout: 180_000, polling: 250 });
   await page.waitForTimeout(800);
 }
@@ -75,6 +75,9 @@ test('MAP-REAL-14: ×4 close-up round you with its own relief, at camp and in th
   console.log('MAP-REAL-14 meadow', await page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.close));
   await page.screenshot({ path: 'docs/shots/world-map-real-closeup-meadow-956x440.png' });
   const zb = (await page.locator('#mapZoom').boundingBox())!;
+  await tap(cdp, { x: zb.x + zb.width / 2, y: zb.y + zb.height / 2 });
+  await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.zoom === '8', null, { timeout: 5_000 }); // MAP-REAL-19
+  expect(await page.locator('#mapZoom').textContent()).toBe('🔍−');
   await tap(cdp, { x: zb.x + zb.width / 2, y: zb.y + zb.height / 2 });
   await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.zoom === '1', null, { timeout: 5_000 });
   expect(await page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.close)).toBe('');

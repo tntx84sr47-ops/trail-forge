@@ -5,7 +5,8 @@
  * benches) with its trodden floor of stone dust in front, a spoil heap of rubble off to one side, squared blocks
  * stacked ready, a sledge with a block on it for hauling, and shear legs (three poles lashed at the top) with a
  * block hanging from the rope. Q1: the quarries, one per village where the ground allows (two for the Ridge
- * village, which lives on stone). Deterministic per world (seed, village id); decorative only: no collision,
+ * village, which lives on stone). Q2: beside each face a lime kiln — a squat tower of rubble stone with its arched
+ * draw-hole, firing (smoke, a glow at night) or cold, a heap of burnt white lime and brushwood for the fire. Deterministic per world (seed, village id); decorative only: no collision,
  * nothing saved.
  *
  * Frame of a quarry (partAt from woodcraft-model): the origin is the foot of the face, +z points up the slope into the
@@ -51,6 +52,12 @@ export const QUARRY = {
   blocks: { x: -4.2, z: -3.6 },
   sledge: { x: -1.2, z: -6.2 },
   legs: { x: 2.6, z: -2.4 },
+  /** Q2: the lime kiln beside the face (its draw-hole looking down the floor, −z), its heap of burnt lime and its
+   * brushwood; `burning` of them are firing now (smoke by day, a glow at the draw-hole and the pot at night). */
+  kiln: { x: -11.8, z: -1.2 },
+  lime: { x: -9.2, z: -4.6 },
+  brush: { x: -14.6, z: -4.4 },
+  burning: 0.7,
   /** Drawn within this many metres of the camera, per graphics quality (0 = off): a quarry face is big. */
   reach: { low: 0, medium: 170, high: 240, ultra: 300 } as Readonly<Record<string, number>>,
 } as const;
@@ -66,6 +73,8 @@ export interface Quarry {
   faceH: number;
   /** 0..1: variation (stone tint, the stack, the spoil) */
   tint: number;
+  /** Q2: its lime kiln is firing */
+  burning: boolean;
 }
 
 function hash01(a: number, b: number, c: number): number {
@@ -88,6 +97,7 @@ const deg = (rise: number, run: number): number => (Math.atan(rise / run) * 180)
 export const FLOOR_PARTS: readonly (readonly [number, number])[] = [
   [0, -2], [-QUARRY.width * 0.35, -2], [QUARRY.width * 0.35, -2], [0, -QUARRY.floorD],
   [QUARRY.spoil.x, QUARRY.spoil.z], [QUARRY.blocks.x, QUARRY.blocks.z], [QUARRY.sledge.x, QUARRY.sledge.z], [QUARRY.legs.x, QUARRY.legs.z],
+  [QUARRY.kiln.x, QUARRY.kiln.z], [QUARRY.lime.x, QUARRY.lime.z], [QUARRY.brush.x, QUARRY.brush.z],
 ];
 
 /**
@@ -143,7 +153,7 @@ export function quarries(env: WoodEnv, seed: number, trees?: TreeIndex, avoid: r
         if (trees.near(c.x, c.z, QUARRY.clearR).length) continue;
       }
       const tint = H(4);
-      out.push({ village: v.id, x, z, yaw, faceH: QUARRY.faceH[0] + (QUARRY.faceH[1] - QUARRY.faceH[0]) * tint, tint });
+      out.push({ village: v.id, x, z, yaw, faceH: QUARRY.faceH[0] + (QUARRY.faceH[1] - QUARRY.faceH[0]) * tint, tint, burning: H(5) < QUARRY.burning });
       got++;
     }
   }
