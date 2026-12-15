@@ -5680,3 +5680,25 @@ S-04d07e7	S-04d07e7	2026-12-15	COMBAT	coord/HANDOFF.md:3523	breath sound: none �
 S-2276e96	S-2276e96	2026-12-15	COMBAT	coord/HANDOFF.md:3523	a wet coat could darken the creature tint while wet (mobs lane shader)
 S-1a1ceee	S-1a1ceee	2026-12-15	COMBAT	coord/HANDOFF.md:3523	a puff on a calm success (a sigh) in the cold
 S-fe57ad8	S-fe57ad8	2026-12-15	COMBAT	coord/HANDOFF.md:3523	breath shown in the lair card art at dawn
+S-be19350	S-be19350	2026-12-15	LIVEOPS	coord/HANDOFF.md:3524	GX-LIFE: dragonflies over the pools on warm afternoons
+S-eabfee5	S-eabfee5	2026-12-15	LIVEOPS	coord/HANDOFF.md:3524	WORLD: a plank boardwalk across the widest marsh (boardwalk art exists in places-art)
+S-208fe67	S-208fe67	2026-12-15	LIVEOPS	coord/HANDOFF.md:3524	ITEMS: cotton grass as a fibre gather (real tinder)
+S-c76c761	S-c76c761	2026-12-15	LIVEOPS	coord/HANDOFF.md:3526	H2 (mine, next): dry gullies of stones and gravel down the fall line
+S-c138a26	S-c138a26	2026-12-15	LIVEOPS	coord/HANDOFF.md:3526	WORLD: the grass mask (FEEDBACK) would let the tracks thin the grass instead of tinting under it
+S-07e7c42	S-07e7c42	2026-12-15	LIVEOPS	coord/HANDOFF.md:3526	GX-LIFE: sheep grazing on the terracettes in the Meadow and the Wild
+S-a13abed	S-a13abed	2026-12-15	WORLD	coord/HANDOFF.md:3527	a «⌖ back to me» chip on a slid close-up
+S-8eb6a07	S-8eb6a07	2026-12-15	WORLD	coord/HANDOFF.md:3527	pinch between the zoom steps
+S-d76f5f1	S-d76f5f1	2026-12-15	WORLD	coord/HANDOFF.md:3527	village names on the close-up placed beside the houses, not over them
+S-57b4acf	S-57b4acf	2026-12-15	WORLD	coord/HANDOFF.md:3527	quest / 🎯 marks on the close-up drawn smaller so they cover less of the village
+S-cfeb988	S-cfeb988	2026-12-15	WORLD	coord/HANDOFF.md:3527	the same close-up for the v1 family map
+S-ce97b25	S-ce97b25	2026-12-15	LIVEOPS	coord/HANDOFF.md:3528	after rain, a thin trickle of water in the gullies (reuse the RIVERBANKS ribbon shader)
+S-29d6e21	S-29d6e21	2026-12-15	LIVEOPS	coord/HANDOFF.md:3528	gather small stones from gully beds
+S-855b05d	S-855b05d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3528	a gully as a natural path to the valley for the child mode
+S-73ec42e	S-73ec42e	2026-12-15	LIVEOPS	coord/HANDOFF.md:3528	erosion of the bed after heavy weather (seasonal re-roll)
+S-3eb1d0a	S-3eb1d0a	2026-12-15	LIVEOPS	coord/HANDOFF.md:3528	gully lips as hides for deer in WILDSIGNS
+S-29d3f71	S-29d3f71	2026-12-15	LIVEOPS	coord/HANDOFF.md:3530	1) a vitest per-test time budget warning (e.g. reporter flag at > 10 s) in check:fast so slow tests are caught before CI
+S-768fa8a	S-768fa8a	2026-12-15	LIVEOPS	coord/HANDOFF.md:3532	S2: silvery wormwood, ground-squirrel mounds, thorn-scrub islands (claimed)
+S-8e41503	S-8e41503	2026-12-15	LIVEOPS	coord/HANDOFF.md:3532	let trampling (windU.tramp) flatten the feather grass like the meadow grass
+S-2c704ee	S-2c704ee	2026-12-15	LIVEOPS	coord/HANDOFF.md:3532	a soft «swish» when the hero walks through it (realistic recorded sound, new sound rule)
+S-ca78a4c	S-ca78a4c	2026-12-15	LIVEOPS	coord/HANDOFF.md:3532	seasonal colour: green in spring, silver in summer, straw in autumn
+S-781a39e	S-781a39e	2026-12-15	LIVEOPS	coord/HANDOFF.md:3532	horses graze at the edge of the stands
