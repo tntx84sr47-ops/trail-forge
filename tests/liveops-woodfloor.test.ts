@@ -34,7 +34,7 @@ describe('GFX-WOODFLOOR W1–W2: the forest floor under the v2 woods', () => {
       for (const i of items) {
         expect(env.ok(i.x, i.z)).toBe(true);
         expect(Math.hypot(i.x - env.camp.x, i.z - env.camp.z)).toBeGreaterThanOrEqual(FLOOR.campClear);
-        for (const k of env.keep!) expect(Math.hypot(k.x - i.x, k.z - i.z)).toBeGreaterThanOrEqual(k.r);
+        expect(env.keep!.some((k) => Math.hypot(k.x - i.x, k.z - i.z) < k.r)).toBe(false);
         expect(i.s).toBeGreaterThan(0.7);
         expect(i.s).toBeLessThan(1.3);
       }
