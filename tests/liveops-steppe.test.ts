@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { EXTRA, STEPPE, WAVE, cellClumps, cellExtras, colonyAt, cellsAround, plumeLean, slopeDeg, standAt, steppeGround, steppeOn, waveAt } from '../client/src/render/steppe-model.ts';
+import { EXTRA, FAR, STEPPE, farBuilder, farCover, farGrid, WAVE, cellClumps, cellExtras, colonyAt, cellsAround, plumeLean, slopeDeg, standAt, steppeGround, steppeOn, waveAt } from '../client/src/render/steppe-model.ts';
 import type { Extra } from '../client/src/render/steppe-model.ts';
 import { steppeEnv } from '../client/src/render/steppe-env.ts';
 
@@ -118,4 +118,25 @@ describe('GFX-STEPPE S2: wormwood, ground-squirrel mounds, thorn scrub', () => {
       expect(cellExtras(e, s, 7, -3)).toEqual(cellExtras(e, s, 7, -3));
     });
   }
+});
+
+describe('GFX-STEPPE S3: the far grass sea', () => {
+  it('covers only steppe ground with the stand field; built in slices equals built at once', () => {
+    const wild = { height: () => 2, ok: () => true, density: () => 0, region: () => 'wild', camp: { x: 1e6, z: 0 } };
+    const g = farGrid(wild, 9);
+    expect(g.n).toBe(Math.floor((FAR.half * 2) / FAR.step) + 1);
+    expect(g.quads.length).toBeGreaterThan(1000);
+    expect(g.quads.length).toBeLessThan((g.n - 1) ** 2);
+    for (let i = 0; i < g.cover.length; i += 97) {
+      const x = -FAR.half + (i % g.n) * FAR.step, z = -FAR.half + Math.floor(i / g.n) * FAR.step;
+      expect(g.cover[i]).toBeCloseTo(standAt(9, x, z), 5);
+    }
+    const b = farBuilder(wild, 9);
+    let steps = 0;
+    while (!b.step(16)) steps++;
+    expect(steps).toBeGreaterThan(10);
+    expect(b.result().quads).toEqual(g.quads);
+    expect(farGrid({ ...wild, region: () => 'forest' }, 9).quads.length).toBe(0);
+    expect(farCover({ ...wild, density: () => 0.9 }, 9, 10, 10)).toBe(0);
+  });
 });

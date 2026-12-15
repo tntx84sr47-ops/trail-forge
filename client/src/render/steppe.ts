@@ -6,11 +6,13 @@
  * downwind, and waves (steppe-model waveAt) roll across the stands: each crest presses the plumes further down and turns
  * their silver to the light. Full clumps within STEPPE.near m, light 6-stem ones beyond: 2 draws. S2: silvery wormwood in
  * the gaps of the stands, ground-squirrel colonies (mounds of fresh spoil, each with its burrow) and islands of thorn
- * scrub (dark crowns speckled with haws), on a coarser grid: 3 more draws. Off on Low graphics and battery saver. ?steppe=0 off.
+ * scrub (dark crowns speckled with haws), on a coarser grid: 3 more draws. S3: the far grass
+ * sea — one draped mesh over the whole plain, coloured by the same stand field, that fades in where the clumps end and
+ * carries the same rolling waves as light running over it (1 draw, built a few rows per frame after the world loads). Off on Low graphics and battery saver. ?steppe=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
-import { EXTRA_KINDS, STEPPE, WAVE, cellClumps, cellExtras, cellsAround, extraCellsAround, steppeOn, type Clump, type Extra, type ExtraKind, type SteppeEnv } from './steppe-model.ts';
+import { EXTRA_KINDS, FAR, STEPPE, farBuilder, WAVE, cellClumps, cellExtras, cellsAround, extraCellsAround, steppeOn, type Clump, type Extra, type ExtraKind, type SteppeEnv } from './steppe-model.ts';
 import { steppeEnv } from './steppe-env.ts';
 import { bushGeometry, clumpGeometry, clumpTint, extraTint, moundGeometry, wormwoodGeometry } from './steppe-art.ts';
 import { fx } from './fx.ts';
@@ -28,6 +30,8 @@ export class Steppe {
   /** For specs (window.__tfSteppe). */
   readonly info = {
     on: true, reach: 0, clumps: 0, hidden: false, refills: 0,
+    /** S3: grid squares of the far grass sea (0 until it is built). */
+    farQuads: 0,
     /** S2: drawn counts per kind. */
     extras: {} as Partial<Record<ExtraKind, number>>,
     /** For specs: the S2 things of the coarse cells within `r` m of (x, z). */
@@ -54,6 +58,11 @@ export class Steppe {
   private readonly cells = new Map<string, Clump[]>();
   private readonly extraCells = new Map<string, Extra[]>();
   private readonly extraMeshes = new Map<ExtraKind, THREE.InstancedMesh>();
+  /** S3: the far grass sea, built a few rows per frame after a world loads. */
+  private farMesh: THREE.Mesh | null = null;
+  private farBuild: ReturnType<typeof farBuilder> | null = null;
+  private readonly farMat: THREE.MeshStandardMaterial;
+  private readonly farU = { cam: { value: new THREE.Vector4(0, 0, 0, 0) } };
   private env: SteppeEnv | null = null;
   private seed = 0;
   private key = '';
@@ -64,6 +73,32 @@ export class Steppe {
   constructor(scene: THREE.Scene, search: string) {
     this.info.on = steppeOn(search);
     this.root.name = 'tf-steppe';
+    this.farMat = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+    this.farMat.onBeforeCompile = (sh) => {
+      Object.assign(sh.uniforms, { uTfCam: this.farU.cam, uTfTime: fx.time, uTfWind: windU.dir, uTfStr: windU.str, uTfSway: windU.sway });
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vTfFw;').replace('#include <project_vertex>', '#include <project_vertex>\nvTfFw = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', `#include <common>
+varying vec3 vTfFw;
+uniform vec4 uTfCam;
+uniform float uTfTime;
+uniform vec2 uTfWind;
+uniform float uTfStr;
+uniform float uTfSway;`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+  {
+    // the same waves as the near clumps (steppe-model waveAt): far off they read as light running over the grass
+    vec2 d = normalize(uTfWind + vec2(1e-4, 0.0));
+    float along = dot(vTfFw.xz, d), across = -vTfFw.x * d.y + vTfFw.z * d.x;
+    float ph = along * ${WAVE.k.toFixed(4)} - uTfTime * ${WAVE.k.toFixed(4)} * (${WAVE.speed.toFixed(3)} + ${WAVE.speedPerStr.toFixed(3)} * uTfStr) + ${WAVE.crossAmp.toFixed(3)} * sin(across * ${WAVE.crossK.toFixed(4)});
+    float s = 0.5 + 0.5 * sin(ph);
+    diffuseColor.rgb *= 1.0 + 0.35 * s * s * s * uTfSway;
+    // only beyond where the clumps end
+    float dist = distance(vTfFw.xz, uTfCam.xz);
+    diffuseColor.a *= smoothstep(uTfCam.w - ${FAR.fadeIn.toFixed(1)}, uTfCam.w, dist);
+  }`);
+    };
+    this.farMat.customProgramCacheKey = () => 'tf-steppe-far';
     if (!this.info.on) return;
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85, metalness: 0, side: THREE.DoubleSide });
     mat.onBeforeCompile = (sh) => {
@@ -147,11 +182,19 @@ varying float vTfSheen;`)
       this.cells.clear();
       this.extraCells.clear();
       this.last.reach = -1;
+      if (this.farMesh) { this.root.remove(this.farMesh); this.farMesh.geometry.dispose(); this.farMesh = null; }
+      this.info.farQuads = 0;
+      this.farBuild = this.env ? farBuilder(this.env, st.seed) : null;
     }
     const reach = this.env && !st.batterySaver && !this.info.hidden ? STEPPE.reach[st.quality] ?? 0 : 0;
     this.root.visible = reach > 0;
     this.info.reach = reach;
     if (!reach || !this.env) return;
+    if (this.farBuild && this.farBuild.step(16)) {
+      this.buildFar(game, this.farBuild.result());
+      this.farBuild = null;
+    }
+    this.farU.cam.value.set(cam.x, 0, cam.z, reach);
     if (reach === this.last.reach && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < MOVE_M) return;
     this.last = { x: cam.x, z: cam.z, reach };
     this.refill(game, cam, reach);
@@ -166,6 +209,43 @@ varying float vTfSheen;`)
       this.cells.set(k, it);
     }
     return it;
+  }
+
+  private buildFar(game: Game, g: { n: number; cover: Float32Array; quads: number[] }): void {
+    const pos: number[] = [], col: number[] = [], idx: number[] = [];
+    const map = new Map<number, number>();
+    const green = [0.07, 0.085, 0.035], silver = [0.2, 0.21, 0.15];
+    const vert = (a: number): number => {
+      let v = map.get(a);
+      if (v !== undefined) return v;
+      const i = a % g.n, j = Math.floor(a / g.n);
+      const x = -FAR.half + i * FAR.step, z = -FAR.half + j * FAR.step;
+      const c = g.cover[a]!;
+      v = pos.length / 3;
+      pos.push(x, game.heightAt(x, z) + 0.15, z);
+      const t = Math.min(1, c * 1.3);
+      col.push(green[0]! + (silver[0]! - green[0]!) * t, green[1]! + (silver[1]! - green[1]!) * t, green[2]! + (silver[2]! - green[2]!) * t, Math.min(0.85, c * 1.4));
+      map.set(a, v);
+      return v;
+    };
+    for (const a of g.quads) {
+      const p = vert(a), q = vert(a + 1), r = vert(a + g.n), u = vert(a + g.n + 1);
+      idx.push(p, r, q, q, r, u);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    geo.computeBoundingSphere();
+    const m = new THREE.Mesh(geo, this.farMat);
+    m.name = 'tf-steppe-far';
+    m.receiveShadow = true;
+    m.renderOrder = -1;
+    m.raycast = () => undefined;
+    this.farMesh = m;
+    this.root.add(m);
+    this.info.farQuads = g.quads.length;
   }
 
   private extraItems(cx: number, cz: number, seed: number): Extra[] {

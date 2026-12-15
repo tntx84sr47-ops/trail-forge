@@ -10,7 +10,7 @@ const VP = { width: 956, height: 440 };
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type EX = { kind: 'wormwood' | 'mound' | 'bush'; x: number; z: number; s: number };
-type SI = { on: boolean; reach: number; clumps: number; extras: Record<string, number>; find(x: number, z: number, r: number): { x: number; z: number; n: number } | null; near(x: number, z: number, r: number): EX[] };
+type SI = { on: boolean; reach: number; clumps: number; farQuads: number; extras: Record<string, number>; find(x: number, z: number, r: number): { x: number; z: number; n: number } | null; near(x: number, z: number, r: number): EX[] };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -105,6 +105,26 @@ test('GFX-STEPPE S2: thorn-scrub islands, wormwood and a ground-squirrel colony'
   await page.waitForTimeout(4000);
   expect((await info(page)).extras.mound ?? 0).toBeGreaterThan(0);
   await page.screenshot({ path: 'docs/shots/liveops-steppe-squirrel-mound-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-STEPPE S3: the far grass sea over the plain', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  let best: { x: number; z: number; n: number } | null = null;
+  for (const [x, z] of [[300, 200], [-200, 350], [450, -150], [250, -350]] as const) {
+    const f = await find(page, x, z, 90);
+    if (f && (!best || f.n > best.n)) best = f;
+  }
+  const b = best!;
+  const y = await hAt(page, b.x, b.z);
+  await look(page, [b.x, b.z], 4, [b.x + 120, y, b.z + 80]);
+  await page.waitForFunction(() => (window as unknown as { __tfSteppe: SI }).__tfSteppe.farQuads > 0, null, { timeout: 60_000 });
+  expect(await page.evaluate(() => (window as unknown as { __tfSteppe: SI }).__tfSteppe.farQuads)).toBeGreaterThan(3000);
+  await look(page, [b.x, b.z], 4, [b.x + 120, y, b.z + 80]);
+  await page.waitForTimeout(4000);
+  await page.screenshot({ path: 'docs/shots/liveops-steppe-grass-sea-956x440.png' });
   expect(errors).toEqual([]);
   await browser.close();
 });
