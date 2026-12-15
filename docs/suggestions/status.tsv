@@ -732,3 +732,4 @@ date	id	status	by	target	note
 2026-12-15	FIGHT-COLORS	claimed	claude5	COMBAT	fight sites ringed in the colour of the family member who met them (map, minimap, card dot); a site whose creature is still nearby pulses amber
 2026-12-15	FIGHT-COLORS	done	COMBAT		member-colour ring + live pulse on fight sites; card dot
 2026-12-15	SURFACE-KICK	claimed	claude5	COMBAT	footfalls, ground blows and running mobs kick up the ground they are on: water spray + ring, snow powder, mud clods (and no dust in rain), dust + grit on dry ground
+2026-12-15	SURFACE-KICK	done	COMBAT		footfalls / blows / running mobs kick up their ground: spray+ring, snow powder, mud clods, dust+grit

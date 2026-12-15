@@ -443,6 +443,7 @@ S-8ab1a79	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	give child rigs
 S-8fcd351	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Marta's table is the natural spot for the family picnic scene (story lane)		player family recent		coord/HANDOFF.md:3448
 S-9320720	P2	6	work	COMBAT	open		1	2026-12-15	2026-12-15	LIVEOPS	QUEST/story lane: «find the beavers' house» as a calm Family discovery		player family recent		coord/HANDOFF.md:3504
 S-98e94df	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	The map screen could draw a tiny icon per landmark (map owner; placeSpots() is pure)		player owner recent		coord/HANDOFF.md:3448
+S-c6d05f7	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	Quests: «follow the deer path to the water» as a kid task		player family recent		coord/HANDOFF.md:3511
 S-e9d7917	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: make the jetty deck walkable (like the ferry piers) so a child can fish from its end		player family recent		coord/HANDOFF.md:3448
 S-eb8f7dd	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	The minimap could draw the walls as thin grey lines (map owner)		player owner recent		coord/HANDOFF.md:3463
 S-12a3861	P2	6	work	COMBAT	open		3	2026-12-14	2026-12-14	COMBAT	dungeon doors could get the same per-boss dressing (8 doors)		player x3 recent		coord/HANDOFF.md:3356 coord/HANDOFF.md:3361 coord/HANDOFF.md:3363
@@ -549,7 +550,7 @@ S-19f36c5	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	phone measurement no
 S-1a6b543	P2	6	work	ART	open		1	2026-12-10	2026-12-10	LEAD	one reference sheet for father, Jacqueline, Adam in ONE style, approved by Viktor before any model work		player owner recent		coord/HANDOFF.md:3132
 S-1fe07cd	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	WORLD	a toddler 💧 badge on the 🗺️ button when thirsty		player family recent		coord/HANDOFF.md:3072
 S-254d7ae	P2	6	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD-int	one matched Lakeside replay on the iPhone before calling REAL-1 P0 accepted		player phone recent		coord/HANDOFF.md:3135
-S-276b12f	P2	6	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	if the owner wants forest above 40, a per-tier shadow-caster cull for small foliage is the one untested lever		player owner recent		coord/HANDOFF.md:2935
+S-276b12f	P3	6	work	WORLD	open		1	2026-12-10	2026-12-10	LEAD	if the owner wants forest above 40, a per-tier shadow-caster cull for small foliage is the one untested lever		player owner recent		coord/HANDOFF.md:2935
 S-2b0200c	P3	6	work	LEAD	open		3	2026-12-10	2026-12-10	COMBAT	the same arc on the left-thumb Fire (fire2)		player x3 recent		coord/HANDOFF.md:2965 coord/HANDOFF.md:2979 coord/HANDOFF.md:2980
 S-2e1101b	-	6	work	LIVEOPS	done	claude5-liveops	1	2026-12-10	2026-12-10	LIVEOPS	/health could keep a 24 h count of busy minutes so the owner sees how often families hit it		player owner recent	/health busyMin24h: minutes of the last 24 h in which a live room ran with a hub step gap > 150 ms (the phones' «Сервер перегружен» threshold), numbers only — server/world/hub-vitals.ts	coord/HANDOFF.md:3025
 S-32ae847	-	6	work	LEAD	done	WORLD	1	2026-12-10	2026-12-10	WORLD	a soft 'tap me' dotted underline on short names for readers	0b53a4f4 WORLD W74: toddler map 🐴 at the stables, dotted underline under tappable short	player phone recent	claude3 W74: dotted underline under tappable short names on the kid map (map-v2.ts)	coord/HANDOFF.md:2990
@@ -987,17 +988,20 @@ S-43ae989	P3	5	work	COMBAT	open		2	2026-12-15	2026-12-15	COMBAT	the minimap tick
 S-47d0c9a	P3	5	work	WORLD	open		2	2026-12-15	2026-12-15	ITEMS/GFX	WORLD/LEAD: the cart's wheels are merged into the build mesh and do not turn when towed — a separate wheel pair spinning by distance would sell the motion		player x2 recent		coord/HANDOFF.md:3428 coord/HANDOFF.md:3429
 S-50f048f	P3	5	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	dust puff timed with the mark appearing		player x2 recent		coord/HANDOFF.md:3445 coord/HANDOFF.md:3450
 S-5648459	P3	5	work	WORLD	open		2	2026-12-15	2026-12-15	ITEMS/GFX	a caravan's horse could wear the HORSE-2 tack art (pack saddle) instead of the legacy saddle		player x2 recent		coord/HANDOFF.md:3409 coord/HANDOFF.md:3410
+S-570003b	P3	5	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	puddle splash when a creature crosses WORLD's rain puddles		player x2 recent		coord/HANDOFF.md:3511 coord/HANDOFF.md:3513
 S-593ef85	P3	5	work	WORLD	open		2	2026-12-15	2026-12-15	COMBAT	the journal lists today's calmed creatures with a map link		player x2 recent		coord/HANDOFF.md:3489 coord/HANDOFF.md:3490
 S-5da9ff7	P3	5	work	LEAD	open		2	2026-12-15	2026-12-15	ITEMS/GFX	a greeting / "trade?" bubble when the player walks up to one (UI lane)		player x2 recent		coord/HANDOFF.md:3409 coord/HANDOFF.md:3410
 S-5e75fd9	P3	5	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	the burst could leave the first flowers growing in during its 4 s (scale-in instead of popping in)		player x2 recent		coord/HANDOFF.md:3394 coord/HANDOFF.md:3395
 S-65ca039	P3	5	work	COMBAT	open		2	2026-12-15	2026-12-15	COMBAT	Hardcore: blood-free «scuffed» marks where a fight was		player x2 recent		coord/HANDOFF.md:3422 coord/HANDOFF.md:3426
 S-708de19	P3	5	work	ITEMS	open		2	2026-12-15	2026-12-15	ITEMS/GFX	village carts in the market yards with their stock		player x2 recent		coord/HANDOFF.md:3428 coord/HANDOFF.md:3429
+S-7cb979f	P3	5	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	a slightly blue-grey tint for snow powder so it reads on white snow		player x2 recent		coord/HANDOFF.md:3511 coord/HANDOFF.md:3513
 S-8c81bf3	P3	5	work	COMBAT	open		2	2026-12-15	2026-12-15	COMBAT	a boss trail on the map that leads to its lair after rain		player x2 recent		coord/HANDOFF.md:3422 coord/HANDOFF.md:3426
 S-8e28cfe	P3	5	work	COMBAT	open		2	2026-12-15	2026-12-15	COMBAT	the map's lair card counts the fresh scars («a fight here 3 min ago»)		player x2 recent		coord/HANDOFF.md:3457 coord/HANDOFF.md:3460
 S-90629e9	P3	5	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	a «go look» arrow on the HUD after tapping a site		player x2 recent		coord/HANDOFF.md:3479 coord/HANDOFF.md:3480
 S-9126032	P3	5	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	a shadow leaper at night leaves long pounce scuffs (it flees by day)		player x2 recent		coord/HANDOFF.md:3457 coord/HANDOFF.md:3460
 S-96a0797	P3	5	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	a Crew arsonist's resin barrel leaves a sticky dark splash		player x2 recent		coord/HANDOFF.md:3457 coord/HANDOFF.md:3460
 S-9965729	P3	5	work	COMBAT	open		2	2026-12-15	2026-12-15	COMBAT	mob blows (touched boar charge) leave small scuffs too		player x2 recent		coord/HANDOFF.md:3445 coord/HANDOFF.md:3450
+S-9cfe29a	P3	5	work	WORLD	open		2	2026-12-15	2026-12-15	COMBAT	the hero and horse use the same kickPlan for their own landings and gallop		player x2 recent		coord/HANDOFF.md:3511 coord/HANDOFF.md:3513
 S-9fa59a1	P3	5	work	WORLD	open		2	2026-12-15	2026-12-15	COMBAT	the Squall's dead trees could creak (realistic existing wood-creak sample, audio lane) in storm		player x2 recent		coord/HANDOFF.md:3394 coord/HANDOFF.md:3395
 S-a9217d1	P3	5	work	WORLD	open		2	2026-12-15	2026-12-15	ITEMS/GFX	hoof-print trail of caravans in W87 tracks		player x2 recent		coord/HANDOFF.md:3409 coord/HANDOFF.md:3410
 S-ab90677	P3	5	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	a calmed lair's lanterns / glitter could stay at a soft idle level at night		player x2 recent		coord/HANDOFF.md:3394 coord/HANDOFF.md:3395
@@ -1011,6 +1015,7 @@ S-b9bcfdd	P3	5	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	Python King leaves
 S-bda36d6	P3	5	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	in rain the Breakwood leaves could fall faster and darker (wet)		player x2 recent		coord/HANDOFF.md:3394 coord/HANDOFF.md:3395
 S-d0182c8	P3	5	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	the firefly count could follow the season / temperature if WORLD adds one		player x2 recent		coord/HANDOFF.md:3405 coord/HANDOFF.md:3408
 S-d363e2c	P3	5	work	LEAD	open		2	2026-12-15	2026-12-15	ITEMS/GFX	longer caravans for big villages (2 horses in file)		player x2 recent		coord/HANDOFF.md:3409 coord/HANDOFF.md:3410
+S-d604a7d	P3	5	work	ART	open		2	2026-12-15	2026-12-15	COMBAT	one shared groundAt(x,z) read model owned by WORLD		player x2 recent		coord/HANDOFF.md:3511 coord/HANDOFF.md:3513
 S-f0718d2	P3	5	work	WORLD	open		2	2026-12-15	2026-12-15	COMBAT	a toast «Adam calmed a wolf near the lake» linked to the site		player x2 recent		coord/HANDOFF.md:3467 coord/HANDOFF.md:3470
 S-f5a6712	P3	5	work	WORLD	open		2	2026-12-15	2026-12-15	COMBAT	a site with «Still nearby!» pulses amber on the map		player x2 recent		coord/HANDOFF.md:3489 coord/HANDOFF.md:3490
 S-fc7cbc5	P3	5	work	ART	open		2	2026-12-15	2026-12-15	COMBAT	GFX-6 shader-hook audit should list the new per-material flower hook (run scripts/gfx-hooks-audit.mjs)		player x2 recent		coord/HANDOFF.md:3405 coord/HANDOFF.md:3408
@@ -1442,6 +1447,7 @@ S-3eb77fb	P3	4	work	AUDIO	open		1	2026-12-15	2026-12-15	LIVEOPS	Sound: a small s
 S-40b559e	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	the same crumbs on the v2 map		player recent		coord/HANDOFF.md:3440
 S-4486a3d	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	M2 next (mine): mist pooling in the low ground and a cloud cap on the Ridge	e89fa0fc GFX-MIST M2: mist pooled in the hollows and a cloud cap on the Ridge (#1740)	player recent		coord/HANDOFF.md:3496
 S-451f277	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	2 persistent visuals read state, not events		player recent		coord/HANDOFF.md:3502
+S-45e1f3f	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: mark trails faintly on the map at high zoom		player recent		coord/HANDOFF.md:3511
 S-47204ab	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	a short 'thud' settle: tools tip over once on landing instead of appearing flat		player recent		coord/HANDOFF.md:3492
 S-4948ca1	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	splash prints: the W90 mud prints could fill as little puddles too		player recent		coord/HANDOFF.md:3472
 S-49a90d0	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Fauna: pelicans gliding over Rosa's hide		player recent		coord/HANDOFF.md:3453
@@ -1484,7 +1490,8 @@ S-a3bcc1c	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	2 retire or wir
 S-a6fb997	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	GX-LIFE (#1548, Cursor): ants trickling over the anthills and a mole that pops up at dusk would bring these to life		player recent		coord/HANDOFF.md:3507
 S-a79d4eb	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: thin the grass where densityAt is high (the floor would read at once)		player recent		coord/HANDOFF.md:3474
 S-afc36e9	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: Greta's horses could graze inside the paddock (it is a 9 m circle at a pure spot)		player recent		coord/HANDOFF.md:3451
-S-b04124a	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	S3 next (mine): game trails from the woods down to the water		player recent		coord/HANDOFF.md:3507
+S-b04124a	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	S3 next (mine): game trails from the woods down to the water	8b69dbc3 GFX-WILDSIGNS S3: game trails from the woods down to the water (#1748)	player recent		coord/HANDOFF.md:3507
+S-b0e7dba	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	GX-LIFE: deer could actually walk these trails at dawn		player recent		coord/HANDOFF.md:3511
 S-bbdf855	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: in fog/rain the sky keeps its clear blue for a while after an instant weather change; a sky tint toward grey would match the cap		player recent		coord/HANDOFF.md:3500
 S-bee27b0	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the item tooltip panel could reuse dropLook for a 3D preview		player recent		coord/HANDOFF.md:3492
 S-bf72428	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	the minimap could mark the horse whose trust a member is building		player recent		coord/HANDOFF.md:3437
@@ -3980,6 +3987,7 @@ S-6cf9d6f	P3	-2	work	LEAD	open		4	2026-12-05	2026-12-05	Grok	earthworks preview	
 S-72b1e3f	P3	-2	work	LEAD	open		1	2026-12-05	2026-12-05	Grok	Lead G45 bag guest crash		player bug/save terse		coord/HANDOFF.md:257
 S-efa9357	P3	-2	work	LEAD	open		2	2026-12-05	2026-12-05	Grok	types.ts uid on family/exchangeOffer		player family terse x2		coord/HANDOFF.md:308 coord/HANDOFF.md:310
 S-5132dde	P3	-3	work	ART	open		2	2026-12-15	2026-12-15	LIVEOPS	Next big free GFX task		player terse x2 recent		coord/HANDOFF.md:3484 coord/HANDOFF.md:3491
+S-b48267a	P3	-3	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	leaves kicked up in autumn forests		player terse x2 recent		coord/HANDOFF.md:3511 coord/HANDOFF.md:3513
 S-cfdfdf8	P3	-3	work	WORLD	open		2	2026-12-14	2026-12-14	WORLD	gatherable v1 trees spawn preferring groves		player terse x2 recent		coord/HANDOFF.md:3430 coord/HANDOFF.md:3431
 S-a3131e7	P3	-3	work	LEAD	open		2	2026-12-10	2026-12-10	LEAD	sock marking on the sculpt legs		player terse x2 recent		coord/HANDOFF.md:2924 coord/HANDOFF.md:2940
 S-235726d	P3	-3	work	LEAD	open		2	2026-12-09	2026-12-09	LEAD	collision for the boulder/arch (WORLD)		player terse x2 recent		coord/HANDOFF.md:2904 coord/HANDOFF.md:2911
