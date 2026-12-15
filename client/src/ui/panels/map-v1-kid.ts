@@ -7,7 +7,9 @@
 import type { Game } from '@shared/index.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { frameView, type MapBox, type MapView } from '@shared/world/map-walk.ts';
-import { drawBuildings } from './map-buildings'; // MAP-REAL-17
+import { drawBuildings, drawPlayerBuilds, type BuildHit } from './map-buildings'; // MAP-REAL-17 (-18: the family's own builds)
+/** MAP-REAL-18: tap targets of the family's builds on the last drawn close-up (screen px). */
+export const kidV1Builds: { hits: BuildHit[] } = { hits: [] };
 
 /** The view of a v1 world: villages, camp and the lake with a margin (the whole ±800 play square is mostly empty). */
 export function kidV1View(g: Game): MapView {
@@ -121,6 +123,7 @@ function labelsV1(
     ctx.fillStyle = '#3d2a12';
     ctx.fillText(text, x, y);
   };
+  kidV1Builds.hits = plan ? drawPlayerBuilds(ctx, st.builds ?? [], X, Z, k, side) : []; // MAP-REAL-18: camp, walls, roofs under the village plan
   const drawn = plan ? drawBuildings(ctx, st.villages.flatMap((v) => v.buildings), X, Z, k) : 0; // MAP-REAL-17
   for (const v of st.villages) {
     const x = X(v.center.x);
