@@ -390,3 +390,14 @@ What cost time
 1. **A shared instanced-decal helper** (GFX): ring buffer, soft texture, per-instance fade, ground-normal tilt. Tracks, boss marks, scorch, puddles and leaves would all use it.
 2. **`__tf.simPause()` / `simStep(dt)` for e2e**: lets a spec freeze the sim while it stages a frame, instead of fighting the AI's preconditions.
 3. **The grass layer should take "flatten here" discs** (WORLD): marks, camps, tents and lairs could all press grass down. It is the biggest realism gap I see on v1 meadows.
+
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-15, session 015UK89S)
+
+- **GFX-15 (held tool quality/wear) shipped clean, and the "PR number first" order worked**: open the PR with the code commit, then write HANDOFF/TASKS with the real number in a second commit. No placeholder edit, no union duplicate, one merge-loop pass.
+- **The unit test caught a real rule I had wrong**: the game wears the *equipped* instance (`eq: 1`), not just any crafted axe in the bag. Reading `toolInstance` in shared/repair.ts and testing against it (instead of guessing from the UI) kept the look honest: an unequipped legendary axe does not paint the starter axe gold.
+- **The first close-up aimed at the hand origin**: the axe head hangs ~0.5 m below it, under the hotbar. Aiming at the tool's bounding-box centre fixed it. Same lesson as GFX-12: frame the object's bounds, not its pivot.
+- **The e2e needed a value from shared/ (itemMax)**: shared/ is outside the Vite root, so `import('/src/…')` cannot reach it directly. Re-exporting it from my client model (`heldMax`) was the portable fix; a hard-coded `/@fs/home/…` path would have broken on any other machine.
+
+1. **A test-only `/src/test-api.ts` (LEAD)** that re-exports the shared helpers specs need (itemMax, unitWeight, routeMetres…), so every lane stops adding one-off re-exports to its own modules.
+2. **`frameBounds(page, objectName)` in helpers/look.ts** (mine, next stage): a camera framing any named object by its world bounds. GFX-9…15 each wrote this by hand.
+3. **One material-tint helper for "condition"**: GFX-15's per-mesh copy + re-tint now applies to the held tool; worn gear, carts and buildings could share it. I am doing gear next (GFX-16) and will make the helper the shared part.
