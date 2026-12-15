@@ -49,9 +49,10 @@ export function drawMapStraw(
   Z: (z: number) => number,
   side: number,
   avoid: readonly Box[],
+  scale = 1, // MAP-REAL-16: smaller over the close-up's village plan
 ): Box[] {
   const st: St = g.state;
-  const r = Math.max(7, side / 60);
+  const r = Math.max(7, side / 60) * scale;
   const out: Box[] = [];
   strawHits = [];
   ctx.save();

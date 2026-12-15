@@ -395,7 +395,18 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   zoomBtn.style.whiteSpace = 'nowrap';
   zoomBtn.style.padding = '0';
   zoomBtn.style.font = '700 16px system-ui';
+  // MAP-REAL-16: «⌖ back to me» on a slid close-up
+  const meBtn = document.createElement('button');
+  meBtn.type = 'button';
+  meBtn.id = 'mapMe';
+  meBtn.style.cssText = close.style.cssText;
+  Object.assign(meBtn.style, { right: '120px', width: 'auto', padding: '0 12px', font: '700 14px system-ui', whiteSpace: 'nowrap', display: 'none' } satisfies Partial<CSSStyleDeclaration>);
+  const syncMeBtn = (): void => {
+    meBtn.textContent = L('⌖ Ко мне', '⌖ Back to me');
+    meBtn.style.display = zoom === 4 && closePan ? '' : 'none';
+  };
   const syncZoomBtn = () => {
+    syncMeBtn();
     const most = zoom >= maxZoom(); // MAP-REAL-14: v2 has a third step (×4 close-up)
     zoomBtn.textContent = most ? '🔍−' : '🔍+';
     zoomBtn.setAttribute('aria-label', most ? L('Уменьшить', 'Zoom out') : L('Приблизить', 'Zoom in'));
@@ -473,7 +484,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   const liveopsChip = document.createElement('div');
   liveopsChip.id = 'mapV2Liveops';
   liveopsChip.hidden = true;
-  frame.append(clip, title, seasonChip, liveopsChip, close, zoomBtn, toV1, toV2, goBtn, horseBtn, swimBtn, card); // W39: canvas inside its zoom clip
+  frame.append(clip, title, seasonChip, liveopsChip, close, zoomBtn, meBtn, toV1, toV2, goBtn, horseBtn, swimBtn, card); // W39: canvas inside its zoom clip
   layer.append(frame);
   root.append(layer);
 
@@ -802,6 +813,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     const shortVillages: string[] = []; // W72
     shortVillageHits = [];
+    const planDrop = (id: string, PZ: (z: number) => number, z0: number): number => { // MAP-REAL-16
+      const vs = st.villages.find((q) => q.id === id);
+      let d = 14;
+      for (const b of vs?.buildings ?? []) d = Math.max(d, PZ(b.z) - z0 + 3.5 * k + 9); // below the lowest roof
+      return Math.min(d, 60);
+    };
     const plan = zoom === 4 ? drawBuildings(ctx, st.villages.flatMap((v) => v.buildings), X, Z, k) : 0; // MAP-REAL-15: the close-up shows the real houses
     for (const v of w.villages) {
       const x = X(v.x);
@@ -820,23 +837,24 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.lineWidth = 1;
       ctx.strokeRect(x - 4 * q, z + q, 8 * q, 5 * q);
       const n = VILLAGE_NAME[v.id];
+      const ly = z + (plan ? planDrop(v.id, Z, z) : 14); // MAP-REAL-16: on the close-up the name sits below the houses
       ctx.fillStyle = '#3d2a14';
       let vl = n ? L(n[0], n[1]) : v.id;
       // W72 (S-1ef1cc7): on the kid map a village name that covers a region name, a dungeon arch, the pool or another
       // village (or runs off the edge) drops the word «village» — same spot, narrower, so never worse
       if (st.childMode) {
-        const fb = textBox(ctx, vl, x, z + 14);
+        const fb = textBox(ctx, vl, x, ly);
         const fw = fb.x1 - fb.x0;
         const crowd = [...boxes, ...regionBoxes, ...doors.map((d) => ({ x0: X(d.x) - 6, y0: Z(d.z) - 6, x1: X(d.x) + 6, y1: Z(d.z) + 6 }))];
         const sv = shortVillage(vl);
-        if (sv !== vl && (labelHits(x, z + 14, fw, fb.y1 - fb.y0, crowd) || fb.x0 < 1 || fb.x1 > side - 1)) {
-          shortVillageHits.push({ id: v.id, full: vl, x, y: z + 14, font: ctx.font, align: ctx.textAlign, box: textBox(ctx, sv, x, z + 14) });
+        if (sv !== vl && (labelHits(x, ly, fw, fb.y1 - fb.y0, crowd) || fb.x0 < 1 || fb.x1 > side - 1)) {
+          shortVillageHits.push({ id: v.id, full: vl, x, y: ly, font: ctx.font, align: ctx.textAlign, box: textBox(ctx, sv, x, ly) });
           vl = sv;
           shortVillages.push(v.id);
         }
       }
-      ctx.fillText(vl, x, z + 14);
-      boxes.push({ x0: x - 7, y0: z - 7, x1: x + 7, y1: z + 7 }, textBox(ctx, vl, x, z + 14)); // W52
+      ctx.fillText(vl, x, ly);
+      boxes.push({ x0: x - 7, y0: z - 7, x1: x + 7, y1: z + 7 }, textBox(ctx, vl, x, ly)); // W52
     }
     canvas.dataset.villageShort = shortVillages.join(','); // W72 QA
     ctx.fillStyle = '#e07b2a';
@@ -1065,7 +1083,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     frameAvoid = [...v2Boxes]; // W68
     { const fm = farmFor(g.state.seed, g.state.mapId, g.state.worldV).mill; if (fm) { const mr = Math.max(4, Math.min(7, k * 14)) + 2; frameAvoid.push({ x0: X(fm.x) - mr, y0: Z(fm.z) - mr, x1: X(fm.x) + mr, y1: Z(fm.z) + mr }); } } // MAP-REAL-11: marks keep off the mill symbol
     { const lh = placesFor(g.state).light; if (lh) { const r = lightR(side) * 1.4; frameAvoid.push({ x0: X(lh.x) - r, y0: Z(lh.z) - r * 1.3, x1: X(lh.x) + r, y1: Z(lh.z) + r }); } } // MAP-REAL-12: and off the lighthouse
-    frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // S-fbcf548: 🎯 straw targets
+    frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes], zoom === 4 ? 0.65 : 1)); // S-fbcf548: 🎯 straw targets (MAP-REAL-16: smaller on the close-up)
     frameAvoid.push(...drawMapLairs(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // ==== COMBAT ==== MAP-LAIRS boss lairs
     drawRegionPop(ctx); // W76 (S-9d9f295)
     if (goal) drawGoal(ctx, goal, X, Z, side, t);
@@ -1642,9 +1660,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const x = X(goal.x);
     const z = Z(goal.z);
     ctx.strokeStyle = '#d9a400';
-    ctx.lineWidth = 3;
+    const gs = zoom === 4 ? 0.6 : 1; // MAP-REAL-16: a smaller ring over a village plan
+    ctx.lineWidth = 3 * gs;
     ctx.beginPath();
-    ctx.arc(x, z, 9 + 3 * Math.sin(t * 4), 0, Math.PI * 2);
+    ctx.arc(x, z, (9 + 3 * Math.sin(t * 4)) * gs, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fillStyle = '#b38600';
     ctx.textAlign = 'center';
@@ -1860,6 +1879,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     close() {
       zoom = 1; // W39: the map opens whole again
       closePan = null; // MAP-REAL-15
+      syncMeBtn(); // MAP-REAL-16
       syncZoomBtn();
       cardMode = false; // W31
       pin = null; // WQ4 A7: a "Show on map" pin lasts until the map is closed
@@ -1952,8 +1972,56 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
     closePan = { cx: Math.round(clamp(closeView.cx - d.dx * mPerPx, b.minX + h, b.maxX - h)), cz: Math.round(clamp(closeView.cz - d.dy * mPerPx, b.minZ + h, b.maxZ - h)), half: h };
     canvas.dataset.pan = `${closePan.cx},${closePan.cz}`;
+    syncMeBtn();
     draw();
   };
+  meBtn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    closePan = null;
+    canvas.dataset.pan = '';
+    syncMeBtn();
+    draw();
+  });
+  // MAP-REAL-16: two fingers pinch between the zoom steps (out = closer, in = wider); a pinch cancels a slide
+  const fingers = new Map<number, { x: number; y: number }>();
+  let pinch0 = 0;
+  const stepZoom = (dir: 1 | -1): void => {
+    const nz = dir > 0 ? Math.min(maxZoom(), zoom * 2) : Math.max(1, zoom / 2);
+    if (nz === zoom) return;
+    zoom = nz;
+    closePan = null;
+    canvas.dataset.pinch = String(zoom);
+    syncZoomBtn();
+    draw();
+  };
+  const spread = (): number => {
+    const [a, b] = [...fingers.values()];
+    return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size === 2) {
+      pinch0 = spread() || -1;
+      if (drag) { drag = null; canvas.style.transform = ''; }
+    }
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!fingers.has(e.pointerId)) return;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.size !== 2 || pinch0 <= 0) return;
+    const r = spread() / pinch0;
+    if (r > 1.35 || r < 0.74) {
+      stepZoom(r > 1 ? 1 : -1);
+      pinch0 = -1; // one step per pinch: lift and pinch again for the next
+    }
+  });
+  const fingerUp = (e: PointerEvent): void => {
+    fingers.delete(e.pointerId);
+    if (fingers.size < 2) pinch0 = 0;
+  };
+  canvas.addEventListener('pointerup', fingerUp);
+  canvas.addEventListener('pointercancel', fingerUp);
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('pointerdown', (e) => {

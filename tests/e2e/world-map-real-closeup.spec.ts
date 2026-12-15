@@ -1,13 +1,15 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { test, expect } from '@playwright/test';
-import { launch, swipe, tap } from './helpers/touch';
+import { launch, swipe, tap, touch } from './helpers/touch';
 
 /**
  * WORLD MAP-REAL-14: on v2 worlds the map's 🔍 has a third step, a ×4 close-up window round you drawn at true scale with
  * its own relief (fields, gardens, walls and place signs at full size; icons and labels at their normal size); the next tap
  * returns to the whole map; a child's tap on the close-up walks to the spot under the finger. 956x440 emulated touch.
  * MAP-REAL-15: an adult slides the close-up with one finger; the close-up draws the village buildings as footprints.
- * Shots: docs/shots/world-map-real-closeup-{camp,meadow,village,slid}-956x440.png.
+ * MAP-REAL-16: «⌖ back to me» after a slide; a two-finger pinch steps the zoom; on the close-up the village name sits
+ * below the houses and the 🎯 / goal ring are smaller.
+ * Shots: docs/shots/world-map-real-closeup-{camp,meadow,village,slid,pinch}-956x440.png.
  */
 async function openMap(q: string, kid = false) {
   const { browser, page, cdp } = await launch({ width: 956, height: 440 }, q);
@@ -148,5 +150,53 @@ test('MAP-REAL-15: village houses as footprints on the close-up; one finger slid
   await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.reliefWin === '1', null, { timeout: 180_000, polling: 250 });
   await page.waitForTimeout(800);
   await page.screenshot({ path: 'docs/shots/world-map-real-closeup-slid-956x440.png' });
+  // MAP-REAL-16: «⌖ back to me» brings the close-up back round you
+  await expect(page.locator('#mapMe')).toBeVisible();
+  const mb = (await page.locator('#mapMe').boundingBox())!;
+  await tap(cdp, { x: mb.x + mb.width / 2, y: mb.y + mb.height / 2 });
+  await page.waitForFunction((c) => document.getElementById('mapV2Canvas')!.dataset.close === c, c0, { timeout: 10_000, polling: 250 });
+  await expect(page.locator('#mapMe')).toBeHidden();
+  await browser.close();
+});
+
+test('MAP-REAL-16: a two-finger pinch steps whole → 2× → close-up and back', async () => {
+  test.setTimeout(420_000);
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, '?world=2&bgfast=1');
+  await page.evaluate(() => {
+    document.getElementById('tutSkip')?.click();
+    const tf = (window as any).__tf;
+    if (tf.state.story) tf.state.story.card = null;
+    document.querySelectorAll('.q1-scene,.q1-foot,#storyCard,#tf-region-card,#pwaHint').forEach((e) => e.remove());
+    const v = tf.state.villages.find((q: any) => q.id === 'meadow') ?? tf.state.villages[0];
+    const p = tf.state.player.position;
+    p.x = v.center.x + 20; p.z = v.center.z + 20; p.y = tf.heightAt(p.x, p.z) + 0.1;
+  });
+  await page.waitForFunction(() => ((window as any).__tfRelief?.readyMs ?? -1) >= 0, null, { timeout: 180_000, polling: 250 });
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('mapV2Open')!).display !== 'none', null, { timeout: 20_000 });
+  const ob = (await page.locator('#mapV2Open').boundingBox())!;
+  await tap(cdp, { x: ob.x + ob.width / 2, y: ob.y + ob.height / 2 });
+  await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 10_000 });
+  const r = (await page.locator('#mapV2Clip').boundingBox())!;
+  const cx = r.x + r.width / 2, cy = r.y + r.height / 2;
+  const pinch = async (from: number, to: number) => {
+    await touch(cdp, 'touchStart', [{ x: cx - from, y: cy, id: 1 }, { x: cx + from, y: cy, id: 2 }]);
+    for (let i = 1; i <= 10; i++) {
+      const d = from + ((to - from) * i) / 10;
+      await touch(cdp, 'touchMove', [{ x: cx - d, y: cy, id: 1 }, { x: cx + d, y: cy, id: 2 }]);
+      await page.waitForTimeout(40);
+    }
+    await touch(cdp, 'touchEnd', []);
+    await page.waitForTimeout(400);
+  };
+  const zoomNow = () => page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.zoom);
+  await pinch(30, 60); // ×2 spread: one step closer
+  expect(await zoomNow()).toBe('2');
+  await pinch(30, 60);
+  expect(await zoomNow()).toBe('4');
+  await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.reliefWin === '1', null, { timeout: 180_000, polling: 250 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: 'docs/shots/world-map-real-closeup-pinch-956x440.png' });
+  await pinch(80, 30); // pinch in: wider
+  expect(await zoomNow()).toBe('2');
   await browser.close();
 });
