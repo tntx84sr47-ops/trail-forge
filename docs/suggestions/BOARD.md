@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5613** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4343** distinct after merging repeats (`map.tsv`)
+- **5622** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4347** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 146
-- next (P0) 0 · open 3931 · claimed 1 · done 353 · rejected 32 · dup 2
+- next (P0) 0 · open 3935 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-15 06:20 | GFX-MIST M1: mist on the lake and the rivers at dawn and in fog (#1736) |
+| ChatGPT/art | 2026-12-15 06:31 | GFX-20: items settle on the ground naturally (contact shadow, near-only plain ring, tip-ov |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -88,7 +88,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 | S-4abf744 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | tap a fight site → walk there (like a lair tap) |
 | S-8ef5cf5 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | footprints + marks show the 9-year-old where a fight happened |
-| S-b02f1c2 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | a family member's fight shows with their colour _(maybe done: 9f22096c)_ |
+| S-b02f1c2 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | a family member's fight shows with their colour _(maybe done: 5536d740)_ |
 | S-b8c29ab | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the kid map draws fight sites as paw clusters |
 | S-d662a4f | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the kid map shows fight sites as paw-print clusters |
 | S-4079afc | P1 | 7 | COMBAT | open | 2 | 2026-12-14 | a deer / fox trail in the snow the child can follow to find animals (calm capture) |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 22 | 142 | 1777 |
-| WORLD | 12 | 38 | 499 |
+| LEAD | 22 | 141 | 1779 |
+| WORLD | 12 | 40 | 497 |
 | COMBAT | 7 | 15 | 263 |
 | ITEMS | 12 | 26 | 419 |
-| ART | 4 | 10 | 277 |
-| AUDIO | 0 | 2 | 52 |
+| ART | 4 | 10 | 280 |
+| AUDIO | 0 | 1 | 53 |
 | LIVEOPS | 1 | 4 | 49 |
 | Grok | 2 | 3 | 165 |
