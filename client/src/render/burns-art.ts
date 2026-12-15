@@ -14,10 +14,10 @@ const rnd = (i: number): number => {
   return s - Math.floor(s);
 };
 
-interface Buf { pos: number[]; col: number[]; idx: number[] }
-const buf = (): Buf => ({ pos: [], col: [], idx: [] });
+export interface Buf { pos: number[]; col: number[]; idx: number[] }
+export const buf = (): Buf => ({ pos: [], col: [], idx: [] });
 
-function done(b: Buf): THREE.BufferGeometry {
+export function done(b: Buf): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
@@ -27,7 +27,7 @@ function done(b: Buf): THREE.BufferGeometry {
 }
 
 /** A tapered tube from p0 to p1 (radii r0 → r1), `sides` sides, colour per ring by `paint(t)`. */
-function tube(b: Buf, p0: number[], p1: number[], r0: number, r1: number, sides: number, rings: number, paint: (t: number, i: number) => number[], cap = true): void {
+export function tube(b: Buf, p0: number[], p1: number[], r0: number, r1: number, sides: number, rings: number, paint: (t: number, i: number) => number[], cap = true): void {
   const d = [p1[0]! - p0[0]!, p1[1]! - p0[1]!, p1[2]! - p0[2]!];
   const l = Math.hypot(d[0]!, d[1]!, d[2]!) || 1;
   const ax = new THREE.Vector3(d[0]! / l, d[1]! / l, d[2]! / l);
@@ -55,7 +55,7 @@ function tube(b: Buf, p0: number[], p1: number[], r0: number, r1: number, sides:
 }
 
 /** Two-sided flat quad strip (a leaf or a petal): from p0 toward dir, width w, length l. */
-function leaf(b: Buf, p0: number[], dir: number[], side: number[], l: number, w: number, c: number[]): void {
+export function leaf(b: Buf, p0: number[], dir: number[], side: number[], l: number, w: number, c: number[]): void {
   const s = b.pos.length / 3;
   const m = [p0[0]! + dir[0]! * l * 0.45, p0[1]! + dir[1]! * l * 0.45, p0[2]! + dir[2]! * l * 0.45];
   b.pos.push(p0[0]!, p0[1]!, p0[2]!);
@@ -154,5 +154,78 @@ export function saplingGeometry(): THREE.BufferGeometry {
       leaf(b, tip, [Math.cos(la) * 0.8, -0.25 + 0.2 * rnd(k * 9 + q + 3), Math.sin(la) * 0.8], [-Math.sin(la), 0.25, Math.cos(la)], 0.085, 0.035, c);
     }
   }
+  return done(b);
+}
+
+/** B2: the log's length in the geometry (m): scale z by length / LOG_L. */
+export const LOG_L = 5;
+
+/**
+ * B2: a fire-felled log, lying along +z from −LOG_L/2 to +LOG_L/2 (the middle at the origin, its underside at y 0):
+ * a charred trunk (radius 0.2–0.26 m, tapering to the top end) with cracked black char in blocks, burnt branch stubs
+ * and a burnt-through broken end.
+ */
+export function charLogGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  const R = 0.24;
+  tube(b, [0, R, -LOG_L / 2], [0, R * 0.75, LOG_L / 2], R, R * 0.62, 7, 8, (t, i) => {
+    // alligator char: alternate rings and sides a little lighter, like the cracked blocks of burnt wood
+    const blk = (Math.floor(t * 16) + i) % 2 ? 1 : 1.6;
+    return (t > 0.96 ? CHAR_HI : CHAR).map((v) => v * blk * (0.8 + 0.4 * rnd(i * 5 + Math.round(t * 40))));
+  });
+  // the foot end: a cap of charred wood
+  const c0 = b.pos.length / 3;
+  b.pos.push(0, R, -LOG_L / 2 - 0.02);
+  b.col.push(...CHAR_HI);
+  for (let i = 0; i < 7; i++) b.idx.push(c0, i, (i + 1) % 7);
+  for (let k = 0; k < 4; k++) {
+    const z = -LOG_L / 2 + LOG_L * (0.35 + 0.15 * k) + 0.2 * rnd(k * 9);
+    const a = k * 2.2 + rnd(k * 9 + 1) - Math.PI / 2;
+    const ry = R * (0.9 - 0.06 * k);
+    const reach = 0.25 + 0.3 * rnd(k * 9 + 2);
+    // stubs point up and out (not into the ground)
+    const ca = Math.cos(a), sa = Math.abs(Math.sin(a)) + 0.3;
+    tube(b, [ca * R * 0.5, ry + sa * R * 0.5, z], [ca * (R + reach), ry + sa * (R + reach), z + 0.1], 0.04, 0.012, 4, 1, (t) => (t > 0.8 ? CHAR_HI : CHAR));
+  }
+  return done(b);
+}
+
+/**
+ * B2: a black stump left where a tree burnt off near the ground: a short flared charred stub (about 0.25 m across,
+ * 0.4–0.6 m high) with a hollow burnt-out top ring.
+ */
+export function stumpGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  const R = 0.27;
+  tube(b, [0, -0.1, 0], [0, 0.12, 0], R * 1.4, R, 8, 1, (_t, i) => (i % 4 === 0 ? BARK : CHAR).map((v) => v * (0.8 + 0.4 * rnd(i))), false);
+  const top: number[][] = [];
+  for (let i = 0; i < 8; i++) top.push([0, 0.35 + 0.25 * rnd(i * 3 + 7), 0]);
+  // the wall: a ring of 8 jagged upright staves, each a little quad, hollow inside
+  for (let i = 0; i < 8; i++) {
+    const a0 = (i / 8) * Math.PI * 2, a1 = ((i + 1) / 8) * Math.PI * 2;
+    const h0 = top[i]![1]!, h1 = top[(i + 1) % 8]![1]!;
+    for (const rr of [R, R * 0.7]) {
+      const s = b.pos.length / 3;
+      b.pos.push(Math.cos(a0) * rr, 0.1, Math.sin(a0) * rr, Math.cos(a1) * rr, 0.1, Math.sin(a1) * rr, Math.cos(a1) * rr, h1, Math.sin(a1) * rr, Math.cos(a0) * rr, h0, Math.sin(a0) * rr);
+      const c = rr === R ? CHAR : CHAR_HI;
+      for (let q = 0; q < 4; q++) b.col.push(...c.map((v) => v * (q > 1 ? 1.3 : 0.9)));
+      b.idx.push(s, s + 2, s + 1, s, s + 3, s + 2);
+    }
+    // the rim between the walls
+    const s = b.pos.length / 3;
+    b.pos.push(Math.cos(a0) * R, h0, Math.sin(a0) * R, Math.cos(a1) * R, h1, Math.sin(a1) * R, Math.cos(a1) * R * 0.7, h1, Math.sin(a1) * R * 0.7, Math.cos(a0) * R * 0.7, h0, Math.sin(a0) * R * 0.7);
+    for (let q = 0; q < 4; q++) b.col.push(...ASH.map((v) => v * 0.5));
+    b.idx.push(s, s + 2, s + 1, s, s + 3, s + 2);
+  }
+  // ash in the hollow
+  const c = b.pos.length / 3;
+  b.pos.push(0, 0.16, 0);
+  b.col.push(...ASH);
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    b.pos.push(Math.cos(a) * R * 0.72, 0.18, Math.sin(a) * R * 0.72);
+    b.col.push(...ASH.map((v) => v * 0.7));
+  }
+  for (let i = 0; i < 8; i++) b.idx.push(c, c + 1 + ((i + 1) % 8), c + 1 + i);
   return done(b);
 }

@@ -1,11 +1,11 @@
 /**
- * GFX-BURNS B1 (client/src/render/burns-model.ts + burns-env.ts, no three import): old fire scars lie in the woods, off
+ * GFX-BURNS B1–B2 (client/src/render/burns-model.ts + burns-env.ts, no three import): old fire scars lie in the woods, off
  * gentle ground, away from the camp and every keep circle, in an opening of the standing trees with the wood still round
  * them; their snags, fireweed and birch saplings stand inside the ragged edge; deterministic per world.
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { BURN, EDGE_N, burns, burnsOn, cellBurn, edgeAt, inBurn } from '../client/src/render/burns-model.ts';
+import { BURN, EDGE_N, burns, burnsOn, cellBurn, edgeAt, inBurn, solidDist } from '../client/src/render/burns-model.ts';
 import { burnEnv } from '../client/src/render/burns-env.ts';
 import { TreeIndex } from '../client/src/render/windthrow-model.ts';
 
@@ -64,6 +64,29 @@ describe('GFX-BURNS B1: old fire scars', () => {
     expect(cellBurn(e, seed, cx, cz, new TreeIndex(ring))).not.toBeNull();
     expect(cellBurn(e, seed, cx, cz, new TreeIndex([...ring, { x: b.x, z: b.z }, { x: b.x + 2, z: b.z }]))?.x).not.toBe(b.x);
     expect(cellBurn(e, seed, cx, cz, new TreeIndex([]))).toBeNull();
+  });
+
+  it('B2: fire-felled logs lie inside the scar, near one way, clear of the snags; stumps stand', () => {
+    const { e, seed } = env(42);
+    const list = burns(e, seed);
+    let logs = 0, stumps = 0, bad = 0;
+    for (const b of list) {
+      const ls = b.items.filter((i) => i.kind === 'log');
+      logs += ls.length;
+      stumps += b.items.filter((i) => i.kind === 'stump').length;
+      for (const l of ls) {
+        const dx = Math.sin(l.yaw) * l.s * 0.5, dz = Math.cos(l.yaw) * l.s * 0.5;
+        if (!inBurn(b, l.x + dx, l.z + dz) || !inBurn(b, l.x - dx, l.z - dz)) bad++;
+        if (l.s < BURN.logLen[0] || l.s > BURN.logLen[1]) bad++;
+        for (const o of b.items) if ((o.kind === 'snag' || o.kind === 'sapling' || o.kind === 'stump') && solidDist(l, o.x, o.z) < 1.2) bad++;
+        // near one way: the yaws of one burn spread at most 0.9 rad
+        const d = Math.abs(Math.atan2(Math.sin(l.yaw - ls[0]!.yaw), Math.cos(l.yaw - ls[0]!.yaw)));
+        if (d > 0.95) bad++;
+      }
+    }
+    expect(bad).toBe(0);
+    expect(logs).toBeGreaterThan(list.length * 1.5);
+    expect(stumps).toBeGreaterThan(list.length * 2.5);
   });
 
   it('?burns=0 turns it off', () => {

@@ -19,6 +19,7 @@ import { spawnProvider } from './spawn-provider.ts';
 import { playersOf } from './mobs.ts';
 import { nestBurnt } from './nests.ts';
 import { KNOWN_NEAR } from './lair-marks.ts';
+import { LEASH } from './ecology.ts';
 
 type Table = [string, number][];
 const TABLES: Record<string, { day: Table; night: Table }> = Object.fromEntries(
@@ -131,8 +132,47 @@ export function wildNests(state: GameState): WildNest[] {
   return out;
 }
 
+/** MAP-WILD-2: the roaming ground of a zone (spawn circle + how far a creature follows before it goes home). */
+export const roamR = (z: { radius: number }): number => z.radius + LEASH;
+
+/** MAP-WILD-2: the known zone whose roaming ground holds x, z (nearest centre wins), or null. */
+export function zoneAt(state: GameState, x: number, z: number): WildZone | null {
+  let best: WildZone | null = null;
+  let bd = Infinity;
+  for (const w of wildZones(state)) {
+    const d = Math.hypot(w.x - x, w.z - z);
+    if (d <= roamR(w) && d < bd) {
+      bd = d;
+      best = w;
+    }
+  }
+  return best;
+}
+
+const GONE = new Set(['calmed', 'defeated', 'dissolve']);
+/** MAP-WILD-2: live creatures this zone sent out (the spawner tags them), grouped by name, most first. */
+export function wildNow(state: GameState, zoneId: string, ru: boolean): { name: string; n: number }[] {
+  const by = new Map<string, number>();
+  for (const m of state.combat?.mobs ?? []) {
+    if (m.zone !== zoneId || GONE.has(m.mode)) continue;
+    const name = ru ? mobOf(m.id).ru : mobOf(m.id).en;
+    by.set(name, (by.get(name) ?? 0) + 1);
+  }
+  return [...by].map(([name, n]) => ({ name, n })).sort((a, b) => b.n - a.n);
+}
+
+/**
+ * MAP-WILD-2: the card's live line — who is out there right now, else the last scuffle's age (`fought` already
+ * worded, e.g. «Следы схватки · 3 мин назад»), else «quiet now».
+ */
+export function liveLine(now: readonly { name: string; n: number }[], ru: boolean, fought: string | null): string {
+  if (now.length) return `${ru ? 'Сейчас здесь' : 'Out there now'}: ${now.map((q) => `${q.name} ×${q.n}`).join(', ')}`;
+  if (fought) return fought;
+  return ru ? 'Сейчас тихо' : 'Quiet now';
+}
+
 /** The adult card for a zone: title, by day, at night (the one out now first). */
-export function wildCardLines(z: WildZone, ru: boolean): string[] {
+export function wildCardLines(z: WildZone, ru: boolean, live?: string): string[] {
   const t = TABLES[z.id] ?? { day: [], night: [] };
   const title = WILD_TITLE[z.id]?.[ru ? 0 : 1] ?? (ru ? 'Дикие звери' : 'Wild creatures');
   const day = namesOf(t.day, ru), night = namesOf(t.night, ru);
@@ -140,6 +180,7 @@ export function wildCardLines(z: WildZone, ru: boolean): string[] {
   const nl = night.length ? `${ru ? 'Ночью' : 'At night'}: ${night.join(', ')}` : '';
   const lines = [title, ...(z.night ? [nl, dl] : [dl, nl]).filter(Boolean)];
   lines.push(z.night ? (ru ? 'Сейчас ночь' : 'Night now') : ru ? 'Сейчас день' : 'Day now');
+  if (live) lines.push(live);
   return lines;
 }
 
