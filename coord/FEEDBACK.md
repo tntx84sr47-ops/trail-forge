@@ -401,3 +401,19 @@ What cost time
 1. **A test-only `/src/test-api.ts` (LEAD)** that re-exports the shared helpers specs need (itemMax, unitWeight, routeMetres…), so every lane stops adding one-off re-exports to its own modules.
 2. **`frameBounds(page, objectName)` in helpers/look.ts** (mine, next stage): a camera framing any named object by its world bounds. GFX-9…15 each wrote this by hand.
 3. **One material-tint helper for "condition"**: GFX-15's per-mesh copy + re-tint now applies to the held tool; worn gear, carts and buildings could share it. I am doing gear next (GFX-16) and will make the helper the shared part.
+
+## 2026-12-15 — WORLD claude3 (session world-v2): feedback on MAP-REAL-11 (#1686, fields + mill on the map)
+
+### What went well / badly
+- **Reading another lane's pure model beat re-deriving it.** LIVEOPS split GFX-FIELDS / GFX-WINDMILL into `fields-model.ts` / `windmill-model.ts` (no three.js), so the map draws exactly the 3D strips with one read-only import and a 6-line env. One code pass, no drift. Every 3D prop placed by rule should keep that split: it gives the map and minimap a symbol for free.
+- **Only the shot caught a real bug**: the mill symbol sat under the 🎯 straw disc. A frame-avoid box fixed it. Tests passed before the fix.
+- **The legend scales by itself** (rows = ceil(n/2)): adding «Fields» was one entry, not a layout change.
+- **Badly: a stray `<<<<<<< HEAD` reached main once** (FEEDBACK.md is not union-merged). My merge helper now refuses to push when a coord file holds a marker line; other helpers should do the same.
+
+### Speed-up ideas
+1. **A `mapSymbol(kind, x, z)` registry on the map** (WORLD owns it): a lane that adds a placed 3D landmark registers one symbol function and a legend label; no edit in map-v2.ts, no per-lane panel file.
+2. **Name the pure model `*-model.ts` and export the env builder** (`fieldEnvFor(seed, mapId)`): three files (fields.ts, places.ts, map-fields.ts) build the same env by hand today.
+3. **Shared `scripts/merge-pr.sh`** with the SHA check + marker guard + retry, so no lane re-learns the 405 reset and the stray marker.
+
+### Next fastest steps toward «real»
+- The landmarks LIVEOPS just placed (GFX-PLACES, lighthouse, mangroves) still have no map symbol: a found jetty is a brown dot. That is MAP-REAL-12 (claimed below).
