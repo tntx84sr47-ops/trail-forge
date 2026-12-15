@@ -7,8 +7,11 @@
 import * as THREE from 'three';
 import { CSHADOW, creatureShadow, creatureShadowsOff, footprintOf, rangeFade, type SunIn } from '@shared/combat/creature-shadow-model.ts';
 import { sunVec } from '../render/rainbow-model.ts';
+import { snowShadowAlpha } from '@shared/combat/lair-trails.ts'; // LAIR-COMPASS: darker on snow
+import { coverAt } from '../render/snowline-model.ts';
+import { snowUniform } from '../render/snowline.ts';
 
-export const creatureShadowStats = { dbg: [] as number[], drawn: 0, mob: 0, boss: 0, air: 0, sunK: 0, off: false, last: [] as number[] };
+export const creatureShadowStats = { dbg: [] as number[], drawn: 0, mob: 0, boss: 0, air: 0, snow: 0, sunK: 0, off: false, last: [] as number[] };
 
 type Src = 'mob' | 'boss';
 interface Put { x: number; y: number; z: number; nx: number; ny: number; nz: number; s: NonNullable<ReturnType<typeof creatureShadow>>; a: number }
@@ -107,7 +110,11 @@ export class CreatureShadows {
     const ddx = this.heightAt(sx + e, sz) - this.heightAt(sx - e, sz);
     const ddz = this.heightAt(sx, sz + e) - this.heightAt(sx, sz - e);
     this.n.set(-ddx, 2 * e, -ddz).normalize();
-    this.buckets[src].push({ x: sx, y: this.heightAt(sx, sz), z: sz, nx: this.n.x, ny: this.n.y, nz: this.n.z, s, a: s.alpha * rf });
+    const sy = this.heightAt(sx, sz);
+    const u = snowUniform.value;
+    const snow = coverAt(sx, sy, sz, this.n.y, u.x, u.y); // S-cc43c9f: bright snow washes a soft shadow out
+    if (snow > 0.05) creatureShadowStats.snow++;
+    this.buckets[src].push({ x: sx, y: sy, z: sz, nx: this.n.x, ny: this.n.y, nz: this.n.z, s, a: snowShadowAlpha(s.alpha, snow, src === 'boss') * rf });
     if (air > 0.3) creatureShadowStats.air++;
   }
 
