@@ -208,3 +208,90 @@ export function moundCellsAround(x: number, z: number, r: number): [number, numb
   }
   return out;
 }
+
+/**
+ * S3: game trails. Deer and boar walk the same line from the cover of the woods down to the water every evening and
+ * wear a narrow path of bare earth into the grass: it starts at a wood's edge, heads for the nearest river bank or
+ * lake shore, bends round steep ground and meanders a little. Never drawn over a road, a village or a keep circle.
+ */
+export const TRAILS = {
+  /** Start search grid (m), the wood-edge density band, and how far water may be (m). */
+  grid: 70,
+  edgeMin: 0.3,
+  edgeMax: 0.65,
+  maxReach: 170,
+  /** Step (m), the steepest rise taken straight on (m per m), the meander (rad per step), the worn width (m). */
+  step: 2,
+  steep: 0.3,
+  meander: 0.6,
+  width: 0.7,
+  /** Two trails start at least this far apart (m); at most this many per world. */
+  apart: 90,
+  max: 28,
+  reach: { low: 0, medium: 120, high: 180, ultra: 240 } as Readonly<Record<string, number>>,
+} as const;
+
+export interface Trail {
+  /** the walked line, from the wood's edge to the water, every `step` m; `on` false where it is not drawn (road, keep) */
+  pts: { x: number; z: number; on: boolean }[];
+  /** 'river' id or 'lake' */
+  to: string;
+}
+
+function nearestWater(env: WildEnv, x: number, z: number): { x: number; z: number; d: number; to: string; r: number } | null {
+  let best: { x: number; z: number; d: number; to: string; r: number } | null = null;
+  for (const r of env.rivers) for (const p of r.pts) {
+    const d = Math.hypot(p.x - x, p.z - z);
+    if (!best || d < best.d) best = { x: p.x, z: p.z, d, to: r.id, r: r.width / 2 };
+  }
+  return best;
+}
+
+export function gameTrails(env: WildEnv, seed: number): Trail[] {
+  const out: Trail[] = [];
+  if (!env.density) return out;
+  const half = 960;
+  const starts: { x: number; z: number; u: number }[] = [];
+  for (let gx = -half; gx <= half; gx += TRAILS.grid) for (let gz = -half; gz <= half; gz += TRAILS.grid) {
+    const x = gx + (hash01(`${seed}:t`, gx * 7 + gz) - 0.5) * TRAILS.grid * 0.6, z = gz + (hash01(`${seed}:t`, gx * 7 + gz + 3) - 0.5) * TRAILS.grid * 0.6;
+    const d = env.density(x, z);
+    if (d < TRAILS.edgeMin || d > TRAILS.edgeMax || !env.ok(x, z)) continue;
+    starts.push({ x, z, u: hash01(`${seed}:t`, gx * 13 + gz * 3 + 5) });
+  }
+  starts.sort((a, b) => a.u - b.u);
+  for (const s0 of starts) {
+    if (out.length >= TRAILS.max) break;
+    if (out.some((t) => Math.hypot(t.pts[0]!.x - s0.x, t.pts[0]!.z - s0.z) < TRAILS.apart)) continue;
+    const w = nearestWater(env, s0.x, s0.z);
+    if (!w || w.d > TRAILS.maxReach) continue;
+    const pts: Trail['pts'] = [];
+    let x = s0.x, z = s0.z, reached = false, to = w.to;
+    let a = Math.atan2(w.z - z, w.x - x);
+    const maxSteps = Math.ceil((TRAILS.maxReach * 1.6) / TRAILS.step);
+    for (let i = 0; i < maxSteps; i++) {
+      const drawn = !env.road(x, z) && !env.keep.some((k) => Math.hypot(k.x - x, k.z - z) < k.r) && !env.blocked?.(x, z);
+      pts.push({ x, z, on: drawn });
+      if (env.inLake?.(x, z)) { reached = true; to = 'lake'; break; }
+      const wn = nearestWater(env, x, z)!;
+      if (wn.d < wn.r + 1) { reached = true; to = wn.to; break; }
+      // head for the water, bend round steep ground, meander a little
+      const want = Math.atan2(wn.z - z, wn.x - x);
+      let da = want - a;
+      while (da > Math.PI) da -= Math.PI * 2;
+      while (da < -Math.PI) da += Math.PI * 2;
+      a += Math.max(-0.5, Math.min(0.5, da)) + (hash01(`${seed}:m`, Math.round(x) * 31 + Math.round(z)) - 0.5) * TRAILS.meander;
+      let nx = x + Math.cos(a) * TRAILS.step, nz = z + Math.sin(a) * TRAILS.step;
+      const rise = Math.abs(env.height(nx, nz) - env.height(x, z)) / TRAILS.step;
+      if (rise > TRAILS.steep) {
+        for (const turn of [0.5, -0.5, 1, -1]) {
+          const tx = x + Math.cos(a + turn) * TRAILS.step, tz = z + Math.sin(a + turn) * TRAILS.step;
+          if (Math.abs(env.height(tx, tz) - env.height(x, z)) / TRAILS.step <= TRAILS.steep) { a += turn; nx = tx; nz = tz; break; }
+        }
+      }
+      x = nx;
+      z = nz;
+    }
+    if (reached && pts.length >= 8 && pts.filter((p) => p.on).length >= pts.length * 0.6) out.push({ pts, to });
+  }
+  return out;
+}

@@ -11,7 +11,8 @@ const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleW
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Site = { river: string; x: number; z: number; surface: number; flow: number; width: number; side: number; lodge: { x: number; z: number; r: number }; stumps: { x: number; z: number }[] };
 type M = { kind: 'mole' | 'ant'; x: number; z: number; r: number };
-type WI = { on: boolean; reach: number; moundReach: number; hidden: boolean; beavers: Site[]; shown: { beaver: number; stump: number; mole: number; ant: number }; near(x: number, z: number, r: number): M[] };
+type T = { pts: { x: number; z: number; on: boolean }[]; to: string };
+type WI = { on: boolean; reach: number; moundReach: number; trailReach: number; trails: T[]; hidden: boolean; beavers: Site[]; shown: { beaver: number; stump: number; mole: number; ant: number }; near(x: number, z: number, r: number): M[] };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -104,6 +105,25 @@ test('GFX-WILDSIGNS S2: a line of molehills in the meadow, an anthill under the 
   await page.waitForTimeout(3500);
   expect((await info(page)).shown.ant).toBeGreaterThan(0);
   await page.screenshot({ path: 'docs/shots/liveops-wildsigns-anthill-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-WILDSIGNS S3: a game trail from the woods down to the water', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  const all = await info(page);
+  expect(all.trails.length).toBeGreaterThan(10);
+  // a long trail to a calm river, seen from above its middle looking down it toward the water
+  const t = [...all.trails].filter((q) => q.to !== 'ridge_run').sort((a, b) => b.pts.length - a.pts.length)[0] ?? all.trails[0]!;
+  const m = t.pts[Math.floor(t.pts.length * 0.35)]!, end = t.pts[t.pts.length - 1]!;
+  const back = t.pts[Math.max(0, Math.floor(t.pts.length * 0.35) - 6)]!;
+  const ey = await page.evaluate(([x, z]) => (window as unknown as { __tf: TF }).__tf.heightAt(x as number, z as number), [end.x, end.z] as const);
+  await look(page, [back.x, back.z], 3.2, [end.x, ey, end.z]);
+  await page.waitForTimeout(3500);
+  expect((await info(page)).trailReach).toBe(180);
+  await page.screenshot({ path: 'docs/shots/liveops-wildsigns-game-trail-956x440.png' });
+  void m;
   expect(errors).toEqual([]);
   await browser.close();
 });
