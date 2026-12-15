@@ -730,3 +730,4 @@ date	id	status	by	target	note
 2026-12-15	FIGHT-OUTCOME	claimed	claude5	COMBAT	fight-site card tells how it ended (calmed / ran off / still nearby / beaten in Hardcore) and which family member met it
 2026-12-15	FIGHT-OUTCOME	done	COMBAT		fight-site card tells the outcome (calmed / ran off / still nearby / went away / beaten in Hardcore) and who met it; green tick once calmed
 2026-12-15	FIGHT-COLORS	claimed	claude5	COMBAT	fight sites ringed in the colour of the family member who met them (map, minimap, card dot); a site whose creature is still nearby pulses amber
+2026-12-15	FIGHT-COLORS	done	COMBAT		member-colour ring + live pulse on fight sites; card dot

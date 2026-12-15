@@ -17,7 +17,7 @@ import { labelHits, shortName, type MapBox } from '@shared/world/map-walk.ts';
 import { BOSS_TITLES } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { memberName } from '../ui/panels/text'; // FIGHT-OUTCOME
-import { fightMarks, fightSites, foughtLine, lairFoughtAgo, siteCardLines, type FightSite } from './marks-store'; // MAP-FIGHT-MARKS
+import { fightMarks, fightSites, foughtLine, lairFoughtAgo, memberColor, siteCardLines, sitePulse, type FightSite } from './marks-store'; // MAP-FIGHT-MARKS
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -43,13 +43,13 @@ export function lairLine(m: LairMark, gentleWorld: boolean, kid: boolean): strin
 }
 
 /** QA: what the last map draw showed (`minimap`: marks on the minimap, `tap`: the last lair a child tapped). */
-export const mapLairStats = { siteOld: [] as number[], siteTap: '', siteCard: [] as string[], sites: 0, miniSites: 0, siteAt: [] as [number, number, number][], drawn: 0, labels: 0, last: '', minimap: 0, tap: '', card: '', cardLines: [] as string[], at: {} as Record<string, [number, number]> };
+export const mapLairStats = { cardMs: 0 /* QA: hold a site card longer for slow e2e frames */, siteRing: [] as string[], sitePulse: [] as number[], siteOld: [] as number[], siteTap: '', siteCard: [] as string[], sites: 0, miniSites: 0, siteAt: [] as [number, number, number][], drawn: 0, labels: 0, last: '', minimap: 0, tap: '', card: '', cardLines: [] as string[], at: {} as Record<string, [number, number]> };
 
 /** MAP-LAIRS-3: an adult's tapped lair card (id, shown until performance.now() ms). */
 export const CARD_MS = 3000;
 let card: { id: string; until: number } | null = null;
 /** MAP-FIGHT-MARKS-2: an adult's tapped fight site (its index in the last draw's sites). */
-let siteCard: { at: [number, number]; until: number } | null = null;
+let siteCard: { x: number; z: number; until: number } | null = null;
 /** MAP-FIGHT-MARKS-2: the fight sites of the last map draw (canvas px), for the tap handlers. */
 let siteHits: { px: number; py: number; r: number; s: FightSite }[] = [];
 
@@ -67,7 +67,7 @@ export function lairCardTap(e: { clientX: number; clientY: number }, canvas: HTM
     // MAP-FIGHT-MARKS-2: a fight site → its card (who, how long ago)
     const sh = siteHits.find((q) => Math.hypot(px - q.px, py - q.py) <= q.r + 5);
     if (!sh) return false;
-    siteCard = { at: [sh.px, sh.py], until: performance.now() + CARD_MS };
+    siteCard = { x: sh.s.x, z: sh.s.z, until: performance.now() + (mapLairStats.cardMs || CARD_MS) }; // by world place: the card follows its site if the view moves
     card = null;
     mapLairStats.siteTap = `card:${sh.s.who ?? '?'}`;
     return true;
@@ -117,12 +117,28 @@ export function lairTapTo(px: number, py: number, me: { x: number; z: number }):
  * MAP-FIGHT-MARKS: a fresh fight site — a small dark disc with three scuff strokes (the ground torn up), amber for a boss
  * fight, brown for a mob scuffle, as faded as its marks.
  */
-function drawSite(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, boss: boolean, a: number, old = false, calmed = false): void {
+function drawSite(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, boss: boolean, a: number, old = false, calmed = false, ring: string | null = null, pulse = 0): void {
   ctx.globalAlpha = Math.max(0.25, a);
+  if (pulse > 0) {
+    // FIGHT-COLORS: the creature is still nearby — an amber halo breathes around the site
+    ctx.strokeStyle = `rgba(240,164,58,${(0.25 + 0.55 * pulse).toFixed(3)})`;
+    ctx.lineWidth = Math.max(1.5, r * 0.25);
+    ctx.beginPath();
+    ctx.arc(x, y, r * (1.35 + 0.35 * pulse), 0, Math.PI * 2);
+    ctx.stroke();
+  }
   ctx.fillStyle = 'rgba(40,28,18,.72)';
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
+  if (ring) {
+    // FIGHT-COLORS: the colour of the family member who met it
+    ctx.strokeStyle = ring;
+    ctx.lineWidth = Math.max(1.6, r * 0.24);
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
   ctx.strokeStyle = old ? '#a8a8a8' : boss ? '#f0a43a' : '#c9a27a'; // MAP-FIGHT-MARKS-2: older than 5 min = grey
   ctx.lineWidth = Math.max(1.4, r * 0.22);
   ctx.lineCap = 'round';
@@ -172,12 +188,16 @@ export function drawMapLairs(
   const rs = Math.max(5, r * 0.62);
   mapLairStats.siteAt = [];
   mapLairStats.siteOld = [];
+  mapLairStats.siteRing = [];
+  mapLairStats.sitePulse = [];
   siteHits = [];
   for (const sx of fightSites(fightMarks.list)) {
     const x = X(sx.x);
     const y = Z(sx.z);
     if (x < rs || y < rs || x > side - rs || y > side - rs) continue;
-    drawSite(ctx, x, y, rs, sx.boss, sx.a, sx.old, sx.out === 'calmed');
+    drawSite(ctx, x, y, rs, sx.boss, sx.a, sx.old, sx.out === 'calmed', memberColor(st, sx.pid), sitePulse(sx, performance.now()));
+    mapLairStats.siteRing.push(memberColor(st, sx.pid) ?? '');
+    mapLairStats.sitePulse.push(sx.out === 'here' ? 1 : 0);
     out.push({ x0: x - rs, y0: y - rs, x1: x + rs, y1: y + rs });
     siteHits.push({ px: x, py: y, r: rs, s: sx });
     mapLairStats.siteOld.push(sx.old ? 1 : 0);
@@ -270,7 +290,7 @@ export function drawMinimapLairs(ctx: CanvasRenderingContext2D, g: Game, w: numb
     if (Math.hypot(dx, dz) > range * 0.92) continue;
     const rx = -dx * Math.cos(yaw) + dz * Math.sin(yaw);
     const rz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
-    drawSite(ctx, w / 2 + rx * scale, w / 2 - rz * scale, Math.max(5, w * 0.05), sx.boss, sx.a, sx.old, sx.out === 'calmed');
+    drawSite(ctx, w / 2 + rx * scale, w / 2 - rz * scale, Math.max(5, w * 0.05), sx.boss, sx.a, sx.old, sx.out === 'calmed', memberColor(st, sx.pid), sitePulse(sx, performance.now()));
     ns++;
   }
   mapLairStats.miniSites = ns;
@@ -309,11 +329,11 @@ export function drawLairCard(ctx: CanvasRenderingContext2D, g: Game, side: numbe
   if (!open) {
     // MAP-FIGHT-MARKS-2: a tapped fight site's card (the site nearest where it was tapped; it may have merged / moved a little)
     if (!siteCard || siteCard.until <= performance.now()) return;
-    const [tx, ty] = siteCard.at;
-    const sh = siteHits.slice().sort((a, b) => Math.hypot(a.px - tx, a.py - ty) - Math.hypot(b.px - tx, b.py - ty))[0];
-    if (!sh || Math.hypot(sh.px - tx, sh.py - ty) > 12) return;
+    const { x: tx, z: tz } = siteCard;
+    const sh = siteHits.slice().sort((a, b) => Math.hypot(a.s.x - tx, a.s.z - tz) - Math.hypot(b.s.x - tx, b.s.z - tz))[0];
+    if (!sh || Math.hypot(sh.s.x - tx, sh.s.z - tz) > 20) return; // the site merged away or vanished
     const lines = siteCardLines(sh.s, getLocale() === 'ru', sh.s.pid ? memberName(st, sh.s.pid) : undefined);
-    drawCardBox(ctx, side, sh.px, sh.py, sh.r, lines, sh.s.out === 'calmed' ? '#3f9d5a' : sh.s.old ? '#a8a8a8' : sh.s.boss ? '#f0a43a' : '#a07a52');
+    drawCardBox(ctx, side, sh.px, sh.py, sh.r, lines, memberColor(st, sh.s.pid), sh.s.out === 'calmed' ? '#3f9d5a' : sh.s.old ? '#a8a8a8' : sh.s.boss ? '#f0a43a' : '#a07a52');
     mapLairStats.siteCard = lines;
     return;
   }
@@ -346,11 +366,11 @@ export function drawLairCard(ctx: CanvasRenderingContext2D, g: Game, side: numbe
 }
 
 /** MAP-FIGHT-MARKS-2: a small card box beside a map point (same look as the lair card). */
-function drawCardBox(ctx: CanvasRenderingContext2D, side: number, px: number, py: number, r: number, lines: string[], ring: string): void {
+function drawCardBox(ctx: CanvasRenderingContext2D, side: number, px: number, py: number, r: number, lines: string[], dot: string | null, ring: string): void {
   ctx.save();
   const fs = Math.round(side / 48);
   ctx.font = `600 ${fs}px system-ui`;
-  const cw = Math.max(...lines.map((q) => ctx.measureText(q).width)) + 16;
+  const cw = Math.max(...lines.map((q) => ctx.measureText(q).width)) + 16 + (dot ? fs : 0);
   const ch = lines.length * (fs + 5) + 10;
   let cx = px + r + 8;
   if (cx + cw > side - 4) cx = px - r - 8 - cw;
@@ -368,6 +388,13 @@ function drawCardBox(ctx: CanvasRenderingContext2D, side: number, px: number, py
     ctx.font = `${i ? 500 : 700} ${fs}px system-ui`;
     ctx.fillStyle = i ? '#4a3a26' : '#2a1d10';
     ctx.fillText(q, cx + 8, cy + 6 + i * (fs + 5));
+    if (dot && /^(Встреча|Met by):/.test(q)) {
+      // FIGHT-COLORS: the member's colour after the name
+      ctx.fillStyle = dot;
+      ctx.beginPath();
+      ctx.arc(cx + 8 + ctx.measureText(q).width + fs * 0.55, cy + 6 + i * (fs + 5) + fs * 0.55, fs * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
   });
   ctx.restore();
 }

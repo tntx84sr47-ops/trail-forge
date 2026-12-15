@@ -105,3 +105,22 @@ export function outcomeLine(o: FightOutcome, ru: boolean): string {
     default: return ru ? 'Ушёл' : 'Went away';
   }
 }
+
+/**
+ * FIGHT-COLORS: a stable colour per family member — by character (hero / Adam / Jacqueline), else by a pid hash — so the
+ * family reads «whose fight was this» at a glance. Exported for other lanes until a shared memberColor exists.
+ */
+export const MEMBER_COLORS: Readonly<Record<string, string>> = { hero: '#3b82c4', adam: '#d9534f', jacqueline: '#b05cc7' };
+const SPARE = ['#2f9e8f', '#e0a526', '#6b8e23', '#c76b3a', '#5c6bc7'];
+
+export function memberColor(state: { players?: Record<string, { char?: string } | undefined> }, pid: string | undefined): string | null {
+  if (!pid) return null;
+  const ch = state.players?.[pid]?.char;
+  if (ch && MEMBER_COLORS[ch]) return MEMBER_COLORS[ch];
+  let h = 0;
+  for (let i = 0; i < pid.length; i++) h = (h * 31 + pid.charCodeAt(i)) >>> 0;
+  return SPARE[h % SPARE.length]!;
+}
+
+/** FIGHT-COLORS: a site whose creature is still nearby pulses (0..1 at time t ms; 0 when not pulsing). */
+export const sitePulse = (s: { out?: FightOutcome }, tMs: number): number => (s.out === 'here' ? 0.5 + 0.5 * Math.sin(tMs / 180) : 0);

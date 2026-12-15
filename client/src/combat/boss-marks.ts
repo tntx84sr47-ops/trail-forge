@@ -18,7 +18,7 @@ import { snowUniform } from '../render/snowline.ts';
 export const bossMarkStats: {
   marks: number; pieces: number; laid: number; mob: number; scars: number; kinds: Record<string, number>; grounds: Record<string, number>;
   /** MAP-FIGHT-MARKS e2e: lay a boss / mob mark through the real path. */
-  qa?: { lay(bossId: string, attack: string, x: number, z: number, yaw: number): boolean; layMob(mobId: string, x: number, z: number, yaw: number): boolean; ageAll(sec: number): void };
+  qa?: { lay(bossId: string, attack: string, x: number, z: number, yaw: number, uid?: string, pid?: string): boolean; layMob(mobId: string, x: number, z: number, yaw: number, uid?: string, pid?: string): boolean; ageAll(sec: number): void };
 } = { marks: 0, pieces: 0, laid: 0, mob: 0, scars: 0, kinds: {} as Record<string, number>, grounds: {} as Record<string, number> };
 
 interface Mark { key: string; kind: MarkKind; ground: MarkGround; age: number; hold: number; mob: boolean; who: string; /** FIGHT-OUTCOME: the striker's uid, its outcome so far, the member struck at */ uid?: string; out?: FightOutcome; pid?: string; x: number; z: number; pieces: (MarkPiece & { y: number; nx: number; ny: number; nz: number })[] }
@@ -65,8 +65,8 @@ export class BossMarksLayer {
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     this.heightAt = heightAt;
     bossMarkStats.qa = {
-      lay: (bossId, attack, x, z, yaw) => this.lay(bossId, attack, { x, z, yaw }, `qa:${++this.qaN}`),
-      layMob: (mobId, x, z, yaw) => this.layMob(mobId, { x, z, yaw }, `qa:${++this.qaN}`),
+      lay: (bossId, attack, x, z, yaw, uid, pid) => this.lay(bossId, attack, { x, z, yaw }, `qa:${++this.qaN}`, undefined, uid, pid),
+      layMob: (mobId, x, z, yaw, uid, pid) => this.layMob(mobId, { x, z, yaw }, `qa:${++this.qaN}`, undefined, uid, pid),
       ageAll: (sec) => { for (const mk of this.marks) mk.age += sec; this.dirty = true; },
     };
     const mat = new THREE.MeshBasicMaterial({ map: typeof document !== 'undefined' ? softTex() : null, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });

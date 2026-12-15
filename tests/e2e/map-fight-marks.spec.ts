@@ -201,3 +201,61 @@ test('a calmed fight: tick on the site, card tells the outcome and who met it', 
   expect(lines).toContainEqual(expect.stringMatching(/Встреча: Вы|Met by: You/));
   await browser.close();
 });
+
+/**
+ * FIGHT-COLORS: two fight sites on the v2 map — one the hero met (blue ring; its wolf is still nearby → an amber
+ * pulse), one another member met (their own colour) — and the hero's card shows the coloured dot after «Met by».
+ * Shot: docs/shots/map-fight-colors-956x440.png.
+ */
+test('fight sites ringed in the member colour; an unfinished fight pulses', async () => {
+  test.setTimeout(300_000);
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, '?world=2');
+  const r = await page.evaluate(async () => {
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    document.getElementById('tutSkip')?.click();
+    if (st.story) st.story.card = null;
+    await new Promise((res) => setTimeout(res, 2500));
+    const qa = (window as any).__tfB1.bossMarks.qa;
+    const p = st.player.position;
+    st.combat ??= { mobs: [], rest: {}, rng: 1, seq: 1, spawnT: 0 };
+    // the hero's fight: a touched wolf that is still around (idle, far from everyone)
+    const wx = p.x + 140, wz = p.z - 110;
+    st.combat.mobs = [{ uid: 'e2e-fc-wolf', id: 'touched_wolf', x: wx + 8, y: tf.heightAt(wx + 8, wz), z: wz, yaw: 0, mode: 'idle', t: 0, bar: 60, barMax: 60, target: null, home: { x: wx + 8, z: wz } }];
+    qa.layMob('touched_wolf', wx, wz, 0, 'e2e-fc-wolf', st.activeId);
+    // another member's fight (no live creature: it went away)
+    qa.layMob('touched_boar', p.x - 150, p.z + 120, 1, 'e2e-fc-boar', 'e2e-kid');
+    await new Promise((res) => setTimeout(res, 1200));
+    return { hero: st.players?.[st.activeId]?.char ?? null };
+  });
+  console.log('FC setup', JSON.stringify(r));
+  const ob = (await page.locator('#mapV2Open').boundingBox())!;
+  await tap(cdp, { x: ob.x + ob.width / 2, y: ob.y + ob.height / 2 });
+  await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 10_000 });
+  await page.waitForTimeout(1200);
+  const m = await page.evaluate(() => { const s = (window as any).__tfB1.mapLairs; return { at: s.siteAt, ring: s.siteRing, pulse: s.sitePulse }; });
+  console.log('FC map', JSON.stringify(m));
+  expect(m.at.length).toBe(2);
+  expect(new Set(m.ring).size, 'two members, two colours').toBe(2);
+  expect(m.ring.every((c: string) => /^#[0-9a-f]{6}$/.test(c))).toBe(true);
+  expect([...m.pulse].sort()).toEqual([0, 1]); // only the wolf's (still nearby) pulses
+  const wolf = m.pulse.indexOf(1);
+  const pt = await page.evaluate((i) => {
+    const s = (window as any).__tfB1.mapLairs.siteAt[i] as number[];
+    const c = document.getElementById('mapV2Canvas')!;
+    const rr = c.getBoundingClientRect();
+    const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
+    return { x: rr.left + (s[0] * rr.width) / side, y: rr.top + (s[1] * rr.height) / side };
+  }, wolf);
+  await page.evaluate(() => { (window as any).__tfB1.mapLairs.cardMs = 20000; }); // SwiftShader frames are slow: hold the card for the shot
+  await tap(cdp, pt);
+  await page.waitForTimeout(600);
+  const cardPx = await page.evaluate(() => { const c = document.getElementById('mapV2Canvas') as HTMLCanvasElement; const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < d.length; k += 4) if (d[k] >= 250 && d[k + 1] >= 243 && d[k + 2] >= 224 && d[k + 2] <= 234) n++; return n; });
+  const lines = await page.evaluate(() => (window as any).__tfB1.mapLairs.siteCard as string[]);
+  await page.screenshot({ path: 'docs/shots/map-fight-colors-956x440.png' });
+  console.log('FC card', JSON.stringify(lines), 'card px', cardPx);
+  expect(cardPx, 'the card is really on the canvas').toBeGreaterThan(3000);
+  expect(lines).toContainEqual(expect.stringMatching(/Ещё где-то рядом!|Still nearby!/));
+  expect(lines).toContainEqual(expect.stringMatching(/Встреча: Вы|Met by: You/));
+  await browser.close();
+});

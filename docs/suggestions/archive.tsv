@@ -5599,3 +5599,16 @@ S-0412e6a	S-0412e6a	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3492	the GFX-4 plain w
 S-47204ab	S-47204ab	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3492	a short 'thud' settle: tools tip over once on landing instead of appearing flat
 S-bee27b0	S-bee27b0	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3492	the item tooltip panel could reuse dropLook for a 3D preview
 S-edae597	S-edae597	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3492	e2e 'scene props' fixture (clear yard, no bushes) — the arrows were half hidden again
+S-56c4594	S-56c4594	2026-12-15	COMBAT	coord/HANDOFF.md:3495	one shared member-colour palette for all lanes (party list, chat, map arrows)
+S-420aaa9	S-420aaa9	2026-12-15	COMBAT	coord/HANDOFF.md:3495	colour the player arrows on the map the same
+S-8de75c8	S-8de75c8	2026-12-15	COMBAT	coord/HANDOFF.md:3495	a legend chip for the rings
+S-b2eccee	S-b2eccee	2026-12-15	COMBAT	coord/HANDOFF.md:3495	longer card hold on child taps
+S-69a77be	S-69a77be	2026-12-15	COMBAT	coord/HANDOFF.md:3495	fade the ring with site age
+S-36973f4	S-36973f4	2026-12-15	LIVEOPS	coord/HANDOFF.md:3496	Sound: the morning birds louder while mist lies on the water (realistic)
+S-fb0b5de	S-fb0b5de	2026-12-15	LIVEOPS	coord/HANDOFF.md:3496	WORLD: in fog weather the sky could be grey (the sky stays blue for a moment when the weather is set instantly)
+S-4486a3d	S-4486a3d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3496	M2 next (mine): mist pooling in the low ground and a cloud cap on the Ridge
+S-56c4594	S-56c4594	2026-12-15	COMBAT	coord/HANDOFF.md:3497	one shared member-colour palette for all lanes (party list, chat, map arrows)
+S-420aaa9	S-420aaa9	2026-12-15	COMBAT	coord/HANDOFF.md:3497	colour the player arrows on the map the same
+S-8de75c8	S-8de75c8	2026-12-15	COMBAT	coord/HANDOFF.md:3497	a legend chip for the rings
+S-b2eccee	S-b2eccee	2026-12-15	COMBAT	coord/HANDOFF.md:3497	longer card hold on child taps
+S-69a77be	S-69a77be	2026-12-15	COMBAT	coord/HANDOFF.md:3497	fade the ring with site age
