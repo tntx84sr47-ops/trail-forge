@@ -737,3 +737,4 @@ date	id	status	by	target	note
 2026-12-15	BEAST-BREATH	done	COMBAT		breath steam in the cold from the model's mouth; shake + drips after water
 2026-12-15	MAP-WILD	claimed	claude5	COMBAT	the world map shows where wild creatures roam: each spawn zone as a soft territory patch with the creatures out now (day / night), Murk nests (burnt ones crossed), adult tap = a card «By day: … · At night: …»
 2026-12-15	MAP-WILD	done	COMBAT		creature territories on the world map: day/night glyphs, Murk nests, zone card
+2026-12-15	W104-WET-STEPS	claimed	WORLD		claude3 W104: stepping in a rain puddle splashes (hero, family, horses), wet prints after puddles / shallows

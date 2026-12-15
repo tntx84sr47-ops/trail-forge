@@ -923,3 +923,20 @@ What cost time
 1. **WORLD: rivers could start at the springs** (one per river head), so the water network makes sense on the map too.
 2. **A shared «plant set» module** (marigold, fern, reeds, fireweed with one sway material) instead of each layer copying the sway shader: 4 layers now carry the same 15 lines.
 3. **Next (mine): GFX-BURNS «old fire scars»** (claimed below): the woods are all the same age. Real woods have burns: a patch of charred ground with black snags still standing, pink drifts of fireweed and young birches coming back.
+
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W103 RAIN-PUDDLES (#1712)
+
+### What went well / badly
+- **Placing from the shared model, not by hand.** Puddle spots come from the road polylines and `heightAt` (a dip against 4 probes plus a slope limit), so ~200 per world come out deterministic. The unit test checks them against the rules' own `roadAt` / `waterAt`: on the road, never on bridges, sand or water. No art data was needed.
+- **Sharing the sky dome's uniform objects** (`topColor`, `midColor`, `sunDir`, `sunColor`) made the mirror follow the sky with no new plumbing. One `scene.traverse` at start; no per-frame copies.
+- **The look took 5 shot rounds; the code took 1.** In order: saturated navy disc → muddy deep tone → horizon-weighted reflection → ripple → lobed shore. Each round was 25 s with a throw-away probe spec (top-down camera + an oblique "aim past it" camera, crop and 4× zoom with PIL). The probe paid off; it should be a shared helper.
+- **Badly: the dev server died twice** (a worker restart, then a plain `nohup` child). `setsid nohup … & disown` kept it alive.
+- **Badly: `world-w23-draw-budget` is red on main** (up to 220 calls against 150), and nobody's stage checks it. I only found it because I ran it for my own layer.
+
+### Speed-up ideas
+1. **`tests/e2e/helpers/look.ts` `lookAt(page, {x,z}, {from:'top'|'low', aimPast:true})`**, which also hides the floating name labels. Every visual stage re-invents the camera, and "aim past the target" is the trick that keeps it clear of the quest bar and labels.
+2. **Run the W23 draw budget in the nightly job and post the owner of the worst row to HANDOFF.** A budget that only the lane owning `draw-budget.ts` runs is a budget nobody keeps.
+3. **One wetness value for the whole client** (G167 wetness-model, W90 mud prints, W103 puddles each keep their own clock now): a tiny `client/src/render/wetness-store.ts` that all three read.
+
+### Next fastest steps toward «real»
+- W104 WET-STEPS (claimed below): stepping into a puddle splashes, and feet leave wet prints on dry ground afterwards. This joins three systems that already exist (puddles, W73 splash drops, W87 prints).

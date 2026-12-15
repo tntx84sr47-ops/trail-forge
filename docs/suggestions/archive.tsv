@@ -5717,3 +5717,35 @@ S-fc90bdf	S-fc90bdf	2026-12-15	COMBAT	coord/HANDOFF.md:3536	the minimap edge cou
 S-206f520	S-206f520	2026-12-15	COMBAT	coord/HANDOFF.md:3536	the zone card could add «last seen: N min ago» from the fight marks
 S-516c37e	S-516c37e	2026-12-15	COMBAT	coord/HANDOFF.md:3536	a lighter night pill so dark glyphs read
 S-68e87cd	S-68e87cd	2026-12-15	COMBAT	coord/HANDOFF.md:3536	the toddler map could show only the friendliest glyph per zone
+S-1d50b8e	S-1d50b8e	2026-12-15	LIVEOPS	coord/HANDOFF.md:3537	WORLD: tint the terrain itself under the steppe stands (a grass-mask API would replace this overlay)
+S-401a6ac	S-401a6ac	2026-12-15	LIVEOPS	coord/HANDOFF.md:3537	cloud shadows (cloud-shadows.ts) already cross the plain: tie their speed to the same wind so shadows and grass waves move together
+S-97e61d4	S-97e61d4	2026-12-15	LIVEOPS	coord/HANDOFF.md:3537	evening: a warm rim on the plume sheen
+S-ebcd8f4	S-ebcd8f4	2026-12-15	LIVEOPS	coord/HANDOFF.md:3537	horses gallop through the stands leaving a parted wake
+S-07deb73	S-07deb73	2026-12-15	WORLD	coord/HANDOFF.md:3538	continuous pinch zoom (any scale, not 3 steps) once the close-up relief can be built per scale band
+S-e067f85	S-cfeb988	2026-12-15	WORLD	coord/HANDOFF.md:3538	the close-up for the v1 family map
+S-916e849	S-644a9a5	2026-12-15	WORLD	coord/HANDOFF.md:3538	tap a place sign on the close-up → its name / purpose card
+S-37b210f	S-37b210f	2026-12-15	WORLD	coord/HANDOFF.md:3538	show the player's walked crumbs finer on the close-up
+S-fd74556	S-fd74556	2026-12-15	WORLD	coord/HANDOFF.md:3538	`?nostory=1` test flag (see FEEDBACK)
+S-f2b0b2b	S-f2b0b2b	2026-12-15	LIVEOPS	coord/HANDOFF.md:3540	H2: low sun lights the facing flanks warm at dawn and dusk
+S-dd86b98	S-dd86b98	2026-12-15	LIVEOPS	coord/HANDOFF.md:3540	cloud shadows (cloud-shadows.ts) cross the far hills too
+S-148af52	S-148af52	2026-12-15	LIVEOPS	coord/HANDOFF.md:3540	at night a few village lights on the far hills
+S-8535aea	S-8535aea	2026-12-15	LIVEOPS	coord/HANDOFF.md:3540	WORLD: shape the terrain's own outer edge so the land rises toward the bands (a seamless ring of real foothills)
+S-1fe35b3	S-1fe35b3	2026-12-15	LIVEOPS	coord/HANDOFF.md:3540	the world map could name the far ranges («Северный кряж» / «North Range»)
+S-38400ee	S-38400ee	2026-12-15	LIVEOPS	coord/HANDOFF.md:3541	sky.ts owner: give the sun disc `depthWrite: false` and a renderOrder before the horizon bands (renderOrder 1), so the hills hide a rising or setting sun
+S-0ff1c07	S-0ff1c07	2026-12-15	LIVEOPS	coord/HANDOFF.md:3541	dusk: a thin bright rim along the crests when the sun is right behind them
+S-3cef453	S-3cef453	2026-12-15	LIVEOPS	coord/HANDOFF.md:3541	clouds' shadows over the far hills
+S-8018f67	S-8018f67	2026-12-15	LIVEOPS	coord/HANDOFF.md:3541	a faint haze band at the bands' feet that moves with the mist layer (GFX-MIST)
+S-bccaec8	S-bccaec8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3543	S2: drink from a spring (a calm refill of the water flask, family mode)
+S-24fed35	S-24fed35	2026-12-15	LIVEOPS	coord/HANDOFF.md:3543	deer and birds come to drink at dawn (WILDSIGNS tracks already lead to water)
+S-7cf6dee	S-7cf6dee	2026-12-15	LIVEOPS	coord/HANDOFF.md:3543	watercress and marsh marigolds round the pool (MARSH blooms art)
+S-16425c4	S-16425c4	2026-12-15	LIVEOPS	coord/HANDOFF.md:3543	the soft sound of a trickle within a few metres (a realistic recording, new-sound rule)
+S-0411847	S-0411847	2026-12-15	LIVEOPS	coord/HANDOFF.md:3543	WORLD: a grass mask so the pools and rills push the meadow grass aside
+S-fe4aa7f	S-fe4aa7f	2026-12-15	LIVEOPS	coord/HANDOFF.md:3544	a dipper (water bird) bobbing on a ring stone now and then
+S-18b3cec	S-18b3cec	2026-12-15	LIVEOPS	coord/HANDOFF.md:3544	frost rims on the pool on cold mornings (FROST, snowline frost fringe)
+S-f214de4	S-f214de4	2026-12-15	LIVEOPS	coord/HANDOFF.md:3544	in rain the rills run fuller (width × fx.rain)
+S-2baecee	S-2baecee	2026-12-15	LIVEOPS	coord/HANDOFF.md:3544	the Courier/Explorer «places found» could count springs found by the family
+S-11bcc4f	S-11bcc4f	2026-12-15	LIVEOPS	coord/HANDOFF.md:3546	WORLD: let the forest leave real gaps where burns are (the tree list could skip them) for larger scars
+S-cf4e566	S-cf4e566	2026-12-15	LIVEOPS	coord/HANDOFF.md:3546	a smoky haze over a fresh burn on dry days
+S-e70bfe6	S-e70bfe6	2026-12-15	LIVEOPS	coord/HANDOFF.md:3546	a quest «where the fire went» for the 9-year-old (find 3 burns, count the birches)
+S-5cc5f73	S-5cc5f73	2026-12-15	LIVEOPS	coord/HANDOFF.md:3546	charcoal as a gatherable from snags (ITEMS)
+S-80f9ff6	S-80f9ff6	2026-12-15	LIVEOPS	coord/HANDOFF.md:3546	woodpeckers on snags (sound: a real recording only)

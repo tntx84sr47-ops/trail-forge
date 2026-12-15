@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5718** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4428** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 154
-- next (P0) 0 · open 4016 · claimed 1 · done 353 · rejected 32 · dup 2
+- **5750** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4458** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 82
+- next (P0) 0 · open 4046 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-15 12:05 | GFX-STEPPE S2: wormwood, ground-squirrel mounds and thorn-scrub islands (#1772) |
+| ChatGPT/art | 2026-12-15 13:47 | GFX-BURNS B1: old fire scars in the woods (charred ground, black snags, fireweed, birch re |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -40,17 +40,17 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (22)
+### LEAD (23)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-f68fda0 | P1 | 11 | LEAD | open | 2 | 2026-12-14 | a legend tap shows a one-line hint per symbol for the child |
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-222746a | P1 | 9 | LEAD | open | 2 | 2026-12-11 | the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8) |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c264214)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-6e7ec65 | P1 | 8 | LEAD | open | 3 | 2026-12-15 | a «🏕 back to camp» child button that walks the crumbs backwards |
-| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b279)_ |
+| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b2796)_ |
 | S-e6e6f43 | P1 | 8 | LEAD | open | 1 | 2026-12-14 | a «whose tracks?» card for the 9-year-old: tap a fresh print → the animal's name and picture (journal / album hook) |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-7eb08a0 | P1 | 8 | LEAD | open | 1 | 2026-12-11 | 1) S-e090f20: show the hint again right after the first world is saved (the moment «your worlds stay safe» means most) |
@@ -63,10 +63,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-24b356e | P1 | 7 | LEAD | open | 2 | 2026-12-15 | the kid card uses a big ✓ and an emoji instead of text |
 | S-35de964 | P1 | 7 | LEAD | open | 1 | 2026-12-15 | The discovery markers (red flag + basket) could hide once the place has its landmark, so the place reads as itself |
+| S-644a9a5 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | tap a place sign → its name/purpose card |
 | S-8bd76be | P1 | 7 | LEAD | open | 1 | 2026-12-15 | keep the crumbs in the session save |
 | S-5aec481 | P1 | 7 | LEAD | open | 2 | 2026-12-14 | a «whose tracks?» card: tap a fresh print → the animal's name and picture |
 
-### WORLD (12)
+### WORLD (11)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6d6d767 | P1 | 8 | WORLD | open | 1 | 2026-12-15 | the mill as a tap target on the child map (walk there) |
@@ -77,10 +78,9 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
 | S-68e87cd | P1 | 7 | WORLD | open | 2 | 2026-12-15 | the toddler map could show only the friendliest glyph per zone |
 | S-8586c95 | P1 | 7 | WORLD | open | 1 | 2026-12-15 | keep the trail in the session save so a reload keeps it |
+| S-cfeb988 | P1 | 7 | WORLD | open | 2 | 2026-12-15 | the same close-up for the v1 family map |
 | S-e003e1a | P1 | 7 | WORLD | open | 2 | 2026-12-15 | WORLD: put the «Finds n / N» labels into the map avoid list so pills never touch them |
 | S-38c84ed | P1 | 7 | WORLD | open | 2 | 2026-12-14 | a real-iPhone look at v1 groves on High (480 trees) before tuning further |
-| S-6e48165 | P1 | 7 | WORLD | open | 2 | 2026-12-14 | stage 2: the same relief under the v1 child map (it has its own simple shading today) |
-| S-a6be00a | P1 | 7 | WORLD | open | 2 | 2026-12-14 | v1 family map woods from its decorative forest _(maybe done: 524986f2)_ |
 
 ### COMBAT (7)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -88,7 +88,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 | S-4abf744 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | tap a fight site → walk there (like a lair tap) |
 | S-8ef5cf5 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | footprints + marks show the 9-year-old where a fight happened |
-| S-b02f1c2 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | a family member's fight shows with their colour _(maybe done: 5536d740)_ |
+| S-b02f1c2 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | a family member's fight shows with their colour _(maybe done: 5536d740f)_ |
 | S-b8c29ab | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the kid map draws fight sites as paw clusters |
 | S-d662a4f | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the kid map shows fight sites as paw-print clusters |
 | S-4079afc | P1 | 7 | COMBAT | open | 2 | 2026-12-14 | a deer / fox trail in the snow the child can follow to find animals (calm capture) |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 22 | 136 | 1821 |
-| WORLD | 12 | 43 | 516 |
-| COMBAT | 7 | 16 | 267 |
-| ITEMS | 12 | 27 | 424 |
-| ART | 4 | 9 | 287 |
-| AUDIO | 0 | 1 | 55 |
-| LIVEOPS | 1 | 4 | 49 |
+| LEAD | 23 | 134 | 1838 |
+| WORLD | 11 | 45 | 523 |
+| COMBAT | 7 | 17 | 267 |
+| ITEMS | 12 | 27 | 425 |
+| ART | 4 | 9 | 289 |
+| AUDIO | 0 | 1 | 57 |
+| LIVEOPS | 1 | 3 | 50 |
 | Grok | 2 | 4 | 166 |
