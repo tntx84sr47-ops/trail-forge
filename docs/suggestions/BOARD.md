@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5593** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4329** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 143
-- next (P0) 0 · open 3917 · claimed 1 · done 353 · rejected 32 · dup 2
+- **5600** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4335** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 144
+- next (P0) 0 · open 3923 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-15 03:48 | GFX-CRAGS C2: scree fans below the crags (#1727) |
+| ChatGPT/art | 2026-12-15 04:24 | GFX-19: things on the ground look like what they are (#1732) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 22 | 142 | 1771 |
-| WORLD | 12 | 37 | 494 |
-| COMBAT | 7 | 16 | 262 |
-| ITEMS | 12 | 26 | 417 |
+| LEAD | 22 | 142 | 1773 |
+| WORLD | 12 | 38 | 495 |
+| COMBAT | 7 | 15 | 263 |
+| ITEMS | 12 | 26 | 419 |
 | ART | 4 | 10 | 277 |
 | AUDIO | 0 | 2 | 52 |
 | LIVEOPS | 1 | 4 | 49 |
