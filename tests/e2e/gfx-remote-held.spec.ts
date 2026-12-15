@@ -58,7 +58,7 @@ type Rec = { tool: string | null; key: string; metal: number; socket: boolean; g
 const rec = (page: Page, id: string) => page.evaluate((i) => (window as any).__tfRemoteHeld?.members[i] ?? null, id) as Promise<Rec | null>;
 
 /** Close-up of B's held tool on A's screen, from B's front-right. */
-async function closeUp(page: Page, id: string, d = 0.9, ang = Number(process.env.GFX17_ANG ?? 0.8)) {
+async function closeUp(page: Page, id: string, d = 0.9, ang = 1.57) {
   const ok = await page.evaluate(([i, dd, a]) => {
     const w = (window as any).__tfRemoteHeld.where(i);
     if (!w) return false;
@@ -102,41 +102,13 @@ test('GFX-17: A sees the tool B holds, with B\'s grade and wear; B\'s worn coat 
   expect(legendary.key).toContain('axe');
   await cleanUi(A0.page);
   await hideOneOffs(A0.page);
+  // A's own name plate parks at the bottom centre while A is off screen, right over B's axe: hide it for the shots.
+  await A0.page.addStyleTag({ content: '#tf-hero-plate{display:none!important}' });
   await closeUp(A0.page, bId);
   await A0.page.screenshot({ path: 'docs/shots/gfx17-remote-axe-legendary-956x440.png' });
   if (process.env.GFX17_PROBE) {
-    const dbg = await A0.page.evaluate(async (i) => {
-      const H = (window as any).__tfRemoteHeld;
-      const root = H.scene.getObjectByName(`remote-${i}`);
-      const sock = root.getObjectByName('hero-held-tool');
-      const THREE = await import('/node_modules/.vite/deps/three.js' as any).catch(() => null);
-      const chain: string[] = [];
-      for (let o = sock; o; o = o.parent) chain.push(`${o.name || o.type}:${o.visible ? 1 : 0}:${o.scale.x.toFixed(2)}`);
-      let size = null;
-      if (THREE && sock.children[0]) { const b = new THREE.Box3().setFromObject(sock.children[0]); size = b.getSize(new THREE.Vector3()).toArray(); }
-      return { where: H.where(i), root: root.position.toArray(), kids: sock.children.length, child: sock.children[0]?.name, chain, size, rp: (window as any).__tf.remotePlayers() };
-    }, bId);
-    console.log('PROBE', JSON.stringify(dbg));
-    const meshes = await A0.page.evaluate((i) => {
-      const sock = (window as any).__tfRemoteHeld.scene.getObjectByName(`remote-${i}`).getObjectByName('hero-held-tool');
-      const out: string[] = [];
-      sock.traverse((o: any) => { if (o.isMesh) out.push(`${o.visible ? 1 : 0}:${o.material?.visible}:${o.material?.opacity}:${o.layers.mask}`); });
-      return out;
-    }, bId);
-    console.log('MESHES', JSON.stringify(meshes));
-    const bb = await A0.page.evaluate((i) => {
-      const H = (window as any).__tfRemoteHeld;
-      const root = H.scene.getObjectByName(`remote-${i}`);
-      const sock = root.getObjectByName('hero-held-tool');
-      const e = sock.matrixWorld.elements;
-      const ax = sock.children[0];
-      const pts: number[][] = [];
-      ax.traverse((o: any) => { if (o.isMesh) { o.geometry.computeBoundingBox(); const m = o.matrixWorld.elements; pts.push([+(m[12] - root.position.x).toFixed(2), +(m[13] - root.position.y).toFixed(2), +(m[14] - root.position.z).toFixed(2), o.geometry.type]); } });
-      return { sock: [e[12] - root.position.x, e[13] - root.position.y, e[14] - root.position.z].map((v) => +v.toFixed(2)), pts, rootRot: root.rotation.toArray() };
-    }, bId);
-    console.log('BB', JSON.stringify(bb));
     for (const a of [0, 1.57, 3.14, 4.71, 0.8, 2.4]) {
-      await closeUp(A0.page, bId, a === 0.8 || a === 2.4 ? 3 : 1.3, a);
+      await closeUp(A0.page, bId, 1.1, a);
       await A0.page.screenshot({ path: `${process.env.GFX17_PROBE}/probe-${a}.png` });
     }
   }
@@ -158,7 +130,7 @@ test('GFX-17: A sees the tool B holds, with B\'s grade and wear; B\'s worn coat 
   expect(worn.gear.chest!.key).toMatch(/^canvas_coat\|0$/);
   await closeUp(A0.page, bId);
   await A0.page.screenshot({ path: 'docs/shots/gfx17-remote-axe-worn-956x440.png' });
-  await closeUp(A0.page, bId, 2.2);
+  await closeUp(A0.page, bId, 2.2, 0.8);
   await A0.page.screenshot({ path: 'docs/shots/gfx17-remote-worn-coat-956x440.png' });
 
   // 3) B puts the axe away (empty hotbar slot): A sees B's hand empty.
