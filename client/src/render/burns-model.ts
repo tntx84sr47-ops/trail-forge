@@ -39,6 +39,10 @@ export const BURN = {
   snags: [4, 9] as const,
   fireweedPerM2: 0.3,
   saplings: [5, 12] as const,
+  /** B2: fire-felled logs (lying near one way, the way the fire wind blew) and black stumps per burn. */
+  logs: [2, 5] as const,
+  logLen: [4, 7] as const,
+  stumps: [3, 7] as const,
   /** Drawn within this many metres of the camera, per graphics quality (0 = off). */
   reach: { low: 0, medium: 120, high: 170, ultra: 220 } as Readonly<Record<string, number>>,
   regions: ['forest', 'ridge', 'lake', 'wild', 'meadow'] as readonly string[],
@@ -46,14 +50,14 @@ export const BURN = {
 
 export const burnsOn = (search: string): boolean => new URLSearchParams(search).get('burns') !== '0';
 
-export type BurnItemKind = 'snag' | 'fireweed' | 'sapling';
+export type BurnItemKind = 'snag' | 'fireweed' | 'sapling' | 'log' | 'stump';
 
 export interface BurnItem {
   kind: BurnItemKind;
   x: number;
   z: number;
   yaw: number;
-  /** size factor (snag: height m / 1, fireweed and sapling: ~1) */
+  /** size factor (snag: height m, log: length m (x, z is its middle, yaw its direction), fireweed, sapling and stump: ~1) */
   s: number;
   tint: number;
 }
@@ -123,7 +127,7 @@ export function cellBurn(env: BurnEnv, seed: number, cx: number, cz: number, tre
         const a = HI(k * 3) * Math.PI * 2, d = Math.sqrt(HI(k * 3 + 1)) * r;
         const px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d;
         if (!inBurn(b, px, pz, margin) || !env.ok(px, pz)) continue;
-        if (kind !== 'fireweed' && b.items.some((o) => o.kind !== 'fireweed' && Math.hypot(o.x - px, o.z - pz) < 2.2)) continue;
+        if (kind !== 'fireweed' && b.items.some((o) => o.kind !== 'fireweed' && solidDist(o, px, pz) < 2.2)) continue;
         b.items.push({ kind, x: px, z: pz, yaw: HI(k * 3 + 2) * Math.PI * 2, s, tint: HI(k * 7 + 5) });
         k++;
         return true;
@@ -134,6 +138,23 @@ export function cellBurn(env: BurnEnv, seed: number, cx: number, cz: number, tre
     for (let i = 0; i < nSnag; i++) place('snag', 1.5, 3 + 4 * HI(500 + i));
     const nSap = Math.round((BURN.saplings[0] + (BURN.saplings[1] - BURN.saplings[0]) * b.age));
     for (let i = 0; i < nSap; i++) place('sapling', 1, (0.6 + 0.8 * b.age) * (0.75 + 0.5 * HI(600 + i)));
+    // B2: fire-felled logs, lying near one way, both ends inside the scar and clear of the snags and saplings
+    const fallYaw = H(90) * Math.PI * 2;
+    const nLog = BURN.logs[0] + Math.floor(H(91) * (BURN.logs[1] - BURN.logs[0] + 1));
+    for (let i = 0, got = 0; i < nLog * 5 && got < nLog; i++, k += 4) {
+      const a = HI(k) * Math.PI * 2, d = Math.sqrt(HI(k + 1)) * r * 0.6;
+      const px = x + Math.sin(a) * d, pz = z + Math.cos(a) * d;
+      const yaw = fallYaw + (HI(k + 2) - 0.5) * 0.9, len = BURN.logLen[0] + (BURN.logLen[1] - BURN.logLen[0]) * HI(k + 3);
+      const ex = Math.sin(yaw) * len * 0.5, ez = Math.cos(yaw) * len * 0.5;
+      if (!inBurn(b, px + ex, pz + ez, 0.8) || !inBurn(b, px - ex, pz - ez, 0.8)) continue;
+      if (!env.ok(px, pz) || !env.ok(px + ex, pz + ez) || !env.ok(px - ex, pz - ez)) continue;
+      const log: BurnItem = { kind: 'log', x: px, z: pz, yaw, s: len, tint: HI(k + 97) };
+      if (b.items.some((o) => o.kind !== 'fireweed' && (o.kind === 'log' ? segDist(o, log) < 1 : solidDist(log, o.x, o.z) < 1.2))) continue;
+      b.items.push(log);
+      got++;
+    }
+    const nStump = BURN.stumps[0] + Math.floor(H(92) * (BURN.stumps[1] - BURN.stumps[0] + 1));
+    for (let i = 0; i < nStump; i++) place('stump', 1, 0.7 + 0.6 * HI(800 + i));
     // fireweed in drifts: denser where a slow wave across the patch is high
     const nFw = Math.round(Math.PI * r * r * BURN.fireweedPerM2 * (0.6 + 0.6 * b.age));
     for (let i = 0; i < nFw; i++) {
@@ -144,6 +165,24 @@ export function cellBurn(env: BurnEnv, seed: number, cx: number, cz: number, tre
     return b;
   }
   return null;
+}
+
+/** Distance from (x, z) to a solid item: to the log's axis, or to the item's foot. */
+export function solidDist(o: BurnItem, x: number, z: number): number {
+  if (o.kind !== 'log') return Math.hypot(o.x - x, o.z - z);
+  const dx = Math.sin(o.yaw), dz = Math.cos(o.yaw);
+  const t = Math.max(-o.s / 2, Math.min(o.s / 2, (x - o.x) * dx + (z - o.z) * dz));
+  return Math.hypot(x - (o.x + dx * t), z - (o.z + dz * t));
+}
+
+/** Rough distance between two logs (sampled along the second). */
+function segDist(a: BurnItem, b: BurnItem): number {
+  let m = Infinity;
+  for (let i = 0; i <= 8; i++) {
+    const t = (i / 8 - 0.5) * b.s;
+    m = Math.min(m, solidDist(a, b.x + Math.sin(b.yaw) * t, b.z + Math.cos(b.yaw) * t));
+  }
+  return m;
 }
 
 /** The burns of every cell of the world. */

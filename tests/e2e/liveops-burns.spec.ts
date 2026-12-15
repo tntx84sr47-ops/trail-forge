@@ -11,7 +11,7 @@ const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleW
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type BI = { kind: string; x: number; z: number };
 type BU = { x: number; z: number; r: number; age: number; items: BI[] };
-type SI = { on: boolean; reach: number; trees: number; shown: { burns: number; snag: number; fireweed: number; sapling: number }; near(x: number, z: number, r: number): BU[] };
+type SI = { on: boolean; reach: number; trees: number; shown: { burns: number; snag: number; fireweed: number; sapling: number; log: number; stump: number }; near(x: number, z: number, r: number): BU[] };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -76,6 +76,28 @@ test('GFX-BURNS B1: an old fire scar in the woods', async () => {
   await look(page, [b.x, b.z], 2, [b.x + 5, y, b.z], 'low');
   await page.waitForTimeout(800);
   expect((await info(page)).reach).toBe(0);
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-BURNS B2: fire-felled logs and burnt-out stumps', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  await look(page, [0, 0], 2, [10, 0, 10]);
+  await page.waitForTimeout(2000);
+  const all = await near(page, 0, 0, 1000);
+  // a burn with logs, near the camp
+  const b = [...all].filter((q) => q.items.filter((it) => it.kind === 'log').length >= 3).sort((p, q) => Math.hypot(p.x, p.z) - Math.hypot(q.x, q.z))[0]!;
+  const lg = b.items.find((it) => it.kind === 'log')!;
+  const y = await hAt(page, lg.x, lg.z);
+  // low, a few metres from the first log, looking along the scar past it
+  const a = Math.atan2(lg.x - b.x, lg.z - b.z) + 0.4;
+  await look(page, [lg.x + Math.sin(a) * 6, lg.z + Math.cos(a) * 6], 1.5, [lg.x - Math.sin(a) * 4, y + 0.2, lg.z - Math.cos(a) * 4]);
+  await page.waitForTimeout(4000);
+  const i = await info(page);
+  expect(i.shown.log).toBeGreaterThan(2);
+  expect(i.shown.stump).toBeGreaterThan(2);
+  await page.screenshot({ path: 'docs/shots/liveops-burns-logs-956x440.png' });
   expect(errors).toEqual([]);
   await browser.close();
 });
