@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { beeAt, beesOut, clothSwing, HOME, homesteadLots, homesteadsOn, laundryOut, lotPoints, lotRing, LOTS } from '../client/src/render/homesteads-model.ts';
+import { beeAt, beesOut, clothSwing, HOME, inLot, WALL_OF, wallRuns, WALLS, homesteadLots, homesteadsOn, laundryOut, lotPoints, lotRing, LOTS } from '../client/src/render/homesteads-model.ts';
 import { homeEnv } from '../client/src/render/homesteads-env.ts';
 
 function world(seed: number, mapId: 'moontrail' | 'florida') {
@@ -15,7 +15,7 @@ function world(seed: number, mapId: 'moontrail' | 'florida') {
   return g;
 }
 
-describe('GFX-HOMESTEADS H1–H2: gardens, washing lines, orchards and bee yards round the villages', () => {
+describe('GFX-HOMESTEADS H1–H3: gardens, washing lines, orchards, bee yards, walls and hedges round the villages', () => {
   for (const mapId of ['moontrail', 'florida'] as const) {
     for (const seed of [1, 42, 777]) {
       it(`${mapId} seed ${seed}: each village gets its lots on free ground`, () => {
@@ -58,6 +58,30 @@ describe('GFX-HOMESTEADS H1–H2: gardens, washing lines, orchards and bee yards
         expect(lots.filter((l) => l.kind === 'orchard').length).toBeGreaterThanOrEqual(env.villages.length - 1);
         expect(lots.filter((l) => l.kind === 'bees').length).toBeGreaterThanOrEqual(env.villages.length - 1);
         expect(homesteadLots(env, st.seed, LOTS.filter((d) => d.stage === 1))).toEqual(lots.filter((l) => l.stage === 1));
+        // H3: walls and hedges beside the roads leaving the stony / farmed villages, on free verges only
+        const runs = wallRuns(env, env.roads ?? [], lots);
+        for (const v of env.villages) {
+          if (!WALL_OF[v.id]) continue;
+          const len = runs.filter((r) => r.village === v.id).reduce((a, r) => a + r.pts.length, 0);
+          expect(len, `${v.id} wall metres`).toBeGreaterThan(25);
+          expect(runs.filter((r) => r.village === v.id).every((r) => r.kind === WALL_OF[v.id])).toBe(true);
+        }
+        for (const r of runs) {
+          expect(r.pts.length * WALLS.step).toBeGreaterThanOrEqual(WALLS.minRun);
+          const v = env.villages.find((q) => q.id === r.village)!;
+          for (let i = 0; i < r.pts.length; i++) {
+            const p = r.pts[i]!;
+            expect(env.road(p.x, p.z)).toBe(false);
+            expect(env.water(p.x, p.z)).toBe(false);
+            for (const l of lots) expect(inLot(l, p.x, p.z, WALLS.lotClear)).toBe(false);
+            for (const k of env.keep!) expect(Math.hypot(k.x - p.x, k.z - p.z)).toBeGreaterThanOrEqual(k.r);
+            for (const b of v.buildings) expect(Math.hypot(b.x - p.x, b.z - p.z)).toBeGreaterThanOrEqual(b.r + HOME.buildingClear);
+            // a road is close by (it is a verge wall), and the run is continuous
+            const hit = env.roads!.some((rd) => rd.pts.some((q) => Math.hypot(q.x - p.x, q.z - p.z) < rd.halfWidth + q.band + WALLS.verge + 6));
+            expect(hit).toBe(true);
+            if (i) expect(Math.hypot(p.x - r.pts[i - 1]!.x, p.z - r.pts[i - 1]!.z)).toBeLessThanOrEqual(WALLS.maxJump);
+          }
+        }
         // deterministic: the same world gives the same lots
         expect(homesteadLots(homeEnv(world(seed, mapId).state)!, seed)).toEqual(lots);
       });

@@ -2,7 +2,8 @@
  * GFX-HOMESTEADS (LIVEOPS; placement in homesteads-model.ts, art in homesteads-art.ts): the worked land just outside
  * each village on v2 worlds — kitchen gardens behind wattle fences and a washing line whose cloth swings in the real
  * wind (taken in when it rains and at night); H2 an orchard (two offset rows of fruit trees, windfalls, a ladder) and a bee
- * yard (skeps on a roofed bench, bees out over the flowers on dry, mild days). One merged, vertex-coloured, flat-shaded mesh per lot plus a few cloth
+ * yard (skeps on a roofed bench, bees out over the flowers on dry, mild days); H3 dry-stone walls (Ridge, Lakeside) and
+ * hawthorn hedgerows (Meadow, Forest) along both verges of the roads leaving the villages. One merged, vertex-coloured, flat-shaded mesh per lot plus a few cloth
  * meshes, drawn only within REACH of the camera. Keeps clear of every other lane's things around a village (stables,
  * pastures, hitching rails, piers, roadside sights, quest sites, region props, the places, the Meadow fields and mill).
  * ?homesteads=0 off.
@@ -14,8 +15,8 @@ import { stables } from '@shared/world/stables.ts';
 import { rails } from '@shared/world/horse-hitch.ts';
 import { fx } from './fx.ts';
 import { windU } from './wind.ts';
-import { lotArt } from './homesteads-art.ts';
-import { beeAt, beesOut, clothSwing, homesteadLots, homesteadsOn, laundryOut, type Lot } from './homesteads-model.ts';
+import { lotArt, wallParts } from './homesteads-art.ts';
+import { beeAt, beesOut, clothSwing, homesteadLots, homesteadsOn, laundryOut, wallRuns, type Lot, type WallRun } from './homesteads-model.ts';
 import { homeEnv } from './homesteads-env.ts';
 
 /** Drawn within this many metres of the camera. */
@@ -34,7 +35,7 @@ export const BEES_PER_HIVE = 8;
 
 export class Homesteads {
   /** For specs (window.__tfHomesteads). */
-  readonly info = { lots: [] as Lot[], hidden: false, shown: 0, laundryOut: true, swing: 0, beesFlying: 0 };
+  readonly info = { lots: [] as Lot[], walls: [] as WallRun[], hidden: false, shown: 0, wallsShown: 0, laundryOut: true, swing: 0, beesFlying: 0 };
   private readonly root = new THREE.Group();
   private readonly mat = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92, metalness: 0, side: THREE.DoubleSide });
   private readonly beeMat = new THREE.PointsMaterial({ color: 0x2e2410, size: 0.045, sizeAttenuation: true });
@@ -42,6 +43,8 @@ export class Homesteads {
   /** Daylight through the cloth (0 at night). */
   private readonly glow = { value: 0.3 };
   private views: LotView[] = [];
+  /** wall / hedge runs: one mesh each, culled by the run's middle */
+  private walls: { x: number; z: number; r: number; mesh: THREE.Mesh }[] = [];
   private on: boolean;
   private key = '';
 
@@ -96,6 +99,12 @@ export class Homesteads {
     }
     this.info.shown = shown;
     this.info.beesFlying = beesFlying;
+    let ws = 0;
+    for (const w of this.walls) {
+      w.mesh.visible = !this.info.hidden && Math.hypot(w.x - cam.x, w.z - cam.z) < REACH + w.r;
+      if (w.mesh.visible) ws++;
+    }
+    this.info.wallsShown = ws;
   }
 
   private flyBees(b: NonNullable<LotView['bees']>, t: number): number {
@@ -121,6 +130,9 @@ export class Homesteads {
     }
     this.views = [];
     this.info.lots = [];
+    for (const w of this.walls) { w.mesh.geometry.dispose(); w.mesh.removeFromParent(); }
+    this.walls = [];
+    this.info.walls = [];
     const st = game.state;
     if (st.worldV !== 2) return;
     const env = homeEnv(st);
@@ -178,6 +190,26 @@ export class Homesteads {
       }
       this.root.add(group);
       this.views.push(view);
+    }
+    // H3: dry-stone walls and hedgerows along the roads leaving the villages
+    this.info.walls = wallRuns(env, env.roads ?? [], this.info.lots);
+    for (const run of this.info.walls) {
+      const o = run.pts[0]!;
+      const base = g(o.x, o.z);
+      const geos = wallParts(run.kind, run.pts.map((p) => ({ x: p.x - o.x, z: p.z - o.z })), run.id).map((p) =>
+        p.g.translate(p.x, g(o.x + p.x, o.z + p.z) - 0.04 - base, p.z));
+      const merged = geos.length ? mergeGeometries(geos, false) : null;
+      for (const q of geos) q.dispose();
+      if (!merged) continue;
+      merged.computeBoundingSphere();
+      const mesh = new THREE.Mesh(merged, this.mat);
+      mesh.name = `tf-wall-${run.id}`;
+      mesh.position.set(o.x, base, o.z);
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.raycast = () => undefined;
+      this.root.add(mesh);
+      const mid = run.pts[Math.floor(run.pts.length / 2)]!;
+      this.walls.push({ x: mid.x, z: mid.z, r: run.pts.length * 0.5, mesh });
     }
   }
 }
