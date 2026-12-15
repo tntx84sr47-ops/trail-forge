@@ -5,7 +5,7 @@
  * cracks; 3 plus broken-out holes with splintered edges. The colour per instance is a darkened wood brown or a damp,
  * mossy stone grey, so one texture serves both. Lit like the building (MeshStandardMaterial), no depth write, polygon
  * offset against z-fighting. Re-laid out only when a piece near the focus changes stage, place or door state (checked
- * every 15th frame). Off with ?bdamage=0. QA readout: window.__tfBuildDamage.
+ * every 0.25 s). Off with ?bdamage=0. QA readout: window.__tfBuildDamage.
  */
 import * as THREE from 'three';
 import { damageKey, damageLayout, type DamageQuad, type DamageState } from './build-damage-model.ts';
@@ -14,7 +14,7 @@ export function buildDamageOn(search = typeof location === 'undefined' ? '' : lo
   return new URLSearchParams(search).get('bdamage') !== '0';
 }
 
-const TINT: Record<string, number> = { wood: 0x4a3c2c, stone: 0x3e4636, metal: 0x5a4030 };
+const TINT: Record<string, number> = { wood: 0x3e3022, stone: 0x26301c, metal: 0x5a3420 };
 
 function rng(seed: number) {
   let s = seed >>> 0;
@@ -29,15 +29,15 @@ export function paintDamage(stage: 1 | 2 | 3, size = 256): HTMLCanvasElement {
   const r = rng(1234 + stage);
   // Weathering: streaks down from the top edge, grime up from the bottom edge.
   for (let i = 0; i < 26; i++) {
-    const x = r() * size, len = size * (0.15 + r() * (0.25 + stage * 0.1)), wdt = 2 + r() * 7;
+    const x = r() * size, len = size * (0.2 + r() * (0.25 + stage * 0.1)), wdt = 3 + r() * 9;
     const grd = g.createLinearGradient(0, 0, 0, len);
-    grd.addColorStop(0, `rgba(255,255,255,${0.35 + stage * 0.08})`);
+    grd.addColorStop(0, `rgba(255,255,255,${0.5 + stage * 0.1})`);
     grd.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = grd;
     g.fillRect(x, 0, wdt, len);
   }
   const grime = g.createLinearGradient(0, size, 0, size * (0.62 - stage * 0.06));
-  grime.addColorStop(0, `rgba(255,255,255,${0.55 + stage * 0.1})`);
+  grime.addColorStop(0, `rgba(255,255,255,${0.7 + stage * 0.1})`);
   grime.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = grime;
   g.fillRect(0, size * 0.3, size, size * 0.7);
@@ -67,7 +67,7 @@ export function paintDamage(stage: 1 | 2 | 3, size = 256): HTMLCanvasElement {
       }
       g.stroke();
     };
-    for (let i = 0; i < (stage === 2 ? 4 : 7); i++) crack(r() * size, r() * size * 0.5, Math.PI * (0.3 + r() * 0.4), size * (0.3 + r() * 0.3), 2.5, 2);
+    for (let i = 0; i < (stage === 2 ? 6 : 9); i++) crack(r() * size, r() * size * 0.5, Math.PI * (0.3 + r() * 0.4), size * (0.3 + r() * 0.35), 4, 2);
   }
   if (stage === 3) {
     // Broken-out holes: dark, ragged, with lighter splinter rims.
@@ -77,6 +77,16 @@ export function paintDamage(stage: 1 | 2 | 3, size = 256): HTMLCanvasElement {
       for (let k = 0; k < 11; k++) {
         const a = (k / 11) * Math.PI * 2, rr = rad * (0.55 + r() * 0.7);
         pts.push([cx + Math.cos(a) * rr * 1.3, cy + Math.sin(a) * rr]);
+      }
+      // splinters: thin spikes out of the rim, half transparent (shaded wood round the break)
+      g.fillStyle = 'rgba(255,255,255,0.5)';
+      for (const [x, y] of pts) {
+        const a = Math.atan2(y - cy, x - cx) + (r() - 0.5) * 0.6, len = rad * (0.35 + r() * 0.6), wd = rad * 0.12;
+        g.beginPath();
+        g.moveTo(x - Math.sin(a) * wd, y + Math.cos(a) * wd);
+        g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
+        g.lineTo(x + Math.sin(a) * wd, y - Math.cos(a) * wd);
+        g.fill();
       }
       g.fillStyle = 'rgba(255,255,255,1)';
       g.beginPath();
@@ -96,7 +106,7 @@ export class BuildDamage {
   readonly group = new THREE.Group();
   private meshes: THREE.InstancedMesh[] = [];
   private key = '';
-  private tick = 0;
+  private next = 0;
   /** e2e: quads drawn per stage [_, weathered, cracked, broken] and the last layout. */
   counts = [0, 0, 0, 0];
   quads: DamageQuad[] = [];
@@ -127,9 +137,10 @@ export class BuildDamage {
     }
   }
 
-  /** Once a frame (cheap: a key every 15th frame). */
-  sync(state: DamageState, focus: { x: number; z: number }): void {
-    if (!this.on || ++this.tick % 15 !== 1) return;
+  /** Once a frame (cheap: the key is checked at most every 0.25 s). */
+  sync(state: DamageState, focus: { x: number; z: number }, now = performance.now()): void {
+    if (!this.on || now < this.next) return;
+    this.next = now + 250;
     const key = damageKey(state.builds ?? [], focus);
     if (key === this.key) return;
     this.key = key;
