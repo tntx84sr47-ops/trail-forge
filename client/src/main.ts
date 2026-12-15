@@ -169,6 +169,7 @@ import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 loa
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
 import { CaravanView } from './world/caravan-view.ts'; // ==== ITEMS ==== GFX-13 village caravans
 import { CartLoad } from './world/cart-load.ts'; // ==== ITEMS ==== GFX-14 the cart shows its load
+import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 // ==== WORLD end ====
 
 setLocale(getLocale());
@@ -593,6 +594,7 @@ const carryLoad = new CarryLoad(); // ==== ITEMS ==== GFX-9: what the player car
 const remotePacks = new RemotePacks(); // ==== ITEMS ==== GFX-11: other players' trade packs show on their avatars
 const caravanView = new CaravanView(scene); // ==== ITEMS ==== GFX-13: village caravans walk the world (?caravans=0 off)
 const cartLoad = new CartLoad(scene); // ==== ITEMS ==== GFX-14: the cart's goods lie in its bed (1 merged mesh, ?load=0 off)
+const heldLook = new HeldLook(); // ==== ITEMS ==== GFX-15: the held tool's metal shows its grade and wear (?toollook=0 off)
 const storyWorld = createStoryWorld(scene, game);
 /** Test API (P2): window.__tf — state / command / sceneInfo */
 function refreshTfApi() {
@@ -1527,6 +1529,7 @@ function frame(now: number) {
   // crafting: the hero holds a hammer while the craft queue runs
   const toolHeld = p.anim === 'craft' ? craftTool(craftStyle(game.state.craftQueue[0]?.recipeId)) : character.poser?.flashTool() ?? game.state.hotbar[game.state.hotbarIndex]; // ==== ITEMS ==== OD-2c tool per craft / repair gesture
   const tool = p.mounted && toolHeld && !MOUNTED_TOOLS.has(toolHeld) ? null : toolHeld; // ==== LEAD ==== a rider does not hold an axe out in front of the horse (acceptance frame 05); weapons stay
+  heldLook.update(character.root, game.state, tool); // ==== ITEMS ==== GFX-15
   if (tool !== toolPulse) {
     toolPulse = tool || '';
     character.holdTool(tool);
