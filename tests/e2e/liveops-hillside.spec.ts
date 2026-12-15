@@ -11,7 +11,8 @@ const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleW
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type Band = { x: number; z: number; slope: number; tracks: { pts: { x: number; z: number }[] }[] };
 type Slip = { x: number; z: number; yaw: number; len: number; wide: number };
-type HI = { on: boolean; reach: number; bands: Band[]; slips: Slip[] };
+type Gully = { pts: { x: number; z: number; w: number }[] };
+type HI = { on: boolean; reach: number; bands: Band[]; slips: Slip[]; gullies: Gully[]; stones: number };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -79,4 +80,22 @@ test('GFX-HILLSIDE H1: terracettes along the contour of a grassy slope, a slip o
   const off = await open('?gpu=1&world=2&hillside=0');
   expect(await off.page.evaluate(() => (window as unknown as { __tfHillside?: HI }).__tfHillside?.on ?? false)).toBe(false);
   await off.browser.close();
+});
+
+test('GFX-HILLSIDE H2: a dry gully of stones down the fall line', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  const all = await info(page);
+  expect(all.gullies.length).toBeGreaterThan(6);
+  expect(all.stones).toBeGreaterThan(50);
+  const g = [...all.gullies].sort((a, b) => b.pts.length - a.pts.length)[0]!;
+  const foot = g.pts[g.pts.length - 1]!, mid = g.pts[Math.floor(g.pts.length * 0.55)]!;
+  const tx = mid.x - foot.x, tz = mid.z - foot.z, l = Math.hypot(tx, tz) || 1;
+  const my = await page.evaluate(([x, z]) => (window as unknown as { __tf: TF }).__tf.heightAt(x as number, z as number), [mid.x, mid.z] as const);
+  // from below its foot and a little aside, looking up the gully
+  await look(page, [foot.x - (tx / l) * 7 + (tz / l) * 4, foot.z - (tz / l) * 7 - (tx / l) * 4], 1.8, [mid.x, my, mid.z]);
+  await page.waitForTimeout(4000);
+  await page.screenshot({ path: 'docs/shots/liveops-hillside-gully-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
 });
