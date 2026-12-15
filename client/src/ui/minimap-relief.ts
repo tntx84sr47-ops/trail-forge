@@ -11,6 +11,7 @@ import { CARTO_BRIDGE, CARTO_RIVER, CARTO_ROAD, cartoMarkAt, createReliefJob, sh
 import { getLocale } from '../i18n';
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-6
 import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-6 (+10 v1)
+import { drawFarm, farmFor, mapFieldsStats } from './panels/map-fields'; // MAP-REAL-11
 
 const HALF = 320; // m: minimap range (180) + rebuild drift (100) + margin
 const RES = 160; // 4 m per pixel
@@ -162,6 +163,15 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
     const cv = document.createElement('canvas');
     cv.width = cv.height = RES;
     cv.getContext('2d')!.putImageData(new ImageData(px as Uint8ClampedArray<ArrayBuffer>, RES, RES), 0, 0);
+    // MAP-REAL-11: the Meadow fields and the mill on the tile (v2), drawn dim like the rest of the HUD disc
+    if (v === 2) {
+      const farm = farmFor(st.seed, st.mapId, st.worldV);
+      const cell = j.grid.cell;
+      const tx = (x: number) => (x - j.grid.minX) / cell;
+      const tz = (z: number) => (z - j.grid.minZ) / cell;
+      const near = { fields: farm.fields.filter((f) => Math.abs(f.x - b.cx) < HALF + 40 && Math.abs(f.z - b.cz) < HALF + 40), mill: farm.mill };
+      mapFieldsStats.mini = drawFarm(cv.getContext('2d')!, near, tx, tz, 1 / cell, true);
+    }
     tile = { canvas: cv, cx: b.cx, cz: b.cz, world: b.world };
     job = null;
     miniReliefStats.builds++;
