@@ -1,6 +1,6 @@
 /* MAP-FIGHT-MARKS: fight sites from the ground marks (client/src/combat/marks-store.ts; three-free). */
 import { describe, expect, it } from 'vitest';
-import { MOB_NAMES, SITES, fightSites, foughtLine, lairFoughtAgo, siteCardLines, siteTitle, type FightMark } from '../client/src/combat/marks-store.ts';
+import { MOB_NAMES, SITES, fightSites, foughtLine, lairFoughtAgo, outcomeLine, outcomeOf, siteCardLines, siteTitle, type FightMark } from '../client/src/combat/marks-store.ts';
 import { MOB_MARK_OF } from '../shared/combat/boss-marks-model.ts';
 import { LAIR_SCAR_S, MARKS } from '../shared/combat/boss-marks-model.ts';
 
@@ -54,5 +54,24 @@ describe('MAP-FIGHT-MARKS', () => {
     expect(siteTitle('nope', false, true)).toBe('Стычка');
     // every mob that leaves a mark has a name
     for (const id of Object.keys(MOB_MARK_OF)) expect(MOB_NAMES[id], id).toBeTruthy();
+  });
+
+  it('FIGHT-OUTCOME: follows the striker — calmed stays calmed, a vanished fighter went away, a fleeing one ran off', () => {
+    expect(outcomeOf('attack', 'here')).toBe('here');
+    expect(outcomeOf('approach', undefined)).toBe('here');
+    expect(outcomeOf('calmed', 'here')).toBe('calmed');
+    expect(outcomeOf(undefined, 'calmed')).toBe('calmed'); // faded away after the calm
+    expect(outcomeOf('dissolve', 'calmed')).toBe('calmed');
+    expect(outcomeOf('flee', 'here')).toBe('fled');
+    expect(outcomeOf(undefined, 'here')).toBe('gone');
+    expect(outcomeOf(undefined, 'fled')).toBe('fled');
+    expect(outcomeOf('defeated', 'here')).toBe('beaten');
+    expect(outcomeLine('calmed', true)).toBe('Успокоен ✓');
+    expect(outcomeLine('here', false)).toBe('Still nearby!');
+    const [s] = fightSites([{ ...mk(0, 0, false, 70), who: 'touched_boar', out: 'calmed', pid: 'p1' }]);
+    expect(s.out).toBe('calmed');
+    expect(s.pid).toBe('p1');
+    expect(siteCardLines(s, true, 'Вы')).toEqual(['Тронутый кабан', 'Успокоен ✓', 'Встреча: Вы', 'Следы схватки · 1 мин назад']);
+    expect(siteCardLines(s, false)).toEqual(['Touched boar', 'Calmed ✓', 'Signs of a scuffle · 1 min ago']);
   });
 });

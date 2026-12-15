@@ -6,8 +6,11 @@
 import { markAlpha } from '@shared/combat/boss-marks-model.ts';
 import { BOSS_TITLES } from './boss-encounter';
 
-export interface FightMark { x: number; z: number; boss: boolean; age: number; hold: number; /** boss / mob id that struck (MAP-FIGHT-MARKS-2) */ who?: string }
-export interface FightSite { x: number; z: number; boss: boolean; /** the freshest blow's boss / mob id */ who?: string; /** older than SITES.oldS: drawn grey */ old: boolean; /** seconds since the freshest blow */ age: number; /** 0..1, the freshest mark's alpha */ a: number; n: number }
+export interface FightMark { x: number; z: number; boss: boolean; age: number; hold: number; /** boss / mob id that struck (MAP-FIGHT-MARKS-2) */ who?: string; /** FIGHT-OUTCOME: how it ended so far, and the member it struck at */ out?: FightOutcome; pid?: string }
+/** FIGHT-OUTCOME: the striking creature now — calmed, ran off, still nearby, went away (despawned), beaten (Hardcore only). */
+export type FightOutcome = 'calmed' | 'fled' | 'here' | 'gone' | 'beaten';
+
+export interface FightSite { x: number; z: number; boss: boolean; /** the freshest blow's boss / mob id */ who?: string; out?: FightOutcome; pid?: string; /** older than SITES.oldS: drawn grey */ old: boolean; /** seconds since the freshest blow */ age: number; /** 0..1, the freshest mark's alpha */ a: number; n: number }
 
 /** The live list (rewritten by the marks layer a couple of times a second). */
 export const fightMarks: { list: FightMark[] } = { list: [] };
@@ -27,7 +30,7 @@ export function fightSites(list: readonly FightMark[], joinM: number = SITES.joi
       continue;
     }
     if (out.length >= max) continue;
-    out.push({ x: m.x, z: m.z, sx: m.x, sz: m.z, boss: m.boss, who: m.who, old: m.age > SITES.oldS, age: m.age, a: markAlpha(m.age, m.hold), n: 1 });
+    out.push({ x: m.x, z: m.z, sx: m.x, sz: m.z, boss: m.boss, who: m.who, out: m.out, pid: m.pid, old: m.age > SITES.oldS, age: m.age, a: markAlpha(m.age, m.hold), n: 1 });
   }
   return out.map(({ sx: _x, sz: _z, ...s }) => s);
 }
@@ -71,7 +74,34 @@ export function siteTitle(who: string | undefined, boss: boolean, ru: boolean): 
   return boss ? (ru ? 'Схватка с хозяином логова' : 'A lair keeper scuffle') : ru ? 'Стычка' : 'A scuffle';
 }
 
-/** The fight-site card: who, and how long ago. */
-export function siteCardLines(s: FightSite, ru: boolean): string[] {
-  return [siteTitle(s.who, s.boss, ru), foughtLine(s.age, ru)];
+/** The fight-site card: who, how it ended (FIGHT-OUTCOME), which member met it, and how long ago. */
+export function siteCardLines(s: FightSite, ru: boolean, member?: string): string[] {
+  const out = [siteTitle(s.who, s.boss, ru)];
+  if (s.out) out.push(outcomeLine(s.out, ru));
+  if (member) out.push(ru ? `Встреча: ${member}` : `Met by: ${member}`);
+  out.push(foughtLine(s.age, ru));
+  return out;
+}
+
+/**
+ * FIGHT-OUTCOME: the outcome of a creature now, from its live mode (undefined = not in the lists any more) and the
+ * last outcome seen. A creature that vanished after being calmed stays calmed; one that vanished mid-fight «went away».
+ */
+export function outcomeOf(mode: string | undefined, last: FightOutcome | undefined): FightOutcome {
+  if (mode === undefined) return last === 'here' || last === undefined ? 'gone' : last;
+  if (mode === 'calmed') return 'calmed';
+  if (mode === 'defeated') return 'beaten';
+  if (mode === 'flee' || mode === 'dissolve') return last === 'calmed' ? 'calmed' : 'fled';
+  return 'here';
+}
+
+/** The outcome line (RU / EN); calm words in gentle worlds, «beaten» only in Hardcore. */
+export function outcomeLine(o: FightOutcome, ru: boolean): string {
+  switch (o) {
+    case 'calmed': return ru ? 'Успокоен ✓' : 'Calmed ✓';
+    case 'beaten': return ru ? 'Побеждён' : 'Beaten';
+    case 'fled': return ru ? 'Убежал' : 'Ran off';
+    case 'here': return ru ? 'Ещё где-то рядом!' : 'Still nearby!';
+    default: return ru ? 'Ушёл' : 'Went away';
+  }
 }

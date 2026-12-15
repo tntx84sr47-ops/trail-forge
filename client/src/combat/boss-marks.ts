@@ -11,7 +11,7 @@ import { BOSS_DEFS } from '@shared/combat/bosses.ts';
 import { MARKS, MARK_TINT, markAlpha, markGone, markHold, markOf, markPieces, markSeed, markWear, mobMarkOf, type MarkGround, type MarkKind, type MarkPiece } from '@shared/combat/boss-marks-model.ts';
 import { MOB_DEFS } from '@shared/combat/mobs.ts';
 import { allLairs } from '@shared/combat/lair-marks.ts';
-import { fightMarks } from './marks-store';
+import { fightMarks, outcomeOf, type FightOutcome } from './marks-store';
 import { coverAt } from '../render/snowline-model.ts';
 import { snowUniform } from '../render/snowline.ts';
 
@@ -21,7 +21,7 @@ export const bossMarkStats: {
   qa?: { lay(bossId: string, attack: string, x: number, z: number, yaw: number): boolean; layMob(mobId: string, x: number, z: number, yaw: number): boolean; ageAll(sec: number): void };
 } = { marks: 0, pieces: 0, laid: 0, mob: 0, scars: 0, kinds: {} as Record<string, number>, grounds: {} as Record<string, number> };
 
-interface Mark { key: string; kind: MarkKind; ground: MarkGround; age: number; hold: number; mob: boolean; who: string; x: number; z: number; pieces: (MarkPiece & { y: number; nx: number; ny: number; nz: number })[] }
+interface Mark { key: string; kind: MarkKind; ground: MarkGround; age: number; hold: number; mob: boolean; who: string; /** FIGHT-OUTCOME: the striker's uid, its outcome so far, the member struck at */ uid?: string; out?: FightOutcome; pid?: string; x: number; z: number; pieces: (MarkPiece & { y: number; nx: number; ny: number; nz: number })[] }
 
 function softTex(): THREE.Texture {
   const c = document.createElement('canvas');
@@ -100,22 +100,22 @@ export class BossMarksLayer {
   }
 
   /** Test / QA hook: lay one boss mark directly (same path as a seen blow). */
-  lay(bossId: string, attack: string, aim: { x: number; z: number; yaw: number }, key: string, weather?: string): boolean {
+  lay(bossId: string, attack: string, aim: { x: number; z: number; yaw: number }, key: string, weather?: string, uid?: string, pid?: string): boolean {
     const kind = markOf(attack);
     const a = BOSS_DEFS[bossId]?.attacks.find((t) => t.id === attack);
     if (!kind || !a) return false;
-    return this.add(kind, bossId, a, aim, key, weather, false);
+    return this.add(kind, bossId, a, aim, key, weather, false, uid, pid);
   }
 
   /** Test / QA hook: lay one mob mark directly (BOSS-GROUND-MARKS-2). */
-  layMob(mobId: string, aim: { x: number; z: number; yaw: number }, key: string, weather?: string): boolean {
+  layMob(mobId: string, aim: { x: number; z: number; yaw: number }, key: string, weather?: string, uid?: string, pid?: string): boolean {
     const kind = mobMarkOf(mobId);
     const a = MOB_DEFS[mobId]?.attack;
     if (!kind || !a) return false;
-    return this.add(kind, mobId, a, aim, key, weather, true);
+    return this.add(kind, mobId, a, aim, key, weather, true, uid, pid);
   }
 
-  private add(kind: MarkKind, who: string, a: { radius: number; length?: number; angle?: number }, aim: { x: number; z: number; yaw: number }, key: string, weather: string | undefined, mob: boolean): boolean {
+  private add(kind: MarkKind, who: string, a: { radius: number; length?: number; angle?: number }, aim: { x: number; z: number; yaw: number }, key: string, weather: string | undefined, mob: boolean, uid?: string, pid?: string): boolean {
     if (this.seen.has(key)) return false;
     this.seen.add(key);
     const raw = markPieces({ kind, x: aim.x, z: aim.z, yaw: aim.yaw, radius: a.radius, length: a.length ?? a.radius, angle: a.angle, seed: markSeed(key, 7), small: mob });
@@ -126,7 +126,7 @@ export class BossMarksLayer {
       return { ...pc, y: this.heightAt(pc.x, pc.z), nx: nv.x, ny: nv.y, nz: nv.z };
     });
     const hold = markHold(aim.x, aim.z, this.lairs);
-    this.marks.push({ key, kind, ground, age: 0, hold, mob, who, x: aim.x, z: aim.z, pieces });
+    this.marks.push({ key, kind, ground, age: 0, hold, mob, who, uid, out: uid ? 'here' : undefined, pid, x: aim.x, z: aim.z, pieces });
     // separate budgets: a wolf pack never pushes a boss's crater out (oldest of the same class goes)
     const cap = mob ? MARKS.maxMobMarks : MARKS.maxMarks;
     if (this.marks.filter((m) => m.mob === mob).length > cap) this.marks.splice(this.marks.findIndex((m) => m.mob === mob), 1);
@@ -145,7 +145,7 @@ export class BossMarksLayer {
     for (const b of state.combat?.bosses ?? []) {
       if (b.mode !== 'attack' || !b.cur || !b.aim) continue;
       const key = `${b.uid}:${b.next}:${b.phase}`;
-      if (!this.seen.has(key)) this.lay(b.id, b.cur, b.aim, key, state.weather);
+      if (!this.seen.has(key)) this.lay(b.id, b.cur, b.aim, key, state.weather, b.uid, nearestMember(state, b.aim.x, b.aim.z));
     }
     // BOSS-GROUND-MARKS-2: a mob's blow = its step into 'attack' (mobs carry no attack counter)
     const mobs = state.combat?.mobs ?? [];
@@ -154,12 +154,19 @@ export class BossMarksLayer {
       if (!last) this.mobLast.set(m.uid, (last = { mode: m.mode, n: 0 }));
       if (m.mode === 'attack' && last.mode !== 'attack' && m.aim && mobMarkOf(m.id)) {
         last.n++;
-        this.layMob(m.id, m.aim, `${m.uid}:m${last.n}`, state.weather);
+        this.layMob(m.id, m.aim, `${m.uid}:m${last.n}`, state.weather, m.uid, m.target ?? nearestMember(state, m.aim.x, m.aim.z));
       }
       last.mode = m.mode;
     }
     if (this.mobLast.size > mobs.length + 32) { const live = new Set(mobs.map((m) => m.uid)); for (const k of this.mobLast.keys()) if (!live.has(k)) this.mobLast.delete(k); }
     if (!this.marks.length) { fightMarks.list.length = 0; if (this.mesh.count) { this.mesh.count = 0; bossMarkStats.marks = 0; bossMarkStats.pieces = 0; } return; }
+    // FIGHT-OUTCOME: follow each striker (calmed / ran off / still nearby / went away)
+    if (Math.floor(this.clock * 2) !== Math.floor((this.clock - dt) * 2)) {
+      const live = new Map<string, string>();
+      for (const m of state.combat?.mobs ?? []) live.set(m.uid, m.mode);
+      for (const b of state.combat?.bosses ?? []) live.set(b.uid, b.mode);
+      for (const mk of this.marks) if (mk.uid) { const o = outcomeOf(live.get(mk.uid), mk.out); if (o !== mk.out) { mk.out = o; this.dirty = true; } }
+    }
     const wear = markWear(state.weather);
     for (const mk of this.marks) mk.age += dt * wear;
     const before = this.marks.length;
@@ -172,7 +179,7 @@ export class BossMarksLayer {
 
   private write(cam: THREE.Camera): void {
     this.dirty = false;
-    fightMarks.list = this.marks.map((mk) => ({ x: mk.x, z: mk.z, boss: !mk.mob, age: mk.age, hold: mk.hold, who: mk.who })); // MAP-FIGHT-MARKS
+    fightMarks.list = this.marks.map((mk) => ({ x: mk.x, z: mk.z, boss: !mk.mob, age: mk.age, hold: mk.hold, who: mk.who, out: mk.out, pid: mk.pid })); // MAP-FIGHT-MARKS
     let i = 0;
     const cx = cam.position.x, cz = cam.position.z;
     for (const mk of this.marks) {
@@ -199,4 +206,19 @@ export class BossMarksLayer {
     if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
     this.fade.needsUpdate = true;
   }
+}
+
+/** FIGHT-OUTCOME: the family member nearest a blow (the active player or a room slice), or undefined. */
+function nearestMember(state: GameState, x: number, z: number): string | undefined {
+  let best: string | undefined;
+  let bd = 40 * 40;
+  const p = state.player?.position;
+  if (p) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; best = state.activeId; } }
+  for (const [id, sl] of Object.entries(state.slices ?? {})) {
+    const q = sl?.player?.position;
+    if (!q) continue;
+    const d = (q.x - x) ** 2 + (q.z - z) ** 2;
+    if (d < bd) { bd = d; best = id; }
+  }
+  return best;
 }

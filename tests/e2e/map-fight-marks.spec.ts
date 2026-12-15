@@ -143,3 +143,61 @@ test('a fight site is tappable: adult card, grey when old, a child walks there',
   expect(walk.to).not.toBe('');
   await browser.close();
 });
+
+/**
+ * FIGHT-OUTCOME: a touched boar charges the hero (a real blow: its step into 'attack'), then the hero calms it; the
+ * fight site on the map gets a green tick and its card says «Calmed ✓» and «Met by: You».
+ * Shot: docs/shots/map-fight-outcome-956x440.png.
+ */
+test('a calmed fight: tick on the site, card tells the outcome and who met it', async () => {
+  test.setTimeout(300_000);
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, '?world=2');
+  const r = await page.evaluate(async () => {
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    document.getElementById('tutSkip')?.click();
+    if (st.story) st.story.card = null;
+    await new Promise((res) => setTimeout(res, 1500));
+    const p = st.player.position;
+    st.combat ??= { mobs: [], rest: {}, rng: 1, seq: 1, spawnT: 0 };
+    st.combat.bosses = [];
+    const x = p.x + 60, z = p.z - 40;
+    p.x = x - 6; p.z = z; p.y = tf.heightAt(p.x, p.z) + 0.5; // the hero right by it (a target in sight)
+    const m: any = { uid: 'e2e-fo-boar', id: 'touched_boar', x, y: tf.heightAt(x, z), z, yaw: -Math.PI / 2, mode: 'telegraph', t: 0, bar: 50, barMax: 50, target: st.activeId, home: { x, z }, aim: { x, z, yaw: -Math.PI / 2 } };
+    st.combat.mobs = [m];
+    await new Promise((res) => setTimeout(res, 300));
+    Object.assign(m, { mode: 'attack', t: 0, x, z, aim: { x, z, yaw: -Math.PI / 2 } });
+    await new Promise((res) => setTimeout(res, 400));
+    const laid = (window as any).__tfB1.bossMarks.mob;
+    // calmed (Family): the bar is empty, it stands calm
+    const live = st.combat.mobs.find((q: any) => q.uid === 'e2e-fo-boar') ?? m;
+    if (!st.combat.mobs.includes(live)) st.combat.mobs.push(live);
+    Object.assign(live, { mode: 'calmed', t: 0, bar: 0 });
+    await new Promise((res) => setTimeout(res, 1200));
+    p.x = x - 150; p.z = z + 60; p.y = tf.heightAt(p.x, p.z) + 0.5; // walk off so the site has its own map pixel
+    return { laid };
+  });
+  console.log('FO setup', JSON.stringify(r));
+  expect(r.laid).toBeGreaterThanOrEqual(1);
+  const ob = (await page.locator('#mapV2Open').boundingBox())!;
+  await tap(cdp, { x: ob.x + ob.width / 2, y: ob.y + ob.height / 2 });
+  await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 10_000 });
+  await page.waitForTimeout(1000);
+  const pt = await page.evaluate(() => {
+    const sites = (window as any).__tfB1.mapLairs.siteAt as number[][];
+    const s = sites.find((q) => q[2] === 0)!;
+    const c = document.getElementById('mapV2Canvas')!;
+    const rr = c.getBoundingClientRect();
+    const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
+    return { x: rr.left + (s[0] * rr.width) / side, y: rr.top + (s[1] * rr.height) / side };
+  });
+  await tap(cdp, pt);
+  await page.waitForTimeout(500);
+  const lines = await page.evaluate(() => (window as any).__tfB1.mapLairs.siteCard as string[]);
+  await page.screenshot({ path: 'docs/shots/map-fight-outcome-956x440.png' });
+  console.log('FO card', JSON.stringify(lines));
+  expect(lines[0]).toMatch(/Тронутый кабан|Touched boar/);
+  expect(lines).toContainEqual(expect.stringMatching(/Успокоен ✓|Calmed ✓/));
+  expect(lines).toContainEqual(expect.stringMatching(/Встреча: Вы|Met by: You/));
+  await browser.close();
+});
