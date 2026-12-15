@@ -377,3 +377,16 @@ What cost time
 1. **Number-first PR flow for coord lines**: open the PR as a draft with a placeholder body first, then write HANDOFF with the real number in the first commit. This removes the "(#PR)" edit commit and the union duplicate.
 2. **One `?shots=1` flag (LEAD/Grok)** that hides toasts, PWA hint, quest card and story card at once, and freezes wandering animals near the camera. Four graphics specs in a row needed the same 3 workarounds.
 3. **A "visible-from-camera" assert helper**: project each tagged piece to the screen and check it is in the frame and not behind a known occluder. It would have caught the mixed-cart case without a human look.
+
+## 2026-12-15 (late) — claude5 (COMBAT, after BOSS-GROUND-MARKS)
+
+### What went well / badly
+- **The first e2e laid 1 of 4 marks, and it was not a render bug.** A boss with no target in sight stands down in the same sim tick, so the render never saw its 'attack' frame. One 40 ms-sampling debug spec settled it in 25 s. Lesson: when a view keys on a sim mode, the e2e must keep the sim's preconditions (a target in sight), not just set the fields.
+- **Shots caught three framing problems that the assertions could not:** marks under v1 grass blades, sweeps aimed into the lake, and a late toast. Each cost one re-run (~35 s). The checked-in shots are worth that.
+- **Two shell slips cost ~15 min:** an unset `$S` in one command (`cat > $S/x` waited on stdin and hung the run), and a wait loop on a log path missing `/scratchpad`. Both were mine. I now always `S=…` inside the same command and check the log path exists before waiting on it.
+- **The pattern from W87 (one InstancedMesh + per-instance alpha via onBeforeCompile) is reusable.** My marks layer copied it in 150 lines. It is worth a shared `client/src/render/instanced-decals.ts` (GFX lane).
+
+### Speed-up ideas
+1. **A shared instanced-decal helper** (GFX): ring buffer, soft texture, per-instance fade, ground-normal tilt. Tracks, boss marks, scorch, puddles and leaves would all use it.
+2. **`__tf.simPause()` / `simStep(dt)` for e2e**: lets a spec freeze the sim while it stages a frame, instead of fighting the AI's preconditions.
+3. **The grass layer should take "flatten here" discs** (WORLD): marks, camps, tents and lairs could all press grass down. It is the biggest realism gap I see on v1 meadows.
