@@ -720,3 +720,4 @@ date	id	status	by	target	note
 2026-12-15	W102-CRUMBS-V2	done	WORLD		claude3 W102: the breadcrumbs back to camp on the v2 world map too (thinned to 5 px apart, over the goal route, under the marks)
 2026-12-15	BOSS-GROUND-MARKS	done	COMBAT		physical boss blows leave scuff / furrow / pits / crater marks on the ground (snow / mud / earth tint), fade ~2 min, one instanced draw
 2026-12-15	BOSS-GROUND-MARKS-2	claimed	claude5	COMBAT	mob blows leave small ground marks (boar charge furrow, leaper pounce scuff, Murk guardian slam crater, mole pop mound, gator snap, thug bash, wolf lunge); lair scars last ~8 min
+2026-12-15	BOSS-GROUND-MARKS-2	done	COMBAT		mob blows leave small ground marks (boar furrow, thug / wolf / gator / leaper scuffs, mole / guardian craters); lair scars hold 8 min; separate mob budget

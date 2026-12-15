@@ -84,3 +84,65 @@ test('boss blows leave scuffs, pits, a furrow and a crater; a call leaves nothin
   expect(s.grounds.snow).toBe(4);
   await browser.close();
 });
+
+/**
+ * BOSS-GROUND-MARKS-2: ordinary mobs' blows on the sand — a touched boar's charge (short furrow), a Crew thug's
+ * shield bash, a touched wolf's lunge (small scuffs; a shadow leaper flees the daylight, so it is not staged here), a murk mole popping up and the small Murk guardian's slam (small
+ * craters) — and a touched raven's peck (a flyer) leaves nothing. Shot: docs/shots/mob-marks-956x440.png.
+ */
+test('mob blows leave small marks; a raven leaves none', async () => {
+  test.setTimeout(240_000);
+  const { browser, page } = await launch({ width: 956, height: 440 }, '?jac=0');
+  const r = await page.evaluate(async () => {
+    const tf = (window as any).__tf;
+    const w = window as any;
+    document.getElementById('tutSkip')?.click();
+    document.body.classList.add('tf-cutscene');
+    setInterval(() => { tf.state.quests.scenes.length = 0; if (tf.state.story) tf.state.story.card = null; tf.state.weather = 'clear'; tf.state.timeOfDay = 0.42; }, 50);
+    const hide = () => {
+      const keep = new Set<Element>();
+      for (const c of document.querySelectorAll('canvas')) { if ((c as HTMLCanvasElement).width < 400) continue; let e: Element | null = c; while (e) { keep.add(e); e = e.parentElement; } }
+      for (const e of document.querySelectorAll('body *')) if (!keep.has(e)) (e as HTMLElement).style.visibility = 'hidden';
+    };
+    hide();
+    const st = tf.state, L = st.lake, wl = tf.game.waterLevel;
+    st.player.mounted = false;
+    for (const h of st.horses) h.mounted = false;
+    const edgeR = (a: number, above: number) => { for (let r = 20; r < 260; r += 0.1) { const y = tf.heightAt(L.x + Math.sin(a) * r, L.z + Math.cos(a) * r); if (y > wl + above) return r; } return null; };
+    let a0 = 0, best = 1e9;
+    for (let a = 0; a < Math.PI * 2; a += 0.05) { const r = edgeR(a, 0.35); if (!r) continue; const d = Math.hypot(L.x + Math.sin(a) * r - st.camp.x, L.z + Math.cos(a) * r - st.camp.z); if (d < best) { best = d; a0 = a; } }
+    const a1 = a0 + 0.12, rr = (edgeR(a1, 0.5) ?? 60) + 5;
+    const cx = L.x + Math.sin(a1) * rr, cz = L.z + Math.cos(a1) * rr, cy = tf.heightAt(cx, cz);
+    const out = a1, along = out + Math.PI / 2, ax = Math.sin(along), az = Math.cos(along);
+    const p = st.player.position;
+    st.combat ??= { mobs: [], rest: {}, rng: 1, seq: 1, spawnT: 0 };
+    st.combat.bosses = [];
+    await new Promise((res) => setTimeout(res, 1500));
+    const B = w.__tfB1.bossMarks;
+    const laid0 = B.laid, mob0 = B.mob;
+    const plan: [string, number][] = [['touched_boar', -6], ['artel_thug', -3], ['touched_wolf', 0], ['murk_mole', 3], ['murk_guardian', 6], ['touched_raven', 9]];
+    let i = 0;
+    for (const [id, off] of plan) {
+      const x = cx + ax * off - Math.sin(out) * 1.5, z = cz + az * off - Math.cos(out) * 1.5;
+      p.x = x + Math.sin(out) * 6; p.z = z + Math.cos(out) * 6; p.y = tf.heightAt(p.x, p.z) + 0.5; // a target in sight
+      const m: any = { uid: `e2e-mm-${i++}`, id, x, y: tf.heightAt(x, z), z, yaw: out, mode: 'telegraph', t: 0, bar: 50, barMax: 50, target: st.activeId ?? null, home: { x, z }, aim: { x, z, yaw: out } };
+      st.combat.mobs = [m];
+      await new Promise((res) => setTimeout(res, 250));
+      Object.assign(m, { mode: 'attack', t: 0, x, z, aim: { x, z, yaw: out } });
+      await new Promise((res) => setTimeout(res, 300));
+      st.combat.mobs = [];
+    }
+    p.x = cx + Math.sin(out) * 30; p.z = cz + Math.cos(out) * 30; p.y = tf.heightAt(p.x, p.z) + 0.5;
+    await new Promise((res) => setTimeout(res, 700));
+    hide();
+    tf.camAt([cx + Math.sin(out) * 6.5, cy + 5.5, cz + Math.cos(out) * 6.5], [cx + ax * 1.5 - Math.sin(out) * 1, cy, cz + az * 1.5 - Math.cos(out) * 1]);
+    return { laid: B.laid - laid0, mob: B.mob - mob0, kinds: { ...B.kinds }, pieces: B.pieces };
+  });
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: 'docs/shots/mob-marks-956x440.png' });
+  console.log('MM', JSON.stringify(r));
+  expect(r.laid).toBe(5); // the raven leaves nothing
+  expect(r.mob).toBe(5);
+  expect(r.pieces).toBeGreaterThan(40);
+  await browser.close();
+});
