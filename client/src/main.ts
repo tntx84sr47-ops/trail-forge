@@ -175,6 +175,7 @@ import { WildSigns } from './render/wildsigns.ts'; // ==== LIVEOPS ==== GFX-WILD
 import { Falls } from './render/falls.ts'; // ==== LIVEOPS ==== GFX-FALLS
 import { Windthrow } from './render/windthrow.ts'; // ==== LIVEOPS ==== GFX-WINDTHROW
 import { Marsh } from './render/marsh.ts'; // ==== LIVEOPS ==== GFX-MARSH
+import { Hillside } from './render/hillside.ts'; // ==== LIVEOPS ==== GFX-HILLSIDE
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
@@ -547,6 +548,7 @@ const wildsigns = new WildSigns(scene, location.search); // ==== LIVEOPS ==== GF
 const falls = new Falls(scene, location.search); // ==== LIVEOPS ==== GFX-FALLS: white water and falls on the steep streams; ?falls=0 off
 const windthrow = new Windthrow(scene, location.search); // ==== LIVEOPS ==== GFX-WINDTHROW: fallen trees with their root plates in the dense woods; ?windthrow=0 off
 const marsh = new Marsh(scene, location.search); // ==== LIVEOPS ==== GFX-MARSH: sedge, pools and wet moss on the low ground by the water; ?marsh=0 off
+const hillside = new Hillside(scene, location.search); // ==== LIVEOPS ==== GFX-HILLSIDE: terracettes and slips on the open grassy slopes; ?hillside=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1801,6 +1803,7 @@ function frame(now: number) {
   falls.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-FALLS
   windthrow.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-WINDTHROW
   marsh.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-MARSH
+  hillside.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-HILLSIDE
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {
