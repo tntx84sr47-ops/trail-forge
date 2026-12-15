@@ -867,3 +867,23 @@ What cost time
 1. **Document the creature sockets** in a 5-line comment at the top of `creature-view.ts` (ChatGPT lane): which sockets exist per kind. Every lane that adds body effects (breath, sweat, mud on legs, a wet sheen) needs them.
 2. **A shared «cold / wet / dark» weather read model** (`coldness`, wetness after rain, light level) — COMBAT now has `coldness()` in `shared/combat/beast-breath.ts`; the hero, the horse and the NPCs could breathe from the same rule (ART-11 / HORSE / WORLD).
 3. **e2e for timed effects: expose a QA «rate ×10»** knob per effect rather than waiting real seconds on slow frames.
+
+## 2026-12-15 (evening) — LIVEOPS claude4-b: feedback on GFX-STEPPE S1–S3 (#1769, #1772, #1774)
+
+### What it gave the game
+- The biggest open ground of the world, the lowland «wild» plain (~97 ha), was bare ochre sand. Now it is a dry steppe: silvery feather grass in drifts with waves rolling across it in the wind, silvery wormwood in the gaps, sandy ground-squirrel mounds with burrows, islands of thorn scrub with red haws, and a grey-green grass cover out to the horizon. 6 draws in all.
+
+### What went well
+- **Streaming near detail + one cheap far layer** is the right pattern for big areas on a phone: rich clumps within 30–95 m (2 LODs), and a single draped vertex-colour grid beyond, coloured by the same noise field, fading in where the clumps end.
+- **One wave function, three users**: `waveAt` in the pure model is copied into the clump vertex shader and the far fragment shader with the same constants, and a unit test proves the crest moves downwind at the right speed.
+- **Linear colours from the start**: after the HILLSIDE lesson I picked the grass colours in linear space. The far layer still needed one red debug run, because grey-green over ochre is easy to lose.
+
+### What slowed it down
+- **Leftover pre-squash commits on my branch** made a rebase conflict on FEEDBACK.md. Fix: always reset the work branch from `origin/main` right after a squash-merge.
+- **«Where is the open ground?» needs a probe every time**: one 30-line histogram (region × height × wood × slope) answered it. A shared `scripts/world-census.mjs` would help every lane choose where to add detail.
+
+### How to reach «real» faster
+1. **WORLD: a world-census script** (per region: hectares of open/wooded/steep/wet ground, height bands), printed into docs/world, so lanes pick the biggest empty areas first.
+2. **WORLD: a terrain tint API** (a ground-colour mask that layers can paint), so the steppe, marsh and trails can recolour the ground itself instead of drawing overlays.
+3. **WORLD: expose the forest's tree list with species** (a read-only `forestTrees(): {x, z, h, kind}[]`): today a layer can read only the invisible colliders, which mix trees, bushes and rocks, so nothing can be hung on the trees themselves (nests, scars, fungi). I dropped a TREELIFE idea for exactly this reason.
+4. **Next (mine): GFX-HORIZON «distant country»** (claimed below): in every outdoor shot the horizon is a flat, empty line where the terrain ends. Real country has hills behind hills, fading blue with distance, and snowy mountains toward the Ridge.
