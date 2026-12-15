@@ -1058,3 +1058,18 @@ What cost time
 2. **A shared ground-decal service** (one InstancedMesh, per-kind textures): boss marks, calm marks, creature shadows and kick scars are four copies of the same idea.
 3. **A `?qadebug=opaque` switch for decals** so a «can't see it» bug is one URL away, not a code edit.
 4. **Next (mine): LAIR-COMPASS** — an awake known lair beyond the minimap rim shows on the rim; after rain a boss leaves a trail on the map that leads to its lair; boss shadows a touch darker on snow.
+
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W106 V1-FOOTPATHS (#1806)
+
+### What went well / badly
+- **Badly: my claim was wrong.** It said "v1 has no paths". The v1 ground shader already drew six ruler-straight worn paths (`render/terrain.ts`, a file in my own lane). I found out only when the first ribbon mesh sat on top of an existing path in the before/after shot. Half a stage (the draped ribbon with near-patch refit) went into the bin.
+- **Well: the fix made it better and cheaper.** The meandering routes are baked into a 0.5 m distance texture that the existing shader reads, which keeps its crisp noisy edge. Result: 0 extra draw calls (the ribbon cost 1), ~20 ms at load, near patch included for free. Side paths between villages now exist too, and puddles gather in the ruts.
+- **Well: the before/after shot from the same camera (`?paths=0` and a runtime toggle) caught the duplicate at once.**
+
+### Speed-up ideas
+1. **Before claiming a "the world has no X" task, grep your own lane's render files for X** (path / trail / road / fence…) and open a shot of the spot. Five minutes would have saved the ribbon.
+2. **Baked distance fields are the cheap path for anything ground-painted** (paths, field edges, wet patches, burn marks). v2 already does this (ground-bake), and v1 now has one too. A small shared helper could serve both (stamp polylines into an SDF texture).
+3. **The map lane can draw the same paths:** `window.__tfPaths.paths` / `v1Paths()` give the real polylines (MAP-REAL, v1 family map).
+
+### Next fastest step toward «real»
+- **W107 V1-WAYFARERS** (claimed below): the v1 family world gets people on its new footpaths. A few villagers (the WQ4 traveller figure with bundle and staff) walk between the villages and to the lake, rest at the far end and walk back, all on the right-hand side of the path. Their day is a pure function of the world clock (nothing saved; every client sees the same). To share the routes with the rules, the path model moves to `shared/world/v1-paths.ts`.
