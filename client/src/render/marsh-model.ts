@@ -163,3 +163,53 @@ export function marshPools(cells: readonly WetCell[], seed: number): Pool[] {
   }
   return out;
 }
+
+// ---- M2: what flowers and dies in the marsh ----
+
+export type BloomKind = 'cotton' | 'marigold' | 'deadwood';
+
+export const BLOOM = {
+  /** Cotton grass tufts per cell (in cells at least this wet), marigolds round the pool rims, dead trunks in the wettest. */
+  cottonWet: 0.45,
+  cotton: 1.6,
+  marigoldPerPool: 4,
+  deadWet: 0.6,
+  deadChance: 0.035,
+  deadGap: 18,
+} as const;
+
+export interface Bloom { kind: BloomKind; x: number; z: number; s: number; yaw: number; tint: number; h: number }
+
+/** Cotton grass in the wet cells, marsh marigolds round the pools' rims, dead grey trunks standing in the wettest ground. */
+export function marshBlooms(cells: readonly WetCell[], pools: readonly Pool[], seed: number): Bloom[] {
+  const out: Bloom[] = [];
+  const inPool = (x: number, z: number) => pools.some((p) => Math.hypot(p.x - x, p.z - z) < p.r * Math.max(1, p.stretch) + 0.2);
+  for (const c of cells) {
+    if (c.wet >= BLOOM.cottonWet) {
+      const n = Math.floor(BLOOM.cotton * c.wet + hash01(seed, c.cx, c.cz, 201));
+      for (let k = 0; k < n; k++) {
+        const x = (c.cx + hash01(seed, c.cx, c.cz, 210 + k * 3)) * MARSH.cell, z = (c.cz + hash01(seed, c.cx, c.cz, 211 + k * 3)) * MARSH.cell;
+        if (inPool(x, z)) continue;
+        out.push({ kind: 'cotton', x, z, s: 0.8 + 0.4 * hash01(seed, c.cx, c.cz, 212 + k * 3), yaw: hash01(seed, c.cx, c.cz, 230 + k) * Math.PI * 2, tint: hash01(seed, c.cx, c.cz, 240 + k), h: 0 });
+      }
+    }
+    if (c.wet >= BLOOM.deadWet && hash01(seed, c.cx, c.cz, 250) < BLOOM.deadChance) {
+      const x = c.x + (hash01(seed, c.cx, c.cz, 251) - 0.5) * 2, z = c.z + (hash01(seed, c.cx, c.cz, 252) - 0.5) * 2;
+      if (!inPool(x, z) && !out.some((b) => b.kind === 'deadwood' && Math.hypot(b.x - x, b.z - z) < BLOOM.deadGap)) {
+        out.push({ kind: 'deadwood', x, z, s: 0.14 + 0.1 * hash01(seed, c.cx, c.cz, 253), yaw: hash01(seed, c.cx, c.cz, 254) * Math.PI * 2, tint: hash01(seed, c.cx, c.cz, 255), h: 2.5 + 3.5 * hash01(seed, c.cx, c.cz, 256) });
+      }
+    }
+  }
+  // marigolds: on the rim of each pool, where the mud stays wet
+  pools.forEach((p, i) => {
+    for (let k = 0; k < BLOOM.marigoldPerPool; k++) {
+      if (hash01(seed, i, k, 261) < 0.3) continue;
+      const a = hash01(seed, i, k, 262) * Math.PI * 2;
+      // just outside the ragged rim of the (stretched, turned) pool
+      const lx = Math.cos(a) * p.r * p.stretch * 1.08, lz = Math.sin(a) * p.r * 1.08;
+      const ca = Math.cos(p.yaw), sa = Math.sin(p.yaw);
+      out.push({ kind: 'marigold', x: p.x + lx * ca + lz * sa, z: p.z - lx * sa + lz * ca, s: 0.7 + 0.5 * hash01(seed, i, k, 263), yaw: hash01(seed, i, k, 264) * Math.PI * 2, tint: hash01(seed, i, k, 265), h: 0 });
+    }
+  });
+  return out;
+}
