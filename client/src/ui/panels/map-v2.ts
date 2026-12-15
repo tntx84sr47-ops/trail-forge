@@ -38,6 +38,7 @@ import { drawLairCard, drawMapLairs, lairCardTap, lairTapTo } from '../../combat
 import { onReliefReady, reliefCanvas, reliefCanvasV1, RES, RES_ZOOM } from './map-relief'; // MAP-REAL (+ MAP-REAL-2 v1, -7 zoom)
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
 import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1)
+import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
 import { crumbTrail, drawCrumbs, recordCrumb } from './map-breadcrumbs'; // W101 (S-2b31e8d)
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
@@ -83,9 +84,9 @@ function drawScaleBar(ctx: CanvasRenderingContext2D, side: number, k: number, ra
  * bottom left, above the world-switch button (bottom-left corner); its box goes to `mapLegend` (test hook).
  */
 export const mapLegend = { shown: false, items: [] as string[], box: [0, 0, 0, 0] as [number, number, number, number] };
-function drawMapLegend(ctx: CanvasRenderingContext2D, side: number): void {
+function drawMapLegend(ctx: CanvasRenderingContext2D, side: number, fields = false): void {
   const fs = Math.max(9, Math.round(side / 42));
-  const items: [string, (x: number, y: number) => void][] = [
+  const all: [string, (x: number, y: number) => void][] = [
     [
       L('Лес', 'Woods'),
       (x, y) => {
@@ -118,6 +119,16 @@ function drawMapLegend(ctx: CanvasRenderingContext2D, side: number): void {
       },
     ],
     [
+      L('Поля', 'Fields'), // MAP-REAL-11
+      (x, y) => {
+        const w = fs * 1.3 / 3;
+        (['wheat', 'oats', 'plough'] as const).forEach((c, i) => {
+          ctx.fillStyle = FIELD_TINT[c];
+          ctx.fillRect(x + i * w, y - fs * 0.35, w - 1, fs * 0.7);
+        });
+      },
+    ],
+    [
       L('Горизонтали', 'Contours'),
       (x, y) => {
         ctx.strokeStyle = 'rgba(70,50,25,.55)';
@@ -130,12 +141,13 @@ function drawMapLegend(ctx: CanvasRenderingContext2D, side: number): void {
       },
     ],
   ];
+  const items = fields ? all : all.filter(([t]) => t !== L('Поля', 'Fields')); // MAP-REAL-11: only where fields exist
   ctx.font = `600 ${fs}px Georgia, serif`;
   const sw = fs * 1.3 + 5;
   const colW = Math.max(...items.map(([t]) => ctx.measureText(t).width)) + sw + 10;
   const rowH = fs + 5;
   const w = colW * 2 + 6;
-  const h = rowH * 2 + 6;
+  const h = rowH * Math.ceil(items.length / 2) + 6;
   const x0 = 12;
   const y0 = side - 58 - h;
   ctx.fillStyle = 'rgba(246,238,214,.82)';
@@ -561,6 +573,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.stroke();
       ctx.setLineDash([]);
     }
+    mapFieldsStats.drawn = drawFarm(ctx, farmFor(g.state.seed, g.state.mapId, g.state.worldV), X, Z, k); // MAP-REAL-11: Meadow fields + mill
     const st = g.state;
     ctx.fillStyle = '#6fa8c8';
     ctx.beginPath();
@@ -586,7 +599,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     drawScaleBar(ctx, side, k, !!g.state.childMode); // MAP-REAL-5 (+6: above a child's goal button)
     mapLegend.shown = false;
-    if (relief && !opts.toddler?.()) drawMapLegend(ctx, side); // MAP-REAL-7 (a toddler cannot read it)
+    if (relief && !opts.toddler?.()) drawMapLegend(ctx, side, mapFieldsStats.drawn > 0); // MAP-REAL-7 (a toddler cannot read it; +11 fields)
     // region names from data/world-map.json
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -880,7 +893,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const w = getModel(g);
     if (!w) return;
     const geo = geometry(w);
-    const { dpr, side, X, Z } = geo;
+    const { dpr, side, X, Z, k } = geo; // k: MAP-REAL-11 mill keep-off box
     canvas.dataset.half = String(Math.max(w.bounds.maxX, -w.bounds.minX, w.bounds.maxZ, -w.bounds.minZ)); // W22 e2e: world square half size
     canvas.dataset.cx = canvas.dataset.cz = '0';
     const st = g.state;
@@ -969,6 +982,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.restore();
     }
     frameAvoid = [...v2Boxes]; // W68
+    { const fm = farmFor(g.state.seed, g.state.mapId, g.state.worldV).mill; if (fm) { const mr = Math.max(4, Math.min(7, k * 14)) + 2; frameAvoid.push({ x0: X(fm.x) - mr, y0: Z(fm.z) - mr, x1: X(fm.x) + mr, y1: Z(fm.z) + mr }); } } // MAP-REAL-11: marks keep off the mill symbol
     frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // S-fbcf548: 🎯 straw targets
     frameAvoid.push(...drawMapLairs(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // ==== COMBAT ==== MAP-LAIRS boss lairs
     drawRegionPop(ctx); // W76 (S-9d9f295)

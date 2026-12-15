@@ -74,6 +74,9 @@ test('MAP-REAL-3: the minimap shows the terrain relief (v1 + v2), rebuilt after 
   expect(v2.relief).toBe('1');
   expect(s2.roadPx, 'MAP-REAL-4: trails baked into the v2 tile').toBeGreaterThan(100);
   expect(s2.riverPx, 'MAP-REAL-4: rivers baked into the v2 tile').toBeGreaterThan(20);
+  const mf = await page.evaluate(() => (window as any).__tfMapFields);
+  console.log('MAP-REAL-11 minimap fields', JSON.stringify(mf));
+  expect(mf.mini, 'MAP-REAL-11: the Meadow fields on the camp tile').toBeGreaterThan(0);
   expect(String(s2.north).startsWith('N@')).toBe(true);
   // the north letter turns with the heading-up minimap: half a turn moves it to the other side of the centre
   const n0 = String(s2.north).split('@')[1]!.split(',').map(Number);
