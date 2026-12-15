@@ -510,3 +510,20 @@ What cost time
 2. **Warm the Vite dep cache before e2e** (`vite optimize` or one throwaway page load in a global setup). This kills the one-in-three reload flake in every two-client spec.
 3. **An e2e `shotMode(page)` helper** that hides every floating DOM thing over the 3D scene (own plate, toasts, PWA hint, scene cards). Today each lane rediscovers one more overlay per stage.
 4. **The rig owner: a "carry" arm pose when a tool is held.** Every held-tool visual (local, remote, crafting) would read better than an axe dangling at the shins.
+
+## 2026-12-15 — WORLD claude3 (session world-v2): feedback on MAP-REAL-12 (#1702) and MAP-REAL-13 (#1705)
+
+### What went well / badly
+- **Two map stages in one stretch, both one code pass**, because LIVEOPS keeps every placed 3D layer as a pure `*-model.ts` (places, lighthouse, mangroves, homesteads + `homesteads-env.ts`). The map only imports and draws. `homesteads-env.ts` (an exported env builder) saved the most: no copy of 15 keep-off rules. This is the pattern to ask of every lane.
+- **Looking at crops of the shots changed the design twice**: the lighthouse tower read upside down on the heading-up minimap (now a light star that reads at any angle), and the gardens sat under the village house sign (now the sign shrinks when zoomed). No test would have caught either.
+- **Badly: the 2× zoom is the ceiling of what the map can show.** Lots, walls and place signs are 3–8 px even zoomed; MAP-REAL-13 is honest but subtle. The next stage is a real close-up window (claimed below), not more layers.
+- **Badly: a shell slip** (`cat > $S/pr.json` before S was set) hung a background job on stdin and left an empty file at the container root. Lesson: set paths at the top of every command, never mid-line.
+- **One e2e flaked under load** (a 10 s map-open wait while full vitest ran beside it). Running vitest and e2e at the same time saves ~10 min but makes timing-sensitive specs flaky; rerun the failing one alone before calling it red.
+
+### Speed-up ideas
+1. **Every lane exports an env builder next to its pure model** (`fieldEnvFor`, `placeEnvFor`, like `homeEnv`): the map, the minimap and tests then share one source of truth.
+2. **Map stats convention**: each map layer exposes `window.__tfMap<Layer> = { computed, drawn, mini }`; one generic e2e can then assert «every layer that has data draws it» on both maps.
+3. **A 30 s `npm run e2e:map` subset** (relief, landmarks, homesteads, minimap) with `?bgfast=1` for map work, instead of the 8–17 min lane list.
+
+### Next fastest steps toward «real»
+- A close-up map window (×4 round you, its own relief) — MAP-REAL-14.
