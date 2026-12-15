@@ -35,7 +35,7 @@ import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; 
 import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 import { drawMapStraw, strawHits } from './map-straw'; // S-fbcf548 + W81
 import { drawLairCard, drawMapLairs, lairCardTap, lairTapTo } from '../../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS (+ MAP-LAIRS-2 tap, -3 card)
-import { onReliefReady, reliefCanvas, reliefCanvasV1, RES, RES_ZOOM } from './map-relief'; // MAP-REAL (+ MAP-REAL-2 v1, -7 zoom)
+import { onReliefReady, reliefCanvas, reliefCanvasV1, reliefCanvasWindow, RES, RES_ZOOM } from './map-relief'; // MAP-REAL (+ MAP-REAL-2 v1, -7 zoom)
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
 import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1)
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
@@ -367,6 +367,21 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   Object.assign(clip.style, { overflow: 'hidden', borderRadius: '6px' } satisfies Partial<CSSStyleDeclaration>);
   clip.append(canvas);
   let zoom = 1;
+  /** MAP-REAL-14: v2 worlds zoom 1 → 2 → 4 (close-up window); the v1 family map 1 → 2. */
+  const maxZoom = (): number => (getGame()?.state?.worldV === 2 ? 4 : 2);
+  /** MAP-REAL-14: the ×4 close-up window round you (world metres), recentred in steps of half its half-size. */
+  let closeView: MapView | null = null;
+  function closeViewFor(w: World2Model): MapView {
+    const b = w.bounds;
+    const half = Math.max(b.maxX, -b.minX, b.maxZ, -b.minZ) / 4;
+    const p = getGame().state.player.position;
+    const step = half / 2;
+    const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+    const cx = clamp(Math.round(p.x / step) * step, b.minX + half, b.maxX - half);
+    const cz = clamp(Math.round(p.z / step) * step, b.minZ + half, b.maxZ - half);
+    if (!closeView || closeView.cx !== cx || closeView.cz !== cz || closeView.half !== half) closeView = { cx, cz, half };
+    return closeView;
+  }
   const zoomBtn = document.createElement('button');
   zoomBtn.type = 'button';
   zoomBtn.id = 'mapZoom';
@@ -377,15 +392,16 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   zoomBtn.style.padding = '0';
   zoomBtn.style.font = '700 16px system-ui';
   const syncZoomBtn = () => {
-    zoomBtn.textContent = zoom > 1 ? '🔍−' : '🔍+';
-    zoomBtn.setAttribute('aria-label', zoom > 1 ? L('Уменьшить', 'Zoom out') : L('Приблизить', 'Zoom in'));
+    const most = zoom >= maxZoom(); // MAP-REAL-14: v2 has a third step (×4 close-up)
+    zoomBtn.textContent = most ? '🔍−' : '🔍+';
+    zoomBtn.setAttribute('aria-label', most ? L('Уменьшить', 'Zoom out') : L('Приблизить', 'Zoom in'));
     canvas.dataset.zoom = String(zoom);
-    if (zoom === 1) canvas.style.transform = '';
+    if (zoom !== 2) canvas.style.transform = ''; // ×4 is drawn at true scale, not CSS-scaled
   };
   syncZoomBtn();
   /** W39: keep the zoom centred on you (called where "You" is drawn, in CSS px of the canvas). */
   function zoomAt(px: number, py: number): void {
-    if (zoom === 1) return;
+    if (zoom !== 2) return; // MAP-REAL-14: the ×4 close-up is already centred on you
     canvas.style.transformOrigin = `${px.toFixed(1)}px ${py.toFixed(1)}px`;
     canvas.style.transform = `scale(${zoom})`;
   }
@@ -484,8 +500,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let baseKey = '';
 
   function geometry(w: World2Model) {
-    const dpr = Math.min(2, window.devicePixelRatio || 1) * zoom; // W40: zoomed = drawn at 2× resolution (crisp text)
+    const dpr = Math.min(2, window.devicePixelRatio || 1) * (zoom === 2 ? 2 : 1); // W40: zoomed = drawn at 2× resolution (crisp text); MAP-REAL-14: ×4 is a true-scale window
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
+    if (zoom === 4) {
+      const v = closeViewFor(w);
+      const kc = side / (2 * v.half);
+      return { dpr, side, k: kc, X: (x: number) => (x - v.cx + v.half) * kc, Z: (z: number) => (z - v.cz + v.half) * kc };
+    }
     const b = w.bounds;
     const half = Math.max(b.maxX, -b.minX, b.maxZ, -b.minZ);
     const k = side / (2 * half);
@@ -531,6 +552,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       return null;
     }
     // MAP-REAL-7: zoomed in (🔍+), a 512² relief is built after the 256² one and swapped in when ready
+    if (zoom === 4 && closeView) { // MAP-REAL-14: the close-up window gets its own sharp relief
+      const cv = reliefCanvasWindow(modelKey, w, closeView, waterLevel, lake, REGION_FILL, woodsFor(g, w, RES, (2 * closeView.half) / RES));
+      if (cv) return cv;
+      onReliefReady(resetBase);
+      return c; // the 256² world relief meanwhile (asking for the 512² one here would cancel this build)
+    }
     if (zoom > 1) {
       const hi = reliefCanvas(modelKey, w, waterLevel, lake, REGION_FILL, woodsFor(g, w, RES_ZOOM), RES_ZOOM);
       if (hi) return hi;
@@ -543,13 +570,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   };
   /** MAP-REAL-5: tree cover per map pixel, by the same rule as the 3D forest (camp grove core and villages clear). */
   let woodsCtx: { key: string; c: ReturnType<typeof treeCtx> } | null = null;
-  function woodsFor(g: Game, w: World2Model, res: number): (x: number, z: number) => number {
+  function woodsFor(g: Game, w: World2Model, res: number, mPerPx?: number): (x: number, z: number) => number {
     if (woodsCtx?.key !== modelKey) {
       const vs = g.state.villages.map((v) => ({ center: v.center, radius: v.radius }));
       woodsCtx = { key: modelKey, c: treeCtx(g.state.seed, findCtx(g), vs) };
     }
     const wc = woodsCtx.c;
-    const cell = ((w.bounds.maxX - w.bounds.minX) / res) * 2; // 2 × 2 relief pixels per sample
+    const cell = (mPerPx ?? (w.bounds.maxX - w.bounds.minX) / res) * 2; // 2 × 2 relief pixels per sample (MAP-REAL-14: a window's own scale)
     return coarseWoods((x, z) => woodsCoverAt(wc, x, z), cell);
   }
   /** W102 QA: the crumb dots drawn (count + first / last screen px). */
@@ -589,11 +616,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const relief = reliefFor(g, w);
     canvas.dataset.relief = relief ? '1' : '0';
     canvas.dataset.reliefRes = relief ? String(relief.width) : '0'; // MAP-REAL-7: 512 when zoomed and ready
+    canvas.dataset.reliefWin = relief?.dataset.win ? '1' : '0'; // MAP-REAL-14: the close-up's own relief
     if (relief) {
       const b = w.bounds;
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(relief, X(b.minX), Z(b.minZ), X(b.maxX) - X(b.minX), Z(b.maxZ) - Z(b.minZ));
+      const rb = relief.dataset.win ? JSON.parse(relief.dataset.win) as typeof b : b; // MAP-REAL-14: a window relief covers its own square
+      ctx.drawImage(relief, X(rb.minX), Z(rb.minZ), X(rb.maxX) - X(rb.minX), Z(rb.maxZ) - Z(rb.minZ));
     }
     for (const r of regionList()) {
       ctx.beginPath();
@@ -772,7 +801,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     for (const v of w.villages) {
       const x = X(v.x);
       const z = Z(v.z);
-      const q = zoom > 1 && mapHomesStats.drawn ? 0.6 : 1; // MAP-REAL-13: zoomed in, a smaller house so its gardens show round it
+      const q = zoom === 2 && mapHomesStats.drawn ? 0.6 : 1; // MAP-REAL-13: zoomed in, a smaller house so its gardens show round it
       ctx.fillStyle = '#a2552e';
       ctx.beginPath();
       ctx.moveTo(x - 6 * q, z + q);
@@ -940,10 +969,11 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const geo = geometry(w);
     const { dpr, side, X, Z, k } = geo; // k: MAP-REAL-11 mill keep-off box
     canvas.dataset.half = String(Math.max(w.bounds.maxX, -w.bounds.minX, w.bounds.maxZ, -w.bounds.minZ)); // W22 e2e: world square half size
+    canvas.dataset.close = zoom === 4 && closeView ? `${closeView.cx},${closeView.cz},${closeView.half}` : ''; // MAP-REAL-14 e2e
     canvas.dataset.cx = canvas.dataset.cz = '0';
     const st = g.state;
     const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
-    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}|${homesKey(st)}`; // MAP-REAL-13: + village growth (homestead lots) // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
+    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}|${homesKey(st)}|z${zoom}${zoom === 4 && closeView ? `@${closeView.cx},${closeView.cz}` : ''}`; // MAP-REAL-13: + village growth (homestead lots) // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
     if (key !== baseKey) {
       const s0 = performance.now();
       drawStatic(g, w, geo, found);
@@ -1523,7 +1553,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       // W48 (S-a98038a): on the child map the wait at the child's own (nearest) pier is big, on a pill, in words a
       // child reads at a glance; the far pier keeps the small label (two pills would crowd the lake)
       const kid = !!st.childMode && m.id === nearPier;
-      const lfs = kid ? Math.round((fs * 1.4) / Math.sqrt(zoom)) : fs; // grows a little when zoomed (W39 scales the canvas), not 2x
+      const lfs = kid ? Math.round((fs * 1.4) / Math.sqrt(zoom === 2 ? 2 : 1)) /* MAP-REAL-14: ×4 is true scale */ : fs; // grows a little when zoomed (W39 scales the canvas), not 2x
       const txt = kid
         ? m.eta <= 0
           ? `⛴ ${L('сейчас!', 'now!')}`
@@ -1859,7 +1889,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   zoomBtn.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    zoom = zoom > 1 ? 1 : 2;
+    zoom = zoom >= maxZoom() ? 1 : zoom * 2; // MAP-REAL-14: 1 → 2 → 4 on v2
     syncZoomBtn();
     draw();
   });
@@ -1938,7 +1968,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (tg) canvas.dataset.strawTap = `${Math.round(tg.to.x)},${Math.round(tg.to.z)}`;
     const lt = pal || sh || tg || !w ? null : lairTapTo(px, py, me); // ==== COMBAT ==== MAP-LAIRS-2: a lair mark → stand just outside its wake ring
     if (lt && mapWalkAllowed(g.state, me, lt)) { e.preventDefault(); e.stopPropagation(); startWalk(lt); return; } // ==== COMBAT ==== MAP-LAIRS-2
-    const to = pal ? besideCompanion(pal, me.x, me.z) : sh ? sh.gate : tg ? tg.to : w ? mapTapToWorld(w.bounds, side, px, py) : viewTapToWorld(v1View ?? kidV1View(g), side, px, py); // W23: v1 too
+    const to = pal ? besideCompanion(pal, me.x, me.z) : sh ? sh.gate : tg ? tg.to : w ? (zoom === 4 && closeView ? viewTapToWorld(closeView, side, px, py) : mapTapToWorld(w.bounds, side, px, py)) : viewTapToWorld(v1View ?? kidV1View(g), side, px, py); // W23: v1 too
     if (!to || !mapWalkAllowed(g.state, g.state.player.position, to)) return;
     e.preventDefault();
     e.stopPropagation();
