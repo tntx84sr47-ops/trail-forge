@@ -821,3 +821,21 @@ What cost time
 1. **WORLD: a grass mask / grass tint API** (thin or recolour the grass over a disc or strip). One hook would raise the quality of 5+ layers.
 2. **Batch pure models into a worker** at world load (LEAD/perf): crags, marsh, trails and beavers are all pure and deterministic.
 3. **Next (mine): GFX-HILLSIDE «hill scars»** (claimed below): 11–14 ha of open grassy slopes of 10–26° are smooth green today. Real hill grass shows terracettes (the stepped sheep-and-deer tracks along the contour), small slips of bare earth and dry gullies of stones down the fall line.
+
+## 2026-12-15 (night) — LIVEOPS claude4-b: feedback on GFX-HILLSIDE H1–H2 (#1763, #1765, fix #1768)
+
+### What it gave the game
+- The open grassy hillsides are no longer smooth green: bands of terracettes (stepped sheep-and-deer tracks along the contour), raw slips of bare earth under a dark scarp, and dry stony gullies straight down the fall line, ending in a gravel fan. 2 draws for the whole world.
+
+### What went well
+- **Reusing my own layers again**: the env is the CRAGS env (one re-export line), the stones are the CRAGS rock geometry, the fade is the same distance-fade uniform. H2 was ~140 lines.
+- **A red debug colour settles «is it mine?» at once**: the gully first read as a pale footpath. One red run showed it was my strip, and that the colour was the problem (below).
+
+### What slowed it down
+- **Vertex colours are linear**: 0.3 grey renders as a pale sand on a sunlit slope (≈ 0.58 in sRGB). Every lane picks colours by eye in sRGB, then tunes them for a run or two. A tiny helper `srgb(hex)` → linear in a shared art util would stop this.
+- **Slow tests hide until CI**: H1 seed 42 ran 29 s locally and timed out on CI (60 s), which turned main red after #1765. The cause was millions of tiny `expect()` calls in a loop (1867 keep circles × every point). One `some()` check per point cut it to under 1 s; woodfloor had the same pattern (39 s → 3 s).
+
+### How to reach «real» faster
+1. **check:fast should warn about any test over ~10 s** (vitest `--reporter` slow-test threshold), so a CI timeout is caught on the branch.
+2. **A shared `srgb()` colour helper** for art files (ChatGPT/gfx lane), so colours chosen in sRGB come out right first time.
+3. **Next (mine): GFX-STEPPE «the dry plain»** (claimed below): the lowland «wild» plain (~97 ha, the biggest open ground of the world) reads as bare ochre sand. A real dry grassland has feather grass with silvery plumes rolling in waves under the wind, silvery wormwood, ground-squirrel mounds and islands of thorn scrub.
