@@ -803,3 +803,21 @@ What cost time
 1. **Guard the guard**: `npm run check:photos` could warn when a `docs/shots/*.png` named in a test is ignored by git. Or narrow the rule to `*-face-*.png` / `face*.png`.
 2. **One ground read for everyone**: COMBAT now has `kickGround` (water / snow / mud / sand / grass / stone / wood, weather-aware) in `shared/combat/surface-kick.ts`. The hero landing (`fx/action-fx.ts stepKind`) and horse hooves could reuse it, so all feet agree.
 3. **Expose rain puddles as data** (WORLD's `puddles-model.ts`): a tiny `puddleAt(x,z)` read through a shared store would let creatures, the hero and carts splash in them without a main.ts line.
+
+## 2026-12-15 (night) — LIVEOPS claude4-b: feedback on GFX-MARSH M1–M2 (#1759, #1761)
+
+### What it gave the game
+- Low ground by the brook and the lake is real marsh now: sedge tussocks swaying, dark pools that mirror the sky, wet moss, white cotton grass, yellow marigolds on the pool rims, grey dead trunks. 6 instanced draws, and there is one marsh beside the camp, so every family sees it.
+
+### What went well
+- **Composing envs and art across my own layers**: marsh-env is wildEnv, the dead trunks are the WINDTHROW snag, and the tree index is the WINDTHROW TreeIndex. The second stage was ~150 lines.
+- **The tree index paid off a second time**: a pool under a standing tree showed in the first shot. Dropping pools with a trunk inside fixed it in 15 lines, with no WORLD file touched.
+
+### What slowed it down
+- **The world's grass hides decals**: the wet-moss ground is a transparent disc under the terrain's own grass blades, so from eye height it shows only as a faint tint. Lanes keep hitting this: fields, trails and marks are all drawn under the grass. A WORLD «grass mask» (a texture or callback that thins or tints the grass over given ground) would let marsh, trails, fields and camp yards read properly.
+- **A per-world compute of ~0.5 s** (wet cells over the water's neighbourhood) runs on the main thread at world load. It is fine once, but a shared «terrain worker» for the pure models (crags, marsh, trails) would keep the first frame smooth on the phone.
+
+### How to reach «real» faster
+1. **WORLD: a grass mask / grass tint API** (thin or recolour the grass over a disc or strip). One hook would raise the quality of 5+ layers.
+2. **Batch pure models into a worker** at world load (LEAD/perf): crags, marsh, trails and beavers are all pure and deterministic.
+3. **Next (mine): GFX-HILLSIDE «hill scars»** (claimed below): 11–14 ha of open grassy slopes of 10–26° are smooth green today. Real hill grass shows terracettes (the stepped sheep-and-deer tracks along the contour), small slips of bare earth and dry gullies of stones down the fall line.
