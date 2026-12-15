@@ -13,7 +13,7 @@ type HE = { village: string; x: number; z: number; yaw: number; burning: boolean
 type CU = { village: string; x: number; z: number; yaw: number; stumps: { x: number; z: number }[] };
 type YA = { village: string; x: number; z: number; yaw: number };
 type WA = { village: string; x: number; z: number; yaw: number; surface: number; bank: number };
-type SI = { on: boolean; reach: number; trees: number; hearths: HE[]; cuttings: CU[]; yards: YA[]; washes: WA[]; shown: { hearths: number; smoke: number; cuttings: number; stumps: number; yards: number; bees: number; washes: number; clothes: number } };
+type SI = { on: boolean; reach: number; trees: number; hearths: HE[]; cuttings: CU[]; yards: YA[]; washes: WA[]; shores: WA[]; shown: { hearths: number; smoke: number; cuttings: number; stumps: number; yards: number; bees: number; washes: number; clothes: number; shores: number } };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -125,6 +125,24 @@ test('GFX-WOODCRAFT W4: a washing place on the river', async () => {
   expect(i.shown.washes).toBeGreaterThan(0);
   expect(i.shown.clothes).toBeGreaterThan(2);
   await page.screenshot({ path: 'docs/shots/liveops-woodcraft-washing-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-WOODCRAFT W5: the fishers\' shore on the lake', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  await look(page, [0, 0], 2, [10, 0, 10]);
+  await page.waitForFunction(() => (window as unknown as { __tfWoodcraft: SI }).__tfWoodcraft.shores.length > 0, null, { timeout: 60_000 });
+  const q = (await info(page)).shores[0]!;
+  const y = await hAt(page, q.x, q.z);
+  // from the water's edge, a little along the shore, looking inland at the boat, the nets and the fish
+  const fx = Math.sin(q.yaw), fz = Math.cos(q.yaw);
+  await look(page, [q.x - fx * 6 + fz * 3, q.z - fz * 6 - fx * 3], 1.8, [q.x + fx * 1.5, y + 0.6, q.z + fz * 1.5]);
+  await page.waitForTimeout(4000);
+  const i = await info(page);
+  expect(i.shown.shores).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/liveops-woodcraft-fishers-956x440.png' });
   expect(errors).toEqual([]);
   await browser.close();
 });

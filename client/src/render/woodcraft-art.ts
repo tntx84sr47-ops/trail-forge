@@ -21,6 +21,10 @@
  *   water and a washboard leaning on it, a bucket.
  * - lineGeometry(len, back): two forked poles `len` apart at z = −back, a sagging rope between them.
  * - clothGeometry: one piece of washing hanging from the line (0.5 × 0.6 m, y 0 at the line), for the sway material.
+ * W5, the fishers' shore (in metres, x along the shore):
+ * - boatGeometry: a tarred rowing boat upturned on two logs (4.2 m long along x), keel up, an oar leaning on it.
+ * - netRackGeometry: two A-frames carrying a pole 1.7 m up, a net hung over it in a sagging mesh of twine with cork floats.
+ * - fishRackGeometry: a pole on two forked posts with fish hung in pairs to dry.
  */
 import * as THREE from 'three';
 import { buf, done, tube, type Buf } from './burns-art.ts';
@@ -415,5 +419,90 @@ export function clothGeometry(): THREE.BufferGeometry {
   }
   // two pegs on the line
   for (const x of [-W * 0.8, W * 0.8]) tube(b, [x, -0.06, 0.015], [x, 0.04, 0.015], 0.012, 0.012, 3, 1, () => PLANK);
+  return done(b);
+}
+
+const TAR = [0.035, 0.028, 0.022], TAR_HI = [0.07, 0.055, 0.04], TWINE = [0.16, 0.13, 0.09], CORK = [0.42, 0.3, 0.15], FISHC = [0.38, 0.4, 0.42];
+
+export function boatGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  const L = 2.1, NU = 14, NV = 10;
+  const base = b.pos.length / 3;
+  for (let i = 0; i <= NU; i++) {
+    const u = -1 + (2 * i) / NU;
+    const beam = 0.62 * Math.sqrt(Math.max(0.02, 1 - u ** 4)), depth = 0.48 * (1 - 0.25 * u * u);
+    for (let j = 0; j <= NV; j++) {
+      const v = -1 + (2 * j) / NV;
+      // upturned: the gunwales (v ±1) rest at y 0.3, the keel (v 0) on top
+      const y = 0.3 + depth * Math.cos((v * Math.PI) / 2);
+      const z = beam * Math.sin((v * Math.PI) / 2);
+      b.pos.push(u * L, y + 0.12 * u ** 4, z);
+      const strake = j % 2 ? TAR : TAR_HI;
+      b.col.push(...(j === NV / 2 ? BARK_D : strake).map((c) => c * (0.85 + 0.3 * rnd(i * 7 + j))));
+    }
+  }
+  for (let i = 0; i < NU; i++) for (let j = 0; j < NV; j++) {
+    const a = base + i * (NV + 1) + j, bb = a + 1, c = a + NV + 1, d = c + 1;
+    b.idx.push(a, c, bb, bb, c, d);
+  }
+  // the two logs under it, across
+  for (const x of [-1.2, 1.2]) log(b, [x, 0.12, -0.85], [x + 0.05, 0.12, 0.85], 0.14, 400 + x);
+  // an oar leaning against the hull
+  tube(b, [0.4, 0.0, 1.05], [-0.9, 0.95, 0.3], 0.025, 0.025, 4, 1, () => PLANK.map((v) => v * 1.3));
+  slab(b, 0.18, 0.95, 1.12, 0.35, 0.75, PLANK.map((v) => v * 1.3), 0.03);
+  return done(b);
+}
+
+export function netRackGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  const X = 1.8, H = 1.7;
+  for (const x of [-X, X]) {
+    tube(b, [x, -0.1, -0.7], [x, H + 0.1, 0], 0.045, 0.04, 5, 1, () => BARK_L);
+    tube(b, [x, -0.1, 0.7], [x, H + 0.1, 0], 0.045, 0.04, 5, 1, () => BARK_L);
+  }
+  tube(b, [-X - 0.3, H, 0], [X + 0.3, H, 0], 0.04, 0.04, 5, 1, () => BARK_L);
+  // the net over the pole: down both sides, sagging between the frames; vertical and horizontal twines
+  const NX = 14, NY = 6;
+  const at = (i: number, j: number, side: number) => {
+    const x = -X + 0.1 + ((2 * X - 0.2) * i) / NX;
+    const t = j / NY;
+    const sag = 0.18 * (1 - ((2 * i) / NX - 1) ** 2);
+    return [x, H - 0.02 - t * (H - 0.45) - sag * t, side * (0.06 + 0.5 * t)];
+  };
+  for (const side of [-1, 1]) {
+    for (let i = 0; i <= NX; i++) for (let j = 0; j < NY; j++) tube(b, at(i, j, side), at(i, j + 1, side), 0.008, 0.008, 3, 1, () => TWINE, false);
+    for (let j = 1; j <= NY; j++) for (let i = 0; i < NX; i++) tube(b, at(i, j, side), at(i + 1, j, side), 0.008, 0.008, 3, 1, () => TWINE, false);
+    // cork floats along the bottom edge
+    for (let i = 0; i <= NX; i += 2) {
+      const p = at(i, NY, side);
+      tube(b, [p[0]! - 0.05, p[1]!, p[2]!], [p[0]! + 0.05, p[1]!, p[2]!], 0.035, 0.035, 5, 1, () => CORK);
+    }
+  }
+  return done(b);
+}
+
+export function fishRackGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  const X = 1.3, H = 1.5;
+  for (const x of [-X, X]) {
+    tube(b, [x, -0.1, 0], [x, H + 0.05, 0], 0.05, 0.045, 5, 1, () => BARK_L);
+    for (const d of [-1, 1]) tube(b, [x, H - 0.05, 0], [x, H + 0.15, d * 0.1], 0.03, 0.02, 4, 1, () => BARK_L);
+  }
+  tube(b, [-X - 0.2, H, 0], [X + 0.2, H, 0], 0.035, 0.035, 5, 1, () => BARK_L);
+  // fish in pairs over the pole (a twine through the gills), heads up, silver backs dark
+  for (let k = 0; k < 9; k++) {
+    const x = -X + 0.25 + ((2 * X - 0.5) * k) / 8;
+    for (const side of [-1, 1]) {
+      const len = 0.3 + 0.08 * rnd(k * 2 + side), w = len * 0.22;
+      const top = [x, H - 0.04, side * 0.05];
+      const s0 = b.pos.length / 3;
+      // a flat diamond body with a forked tail at the bottom
+      b.pos.push(top[0]!, top[1]!, top[2]!, top[0]! - w, top[1]! - len * 0.4, top[2]! + side * 0.02, top[0]! + w, top[1]! - len * 0.4, top[2]! + side * 0.02, top[0]!, top[1]! - len * 0.85, top[2]! + side * 0.03);
+      b.pos.push(top[0]! - w * 0.8, top[1]! - len * 1.05, top[2]! + side * 0.03, top[0]! + w * 0.8, top[1]! - len * 1.05, top[2]! + side * 0.03);
+      const c = FISHC.map((v) => v * (0.8 + 0.4 * rnd(k * 5 + side)));
+      b.col.push(...c.map((v) => v * 0.5), ...c, ...c, ...c.map((v) => v * 0.8), ...c.map((v) => v * 0.6), ...c.map((v) => v * 0.6));
+      b.idx.push(s0, s0 + 1, s0 + 2, s0, s0 + 2, s0 + 1, s0 + 1, s0 + 3, s0 + 2, s0 + 1, s0 + 2, s0 + 3, s0 + 3, s0 + 4, s0 + 5, s0 + 3, s0 + 5, s0 + 4);
+    }
+  }
   return done(b);
 }

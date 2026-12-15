@@ -261,7 +261,7 @@ export const WASH = {
   tries: 40,
 } as const;
 
-export type WashEnv = Pick<WildEnv, 'rivers' | 'bridges' | 'keep' | 'road' | 'height'> & {
+export type WashEnv = Pick<WildEnv, 'rivers' | 'bridges' | 'keep' | 'road' | 'height' | 'lake'> & {
   blocked?(x: number, z: number): boolean;
   villages: readonly { id: string; x: number; z: number; r: number }[];
 };
@@ -312,6 +312,66 @@ export function washPlaces(env: WashEnv, seed: number): WashPlace[] {
       if (pts.some((q) => env.height(q.x, q.z) < p.surface + 0.1)) continue;
       if (out.some((o) => Math.hypot(o.x - bx, o.z - bz) < 40)) continue;
       out.push({ village: v.id, river: r.id, x: bx, z: bz, yaw, surface: p.surface, bank: env.height(bx, bz), tint: hash01(seed, strHash(v.id), 77) });
+      break;
+    }
+  }
+  return out;
+}
+
+// ---- W5: the fishers' shore ----
+
+export const FISH = {
+  /** villages whose centre is within this far of the lake's shoreline get one */
+  maxFromShore: 260,
+  /** the site stands this far inland from the waterline */
+  inland: 5.5,
+  /** the parts, along the shore (x) and inland (z, + = away from the water) */
+  boat: { x: 0, z: 0 },
+  nets: { x: 6.5, z: 1.5 },
+  fish: { x: -6, z: 1.8 },
+  /** how far round the shore from the village's direction to look (radians) and in how many steps */
+  arc: 0.5,
+  steps: 21,
+  maxSlope: 10,
+} as const;
+
+export interface FishShore {
+  village: string;
+  x: number;
+  z: number;
+  /** the site's frame: +z points inland, away from the water (the parts' layout above) */
+  yaw: number;
+  level: number;
+  tint: number;
+}
+
+/** W5: the fishers' shore of each village near enough the lake (on the shore facing the village). */
+export function fishShores(env: WashEnv, seed: number, avoid: readonly { x: number; z: number; r?: number }[] = []): FishShore[] {
+  const out: FishShore[] = [];
+  const L = env.lake;
+  if (!L) return out;
+  for (const v of env.villages) {
+    const a0 = Math.atan2(v.z - L.z, v.x - L.x);
+    const r0 = L.bank(a0);
+    if (r0 === null || Math.hypot(v.x - L.x, v.z - L.z) - r0 > FISH.maxFromShore) continue;
+    for (let k = 0; k < FISH.steps; k++) {
+      // nearest the village's direction first: 0, +1, −1, +2, −2 …
+      const step = Math.ceil(k / 2) * (k % 2 ? 1 : -1);
+      const a = a0 + (step * FISH.arc) / ((FISH.steps - 1) / 2);
+      const r = L.bank(a);
+      if (r === null) continue;
+      const dx = Math.cos(a), dz = Math.sin(a);
+      const x = L.x + dx * (r + FISH.inland), z = L.z + dz * (r + FISH.inland);
+      const yaw = Math.atan2(dx, dz);
+      const site = { x, z, yaw };
+      const parts = [FISH.boat, FISH.nets, FISH.fish, { x: 2.4, z: 0 }, { x: -2.4, z: 0 }].map((p) => partAt(site, p.x, p.z));
+      if (parts.some((p) => env.height(p.x, p.z) < L.level + 0.25 || env.road(p.x, p.z) || (env.blocked?.(p.x, p.z) ?? false))) continue;
+      if (parts.some((p) => env.keep.some((kk) => Math.hypot(kk.x - p.x, kk.z - p.z) < kk.r + 1.5))) continue;
+      if (parts.some((p) => env.villages.some((w) => Math.hypot(w.x - p.x, w.z - p.z) < w.r + 4))) continue;
+      if (avoid.some((o) => Math.hypot(o.x - x, o.z - z) < (o.r ?? 0) + 14)) continue;
+      const gy = parts.map((p) => env.height(p.x, p.z));
+      if (Math.max(...gy) - Math.min(...gy) > Math.tan((FISH.maxSlope * Math.PI) / 180) * 13) continue;
+      out.push({ village: v.id, x, z, yaw, level: L.level, tint: hash01(seed, strHash(v.id), 91) });
       break;
     }
   }
