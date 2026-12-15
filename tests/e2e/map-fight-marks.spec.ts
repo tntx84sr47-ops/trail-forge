@@ -73,3 +73,73 @@ test('fight sites on the world map and the minimap; the lair card tells a fresh 
   expect(lines.some((l) => /Следы схватки · только что|Signs of a scuffle · just now/.test(l))).toBe(true);
   await browser.close();
 });
+
+/**
+ * MAP-FIGHT-MARKS-2: an adult taps a fight site → its card (who struck, how long ago); a lair scar over 5 min old is a
+ * grey site; a child's tap on a site walks there. Shot: docs/shots/map-fight-site-card-956x440.png.
+ */
+test('a fight site is tappable: adult card, grey when old, a child walks there', async () => {
+  test.setTimeout(300_000);
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, '?world=2');
+  await page.evaluate(async (shared) => {
+    const tf = (window as any).__tf;
+    const st = tf.state;
+    document.getElementById('tutSkip')?.click();
+    if (st.story) st.story.card = null;
+    st.discovered = [...(st.discovered ?? []), 'region:forest', 'region:ridge', 'region:lighthouse'];
+    const elk = (await import(/* @vite-ignore */ shared + '/combat/lair-marks.ts')).allLairs(st).find((a: any) => a.id === 'boss_white_elk');
+    await new Promise((r) => setTimeout(r, 2500));
+    const qa = (window as any).__tfB1.bossMarks.qa;
+    const p = st.player.position;
+    qa.lay('boss_white_elk', 'antler_sweep', elk.x + 5, elk.z, 0); // a scar in the Elk's lair …
+    qa.ageAll(330); // … over 5 min old: a grey site
+    qa.layMob('touched_boar', p.x - 150, p.z + 130, 1); // a fresh brown mob site
+  }, SHARED);
+  const openMap = async () => {
+    const ob = (await page.locator('#mapV2Open').boundingBox())!;
+    await tap(cdp, { x: ob.x + ob.width / 2, y: ob.y + ob.height / 2 });
+    await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 10_000 });
+    await page.waitForTimeout(1000);
+    return page.evaluate(() => ({ sites: (window as any).__tfB1.mapLairs.siteAt as number[][], old: ((window as any).__tfB1.mapLairs.siteOld ?? []) as number[] }));
+  };
+  const sitePt = (i: number) => page.evaluate((i) => {
+    const s = (window as any).__tfB1.mapLairs.siteAt[i] as number[];
+    const c = document.getElementById('mapV2Canvas')!;
+    const r = c.getBoundingClientRect();
+    const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
+    return { x: r.left + (s[0] * r.width) / side, y: r.top + (s[1] * r.height) / side };
+  }, i);
+  const m = await openMap();
+  console.log('MFM2 sites', JSON.stringify(m));
+  expect(m.sites.length).toBe(2);
+  const boar = m.sites.findIndex((q) => q[2] === 0);
+  const scar = m.sites.findIndex((q) => q[2] === 1);
+  expect(m.old[scar], 'the lair scar over 5 min old is grey').toBe(1);
+  expect(m.old[boar], 'the fresh scuffle is not').toBe(0);
+  // the boar's site: an adult's tap → its card
+  await tap(cdp, await sitePt(boar));
+  await page.waitForTimeout(500);
+  const card = await page.evaluate(() => ({ lines: (window as any).__tfB1.mapLairs.siteCard, tap: (window as any).__tfB1.mapLairs.siteTap }));
+  await page.screenshot({ path: 'docs/shots/map-fight-site-card-956x440.png' });
+  console.log('MFM2 card', JSON.stringify(card));
+  expect(card.tap).toBe('card:touched_boar');
+  expect(card.lines[0]).toMatch(/Тронутый кабан|Touched boar/);
+  expect(card.lines[1]).toMatch(/Следы схватки · только что|Signs of a scuffle · just now/);
+  // a child's tap on the same site walks there
+  await page.evaluate(() => { const tf = (window as any).__tf; tf.command({ type: 'setChildMode', on: true }); (document.getElementById('mapV2Close') as HTMLElement | null)?.click(); });
+  await page.waitForTimeout(800);
+  const k = await page.evaluate(() => ({ hidden: (document.getElementById('mapV2') as HTMLElement).hidden }));
+  if (k.hidden) await openMap();
+  else await page.waitForTimeout(800);
+  const kidSites = await page.evaluate(() => (window as any).__tfB1.mapLairs.siteAt as number[][]);
+  console.log('MFM2 kid sites', JSON.stringify(kidSites));
+  const kb = kidSites.findIndex((q) => q[2] === 0);
+  expect(kb).toBeGreaterThanOrEqual(0);
+  await tap(cdp, await sitePt(kb));
+  await page.waitForTimeout(600);
+  const walk = await page.evaluate(() => ({ tap: (window as any).__tfB1.mapLairs.siteTap, to: document.getElementById('mapV2Canvas')!.dataset.tap ?? '' }));
+  console.log('MFM2 kid walk', JSON.stringify(walk));
+  expect(walk.tap).toBe('walk:touched_boar');
+  expect(walk.to).not.toBe('');
+  await browser.close();
+});

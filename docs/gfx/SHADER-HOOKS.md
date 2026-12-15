@@ -32,7 +32,7 @@ other patch of the same chunk then depends on module order (tests/gfx-hooks-audi
 ## Per-material onBeforeCompile
 | module | hooks | #include anchors replaced | lane (hint) | off switch (file or its direct imports) |
 | --- | --- | --- | --- | --- |
-| `combat/boss-marks.ts` | 1 | begin_vertex, color_fragment | COMBAT · last: BOSS-GROUND-MARKS | `?snow=0` |
+| `combat/boss-marks.ts` | 1 | begin_vertex, color_fragment | COMBAT · last: MAP-FIGHT-MARKS | `?snow=0` |
 | `combat/lair-art.ts` | 1 | begin_vertex, common | COMBAT · last: LAIR-ART-4 | — |
 | `g6/season-material.ts` | 2 | (no #include anchor; see file) | LEAD (g6) · last: T-24 | — |
 | `mobs/dungeon-view.ts` | 1 | begin_vertex, color_fragment | ChatGPT art · last: T-24 | — |
@@ -46,6 +46,7 @@ other patch of the same chunk then depends on module order (tests/gfx-hooks-audi
 | `render/models.ts` | 1 | begin_vertex, common, map_fragment | unlisted (see last edit) · last: T-24 | — |
 | `render/terrain.ts` | 1 | begin_vertex, common, map_fragment, normal_fragment_maps, roughnessmap_fragment | WORLD · last: LIVEOPS | `?gfx=0` `?ugbudget=0` |
 | `render/wind.ts` | 1 | color_fragment, common, project_vertex | unlisted (see last edit) · last: T-24 | — |
+| `render/woodfloor.ts` | 1 | begin_vertex, common | LIVEOPS · last: GFX-WOODFLOOR | `?woodfloor=0` |
 | `render/world2/snow-tracks.ts` | 1 | begin_vertex, color_fragment | WORLD · last: WORLD | `?tracks=0` |
 
 ## Conflicts

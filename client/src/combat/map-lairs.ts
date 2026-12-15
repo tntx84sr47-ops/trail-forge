@@ -16,7 +16,7 @@ import { gentle } from '@shared/combat/rules.ts';
 import { labelHits, shortName, type MapBox } from '@shared/world/map-walk.ts';
 import { BOSS_TITLES } from './boss-encounter';
 import { getLocale } from '../i18n';
-import { fightMarks, fightSites, foughtLine, lairFoughtAgo } from './marks-store'; // MAP-FIGHT-MARKS
+import { fightMarks, fightSites, foughtLine, lairFoughtAgo, siteCardLines, type FightSite } from './marks-store'; // MAP-FIGHT-MARKS
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
 
@@ -42,11 +42,15 @@ export function lairLine(m: LairMark, gentleWorld: boolean, kid: boolean): strin
 }
 
 /** QA: what the last map draw showed (`minimap`: marks on the minimap, `tap`: the last lair a child tapped). */
-export const mapLairStats = { sites: 0, miniSites: 0, siteAt: [] as [number, number, number][], drawn: 0, labels: 0, last: '', minimap: 0, tap: '', card: '', cardLines: [] as string[], at: {} as Record<string, [number, number]> };
+export const mapLairStats = { siteOld: [] as number[], siteTap: '', siteCard: [] as string[], sites: 0, miniSites: 0, siteAt: [] as [number, number, number][], drawn: 0, labels: 0, last: '', minimap: 0, tap: '', card: '', cardLines: [] as string[], at: {} as Record<string, [number, number]> };
 
 /** MAP-LAIRS-3: an adult's tapped lair card (id, shown until performance.now() ms). */
 export const CARD_MS = 3000;
 let card: { id: string; until: number } | null = null;
+/** MAP-FIGHT-MARKS-2: an adult's tapped fight site (its index in the last draw's sites). */
+let siteCard: { at: [number, number]; until: number } | null = null;
+/** MAP-FIGHT-MARKS-2: the fight sites of the last map draw (canvas px), for the tap handlers. */
+let siteHits: { px: number; py: number; r: number; s: FightSite }[] = [];
 
 /**
  * MAP-LAIRS-3 (map-v2 pointerdown hook, adults: they have no map walk): a tap on a lair mark opens its card for
@@ -58,7 +62,16 @@ export function lairCardTap(e: { clientX: number; clientY: number }, canvas: HTM
   const px = ((e.clientX - r.left) * side) / Math.max(1, r.width);
   const py = ((e.clientY - r.top) * side) / Math.max(1, r.height);
   const h = hits.find((q) => Math.hypot(px - q.px, py - q.py) <= q.r + 4);
-  if (!h) return false;
+  if (!h) {
+    // MAP-FIGHT-MARKS-2: a fight site → its card (who, how long ago)
+    const sh = siteHits.find((q) => Math.hypot(px - q.px, py - q.py) <= q.r + 5);
+    if (!sh) return false;
+    siteCard = { at: [sh.px, sh.py], until: performance.now() + CARD_MS };
+    card = null;
+    mapLairStats.siteTap = `card:${sh.s.who ?? '?'}`;
+    return true;
+  }
+  siteCard = null;
   card = { id: h.id, until: performance.now() + CARD_MS };
   mapLairStats.card = h.id;
   return true;
@@ -88,7 +101,13 @@ let hits: { id: string; px: number; py: number; r: number; m: LairMark }[] = [];
  */
 export function lairTapTo(px: number, py: number, me: { x: number; z: number }): { x: number; z: number } | null {
   const h = hits.find((q) => Math.hypot(px - q.px, py - q.py) <= q.r + 4);
-  if (!h) return null;
+  if (!h) {
+    // MAP-FIGHT-MARKS-2 (child map walk): a fight site → walk to it (null when already there)
+    const sh = siteHits.find((q) => Math.hypot(px - q.px, py - q.py) <= q.r + 5);
+    if (!sh || Math.hypot(sh.s.x - me.x, sh.s.z - me.z) < 4) return null;
+    mapLairStats.siteTap = `walk:${sh.s.who ?? '?'}`;
+    return { x: sh.s.x, z: sh.s.z };
+  }
   mapLairStats.tap = h.id;
   return lairApproach(h.m, me);
 }
@@ -97,13 +116,13 @@ export function lairTapTo(px: number, py: number, me: { x: number; z: number }):
  * MAP-FIGHT-MARKS: a fresh fight site — a small dark disc with three scuff strokes (the ground torn up), amber for a boss
  * fight, brown for a mob scuffle, as faded as its marks.
  */
-function drawSite(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, boss: boolean, a: number): void {
+function drawSite(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, boss: boolean, a: number, old = false): void {
   ctx.globalAlpha = Math.max(0.25, a);
   ctx.fillStyle = 'rgba(40,28,18,.72)';
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
   ctx.fill();
-  ctx.strokeStyle = boss ? '#f0a43a' : '#c9a27a';
+  ctx.strokeStyle = old ? '#a8a8a8' : boss ? '#f0a43a' : '#c9a27a'; // MAP-FIGHT-MARKS-2: older than 5 min = grey
   ctx.lineWidth = Math.max(1.4, r * 0.22);
   ctx.lineCap = 'round';
   for (let i = -1; i <= 1; i++) {
@@ -136,12 +155,16 @@ export function drawMapLairs(
   // MAP-FIGHT-MARKS: fresh fight sites first (the lair marks draw over them)
   const rs = Math.max(5, r * 0.62);
   mapLairStats.siteAt = [];
+  mapLairStats.siteOld = [];
+  siteHits = [];
   for (const sx of fightSites(fightMarks.list)) {
     const x = X(sx.x);
     const y = Z(sx.z);
     if (x < rs || y < rs || x > side - rs || y > side - rs) continue;
-    drawSite(ctx, x, y, rs, sx.boss, sx.a);
+    drawSite(ctx, x, y, rs, sx.boss, sx.a, sx.old);
     out.push({ x0: x - rs, y0: y - rs, x1: x + rs, y1: y + rs });
+    siteHits.push({ px: x, py: y, r: rs, s: sx });
+    mapLairStats.siteOld.push(sx.old ? 1 : 0);
     mapLairStats.siteAt.push([Math.round(x), Math.round(y), sx.boss ? 1 : 0]);
   }
   mapLairStats.sites = mapLairStats.siteAt.length;
@@ -231,7 +254,7 @@ export function drawMinimapLairs(ctx: CanvasRenderingContext2D, g: Game, w: numb
     if (Math.hypot(dx, dz) > range * 0.92) continue;
     const rx = -dx * Math.cos(yaw) + dz * Math.sin(yaw);
     const rz = dx * Math.sin(yaw) + dz * Math.cos(yaw);
-    drawSite(ctx, w / 2 + rx * scale, w / 2 - rz * scale, Math.max(5, w * 0.05), sx.boss, sx.a);
+    drawSite(ctx, w / 2 + rx * scale, w / 2 - rz * scale, Math.max(5, w * 0.05), sx.boss, sx.a, sx.old);
     ns++;
   }
   mapLairStats.miniSites = ns;
@@ -266,7 +289,17 @@ export function drawLairCard(ctx: CanvasRenderingContext2D, g: Game, side: numbe
   const st = g.state;
   const open = card && card.until > performance.now() ? hits.find((h) => h.id === card!.id) : undefined;
   mapLairStats.cardLines = [];
-  if (!open) return;
+  mapLairStats.siteCard = [];
+  if (!open) {
+    // MAP-FIGHT-MARKS-2: a tapped fight site's card (the site nearest where it was tapped; it may have merged / moved a little)
+    if (!siteCard || siteCard.until <= performance.now()) return;
+    const [tx, ty] = siteCard.at;
+    const sh = siteHits.slice().sort((a, b) => Math.hypot(a.px - tx, a.py - ty) - Math.hypot(b.px - tx, b.py - ty))[0];
+    if (!sh || Math.hypot(sh.px - tx, sh.py - ty) > 12) return;
+    drawCardBox(ctx, side, sh.px, sh.py, sh.r, siteCardLines(sh.s, getLocale() === 'ru'), sh.s.old ? '#a8a8a8' : sh.s.boss ? '#f0a43a' : '#a07a52');
+    mapLairStats.siteCard = siteCardLines(sh.s, getLocale() === 'ru');
+    return;
+  }
   ctx.save();
   const best = (st.combat as { arenas?: Record<string, { best?: number }> } | undefined)?.arenas?.[open.id]?.best;
   const lines = lairCardLines(open.m, gentle(st), best, lairFoughtAgo(open.m, fightMarks.list));
@@ -292,5 +325,32 @@ export function drawLairCard(ctx: CanvasRenderingContext2D, g: Game, side: numbe
     ctx.fillText(q, cx + 8, cy + 6 + i * (fs + 5));
   });
   mapLairStats.cardLines = lines;
+  ctx.restore();
+}
+
+/** MAP-FIGHT-MARKS-2: a small card box beside a map point (same look as the lair card). */
+function drawCardBox(ctx: CanvasRenderingContext2D, side: number, px: number, py: number, r: number, lines: string[], ring: string): void {
+  ctx.save();
+  const fs = Math.round(side / 48);
+  ctx.font = `600 ${fs}px system-ui`;
+  const cw = Math.max(...lines.map((q) => ctx.measureText(q).width)) + 16;
+  const ch = lines.length * (fs + 5) + 10;
+  let cx = px + r + 8;
+  if (cx + cw > side - 4) cx = px - r - 8 - cw;
+  const cy = Math.max(4, Math.min(side - ch - 4, py - ch / 2));
+  ctx.fillStyle = 'rgba(255,248,230,.97)';
+  ctx.strokeStyle = ring;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(cx, cy, cw, ch, 6);
+  ctx.fill();
+  ctx.stroke();
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  lines.forEach((q, i) => {
+    ctx.font = `${i ? 500 : 700} ${fs}px system-ui`;
+    ctx.fillStyle = i ? '#4a3a26' : '#2a1d10';
+    ctx.fillText(q, cx + 8, cy + 6 + i * (fs + 5));
+  });
   ctx.restore();
 }

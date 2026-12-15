@@ -4,14 +4,15 @@
  * SITES.joinM of each other; it fades exactly as its marks do. Pure (root tests import it).
  */
 import { markAlpha } from '@shared/combat/boss-marks-model.ts';
+import { BOSS_TITLES } from './boss-encounter';
 
-export interface FightMark { x: number; z: number; boss: boolean; age: number; hold: number }
-export interface FightSite { x: number; z: number; boss: boolean; /** seconds since the freshest blow */ age: number; /** 0..1, the freshest mark's alpha */ a: number; n: number }
+export interface FightMark { x: number; z: number; boss: boolean; age: number; hold: number; /** boss / mob id that struck (MAP-FIGHT-MARKS-2) */ who?: string }
+export interface FightSite { x: number; z: number; boss: boolean; /** the freshest blow's boss / mob id */ who?: string; /** older than SITES.oldS: drawn grey */ old: boolean; /** seconds since the freshest blow */ age: number; /** 0..1, the freshest mark's alpha */ a: number; n: number }
 
 /** The live list (rewritten by the marks layer a couple of times a second). */
 export const fightMarks: { list: FightMark[] } = { list: [] };
 
-export const SITES = { joinM: 12, max: 8 } as const;
+export const SITES = { joinM: 12, max: 8, oldS: 300 } as const;
 
 /** Cluster marks into sites (greedy, freshest first), at most SITES.max, freshest first; gone marks (alpha 0) are skipped. */
 export function fightSites(list: readonly FightMark[], joinM: number = SITES.joinM, max: number = SITES.max): FightSite[] {
@@ -26,7 +27,7 @@ export function fightSites(list: readonly FightMark[], joinM: number = SITES.joi
       continue;
     }
     if (out.length >= max) continue;
-    out.push({ x: m.x, z: m.z, sx: m.x, sz: m.z, boss: m.boss, age: m.age, a: markAlpha(m.age, m.hold), n: 1 });
+    out.push({ x: m.x, z: m.z, sx: m.x, sz: m.z, boss: m.boss, who: m.who, old: m.age > SITES.oldS, age: m.age, a: markAlpha(m.age, m.hold), n: 1 });
   }
   return out.map(({ sx: _x, sz: _z, ...s }) => s);
 }
@@ -50,4 +51,27 @@ export function foughtLine(ago: number, ru: boolean): string {
   const min = Math.floor(ago / 60);
   if (min < 1) return ru ? 'Следы схватки · только что' : 'Signs of a scuffle · just now';
   return ru ? `Следы схватки · ${min} мин назад` : `Signs of a scuffle · ${min} min ago`;
+}
+
+/** MAP-FIGHT-MARKS-2: names of the mobs whose blows leave marks (bosses: BOSS_TITLES). */
+export const MOB_NAMES: Record<string, readonly [string, string]> = {
+  touched_boar: ['Тронутый кабан', 'Touched boar'],
+  touched_wolf: ['Тронутый волк', 'Touched wolf'],
+  touched_gator: ['Тронутый аллигатор', 'Touched gator'],
+  shadow_leaper: ['Теневой прыгун', 'Shadow leaper'],
+  artel_thug: ['Громила Артели', 'Crew thug'],
+  murk_guardian: ['Малый страж Хмари', 'Little Murk guardian'],
+  murk_mole: ['Хмарный крот', 'Murk mole'],
+};
+
+/** Who struck here (a boss title or a creature name), or a neutral fallback. */
+export function siteTitle(who: string | undefined, boss: boolean, ru: boolean): string {
+  const t = who ? (BOSS_TITLES[who] ?? MOB_NAMES[who]) : undefined;
+  if (t) return ru ? t[0] : t[1];
+  return boss ? (ru ? 'Схватка с хозяином логова' : 'A lair keeper scuffle') : ru ? 'Стычка' : 'A scuffle';
+}
+
+/** The fight-site card: who, and how long ago. */
+export function siteCardLines(s: FightSite, ru: boolean): string[] {
+  return [siteTitle(s.who, s.boss, ru), foughtLine(s.age, ru)];
 }

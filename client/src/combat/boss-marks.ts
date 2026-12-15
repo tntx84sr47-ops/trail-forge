@@ -18,10 +18,10 @@ import { snowUniform } from '../render/snowline.ts';
 export const bossMarkStats: {
   marks: number; pieces: number; laid: number; mob: number; scars: number; kinds: Record<string, number>; grounds: Record<string, number>;
   /** MAP-FIGHT-MARKS e2e: lay a boss / mob mark through the real path. */
-  qa?: { lay(bossId: string, attack: string, x: number, z: number, yaw: number): boolean; layMob(mobId: string, x: number, z: number, yaw: number): boolean };
+  qa?: { lay(bossId: string, attack: string, x: number, z: number, yaw: number): boolean; layMob(mobId: string, x: number, z: number, yaw: number): boolean; ageAll(sec: number): void };
 } = { marks: 0, pieces: 0, laid: 0, mob: 0, scars: 0, kinds: {} as Record<string, number>, grounds: {} as Record<string, number> };
 
-interface Mark { key: string; kind: MarkKind; ground: MarkGround; age: number; hold: number; mob: boolean; x: number; z: number; pieces: (MarkPiece & { y: number; nx: number; ny: number; nz: number })[] }
+interface Mark { key: string; kind: MarkKind; ground: MarkGround; age: number; hold: number; mob: boolean; who: string; x: number; z: number; pieces: (MarkPiece & { y: number; nx: number; ny: number; nz: number })[] }
 
 function softTex(): THREE.Texture {
   const c = document.createElement('canvas');
@@ -67,6 +67,7 @@ export class BossMarksLayer {
     bossMarkStats.qa = {
       lay: (bossId, attack, x, z, yaw) => this.lay(bossId, attack, { x, z, yaw }, `qa:${++this.qaN}`),
       layMob: (mobId, x, z, yaw) => this.layMob(mobId, { x, z, yaw }, `qa:${++this.qaN}`),
+      ageAll: (sec) => { for (const mk of this.marks) mk.age += sec; this.dirty = true; },
     };
     const mat = new THREE.MeshBasicMaterial({ map: typeof document !== 'undefined' ? softTex() : null, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
     mat.onBeforeCompile = (sh) => {
@@ -125,7 +126,7 @@ export class BossMarksLayer {
       return { ...pc, y: this.heightAt(pc.x, pc.z), nx: nv.x, ny: nv.y, nz: nv.z };
     });
     const hold = markHold(aim.x, aim.z, this.lairs);
-    this.marks.push({ key, kind, ground, age: 0, hold, mob, x: aim.x, z: aim.z, pieces });
+    this.marks.push({ key, kind, ground, age: 0, hold, mob, who, x: aim.x, z: aim.z, pieces });
     // separate budgets: a wolf pack never pushes a boss's crater out (oldest of the same class goes)
     const cap = mob ? MARKS.maxMobMarks : MARKS.maxMarks;
     if (this.marks.filter((m) => m.mob === mob).length > cap) this.marks.splice(this.marks.findIndex((m) => m.mob === mob), 1);
@@ -171,7 +172,7 @@ export class BossMarksLayer {
 
   private write(cam: THREE.Camera): void {
     this.dirty = false;
-    fightMarks.list = this.marks.map((mk) => ({ x: mk.x, z: mk.z, boss: !mk.mob, age: mk.age, hold: mk.hold })); // MAP-FIGHT-MARKS
+    fightMarks.list = this.marks.map((mk) => ({ x: mk.x, z: mk.z, boss: !mk.mob, age: mk.age, hold: mk.hold, who: mk.who })); // MAP-FIGHT-MARKS
     let i = 0;
     const cx = cam.position.x, cz = cam.position.z;
     for (const mk of this.marks) {
