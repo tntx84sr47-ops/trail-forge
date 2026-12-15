@@ -23,7 +23,8 @@ const C = {
   wood: 0x6b5238, woodDark: 0x463627, woodGrey: 0x8f8574, woodPale: 0x9a8566, rope: 0xa58f62, ropeDark: 0x5e5038,
   reed: 0xb59a5a, reedDark: 0x7c6838, stone: 0x8a857c, stoneDark: 0x5d5a55, moss: 0x4f6a2c, fern: 0x3d6b22, fernTip: 0x7aa244,
   hay: 0xc9ad62, hayDark: 0x9c8443, petalW: 0xf1ede0, petalY: 0xe6c23a, petalP: 0x9a5fb0, petalB: 0x5876c8, petalR: 0xc0392b, stem: 0x4b6e2a,
-  rail: 0x84705a, granite: 0x9c978e, lichen: 0xb7b27a, willow: 0x7f9a3e,
+  rail: 0x84705a, bark: 0x5a4434, barkRed: 0x7a4a32, pine: 0x2f4d2a, pineLight: 0x46683a, oakLeaf: 0x4e6b2b, soil: 0x5a4632,
+  quartz: 0xeae6ee, quartzPink: 0xdcc6cf, snow: 0xf2f4f6, water: 0x1d3a3c, amber: 0xd98a1f, brass: 0xb08d3c, granite: 0x9c978e, lichen: 0xb7b27a, willow: 0x7f9a3e,
   cloth: 0xe9e2d0, clothRed: 0xa8362c, clay: 0x9c5a37, bread: 0xb07a3a, boat: 0x4f7a78, tar: 0x2a2622, net: 0x8a8576,
 };
 
@@ -57,7 +58,7 @@ function rock(r: number, squash: number, hex: number, topHex: number | null, x: 
     const k = 0.85 + 0.3 * rnd();
     p.setXYZ(i, p.getX(i) * k * (1.15), p.getY(i) * k * squash, p.getZ(i) * k);
   }
-  const g2 = painted(g.toNonIndexed(), hex, 0.08);
+  const g2 = painted(g, hex, 0.08);
   g2.computeVertexNormals();
   if (topHex !== null) {
     const col = g2.attributes.color!, nrm = g2.attributes.normal!;
@@ -431,6 +432,223 @@ function memoryStone(): Part[] {
   return parts;
 }
 
+// ---------------------------------------------------------------- L3: the Old pinewood and the Stone Ridge
+/** A pine: a reddish trunk and stacked dark cones, the trunk bare for its lower part (old pinewood). */
+function pine(h: number, x: number, z: number, lean = 0, leanYaw = 0): THREE.BufferGeometry {
+  const gs = [cyl(0.24 * h / 10, 0.1 * h / 10, h, C.barkRed, 0, h / 2, 0, 0, 0, 0, 7)];
+  for (let i = 0; i < 4; i++) {
+    const y = h * (0.55 + i * 0.12), r = h * (0.2 - i * 0.04);
+    gs.push(place(painted(new THREE.ConeGeometry(r, h * 0.22, 7), i % 2 ? C.pine : C.pineLight, 0.08), 0, y, 0, 0, rnd() * 3, 0));
+  }
+  return place(merge(gs), x, 0, z, lean, leanYaw, 0);
+}
+
+function pineArch(): Part[] {
+  // two pines grown from either side of the way in, leaning together until their crowns touch: the gate of the pinewood
+  const trunk = (s: number): THREE.BufferGeometry => {
+    const gs: THREE.BufferGeometry[] = [];
+    // a curved trunk: three segments bending toward the other side
+    let x = s * 2.4, y = 0;
+    for (let k = 0; k < 3; k++) {
+      const L = 2.6, a = s * (0.12 + k * 0.2);
+      const cx = x - Math.sin(a) * L / 2, cy = y + Math.cos(a) * L / 2;
+      gs.push(cyl(0.26 - k * 0.05, 0.22 - k * 0.05, L + 0.1, C.barkRed, cx, cy, 0, 0, 0, a, 7));
+      x -= Math.sin(a) * L; y += Math.cos(a) * L;
+    }
+    for (let i = 0; i < 4; i++) gs.push(place(painted(new THREE.ConeGeometry(1.3 - i * 0.22, 1.5, 7), i % 2 ? C.pine : C.pineLight, 0.08), x + s * 0.1, y + 0.5 + i * 0.7, 0, 0, rnd() * 3, 0));
+    return merge(gs);
+  };
+  return [{ g: merge([trunk(-1), trunk(1), rock(0.4, 0.5, C.stone, C.moss, -2.6, 0.1, 0.6), rock(0.3, 0.5, C.stone, C.moss, 2.8, 0.08, -0.5)]), x: 0, z: 0, sit: 'ground' }];
+}
+
+function workbench(): Part[] {
+  // Saveliy's workbench: a thick top on splayed legs, a vise, tools, shavings, a half-carved duck; a sawhorse with a log
+  const gs: THREE.BufferGeometry[] = [box(2.0, 0.12, 0.7, C.woodPale, 0, 0.86, 0)];
+  for (const [x, z] of [[-0.85, -0.28], [0.85, -0.28], [-0.85, 0.28], [0.85, 0.28]] as const) gs.push(box(0.1, 0.84, 0.1, C.woodDark, x, 0.42, z, z > 0 ? 0.06 : -0.06, 0, x > 0 ? -0.06 : 0.06));
+  gs.push(box(1.7, 0.05, 0.5, C.wood, 0, 0.25, 0)); // shelf
+  gs.push(box(0.16, 0.22, 0.18, C.woodDark, -0.95, 0.86, 0.3), cyl(0.015, 0.015, 0.3, 0x5c5e60, -0.95, 0.85, 0.48, Math.PI / 2, 0, 0, 4));
+  gs.push(box(0.35, 0.06, 0.08, 0x8b6b45, 0.3, 0.95, 0.15), cyl(0.04, 0.04, 0.28, C.woodPale, 0.55, 0.96, -0.1, 0, 0.4, Math.PI / 2, 6)); // mallet
+  for (let k = 0; k < 3; k++) gs.push(box(0.02, 0.015, 0.24, 0x6d6f70, -0.3 + k * 0.06, 0.93, -0.15), box(0.03, 0.03, 0.1, C.wood, -0.3 + k * 0.06, 0.93, -0.02));
+  // the half-carved duck
+  gs.push(place(painted(new THREE.SphereGeometry(0.12, 7, 5).scale(1.4, 0.8, 0.9), 0xc9a777), -0.45, 1.0, 0.05), place(painted(new THREE.SphereGeometry(0.06, 6, 4), 0xc9a777), -0.31, 1.1, 0.05));
+  // a bow saw hanging on a post at the end
+  gs.push(box(0.08, 1.6, 0.08, C.woodDark, 1.25, 0.8, -0.3), box(0.6, 0.03, 0.02, C.woodPale, 1.25, 1.4, -0.25), box(0.6, 0.01, 0.01, 0x8a8c8e, 1.25, 1.2, -0.25), box(0.02, 0.24, 0.02, C.woodPale, 1.0, 1.3, -0.25), box(0.02, 0.24, 0.02, C.woodPale, 1.5, 1.3, -0.25));
+  const parts: Part[] = [{ g: merge(gs), x: 0, z: 0, sit: 'ground' }];
+  // shavings on the ground
+  const sh: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 40; i++) sh.push(place(painted(new THREE.TorusGeometry(0.03, 0.006, 3, 6, Math.PI * 1.3), 0xd8bb8a), (rnd() - 0.5) * 1.8, 0.02, (rnd() - 0.5) * 1.2, rnd() * 3, rnd() * 3, 0));
+  parts.push({ g: merge(sh), x: 0, z: 0.4, sit: 'ground' });
+  // the sawhorse with a log
+  parts.push({ g: merge([box(0.08, 0.8, 0.08, C.woodDark, -0.5, 0.38, 0, 0.35, 0, 0), box(0.08, 0.8, 0.08, C.woodDark, -0.5, 0.38, 0, -0.35, 0, 0), box(0.08, 0.8, 0.08, C.woodDark, 0.5, 0.38, 0, 0.35, 0, 0), box(0.08, 0.8, 0.08, C.woodDark, 0.5, 0.38, 0, -0.35, 0, 0), cyl(0.16, 0.15, 1.6, C.bark, 0, 0.76, 0, 0, 0, Math.PI / 2, 7)]), x: 0.2, z: 1.7, sit: 'ground' });
+  return parts;
+}
+
+function resinPine(): Part[] {
+  // a big old pine tapped for resin: herringbone cuts down the bark face, a clay pot catching the amber, drips on the cuts
+  const gs = [pine(14, 0, 0)];
+  gs.push(box(0.36, 1.5, 0.04, 0xd3b07a, 0, 1.3, 0.31)); // the bark stripped face
+  for (let k = 0; k < 6; k++) for (const s of [-1, 1]) gs.push(box(0.2, 0.025, 0.03, 0x8a5a2a, s * 0.08, 0.75 + k * 0.22, 0.34, 0, 0, s * 0.55));
+  for (let k = 0; k < 5; k++) gs.push(place(painted(new THREE.SphereGeometry(0.025, 5, 4).scale(1, 1.6, 1), C.amber), (rnd() - 0.5) * 0.2, 0.8 + rnd() * 1.1, 0.35));
+  gs.push(cyl(0.1, 0.08, 0.16, C.clay, 0, 0.62, 0.38, 0, 0, 0, 8), cyl(0.085, 0.085, 0.01, C.amber, 0, 0.7, 0.38, 0, 0, 0, 8));
+  return [{ g: merge(gs), x: 0, z: 0, sit: 'ground' }, { g: merge([rock(0.25, 0.6, C.stone, C.moss, 0, 0.08, 0)]), x: 0.9, z: 0.6, sit: 'ground' }];
+}
+
+function woodpeckerSnag(): Part[] {
+  // a dead standing pine snapped at 5 m, woodpecker holes, a great spotted woodpecker on it; a log with bracket fungi
+  const gs: THREE.BufferGeometry[] = [cyl(0.3, 0.22, 5, 0x6e6152, 0, 2.5, 0, 0, 0, 0, 7)];
+  for (let k = 0; k < 4; k++) gs.push(box(0.1, 0.25, 0.08, 0xa39280, Math.sin(k) * 0.05, 5.0 + rnd() * 0.25, Math.cos(k) * 0.12, 0, k, 0.2)); // splinters
+  for (const [y, a] of [[2.4, 0.2], [3.3, 0.9], [3.9, 0.1]] as const) gs.push(place(painted(new THREE.CircleGeometry(0.07, 8), 0x1a1612), Math.sin(a) * 0.27, y, Math.cos(a) * 0.27, 0, a, 0));
+  // the woodpecker: black back, white shoulder, red under the tail, clinging to the trunk
+  const bird = merge([
+    place(painted(new THREE.SphereGeometry(0.07, 6, 5).scale(0.8, 1.6, 0.8), 0x1b1b1d), 0, 0, 0),
+    place(painted(new THREE.SphereGeometry(0.05, 6, 4), 0x1b1b1d), 0, 0.12, 0.03),
+    box(0.03, 0.02, 0.07, 0x3a3a3a, 0, 0.12, 0.09),
+    box(0.1, 0.06, 0.02, 0xf2f0ea, 0, 0.03, 0.06),
+    box(0.06, 0.05, 0.03, 0xc0322a, 0, -0.09, 0.05),
+  ]);
+  gs.push(place(bird, 0.05, 3.1, 0.36, -0.1, 0, 0));
+  const parts: Part[] = [{ g: merge(gs), x: 0, z: 0, sit: 'ground' }];
+  const log: THREE.BufferGeometry[] = [cyl(0.28, 0.24, 3.4, 0x6e5a44, 0, 0.26, 0, 0, 0.4, Math.PI / 2, 8)];
+  for (let k = 0; k < 4; k++) log.push(place(painted(new THREE.CylinderGeometry(0.16, 0.12, 0.04, 8, 1, false, 0, Math.PI), 0xc9a36a), -1 + k * 0.6, 0.35, 0.28, 0, 0.4, 0));
+  parts.push({ g: merge(log), x: 1.0, z: 1.5, sit: 'ground' });
+  return parts;
+}
+
+function fallenOak(): Part[] {
+  // a storm-felled oak: the thick trunk lying along the ground, its torn root plate standing up with earth and stones,
+  // broken limbs, still some leaves on the crown end
+  const gs: THREE.BufferGeometry[] = [cyl(0.62, 0.45, 7.5, C.bark, 0, 0.55, 0, Math.PI / 2, 0, 0, 9)];
+  // root plate: an upright disc of soil at the butt end with root stubs
+  gs.push(place(painted(new THREE.CylinderGeometry(1.6, 1.6, 0.5, 10), C.soil, 0.1), 0, 1.3, -3.9, Math.PI / 2, 0, 0));
+  for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; gs.push(cyl(0.09, 0.03, 0.9, C.bark, Math.cos(a) * 1.4, 1.3 + Math.sin(a) * 1.4, -4.1, 0.4, 0, a + Math.PI / 2, 4)); }
+  for (let k = 0; k < 4; k++) gs.push(rock(0.18, 0.7, C.stone, null, (rnd() - 0.5) * 2, 0.8 + rnd() * 1.2, -4.2));
+  // the hole the roots tore out
+  gs.push(place(painted(new THREE.CircleGeometry(1.4, 10), 0x3d3024), 0, 0.03, -5.0, -Math.PI / 2, 0, 0));
+  // limbs and the crown end
+  for (const [z, a, L] of [[0.5, 0.7, 2.6], [1.8, -0.8, 2.2], [2.9, 0.4, 2.8], [3.2, -0.3, 2.0]] as const) gs.push(cyl(0.16, 0.08, L, C.bark, Math.sin(a) * L / 2, 0.8 + Math.cos(a) * 0.3, z, 0.3, 0, a + Math.PI / 2, 6));
+  for (let k = 0; k < 7; k++) gs.push(place(painted(new THREE.IcosahedronGeometry(0.6 + rnd() * 0.4, 0), C.oakLeaf, 0.12), (rnd() - 0.5) * 3, 0.9 + rnd() * 0.8, 3.4 + rnd() * 1.4));
+  return [{ g: merge(gs), x: 0, z: 0, sit: 'ground' }];
+}
+
+function fernPool(): Part[] {
+  // a little dark forest pool: still water ringed by mossy stones and ferns
+  const parts: Part[] = [];
+  parts.push({ g: merge([place(painted(new THREE.CircleGeometry(1.9, 14), C.water, 0.02), 0, 0.04, 0, -Math.PI / 2, 0, 0), place(painted(new THREE.RingGeometry(1.85, 2.2, 14), 0x3b3a2a), 0, 0.035, 0, -Math.PI / 2, 0, 0)]), x: 0, z: 0, sit: 'ground' });
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2 + rnd() * 0.3; parts.push({ g: rock(0.22 + rnd() * 0.2, 0.55, C.stone, C.moss, 0, 0.06, 0), x: Math.sin(a) * 2.15, z: Math.cos(a) * 2.15, sit: 'ground' }); }
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2; parts.push({ g: fernClump(0.6 + rnd() * 0.35), x: Math.sin(a) * 2.9, z: Math.cos(a) * 2.9, sit: 'ground' }); }
+  // a fallen leaf or two floating
+  parts.push({ g: merge([box(0.08, 0.005, 0.05, 0xb8862e, 0.4, 0.05, 0.3, 0, 0.6, 0), box(0.07, 0.005, 0.05, 0x9c7a2a, -0.6, 0.05, -0.2, 0, 1.6, 0)]), x: 0, z: 0, sit: 'ground' });
+  return parts;
+}
+
+function oldFoundation(): Part[] {
+  // the squared stones of an old workshop: a buried rectangle of cut blocks, a grindstone leaning on them, a broken wheel
+  const parts: Part[] = [];
+  const W = 4.2, D = 3.0;
+  const edge = (x0: number, z0: number, x1: number, z1: number) => {
+    const n = Math.round(Math.hypot(x1 - x0, z1 - z0) / 0.62);
+    for (let i = 0; i <= n; i++) {
+      if (rnd() < 0.15) continue;
+      const t = i / n;
+      parts.push({ g: box(0.55, 0.25 + rnd() * 0.15, 0.4, rnd() < 0.5 ? C.granite : C.stone, 0, 0.08, 0, (rnd() - 0.5) * 0.1, Math.atan2(x1 - x0, z1 - z0) + Math.PI / 2, (rnd() - 0.5) * 0.1), x: x0 + (x1 - x0) * t, z: z0 + (z1 - z0) * t, sit: 'ground' });
+    }
+  };
+  edge(-W / 2, -D / 2, W / 2, -D / 2); edge(W / 2, -D / 2, W / 2, D / 2); edge(W / 2, D / 2, 0.5, D / 2); edge(-W / 2, D / 2, -W / 2, -D / 2);
+  parts.push({ g: merge([cyl(0.5, 0.5, 0.14, C.granite, 0, 0.5, 0, Math.PI / 2, 0, 0.25, 12), cyl(0.08, 0.08, 0.16, C.woodDark, 0, 0.5, 0, Math.PI / 2, 0, 0.25, 6)]), x: -W / 2 - 0.4, z: 0.3, sit: 'ground' });
+  // a broken cart wheel lying in the grass
+  const wh: THREE.BufferGeometry[] = [place(painted(new THREE.TorusGeometry(0.55, 0.05, 4, 14, Math.PI * 1.5), C.woodDark), 0, 0.06, 0, Math.PI / 2, 0, 0), cyl(0.12, 0.12, 0.14, C.woodDark, 0, 0.07, 0, 0, 0, 0, 8)];
+  for (let k = 0; k < 5; k++) { const a = (k / 8) * Math.PI * 2; wh.push(box(0.04, 0.04, 0.5, C.wood, Math.sin(a) * 0.3, 0.07, Math.cos(a) * 0.3, 0, a, 0)); }
+  parts.push({ g: merge(wh), x: 1.0, z: 0.2, sit: 'ground' });
+  // moss and a young birch growing out of the old floor
+  parts.push({ g: merge([cyl(0.05, 0.03, 2.4, 0xe8e4da, 0, 1.2, 0, 0.05, 0, 0, 5), place(painted(new THREE.IcosahedronGeometry(0.55, 0), 0x6f8f3a), 0, 2.4, 0)]), x: -0.8, z: -0.4, sit: 'ground' });
+  return parts;
+}
+
+function measurePole(): Part[] {
+  // Boris's measuring staff: a tall pole banded red and white with tick marks, wedged in a cairn, a surveyor's tripod
+  // beside it, and a spirit level resting crooked on a stone (the joke about precision)
+  const gs: THREE.BufferGeometry[] = [];
+  for (let k = 0; k < 8; k++) gs.push(box(0.08, 0.3, 0.08, k % 2 ? C.cloth : C.clothRed, 0, 0.45 + k * 0.3, 0));
+  for (let k = 0; k < 24; k++) gs.push(box(k % 5 === 0 ? 0.1 : 0.05, 0.012, 0.012, 0x1c1c1c, 0.04, 0.35 + k * 0.1, 0.045));
+  for (let k = 0; k < 7; k++) gs.push(rock(0.18 + rnd() * 0.1, 0.65, C.stone, null, Math.sin(k) * 0.25, 0.1 + (k > 4 ? 0.22 : 0), Math.cos(k) * 0.25));
+  const parts: Part[] = [{ g: merge(gs), x: 0, z: 0, sit: 'ground' }];
+  const tri: THREE.BufferGeometry[] = [];
+  for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI * 2; tri.push(cyl(0.025, 0.02, 1.4, C.woodPale, Math.sin(a) * 0.25, 0.66, Math.cos(a) * 0.25, Math.cos(a) * 0.35, 0, -Math.sin(a) * 0.35, 4)); }
+  tri.push(box(0.12, 0.1, 0.3, C.brass, 0, 1.38, 0), cyl(0.03, 0.03, 0.08, 0x2a2a2a, 0, 1.38, 0.18, Math.PI / 2, 0, 0, 6));
+  parts.push({ g: merge(tri), x: 1.3, z: 0.2, sit: 'ground' });
+  parts.push({ g: merge([rock(0.25, 0.55, C.granite, null, 0, 0.08, 0), box(0.6, 0.05, 0.07, C.woodPale, 0, 0.26, 0, 0, 0, 0.18), box(0.12, 0.03, 0.04, 0x86c070, 0.02, 0.29, 0.02, 0, 0, 0.18)]), x: -0.9, z: 0.6, sit: 'ground' });
+  return parts;
+}
+
+function quartz(): Part[] {
+  // white quartz crystals breaking out of the grey rock: pointed six-sided prisms, some pink, leaning every way
+  const gs: THREE.BufferGeometry[] = [rock(0.9, 0.5, C.stoneDark, C.stone, 0, 0.2, 0), rock(0.6, 0.55, C.stoneDark, null, 1.0, 0.12, 0.5)];
+  for (let i = 0; i < 17; i++) {
+    const a = rnd() * Math.PI * 2, r = rnd() * 0.8, L = 0.25 + rnd() * 0.7, w = 0.05 + rnd() * 0.08;
+    const col = rnd() < 0.3 ? C.quartzPink : C.quartz;
+    const g = merge([cyl(w, w, L, col, 0, L / 2, 0, 0, 0, 0, 6), place(painted(new THREE.ConeGeometry(w, w * 2.2, 6), col), 0, L + w * 1.1, 0)]);
+    gs.push(place(g, Math.sin(a) * r, 0.35, Math.cos(a) * r, (rnd() - 0.5) * 1.1, rnd() * 3, (rnd() - 0.5) * 1.1));
+  }
+  return [{ g: merge(gs), x: 0, z: 0, sit: 'ground' }];
+}
+
+function viewParapet(): Part[] {
+  // a curved dry-stone parapet at the bend of the switchbacks, a sighting post with a brass direction plate on top
+  const parts: Part[] = [];
+  for (let i = 0; i < 11; i++) {
+    const a = -1.0 + (i / 10) * 2.0;
+    parts.push({ g: merge([box(0.62, 0.42, 0.42, rnd() < 0.5 ? C.granite : C.stone, 0, 0.21, 0, 0, a, 0), box(0.6, 0.12, 0.44, C.stoneDark, 0, 0.48, 0, 0, a, 0)]), x: Math.sin(a) * 2.3, z: Math.cos(a) * 2.3, sit: 'ground' });
+  }
+  parts.push({ g: merge([box(0.3, 1.1, 0.3, C.granite, 0, 0.55, 0), cyl(0.24, 0.24, 0.04, C.brass, 0, 1.12, 0, 0, 0, 0, 14), box(0.03, 0.02, 0.4, 0x3a2e1a, 0, 1.15, 0.05), box(0.12, 0.02, 0.03, 0x3a2e1a, 0, 1.15, 0.24)]), x: 0, z: 1.2, sit: 'ground' });
+  return parts;
+}
+
+function bridgePier(): Part[] {
+  // what is left of the old bridge: a masonry pier with the springing of its arch, fallen voussoirs below
+  const gs: THREE.BufferGeometry[] = [];
+  for (let k = 0; k < 7; k++) for (let j = 0; j < 3; j++) gs.push(box(0.75, 0.42, 1.5, (k + j) % 3 ? C.granite : C.stone, -0.8 + j * 0.8 + (k % 2) * 0.1, 0.21 + k * 0.43, 0));
+  // the arch springing out toward +x, broken off
+  for (let k = 0; k < 4; k++) { const a = 0.25 + k * 0.28; gs.push(box(0.5, 0.45, 1.45, C.granite, 1.4 + Math.sin(a) * 1.4 - 0.4, 2.9 + (1 - Math.cos(a)) * -1.4 + k * 0.08, 0, 0, 0, -a)); }
+  gs.push(box(2.6, 0.12, 1.6, C.moss, 0, 3.06, 0)); // grass grown on top
+  const parts: Part[] = [{ g: merge(gs), x: 0, z: 0, sit: 'ground' }];
+  for (let k = 0; k < 6; k++) parts.push({ g: box(0.5, 0.4, 0.7, rnd() < 0.5 ? C.granite : C.stone, 0, 0.12, 0, rnd() * 0.4, rnd() * 3, rnd() * 0.4), x: 1.8 + rnd() * 2.2, z: (rnd() - 0.5) * 2.4, sit: 'ground' });
+  return parts;
+}
+
+function logBench(): Part[] {
+  // a split-log bench on two stumps, a trail cairn and a small wooden sign pointing down the valley
+  const parts: Part[] = [{ g: merge([cyl(0.2, 0.22, 0.45, C.bark, -0.7, 0.22, 0, 0, 0, 0, 8), cyl(0.2, 0.22, 0.45, C.bark, 0.7, 0.22, 0, 0, 0, 0, 8), place(painted(new THREE.CylinderGeometry(0.25, 0.25, 2.0, 9, 1, false, 0, Math.PI), C.woodPale), 0, 0.45, 0, 0, 0, Math.PI / 2)]), x: 0, z: 0, sit: 'ground' }];
+  parts.push({ g: merge([rock(0.35, 0.55, C.stone, null, 0, 0.12, 0), rock(0.26, 0.6, C.granite, null, 0, 0.38, 0), rock(0.18, 0.7, C.stone, null, 0, 0.58, 0), rock(0.1, 0.8, C.granite, null, 0, 0.72, 0)]), x: 1.7, z: 0.3, sit: 'ground' });
+  parts.push({ g: merge([cyl(0.05, 0.05, 1.4, C.woodDark, 0, 0.7, 0), box(0.55, 0.16, 0.04, C.woodPale, 0.22, 1.2, 0, 0, 0, -0.06), place(painted(new THREE.ConeGeometry(0.08, 0.14, 3), C.woodPale), 0.55, 1.2, 0, 0, 0, -Math.PI / 2)]), x: -1.6, z: 0.4, sit: 'ground' });
+  return parts;
+}
+
+function echoBowl(): Part[] {
+  // a half-ring of big boulders standing like a shell, open toward +z: shout into it and it answers; a flat speaking
+  // stone at the mouth
+  const parts: Part[] = [];
+  for (let i = 0; i < 9; i++) {
+    const a = Math.PI * (0.5 + i / 8) ;
+    const r = 3.6, h = 1.4 + Math.sin((i / 8) * Math.PI) * 1.4;
+    parts.push({ g: rock(0.9 + rnd() * 0.3, h / 1.4, rnd() < 0.5 ? C.granite : C.stone, rnd() < 0.4 ? C.lichen : null, 0, h * 0.42, 0), x: Math.sin(a + Math.PI) * r, z: Math.cos(a + Math.PI) * r * -1, sit: 'ground' });
+  }
+  parts.push({ g: merge([box(1.1, 0.2, 0.8, C.granite, 0, 0.1, 0, 0, 0.3, 0)]), x: 0, z: 1.2, sit: 'ground' });
+  return parts;
+}
+
+function snowCairn(): Part[] {
+  // up at the snowline: a snow-capped cairn, a wind-bent dwarf pine, an orange snow pole marking the way
+  const parts: Part[] = [];
+  parts.push({ g: merge([rock(0.55, 0.5, C.stoneDark, C.snow, 0, 0.18, 0), rock(0.4, 0.55, C.stone, C.snow, 0, 0.55, 0), rock(0.28, 0.6, C.stoneDark, C.snow, 0, 0.85, 0), rock(0.17, 0.7, C.stone, C.snow, 0, 1.08, 0)]), x: 0, z: 0, sit: 'ground' });
+  const dp: THREE.BufferGeometry[] = [cyl(0.09, 0.05, 1.5, C.barkRed, 0.35, 0.55, 0, 0, 0, -0.75, 6)];
+  for (let k = 0; k < 4; k++) dp.push(place(painted(new THREE.ConeGeometry(0.35 - k * 0.05, 0.5, 6).scale(1.5, 0.6, 1), k % 2 ? C.pine : C.pineLight), 0.4 + k * 0.28, 0.6 + k * 0.18, 0, 0, 0, -0.5), place(painted(new THREE.ConeGeometry(0.3 - k * 0.05, 0.12, 6).scale(1.5, 0.6, 1), C.snow), 0.4 + k * 0.28, 0.8 + k * 0.18, 0, 0, 0, -0.5));
+  parts.push({ g: merge(dp), x: -1.6, z: 0.5, sit: 'ground' });
+  parts.push({ g: merge([cyl(0.025, 0.025, 2.0, 0xe0662a, 0, 1.0, 0, 0, 0, 0, 5), box(0.06, 0.25, 0.06, C.snow, 0, 1.9, 0)]), x: 1.5, z: 0.8, sit: 'ground' });
+  // snow drifts in the lee of the stones
+  for (let k = 0; k < 4; k++) parts.push({ g: place(painted(new THREE.SphereGeometry(0.6 + rnd() * 0.4, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.6, 0.25, 1), C.snow), 0, -0.02, 0), x: (rnd() - 0.5) * 3, z: -0.6 - rnd() * 1.2, sit: 'ground' });
+  return parts;
+}
+
 /** The parts of a landmark (deterministic per id). */
 export function placeParts(art: PlaceArt, reach: boolean, id: string): Part[] {
   seedN = 1;
@@ -451,5 +669,19 @@ export function placeParts(art: PlaceArt, reach: boolean, id: string): Part[] {
     case 'gateposts': return gateposts();
     case 'moon_bench': return moonBench();
     case 'memory_stone': return memoryStone();
+    case 'pine_arch': return pineArch();
+    case 'workbench': return workbench();
+    case 'resin_pine': return resinPine();
+    case 'woodpecker_snag': return woodpeckerSnag();
+    case 'fallen_oak': return fallenOak();
+    case 'fern_pool': return fernPool();
+    case 'old_foundation': return oldFoundation();
+    case 'measure_pole': return measurePole();
+    case 'quartz': return quartz();
+    case 'view_parapet': return viewParapet();
+    case 'bridge_pier': return bridgePier();
+    case 'log_bench': return logBench();
+    case 'echo_bowl': return echoBowl();
+    case 'snow_cairn': return snowCairn();
   }
 }

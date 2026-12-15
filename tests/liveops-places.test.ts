@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { nearestHit, PIER_CLEAR, PLACES, placeSpots, placesOn, REACH_M, VILLAGE_CLEAR, type PlaceEnv } from '../client/src/render/places-model.ts';
+import { leadLandmarkKeep, nearestHit, PIER_CLEAR, PLACES, placeSpots, placesOn, REACH_M, VILLAGE_CLEAR, type PlaceEnv } from '../client/src/render/places-model.ts';
+import { regionFinds } from '../shared/world/region-packs.ts';
 import { createHeightContext } from '../shared/terrain.ts';
 import { waterAt } from '../shared/world/water.ts';
 import { piers } from '../shared/world/docks.ts';
@@ -16,6 +17,7 @@ function envOf(seed: number, mapId: 'moontrail' | 'florida' = 'moontrail'): Plac
   const env: PlaceEnv = {
     heightAt: (x, z) => w.heightAt(x, z), roadAt: (x, z) => w.roadAt(x, z), water: (x, z) => waterAt(c, x, z, 1.3).kind !== 'dry',
     villages: w.villages, poi: w.poi, lake: c.lake, piers: piers(state as never, c) ?? [],
+    keep: mapId === 'moontrail' ? leadLandmarkKeep(regionFinds(c), (worldMap as unknown as { dungeonEntrances: { id: string; x: number; z: number }[] }).dungeonEntrances) : [],
   };
   // the same Meadow rules as render/places.ts: crops and the windmill stay clear
   meadow.mill = millSite(env);
@@ -25,12 +27,14 @@ function envOf(seed: number, mapId: 'moontrail' | 'florida' = 'moontrail'): Plac
 }
 
 /** GFX-PLACES L1 (client/src/render/places-model.ts has no three import). */
-describe('GFX-PLACES L1 lake country + L2 Hay Meadow', () => {
+describe('GFX-PLACES L1–L3: every Moontrail discovery', () => {
   for (const seed of [1, 42, 777]) {
-    it(`seed ${seed}: every lake-country and Hay Meadow discovery gets its landmark on free dry ground`, () => {
+    it(`seed ${seed}: all 29 Moontrail discoveries get their landmark on free dry ground`, () => {
       const env = envOf(seed);
       expect(env.piers!.length).toBe(2); // WORLD's ferry piers are in the test, kept clear
       const ss = placeSpots(env, 'moontrail');
+      expect(ss.length).toBe(29);
+      expect(env.keep!.length).toBeGreaterThan(10);
       expect(ss.map((s) => s.id).sort()).toEqual(PLACES.filter((d) => d.mapId === 'moontrail').map((d) => d.id).sort());
       for (const s of ss) {
         const def = PLACES.find((d) => d.id === s.id)!;
@@ -45,6 +49,7 @@ describe('GFX-PLACES L1 lake country + L2 Hay Meadow', () => {
         expect(Math.hypot(p.x - s.x, p.z - s.z)).toBeLessThan(def.water === 'reach' ? 52 : 19);
         for (const o of ss) if (o !== s) expect(Math.hypot(o.x - s.x, o.z - s.z)).toBeGreaterThan(4);
         for (const f of meadow.fields) expect(insideField(f, s.x, s.z, 1)).toBe(false);
+        for (const k of env.keep!) expect(Math.hypot(k.x - s.x, k.z - s.z)).toBeGreaterThanOrEqual(k.r + def.foot - 1e-6); // LEAD's landmarks, find markers
         if (meadow.mill) expect(Math.hypot(s.x - meadow.mill.x, s.z - meadow.mill.z)).toBeGreaterThan(14);
       }
       // the fisher jetty reaches into the lake and faces it; lake-facing places turn toward water or the lake
