@@ -122,7 +122,7 @@ function relief(key: string, heightAt: (x: number, z: number) => number, bounds:
     const c = document.createElement('canvas');
     c.width = c.height = res;
     c.getContext('2d')!.putImageData(new ImageData(px as Uint8ClampedArray<ArrayBuffer>, res, res), 0, 0);
-    if (done.size >= 4) done.delete(done.keys().next().value!);
+    if (done.size >= 6) done.delete(done.keys().next().value!); // MAP-REAL-14: + close-up windows
     done.set(key, c);
     jobKey = '';
     job = null;
@@ -158,6 +158,35 @@ export function reliefCanvas(
       woodsAt: woodsOn() ? countWoods(woodsAt) : undefined, // MAP-REAL-5
     };
   }, res);
+}
+
+/**
+ * MAP-REAL-14: the v2 relief of a close-up window (centre ± half): same shading as the world relief, at the window's own
+ * scale (~1.6 m per pixel for a 400 m window). The canvas carries its square in `dataset.win`.
+ */
+export function reliefCanvasWindow(
+  key: string,
+  w: World2Model,
+  view: { cx: number; cz: number; half: number },
+  waterLevel: number,
+  lake: { x: number; z: number; r: number },
+  regionFill: Record<string, string>,
+  woodsAt?: (x: number, z: number) => number,
+  res = RES,
+): HTMLCanvasElement | null {
+  const b = { minX: view.cx - view.half, maxX: view.cx + view.half, minZ: view.cz - view.half, maxZ: view.cz + view.half };
+  const c = relief(`v2w|${key}|${view.cx},${view.cz},${view.half}|${res}`, (x, z) => w.heightAt(x, z), b, () => {
+    const fills: Record<string, Rgb> = {};
+    for (const [id, f] of Object.entries(regionFill)) fills[id] = hex(f);
+    return {
+      waterLevel,
+      baseAt: (x: number, z: number) => fills[w.regionAt(x, z).id] ?? null,
+      isWater: (x: number, z: number) => Math.hypot(x - lake.x, z - lake.z) < lake.r,
+      woodsAt: woodsOn() ? countWoods(woodsAt) : undefined,
+    };
+  }, res);
+  if (c) c.dataset.win = JSON.stringify(b);
+  return c;
 }
 
 /**
