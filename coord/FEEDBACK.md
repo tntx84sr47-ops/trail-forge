@@ -991,3 +991,11 @@ What cost time
 2. **`?nostory=1` test flag** (LIVEOPS/Grok): skip story chats in e2e; every lane writes its own «Skip all» retry loop today.
 3. **`npm run e2e:list`** printing real spec names, and make the runner fail on an unknown spec path.
 4. **Next (mine):** the family's own camp (tent, fire, walls, workbench) as footprints on the close-up, and a tap on a house to see what it is.
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W104 WET-STEPS (#1786)
+- **Joining existing layers through a tiny pure store** (`wet-feet.ts`: the drawn puddles go to the print layer, its splashes come back) gave puddle splashes and wet prints for every walker (hero, family, horses, cart) with no hot-file line and no new draw call while dry. The same pattern served the minimap trail (W95) and the tracks chip (W96). It is now my default for cross-layer effects.
+- **Badly: "the prints are there" was not "the prints are visible".** The stats said 8 wet prints on the first run; the shot showed almost nothing (a near-black print at 0.55 alpha on a dark brown road). It took 3 rounds (bigger, alpha ×1.5, a lower camera) before the shot proved it. Every visual stage this session went the same way.
+- **Badly: the dev server again.** `setsid nohup … & disown` also died between tool calls. Only a tracked background task (`run_in_background`) kept vite alive, and I stop it at the end.
+1. **A visibility check, not a human squint:** a helper that renders the frame with a layer on and off (`?layer=0` toggled live) and measures the pixel difference inside the target's screen box. "Visible" becomes a number in the e2e, and the 3 rounds of guessing become 1.
+2. **Start every visual stage with the camera framing.** Pick the shot first (above or low, aim past the target, followers sent away), then code. Half my rounds were framing, not the effect.
+3. **The family plays v1.** Many realism layers (puddles, fields, homesteads, places) are v2-only, so the family will not see them. A v1 port of each, where it makes sense, is the fastest visible win (W105 claimed below).
+- W105 PUDDLES-V1 (claimed below): puddles on the family's v1 world too, in the low flat hollows round the camp and in the villages, on the drawn ground.
