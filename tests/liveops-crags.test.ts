@@ -1,12 +1,12 @@
 /**
- * GFX-CRAGS C1 (client/src/render/crags-model.ts + crags-env.ts, no three import): rock outcrops break out where the v2
+ * GFX-CRAGS C1–C2 (client/src/render/crags-model.ts + crags-env.ts, no three import): rock outcrops break out where the v2
  * Moontrail slope is steep, mostly on the Ridge; none on gentle ground, near the camp, on roads, rivers, villages, the
  * lake bowl, keep circles or gatherable nodes; slabs sit half-sunk (no floating edge) and lean with the slope; the same
- * world gives the same rocks.
+ * world gives the same rocks. C2: each crag's scree lies downhill of it, within the run, bigger stones farther down.
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { CRAGS, cellCrags, cellsAround, cragsOn, rockChance, slopeAt } from '../client/src/render/crags-model.ts';
+import { CRAGS, SCREE, cellCrags, cellsAround, cragsOn, rockChance, slopeAt } from '../client/src/render/crags-model.ts';
 import { cragEnv } from '../client/src/render/crags-env.ts';
 import { regionAt } from '../shared/world2-spawn.ts';
 
@@ -40,9 +40,25 @@ describe('GFX-CRAGS C1: rock outcrops on the steep v2 slopes', () => {
           expect(s.y + s.sy).toBeGreaterThan(e.height(s.x, s.z));
           expect(Math.hypot(s.x - o.x, s.z - o.z)).toBeLessThanOrEqual(o.r * 1.2);
         }
+        // C2: the scree lies below the crag, within the run, on allowed ground, sunk a little
+        for (const t of o.scree) {
+          const d = (t.x - o.x) * o.dx + (t.z - o.z) * o.dz;
+          expect(d).toBeGreaterThan(0);
+          expect(d).toBeLessThanOrEqual(o.r * 0.7 + SCREE.run + 1e-9);
+          expect(e.ok(t.x, t.z)).toBe(true);
+          expect(t.s).toBeGreaterThanOrEqual(SCREE.sMin);
+          expect(t.s).toBeLessThanOrEqual(SCREE.sMax);
+          expect(t.y).toBeLessThan(e.height(t.x, t.z));
+        }
+        if (o.apron) expect((o.apron.x - o.x) * o.dx + (o.apron.z - o.z) * o.dz).toBeGreaterThan(0);
         // the main slab's z axis points downhill
         expect(Math.cos(o.slabs[0]!.yaw - Math.atan2(o.dx, o.dz))).toBeGreaterThan(0.9);
       }
+      // talus sorts itself: the far half of the scree is bigger on average than the near half
+      const pairs = all.flatMap((o) => o.scree.map((t) => ({ d: (t.x - o.x) * o.dx + (t.z - o.z) * o.dz - o.r * 0.7, s: t.s })));
+      expect(pairs.length).toBeGreaterThan(all.length * 4);
+      const mean = (xs: { s: number }[]) => xs.reduce((a, b) => a + b.s, 0) / xs.length;
+      expect(mean(pairs.filter((p) => p.d > SCREE.run / 2))).toBeGreaterThan(mean(pairs.filter((p) => p.d <= SCREE.run / 2)));
       // within a cell, crags keep their gap
       for (const [cx, cz] of cellsAround(-600, -500, 200)) {
         const cs = cellCrags(e, seed, cx, cz);

@@ -65,7 +65,32 @@ export interface Outcrop {
   /** radius of the whole crag (m) */
   r: number;
   slabs: Slab[];
+  /** C2: loose stones fallen from the crag, spread downhill in a fan */
+  scree: Stone[];
+  /** C2: the gravel apron under them: centre, length down the fall line, width, yaw of the fall line */
+  apron: { x: number; z: number; len: number; wide: number; yaw: number } | null;
 }
+
+export interface Stone {
+  x: number;
+  z: number;
+  y: number;
+  s: number;
+  yaw: number;
+  tint: number;
+}
+
+export const SCREE = {
+  /** Stones per crag on the gentlest rock slope, and extra per unit of steepness. */
+  base: 5,
+  perSteep: 12,
+  /** How far below the crag the fan runs (m, past its rim), and how much it widens per metre. */
+  run: 13,
+  spread: 0.45,
+  /** Stone size (m): the bigger ones roll farther (talus sorts itself by size). */
+  sMin: 0.18,
+  sMax: 0.6,
+} as const;
 
 /** Fast deterministic hash → [0, 1). */
 export function hash01(a: number, b: number, c: number, d: number): number {
@@ -128,7 +153,24 @@ export function cellCrags(env: CragEnv, seed: number, cx: number, cz: number): O
       const lo = Math.min(env.height(px, pz), env.height(px + sl.dx * sz, pz + sl.dz * sz), env.height(px - sl.dz * sx, pz + sl.dx * sx), env.height(px + sl.dz * sx, pz - sl.dx * sx));
       slabs.push({ x: px, z: pz, y: lo - sy * 0.22, sx, sy, sz, yaw: yaw + (u(7) - 0.5) * 0.5, dip, tint: u(8) });
     }
-    out.push({ x, z, slope: sl.deg, dx: sl.dx, dz: sl.dz, r, slabs });
+    // C2: the scree fan below the crag
+    const scree: Stone[] = [];
+    const ns = Math.round(SCREE.base + SCREE.perSteep * t);
+    for (let i = 0; i < ns; i++) {
+      const u = (j: number) => hash01(seed, cx, cz, k * 17 + 200 + i * 7 + j);
+      const d = r * 0.7 + SCREE.run * u(1) ** 0.8; // down the fall line
+      const w = (u(2) - 0.5) * 2 * (r * 0.6 + d * SCREE.spread);
+      const px = x + sl.dx * d - sl.dz * w, pz = z + sl.dz * d + sl.dx * w;
+      if (!env.ok(px, pz) || env.keep.some((q) => Math.hypot(q.x - px, q.z - pz) < q.r + 0.6)) continue;
+      const far = (d - r * 0.7) / SCREE.run;
+      const st = SCREE.sMin + (SCREE.sMax - SCREE.sMin) * Math.min(1, far * 0.7 + u(3) * 0.5);
+      scree.push({ x: px, z: pz, y: env.height(px, pz) - st * 0.3, s: st, yaw: u(4) * Math.PI * 2, tint: u(5) });
+    }
+    const alen = r * 0.4 + SCREE.run * 0.75, ac = r * 0.5 + alen / 2;
+    const ax = x + sl.dx * ac, az = z + sl.dz * ac;
+    const apron = env.ok(ax, az) && !env.keep.some((q) => Math.hypot(q.x - ax, q.z - az) < q.r + alen / 2)
+      ? { x: ax, z: az, len: alen, wide: r * 1.3 + alen * SCREE.spread, yaw: yaw } : null;
+    out.push({ x, z, slope: sl.deg, dx: sl.dx, dz: sl.dz, r, slabs, scree, apron });
   }
   return out;
 }
