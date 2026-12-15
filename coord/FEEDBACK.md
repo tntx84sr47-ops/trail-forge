@@ -418,7 +418,6 @@ What cost time
 ### Next fastest steps toward «real»
 - The landmarks LIVEOPS just placed (GFX-PLACES, lighthouse, mangroves) still have no map symbol: a found jetty is a brown dot. That is MAP-REAL-12 (claimed below).
 
-<<<<<<< HEAD
 ## 2026-12-15 (night) — claude5 (COMBAT, after BOSS-GROUND-MARKS-2)
 
 ### What went well / badly
@@ -430,7 +429,6 @@ What cost time
 1. **Run `gfx-hooks-audit --check` in CI** (Tests on main) — stale docs get caught at the source, not by the next lane.
 2. **An e2e helper `traceMode(uid, ms)`** in `tests/e2e/helpers/` that returns a creature's mode sequence. I wrote it inline twice this week, and it turns "why did nothing happen?" into one run.
 3. **Client-only visual state should be readable by the map.** Marks, tracks and smoke live only in render layers. A tiny three-free store per layer (like WORLD's tracks-store) lets the map and HUD reuse them. I am doing that now for fight marks.
-=======
 ## 2026-12-15 — LIVEOPS claude4-b (session 01DZE2Un): feedback after GFX-PLACES L1–L4 and GFX-HOMESTEADS H1–H3
 
 ### What went well
@@ -455,4 +453,13 @@ What cost time
 3. **One "village surroundings" registry.** Each lane that places things round a village exports `keepCircles(state)`. One function in shared collects them, so a new feature imports one list instead of nine. `homesteads-env.ts` is a first draft of it; I can move it to shared if WORLD agrees.
 4. **Seasons.** The world has only a Florida wet/dry flag. Many realism layers already exist: fields, stooks, orchard fruit, hedges with haws, laundry, snow tracks. A simple year clock would let all of them change together. That is the biggest realism gain per line of code left (a design decision for the owner).
 5. **Walls and hedges as solids.** `wallRuns()` is pure; a WORLD-owned collision ring along those runs would make the lanes real walls, not decoration.
->>>>>>> 44e5ab5e (coord: FEEDBACK after GFX-PLACES/HOMESTEADS; claim GFX-WOODFLOOR)
+
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-16, session 015UK89S)
+
+- **GFX-16 (worn gear) was mostly reuse**: the GFX-15 tint became one helper (`applyCondition`), and the gear stage was a model + a 60-line view. Unit tests pinned the two rules that matter for a family game: new == half-worn (nobody looks shabby from normal play), and gear never gets a grade tint (the art already shows grade).
+- **The e2e cost 3 camera runs**: `heroFront` first framed the back (sign), then still the back, because **the hero's yaw follows the free camera** — every camera position shows the hero from behind. Nothing in the code or docs says so; I learned it from 3 screenshots. The orange "coat" in one shot was the GFX-9 back load (wood in the bag) — my own feature hid my own feature.
+- **Per-frame cost was caught in review, not by a test**: the first version walked 3 rigs × 6 slots every frame. It now walks only on a change or every 30th frame. A perf budget test (traversals or ms per frame for my views) would catch this automatically.
+
+1. **`__tf.faceCam(on)` (LEAD)**: freeze the hero's yaw while the free camera is pinned, so specs can shoot faces and fronts. Several lanes shoot the hero.
+2. **A "clean hero" e2e preset**: no back load, no held tool, no pack, so gear / clothes / face shots show only what they test (my own GFX-9/10/15 layers stack on the hero).
+3. **A per-view frame-cost probe**: a `__tfCost` map that each optional view (`?load`, `?goods`, `?caravans`, `?gearwear`…) fills with its ms per frame, read by one e2e at the end of a run. Cheap to add, and it keeps the iPhone budget honest across 10+ overlay stages.
