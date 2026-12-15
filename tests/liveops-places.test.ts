@@ -27,7 +27,7 @@ function envOf(seed: number, mapId: 'moontrail' | 'florida' = 'moontrail'): Plac
 }
 
 /** GFX-PLACES L1 (client/src/render/places-model.ts has no three import). */
-describe('GFX-PLACES L1–L3: every Moontrail discovery', () => {
+describe('GFX-PLACES L1–L4: every discovery on both maps', () => {
   for (const seed of [1, 42, 777]) {
     it(`seed ${seed}: all 29 Moontrail discoveries get their landmark on free dry ground`, () => {
       const env = envOf(seed);
@@ -60,6 +60,21 @@ describe('GFX-PLACES L1–L3: every Moontrail discovery', () => {
       const bench = ss.find((s) => s.id === 'lake_view')!;
       const toLake = Math.atan2(env.lake!.x - bench.x, env.lake!.z - bench.z);
       expect(Math.abs(Math.atan2(Math.sin(bench.yaw - toLake), Math.cos(bench.yaw - toLake)))).toBeLessThan(0.3);
+    });
+  }
+  for (const seed of [1, 42, 777]) {
+    it(`seed ${seed}: the six Warm Coast places stand on a Florida world (L4), facing east when no water is near`, () => {
+      const env = envOf(seed, 'florida');
+      const ss = placeSpots(env, 'florida');
+      expect(ss.map((s) => s.id).sort()).toEqual(['karst_window', 'mangrove_window', 'old_buoy', 'rosa_bird_hide', 'salt_grass', 'shell_beach']);
+      for (const s of ss) {
+        const def = PLACES.find((d) => d.id === s.id)!;
+        expect(def.mapId).toBe('florida');
+        expect(env.roadAt(s.x, s.z)).toBeFalsy();
+        expect(env.water(s.x, s.z)).toBe(false);
+        for (const v of env.villages) expect(Math.hypot(v.x - s.x, v.z - s.z)).toBeGreaterThanOrEqual(v.radius + def.foot + VILLAGE_CLEAR - 1e-6);
+        if (def.faceElse !== undefined && !s.water) expect(s.yaw).toBeCloseTo(def.faceElse, 9);
+      }
     });
   }
   it('deterministic, map-bound, and ?places=0 is off', () => {

@@ -24,6 +24,8 @@ const C = {
   reed: 0xb59a5a, reedDark: 0x7c6838, stone: 0x8a857c, stoneDark: 0x5d5a55, moss: 0x4f6a2c, fern: 0x3d6b22, fernTip: 0x7aa244,
   hay: 0xc9ad62, hayDark: 0x9c8443, petalW: 0xf1ede0, petalY: 0xe6c23a, petalP: 0x9a5fb0, petalB: 0x5876c8, petalR: 0xc0392b, stem: 0x4b6e2a,
   rail: 0x84705a, bark: 0x5a4434, barkRed: 0x7a4a32, pine: 0x2f4d2a, pineLight: 0x46683a, oakLeaf: 0x4e6b2b, soil: 0x5a4632,
+  sand: 0xd8c79e, shellW: 0xf0e6d6, shellP: 0xe8b8a0, cord: 0xa9a65e, salt: 0xeeeeea, driftwood: 0xa49a8a, rust: 0x8a3b22,
+  buoyRed: 0xa8322a, limestone: 0xcfc6ae, pelican: 0xd9d4c4, cypress: 0x8a7a64,
   quartz: 0xeae6ee, quartzPink: 0xdcc6cf, snow: 0xf2f4f6, water: 0x1d3a3c, amber: 0xd98a1f, brass: 0xb08d3c, granite: 0x9c978e, lichen: 0xb7b27a, willow: 0x7f9a3e,
   cloth: 0xe9e2d0, clothRed: 0xa8362c, clay: 0x9c5a37, bread: 0xb07a3a, boat: 0x4f7a78, tar: 0x2a2622, net: 0x8a8576,
 };
@@ -649,6 +651,144 @@ function snowCairn(): Part[] {
   return parts;
 }
 
+// ---------------------------------------------------------------- L4: the Warm Coast
+function railing(L: number, h: number, hex: number, x: number, y: number, z: number, yaw: number): THREE.BufferGeometry {
+  const gs: THREE.BufferGeometry[] = [];
+  const n = Math.max(1, Math.round(L / 1.2));
+  for (let i = 0; i <= n; i++) gs.push(box(0.07, h, 0.07, hex, -L / 2 + (L * i) / n, h / 2, 0));
+  gs.push(box(L + 0.1, 0.06, 0.08, hex, 0, h, 0), box(L + 0.1, 0.05, 0.05, hex, 0, h * 0.5, 0));
+  return place(merge(gs), x, y, z, 0, yaw, 0);
+}
+
+function birdPlatform(): Part[] {
+  // Rosa's hide: a raised boardwalk platform on piles with railings, steps up the back, a bench along the front, and
+  // a brown pelican on the corner post
+  const W = 3.2, D = 2.4, F = 1.4;
+  const gs: THREE.BufferGeometry[] = [];
+  for (const [x, z] of [[-W / 2, -D / 2], [W / 2, -D / 2], [-W / 2, D / 2], [W / 2, D / 2], [0, -D / 2], [0, D / 2]] as const) gs.push(cyl(0.1, 0.1, F + 0.1, C.cypress, x, (F + 0.1) / 2 - 0.1, z, 0, 0, 0, 7));
+  for (let z = -D / 2; z <= D / 2 + 0.01; z += 0.2) gs.push(box(W + 0.1, 0.05, 0.18, rnd() < 0.3 ? C.woodGrey : C.woodPale, 0, F, z));
+  gs.push(railing(W, 1.0, C.cypress, 0, F, D / 2, 0), railing(D, 1.0, C.cypress, -W / 2, F, 0, Math.PI / 2), railing(D, 1.0, C.cypress, W / 2, F, 0, Math.PI / 2));
+  gs.push(box(W * 0.8, 0.05, 0.3, C.woodPale, 0, F + 0.45, D / 2 - 0.35), box(0.06, 0.45, 0.25, C.cypress, -W * 0.35, F + 0.22, D / 2 - 0.35), box(0.06, 0.45, 0.25, C.cypress, W * 0.35, F + 0.22, D / 2 - 0.35));
+  // steps down the back
+  for (let k = 0; k < 5; k++) gs.push(box(0.8, 0.05, 0.3, C.woodPale, W * 0.3, F - 0.28 * (k + 1), -D / 2 - 0.3 * (k + 1)));
+  gs.push(box(0.06, 1.6, 0.06, C.cypress, W * 0.3 - 0.42, F - 0.8, -D / 2 - 0.8, -0.85), box(0.06, 1.6, 0.06, C.cypress, W * 0.3 + 0.42, F - 0.8, -D / 2 - 0.8, -0.85));
+  // the pelican: a pale body, brown back, the long bill with its pouch
+  const pel = merge([
+    place(painted(new THREE.SphereGeometry(0.22, 7, 5).scale(1, 0.9, 1.5), C.pelican), 0, 0.25, 0),
+    place(painted(new THREE.SphereGeometry(0.2, 6, 4).scale(1.05, 0.5, 1.4), 0x6b5a46), 0, 0.36, -0.05),
+    cyl(0.05, 0.06, 0.3, C.pelican, 0, 0.5, 0.22, 0.5, 0, 0, 5),
+    place(painted(new THREE.SphereGeometry(0.08, 6, 4), 0xe8e0c8), 0, 0.66, 0.3),
+    box(0.05, 0.05, 0.42, 0xc89a4a, 0, 0.6, 0.55, 0.35, 0, 0),
+    box(0.04, 0.06, 0.3, 0xb08a44, 0, 0.54, 0.5, 0.35, 0, 0),
+  ]);
+  gs.push(place(pel, W / 2, F + 1.05, D / 2, 0, 0.6, 0));
+  return [{ g: merge(gs), x: 0, z: 0, sit: 'ground' }];
+}
+
+/** A clump of grass blades (narrow tapering quads fanned out), the given colour. */
+function tuft(h: number, hex: number, n = 9): THREE.BufferGeometry {
+  const gs: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + rnd() * 0.4, lean = 0.2 + rnd() * 0.4, hh = h * (0.7 + 0.5 * rnd());
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([-0.025, 0, 0, 0.025, 0, 0, 0, hh, 0], 3));
+    g.computeVertexNormals();
+    gs.push(place(painted(g, hex, 0.12), 0, 0, 0, lean, a, 0));
+  }
+  return merge(gs);
+}
+
+function saltMarsh(): Part[] {
+  // a patch of salt marsh: cordgrass tufts, red-tipped glasswort, white salt crust between them, a museum stake
+  const parts: Part[] = [];
+  const crust: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 9; i++) crust.push(place(painted(new THREE.CircleGeometry(0.4 + rnd() * 0.6, 9), C.salt, 0.04), (rnd() - 0.5) * 4.5, 0.03, (rnd() - 0.5) * 4, -Math.PI / 2, 0, 0));
+  parts.push({ g: merge(crust), x: 0, z: 0, sit: 'ground' });
+  const gr: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 34; i++) gr.push(place(tuft(0.55 + rnd() * 0.4, rnd() < 0.6 ? C.cord : 0x8f9a4e), (rnd() - 0.5) * 5, 0, (rnd() - 0.5) * 4.5));
+  for (let i = 0; i < 26; i++) { const x = (rnd() - 0.5) * 4.5, z = (rnd() - 0.5) * 4; gr.push(cyl(0.025, 0.03, 0.18, 0x6e8a3a, x, 0.09, z, 0, 0, 0, 4), cyl(0.026, 0.026, 0.05, 0xa8453a, x, 0.2, z, 0, 0, 0, 4)); }
+  parts.push({ g: merge(gr), x: 0, z: 0, sit: 'ground' });
+  parts.push({ g: merge([cyl(0.03, 0.03, 0.9, C.woodPale, 0, 0.45, 0, 0, 0, 0, 4), box(0.26, 0.16, 0.02, C.cloth, 0, 0.8, 0.03)]), x: 1.6, z: 1.4, sit: 'ground' });
+  return parts;
+}
+
+function shellBeach(): Part[] {
+  // a pale strip of shell sand, scallop fans and whelk spirals strewn on it, a bleached driftwood log, a tide pole
+  const parts: Part[] = [];
+  parts.push({ g: merge([place(painted(new THREE.CircleGeometry(3.0, 14).scale(1.4, 1, 1), C.sand, 0.03), 0, 0.03, 0, -Math.PI / 2, 0, 0)]), x: 0, z: 0, sit: 'ground' });
+  const sh: THREE.BufferGeometry[] = [];
+  for (let i = 0; i < 90; i++) {
+    const x = (rnd() - 0.5) * 7, z = (rnd() - 0.5) * 4.6;
+    if ((x / 4.2) ** 2 + (z / 3) ** 2 > 1) continue;
+    const hex = rnd() < 0.6 ? C.shellW : rnd() < 0.5 ? C.shellP : 0xc9b8a0;
+    if (rnd() < 0.7) sh.push(place(painted(new THREE.CircleGeometry(0.09 + rnd() * 0.08, 7, 0, Math.PI), hex), x, 0.06, z, -Math.PI / 2 + 0.25, rnd() * 6, 0));
+    else sh.push(place(painted(new THREE.ConeGeometry(0.07, 0.22, 6), hex), x, 0.08, z, Math.PI / 2, rnd() * 6, 0));
+  }
+  parts.push({ g: merge(sh), x: 0, z: 0, sit: 'ground' });
+  parts.push({ g: merge([cyl(0.18, 0.12, 3.2, C.driftwood, 0, 0.14, 0, 0, 0.6, Math.PI / 2, 7), cyl(0.06, 0.04, 1.0, C.driftwood, 0.8, 0.3, 0.3, 0.6, 0.6, 1.0, 5)]), x: -1.2, z: -1.1, sit: 'ground' });
+  // the tide pole: marks every 20 cm, the high-water line of weed on it
+  const tp: THREE.BufferGeometry[] = [cyl(0.06, 0.06, 2.0, C.cypress, 0, 1.0, 0, 0, 0, 0, 6)];
+  for (let k = 0; k < 9; k++) tp.push(box(k % 5 === 0 ? 0.18 : 0.12, 0.02, 0.02, 0x1c1c1c, 0, 0.2 + k * 0.2, 0.06));
+  tp.push(cyl(0.07, 0.07, 0.12, 0x4a5a2a, 0, 0.9, 0, 0, 0, 0, 6));
+  parts.push({ g: merge(tp), x: 2.6, z: 0.6, sit: 'ground' });
+  return parts;
+}
+
+function lookoutFrame(): Part[] {
+  // the «mangrove window»: a short boardwalk on piles ending in a roofed wooden frame that frames the view, a canoe
+  // drawn up beside it
+  const gs: THREE.BufferGeometry[] = [];
+  for (let z = -2.5; z <= 1.6; z += 0.2) gs.push(box(1.3, 0.05, 0.18, rnd() < 0.3 ? C.woodGrey : C.woodPale, 0, 0.5, z));
+  for (let z = -2.4; z <= 1.6; z += 1.3) for (const s of [-1, 1]) gs.push(cyl(0.08, 0.08, 0.7, C.cypress, s * 0.6, 0.25, z, 0, 0, 0, 6));
+  // the frame: two posts, a lintel, a sill, a little shingle roof
+  gs.push(box(0.12, 2.0, 0.12, C.cypress, -0.75, 1.5, 1.7), box(0.12, 2.0, 0.12, C.cypress, 0.75, 1.5, 1.7));
+  gs.push(box(1.7, 0.12, 0.14, C.cypress, 0, 2.5, 1.7), box(1.6, 0.08, 0.25, C.woodPale, 0, 1.45, 1.7));
+  gs.push(box(2.0, 0.06, 0.9, 0x6e5a44, 0, 2.7, 1.6, 0.2, 0, 0));
+  gs.push(railing(4.2, 0.9, C.cypress, -0.65, 0.5, -0.45, Math.PI / 2), railing(4.2, 0.9, C.cypress, 0.65, 0.5, -0.45, Math.PI / 2));
+  const parts: Part[] = [{ g: merge(gs), x: 0, z: 0, sit: 'ground' }];
+  // the canoe: a narrow hull (half a stretched sphere) with a paddle across it
+  const canoe = merge([
+    place(painted(new THREE.SphereGeometry(1, 10, 5, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2).scale(0.38, 0.3, 2.1), 0x9c4a2a, 0.08), 0, 0.3, 0),
+    box(0.04, 0.03, 1.6, C.woodPale, 0.1, 0.32, 0, 0, 0.3, 0), box(0.14, 0.02, 0.32, C.woodPale, 0.33, 0.32, 0.72, 0, 0.3, 0),
+  ]);
+  parts.push({ g: place(canoe, 0, 0, 0, 0, Math.PI / 2 + 0.2, 0.08), x: 2.2, z: -1.6, sit: 'ground' });
+  return parts;
+}
+
+function oldBuoy(): Part[] {
+  // an old red bell buoy washed up and lying on its side: rusted cage, the bell inside, barnacles, its chain run out to
+  // a half-buried anchor
+  const b: THREE.BufferGeometry[] = [];
+  b.push(place(painted(new THREE.SphereGeometry(0.75, 10, 7).scale(1, 0.8, 1), C.buoyRed, 0.08), 0, 0, 0));
+  b.push(cyl(0.55, 0.75, 0.3, C.rust, 0, -0.55, 0, 0, 0, 0, 10));
+  for (let k = 0; k < 4; k++) { const a = (k / 4) * Math.PI * 2; b.push(box(0.06, 1.3, 0.06, C.buoyRed, Math.sin(a) * 0.35, 1.0, Math.cos(a) * 0.35, Math.cos(a) * 0.25, 0, -Math.sin(a) * 0.25)); }
+  b.push(cyl(0.12, 0.12, 0.06, C.buoyRed, 0, 1.66, 0, 0, 0, 0, 8), place(painted(new THREE.SphereGeometry(0.2, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), C.brass), 0, 1.15, 0, Math.PI, 0, 0));
+  for (let k = 0; k < 14; k++) { const a = rnd() * Math.PI * 2, y = -0.6 + rnd() * 0.5; b.push(cyl(0.03, 0.045, 0.04, 0xd7d0c0, Math.sin(a) * 0.72, y, Math.cos(a) * 0.72, Math.cos(a) * 1.5, 0, -Math.sin(a) * 1.5, 5)); }
+  const parts: Part[] = [{ g: place(merge(b), 0, 0.62, 0, 0, 0, 1.25), x: 0, z: 0, sit: 'ground' }];
+  const ch: THREE.BufferGeometry[] = [];
+  for (let k = 0; k < 18; k++) ch.push(place(painted(new THREE.TorusGeometry(0.07, 0.018, 4, 8), C.rust), -1.0 - k * 0.12, 0.05, Math.sin(k * 0.5) * 0.3, k % 2 ? Math.PI / 2 : 0, 0, k % 2 ? 0 : Math.PI / 2));
+  // the anchor: shank, stock, flukes half in the sand
+  ch.push(box(0.08, 0.08, 1.1, C.rust, -3.4, 0.12, 0.2, 0.15, Math.PI / 2, 0), box(0.07, 0.07, 0.9, 0x5a3a2a, -3.85, 0.2, 0.2), box(0.6, 0.08, 0.1, C.rust, -2.9, 0.05, 0.2, 0, 0, 0.5));
+  parts.push({ g: merge(ch), x: 0, z: 0, sit: 'ground' });
+  return parts;
+}
+
+function karstHole(): Part[] {
+  // a karst window: a ring of pale, pitted limestone round a dark hole down to the water table, ferns at its lip, and a
+  // safe little platform with a rail on one side
+  const parts: Part[] = [];
+  // the hole: a dark throat (a short open cone sunk into the ground) under a dark disc, raised enough to clear the slope
+  parts.push({ g: merge([place(painted(new THREE.CircleGeometry(1.5, 14), 0x14262a), 0, 0.16, 0, -Math.PI / 2, 0, 0), place(painted(new THREE.RingGeometry(1.45, 2.0, 14), 0x5a5444), 0, 0.17, 0, -Math.PI / 2, 0, 0), place(painted(new THREE.CylinderGeometry(1.5, 1.2, 0.6, 14, 1, true), 0x2c2a22), 0, -0.14, 0)]), x: 0, z: 0, sit: 'ground' });
+  for (let i = 0; i < 13; i++) { const a = (i / 13) * Math.PI * 2 + rnd() * 0.2; parts.push({ g: rock(0.35 + rnd() * 0.25, 0.6, C.limestone, 0xbab190, 0, 0.12, 0), x: Math.sin(a) * 2.05, z: Math.cos(a) * 2.05, sit: 'ground' }); }
+  for (let i = 0; i < 5; i++) { const a = (i / 5) * Math.PI * 2 + 0.4; parts.push({ g: fernClump(0.5 + rnd() * 0.3), x: Math.sin(a) * 1.7, z: Math.cos(a) * 1.7, sit: 'ground' }); }
+  const pl: THREE.BufferGeometry[] = [];
+  for (let x = -1.0; x <= 1.01; x += 0.2) pl.push(box(0.18, 0.05, 1.2, C.woodPale, x, 0.35, 0));
+  for (const [x, z] of [[-1, -0.55], [1, -0.55], [-1, 0.55], [1, 0.55]] as const) pl.push(cyl(0.07, 0.07, 0.4, C.cypress, x, 0.15, z, 0, 0, 0, 6));
+  pl.push(railing(2.1, 0.95, C.cypress, 0, 0.35, 0.6, 0));
+  parts.push({ g: merge(pl), x: 0, z: 2.9, sit: 'ground' });
+  return parts;
+}
+
 /** The parts of a landmark (deterministic per id). */
 export function placeParts(art: PlaceArt, reach: boolean, id: string): Part[] {
   seedN = 1;
@@ -683,5 +823,11 @@ export function placeParts(art: PlaceArt, reach: boolean, id: string): Part[] {
     case 'log_bench': return logBench();
     case 'echo_bowl': return echoBowl();
     case 'snow_cairn': return snowCairn();
+    case 'bird_platform': return birdPlatform();
+    case 'salt_marsh': return saltMarsh();
+    case 'shell_beach': return shellBeach();
+    case 'lookout_frame': return lookoutFrame();
+    case 'old_buoy': return oldBuoy();
+    case 'karst_hole': return karstHole();
   }
 }
