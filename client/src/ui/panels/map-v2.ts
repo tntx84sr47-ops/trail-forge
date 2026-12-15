@@ -20,7 +20,7 @@ import {
 } from '@shared/pack-dest-guide.ts';
 import { seasonalBias } from '@shared/liveops/seasonal-bias.ts';
 import { liveopsChipText, seasonalLiveopsChip } from '@shared/liveops/seasonal-chip.ts';
-import { getLocale } from '../../i18n';
+import { getLocale, t as tr } from '../../i18n';
 import { labelHits, mapTapToWorld, shortVillage, mapWalkAllowed, placeLabel, placeLabelAt, shortName, viewTapToWorld, type MapBox, type MapView } from '@shared/world/map-walk.ts';
 import { FERRY_ID, pierTimes } from '@shared/world/docks.ts'; // W38
 import { besideCompanion, companionAtTap, mapCompanions, type CompanionHit } from '@shared/world/map-companions.ts'; // W47
@@ -32,14 +32,14 @@ import { drinkTarget } from '@shared/world/map-drink.ts'; // W79
 import { walkRoute } from '@shared/world/walk-v2.ts';
 import { bondCallMax } from '@shared/horse-bond.ts'; // ==== LEAD ==== HORSE-2 4c
 import { showSwimButton, swimWalkTarget } from '@shared/world/diving-stone.ts'; // W64
-import { drawKidV1Base, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
+import { drawKidV1Base, kidV1Builds, kidV1LabelBoxes, kidV1View } from './map-v1-kid';
 import { drawMapStraw, strawHits } from './map-straw'; // S-fbcf548 + W81
 import { drawLairCard, drawMapLairs, lairCardTap, lairTapTo } from '../../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS (+ MAP-LAIRS-2 tap, -3 card)
 import { onReliefReady, reliefCanvas, reliefCanvasV1, reliefCanvasWindow, RES, RES_ZOOM } from './map-relief'; // MAP-REAL (+ MAP-REAL-2 v1, -7 zoom)
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
 import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1)
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
-import { drawBuildings } from './map-buildings'; // MAP-REAL-15
+import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, type BuildHit } from './map-buildings'; // MAP-REAL-15 (-18: the family's builds)
 import { drawHomes, HOME_TINT, homesFor, homesKey, mapHomesStats } from './map-homesteads'; // MAP-REAL-13
 import { drawGlyph, drawLighthouse, drawMangroves, GLYPH, glyphR, lightR, mapPlacesStats, placesFor } from './map-places'; // MAP-REAL-12
 import { crumbTrail, drawCrumbs, recordCrumb } from './map-breadcrumbs'; // W101 (S-2b31e8d)
@@ -831,6 +831,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       for (const b of vs?.buildings ?? []) d = Math.max(d, PZ(b.z) - z0 + 3.5 * k + 9); // below the lowest roof
       return Math.min(d, 60);
     };
+    buildHits = zoom === 4 ? drawPlayerBuilds(ctx, st.builds ?? [], X, Z, k, side) : []; // MAP-REAL-18: the family's camp and houses, piece by piece
     const plan = zoom === 4 ? drawBuildings(ctx, st.villages.flatMap((v) => v.buildings), X, Z, k) : 0; // MAP-REAL-15: the close-up shows the real houses
     for (const v of w.villages) {
       const x = X(v.x);
@@ -1008,7 +1009,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.cx = canvas.dataset.cz = '0';
     const st = g.state;
     const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
-    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}|${homesKey(st)}|z${zoom}${zoom === 4 ? `b${st.villages.reduce((a, v) => a + v.buildings.filter((b) => b.stage === 'done').length, 0)}` : ''}${zoom === 4 && closeView ? `@${closeView.cx},${closeView.cz}` : ''}`; // MAP-REAL-13: + village growth (homestead lots) // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
+    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}|${homesKey(st)}|z${zoom}${zoom === 4 ? `b${st.villages.reduce((a, v) => a + v.buildings.filter((b) => b.stage === 'done').length, 0)}` : ''}${zoom === 4 && closeView ? `@${closeView.cx},${closeView.cz}` : ''}${zoom === 4 ? `|pb${buildsKey(st.builds ?? [])}` : ''}`; // MAP-REAL-13: + village growth (homestead lots) // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
     if (key !== baseKey) {
       const s0 = performance.now();
       drawStatic(g, w, geo, found);
@@ -1274,6 +1275,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     canvas.dataset.tapUnderlines = String(under.length); // W74 QA
     drawStableHorses(ctx, st, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...doorBoxes, ...springBoxes]); // W74 (S-278c062) + W77
+    drawBuildCard(ctx, st, X, Z, side); // MAP-REAL-18
     // S-abd6077: a tapped short village name shows in full for 2 s, on a soft card over the cached base
     const fullVillages: string[] = [];
     for (const h of shortVillageHits) {
@@ -1373,7 +1375,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
     const st = g.state;
     const cu = zoom === 4 ? closeViewV1(g) : null; // MAP-REAL-17: the family map's close-up window
-    const key = `v1|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}|${st.childMode ? 1 : 0}${cu ? `|cu${cu.cx},${cu.cz}|b${st.villages.reduce((a, v) => a + v.buildings.length + v.buildings.filter((b) => b.stage === 'done').length, 0)}` : ''}`; // MAP-REAL-6: the scale bar moves above a child's goal button
+    const key = `v1|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}|${st.childMode ? 1 : 0}${cu ? `|cu${cu.cx},${cu.cz}|b${st.villages.reduce((a, v) => a + v.buildings.length + v.buildings.filter((b) => b.stage === 'done').length, 0)}|pb${buildsKey(st.builds ?? [])}` : ''}`; // MAP-REAL-6: the scale bar moves above a child's goal button
     if (key !== v1Key || !v1View) v1View = cu ?? kidV1View(g);
     const vw = v1View;
     canvas.dataset.close = cu ? `${cu.cx},${cu.cz},${cu.half}` : ''; // MAP-REAL-17 e2e
@@ -1417,6 +1419,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     syncHorse(ctx, st, X, Z); // S-f1ed640
     drawCompanions(ctx, st, X, Z, side); // W47 (S-3c89c35)
     drawStableHorses(ctx, st, X, Z, side, frameAvoid); // W75 (S-6afaf84): the toddler 🐴 on the v1 child map too
+    drawBuildCard(ctx, st, X, Z, side); // MAP-REAL-18
     crumbsQa(drawCrumbs(ctx, crumbTrail.crumbs, X, Z)); // W101 (S-2b31e8d): the way back to camp
     drawWalk(ctx, st, X, Z);
     drawFerry(ctx, st, X, Z, side); // W38
@@ -1426,6 +1429,48 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   /** W74 (S-278c062): the toddler map shows a 🐴 at each village stable (no word to read), on a clear spot beside it.
    *  W75 (S-a98a8a2): each 🐴 is a finger-sized tap target that walks to that stable's gate; S-6afaf84: v1 maps too. */
   let stableHits: { id: string; px: number; py: number; r: number; gate: { x: number; z: number } }[] = [];
+  /** MAP-REAL-18: tap targets of the family's builds on the v2 close-up, and the piece whose card shows (adults). */
+  let buildHits: BuildHit[] = [];
+  let buildCard: { uid: string; until: number } | null = null;
+  /** MAP-REAL-18: an adult's tap on one of the family's pieces on the close-up → its card for 4 s (no walk). */
+  function buildTapCard(e: PointerEvent, g: Game): boolean {
+    const r = canvas.getBoundingClientRect();
+    const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28)); // as the tap → world code below
+    const px = ((e.clientX - r.left) * side) / Math.max(1, r.width);
+    const py = ((e.clientY - r.top) * side) / Math.max(1, r.height);
+    const bt = buildAtTap(g.state.worldV === 2 ? buildHits : kidV1Builds.hits, px, py);
+    if (!bt) return false;
+    buildCard = { uid: bt.uid, until: performance.now() + 4000 };
+    canvas.dataset.buildTap = bt.uid;
+    return true;
+  }
+  function drawBuildCard(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
+    const b = buildCard && buildCard.until > performance.now() && zoom === 4 ? (st.builds ?? []).find((q) => q.uid === buildCard!.uid) : undefined;
+    canvas.dataset.buildCard = b ? b.uid : '';
+    if (!b) return;
+    const text = buildCardText(b, tr, L('нужен ремонт', 'needs repair'));
+    ctx.save();
+    ctx.font = `700 ${Math.max(12, Math.round(side / 34))}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const bx = textBox(ctx, text, 0, 0);
+    const hw = (bx.x1 - bx.x0) / 2;
+    const hh = (bx.y1 - bx.y0) / 2;
+    const cx = Math.max(hw + 6, Math.min(side - hw - 6, X(b.x)));
+    const cy = Math.max(hh + 6, Z(b.z) - hh - 14);
+    ctx.fillStyle = 'rgba(246,236,210,.96)';
+    ctx.strokeStyle = '#6b4a24';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(cx - hw - 6, cy - hh - 4, hw * 2 + 12, hh * 2 + 8, 6);
+    else ctx.rect(cx - hw - 6, cy - hh - 4, hw * 2 + 12, hh * 2 + 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#3d2a14';
+    ctx.fillText(text, cx, cy);
+    ctx.restore();
+    canvas.dataset.buildCardText = text;
+  }
   /** W78 (S-d6cf770): a tapped stable 🐴 on the reader map shows its name card until then (ms, performance.now). */
   const stableCardUntil = new Map<string, number>();
   function drawStableHorses(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number, avoidIn: MapBox[]): void {
@@ -2043,6 +2088,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   canvas.addEventListener('pointerdown', (e) => {
     const g = getGame();
     if (!g.state.childMode && g.state.worldV === 2 && lairCardTap(e, canvas)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // ==== COMBAT ==== MAP-LAIRS-3 adult: lair card
+    if (!g.state.childMode && zoom === 4 && buildTapCard(e, g)) { e.preventDefault(); draw(); return; } // MAP-REAL-18: adult close-up — a piece's card
     if (!g.state.childMode) return;
     // W73 (S-56477d6): a tap on a shortened dungeon name shows its full name for 2 s (no walk);
     // S-abd6077: the same for a shortened village name

@@ -5,6 +5,9 @@
  * their own layers.
  */
 import { SOLID_R } from '@shared/world/village-solids.ts';
+import { BUILDABLES, type BuildMat } from '@shared/data.ts';
+import { hpOf, maxHp } from '@shared/building.ts';
+import type { PlacedBuild } from '@shared/types.ts';
 
 export interface MapBuilding { type: string; x: number; z: number; rot: number; stage: string }
 
@@ -65,3 +68,123 @@ export function drawBuildings(ctx: CanvasRenderingContext2D, list: readonly MapB
 }
 
 if (typeof window !== 'undefined') (window as unknown as { __tfMapBuildings?: unknown }).__tfMapBuildings = mapBuildingsStats;
+
+// ==== MAP-REAL-18: the family's own builds (st.builds) on the ×4 close-up ====
+// Every placed piece — foundations, walls, doors, roofs, the tent, the fire, benches, the pen, farm plots — is drawn at its
+// real size (data/buildables.json), turned by its rot, coloured by material. Floors first, then walls, roofs last, so a
+// finished house reads as a roof with its walls round it, like an old estate plan. A worn piece (below 40 % of its
+// material's strength) is paler with a dashed edge — «needs repair». Village pieces (stage / villageBuildingType) are left
+// to drawBuildings above, so nothing is drawn twice.
+
+const SIZE = new Map(BUILDABLES.map((b) => [b.id as string, b.size]));
+const MAT_FILL: Record<BuildMat, string> = { wood: '#9a6b3c', stone: '#a29d90', metal: '#6f7882' };
+const MAT_EDGE: Record<BuildMat, string> = { wood: '#4a2f16', stone: '#4c4840', metal: '#2e343a' };
+/** Draw order: ground pieces, then the things standing on them, then walls, then roofs over everything. */
+const LAYER: Record<string, number> = { farm_plot: 0, pen: 0, foundation: 1, stairs: 1, bed: 2, crate: 2, workbench: 2, workbench_2: 2, workbench_3: 2, furnace: 2, cart: 2, ward_cabinet: 2, vice: 2, grindstone: 2, tanning_rack: 2, campfire: 2, tent: 3, cabin: 3, wall: 3, door: 3, window: 3, gate: 3, roof: 4 };
+const WORN = 0.4;
+
+export interface BuildHit { uid: string; px: number; py: number; r: number }
+export const mapBuildsStats = { drawn: 0, worn: 0, roofs: 0, hits: 0 };
+
+/** The pieces this map draws: the family's and native camps' own, not the villages' planned buildings. */
+export function mapBuilds(list: readonly PlacedBuild[]): PlacedBuild[] {
+  return list.filter((b) => !b.stage && !b.villageBuildingType && SIZE.has(b.id));
+}
+
+/** Changes when a piece is added, removed, upgraded or wears past the repair line — the static map layer's cache key. */
+export function buildsKey(list: readonly PlacedBuild[]): string {
+  let n = 0;
+  let h = 0;
+  for (const b of mapBuilds(list)) {
+    n++;
+    const worn = hpOf(b) / maxHp(b.mat) < WORN ? 1 : 0;
+    h = (h * 31 + Math.round(b.x * 2) * 7 + Math.round(b.z * 2) * 13 + b.mat.length * 3 + worn) | 0;
+  }
+  return `${n}.${h >>> 0}`;
+}
+
+/** Draws the pieces inside the visible square and returns their tap targets (screen px). */
+export function drawPlayerBuilds(ctx: CanvasRenderingContext2D, list: readonly PlacedBuild[], X: (x: number) => number, Z: (z: number) => number, k: number, side: number): BuildHit[] {
+  const hits: BuildHit[] = [];
+  let worn = 0;
+  let roofs = 0;
+  const vis = mapBuilds(list)
+    .filter((b) => { const x = X(b.x), y = Z(b.z); return x > -20 && y > -20 && x < side + 20 && y < side + 20; })
+    .sort((a, b) => (LAYER[a.id] ?? 2) - (LAYER[b.id] ?? 2) || a.y - b.y);
+  ctx.save();
+  ctx.lineJoin = 'round';
+  for (const b of vis) {
+    const [sw, , sd] = SIZE.get(b.id)!;
+    const x = X(b.x), y = Z(b.z);
+    const hu = Math.max(0.7, (sw * k) / 2), hv = Math.max(0.6, (sd * k) / 2); // px half sizes; a wall stays a visible line
+    const c = Math.cos(b.rot), s = Math.sin(b.rot);
+    const low = hpOf(b) / maxHp(b.mat) < WORN;
+    if (low) worn++;
+    ctx.globalAlpha = low ? 0.55 : 1;
+    ctx.beginPath();
+    if (b.id === 'campfire') ctx.arc(x, y, Math.max(1.5, hu), 0, Math.PI * 2);
+    else {
+      ([[-hu, -hv], [hu, -hv], [hu, hv], [-hu, hv]] as const).forEach(([u, v], i) => {
+        const px = x + u * c + v * s, py = y - u * s + v * c;
+        if (i) ctx.lineTo(px, py);
+        else ctx.moveTo(px, py);
+      });
+      ctx.closePath();
+    }
+    const fill = b.id === 'campfire' ? '#e0702a' : b.id === 'farm_plot' ? '#6f5a2e' : b.id === 'tent' ? '#d9c79a' : b.id === 'roof' ? (b.mat === 'wood' ? '#8a4a2a' : b.mat === 'stone' ? '#6d6a66' : '#55606b') : b.id === 'door' || b.id === 'gate' ? '#5a3a1c' : MAT_FILL[b.mat];
+    if (b.id === 'pen') {
+      ctx.strokeStyle = MAT_EDGE.wood;
+      ctx.lineWidth = 1;
+      ctx.setLineDash(low ? [1.5, 1.5] : []);
+      ctx.stroke();
+    } else {
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (hu > 1.2 && hv > 1.2) {
+        ctx.strokeStyle = MAT_EDGE[b.mat];
+        ctx.lineWidth = 0.7;
+        ctx.setLineDash(low ? [1.5, 1.5] : []);
+        ctx.stroke();
+      }
+    }
+    if (b.id === 'roof' || b.id === 'tent') { // a ridge line along the piece, so roofs read as roofs, not floors
+      roofs++;
+      ctx.setLineDash([]);
+      ctx.strokeStyle = 'rgba(40,22,10,.7)';
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(x - hu * c, y + hu * s);
+      ctx.lineTo(x + hu * c, y - hu * s);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    hits.push({ uid: b.uid, px: x, py: y, r: Math.max(6, Math.hypot(hu, hv)) });
+  }
+  ctx.restore();
+  mapBuildsStats.drawn = vis.length;
+  mapBuildsStats.worn = worn;
+  mapBuildsStats.roofs = roofs;
+  mapBuildsStats.hits = hits.length;
+  return hits;
+}
+
+/** The nearest piece under a tap, the smallest first so a bench inside a house can still be picked. */
+export function buildAtTap(hits: readonly BuildHit[], px: number, py: number): BuildHit | null {
+  let best: BuildHit | null = null;
+  let bd = Infinity;
+  for (const h of hits) {
+    const d = Math.hypot(px - h.px, py - h.py);
+    if (d <= h.r && d + h.r * 0.25 < bd) { bd = d + h.r * 0.25; best = h; }
+  }
+  return best;
+}
+
+/** «Wall · Stone · 72 %» — what the card under a tapped piece says (tr = i18n t; repair = «needs repair» in the player's language). */
+export function buildCardText(b: PlacedBuild, tr: (key: string) => string, repair: string): string {
+  const pct = Math.round((100 * Math.max(0, Math.min(maxHp(b.mat), hpOf(b)))) / maxHp(b.mat));
+  const fix = pct / 100 < WORN ? ` · ${repair}` : '';
+  return `${tr(`bld.${b.id}`)} · ${tr(`mat.${b.mat}`)} · ${pct}%${fix}`;
+}
+
+if (typeof window !== 'undefined') (window as unknown as { __tfMapBuilds?: unknown }).__tfMapBuilds = mapBuildsStats;
+// ==== MAP-REAL-18 end ====

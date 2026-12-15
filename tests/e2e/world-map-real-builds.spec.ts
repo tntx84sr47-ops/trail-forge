@@ -1,0 +1,94 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { test, expect } from '@playwright/test';
+import { launch, tap } from './helpers/touch';
+
+/**
+ * WORLD MAP-REAL-18: the family's own builds on the ×4 close-up of both maps — foundations, walls, a door, roofs, the
+ * fire, a tent, a bench, a pen and farm plots at their real size and turn, coloured by material, a worn wall paler with a
+ * dashed edge; an adult's tap on a piece shows «what · material · state». 956x440 emulated touch.
+ * Shots: docs/shots/world-map-real-builds-{v1,v2}-956x440.png.
+ */
+function seedHomestead() {
+  const tf = (window as any).__tf;
+  document.getElementById('tutSkip')?.click();
+  if (tf.state.story) tf.state.story.card = null;
+  document.querySelectorAll('.q1-scene,.q1-foot,#storyCard,#tf-region-card,#pwaHint').forEach((e) => e.remove());
+  const p = tf.state.player.position;
+  const H = Math.PI / 2;
+  const at = (id: string, mat: string, dx: number, dz: number, rot = 0, hp?: number) =>
+    tf.state.builds.push({ uid: `t18-${tf.state.builds.length}`, id, mat, x: p.x + dx, y: p.y, z: p.z + dz, rot, ...(hp ? { hp } : {}) });
+  for (const [i, j] of [[0, 0], [2, 0], [0, 2], [2, 2]]) at('foundation', 'stone', 12 + i!, 6 + j!);
+  at('wall', 'wood', 12, 5, 0); at('wall', 'wood', 14, 5, 0); at('door', 'wood', 12, 9, 0); at('wall', 'wood', 14, 9, 0, 20);
+  at('wall', 'stone', 11, 6, H); at('wall', 'stone', 11, 8, H); at('window', 'wood', 15, 6, H); at('wall', 'wood', 15, 8, H);
+  at('roof', 'wood', 12, 6); at('roof', 'wood', 14, 6); at('roof', 'wood', 12, 8);
+  at('campfire', 'stone', 5, -6); at('tent', 'wood', -9, 7, 0.4); at('workbench', 'wood', 6, -2);
+  at('pen', 'wood', -16, -12); at('farm_plot', 'wood', 20, -8); at('farm_plot', 'wood', 22.2, -8); at('farm_plot', 'wood', 20, -10.2);
+}
+async function closeUp(q: string) {
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, q);
+  if (q.includes('world=2')) await page.waitForFunction(() => ((window as any).__tfRelief?.readyMs ?? -1) >= 0, null, { timeout: 180_000, polling: 250 });
+  else {
+    await page.evaluate(() => { // v1: stand ~60 m from the first village (at a village the opener gives way to its panel)
+      const tf = (window as any).__tf;
+      const v = tf.state.villages[0];
+      const p = tf.state.player.position;
+      p.x = v.center.x + 42; p.z = v.center.z + 42; p.y = tf.heightAt(p.x, p.z) + 0.1;
+    });
+    await page.waitForTimeout(1500);
+  }
+  await page.evaluate(seedHomestead);
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('mapV2Open')!).display !== 'none', null, { timeout: 30_000 });
+  for (let i = 0; i < 6; i++) { // the story's chats may open over the HUD: close them and tap again
+    await page.evaluate(() => document.querySelectorAll('button').forEach((b) => { if (/Skip all/.test(b.textContent ?? '')) (b as HTMLButtonElement).click(); }));
+    const ob = (await page.locator('#mapV2Open').boundingBox())!;
+    await tap(cdp, { x: ob.x + ob.width / 2, y: ob.y + ob.height / 2 });
+    if (await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 8_000 }).then(() => true, () => false)) break;
+  }
+  const zb = (await page.locator('#mapZoom').boundingBox())!;
+  for (const z of ['2', '4']) {
+    await tap(cdp, { x: zb.x + zb.width / 2, y: zb.y + zb.height / 2 });
+    await page.waitForFunction((zz) => document.getElementById('mapV2Canvas')!.dataset.zoom === zz, z, { timeout: 5_000 });
+  }
+  await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.reliefWin === '1', null, { timeout: 180_000, polling: 250 });
+  await page.waitForTimeout(800);
+  return { browser, page, cdp };
+}
+async function checkAndTap(page: any, cdp: any, shot: string) {
+  const st = await page.evaluate(() => (window as any).__tfMapBuilds);
+  console.log('MAP-REAL-18', shot, JSON.stringify(st));
+  expect(st.drawn).toBeGreaterThanOrEqual(22); // the 23 seeded pieces (a native camp piece may add some)
+  expect(st.worn).toBeGreaterThanOrEqual(1);
+  expect(st.roofs).toBeGreaterThanOrEqual(4);
+  await page.screenshot({ path: `docs/shots/world-map-real-builds-${shot}-956x440.png` });
+  const pt = await page.evaluate(() => { // the pen, in page px
+    const c = document.getElementById('mapV2Canvas')!;
+    const r = c.getBoundingClientRect();
+    const tf = (window as any).__tf;
+    const pen = tf.state.builds.find((b: any) => b.uid.startsWith('t18-') && b.id === 'pen');
+    const [cx, cz, half] = c.dataset.close!.split(',').map(Number);
+    const side = parseFloat(c.style.width);
+    const k = side / (2 * half!);
+    const s = r.width / side;
+    return { uid: pen.uid, x: r.left + (pen.x - cx! + half!) * k * s, y: r.top + (pen.z - cz! + half!) * k * s };
+  });
+  await tap(cdp, { x: pt.x, y: pt.y });
+  await page.waitForFunction((u: string) => document.getElementById('mapV2Canvas')!.dataset.buildCard === u, pt.uid, { timeout: 10_000, polling: 200 });
+  await page.screenshot({ path: `docs/shots/world-map-real-builds-${shot}-card-956x440.png` });
+  const text = await page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.buildCardText);
+  console.log('MAP-REAL-18 card', text);
+  expect(text).toMatch(/(Pen|Загон).*(Wood|Дерево).*100%/);
+}
+
+test('MAP-REAL-18: the family map (v1) close-up shows the homestead piece by piece; a tap tells what a piece is', async () => {
+  test.setTimeout(420_000);
+  const { browser, page, cdp } = await closeUp('?world=1&bgfast=1');
+  await checkAndTap(page, cdp, 'v1');
+  await browser.close();
+});
+
+test('MAP-REAL-18: the v2 world close-up shows the same homestead', async () => {
+  test.setTimeout(480_000);
+  const { browser, page, cdp } = await closeUp('?world=2&bgfast=1');
+  await checkAndTap(page, cdp, 'v2');
+  await browser.close();
+});
