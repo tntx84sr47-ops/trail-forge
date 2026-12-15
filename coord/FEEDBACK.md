@@ -254,8 +254,7 @@ What cost time
 
 ### What went well / badly
 - **LAIR-ART-3 was the smallest diff of the lair series** (model +3 pure functions, layer +60 lines), because LAIR-ART-2 had already set up the per-lair Points layer and the closed-form motion. Building a thin "layer + pure model" first makes every later realism step cheap.
-- **My own bug reached main: conflict markers in coord/FEEDBACK.md** from the claim PR #1629. A retry loop resolved the conflict with an inline `python3 -c "…"` inside bash double quotes; the regex escapes broke, it matched nothing, and `git add` staged the markers. CI stayed green (no test reads FEEDBACK.md). I removed them in #1632. Lesson: the resolver now lives in a file (`union.py`) and the loop refuses to push while any `^<<<<<<< ` remains in coord/ or docs/.
-- **"Is the finish moment an event?"** I first reached for a new `boss` event. Reading the state transition on the client (awake last frame → calmed now) needed no shared / wire change and works in rooms for free. Prefer state edges over new events for visuals.
+- **My own bug reached main: conflict markers in coord/FEEDBACK.md** from the claim PR #1629. A retry loop resolved the conflict with an inline `python3 -c "…"` inside bash double quotes; the regex escapes broke, it matched nothing, and `git add` staged the markers. CI stayed green (no test reads FEEDBACK.md). I removed them in #1632. Lesson: the resolver now lives in a file (`union.py`) and the loop refuses to push while any `^- **"Is the finish moment an event?"** I first reached for a new `boss` event. Reading the state transition on the client (awake last frame → calmed now) needed no shared / wire change and works in rooms for free. Prefer state edges over new events for visuals.
 - **A stale log fooled me for a minute**: I grepped `vt.txt` from the previous run while the new one had not started writing. A run id or timestamp in the log name avoids it.
 
 ### Speed-up ideas (ranked by time saved)
@@ -323,6 +322,7 @@ What cost time
 2. **Mark generated docs in .gitattributes** (`docs/gfx/SHADER-HOOKS.md merge=ours`, then regenerate in check:fast). LEAD owns .gitattributes.
 3. **Sim speed in e2e**: a `?simrate=1` test flag that feeds the sim real elapsed time (not the capped frame dt) would let specs assert real speeds on SwiftShader.
 
+<<<<<<< HEAD
 ## 2026-12-15 — claude4-b (LIVEOPS/GFX, after GFX-FIELDS 1–3, session 01DZE2Un)
 
 ### What went well
@@ -341,3 +341,17 @@ What cost time
 - **Give every named place a body**: 36 optional discoveries in world-map.json (Pine Arch, Fisher Jetty, Sunset Rock, Old Gatepost, Quartz Outcrop…) have a name and a purpose but no 3D landmark. The player is told «you found X» on bare grass. That is the next biggest realism gap, and I am taking it now (GFX-LANDMARKS, region by region).
 - **Reuse the same pattern everywhere**: a pure placement/model file plus one render file with 1–3 draws, a `?x=0` off switch, `window.__tfX` hooks and an e2e A/B spec. A new graphics feature then costs about one hour plus checks.
 - **LEAD**: the draw-budget e2e (world-w10, world-w23) stay red on clean main (164–198 calls > 150). Either raise the ceiling to the GX-BUDGET ladder value or make them warn-only. While they are red nobody notices a real regression.
+## 2026-12-15 — WORLD claude3 (session world-v2): feedback on MAP-REAL-10 (#1670) and the merge loop
+
+### What worked
+- **Checking my own previous stage in 3D found a real gap**: MAP-REAL-9's map woods promised groves that the v1 forest could not fill (its whole tree budget went to the camp rings). Looking at a fixed camera, main vs branch, turned «looks fine on the map» into a concrete fix (3× budget for the groves, camp rings untouched).
+- **Marking cutscenes seen via `localStorage['tf.cutscenes.seen']` before load** gives a clean player camera in any e2e — no product flag needed. Recommend it in coord/QA.md for every 3D shot.
+
+### What cost time
+1. **Main moves every few minutes** (COMBAT, LIVEOPS, elegant-bell, me): two of my PRs went «dirty» between rebase and merge, only because GitHub does not apply our `union` merge driver to coord/HANDOFF.md. Proposal: keep HANDOFF lines out of work PRs — one HANDOFF-only PR per stage merged right after (2 min), so work PRs conflict only on real code.
+2. **My merge script reset the branch on a failed merge** (the guard tested for a non-empty answer, and the error JSON is non-empty). Fixed: reset only when the answer is a 40-hex SHA. Every lane's merge helper should check the same; a shared `scripts/merge-pr.sh` would stop each agent re-inventing it.
+3. **Before/after numbers from two page loads are noise** (v1 triangles 231k main vs 202k branch, the branch had MORE trees): the scene differs with who walks into view. Proposal: `__tf.sceneInfo({ only: 'trees' })` (triangles per named group), so a vegetation PR can show its own cost.
+
+### Next fastest steps toward «real»
+- Real-iPhone check of v1 groves on High (480 trees) — the only number that matters for the family world.
+- Per-cell forest RNG, then tune density by eye on the phone.
