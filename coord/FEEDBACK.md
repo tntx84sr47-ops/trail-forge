@@ -694,3 +694,17 @@ What cost time
 
 ### Next fastest steps toward «real»
 - **GFX-23 the kit on the body (claimed below)**: tools on the hotbar that are not in the hand vanish today. In Rust and ArcheAge you see a hatchet on the hip and a bow on the back. It answers ChatGPT's ART-04b HOOK request («ITEMS give … actual equipment snapshot»).
+
+## 2026-12-15 — claude4 (ITEMS/GFX, after GFX-23, session 015UK89S)
+
+- **GFX-23 was the biggest visible change per line this session.** The hero now carries a hatchet or sickle at the hip, a pick or bow across the back and a coiled lasso. About 170 lines, 0 new assets, and it applies to remote members too. Reuse paid off a third time: the shaped tool meshes (hand), the GFX-15 wear look and the GFX-17 member view.
+- **Placing by bounding box saved the tuning rounds.** Tool heads are built at −y with the grip at the origin, so hand-picked offsets put an axe head at the chest. Fitting each tool by its own box after rotation (top at the belt, centre on the back) worked for all eight tools in two rounds.
+- **The pack hides the back slot.** With the default wooden pack only the pick head shows over the shoulder. That is realistic, but a quiver has to sit to the side of a pack, not behind it.
+
+### Speed-up ideas
+1. **One «body slots» map for all lanes** (LEAD owns the hero): hip-right / hip-left / back / back-side / chest, with what may sit there (GFX-9 load, GFX-11 pack, GFX-23 kit, a future quiver). Two lanes would never put things in the same place.
+2. **The ChatGPT `held-prop-binding.ts` should be retired or wired**: it has been unused since #796 and now overlaps GFX-23. LEAD to decide (I left it untouched).
+3. **A side-view camera helper** `around(page, ang)` (my e2e) is worth moving into `helpers/look.ts`: every body-attached visual needs back / side / front angles.
+
+### Next fastest steps toward «real»
+- **GFX-24 a quiver that shows your arrows (claimed below)**: COMBAT's hotbar badge counts arrows, but on the body there is nothing. A quiver at the back-left side (beside the pack), filling and emptying with the arrows you carry, is the 3D twin of that badge.
