@@ -179,6 +179,7 @@ import { Hillside } from './render/hillside.ts'; // ==== LIVEOPS ==== GFX-HILLSI
 import { Steppe } from './render/steppe.ts'; // ==== LIVEOPS ==== GFX-STEPPE
 import { Horizon } from './render/horizon.ts'; // ==== LIVEOPS ==== GFX-HORIZON
 import { Springs } from './render/springs.ts'; // ==== LIVEOPS ==== GFX-SPRINGS
+import { Burns } from './render/burns.ts'; // ==== LIVEOPS ==== GFX-BURNS
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
@@ -555,6 +556,7 @@ const hillside = new Hillside(scene, location.search); // ==== LIVEOPS ==== GFX-
 const steppe = new Steppe(scene, location.search); // ==== LIVEOPS ==== GFX-STEPPE: feather grass and wind waves on the dry plain (1 draw); ?steppe=0 off
 const horizon = new Horizon(scene, location.search); // ==== LIVEOPS ==== GFX-HORIZON: distant hills and snowy mountains on the horizon (3 draws); ?horizon=0 off
 const springs = new Springs(scene, location.search); // ==== LIVEOPS ==== GFX-SPRINGS: hillside springs, pools and rills (3 draws); ?springs=0 off
+const burns = new Burns(scene, location.search); // ==== LIVEOPS ==== GFX-BURNS: old fire scars in the woods (4 draws); ?burns=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1813,6 +1815,7 @@ function frame(now: number) {
   steppe.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-STEPPE
   horizon.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-HORIZON
   springs.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-SPRINGS
+  burns.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-BURNS
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {

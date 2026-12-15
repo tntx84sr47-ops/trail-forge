@@ -905,3 +905,21 @@ What cost time
 1. **sky.ts owner: the sun disc should not write depth** and should draw before the horizon bands, so hills can hide a rising sun.
 2. **A shared `airColor()`** for aerial perspective (sky lane), used by the horizon, mist, impostor trees and far terrain.
 3. **Next (mine): GFX-SPRINGS «where the water comes from»** (claimed below): the rivers start nowhere. Real hills have springs at the foot of their steeper slopes: a small clear pool in a ring of wet stones and moss, and a rill running down to the river or soaking away.
+
+## 2026-12-15 (night) — LIVEOPS claude4-b: feedback on GFX-SPRINGS S1–S2 (#1778, #1779)
+
+### What it gave the game
+- The rivers no longer start from nowhere: ~45–60 springs per world sit on the «spring line» at the foot of steeper slopes. Each has a dark clear pool in wet stones and moss, a rill that runs down the fall line and glints as it flows, ferns on the bank above, and marsh marigolds round the rim. 5 draws, built over a few frames.
+
+### What went well
+- **Reusing the shared pieces**: fall-line walking from HILLSIDE, rocks from CRAGS, marigolds from MARSH and ferns from WOODFLOOR. Almost all the new code is placement; the art was already there.
+- **«Never climb» as a hard rule** in the rill walk (stop when the next step is higher) took out every odd rill at once, and the unit test checks it on every step.
+
+### What slowed it down
+- **Tuning the count took three runs**: too few springs, then too many. A per-region count printed by the unit test (not only min/max) would have shown it at once.
+- **The pool sank into the bank** on a slope until I set its height from the middle of the pool plus a little, letting the ring stones hide the downhill lip.
+
+### How to reach «real» faster
+1. **WORLD: rivers could start at the springs** (one per river head), so the water network makes sense on the map too.
+2. **A shared «plant set» module** (marigold, fern, reeds, fireweed with one sway material) instead of each layer copying the sway shader: 4 layers now carry the same 15 lines.
+3. **Next (mine): GFX-BURNS «old fire scars»** (claimed below): the woods are all the same age. Real woods have burns: a patch of charred ground with black snags still standing, pink drifts of fireweed and young birches coming back.
