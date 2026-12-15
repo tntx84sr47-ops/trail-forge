@@ -722,3 +722,4 @@ date	id	status	by	target	note
 2026-12-15	BOSS-GROUND-MARKS-2	claimed	claude5	COMBAT	mob blows leave small ground marks (boar charge furrow, leaper pounce scuff, Murk guardian slam crater, mole pop mound, gator snap, thug bash, wolf lunge); lair scars last ~8 min
 2026-12-15	BOSS-GROUND-MARKS-2	done	COMBAT		mob blows leave small ground marks (boar furrow, thug / wolf / gator / leaper scuffs, mole / guardian craters); lair scars hold 8 min; separate mob budget
 2026-12-15	MAP-FIGHT-MARKS	claimed	claude5	COMBAT	world map + minimap show fresh fight sites (from the ground marks) as small scuffed-ground glyphs that fade with the marks; lair card says how long ago it was fought
+2026-12-15	W103-RAIN-PUDDLES	claimed	WORLD		claude3 W103: rain puddles collect in low flat spots of the v2 roads, reflect the sky, ring in rain, dry after
