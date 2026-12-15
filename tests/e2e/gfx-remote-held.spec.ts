@@ -106,8 +106,15 @@ test('GFX-17: A sees the tool B holds, with B\'s grade and wear; B\'s worn coat 
       return { where: H.where(i), root: root.position.toArray(), kids: sock.children.length, child: sock.children[0]?.name, chain, size, rp: (window as any).__tf.remotePlayers() };
     }, bId);
     console.log('PROBE', JSON.stringify(dbg));
+    const meshes = await A0.page.evaluate((i) => {
+      const sock = (window as any).__tfRemoteHeld.scene.getObjectByName(`remote-${i}`).getObjectByName('hero-held-tool');
+      const out: string[] = [];
+      sock.traverse((o: any) => { if (o.isMesh) out.push(`${o.visible ? 1 : 0}:${o.material?.visible}:${o.material?.opacity}:${o.layers.mask}`); });
+      return out;
+    }, bId);
+    console.log('MESHES', JSON.stringify(meshes));
     for (const a of [0, 1.57, 3.14, 4.71, 0.8, 2.4]) {
-      await closeUp(A0.page, bId, 1.3, a);
+      await closeUp(A0.page, bId, a === 0.8 || a === 2.4 ? 3 : 1.3, a);
       await A0.page.screenshot({ path: `${process.env.GFX17_PROBE}/probe-${a}.png` });
     }
   }
