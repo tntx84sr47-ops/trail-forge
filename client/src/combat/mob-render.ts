@@ -35,6 +35,8 @@ import { heavySteps } from './heavy-steps'; // S-5260b51
 import { firstFightAid } from './first-fight-aid'; // S-a9f217c
 import { getLocale } from '../i18n';
 import { FLOATERS, MOB_STYLE, Motion, applyBody, type Shape } from './motion';
+import { kickFx, kickStats } from './kick-fx'; // SURFACE-KICK
+import { KickBudget, RUN_KICK, runKickOf } from '@shared/combat/surface-kick.ts';
 /** S-eb13f78: quiet — a light shaft on grass, not a footstep. */
 const THUD_GAIN = 0.45;
 
@@ -70,6 +72,7 @@ export class MobRender {
   private readonly smooth = new Smoother();
   /** OD-2b: body motion (leg clip by real speed, lean, bank, hop, rear-back, lunge, wobble, settle). */
   readonly motion = new Motion();
+  private readonly kicks = new KickBudget(); // SURFACE-KICK: at most RUN_KICK.perS running kicks a second
   private readonly root = new THREE.Group();
   private lightT = 0;
   private readonly heightAt: (x: number, z: number) => number;
@@ -147,6 +150,7 @@ export class MobRender {
     this.glances.tick(mobs, dt);
     mobFinishes.frame(dt); // S-c95c690
     heavySteps.frame(dt); // S-5260b51
+    this.kicks.tick(dt); // SURFACE-KICK
     for (const m of mobs) {
       alive.add(m.uid);
       let v = this.views.get(m.uid);
@@ -168,6 +172,10 @@ export class MobRender {
       const body = this.motion.step(m.uid, 'mob', dz >= 0 ? 'idle' : m.mode, sp.x, sp.z, sp.yaw, dt, 1, (def?.attack.shape ?? '') as Shape, def ? (m.tl ?? teleSeconds(state, def)) : 0, FLOATERS.has(m.id), MOB_STYLE[m.id] ?? '', !!m.wt);
       body.yawOff += this.glances.get(m.uid);
       if (body.foot) heavySteps.foot(m.id, sp.x, sp.z, state.player.position); // S-5260b51 big beasts are heard walking
+      if (body.foot && body.speed >= RUN_KICK.minSpeed && kickFx.on && Math.hypot(sp.x - cam.position.x, sp.z - cam.position.z) < RUN_KICK.range && this.kicks.take()) {
+        const rk = runKickOf(m.id); // SURFACE-KICK: a running creature kicks up its ground just behind the paws
+        kickFx.kick(state, 'run', sp.x - Math.sin(sp.yaw) * 0.35, sp.z - Math.cos(sp.yaw) * 0.35, rk.n, rk.scale, m.id);
+      } else if (body.foot && body.speed >= RUN_KICK.minSpeed && kickFx.on) kickStats.dropped++;
       if (dz >= 0) {
         const w = dizzyPose(dz);
         body.roll += w.roll;

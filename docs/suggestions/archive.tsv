@@ -5642,3 +5642,16 @@ S-c87c72d	S-c87c72d	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3508	1 one «body slot
 S-a3bcc1c	S-a3bcc1c	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3508	2 retire or wire held-prop-binding.ts (LEAD)
 S-f28f1fc	S-f28f1fc	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3508	3 move the e2e around(page, ang) helper into helpers/look.ts
 S-1515256	S-1515256	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3508	4 GFX-24 a quiver that shows your arrows (claimed next)
+S-9cfe29a	S-9cfe29a	2026-12-15	COMBAT	coord/HANDOFF.md:3511	the hero and horse use the same kickPlan for their own landings and gallop
+S-d604a7d	S-d604a7d	2026-12-15	COMBAT	coord/HANDOFF.md:3511	one shared groundAt(x,z) read model owned by WORLD
+S-7cb979f	S-7cb979f	2026-12-15	COMBAT	coord/HANDOFF.md:3511	a slightly blue-grey tint for snow powder so it reads on white snow
+S-570003b	S-570003b	2026-12-15	COMBAT	coord/HANDOFF.md:3511	puddle splash when a creature crosses WORLD's rain puddles
+S-b48267a	S-b48267a	2026-12-15	COMBAT	coord/HANDOFF.md:3511	leaves kicked up in autumn forests
+S-b0e7dba	S-b0e7dba	2026-12-15	LIVEOPS	coord/HANDOFF.md:3511	GX-LIFE: deer could actually walk these trails at dawn
+S-45e1f3f	S-45e1f3f	2026-12-15	LIVEOPS	coord/HANDOFF.md:3511	WORLD: mark trails faintly on the map at high zoom
+S-c6d05f7	S-c6d05f7	2026-12-15	LIVEOPS	coord/HANDOFF.md:3511	Quests: «follow the deer path to the water» as a kid task
+S-9cfe29a	S-9cfe29a	2026-12-15	COMBAT	coord/HANDOFF.md:3513	the hero and horse use the same kickPlan for their own landings and gallop
+S-d604a7d	S-d604a7d	2026-12-15	COMBAT	coord/HANDOFF.md:3513	one shared groundAt(x,z) read model owned by WORLD
+S-7cb979f	S-7cb979f	2026-12-15	COMBAT	coord/HANDOFF.md:3513	a slightly blue-grey tint for snow powder so it reads on white snow
+S-570003b	S-570003b	2026-12-15	COMBAT	coord/HANDOFF.md:3513	puddle splash when a creature crosses WORLD's rain puddles
+S-b48267a	S-b48267a	2026-12-15	COMBAT	coord/HANDOFF.md:3513	leaves kicked up in autumn forests

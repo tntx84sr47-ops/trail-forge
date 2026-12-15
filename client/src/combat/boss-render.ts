@@ -72,10 +72,12 @@ import { LATCH_SOUND, LATCH_GAIN, LATCH_PITCH, spanStats } from './crossbow-span
 import { t as i18nT } from '../i18n'; // S-be00b74
 import { FireRing } from './fire-ring';
 import { WeaponChip } from './weapon-chip';
+import { kickFx, kickStats } from './kick-fx'; // SURFACE-KICK
+import type { KickKind } from '@shared/combat/surface-kick.ts';
 import { setSoloBody } from '@shared/combat/companions.ts';
 
 /** Particle kinds the boss view emits (a subset of the shared particle plan). */
-type FxKind = 'dust' | 'stone' | 'star' | 'firefly' | 'smoke' | 'spark';
+type FxKind = 'dust' | 'stone' | 'star' | 'firefly' | 'smoke' | 'spark' | KickKind; // SURFACE-KICK: + water / ring / leaf / wood / snow / clod
 
 const SOUNDS: Record<string, string[]> = Object.fromEntries((artJson as { bosses: { id: string; soundIds: string[] }[] }).bosses.map((b) => [b.id, b.soundIds]));
 const isA3 = (id: string | undefined): id is A3SoundId => !!id && (A3_IDS as readonly string[]).includes(id);
@@ -193,6 +195,8 @@ export class BossRender {
   /** OD-2b: boss footfall / ground-strike dust through the shared particle pool (main.ts hook). */
   bindDust(fn: (kind: FxKind, x: number, y: number, z: number, n: number, scale: number) => void): void {
     this.dustFn = fn;
+    kickFx.bind(fn, this.heightAt, () => this.waterLevel()); // SURFACE-KICK: what flies depends on the ground
+    kickStats.qa = (x, z, act = 'step', n = 9) => kickFx.kick(this.lastState ?? ({} as GameState), act, x, z, n, 1.6);
   }
 
   private stepFn: ((name: string, pos: { x: number; y: number; z: number }) => void) | null = null;
@@ -265,7 +269,9 @@ export class BossRender {
 
   private readonly alive = new Set<string>();
 
+  private lastState: GameState | null = null; // SURFACE-KICK QA reads the live weather / builds
   update(state: GameState, dt: number, cam: THREE.Camera): void {
+    this.lastState = state;
     setSoloBody(state, this.bodyOf()); // J1 audit #6: a child on her own character is never a target in Family / Classic
     const bosses = state.combat?.bosses ?? [];
     const alive = this.alive; // audit B: one Set reused every frame
@@ -339,7 +345,7 @@ export class BossRender {
         pose.dy += w.dy;
       }
       if (shook.includes(b.uid) && this.dustFn && air < 0.3) { // S-d47587d: a dust ring at the feet as it shakes into a new phase
-        for (const q of dustRing(sp.x, sp.z, size * 3)) { this.dustFn('dust', q.x, this.heightAt(q.x, q.z) + 0.08, q.z, 4, Math.min(2.8, 1.1 + size * 0.5)); shakeDustStats.puffs++; } // size: height / 3
+        for (const q of dustRing(sp.x, sp.z, size * 3)) { kickFx.kick(state, 'shake', q.x, q.z, 4, Math.min(2.8, 1.1 + size * 0.5), b.id); shakeDustStats.puffs++; } // SURFACE-KICK: the ground decides // size: height / 3
         shakeDustStats.rings++; shakeDustStats.last = b.uid;
       }
       if (pose.dust > 0 && this.dustFn && air < 0.3) {
@@ -347,8 +353,7 @@ export class BossRender {
         const sn = Math.sin(sp.yaw), cs = Math.cos(sp.yaw);
         const dx = sp.x + sn * pose.dustFwd - cs * pose.dustSide, dz = sp.z + cs * pose.dustFwd + sn * pose.dustSide;
         const gy = this.heightAt(dx, dz) + 0.08;
-        this.dustFn('dust', dx, gy, dz, pose.dust, Math.min(2.8, 1.1 + size * 0.5));
-        this.dustFn('stone', dx, gy, dz, Math.ceil(pose.dust / 3), 1.2); // grey grit: readable on sand, where sandy dust vanishes
+        kickFx.kick(state, pose.dustSide !== 0 ? 'step' : 'strike', dx, dz, pose.dust, Math.min(2.8, 1.1 + size * 0.5), b.id); // SURFACE-KICK: spray in water, powder in snow, clods in mud, dust + grit when dry
         feelStats.dust++;
         if (this.stepFn && pose.dustSide !== 0) {
           // a footfall (strikes have no side offset): the hoof sound of the ground under that foot
