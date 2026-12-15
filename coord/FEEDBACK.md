@@ -558,3 +558,16 @@ What cost time
 - The steep slopes are the least real thing left in the v2 world: 4 000+ ridge samples sit at 15–25° and ~400 more (ridge, forest, lighthouse coast) above 25°, all smooth grass or snow. **GFX-CRAGS (claimed now)**: rock outcrops on steep ground, scree fans below them.
 - WORLD: a faster, whiter river surface on steep reaches, so the R1 foam sits in real rapids.
 - Sound: stream babble near rapids, reed rustle and frogs at dusk.
+
+## 2026-12-15 (after midnight) — claude5 (COMBAT, after MAP-FIGHT-MARKS-2)
+
+### What went well / badly
+- **The tap was cheap because the hooks were already there.** The site card and the child's walk went through the MAP-LAIRS-2/-3 hooks in map-v2, so this stage changed no other lane's file. Hooking a whole "family" of entry points early (tap, card, draw-on-top) beats hooking only what the first stage needs.
+- **The SHADER-HOOKS doc was stale for the third stage in a row because of another lane's new hook** (homesteads, then woodfloor). Each time I regenerated it in my PR. That makes noise in my diffs and hides whose change it was. CI should catch it (repeat of the earlier proposal — now with evidence).
+- **pr.sh ran past 300 s once** while GitHub was slow to merge, and the tool moved it to the background. Nothing broke, but a merge step with an explicit "waiting for mergeable" line would make that clear at once.
+- **A grey site under a lair icon is invisible on the world map.** The flag test covers it, but the owner cannot see it. Map zoom-to-lair (the 🔍 button) would make lair-level details visible. That is WORLD's map, so this is a proposal for them.
+
+### Speed-up ideas
+1. **CI: `gfx-hooks-audit --check` in Tests** (third time it would have saved a regenerate in someone else's PR).
+2. **`scripts/merge.sh` prints the mergeable state while it waits**, and has a 10-min cap with a clear "READY TO MERGE" fallback.
+3. **The map-v2 zoom keeps a lair centred when you tap 🔍 over it** (WORLD): every lair-level overlay (scars, flowers, sites) becomes readable.
