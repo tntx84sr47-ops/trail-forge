@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5839** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4528** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 155
-- next (P0) 0 · open 4112 · claimed 1 · done 357 · rejected 32 · dup 2
+- **5854** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4534** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 82
+- next (P0) 0 · open 4118 · claimed 1 · done 357 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 18:29 | WORLD W106 V1-FOOTPATHS: meandering footpaths on the v1 family world + rut puddles (#1806) |
+| WORLD | 2026-12-15 18:38 | WORLD MAP-REAL-19: ×8 home step on the map, red rings on worn pieces (#1809) |
 | COMBAT | 2026-12-15 18:06 | COMBAT: feedback on CREATURE-SHADOWS, claim LAIR-COMPASS (#1804) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-15 18:23 | LIVEOPS GFX-QUARRY Q1: stone quarries in the hills by the villages (#1805) |
+| LIVEOPS | 2026-12-15 18:38 | LIVEOPS GFX-QUARRY Q2: the lime kiln beside each quarry (#1810) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
@@ -43,15 +43,15 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### LEAD (25)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-6e684cf | P1 | 11 | LEAD | open | 3 | 2026-12-15 | LEAD: own lead-g3-perf-budget (red on main) |
+| S-6e684cf | P1 | 12 | LEAD | open | 4 | 2026-12-15 | LEAD: own lead-g3-perf-budget (red on main) |
 | S-f68fda0 | P1 | 11 | LEAD | open | 2 | 2026-12-14 | a legend tap shows a one-line hint per symbol for the child |
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-222746a | P1 | 9 | LEAD | open | 2 | 2026-12-11 | the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8) |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c264214)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-6e7ec65 | P1 | 8 | LEAD | open | 3 | 2026-12-15 | a «🏕 back to camp» child button that walks the crumbs backwards |
-| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b279)_ |
+| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b2796)_ |
 | S-e6e6f43 | P1 | 8 | LEAD | open | 1 | 2026-12-14 | a «whose tracks?» card for the 9-year-old: tap a fresh print → the animal's name and picture (journal / album hook) |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-7eb08a0 | P1 | 8 | LEAD | open | 1 | 2026-12-11 | 1) S-e090f20: show the hint again right after the first world is saved (the moment «your worlds stay safe» means most) |
@@ -64,17 +64,17 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-24b356e | P1 | 7 | LEAD | open | 2 | 2026-12-15 | the kid card uses a big ✓ and an emoji instead of text |
 | S-35de964 | P1 | 7 | LEAD | open | 1 | 2026-12-15 | The discovery markers (red flag + basket) could hide once the place has its landmark, so the place reads as itself |
+| S-5c8c9d7 | P1 | 7 | LEAD | open | 4 | 2026-12-15 | prints that also show in the 3D ground after rain |
 | S-644a9a5 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | tap a place sign → its name/purpose card |
 | S-824925f | P1 | 7 | LEAD | open | 1 | 2026-12-15 | W3: a quarry at the Ridge village (cut stone face, blocks, shear-legs crane) |
 | S-8bd76be | P1 | 7 | LEAD | open | 1 | 2026-12-15 | keep the crumbs in the session save |
-| S-ab59762 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | count raccoons etc. per family member nearby, not only the hero |
 
-### WORLD (10)
+### WORLD (11)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
-| S-63454ee | P1 | 8 | WORLD | open | 3 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
+| S-63454ee | P1 | 9 | WORLD | open | 4 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
+| S-a9324c6 | P1 | 9 | WORLD | open | 4 | 2026-12-15 | a «follow the trail» quest step for the child |
 | S-6d6d767 | P1 | 8 | WORLD | open | 1 | 2026-12-15 | the mill as a tap target on the child map (walk there) |
-| S-a9324c6 | P1 | 8 | WORLD | open | 3 | 2026-12-15 | a «follow the trail» quest step for the child |
 | S-13619ae | P1 | 8 | WORLD | open | 3 | 2026-12-14 | 'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room |
 | S-5fe79b7 | P1 | 8 | WORLD | open | 3 | 2026-12-14 | an edge arrow on the v1 kid map toward a known lair |
 | S-a7de8c7 | P1 | 8 | WORLD | open | 1 | 2026-12-14 | The weather owner could start storms over the ridge first (caps darken and flicker before rain reaches the camp) as a natural «storm coming» warning for kids |
@@ -82,15 +82,15 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
 | S-68e87cd | P1 | 7 | WORLD | open | 2 | 2026-12-15 | the toddler map could show only the friendliest glyph per zone |
 | S-8586c95 | P1 | 7 | WORLD | open | 1 | 2026-12-15 | keep the trail in the session save so a reload keeps it |
+| S-a3b2aaa | P1 | 7 | WORLD | open | 2 | 2026-12-15 | map lane (MAP-REAL): window.__tfPaths.paths / v1Paths() gives the real v1 footpath polylines — draw them on the v1 family map instead of straight lines |
 
-### COMBAT (5)
+### COMBAT (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 | S-07aed6e | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the child could get a calm sound cue (existing sounds) at the territory edge |
 | S-4abf744 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | tap a fight site → walk there (like a lair tap) |
 | S-8ef5cf5 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | footprints + marks show the 9-year-old where a fight happened |
-| S-b02f1c2 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | a family member's fight shows with their colour _(maybe done: 5536d740)_ |
 
 ### ITEMS (13)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 130 | 1880 |
-| WORLD | 10 | 49 | 536 |
-| COMBAT | 5 | 17 | 267 |
-| ITEMS | 13 | 28 | 432 |
+| LEAD | 25 | 130 | 1882 |
+| WORLD | 11 | 48 | 536 |
+| COMBAT | 4 | 18 | 267 |
+| ITEMS | 13 | 28 | 435 |
 | ART | 4 | 8 | 292 |
 | AUDIO | 0 | 1 | 58 |
-| LIVEOPS | 1 | 3 | 50 |
+| LIVEOPS | 1 | 3 | 51 |
 | Grok | 2 | 4 | 166 |
