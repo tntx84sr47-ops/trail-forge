@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { cellItems, cellsAround, FLOOR, woodfloorOn, type FloorItem } from '../client/src/render/woodfloor-model.ts';
+import { cellItems, cellsAround, FLOOR, fernLean, keptAt, woodfloorOn, type FloorItem } from '../client/src/render/woodfloor-model.ts';
 import { floorEnv } from '../client/src/render/woodfloor-env.ts';
 
 function world(seed: number, mapId: 'moontrail' | 'florida' = 'moontrail', worldV = 2) {
@@ -20,7 +20,7 @@ function around(env: NonNullable<ReturnType<typeof floorEnv>>, seed: number, x: 
   return cellsAround(x, z, half * 1.42).flatMap(([cx, cz]) => cellItems(env, seed, cx, cz)).filter((i) => Math.abs(i.x - x) <= half && Math.abs(i.z - z) <= half);
 }
 
-describe('GFX-WOODFLOOR W1: the forest floor under the v2 woods', () => {
+describe('GFX-WOODFLOOR W1–W2: the forest floor under the v2 woods', () => {
   for (const seed of [1, 42, 777]) {
     it(`seed ${seed}: the floor follows the woods and keeps clear of everything else`, () => {
       const g = world(seed);
@@ -60,6 +60,24 @@ describe('GFX-WOODFLOOR W1: the forest floor under the v2 woods', () => {
       expect(cellItems(floorEnv(world(seed).state)!, seed, -20, -10)).toEqual(cellItems(env, seed, -20, -10));
     });
   }
+
+  it('W2: quality shares only add things, ridge bracken is rust, fronds lean downwind within bounds', () => {
+    const env = floorEnv(world(5).state)!;
+    const items = cellsAround(-560, -470, 120).flatMap(([cx, cz]) => cellItems(env, 5, cx, cz));
+    expect(items.length).toBeGreaterThan(100);
+    const at = (share: number) => items.filter((i) => keptAt(i, share));
+    const med = at(FLOOR.share.medium!), high = at(FLOOR.share.high!), ultra = at(FLOOR.share.ultra!);
+    expect(ultra.length).toBe(items.length);
+    for (const i of med) expect(high).toContain(i); // raising the quality never removes a thing
+    const nonLitter = items.filter((i) => i.kind !== 'litter').length;
+    expect(med.filter((i) => i.kind !== 'litter').length / nonLitter).toBeGreaterThan(0.45);
+    expect(med.filter((i) => i.kind !== 'litter').length / nonLitter).toBeLessThan(0.75);
+    expect(items.filter((i) => i.kind === 'litter').every((i) => keptAt(i, 0.1))).toBe(true);
+    for (const i of items) expect(i.rust).toBe(env.region(i.x, i.z) === 'ridge');
+    expect(items.some((i) => i.rust)).toBe(true);
+    expect(fernLean(0.9, 0.8, 0, 0)).toBeGreaterThan(fernLean(0.1, 0, 0, 0) * 3);
+    for (let t = 0; t < 30; t += 0.4) { const l = fernLean(1, 1, t, 2); expect(l).toBeGreaterThan(0); expect(l).toBeLessThan(0.3); }
+  });
 
   it('no forest floor on Florida or family v1 worlds', () => {
     expect(floorEnv(world(1, 'florida').state)).toBeNull();

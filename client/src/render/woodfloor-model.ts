@@ -23,6 +23,8 @@ export const FLOOR = {
   campClear: 45,
   /** Drawn within this many metres of the camera, per graphics quality (0 = off). */
   reach: { low: 0, medium: 45, high: 70, ultra: 90 } as Readonly<Record<string, number>>,
+  /** W2: share of the non-litter things drawn per quality (the phone's Medium keeps the floor readable but lighter). */
+  share: { low: 0, medium: 0.6, high: 0.85, ultra: 1 } as Readonly<Record<string, number>>,
   /** Litter lies flat: beyond this it is a thin stripe at a grazing angle, so it is drawn only this near (m). */
   litterReach: 45,
 } as const;
@@ -51,6 +53,8 @@ export interface FloorItem {
   tint: number;
   /** needle litter (pine) or leaf litter */
   needles: boolean;
+  /** W2: the Ridge's bracken has turned rust (high, windy, poor soil) */
+  rust: boolean;
 }
 
 export interface FloorEnv {
@@ -106,9 +110,24 @@ export function cellItems(env: FloorEnv, seed: number, cx: number, cz: number): 
       s: 0.75 + 0.5 * hash01(seed, cx, cz, k * 7 + 6),
       tint: hash01(seed, cx, cz, k * 7 + 7),
       needles: NEEDLES.has(reg),
+      rust: reg === 'ridge',
     });
   }
   return out;
+}
+
+/** W2: is this item drawn at `share` (0..1)? A fixed per-item choice, so raising the quality only adds things. */
+export function keptAt(it: FloorItem, share: number): boolean {
+  if (it.kind === 'litter' || share >= 1) return true;
+  return ((it.tint * 7919.13) % 1) < share;
+}
+
+/**
+ * W2: how far a frond tip leans downwind (m, before the frond's own size): a steady lean from the wind strength, gusts
+ * on top, and a small flutter of its own. The vertex shader in woodfloor.ts mirrors this.
+ */
+export function fernLean(strength: number, gust: number, t: number, phase: number): number {
+  return 0.1 * strength + 0.12 * gust + 0.035 * Math.sin(t * 2.3 + phase) * (0.4 + strength);
 }
 
 /** Cells whose square touches the disc of radius `r` round (x, z). */

@@ -194,7 +194,7 @@ export function floorGeometry(kind: FloorKind): THREE.BufferGeometry {
 }
 
 /** Instance colours: needle litter rusty brown, leaf litter ochre-brown; the rest a brightness spread around white. */
-export function floorTint(kind: FloorKind, needles: boolean, t: number, out: THREE.Color): THREE.Color {
+export function floorTint(kind: FloorKind, needles: boolean, t: number, out: THREE.Color, rust = false): THREE.Color {
   if (kind === 'litter') {
     // muted: litter is dull brown under the canopy shade, never orange
     const a = needles ? new THREE.Color(0x6b5236) : new THREE.Color(0x6e5e3a);
@@ -202,5 +202,7 @@ export function floorTint(kind: FloorKind, needles: boolean, t: number, out: THR
     return out.copy(a).lerp(b, t);
   }
   const k = 0.85 + 0.3 * t;
+  // the Ridge bracken: green fronds × this = olive to russet
+  if (kind === 'fern' && rust) return out.setRGB(1.35 * k, 0.86 * k, 0.42 * k);
   return out.setRGB(k, k, k);
 }
