@@ -77,6 +77,29 @@ export interface Cutting {
   stumps: { x: number; z: number; s: number }[];
 }
 
+/** W3: the bee yard, in its own frame: the skep shelter at the origin facing +z, the windbreak behind it. */
+export const BEES = {
+  dMin: 12,
+  dMax: 140,
+  salt: 9203,
+  /** open ground first: wood density at most this (a forest village, all woods, gets a glade: the second pass), and
+   * no standing tree within `clearR` m */
+  maxDensity: 0.65,
+  clearR: 7,
+  logHives: [[-3.2, 1.2], [-3.9, -1.2], [3.3, 0.9]] as const,
+  fenceR: 4.6,
+  /** the windbreak's arc behind (−z), radians either side */
+  fenceArc: 1.15,
+} as const;
+
+export interface BeeYard {
+  village: string;
+  x: number;
+  z: number;
+  yaw: number;
+  tint: number;
+}
+
 export interface Hearth {
   village: string;
   x: number;
@@ -181,6 +204,38 @@ export function cuttings(env: WoodEnv, seed: number, trees?: TreeIndex, avoid: r
       }
       out.push(c);
       got++;
+    }
+  }
+  return out;
+}
+
+/** W3: one bee yard per village, on open ground near it, clear of the hearths, clearings and scars to avoid. */
+export function beeYards(env: WoodEnv, seed: number, trees?: TreeIndex, avoid: readonly { x: number; z: number; r?: number }[] = []): BeeYard[] {
+  const out: BeeYard[] = [];
+  const parts = [[0, 0], ...BEES.logHives.map(([x, z]) => [x, z] as const), [0, -BEES.fenceR], [BEES.fenceR * 0.9, -2], [-BEES.fenceR * 0.9, -2]] as const;
+  for (const v of env.villages) {
+    const vh = strHash(v.id) ^ BEES.salt;
+    let found = false;
+    for (let n = 0; n < WOOD.tries * 2 && !found; n++) {
+      const maxD = n < WOOD.tries ? BEES.maxDensity : 1;
+      const H = (k: number) => hash01(seed, vh, n * 16 + k);
+      const a = H(0) * Math.PI * 2, d = v.r + BEES.dMin + (BEES.dMax - BEES.dMin) * H(1);
+      const x = v.x + Math.sin(a) * d, z = v.z + Math.cos(a) * d;
+      // the hives face away from the village, the windbreak toward it
+      const yaw = Math.atan2(x - v.x, z - v.z) + (H(2) - 0.5) * 0.6;
+      if (avoid.some((o) => Math.hypot(o.x - x, o.z - z) < (o.r ?? WOOD.siteR * 2) + WOOD.siteR)) continue;
+      if (env.density(x, z) > maxD) continue;
+      if (Math.hypot(x - env.camp.x, z - env.camp.z) < WOOD.campClear) continue;
+      if ((env.keep ?? []).some((k) => Math.hypot(k.x - x, k.z - z) < k.r + WOOD.siteR)) continue;
+      if (env.villages.some((w) => Math.hypot(w.x - x, w.z - z) < w.r + BEES.dMin - 2)) continue;
+      const y = { x, z, yaw };
+      if (parts.some(([lx, lz]) => {
+        const p = partAt(y, lx, lz);
+        return !env.ok(p.x, p.z) || slopeDeg(env, p.x, p.z) > WOOD.maxSlope;
+      })) continue;
+      if (trees && trees.near(x, z, BEES.clearR).length) continue;
+      out.push({ village: v.id, x, z, yaw, tint: H(4) });
+      found = true;
     }
   }
   return out;

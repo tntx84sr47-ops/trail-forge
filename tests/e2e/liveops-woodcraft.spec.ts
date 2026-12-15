@@ -11,7 +11,8 @@ const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleW
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type HE = { village: string; x: number; z: number; yaw: number; burning: boolean };
 type CU = { village: string; x: number; z: number; yaw: number; stumps: { x: number; z: number }[] };
-type SI = { on: boolean; reach: number; trees: number; hearths: HE[]; cuttings: CU[]; shown: { hearths: number; smoke: number; cuttings: number; stumps: number } };
+type YA = { village: string; x: number; z: number; yaw: number };
+type SI = { on: boolean; reach: number; trees: number; hearths: HE[]; cuttings: CU[]; yards: YA[]; shown: { hearths: number; smoke: number; cuttings: number; stumps: number; yards: number; bees: number } };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -86,6 +87,25 @@ test('GFX-WOODCRAFT W2: a woodcutters\' clearing', async () => {
   expect(i.shown.cuttings).toBeGreaterThan(0);
   expect(i.shown.stumps).toBeGreaterThan(1);
   await page.screenshot({ path: 'docs/shots/liveops-woodcraft-cutting-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-WOODCRAFT W3: a bee yard by a village', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  await look(page, [0, 0], 2, [10, 0, 10]);
+  await page.waitForFunction(() => (window as unknown as { __tfWoodcraft: SI }).__tfWoodcraft.yards.length > 0, null, { timeout: 60_000 });
+  const q = [...(await info(page)).yards].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0]!;
+  const y = await hAt(page, q.x, q.z);
+  // in front of the hives, a little to the side, looking back at them
+  const a = q.yaw + 0.45;
+  await look(page, [q.x + Math.sin(a) * 5.5, q.z + Math.cos(a) * 5.5], 1.6, [q.x, y + 0.7, q.z]);
+  await page.waitForTimeout(4000);
+  const i = await info(page);
+  expect(i.shown.yards).toBeGreaterThan(0);
+  expect(i.shown.bees).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/liveops-woodcraft-bees-956x440.png' });
   expect(errors).toEqual([]);
   await browser.close();
 });

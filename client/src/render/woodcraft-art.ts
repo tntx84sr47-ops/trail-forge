@@ -12,6 +12,10 @@
  * - blockGeometry: the chopping block (a thick round of trunk) with split billets scattered round it and a few in a
  *   leaning heap.
  * - freshStumpGeometry: a stump cut level, pale sawn top with rings, bark sides (radius 0.3 m, 0.4 m high).
+ * W3, the bee yard (in metres, the front is +z):
+ * - shelterGeometry: a plank bench under a lean-to shingle roof on four posts, three straw skeps on the bench.
+ * - logHiveGeometry: a hollow log hive standing on end, a board roof weighted with a stone, the flight hole in front.
+ * - windbreakGeometry(r, arc): a wattle fence on an arc of radius r behind (−z), stakes with woven withies.
  */
 import * as THREE from 'three';
 import { buf, done, tube, type Buf } from './burns-art.ts';
@@ -241,5 +245,97 @@ export function freshStumpGeometry(): THREE.BufferGeometry {
     tube(b, [Math.cos(a) * 0.2, 0.12, Math.sin(a) * 0.2], [Math.cos(a) * 0.62, -0.06, Math.sin(a) * 0.62], 0.1, 0.03, 5, 1, () => BARK_F);
   }
   sawnEnd(b, [0, 0.4, 0], [0, 1, 0], 0.29, 8);
+  return done(b);
+}
+
+const STRAW = [0.48, 0.34, 0.12], STRAW_D = [0.3, 0.2, 0.07], PLANK = [0.26, 0.19, 0.11], SHINGLE = [0.12, 0.1, 0.08], HOLE = [0.01, 0.008, 0.006], STONE = [0.2, 0.2, 0.19];
+
+/** A straw skep: a bell of coiled straw (bands), 0.36 m across, 0.42 m high, the dark entrance at the front foot. */
+function skep(b: Buf, c: number[]): void {
+  const R = 0.2, H = 0.42, rings = 7, sides = 12;
+  const base = b.pos.length / 3;
+  for (let j = 0; j <= rings; j++) {
+    const t = j / rings;
+    const r = R * Math.sqrt(Math.max(0, 1 - t * t * 0.92)) * (j === rings ? 0 : 1) + (j === rings ? 0.02 : 0);
+    for (let i = 0; i < sides; i++) {
+      const a = (i / sides) * Math.PI * 2;
+      // a coil every ring: alternate light and dark straw
+      const front = j === 0 && (i === 3 || i === 4);
+      b.pos.push(c[0]! + Math.sin(a) * r * (j % 2 ? 1.04 : 1), c[1]! + t * H, c[2]! + Math.cos(a) * r * (j % 2 ? 1.04 : 1));
+      b.col.push(...(front ? HOLE : (j % 2 ? STRAW : STRAW_D).map((v) => v * (0.9 + 0.2 * rnd(i + j * 13)))));
+    }
+  }
+  for (let j = 0; j < rings; j++) for (let i = 0; i < sides; i++) {
+    const a = base + j * sides + i, bb = base + j * sides + ((i + 1) % sides), cc = a + sides, d = bb + sides;
+    b.idx.push(a, bb, cc, bb, d, cc);
+  }
+}
+
+/** A flat board (top at y, `thick` deep) over [x0, x1] × [z0, z1]. */
+function slab(b: Buf, y: number, z0: number, z1: number, x0: number, x1: number, c: number[], thick = 0.05): void {
+  const s = b.pos.length / 3;
+  for (const [x, yy, z] of [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1], [x0, y - thick, z0], [x1, y - thick, z0], [x1, y - thick, z1], [x0, y - thick, z1]]) b.pos.push(x!, yy!, z!);
+  for (let q = 0; q < 8; q++) b.col.push(...c.map((v) => v * (q < 4 ? 1 : 0.7)));
+  b.idx.push(s, s + 2, s + 1, s, s + 3, s + 2, s + 4, s + 5, s + 6, s + 4, s + 6, s + 7, s, s + 1, s + 5, s, s + 5, s + 4, s + 1, s + 2, s + 6, s + 1, s + 6, s + 5, s + 2, s + 3, s + 7, s + 2, s + 7, s + 6, s + 3, s, s + 4, s + 3, s + 4, s + 7);
+}
+
+export function shelterGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  const W = 1.1, D = 0.45;
+  // the bench: a thick plank on four short legs
+  for (const x of [-W + 0.1, W - 0.1]) for (const z of [-D + 0.08, D - 0.08]) tube(b, [x, -0.05, z], [x, 0.45, z], 0.04, 0.04, 4, 1, () => PLANK, false);
+  slab(b, 0.5, -D, D, -W, W, PLANK);
+  // the lean-to roof: posts higher at the back, a shingle slab sloping to the front
+  for (const x of [-W - 0.05, W + 0.05]) {
+  tube(b, [x, -0.05, -D - 0.1], [x, 1.55, -D - 0.1], 0.05, 0.045, 5, 1, () => PLANK);
+  tube(b, [x, -0.05, D + 0.25], [x, 1.22, D + 0.25], 0.05, 0.045, 5, 1, () => PLANK);
+  }
+  {
+  const s = b.pos.length / 3, x0 = -W - 0.25, x1 = W + 0.25;
+  const back = [-D - 0.35, 1.62], front = [D + 0.55, 1.18];
+  for (const [z, y] of [back, front]) for (const x of [x0, x1]) b.pos.push(x, y!, z!);
+  for (const [z, y] of [back, front]) for (const x of [x0, x1]) b.pos.push(x, y! - 0.06, z!);
+  for (let q = 0; q < 8; q++) b.col.push(...SHINGLE.map((v) => v * (q < 4 ? 1.1 : 0.6)));
+  b.idx.push(s, s + 2, s + 1, s + 1, s + 2, s + 3, s + 4, s + 5, s + 6, s + 5, s + 7, s + 6, s + 2, s + 6, s + 3, s + 3, s + 6, s + 7);
+  }
+  for (const x of [-0.7, 0, 0.7]) skep(b, [x + 0.05 * rnd(x * 9 + 3), 0.5, 0.05]);
+  return done(b);
+}
+
+export function logHiveGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  log(b, [0, -0.05, 0], [0, 1.05, 0], 0.24, 33);
+  // the flight hole: a dark slot on the front
+  const s = b.pos.length / 3;
+  b.pos.push(-0.06, 0.5, 0.245, 0.06, 0.5, 0.245, 0.06, 0.6, 0.245, -0.06, 0.6, 0.245);
+  for (let q = 0; q < 4; q++) b.col.push(...HOLE);
+  b.idx.push(s, s + 1, s + 2, s, s + 2, s + 3, s, s + 2, s + 1, s, s + 3, s + 2);
+  // the board roof, a little overhanging, and a stone on it
+  slab(b, 1.12, -0.36, 0.38, -0.34, 0.34, PLANK.map((v) => v * 0.8), 0.06);
+  tube(b, [0.05, 1.1, 0.02], [0.08, 1.24, 0.04], 0.1, 0.04, 6, 1, () => STONE);
+  return done(b);
+}
+
+export function windbreakGeometry(R: number, arc: number): THREE.BufferGeometry {
+  const b = buf();
+  const n = Math.max(6, Math.round((R * arc * 2) / 0.55));
+  const at = (t: number, y: number) => {
+    const a = Math.PI - arc + 2 * arc * t;
+    return [Math.sin(a) * R, y, Math.cos(a) * R];
+  };
+  for (let i = 0; i <= n; i++) {
+    const p = at(i / n, -0.1);
+    tube(b, p, [p[0]! * 1.01, 1.15 + 0.1 * rnd(i), p[2]! * 1.01], 0.03, 0.025, 4, 1, () => PLANK);
+  }
+  // woven withies: wavy rods between the stakes, close courses: a near-solid wattle panel
+  for (let c = 0; c < 12; c++) {
+    const y = 0.08 + c * 0.085;
+    for (let i = 0; i < n; i++) {
+      const p0 = at(i / n, y), p1 = at((i + 1) / n, y);
+      const w = ((i + c) % 2 ? 1 : -1) * 0.04;
+      const k0 = 1 + w / R, k1 = 1 - w / R;
+      tube(b, [p0[0]! * k0, y, p0[2]! * k0], [p1[0]! * k1, y + 0.01, p1[2]! * k1], 0.038, 0.038, 3, 1, () => STRAW_D.map((v) => v * (1.1 + 0.4 * rnd(c * 31 + i))), false);
+    }
+  }
   return done(b);
 }

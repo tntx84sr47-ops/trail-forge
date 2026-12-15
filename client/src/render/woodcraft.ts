@@ -6,21 +6,48 @@
  * standing trees change); drawn within WOOD.reach[quality]: 5 instanced/draped draws plus one smoke draw per burning
  * kiln in reach (the campfire's smoke, larger). W2: the woodcutters' clearing nearer each village (log piles, a
  * sawbuck with a log, the chopping block in split wood, fresh pale stumps, wood chips on the ground): 5 draws.
- * None on Low or battery saver; ?woodcraft=0 off.
+ * W3: the bee yard by each village (the skep shelter, log hives, a wattle windbreak: 3 draws) and its bees (one
+ * small GPU-animated point cloud per yard in reach). None on Low or battery saver; ?woodcraft=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
 import { TreeIndex } from './windthrow-model.ts';
 import { burns } from './burns-model.ts';
-import { CUT, LAYOUT, WOOD, cuttings, hearths, partAt, woodcraftOn, type Cutting, type Hearth, type WoodEnv } from './woodcraft-model.ts';
+import { BEES, CUT, LAYOUT, WOOD, beeYards, cuttings, hearths, partAt, woodcraftOn, type BeeYard, type Cutting, type Hearth, type WoodEnv } from './woodcraft-model.ts';
 import { woodEnv } from './woodcraft-env.ts';
-import { blockGeometry, freshStumpGeometry, hutGeometry, kilnGeometry, logPileGeometry, sawbuckGeometry, stackGeometry } from './woodcraft-art.ts';
+import { blockGeometry, freshStumpGeometry, hutGeometry, kilnGeometry, logHiveGeometry, logPileGeometry, sawbuckGeometry, shelterGeometry, stackGeometry, windbreakGeometry } from './woodcraft-art.ts';
+import { fx } from './fx.ts';
 import { createSmokeFx } from './campfire-fx.ts';
 
 const CAP = 24;
 const MOVE_M = 10;
 const SMOKE_SCALE = 2.2;
 const SMOKE_ALPHA = 3.2;
+
+const BEE_N = 48;
+const BEE_VERT = /* glsl */ `
+attribute vec4 aSeed;
+uniform float uTime, uPx;
+void main() {
+  // each bee loops between the skeps (front of the shelter) and a spot out in the flowers, weaving as it goes
+  float t = uTime * (0.25 + 0.35 * aSeed.y) + aSeed.x * 6.2832;
+  float go = 0.5 + 0.5 * sin(t);
+  float ang = aSeed.z * 6.2832 * 0.6 - 0.9;
+  vec3 home = vec3((aSeed.w - 0.5) * 2.0, 0.75, 0.35);
+  vec3 far = vec3(sin(ang) * 6.0, 0.5 + aSeed.y, cos(ang) * 6.0 + 2.0);
+  vec3 p = mix(home, far, go * go);
+  p += vec3(sin(uTime * 7.0 + aSeed.x * 40.0), 0.6 * sin(uTime * 9.0 + aSeed.w * 30.0), cos(uTime * 6.0 + aSeed.z * 50.0)) * 0.12;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = clamp(uPx * 0.022 / max(0.5, -mv.z), 1.5, 7.0);
+}`;
+const BEE_FRAG = /* glsl */ `
+void main() {
+  vec2 q = gl_PointCoord - 0.5;
+  if (dot(q, q) > 0.25) discard;
+  gl_FragColor = vec4(mix(vec3(0.04, 0.03, 0.0), vec3(0.45, 0.32, 0.02), step(0.0, q.y) * step(abs(q.x), 0.18)), 1.0);
+  #include <colorspace_fragment>
+}`;
 
 const rnd = (i: number): number => {
   const s = Math.sin(i * 127.1 + 311.7) * 43758.5453;
@@ -64,7 +91,8 @@ export function hearthGroundGeometry(list: readonly { x: number; z: number; yaw:
 export class Woodcraft {
   /** For specs (window.__tfWoodcraft). */
   readonly info = {
-    on: true, reach: 0, hidden: false, trees: 0, hearths: [] as Hearth[], cuttings: [] as Cutting[], shown: { hearths: 0, smoke: 0, cuttings: 0, stumps: 0 },
+    on: true, reach: 0, hidden: false, trees: 0, hearths: [] as Hearth[], cuttings: [] as Cutting[], yards: [] as BeeYard[],
+    shown: { hearths: 0, smoke: 0, cuttings: 0, stumps: 0, yards: 0, bees: 0 },
   };
   private readonly root = new THREE.Group();
   private readonly ground: THREE.Mesh;
@@ -79,6 +107,14 @@ export class Woodcraft {
   private readonly block: THREE.InstancedMesh;
   private readonly fresh: THREE.InstancedMesh;
   private cuts: Cutting[] = [];
+  private yards: BeeYard[] = [];
+  private readonly shelter: THREE.InstancedMesh;
+  private readonly logHive: THREE.InstancedMesh;
+  private readonly fence: THREE.InstancedMesh;
+  private readonly bees: THREE.Points[] = [];
+  private beeGeo: THREE.BufferGeometry | null = null;
+  private beeMat: THREE.ShaderMaterial | null = null;
+  private readonly beePx = { value: 400 };
   private env: WoodEnv | null = null;
   private trees: TreeIndex | null = null;
   private treeSrc: { mesh: THREE.Object3D | null; count: number } = { mesh: null, count: -1 };
@@ -115,7 +151,10 @@ export class Woodcraft {
     this.buck = new THREE.InstancedMesh(sawbuckGeometry(), solid, CAP);
     this.block = new THREE.InstancedMesh(blockGeometry(), solid, CAP);
     this.fresh = new THREE.InstancedMesh(freshStumpGeometry(), solid, CAP * CUT.stumps);
-    for (const m of [this.kiln, this.heap, this.stack, this.hut, this.pile, this.buck, this.block, this.fresh]) {
+    this.shelter = new THREE.InstancedMesh(shelterGeometry(), solid, CAP);
+    this.logHive = new THREE.InstancedMesh(logHiveGeometry(), solid, CAP * BEES.logHives.length);
+    this.fence = new THREE.InstancedMesh(windbreakGeometry(BEES.fenceR, BEES.fenceArc), solid, CAP);
+    for (const m of [this.kiln, this.heap, this.stack, this.hut, this.pile, this.buck, this.block, this.fresh, this.shelter, this.logHive, this.fence]) {
       m.count = 0;
       m.frustumCulled = false;
       m.raycast = () => undefined;
@@ -147,6 +186,8 @@ export class Woodcraft {
       this.info.hearths = this.list;
       this.cuts = cuttings(this.env, this.seed, this.trees, [...this.list, ...scars]);
       this.info.cuttings = this.cuts;
+      this.yards = beeYards(this.env, this.seed, this.trees, [...this.list, ...this.cuts, ...scars]);
+      this.info.yards = this.yards;
     }
     const reach = this.list && !st.batterySaver && !this.info.hidden ? WOOD.reach[st.quality] ?? 0 : 0;
     this.info.reach = reach;
@@ -172,11 +213,39 @@ export class Woodcraft {
     this.last.reach = -1;
   }
 
+  /** The i-th bee cloud (one draw; geometry and material shared). */
+  private beeCloud(i: number): THREE.Points {
+    let p = this.bees[i];
+    if (p) return p;
+    if (!this.beeGeo || !this.beeMat) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(BEE_N * 3), 3));
+      const seeds = new Float32Array(BEE_N * 4);
+      for (let k = 0; k < seeds.length; k++) seeds[k] = rnd(k * 7.31 + 11);
+      g.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 4));
+      g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1, 2), 8);
+      this.beeGeo = g;
+      this.beeMat = new THREE.ShaderMaterial({ uniforms: { uTime: fx.time, uPx: this.beePx }, vertexShader: BEE_VERT, fragmentShader: BEE_FRAG });
+    }
+    p = new THREE.Points(this.beeGeo, this.beeMat);
+    p.name = 'tf-woodcraft-bees';
+    p.raycast = () => undefined;
+    const px = this.beePx, size = new THREE.Vector2();
+    p.onBeforeRender = (renderer, _s, camera) => {
+      renderer.getDrawingBufferSize(size);
+      px.value = size.y * 0.5 * ((camera as THREE.PerspectiveCamera).projectionMatrix.elements[5] ?? 1.7);
+    };
+    this.bees.push(p);
+    this.root.add(p);
+    return p;
+  }
+
   private refill(game: Game, cam: THREE.Vector3, reach: number): void {
     const h = (x: number, z: number) => game.heightAt(x, z);
     const near = (this.list ?? []).filter((q) => Math.hypot(q.x - cam.x, q.z - cam.z) <= reach).slice(0, CAP);
     const nearC = this.cuts.filter((q) => Math.hypot(q.x - cam.x, q.z - cam.z) <= reach).slice(0, CAP);
-    const sk = [...near, ...nearC].map((q) => `${q.x.toFixed(1)},${q.z.toFixed(1)}`).join('|');
+    const nearY = this.yards.filter((q) => Math.hypot(q.x - cam.x, q.z - cam.z) <= reach).slice(0, CAP);
+    const sk = [...near, ...nearC, ...nearY].map((q) => `${q.x.toFixed(1)},${q.z.toFixed(1)}`).join('|');
     if (sk === this.shownKey) return;
     this.shownKey = sk;
     this.ground.geometry.dispose();
@@ -216,6 +285,34 @@ export class Woodcraft {
         this.fresh.setColorAt(nf++, this.col.setRGB(v, v, v));
       }
     }
+    let ny = 0, nl = 0, nbz = 0;
+    for (const q of nearY) {
+      const v = 0.9 + 0.2 * q.tint;
+      this.dummy.position.set(q.x, h(q.x, q.z) - 0.04, q.z);
+      this.dummy.rotation.set(0, q.yaw, 0);
+      this.dummy.scale.setScalar(1);
+      this.dummy.updateMatrix();
+      this.shelter.setMatrixAt(ny, this.dummy.matrix);
+      this.shelter.setColorAt(ny, this.col.setRGB(v, v, v));
+      this.fence.setMatrixAt(ny++, this.dummy.matrix);
+      BEES.logHives.forEach(([lx, lz], k) => {
+        const p = partAt(q, lx, lz);
+        this.dummy.position.set(p.x, h(p.x, p.z) - 0.04, p.z);
+        this.dummy.rotation.set(0, q.yaw + (rnd(k + q.x) - 0.5) * 0.5, 0);
+        this.dummy.scale.set(1, 0.85 + 0.3 * rnd(k * 3 + q.z), 1);
+        this.dummy.updateMatrix();
+        this.logHive.setMatrixAt(nl, this.dummy.matrix);
+        this.logHive.setColorAt(nl++, this.col.setRGB(v, v, v));
+      });
+      const bee = this.beeCloud(nbz++);
+      bee.position.set(q.x, h(q.x, q.z), q.z);
+      bee.rotation.set(0, q.yaw, 0);
+      bee.visible = true;
+    }
+    for (let i = nbz; i < this.bees.length; i++) this.bees[i]!.visible = false;
+    this.shelter.count = ny;
+    this.fence.count = ny;
+    this.logHive.count = nl;
     this.pile.count = np;
     this.buck.count = nb;
     this.block.count = nc;
@@ -270,10 +367,10 @@ export class Woodcraft {
     this.heap.count = nh;
     this.stack.count = ns;
     this.hut.count = nu;
-    for (const m of [this.kiln, this.heap, this.stack, this.hut, this.pile, this.buck, this.block, this.fresh]) {
+    for (const m of [this.kiln, this.heap, this.stack, this.hut, this.pile, this.buck, this.block, this.fresh, this.shelter, this.logHive, this.fence]) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
-    this.info.shown = { hearths: near.length, smoke: nsm, cuttings: nearC.length, stumps: nf };
+    this.info.shown = { hearths: near.length, smoke: nsm, cuttings: nearC.length, stumps: nf, yards: nearY.length, bees: nbz };
   }
 }
