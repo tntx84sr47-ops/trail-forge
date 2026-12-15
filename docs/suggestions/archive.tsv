@@ -5504,3 +5504,31 @@ S-96a0797	S-96a0797	2026-12-15	COMBAT	coord/HANDOFF.md:3460	a Crew arsonist's re
 S-b5f69a4	S-b5f69a4	2026-12-15	COMBAT	coord/HANDOFF.md:3460	scars inside a lair are wiped by the next snowfall (WORLD snowfall hook)
 S-8e28cfe	S-8e28cfe	2026-12-15	COMBAT	coord/HANDOFF.md:3460	the map's lair card counts the fresh scars («a fight here 3 min ago»)
 S-8ef5cf5	S-8ef5cf5	2026-12-15	COMBAT	coord/HANDOFF.md:3460	footprints + marks show the 9-year-old where a fight happened
+S-b291bcd	S-b291bcd	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3461	LEAD: the hero's yaw follows the free camera, so e2e cannot shoot the hero's face — a `__tf.faceCam(true)` test switch would allow front shots
+S-3780c60	S-3780c60	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3461	the hotbar / gear slot icons could take the same condition tint
+S-5fd4ef7	S-5fd4ef7	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3461	remote players' gear wear (their equipQ is in the room slice already)
+S-9e337af	S-9e337af	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3461	mud splashes on boots after rain (W90 mud + this tint)
+S-e1bf0d8	S-e1bf0d8	2026-12-15	ITEMS/GFX	coord/HANDOFF.md:3461	SHADER-HOOKS.md is stale by one hook from another lane — whoever added it, run `node scripts/gfx-hooks-audit.mjs`
+S-0733e09	S-0733e09	2026-12-15	WORLD	coord/HANDOFF.md:3462	tap a glyph on the map → the place's name and purpose card (data already in world-map.json)
+S-5fa0bcc	S-5fa0bcc	2026-12-15	WORLD	coord/HANDOFF.md:3462	homesteads (GFX-HOMESTEADS gardens / orchards / bees) as tiny map hatching round villages
+S-00ed59f	S-00ed59f	2026-12-15	WORLD	coord/HANDOFF.md:3462	a `mapSymbol` registry so other lanes add a sign + legend label without touching map-v2.ts
+S-9c42510	S-9c42510	2026-12-15	WORLD	coord/HANDOFF.md:3462	found-place glyphs on the minimap too (needs a tile redraw on discovery)
+S-31e16ef	S-31e16ef	2026-12-15	WORLD	coord/HANDOFF.md:3462	teach my merge helper to keep both sides of a FEEDBACK.md conflict (it aborted once today)
+S-7d3f157	S-7d3f157	2026-12-15	LIVEOPS	coord/HANDOFF.md:3463	WORLD: gates / stiles where a path crosses a wall
+S-29090d2	S-29090d2	2026-12-15	LIVEOPS	coord/HANDOFF.md:3463	Collision: walls are decorative today; a WORLD-owned solid along the runs would make them real (wallRuns() is pure, reusable)
+S-6fa2bdf	S-6fa2bdf	2026-12-15	LIVEOPS	coord/HANDOFF.md:3463	Birds (blackbirds, sparrows) hopping on the hedges
+S-eb8f7dd	S-eb8f7dd	2026-12-15	LIVEOPS	coord/HANDOFF.md:3463	The minimap could draw the walls as thin grey lines (map owner)
+S-e1e278e	S-e1e278e	2026-12-15	WORLD	coord/HANDOFF.md:3465	a deeper zoom step (×4, only the 600 m round you, relief at 1024² for that window) so village plans, lots and glyph signs become properly readable
+S-4ebbd0e	S-4ebbd0e	2026-12-15	WORLD	coord/HANDOFF.md:3465	village building footprints on that deep zoom from st.villages buildings
+S-87811c2	S-87811c2	2026-12-15	WORLD	coord/HANDOFF.md:3465	tap a place glyph → its name and purpose card
+S-baadbe6	S-baadbe6	2026-12-15	WORLD	coord/HANDOFF.md:3465	`mapSymbol` registry for other lanes' signs
+S-4abf744	S-4abf744	2026-12-15	COMBAT	coord/HANDOFF.md:3467	tap a fight site → walk there (like a lair tap)
+S-d662a4f	S-d662a4f	2026-12-15	COMBAT	coord/HANDOFF.md:3467	the kid map shows fight sites as paw-print clusters
+S-b02f1c2	S-b02f1c2	2026-12-15	COMBAT	coord/HANDOFF.md:3467	a family member's fight shows with their colour
+S-b4e12b2	S-b4e12b2	2026-12-15	COMBAT	coord/HANDOFF.md:3467	sites older than 5 min turn grey before they vanish
+S-f0718d2	S-f0718d2	2026-12-15	COMBAT	coord/HANDOFF.md:3467	a toast «Adam calmed a wolf near the lake» linked to the site
+S-4abf744	S-4abf744	2026-12-15	COMBAT	coord/HANDOFF.md:3470	tap a fight site → walk there (like a lair tap)
+S-d662a4f	S-d662a4f	2026-12-15	COMBAT	coord/HANDOFF.md:3470	the kid map shows fight sites as paw-print clusters
+S-b02f1c2	S-b02f1c2	2026-12-15	COMBAT	coord/HANDOFF.md:3470	a family member's fight shows with their colour
+S-b4e12b2	S-b4e12b2	2026-12-15	COMBAT	coord/HANDOFF.md:3470	sites older than 5 min turn grey before they vanish
+S-f0718d2	S-f0718d2	2026-12-15	COMBAT	coord/HANDOFF.md:3470	a toast «Adam calmed a wolf near the lake» linked to the site
