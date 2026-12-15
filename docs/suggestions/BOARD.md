@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5681** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4396** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 151
-- next (P0) 0 · open 3984 · claimed 1 · done 353 · rejected 32 · dup 2
+- **5703** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4418** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 153
+- next (P0) 0 · open 4006 · claimed 1 · done 353 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-14 10:39 | LIVEOPS GFX-PEAK-CLOUDS: cap and banner clouds on the mountain tops (?peakclouds=0 off) (# |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-15 09:58 | GFX-MARSH M1: sedge tussocks, dark pools and wet moss on low ground by the water (#1759) |
+| ChatGPT/art | 2026-12-15 11:47 | GFX-STEPPE S1: feather grass stands and wind waves on the dry plain (#1769) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 22 | 138 | 1800 |
-| WORLD | 12 | 41 | 510 |
+| LEAD | 22 | 137 | 1816 |
+| WORLD | 12 | 42 | 514 |
 | COMBAT | 7 | 16 | 265 |
-| ITEMS | 12 | 27 | 422 |
+| ITEMS | 12 | 27 | 423 |
 | ART | 4 | 9 | 287 |
-| AUDIO | 0 | 1 | 54 |
+| AUDIO | 0 | 1 | 55 |
 | LIVEOPS | 1 | 4 | 49 |
 | Grok | 2 | 4 | 166 |

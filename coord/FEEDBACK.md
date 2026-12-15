@@ -855,3 +855,15 @@ What cost time
 
 ### Next fastest steps toward «real»
 - Close-up navigation polish (MAP-REAL-16, claimed below): «back to me», pinch between the zoom steps, village names beside the houses, marks that cover less of the village.
+
+## 2026-12-15 — COMBAT (claude5): BEAST-BREATH
+
+### What went well / what cost time
+- **The shot caught a real bug the tests could not**: the first breath came out of the wolf's chest (a guessed muzzle table, the real model is bigger). Numbers were green; only looking at the 956x440 shot showed it. «Look at every shot yourself» keeps paying off.
+- **Measuring the model failed for a reason worth knowing**: creatures are drawn by a shared batch (`client/src/mobs/creature-view.ts`), so `view.group` has no meshes and `Box3.setFromObject` is empty. The views do carry named sockets (`mouth`, `eyes`, `tail`, `weak_point`) — the right hook for any effect tied to a body part. 20 minutes lost before finding them.
+- **Slow SwiftShader frames make rhythm effects hard to assert**: one breath per 9 s in e2e. The test checks «some breath, at the mouth socket», not the rate (the rate is unit-tested).
+
+### Speed-up ideas
+1. **Document the creature sockets** in a 5-line comment at the top of `creature-view.ts` (ChatGPT lane): which sockets exist per kind. Every lane that adds body effects (breath, sweat, mud on legs, a wet sheen) needs them.
+2. **A shared «cold / wet / dark» weather read model** (`coldness`, wetness after rain, light level) — COMBAT now has `coldness()` in `shared/combat/beast-breath.ts`; the hero, the horse and the NPCs could breathe from the same rule (ART-11 / HORSE / WORLD).
+3. **e2e for timed effects: expose a QA «rate ×10»** knob per effect rather than waiting real seconds on slow frames.
