@@ -1,14 +1,14 @@
 /**
- * GFX-WOODCRAFT W1–W3 (client/src/render/woodcraft-model.ts + woodcraft-env.ts, no three import): charcoal hearths stand a
+ * GFX-WOODCRAFT W1–W4 (client/src/render/woodcraft-model.ts + woodcraft-env.ts, no three import): charcoal hearths stand a
  * short walk out of the villages, all their parts on good flat ground, clear of the camp, the keep circles and each
  * other, in a clearing of the standing trees with the wood round it; W2 woodcutters' clearings nearer the villages,
  * clear of the hearths and of any circle to avoid (the fire scars); W3 bee yards on open ground by the villages;
- * deterministic per world.
+ * W4 washing places on the village's bank of the nearest river, clear of bridges and roads; deterministic per world.
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { BEES, CUT, LAYOUT, WOOD, beeYards, cuttings, hearths, partAt, siteOk, woodcraftOn } from '../client/src/render/woodcraft-model.ts';
-import { woodEnv } from '../client/src/render/woodcraft-env.ts';
+import { BEES, CUT, LAYOUT, WASH, WOOD, beeYards, cuttings, hearths, partAt, siteOk, washPlaces, woodcraftOn } from '../client/src/render/woodcraft-model.ts';
+import { washEnv, woodEnv } from '../client/src/render/woodcraft-env.ts';
 import { TreeIndex } from '../client/src/render/windthrow-model.ts';
 
 function env(seed: number) {
@@ -108,6 +108,28 @@ describe('GFX-WOODCRAFT W1: charcoal hearths', () => {
       expect(bad).toBe(0);
       expect(new Set(ys.map((y) => y.village)).size).toBe(ys.length);
     }
+  });
+
+  it('W4: a washing place on the village\'s bank of a river near it, clear of bridges and roads', () => {
+    const g = createGame({ seed: 1, worldV: 2, mapId: 'moontrail' } as never);
+    g.tick(0.25);
+    const e = washEnv(g.state)!;
+    const ws = washPlaces(e, g.state.seed);
+    expect(ws.length).toBeGreaterThanOrEqual(2);
+    expect(new Set(ws.map((w) => w.village)).size).toBe(ws.length);
+    let bad = 0;
+    for (const w of ws) {
+      const v = e.villages.find((x) => x.id === w.village)!;
+      if (Math.hypot(w.x - v.x, w.z - v.z) > WASH.maxFromVillage + 20) bad++;
+      if (w.bank - w.surface < WASH.bankMin || w.bank - w.surface > WASH.bankMax) bad++;
+      if (e.bridges.some((b) => Math.hypot(b.x - w.x, b.z - w.z) < WASH.bridgeClear)) bad++;
+      // the landing points away from the village (out over the water), the line stands on dry ground behind
+      const out = partAt(w, 0, WASH.reach), line = partAt(w, 0, -WASH.lineBack);
+      if (Math.hypot(out.x - v.x, out.z - v.z) <= Math.hypot(line.x - v.x, line.z - v.z)) bad++;
+      if (e.road(line.x, line.z) || e.height(line.x, line.z) < w.surface + 0.1) bad++;
+    }
+    expect(bad).toBe(0);
+    expect(JSON.stringify(washPlaces(e, g.state.seed))).toBe(JSON.stringify(ws));
   });
 
   it('?woodcraft=0 turns it off', () => {

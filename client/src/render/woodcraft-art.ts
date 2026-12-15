@@ -16,6 +16,11 @@
  * - shelterGeometry: a plank bench under a lean-to shingle roof on four posts, three straw skeps on the bench.
  * - logHiveGeometry: a hollow log hive standing on end, a board roof weighted with a stone, the flight hole in front.
  * - windbreakGeometry(r, arc): a wattle fence on an arc of radius r behind (−z), stakes with woven withies.
+ * W4, the washing place (in metres; the landing reaches out over the water along +z from the bank's edge at z 0):
+ * - landingGeometry(reach, width): a plank deck on posts from 1 m up the bank out to `reach`, a wooden tub on it with
+ *   water and a washboard leaning on it, a bucket.
+ * - lineGeometry(len, back): two forked poles `len` apart at z = −back, a sagging rope between them.
+ * - clothGeometry: one piece of washing hanging from the line (0.5 × 0.6 m, y 0 at the line), for the sway material.
  */
 import * as THREE from 'three';
 import { buf, done, tube, type Buf } from './burns-art.ts';
@@ -337,5 +342,78 @@ export function windbreakGeometry(R: number, arc: number): THREE.BufferGeometry 
       tube(b, [p0[0]! * k0, y, p0[2]! * k0], [p1[0]! * k1, y + 0.01, p1[2]! * k1], 0.038, 0.038, 3, 1, () => STRAW_D.map((v) => v * (1.1 + 0.4 * rnd(c * 31 + i))), false);
     }
   }
+  return done(b);
+}
+
+const WATER = [0.05, 0.08, 0.09], ROPE = [0.35, 0.3, 0.2];
+
+export function landingGeometry(reach: number, width: number): THREE.BufferGeometry {
+  const b = buf();
+  const w = width / 2;
+  // posts: two pairs out over the water and one pair at the bank, down into the bed
+  for (const z of [-0.6, reach * 0.55, reach - 0.15]) for (const x of [-w + 0.08, w - 0.08]) tube(b, [x, -1.2, z], [x, 0.02, z], 0.07, 0.065, 5, 1, () => BARK_D);
+  // stringers along, then the deck planks across with gaps
+  for (const x of [-w + 0.1, w - 0.1]) slab(b, 0.0, -1, reach, x - 0.06, x + 0.06, PLANK.map((v) => v * 0.8), 0.1);
+  const n = Math.floor((reach + 1) / 0.24);
+  for (let i = 0; i < n; i++) {
+    const z0 = -1 + i * 0.24 + 0.02;
+    slab(b, 0.07, z0, z0 + 0.2, -w - 0.03 * rnd(i), w + 0.03 * rnd(i + 9), PLANK.map((v) => v * (0.8 + 0.4 * rnd(i * 3))), 0.05);
+  }
+  // the tub: staves round a short wide barrel near the outer end, water inside; the washboard leaning on it
+  const tc = [0.2, 0.07, reach - 0.75];
+  tube(b, tc, [tc[0]!, tc[1]! + 0.35, tc[2]!], 0.3, 0.33, 12, 1, (_t, i) => (i % 4 === 0 ? BARK_D : PLANK).map((v) => v * 1.2), false);
+  const s0 = b.pos.length / 3;
+  b.pos.push(tc[0]!, tc[1]! + 0.28, tc[2]!);
+  b.col.push(...WATER);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    b.pos.push(tc[0]! + Math.cos(a) * 0.31, tc[1]! + 0.28, tc[2]! + Math.sin(a) * 0.31);
+    b.col.push(...WATER);
+  }
+  for (let i = 0; i < 12; i++) b.idx.push(s0, s0 + 1 + ((i + 1) % 12), s0 + 1 + i, s0, s0 + 1 + i, s0 + 1 + ((i + 1) % 12));
+  // the washboard: a ribbed board leaning against the tub
+  for (let k = 0; k < 7; k++) slab(b, 0.12 + k * 0.08, tc[2]! - 0.36 - k * 0.03, tc[2]! - 0.3 - k * 0.03, tc[0]! - 0.18, tc[0]! + 0.18, (k % 2 ? PLANK : CUTW).map((v) => v * 0.9), 0.04);
+  // a bucket by the tub
+  tube(b, [-0.45, 0.07, reach - 1.1], [-0.45, 0.34, reach - 1.1], 0.13, 0.15, 8, 1, () => PLANK.map((v) => v * 1.1), false);
+  return done(b);
+}
+
+export function lineGeometry(len: number, back: number): THREE.BufferGeometry {
+  const b = buf();
+  const H = 1.9;
+  for (const x of [-len / 2, len / 2]) {
+    tube(b, [x, -0.2, -back], [x, H, -back], 0.05, 0.04, 5, 1, () => BARK_L);
+    // the fork
+    for (const d of [-1, 1]) tube(b, [x, H - 0.05, -back], [x + d * 0.12, H + 0.2, -back], 0.03, 0.02, 4, 1, () => BARK_L);
+  }
+  // the rope, sagging (a catenary-ish parabola, 0.25 m in the middle)
+  const N = 10;
+  for (let i = 0; i < N; i++) {
+    const x0 = -len / 2 + (len * i) / N, x1 = -len / 2 + (len * (i + 1)) / N;
+    const y = (x: number) => H + 0.05 - 0.25 * (1 - (2 * x / len) ** 2);
+    tube(b, [x0, y(x0), -back], [x1, y(x1), -back], 0.012, 0.012, 3, 1, () => ROPE, false);
+  }
+  return done(b);
+}
+
+/** The rope's height above the poles' foot at x along the line (lineGeometry's sag). */
+export function lineY(x: number, len: number): number {
+  return 1.95 - 0.25 * (1 - (2 * x / len) ** 2);
+}
+
+export function clothGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  const W = 0.25, H = 0.6, R = 4, C = 3;
+  for (let j = 0; j <= R; j++) for (let i = 0; i <= C; i++) {
+    b.pos.push(-W + (2 * W * i) / C, -(H * j) / R, 0.01 * Math.sin(i * 2.1 + j));
+    const k = 0.92 + 0.12 * rnd(i * 5 + j);
+    b.col.push(k, k, k);
+  }
+  for (let j = 0; j < R; j++) for (let i = 0; i < C; i++) {
+    const a = j * (C + 1) + i, bb = a + 1, c = a + C + 1, d = c + 1;
+    b.idx.push(a, c, bb, bb, c, d);
+  }
+  // two pegs on the line
+  for (const x of [-W * 0.8, W * 0.8]) tube(b, [x, -0.06, 0.015], [x, 0.04, 0.015], 0.012, 0.012, 3, 1, () => PLANK);
   return done(b);
 }

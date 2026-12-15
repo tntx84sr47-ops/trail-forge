@@ -9,6 +9,7 @@
  * only: no collision, nothing saved.
  */
 import type { TreeIndex } from './windthrow-model.ts';
+import type { WildEnv } from './wildsigns-model.ts';
 
 export interface WoodEnv {
   height(x: number, z: number): number;
@@ -236,6 +237,82 @@ export function beeYards(env: WoodEnv, seed: number, trees?: TreeIndex, avoid: r
       if (trees && trees.near(x, z, BEES.clearR).length) continue;
       out.push({ village: v.id, x, z, yaw, tint: H(4) });
       found = true;
+    }
+  }
+  return out;
+}
+
+// ---- W4: washing places ----
+
+export const WASH = {
+  /** the river point nearest the village, within this many metres of its centre */
+  maxFromVillage: 320,
+  /** clear of bridges by this much, and the bank this high above the water (m) */
+  bridgeClear: 30,
+  bankMin: 0.05,
+  bankMax: 1.6,
+  /** the landing: how far it reaches over the water from the bank's edge, its width (m) */
+  reach: 2.6,
+  width: 1.5,
+  /** the washing line: on the bank behind the landing, this far back, this long */
+  lineBack: 4,
+  lineLen: 4.2,
+  /** candidates along the river to try, nearest first */
+  tries: 40,
+} as const;
+
+export type WashEnv = Pick<WildEnv, 'rivers' | 'bridges' | 'keep' | 'road' | 'height'> & {
+  blocked?(x: number, z: number): boolean;
+  villages: readonly { id: string; x: number; z: number; r: number }[];
+};
+
+export interface WashPlace {
+  village: string;
+  river: string;
+  /** the bank's edge where the landing starts */
+  x: number;
+  z: number;
+  /** the landing points out over the water this way (atan2(dx, dz)) */
+  yaw: number;
+  /** the water surface there, and the ground at the bank */
+  surface: number;
+  bank: number;
+  tint: number;
+}
+
+/** The washing place of each village with a river near enough (one per village). */
+export function washPlaces(env: WashEnv, seed: number): WashPlace[] {
+  const out: WashPlace[] = [];
+  for (const v of env.villages) {
+    // every river sample within reach, nearest first
+    const cand: { r: (typeof env.rivers)[number]; i: number; d: number }[] = [];
+    for (const r of env.rivers) r.pts.forEach((p, i) => {
+      const d = Math.hypot(p.x - v.x, p.z - v.z);
+      if (d <= WASH.maxFromVillage && i > 0 && i < r.pts.length - 1) cand.push({ r, i, d });
+    });
+    cand.sort((a, b) => a.d - b.d);
+    for (const { r, i } of cand.slice(0, WASH.tries)) {
+      const p = r.pts[i]!, q0 = r.pts[i - 1]!, q1 = r.pts[i + 1]!;
+      const tx = q1.x - q0.x, tz = q1.z - q0.z, tl = Math.hypot(tx, tz) || 1;
+      let nx = -tz / tl, nz = tx / tl;
+      // the bank on the village's side
+      if ((v.x - p.x) * nx + (v.z - p.z) * nz < 0) { nx = -nx; nz = -nz; }
+      const half = r.width / 2;
+      const bx = p.x + nx * (half + 0.3), bz = p.z + nz * (half + 0.3);
+      const bank = env.height(bx, bz) - p.surface;
+      if (bank < WASH.bankMin || bank > WASH.bankMax) continue;
+      if (env.bridges.some((b) => Math.hypot(b.x - bx, b.z - bz) < WASH.bridgeClear)) continue;
+      // the line poles and the landing's foot: off roads, worked ground and every keep circle
+      const yaw = Math.atan2(-nx, -nz);
+      const back = [[0, -1.5], [WASH.lineLen / 2, -WASH.lineBack], [-WASH.lineLen / 2, -WASH.lineBack], [0, -WASH.lineBack]] as const;
+      const pts = back.map(([lx, lz]) => partAt({ x: bx, z: bz, yaw }, lx, lz));
+      if (pts.some((q) => env.road(q.x, q.z) || (env.blocked?.(q.x, q.z) ?? false))) continue;
+      if ([...pts, { x: bx, z: bz }].some((q) => env.keep.some((k) => Math.hypot(k.x - q.x, k.z - q.z) < k.r + 1))) continue;
+      // the line's ground must be dry bank, above the water
+      if (pts.some((q) => env.height(q.x, q.z) < p.surface + 0.1)) continue;
+      if (out.some((o) => Math.hypot(o.x - bx, o.z - bz) < 40)) continue;
+      out.push({ village: v.id, river: r.id, x: bx, z: bz, yaw, surface: p.surface, bank: env.height(bx, bz), tint: hash01(seed, strHash(v.id), 77) });
+      break;
     }
   }
   return out;
