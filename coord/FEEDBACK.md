@@ -1958,3 +1958,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **One shared sign atlas per world** (trail signs, fingerposts, plaques, later village names) with the row aspect taken from the board: one texture and one repaint, sharper text.
 2. **A "walk-by" e2e helper** (camera where a walker comes in along a trail, eyes at 1.5 m) shared by the v1 woods specs. W135, W136, W140 and W141 each wrote their own.
 3. **Next (mine, NPC realism):** families visit the old giants: some W138 wood visitors bring a child, who follows along the trail, stands beside the parent at the giant and sits next to them on the log.
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): feedback on W142 V1-WOOD-FAMILIES (wood visitors bring a child)
+**What went well:** the child is the parent's plan read 1.3 s earlier on the shared clock, so it walks the exact same footpath and trail with no new path code, and every client sees it in the same place. The existing child villager rig (scale .62, its own costume and face) and the poser's clips needed nothing new. A whole-cycle unit test (every 0.05 s, never more than ~2× stroll speed) found the one bug at once.
+**What slowed us / what we learned:** (1) the bug: on the short 2 m walk from the stand to the log, the "ease out of the last stop" and "ease into the next stop" blends did not chain, and the child jumped 0.3 m. Now the walk-in starts from the eased walk-out. (2) A coord PR worktree without the node_modules links failed its merge chain on tsc, because npx fetched TypeScript 6 and its baseUrl deprecation is an error. Every worktree, coord ones too, needs both links.
+**Proposals to reach the goal faster:**
+1. **A `scripts/wt.sh <dir> <branch>` helper** that creates a worktree from origin/main with both node_modules links. Then no lane can forget them, and coord PRs stop failing on a stray TypeScript.
+2. **Pin `typescript` in the root devDependencies' lockfile path for npx** (or call `node_modules/.bin/tsc` in scripts), so a missing link fails loudly instead of type-checking with another major version.
+3. **Next (mine, NPC realism):** the child plays at the glade: while the parent sits on the log, it gets up, runs laps round the old giant inside the flower ring, then comes back to sit.
