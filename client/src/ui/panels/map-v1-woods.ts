@@ -5,10 +5,10 @@
  * W128 V1-WOODS-FOUND: a name shows (with a ✓) only once the family has walked into that wood (W127); before, a «?».
  */
 import type { Game } from '@shared/index.ts';
-import { V1_WOODLAND, v1Hearts, v1WoodKnown, v1Woodlands, v1WoodsFoundOn } from '../../render/world2/v1-woodland.ts';
+import { V1_WOODLAND, v1Hearts, v1WoodKnown, v1Woodlands, v1WoodsFoundOn, v1WoodTrails } from '../../render/world2/v1-woodland.ts';
 
 /** For specs (window.__tfMapWoodland). */
-export const mapWoodland = { woods: 0, named: [] as string[], glyphs: 0, labels: 0, draws: 0, found: [] as string[], unknown: 0, shownIds: [] as string[], giants: 0 };
+export const mapWoodland = { woods: 0, named: [] as string[], glyphs: 0, labels: 0, draws: 0, found: [] as string[], unknown: 0, shownIds: [] as string[], giants: 0, trails: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfMapWoodland?: unknown }).__tfMapWoodland = mapWoodland;
 
 /** A tree symbol of about `s` px: a round crown on a short trunk. */
@@ -45,6 +45,7 @@ export function drawV1Woods(
   mapWoodland.unknown = 0;
   mapWoodland.shownIds = [];
   mapWoodland.giants = 0;
+  mapWoodland.trails = 0;
   if (!woods.length) return;
   const cellPx = V1_WOODLAND.gridM * k;
   // a symbol every ~16 px, never denser than one per cell; its size follows the zoom (5..11 px)
@@ -52,6 +53,24 @@ export function drawV1Woods(
   const s = Math.max(5, Math.min(11, cellPx * stride * 0.62));
   const G = V1_WOODLAND.gridM;
   ctx.save();
+  // W134: the trails into the woods — a narrower dash than the footpaths (W118), under the tree symbols
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const t of v1WoodTrails(st)) {
+    if (t.pts.length < 2) continue;
+    ctx.beginPath();
+    ctx.moveTo(X(t.pts[0]!.x), Z(t.pts[0]!.z));
+    for (const q of t.pts) ctx.lineTo(X(q.x), Z(q.z));
+    ctx.setLineDash([3, 3.5]);
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = 'rgba(70,48,26,0.45)';
+    ctx.stroke();
+    ctx.lineWidth = 1.3;
+    ctx.strokeStyle = 'rgba(214,180,128,0.95)';
+    ctx.stroke();
+    mapWoodland.trails++;
+  }
+  ctx.setLineDash([]);
   for (const w of woods) {
     for (const c of w.cells) {
       const i = Math.round((c.x + V1_WOODLAND.half) / G - 0.5), j = Math.round((c.z + V1_WOODLAND.half) / G - 0.5);

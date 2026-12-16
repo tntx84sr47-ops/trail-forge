@@ -6228,3 +6228,10 @@ S-1fae750	S-1fae750	2026-12-16	WORLD	coord/HANDOFF.md:3688	QA lane: a check that
 S-cb9c204	S-cb9c204	2026-12-16	WORLD	coord/HANDOFF.md:3689	LEAD: «Call horse» and other right-column buttons could share one safe-area rule cards can read (a CSS var for the right column's width)
 S-b472937	S-b472937	2026-12-16	WORLD	coord/HANDOFF.md:3689	a tap on the map's giant symbol could walk there (map tap already walks)
 S-1fae750	S-1fae750	2026-12-16	WORLD	coord/HANDOFF.md:3689	QA lane: a check that no fixed card overlaps a visible button at 956x440 |
+S-d9d60e1	S-d9d60e1	2026-12-16	WORLD	coord/HANDOFF.md:3691	carts waiting at a village stack — fan them out
+S-9b76b72	S-9b76b72	2026-12-16	WORLD	coord/HANDOFF.md:3691	tap a cart → «Meadow → Lakeside · 🪵 12 🍞 6»
+S-285ecd8	S-285ecd8	2026-12-16	WORLD	coord/HANDOFF.md:3691	the minimap could show carts too (a dot) — hud owner
+S-31aa3f9	S-31aa3f9	2026-12-16	WORLD	coord/HANDOFF.md:3691	ITEMS: the family's own cart/horse loads on the map |
+S-38fa38d	S-38fa38d	2026-12-16	WORLD	coord/HANDOFF.md:3692	grass and flowers could keep off the trails (trodden.ts reads the path texture; a trail field for the woods' few hundred metres near the trail would do)
+S-fcea447	S-fcea447	2026-12-16	WORLD	coord/HANDOFF.md:3692	wayfarers could walk to the giants on a family outing (shared would need the woods: a seed-only grove plan exists, v1WoodsPlan)
+S-c497901	S-c497901	2026-12-16	WORLD	coord/HANDOFF.md:3692	a signpost where a trail leaves the footpath («→ Дубрава») |
