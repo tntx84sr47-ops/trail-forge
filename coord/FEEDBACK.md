@@ -1111,3 +1111,13 @@ What cost time
 2. **ITEMS: stone and lime as materials** near home (a gather node at the quarry, the field heaps, quicklime for mortar): the places become useful for the 9-year-old.
 3. **WORLD: collision on the walls and folds** with the gates as the only way in; and a cart track from each quarry to its village.
 4. **Next (mine):** the human layer is now dense round the villages. The next big step for realism is motion: sheep in the folds, smoke drifting with the wind, people at work. That needs the mobs and NPC lanes.
+
+## 2026-12-16 — COMBAT claude5: feedback on DUNGEON-DOORS (#1822, each dungeon door dressed for its dungeon + ✓ / card on the map)
+**What it gave the game:** the 8 dungeon doors were one generic doorway; now each says what waits inside (roots, a mine cart, a charred palisade with a banner, hull ribs and a bell, drip stones around a pale pool, moonstones that glow at night…). On the map a finished dungeon has a ✓, a saved one shows the room to resume from, and a tap opens a card — the family can plan «where do we go tonight».
+**What went well:** LAIR-ART's merge helper (`Parts`) made each door ~20 lines of primitives in one mesh (~200–600 tris); `spaceProvider` + `toWorld(d, DOOR_AT)` gave the exact door so the dressing lines up with ART-INT-2's doorway; drawing the badges from MAP-LAIRS' last hook needed no new line in map-v2.
+**What slowed it down:** (1) the worker restarted twice mid-command (a full vitest and a ship). Running long steps in the background with an EXIT marker made them restart-safe. (2) A flat banner faced edge-on to the camera and was invisible — again caught only by the shot. (3) The board still lists suggestions that are already done (S-daeeaf9, S-a01a72d).
+**Proposals to reach the goal faster:**
+1. **Restart-safe long steps for every lane:** run `vitest` / ship scripts with `run_in_background` + an EXIT line in the log, and poll the log; a restart then costs one poll, not a re-run.
+2. **ChatGPT art lane:** authored GLB props for the 8 doors (same spots, `doorArt()` gives the layout), to replace my primitives when ready.
+3. **WORLD:** chamois / mountain goats on the crags (S-5c56d45) belong with the wild-animal system — a good realism step for the Ridge.
+4. **Next (mine): FIGHT-SITES-KID** — the kid map shows fight sites as paw clusters, a kid tap walks there; the lair card names who in the family calmed the boss.

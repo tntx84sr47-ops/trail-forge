@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-15 19:17 | WORLD W107 V1-WAYFARERS: villagers walk the v1 footpaths (#1811) |
 | COMBAT | 2026-12-15 18:48 | COMBAT: feedback on LAIR-COMPASS, claim DUNGEON-DOORS (#1813) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-15 19:11 | LIVEOPS GFX-QUARRY Q4: dry-stone sheep folds by the villages (#1818) |
+| LIVEOPS | 2026-12-15 19:21 | LIVEOPS: feedback on GFX-QUARRY (#1820) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
