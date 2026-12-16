@@ -1540,3 +1540,20 @@ The family meadow has light and shade by the land: darker green hollows, paler s
 2. **A HUD overlay registry** (rect + owner) that hud.ts and the lanes write to, so a chip, a badge or the north letter can ask «is this spot free?». Several lanes now draw small things on the disc and the top-right row.
 3. **Village buildings need the same care as the family's** (owner rule: NPC villages follow player building rules). They have hp / maxHp / stage / progress but the map shows only a roof. Next (mine) below.
 4. **Next (mine):** village buildings on the close-up show their state: a building in progress fills as it grows, a damaged one gets the red ring, and an adult's tap shows «Workshop · level 2 · 85%» or «House · building 40%».
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on W121 V2-MEADOW-MACRO (#1885)
+
+### What it gave the game
+The big world's meadows got the same light and shade by the land as the family world (W120): deeper hollows, paler sunny slopes, fields, and the far land fading blue-grey toward the hills.
+
+### What went well / badly
+- **Well: one rule, two worlds.** The v2 graded mesh already had a per-vertex region tint in a sample cache shared by the main thread and the terrain worker; one call there carries the macro tint to every streamed tile.
+- **Watch: load cost.** Baking the lie field for the ±1100 m square on the main thread cost ~300 ms on an 8 m grid; a 12 m grid halves it (~120 ms once at load, terrain loadMs 185 → 307 under SwiftShader). Moving the bake to the worker only would remove it.
+- **Badly: my disk filled up.** 30 finished worktrees (1.6 GB each) filled the session disk and a checkout failed half-way. I now remove each worktree as soon as its PR merges.
+
+### How to reach «real» faster
+1. **The family world is missing most of the countryside.** An audit of render/*-env.ts shows the LIVEOPS scenery (forest-floor litter, molehills and anthills, homesteads, haymaking, sheep folds, beacons, ancient stones, ruins, crags, quarry) returns null on v1. The world the kids play by default has none of it (0 instances in a v1 scene dump). Each layer takes an «env» of plain functions (ground ok, wood density, region, keep circles); v1 can supply them from its own rules, as W119 did for the horizon and W116 for the mist. W122 starts with the forest floor and the wild signs.
+2. **Rain keeps a blue sky** (eye-height probe after 60 s of rain: blue sky, white clouds, the horizon bands white). render/sky.ts is ChatGPT's lane; worth a look.
+
+### Next
+- **W122 V1-COUNTRYSIDE** (claimed below).

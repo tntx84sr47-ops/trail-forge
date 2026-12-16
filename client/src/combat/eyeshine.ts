@@ -46,7 +46,9 @@ export class Eyeshine {
   private readonly v = new THREE.Vector3();
   private readonly col = new THREE.Color();
   private readonly spiderCol = new THREE.Color(SPIDER.c);
-  private static readonly N = EYE.max * 2 + SPIDER.max;
+  private static readonly N = EYE.max * 2 + SPIDER.max + 72; // + NIGHT-LIFE extras (moths, frog eyes)
+  private readonly extras: number[] = []; // NIGHT-LIFE: x, y, z, r, g, b, size per point
+  private quiet: ((x: number, z: number) => boolean) | null = null;
   private pos = new Float32Array(Eyeshine.N * 3);
   private colr = new Float32Array(Eyeshine.N * 3);
   private size = new Float32Array(Eyeshine.N);
@@ -118,6 +120,17 @@ export class Eyeshine {
     for (const side of [-1, 1]) this.buckets[src].push({ id, x: this.v.x + rx * gap * side, y: this.v.y, z: this.v.z + rz * gap * side, r: this.col.r * a, g: this.col.g * a, b: this.col.b * a, a, s });
   }
 
+  /** NIGHT-LIFE: drop last frame's extra points and set where spiders keep away (camp, villages). */
+  clearExtra(quiet: ((x: number, z: number) => boolean) | null): void {
+    this.extras.length = 0;
+    this.quiet = quiet;
+  }
+
+  /** NIGHT-LIFE: one more additive point this frame (a moth, a frog's eye); colour already scaled by brightness. */
+  extra(x: number, y: number, z: number, r: number, g: number, b: number, size: number): void {
+    if (this.extras.length < 72 * 7) this.extras.push(x, y, z, r, g, b, size);
+  }
+
   /** Creatures whose eyes shine this frame (the minimap's watching dots), blinks ignored. */
   watchers(): readonly Watcher[] {
     return this.seen.boss.length ? [...this.seen.boss, ...this.seen.mob] : this.seen.mob;
@@ -149,6 +162,7 @@ export class Eyeshine {
       for (const p of this.sparks) {
         const gy = this.heightAt(p.x, p.z);
         if (gy < wl + 0.05 || gy > snow) continue; // no spiders on water or snow
+        if (this.quiet?.(p.x, p.z)) continue; // NIGHT-LIFE: none in camp / village light
         this.pos.set([p.x, gy + 0.35, p.z], n * 3); // up the grass stems (the game's grass would hide them at the soil)
         const c = this.spiderCol;
         const k = Math.min(1.8, p.a * 1.8); // a mirror-bright pin-point: over-driven, the additive blend clips it white-teal
@@ -158,6 +172,13 @@ export class Eyeshine {
         n++;
         spiders++;
       }
+    }
+    const E = this.extras;
+    for (let i = 0; i + 6 < E.length && n < Eyeshine.N; i += 7) {
+      this.pos.set([E[i], E[i + 1], E[i + 2]], n * 3);
+      this.colr.set([E[i + 3], E[i + 4], E[i + 5]], n * 3);
+      this.size[n] = E[i + 6];
+      n++;
     }
     const geo = this.points.geometry;
     geo.setDrawRange(0, n);

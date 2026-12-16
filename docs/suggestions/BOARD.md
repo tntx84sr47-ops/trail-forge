@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6099** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4684** distinct after merging repeats (`map.tsv`)
+- **6114** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4689** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 86
-- next (P0) 0 · open 4262 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4267 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,8 +17,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 02:00 | WORLD: FEEDBACK on MAP-REAL-21, claim MAP-REAL-22 (#1883) |
-| COMBAT | 2026-12-16 01:58 | COMBAT: feedback on NIGHT-EYES, claim NIGHT-LIFE (#1882) |
+| WORLD | 2026-12-16 02:21 | WORLD W121 V2-MEADOW-MACRO: the lie of the land paints the v2 meadows too (#1885) |
+| COMBAT | 2026-12-16 02:26 | COMBAT: NIGHT-LIFE — moths round the lights, frogs' eyes at the water edge (#1886) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-16 02:15 | LIVEOPS: GFX-FAMILY-LAND F2 hay meadows, woodcraft and sheep folds on the family v1 world  |
 | Grok/Cursor | none in last 400 |  |
@@ -40,7 +40,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (25)
+### LEAD (24)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6e684cf | P1 | 12 | LEAD | open | 4 | 2026-12-15 | LEAD: own lead-g3-perf-budget (red on main) |
@@ -67,7 +67,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-0bede76 | P1 | 7 | LEAD | open | 2 | 2026-12-16 | the kids could «tidy» a steading's yard and plant a garden (a family project) |
 | S-4575edd | P1 | 7 | LEAD | open | 2 | 2026-12-16 | VoiceOver label for the talk line (iPhone) |
-| S-6cdcf25 | P1 | 7 | LEAD | open | 2 | 2026-12-16 | a wayfarer could greet the toddler by name (kid mode) |
 
 ### WORLD (13)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -86,9 +85,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
 
-### COMBAT (2)
+### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-7cfedee | P1 | 8 | COMBAT | open | 3 | 2026-12-16 | a kid 'night walk' card: count frogs, moths, spider sparkles (calm) |
 | S-9a08a6f | P1 | 8 | COMBAT | open | 3 | 2026-12-16 | a family «calm book» page listing every boss and who calmed it |
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 134 | 1937 |
-| WORLD | 13 | 48 | 587 |
-| COMBAT | 2 | 16 | 272 |
+| LEAD | 24 | 135 | 1939 |
+| WORLD | 13 | 45 | 590 |
+| COMBAT | 3 | 16 | 272 |
 | ITEMS | 13 | 29 | 448 |
-| ART | 4 | 6 | 300 |
-| AUDIO | 0 | 2 | 62 |
+| ART | 4 | 7 | 300 |
+| AUDIO | 0 | 3 | 62 |
 | LIVEOPS | 1 | 2 | 56 |
 | Grok | 2 | 3 | 169 |

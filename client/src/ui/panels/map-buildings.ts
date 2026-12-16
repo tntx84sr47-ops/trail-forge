@@ -9,19 +9,53 @@ import { BUILDABLES, type BuildMat } from '@shared/data.ts';
 import { hpOf, maxHp } from '@shared/building.ts';
 import type { PlacedBuild } from '@shared/types.ts';
 
-export interface MapBuilding { type: string; x: number; z: number; rot: number; stage: string }
+export interface MapBuilding {
+  type: string; x: number; z: number; rot: number; stage: string;
+  /** MAP-REAL-22: the village building's own state (VillageBuilding), all optional so plain plans still draw. */
+  id?: string; level?: number; hp?: number; maxHp?: number; progress?: number; landmark?: boolean;
+}
 
 const ROOF: Record<string, string> = {
   house: '#b5643a', workshop: '#a0603a', forge: '#6e5a4a', market: '#c58a3a', warehouse: '#8a6a4a',
   hall: '#9a4a32', tower: '#7d7466', well: '#6fa8c8', hearth: '#d0662a', shrine: '#c9b27a',
 };
 const ROUND = new Set(['well', 'hearth', 'tower']);
-export const mapBuildingsStats = { drawn: 0, building: 0 };
+const STAGES = ['plan', 'foundation', 'frame', 'walls', 'roof'];
+const DAMAGED = 0.4;
+export interface VillageHit { id: string; px: number; py: number; r: number }
+export const mapBuildingsStats = { drawn: 0, building: 0, damaged: 0, landmarks: 0, hits: [] as VillageHit[] };
 
-/** Returns the number of footprints drawn. */
+/** MAP-REAL-22: how far a village building is built, 0..1 over all five stages (each stage's progress runs 0..1). */
+export function buildFraction(b: MapBuilding): number {
+  if (b.stage === 'done') return 1;
+  const i = Math.max(0, STAGES.indexOf(b.stage));
+  return Math.max(0, Math.min(1, (i + Math.max(0, Math.min(1, b.progress ?? 0))) / STAGES.length));
+}
+/** MAP-REAL-22: a finished village building below 40 % of its strength (a landmark heals, it is never «damaged»). */
+export function villageDamaged(b: MapBuilding): boolean {
+  return b.stage === 'done' && !b.landmark && !!b.maxHp && (b.hp ?? b.maxHp) / b.maxHp < DAMAGED;
+}
+/** MAP-REAL-22: the card under a tapped village building — «Workshop · level 2 · 85%» or «House · building 40%». */
+export function villageCardText(b: MapBuilding, name: string, w: { level: string; building: string; repair: string; kept: string }): string {
+  if (b.stage !== 'done') return `${name} · ${w.building} ${Math.round(buildFraction(b) * 100)}%`;
+  const pct = b.maxHp ? Math.round((100 * Math.max(0, Math.min(b.maxHp, b.hp ?? b.maxHp))) / b.maxHp) : 100;
+  return `${name} · ${w.level} ${b.level ?? 1} · ${pct}%${villageDamaged(b) ? ` · ${w.repair}` : ''}${b.landmark ? ` · ${w.kept}` : ''}`;
+}
+/** Every footprint key the static map layer must redraw on: stage steps, progress tenths, damage, level. */
+export function villageStateKey(list: readonly MapBuilding[]): string {
+  let h = 0;
+  for (const b of list) h = (h * 31 + STAGES.indexOf(b.stage) * 7 + Math.floor(buildFraction(b) * 10) * 3 + (villageDamaged(b) ? 11 : 0) + (b.level ?? 1)) | 0;
+  return `${list.length}.${h >>> 0}`;
+}
+
+/** Returns the number of footprints drawn. MAP-REAL-22: a building in progress fills from the middle as it grows, a damaged
+ *  one gets a red ring, a landmark a gold double edge; tap targets go to mapBuildingsStats.hits. */
 export function drawBuildings(ctx: CanvasRenderingContext2D, list: readonly MapBuilding[], X: (x: number) => number, Z: (z: number) => number, k: number): number {
   let n = 0;
   let wip = 0;
+  let dmg = 0;
+  let keep = 0;
+  const hits: VillageHit[] = [];
   ctx.save();
   ctx.lineJoin = 'round';
   for (const b of list) {
@@ -30,18 +64,21 @@ export function drawBuildings(ctx: CanvasRenderingContext2D, list: readonly MapB
     const r = Math.max(2, r0 * k); // px; never smaller than a dot
     const x = X(b.x), y = Z(b.z);
     const done = b.stage === 'done';
-    ctx.beginPath();
-    if (ROUND.has(b.type)) ctx.arc(x, y, r, 0, Math.PI * 2);
-    else {
-      const h = r * 0.88; // a square inside the solid circle, turned like the 3D building
-      const c = Math.cos(b.rot), s = Math.sin(b.rot);
-      ([[-h, -h], [h, -h], [h, h], [-h, h]] as const).forEach(([u, v], i) => {
-        const px = x + u * c + v * s, py = y - u * s + v * c;
-        if (i) ctx.lineTo(px, py);
-        else ctx.moveTo(px, py);
-      });
-      ctx.closePath();
-    }
+    const shape = (s: number) => {
+      ctx.beginPath();
+      if (ROUND.has(b.type)) ctx.arc(x, y, r * s, 0, Math.PI * 2);
+      else {
+        const h = r * 0.88 * s; // a square inside the solid circle, turned like the 3D building
+        const c = Math.cos(b.rot), sn = Math.sin(b.rot);
+        ([[-h, -h], [h, -h], [h, h], [-h, h]] as const).forEach(([u, v], i) => {
+          const px = x + u * c + v * sn, py = y - u * sn + v * c;
+          if (i) ctx.lineTo(px, py);
+          else ctx.moveTo(px, py);
+        });
+        ctx.closePath();
+      }
+    };
+    shape(1);
     if (done) {
       ctx.fillStyle = ROOF[b.type] ?? '#a2552e';
       ctx.fill();
@@ -49,6 +86,21 @@ export function drawBuildings(ctx: CanvasRenderingContext2D, list: readonly MapB
       ctx.lineWidth = 1;
       ctx.setLineDash([]);
       ctx.stroke();
+      if (b.landmark && r > 4) { // kept by the world: a thin gold edge just inside
+        keep++;
+        shape(0.78);
+        ctx.strokeStyle = 'rgba(232,190,90,.95)';
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+      }
+      if (villageDamaged(b)) {
+        dmg++;
+        ctx.strokeStyle = 'rgba(192,57,43,.85)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(x, y, r * 1.25 + 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
     } else {
       ctx.fillStyle = 'rgba(241,226,192,.55)';
       ctx.fill();
@@ -57,14 +109,37 @@ export function drawBuildings(ctx: CanvasRenderingContext2D, list: readonly MapB
       ctx.setLineDash([2, 2]);
       ctx.stroke();
       ctx.setLineDash([]);
+      const f = buildFraction(b);
+      if (f > 0.02 && r > 3) { // what is built so far, growing from the middle (area ∝ progress)
+        shape(Math.sqrt(f) * 0.92);
+        ctx.fillStyle = ROOF[b.type] ?? '#a2552e';
+        ctx.globalAlpha = 0.8;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
       wip++;
     }
+    if (b.id) hits.push({ id: b.id, px: x, py: y, r: Math.max(8, r * 1.1) });
     n++;
   }
   ctx.restore();
   mapBuildingsStats.drawn = n;
   mapBuildingsStats.building = wip;
+  mapBuildingsStats.damaged = dmg;
+  mapBuildingsStats.landmarks = keep;
+  mapBuildingsStats.hits = hits;
   return n;
+}
+
+/** MAP-REAL-22: the village building under a tap (nearest centre inside its target), or null. */
+export function villageAtTap(hits: readonly VillageHit[], px: number, py: number): VillageHit | null {
+  let best: VillageHit | null = null;
+  let bd = Infinity;
+  for (const h of hits) {
+    const d = Math.hypot(px - h.px, py - h.py);
+    if (d <= h.r && d < bd) { bd = d; best = h; }
+  }
+  return best;
 }
 
 if (typeof window !== 'undefined') (window as unknown as { __tfMapBuildings?: unknown }).__tfMapBuildings = mapBuildingsStats;

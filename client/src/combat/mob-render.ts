@@ -39,6 +39,7 @@ import { kickFx, kickStats } from './kick-fx'; // SURFACE-KICK
 import { BreathFx } from './breath-fx'; // BEAST-BREATH
 import { creatureShadows } from './creature-shadows'; // CREATURE-SHADOWS
 import { eyeshineLayer } from './eyeshine'; // EYESHINE
+import { nightLife } from './night-life'; // NIGHT-LIFE
 import { muzzleOf } from '@shared/combat/beast-breath.ts';
 import { KickBudget, RUN_KICK, runKickOf } from '@shared/combat/surface-kick.ts';
 /** S-eb13f78: quiet — a light shaft on grass, not a footstep. */
@@ -219,6 +220,7 @@ export class MobRender {
     this.motion.tick(dt);
     this.breath.sweep(); // BEAST-BREATH
     creatureShadows.flush(); // CREATURE-SHADOWS
+    nightLife.frame(state, cam, dt, this.heightAt); // NIGHT-LIFE: moths, frog eyes, quiet camp
     eyeshineLayer.flush(); // EYESHINE
     combatFeel.tick(dt);
     calmMarks().update(dt, cam);

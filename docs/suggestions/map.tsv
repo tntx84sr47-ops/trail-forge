@@ -93,6 +93,7 @@ S-021b950	P1	8	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a tap on the brook/
 S-3028fcd	P1	8	work	WORLD	open		3	2026-12-16	2026-12-16	WORLD	tap the 🔧 chip → open the map at ×8 on the worn piece	1ac51cc49 WORLD MAP-REAL-21: the minimap's repair chip opens the map on the worn piece (#1	player phone x3 recent		coord/HANDOFF.md:3598 coord/HANDOFF.md:3599 coord/HANDOFF.md:3600
 S-327fa86	P1	8	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	the kid lair label could show the calmer's colour dot		player family x3 recent		coord/HANDOFF.md:3593 coord/HANDOFF.md:3594 coord/HANDOFF.md:3595
 S-6dd6f20	P1	8	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	a quest «the stone that hums» for the 9-year-old: touch the circle's entrance stone at dusk → a soft chime and a star-map clue		player family phone recent		coord/HANDOFF.md:3625
+S-7cfedee	P1	8	work	COMBAT	open		3	2026-12-16	2026-12-16	COMBAT	a kid 'night walk' card: count frogs, moths, spider sparkles (calm)		player family x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
 S-9a08a6f	P1	8	work	COMBAT	open		3	2026-12-16	2026-12-16	COMBAT	a family «calm book» page listing every boss and who calmed it		player family x3 recent		coord/HANDOFF.md:3593 coord/HANDOFF.md:3594 coord/HANDOFF.md:3595
 S-bc69497	P1	8	work	WORLD	open		3	2026-12-16	2026-12-16	COMBAT	eyeshine on the night minimap as 'something watches' dots for kid mode		player family x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-c3b206f	P1	8	work	LEAD	open		3	2026-12-16	2026-12-16	WORLD	LEAD/hud owner: the minimap range could shrink to ~90 m at home so the camp reads piece by piece		player owner x3 recent		coord/HANDOFF.md:3598 coord/HANDOFF.md:3599 coord/HANDOFF.md:3600
@@ -213,7 +214,7 @@ S-4f65d99	-	8	work	LIVEOPS	done	LIVEOPS	1	2026-12-03	2026-12-03	Claude	a red dep
 S-f0a64b6	-	8	work	WORLD	done		1	2026-12-03	2026-12-03	ChatGPT	review T-26 terrain integration, old save compatibility and phone performance before adoption		player bug/save phone	T-26 absorbed by T-36: world v2 adopted (default for new worlds, v1 saves stay v1); phone perf gated by W23 draw budget	coord/HANDOFF.md:39
 S-0bede76	P1	7	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	the kids could «tidy» a steading's yard and plant a garden (a family project)		player family x2 recent		coord/HANDOFF.md:3632 coord/HANDOFF.md:3633
 S-4575edd	P1	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	VoiceOver label for the talk line (iPhone)		player phone x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
-S-6cdcf25	P1	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	a wayfarer could greet the toddler by name (kid mode)		player family x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
+S-6cdcf25	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	a wayfarer could greet the toddler by name (kid mode)		player family x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
 S-7cf2494	P2	7	work	COMBAT	open		2	2026-12-16	2026-12-16	COMBAT	a 'count the spiders' kid mini-goal (calm, no capture)		player family x2 recent		coord/HANDOFF.md:3637 coord/HANDOFF.md:3643
 S-86c172a	P2	7	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	bake the lie field in the worker only and post it back, to save the ~120 ms on the main thread		player bug/save recent		coord/HANDOFF.md:3650
 S-8896c90	P2	7	work	ITEMS	open		2	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «check the trap» at a weir for a fish once a day (a family chore for the 9-year-old)		player family x2 recent		coord/HANDOFF.md:3604 coord/HANDOFF.md:3605
@@ -468,9 +469,12 @@ S-1a25a66	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	COMBAT	kid map: a burnt 
 S-1f0b895	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	toddler: the barrow is a «sleeping giant's hill» with a bedtime story line		player family recent		coord/HANDOFF.md:3625
 S-30a311f	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	horses' eyes shine blue-green when you call them at night		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-3722b21	P2	6	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «milk/cheese at the shieling» as a family daily		player family recent		coord/HANDOFF.md:3608
+S-3c59b75	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	bats swoop through the moth cloud at dusk		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
 S-55607e0	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	kids could find a carved spiral on one stone of each circle		player family recent		coord/HANDOFF.md:3625
 S-6401065	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	a lit torch/campfire as extra light sources (not just the camera lantern)		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-652356f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: v1 paths could lead past the stone circle (a «walk to the old stones» for the kids)		player family recent		coord/HANDOFF.md:3645
+S-7155363	P2	6	work	ART	open		3	2026-12-16	2026-12-16	COMBAT	frogs on lily pads in GFX-PONDS ponds (LIVEOPS hook)		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
+S-7747b0c	P2	6	work	AUDIO	open		3	2026-12-16	2026-12-16	COMBAT	a soft frog croak chorus near the shore at night (realistic recorded CC0 only, AUDIO lane)		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
 S-8191f1d	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the family map could mark the ponds and old stones once found		player family recent		coord/HANDOFF.md:3645
 S-9c0a2e0	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	glints blink (a short dark gap every few s)		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-9f7041a	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	the toddler can feed the ducks (bread crumbs → the ducks paddle over)		player family recent		coord/HANDOFF.md:3640
@@ -478,6 +482,7 @@ S-a02776f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD/physics: g
 S-a1b607d	P2	6	work	ITEMS	open		3	2026-12-16	2026-12-16	WORLD	the same chip for village storage needing repair (NPC villages follow player rules) |		player x3 recent		coord/HANDOFF.md:3598 coord/HANDOFF.md:3599 coord/HANDOFF.md:3600
 S-aebe1f5	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	QUESTS: «light the beacon» — the family carries a torch up at dusk and the beacon lights for that night (beaconLit + a per-world override)		player family recent		coord/HANDOFF.md:3621
 S-b6fa93c	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	MAP-REAL (map lane): draw the brook and its ponds on the family map (v1BrooksOf(state) is pure and shared)		player family recent		coord/HANDOFF.md:3581
+S-bd603a3	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	moths bump the hero's lantern glass (a tiny tick, same rule)		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
 S-d206ebd	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a soft brook murmur near it (a real recording, owner rule)		player owner recent		coord/HANDOFF.md:3581
 S-dc9ba54	P2	6	work	ART	open		1	2026-12-16	2026-12-16	WORLD	ChatGPT ART: softer, paler, finer bunchgrass tufts in the family meadow		player family recent		coord/HANDOFF.md:3644
 S-e206016	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	the toddler could «help» stack the hay cocks		player family recent		coord/HANDOFF.md:3649
@@ -539,11 +544,11 @@ S-410c464	P2	6	work	WORLD	open		3	2026-12-14	2026-12-14	WORLD	zoomed map (2×) c
 S-41b903a	P2	6	work	WORLD	open		3	2026-12-14	2026-12-14	COMBAT	lair mark on the minimap within range		player x3 recent		coord/HANDOFF.md:3334 coord/HANDOFF.md:3336 coord/HANDOFF.md:3337
 S-42659b4	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	sled for the toddler on snow slopes with its own runner tracks		player family recent		coord/HANDOFF.md:3409
 S-43577f1	P2	6	work	LEAD	open		3	2026-12-14	2026-12-14	WORLD	NPC villagers leave prints in village snow / mud		player x3 recent		coord/HANDOFF.md:3399 coord/HANDOFF.md:3401 coord/HANDOFF.md:3405
-S-46b2e02	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	show the scale bar in toddler mode as footsteps («~ 1 min walk») instead of metres		player family recent		coord/HANDOFF.md:3369
-S-478c3c0	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	The v2 map could draw a mill glyph at the site (map owner)		player owner recent		coord/HANDOFF.md:3412
-S-567da29	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	a village-coloured cloth tag on the crate (from → to) so a family sees which route a pack is for		player family recent		coord/HANDOFF.md:3361
-S-5d19c59	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	a soft «sniff» hint on the minimap edge toward the animal once tracks were read (W54 edge-arrow pattern)		player ux recent		coord/HANDOFF.md:3419
-S-615c16c	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	scale bar on the v1 family map too		player family recent		coord/HANDOFF.md:3367
+S-46b2e02	P3	6	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	show the scale bar in toddler mode as footsteps («~ 1 min walk») instead of metres		player family recent		coord/HANDOFF.md:3369
+S-478c3c0	P3	6	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	The v2 map could draw a mill glyph at the site (map owner)		player owner recent		coord/HANDOFF.md:3412
+S-567da29	P3	6	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	a village-coloured cloth tag on the crate (from → to) so a family sees which route a pack is for		player family recent		coord/HANDOFF.md:3361
+S-5d19c59	P3	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	a soft «sniff» hint on the minimap edge toward the animal once tracks were read (W54 edge-arrow pattern)		player ux recent		coord/HANDOFF.md:3419
+S-615c16c	P3	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	scale bar on the v1 family map too		player family recent		coord/HANDOFF.md:3367
 S-6d4848c	P3	6	work	LEAD	open		3	2026-12-14	2026-12-14	COMBAT	fx/action-fx.ts + main.ts projections: updateMatrixWorld before project (LEAD/Grok)		player x3 recent		coord/HANDOFF.md:3334 coord/HANDOFF.md:3336 coord/HANDOFF.md:3337
 S-8016f02	P3	6	work	LEAD	open		3	2026-12-14	2026-12-14	COMBAT	Squall's swirl could follow state.wind direction and strength		player x3 recent		coord/HANDOFF.md:3374 coord/HANDOFF.md:3376 coord/HANDOFF.md:3381
 S-872ed18	P3	6	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	The sky dome could take a faint glow toward the ridge at the same moment (sky.ts owner)		player owner recent		coord/HANDOFF.md:3389
