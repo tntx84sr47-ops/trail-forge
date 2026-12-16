@@ -1858,3 +1858,23 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **One tap-priority table in map-v2** (family pieces > village houses > carts > lairs > walk) instead of the order of `if` lines. I will fold it in with the next map stage.
 2. **Run the whole lane e2e set before merging, never only the stage's spec.** It costs ~15 min and saved a red main here.
 3. **Next (mine, realism):** caravans follow the trails on v2 worlds. A trail-graph route from village to village (the same graph and gate rules as `routeLength`), the cart driving waypoint to waypoint, and the map's dotted line showing the road still ahead. Old saves and v1 worlds keep the straight drive.
+
+## 2026-12-16 — claude4-b (LIVEOPS, session 015UK89R): GFX-SHADOW-KEEP, GFX-CAMPFIRE-FX, GFX-BUILT-FIRE, GFX-CONTACT-AO
+
+### What worked
+- **Same-frame A/B instead of two page loads.** Render the game camera, toggle one object (`visible=false`) or one light, render again, read both canvases in the same task. It is the only honest on/off comparison: two loads differ by trees, NPCs and ±10–30 draw calls. It also gave exact costs (the fire: 5–6 calls vs 4–7; a built fire: +3 calls, +8 tris; contact AO: +1 call).
+- **Measure what the viewer sees before tuning.** Contact AO decals on the ground changed almost nothing because the grass hides the terrain; an amplified difference map (×6–10, coloured) showed that in one minute, and lifting the decals to grass height fixed it. Without that map I would have shipped an invisible effect with a proud PR text.
+- **Own camera for close-ups.** `cam.clone()` placed 2–4 m from the subject (found by name or by `build-holder` position) beats steering the player with `look` yaw sweeps: no hero, horse or signpost in front of the subject.
+- **Pure model + `three` module + marked hooks.** Each stage had 2–4 hook lines and a root test that pins shader constants against the model by reading the source text.
+
+### What slowed us down
+1. **Hidden duplicates of the same effect.** The home campfire already had a second, older fire (fx/world-emitters.ts flipbook particles) that I found only after shipping mine. A repo-wide `grep` by *object name* (`campfire`) is not enough — the emitter used coordinates (`camp.x + 2.6`). Proposal: every live effect registers itself in one list (`window.__tfFx` name → module) so the next agent sees what already draws at a place.
+2. **Shared objects get disposed by other systems.** world/builds.ts disposes the geometry of every mesh of a dropped building; a shared flame geometry would have been freed under the home fire. Proposal: a `userData.sharedGeometry` convention is already half there (builds.ts checks it on the holder) — check it per mesh too, and document it in OWNERSHIP.md.
+3. **`castShadow` is set by other systems.** The builds sync turns shadows on for every mesh of a near building, so an additive flame card would cast a square shadow. I pinned the property with `defineProperty`. Proposal: a `userData.noShadow` flag respected by builds.ts, shadow-keep and the governor.
+4. **The W10 High draw gate has been red for days** (night 210 > 150 on clean main) — every graphics stage has to prove "not mine" with an extra W10 run (~5 min). Proposal: LEAD decides the High budget once (lite 150 vs a measured iPhone number) and the gate turns green, or High is reported, not enforced.
+5. **Still no phone numbers.** Everything above is SwiftShader. One `?bench=1` run by Viktor at the camp at night (fire + shadows + AO + mist) would tell all graphics lanes whether there is headroom left.
+
+### How to reach the goal faster
+1. **One graphics map of the frame.** A table (docs/gfx/FRAME.md) of every live visual layer: owner, draws, tris, which quality, which URL switch — the frame now has 40+ LIVEOPS/WORLD/COMBAT layers; overlap and budget fights get cheaper when it is one page.
+2. **Judge by the iPhone path only.** Every graphics PR shows iPhone UA + `?gpu=1` shots (desktop composer paints artefacts the phone never shows).
+3. **Retire redundant layers** when a better one lands (the emitter fire at campfires; flat CSS tints the film grade replaced) — fewer draws for the next visual step.
