@@ -47,6 +47,7 @@ import { cartRoadKeys, CART_WEATHER, cartCrossings, ROAD_PACE, roadAhead, roadLe
 import { crossingText } from '@shared/world/cart-crossings.ts'; // MAP-REAL-28
 import type { CaravanState } from '@shared/villages/types.ts';
 import { etaText } from './map-life'; // MAP-REAL-27
+import { mudColours, puddleSpots, roadWet, wetLevel } from './map-road-wet'; // MAP-REAL-32
 import { firstMapTap } from './map-taps'; // MAP-REAL-30
 import { bridgeAtTap, bridgeCardText, drawBridges, noteBridges, type BridgeHit, type MapBridge } from './map-bridges'; // MAP-REAL-29
 import { caravanAtTap, caravanCardText, drawCaravans, drawPeople, mapLifeStats } from './map-life'; // MAP-REAL-24 (-25: cart cards)
@@ -715,18 +716,27 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
     const carts = g.state.worldV === 2 ? cartRoadKeys(g.state.villages) : new Set<string>(); // MAP-REAL-31: the stretches village carts drive
     let cartN = 0;
+    let puddleN = 0;
+    const wetNow = g.state.worldV === 2 ? wetLevel(roadWet.w) : 0;
     for (const r of w.roads) {
       if (carts.has(r.id) && !r.gate && r.surface !== 'boardwalk' && r.surface !== 'stone_steps') {
         // a beaten cart road: a broad worn band with two darker wheel ruts along its edges
+        const mud = mudColours(wetNow); // MAP-REAL-32: rain turns the cart roads to mud
         ctx.lineCap = 'round';
-        ctx.strokeStyle = 'rgba(112,82,46,.85)';
+        ctx.strokeStyle = mud.band;
         ctx.lineWidth = Math.max(4, 3.4 * k);
         ctx.beginPath();
         r.pts.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Z(p.z)) : ctx.moveTo(X(p.x), Z(p.z))));
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(214,184,132,.95)';
+        ctx.strokeStyle = mud.top;
         ctx.lineWidth = Math.max(2, 3.4 * k * 0.55);
         ctx.stroke();
+        const glints = puddleSpots(r.pts.map((p) => ({ x: X(p.x), y: Z(p.z) })), wetNow, Math.max(14, 9 * k));
+        if (glints.length) {
+          ctx.fillStyle = 'rgba(196,224,240,.9)';
+          for (const q of glints) ctx.fillRect(q.x - 1, q.y - 0.7, Math.max(2, 0.9 * k), Math.max(1.4, 0.5 * k));
+          puddleN += glints.length;
+        }
         cartN++;
         continue;
       }
@@ -743,6 +753,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     bridgeHits = zoom >= 4 ? drawBridges(ctx, bridgeList, X, Z, k, side) : [];
     canvas.dataset.bridges = String(bridgeHits.length);
     canvas.dataset.cartRoads = String(cartN);
+    canvas.dataset.roadWet = `${wetNow},${puddleN}`; // MAP-REAL-32
     drawScaleBar(ctx, side, k, !!g.state.childMode); // MAP-REAL-5 (+6: above a child's goal button)
     mapLegend.shown = false;
     if (relief && !opts.toddler?.()) drawMapLegend(ctx, side, mapFieldsStats.drawn > 0, { light: !!lm.light, mangroves: lm.mangroves.length > 0, gardens: mapHomesStats.drawn > 0, cartRoads: cartN > 0 }); // MAP-REAL-7 (a toddler cannot read it; +11 fields)
@@ -1060,7 +1071,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.cx = canvas.dataset.cz = '0';
     const st = g.state;
     const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
-    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}|${homesKey(st)}|z${zoom}${zoom >= 4 ? `b${villageStateKey(st.villages.flatMap((v) => v.buildings))}` : ''}${zoom >= 4 && closeView ? `@${closeView.cx},${closeView.cz}` : ''}${zoom >= 4 ? `|pb${buildsKey(st.builds ?? [])}` : ''}`; // MAP-REAL-13: + village growth (homestead lots) // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
+    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}|${homesKey(st)}|z${zoom}${zoom >= 4 ? `b${villageStateKey(st.villages.flatMap((v) => v.buildings))}` : ''}${zoom >= 4 && closeView ? `@${closeView.cx},${closeView.cz}` : ''}${zoom >= 4 ? `|pb${buildsKey(st.builds ?? [])}` : ''}|wet${st.worldV === 2 ? wetLevel(roadWet.w) : 0}`; // MAP-REAL-13: + village growth (homestead lots) // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
     if (key !== baseKey) {
       const s0 = performance.now();
       drawStatic(g, w, geo, found);
@@ -1500,6 +1511,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (left !== null) text += ` · ${etaText(left, (cs.horse ? 3.2 : 2.2) * ROAD_PACE * (CART_WEATHER[st.weather] ?? 1), getLocale() === 'ru')}`;
     const at = cartCrossings(cs, st.villages.find((v) => v.id === cs.fromId), st.villages.find((v) => v.id === cs.toId), st.worldV === 2).now; // MAP-REAL-28
     if (at) text += ` · ${crossingText(at.kind, getLocale() === 'ru')}`;
+    else if (left !== null && wetLevel(roadWet.w) >= 2) text += ` · ${L('грязь на дороге', 'muddy road')}`; // MAP-REAL-32
     canvas.dataset.caravanCardText = text;
     ctx.save();
     ctx.font = `700 ${Math.max(12, Math.round(side / 34))}px system-ui`;
