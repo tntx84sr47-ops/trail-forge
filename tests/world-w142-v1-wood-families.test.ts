@@ -10,7 +10,7 @@ import { travellerAt, travellerWhen, type TravellerPlan } from '../shared/world/
 import { noteV1Tree, resetV1Trees } from '../client/src/render/world2/v1-countryside-env.ts';
 import { v1Hearts, v1Woodlands } from '../client/src/render/world2/v1-woodland.ts';
 import { v1Glades } from '../client/src/render/world2/v1-giant-glade.ts';
-import { V1_KIDS, v1WoodVisitorPlans, visitorAway, visitorHasKid, visitorKidAt } from '../client/src/render/world2/v1-wood-visitors.ts';
+import { V1_KIDS, V1_VISITORS, v1WoodVisitorPlans, visitorAway, visitorHasKid, visitorKidAt } from '../client/src/render/world2/v1-wood-visitors.ts';
 
 const st = createGame({ seed: 42, worldV: 1 } as never).state;
 afterEach(() => { resetV1Trees(st); v1Hearts.length = 0; });
@@ -51,7 +51,8 @@ describe('W142 v1 wood families', () => {
     expect(kw.clip).toBe('walk');
     expect(Math.hypot(kw.x - back.x, kw.z - back.z)).toBeLessThan(1e-9);
     // sitting: on the log, logM along it from the parent, facing the giant like them, lifted to the log's top
-    const ts = travellerWhen(plan, 'sit', 'glade:')!;
+    // early in the sit (W143: later the child gets up to play round the giant)
+    const ts = travellerWhen(plan, 'sit', 'glade:')! - V1_VISITORS.sitS / 2 + V1_KIDS.lagS + 3;
     const par = travellerAt(plan, ts), ks = visitorKidAt(plan, ts)!;
     expect(ks.clip).toBe('sit');
     expect(Math.hypot(ks.x - par.x, ks.z - par.z)).toBeCloseTo(V1_KIDS.logM, 6);
@@ -62,7 +63,7 @@ describe('W142 v1 wood families', () => {
     const tg = travellerWhen(plan, 'idle', 'giant:')!;
     const pg = travellerAt(plan, tg), kg = visitorKidAt(plan, tg)!;
     expect(Math.hypot(kg.x - pg.x, kg.z - pg.z)).toBeCloseTo(V1_KIDS.besideM, 6);
-    // over the whole cycle: never a jump (a stroll is 1 m/s; easing at most ~2×), hidden only while the plan is at home
+    // over the whole cycle: never a jump (a stroll is 1 m/s, easing at most ~2×; W143: the play runs at 2.4 m/s), hidden only while the plan is at home
     let prev: { x: number; z: number } | null = null, hidden = 0;
     const dt = 0.05;
     for (let t = 0; t < plan.cycle; t += dt) {
@@ -73,7 +74,7 @@ describe('W142 v1 wood families', () => {
         prev = null;
         continue;
       }
-      if (prev) expect(Math.hypot(k.x - prev.x, k.z - prev.z)).toBeLessThan(2.2 * dt + 1e-6);
+      if (prev) expect(Math.hypot(k.x - prev.x, k.z - prev.z)).toBeLessThan(2.6 * dt + 1e-6);
       prev = k;
     }
     expect(hidden * dt).toBeGreaterThan(100); // home a while (homeS)

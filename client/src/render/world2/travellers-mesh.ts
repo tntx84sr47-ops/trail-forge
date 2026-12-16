@@ -23,7 +23,7 @@ import { v1TravellerPlans } from '@shared/world/travellers.ts'; // W107 V1-WAYFA
 import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
 import type { TravellerPlan } from '@shared/world/travellers.ts';
 import { animationGround } from '../../actors/grounding';
-import { v1WoodVisitorPlans, visitorAway, visitorGiant, visitorHasKid, visitorKidAt } from './v1-wood-visitors'; // W138 (W142: their children)
+import { v1WoodVisitorPlans, visitorAway, visitorGiant, visitorHasKid, visitorKidAt, type KidPose } from './v1-wood-visitors'; // W138 (W142: their children)
 
 /** WQ4 A4: the traveller you are talking to turns to you (only while standing) until this clock (performance.now ms). */
 export const travellerFace: { id: string | null; until: number } = { id: null, until: 0 };
@@ -67,7 +67,7 @@ export class TravellerView {
     /** W142: the visitors' children (how many visitors bring one, how many are drawn now) and their poses. */
     kids?: number;
     kidsShown?: number;
-    kidPoses?: TravellerPose[];
+    kidPoses?: KidPose[];
     kidOf?: string[];
     /** QA / e2e: a world time when traveller i is stopped with this clip at a sight ('rs:') or a village. */
     when?: (i: number, clip: TravellerClip, at?: string) => number | null;
@@ -158,7 +158,7 @@ export class TravellerView {
   private drawKids(game: Game, plans: readonly TravellerPlan[], t: number, dt: number, keep: Set<string>): void {
     const p = game.state.player.position;
     let kids = 0, shown = 0;
-    const poses: TravellerPose[] = [], kidOf: string[] = [];
+    const poses: KidPose[] = [], kidOf: string[] = [];
     for (const plan of plans) {
       if (!visitorHasKid(plan)) continue;
       kids++;

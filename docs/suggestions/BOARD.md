@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6342** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4852** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 92
-- next (P0) 0 · open 4430 · claimed 1 · done 363 · rejected 32 · dup 2
+- **6378** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4860** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 93
+- next (P0) 0 · open 4438 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 17:56 | WORLD W142 V1-WOOD-FAMILIES: wood visitors bring a child to the old giant (#1963) |
+| WORLD | 2026-12-16 18:13 | WORLD MAP-REAL-30: bridges on the minimap + one map tap-order table (#1973) |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 16:03 | LIVEOPS: FEEDBACK (claude4-b) + claim GFX-CANOPY (#1943) |
@@ -55,6 +55,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-39afefc | P1 | 8 | LEAD | open | 5 | 2026-12-16 | an owl on a post at night, head turning to the hero |
 | S-c3b206f | P1 | 8 | LEAD | open | 3 | 2026-12-16 | LEAD/hud owner: the minimap range could shrink to ~90 m at home so the camp reads piece by piece |
 | S-d6fd8ce | P1 | 8 | LEAD | open | 2 | 2026-12-16 | LEAD/owners of W23: the draw budget is red on main (characters 34/30, "other" up to 78/2 at v1/medium/camp) — worth a pass |
+| S-dda23e2 | P1 | 8 | LEAD | open | 1 | 2026-12-16 | the player's kids can join the laps (a follow on tap) |
+| S-ed1625e | P1 | 8 | LEAD | open | 3 | 2026-12-16 | 1 a QA switch for quest-site markers (LEAD / quest owner) |
 | S-6e7ec65 | P1 | 8 | LEAD | open | 3 | 2026-12-15 | a «🏕 back to camp» child button that walks the crumbs backwards |
 | S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b2796)_ |
 | S-e6e6f43 | P1 | 8 | LEAD | open | 1 | 2026-12-14 | a «whose tracks?» card for the 9-year-old: tap a fresh print → the animal's name and picture (journal / album hook) |
@@ -64,16 +66,15 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3ef6fdf | P1 | 8 | LEAD | open | 3 | 2026-12-08 | hint-scope could export a tiny registerHint(key) for other lanes |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
 | S-6cc958a | P1 | 8 | LEAD | open | 3 | 2026-12-08 | Family: Adam hands the kit if one is in the family store |
-| S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
-| S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 
-### WORLD (16)
+### WORLD (17)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-d2ad52d | P1 | 10 | WORLD | open | 5 | 2026-12-16 | a kid 'evening sky' card: how many bats can you count |
 | S-63454ee | P1 | 9 | WORLD | open | 4 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
 | S-a9324c6 | P1 | 9 | WORLD | open | 4 | 2026-12-15 | a «follow the trail» quest step for the child |
 | S-3028fcd | P1 | 8 | WORLD | open | 3 | 2026-12-16 | tap the 🔧 chip → open the map at ×8 on the worn piece _(maybe done: 1ac51cc49)_ |
+| S-6aeba5a | P1 | 8 | WORLD | open | 2 | 2026-12-16 | a bridge under a storm or damaged by a flood (Hardcore) shows a red ring like worn pieces |
 | S-6dd6f20 | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a quest «the stone that hums» for the 9-year-old: touch the circle's entrance stone at dusk → a soft chime and a star-map clue |
 | S-8eaa927 | P1 | 8 | WORLD | open | 5 | 2026-12-16 | bats skim the water to drink (a tiny ring on the surface) |
 | S-b90972f | P1 | 8 | WORLD | open | 5 | 2026-12-16 | swallows / swifts doing the same over water by day (pale belly, longer wings) |
@@ -94,7 +95,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9a08a6f | P1 | 8 | COMBAT | open | 3 | 2026-12-16 | a family «calm book» page listing every boss and who calmed it |
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 
-### ITEMS (12)
+### ITEMS (11)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5a46753 | P1 | 9 | ITEMS | open | 1 | 2026-12-15 | ITEMS: let the quarry sell stone blocks / the family gather stone there |
@@ -108,7 +109,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-7506f03 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column |
 | S-9554508 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | price hint chip: "other stalls here ask N" so a child learns to compare |
 | S-9aa9bff | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | tap a row to open that item's chain |
-| S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 
 ### ART (5)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -157,6 +157,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-6591c58 | ASK | 8 | LEAD | open | 1 | 2026-12-05 | Lead/owner: L12 (minimap opener, copy-save button, build tabs) and L16 remain unclaimed |
 | S-2383702 | ASK | 8 | LEAD | open | 1 | 2026-12-04 | equipment/equipQ are world-shared, not in SLICE_KEYS (pre-existing MP bug, hot-file owner should move them per player) |
 | S-5bca1b1 | ASK | 8 | LEAD | open | 1 | 2026-12-04 | Viktor: on old rooms the shared worn set goes to whoever was on top at save — OK, or should it go to the host? (decision needed, nothing is lost either way) |
+| S-5f9e1c6 | ASK | 7 | LEAD | open | 2 | 2026-12-16 | 3 claim on walk-up by tapping your crate (owner decision) |
 | S-f843b5b | ASK | 7 | LEAD | open | 2 | 2026-12-10 | owner brief on village income (a)/(b) |
 | S-ee9e839 | ASK | 7 | LEAD | open | 2 | 2026-12-09 | Viktor: run WD-2-3-HOWTO A (Mac, 30 min) first — it needs no signing |
 | S-11b121a | ASK | 7 | LEAD | open | 1 | 2026-12-05 | owner: is 300 xp for rank 5 the right pace for the family (≈ 300 logs or 300 crafted tools) |
@@ -165,17 +166,16 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
-| S-5f9e1c6 | ASK | 6 | LEAD | open | 1 | 2026-12-16 | 3 claim on walk-up by tapping your crate (owner decision) |
 | S-38f03f5 | ASK | 6 | ITEMS | open | 1 | 2026-12-15 | a horse carrying a trade pack (G185 forbids stashing, but a pack saddle could show the crate) — owner decision |
 | S-8231aba | ASK | 6 | LEAD | open | 1 | 2026-12-15 | GX-LIFE: frogs calling at dusk by the pools (a real recording, owner rule) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 23 | 147 | 2005 |
-| WORLD | 16 | 42 | 648 |
+| LEAD | 23 | 145 | 2012 |
+| WORLD | 17 | 43 | 649 |
 | COMBAT | 3 | 11 | 279 |
-| ITEMS | 12 | 25 | 462 |
+| ITEMS | 11 | 26 | 462 |
 | ART | 5 | 7 | 311 |
 | AUDIO | 0 | 3 | 64 |
 | LIVEOPS | 1 | 1 | 57 |
