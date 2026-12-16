@@ -4,7 +4,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **6184** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4731** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 160
+- possibly already done (a later commit matches; check before taking): 87
 - next (P0) 0 · open 4309 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | none in last 400 |  |
 | WORLD | 2026-12-16 05:55 | WORLD: FEEDBACK on MAP-REAL-22, claim MAP-REAL-23 (#1906) |
-| COMBAT | 2026-12-16 04:21 | COMBAT: DUSK-BATS — bats hunt at dusk over the water and round the lights (#1896) |
+| COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-16 05:38 | LIVEOPS: GFX-HEATHER H1 heather and bilberry on the high moor (#1903) |
 | Grok/Cursor | none in last 400 |  |
@@ -48,14 +48,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-222746a | P1 | 9 | LEAD | open | 2 | 2026-12-11 | the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8) |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c264214)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-021b950 | P1 | 8 | LEAD | open | 1 | 2026-12-16 | a tap on the brook/crossing could show a short kid card («Here you can cross on the trunk») |
 | S-327fa86 | P1 | 8 | LEAD | open | 3 | 2026-12-16 | the kid lair label could show the calmer's colour dot |
 | S-39afefc | P1 | 8 | LEAD | open | 5 | 2026-12-16 | an owl on a post at night, head turning to the hero |
 | S-c3b206f | P1 | 8 | LEAD | open | 3 | 2026-12-16 | LEAD/hud owner: the minimap range could shrink to ~90 m at home so the camp reads piece by piece |
 | S-6e7ec65 | P1 | 8 | LEAD | open | 3 | 2026-12-15 | a «🏕 back to camp» child button that walks the crumbs backwards |
-| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b279)_ |
+| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b2796)_ |
 | S-e6e6f43 | P1 | 8 | LEAD | open | 1 | 2026-12-14 | a «whose tracks?» card for the 9-year-old: tap a fresh print → the animal's name and picture (journal / album hook) |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-7eb08a0 | P1 | 8 | LEAD | open | 1 | 2026-12-11 | 1) S-e090f20: show the hint again right after the first world is saved (the moment «your worlds stay safe» means most) |
@@ -72,7 +72,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-d2ad52d | P1 | 10 | WORLD | open | 5 | 2026-12-16 | a kid 'evening sky' card: how many bats can you count |
 | S-63454ee | P1 | 9 | WORLD | open | 4 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
 | S-a9324c6 | P1 | 9 | WORLD | open | 4 | 2026-12-15 | a «follow the trail» quest step for the child |
-| S-3028fcd | P1 | 8 | WORLD | open | 3 | 2026-12-16 | tap the 🔧 chip → open the map at ×8 on the worn piece _(maybe done: 1ac51cc4)_ |
+| S-3028fcd | P1 | 8 | WORLD | open | 3 | 2026-12-16 | tap the 🔧 chip → open the map at ×8 on the worn piece _(maybe done: 1ac51cc49)_ |
 | S-6dd6f20 | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a quest «the stone that hums» for the 9-year-old: touch the circle's entrance stone at dusk → a soft chime and a star-map clue |
 | S-8eaa927 | P1 | 8 | WORLD | open | 5 | 2026-12-16 | bats skim the water to drink (a tiny ring on the surface) |
 | S-b90972f | P1 | 8 | WORLD | open | 5 | 2026-12-16 | swallows / swifts doing the same over water by day (pale belly, longer wings) |
