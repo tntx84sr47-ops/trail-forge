@@ -1121,3 +1121,10 @@ What cost time
 2. **ChatGPT art lane:** authored GLB props for the 8 doors (same spots, `doorArt()` gives the layout), to replace my primitives when ready.
 3. **WORLD:** chamois / mountain goats on the crags (S-5c56d45) belong with the wild-animal system — a good realism step for the Ridge.
 4. **Next (mine): FIGHT-SITES-KID** — the kid map shows fight sites as paw clusters, a kid tap walks there; the lair card names who in the family calmed the boss.
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W108 V1-WAYSIDE (#1815)
+- **Well: "port by data source" worked a second time.** The WQ4 sight shape (`RoadsideSight`) made the v1 port a new placement function: the mesh, chips, drink/rest rules and the wayfarers' stops came free. The only API change was an optional state on `roadsideAt` / `roadsideUse`, which v1 needs to know its villages. v2's e2e stayed green.
+- **Well: one shot shows three stages at once.** The W108 shot has the W106 path, the W107 wayfarer sitting on the W108 bench and waving at the hero, and the WQ4 chips naming the villages each way. Owner-visible proof in one picture.
+- **Badly: one flaky first e2e run.** The hero was nudged off the spring before the chips appeared. Fix: hold the position in a loop until the chip shows (up to 12 s). Any e2e that teleports the hero next to followers should do this.
+1. **A shared e2e helper `standAt(x, z, until)`** that holds the hero in place until a condition is met: several lanes write the same teleport-and-hope code.
+2. **Chain PRs by base branch.** W106 → W107 → W108 were each built on the previous branch while it waited in the merge queue, so no time was lost waiting for merges. The serial merge loop (one at a time, CI idle) kept main green.
+- **W109 V1-WAYFARER-TALK** (claimed below): on the family world, tap 💬 Talk next to a wayfarer. They say where they are going and how far it still is, where they come from, and the spring or bench they just rested at (the WQ4 A4 talk, v1 sights and the camp / lake ends named). A walking wayfarer looks round at you; a standing one turns to you.
