@@ -44,11 +44,14 @@ test('v1 child map: breadcrumbs of the way walked since camp', async () => {
   await tap(cdp, { x: ob.x + ob.width / 2, y: ob.y + ob.height / 2 });
   await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 10_000 });
   await page.waitForTimeout(1500);
-  const crumbs = await page.evaluate(() => Number(document.getElementById('mapV2Canvas')!.dataset.crumbs ?? '0'));
+  const { crumbs, all } = await page.evaluate(() => { const d = document.getElementById('mapV2Canvas')!.dataset; return { crumbs: Number(d.crumbs ?? '0'), all: Number(d.crumbsAll ?? '0') }; });
   await page.screenshot({ path: 'docs/shots/world-w101-map-breadcrumbs-956x440.png' });
-  console.log('W101', JSON.stringify({ walk, crumbs }));
-  // a crumb every 6 m of the walk outside the 14 m camp ring (sampled at 0.5 s: a few may be skipped)
-  expect(crumbs).toBeGreaterThan((walk.len - 14) / 6 * 0.6);
+  console.log('W101', JSON.stringify({ walk, crumbs, all }));
+  // a crumb recorded every 6 m of the walk outside the 14 m camp ring (sampled at 0.5 s: a few may be skipped)
+  expect(all).toBeGreaterThan((walk.len - 14) / 6 * 0.6);
+  // W130: the dots drawn are spaced on screen (fewer on a wider map, W118 frames the brook), but the trail shows
+  expect(crumbs).toBeGreaterThan(4);
+  expect(crumbs).toBeLessThanOrEqual(all);
   // back at camp: the trail is cleared
   await page.evaluate(() => { const st = (window as any).__tf.state; st.player.position.x = st.camp.x + 2; st.player.position.z = st.camp.z; });
   await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.crumbs === '0', null, { timeout: 10_000 });
