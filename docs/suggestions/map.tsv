@@ -437,6 +437,8 @@ S-e5c6044	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	first validate T
 S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
 S-4575edd	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	VoiceOver label for the talk line (iPhone)		player phone recent		coord/HANDOFF.md:3577
 S-6cdcf25	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a wayfarer could greet the toddler by name (kid mode)		player family recent		coord/HANDOFF.md:3577
+S-aaf11b2	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	share the wear grid in a room (host merges the members' grids) so every phone shows the same lines		player phone recent		coord/HANDOFF.md:3578
+S-b523756	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	MAP-REAL: the v1 family map could draw the family's worn lines (window.__tfDesire.view.grid)		player family recent		coord/HANDOFF.md:3578
 S-051a16c	P2	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: toadstools / cones as gatherables would be a natural extension (not poison: «look, don't eat» for the kids)		player family recent		coord/HANDOFF.md:3471
 S-0733e09	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	tap a glyph on the map → the place's name and purpose card (data already in world-map.json)		player phone recent		coord/HANDOFF.md:3462
 S-0b5f48a	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	the close-up for the v1 family map (its view already is a window)		player family recent		coord/HANDOFF.md:3483
@@ -540,8 +542,8 @@ S-4d1e538	P2	6	work	Grok	open		1	2026-12-13	2026-12-13	GFX	Cursor (atmosphere.ts
 S-5871a3e	P2	6	work	ART	open		1	2026-12-13	2026-12-13	LIVEOPS	HERO/LEAD: hero near art only in close-ups (−~43k/frame)		player phone recent		coord/HANDOFF.md:3302
 S-6e593fe	P2	6	work	LEAD	open		1	2026-12-13	2026-12-13	LIVEOPS	LEAD: a ?gpu=1 variant of lead-g3-perf-budget (or the phone's default quality = medium)		player phone recent		coord/HANDOFF.md:3300
 S-a070318	P2	6	work	ITEMS	open		1	2026-12-13	2026-12-13	ITEMS	once Viktor answers, ITEMS implements its part the same day (1a/2b/4c are ITEMS or ITEMS+WORLD)		player owner recent		coord/HANDOFF.md:3296
-S-cf17b6f	P2	6	work	LEAD	open		1	2026-12-13	2026-12-13	GFX	check on a real iPhone whether contrast is right in direct sun		player phone recent		coord/HANDOFF.md:3310
-S-e592f9e	P2	6	work	LEAD	open		1	2026-12-13	2026-12-13	LIVEOPS	LEAD: once the phone keeps shadows (GFX-SHADOW-KEEP), SUN_FADE_FROM could follow the real shadow camera size		player phone recent		coord/HANDOFF.md:3320
+S-cf17b6f	P3	6	work	LEAD	open		1	2026-12-13	2026-12-13	GFX	check on a real iPhone whether contrast is right in direct sun		player phone recent		coord/HANDOFF.md:3310
+S-e592f9e	P3	6	work	LEAD	open		1	2026-12-13	2026-12-13	LIVEOPS	LEAD: once the phone keeps shadows (GFX-SHADOW-KEEP), SUN_FADE_FROM could follow the real shadow camera size		player phone recent		coord/HANDOFF.md:3320
 S-f1b9088	P3	6	work	LEAD	open		1	2026-12-13	2026-12-13	LIVEOPS	LEAD: decide High's budget (lite 150 vs own number / phone default Medium)		player phone recent		coord/HANDOFF.md:3305
 S-f36fa85	P3	6	work	ART	open		1	2026-12-13	2026-12-13	LIVEOPS	HERO/LEAD: near hero art only in close-ups, mid in the play camera (−~43k/frame with shadows)		player phone recent		coord/HANDOFF.md:3300
 S-ff84a1e	P3	6	work	LEAD	open		1	2026-12-13	2026-12-13	LIVEOPS	LEAD: fire light on the family's faces at night is the PointLight only — a warm rim from the fire side would sell it		player family recent		coord/HANDOFF.md:3313
@@ -1475,6 +1477,8 @@ S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree folia
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
 S-3aa95e8	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	talk lines could depend on weather (rain: «hurry home, it is pouring»)		player recent		coord/HANDOFF.md:3577
 S-b4456c4	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	on v1, a wayfarer could mention the nearest unexplored village or the lake swim spot as its «rumour»		player recent		coord/HANDOFF.md:3577
+S-cfe9f4a	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	snow (W87) could show the same lines as packed snow		player recent		coord/HANDOFF.md:3578
+S-f8bd847	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the grass blades / undergrowth could thin out on worn cells		player recent		coord/HANDOFF.md:3578
 S-00ed59f	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	a `mapSymbol` registry so other lanes add a sign + legend label without touching map-v2.ts		player recent		coord/HANDOFF.md:3462
 S-03564a9	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	Leave a real trampled trail in the crop (a small ring buffer of player positions → shader), like WORLD's footprint tracks		player recent		coord/HANDOFF.md:3435
 S-03e8f63	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	WORLD	a drink at the spring could also fill the waterskin if ITEMS adds one		player recent		coord/HANDOFF.md:3576

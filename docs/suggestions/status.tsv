@@ -756,3 +756,4 @@ date	id	status	by	target	note
 2026-12-15	W107-V1-WAYFARERS	done	WORLD		claude3 W107: 5 villagers walk the v1 footpaths (3 village-to-village, 2 visits to the camp edge), rest and walk back; pure world-clock plans, ?wayfarers=0 off
 2026-12-15	W108-V1-WAYSIDE	done	WORLD		claude3 W108: 5 wayside sights (waymarker + spring / bench) beside the v1 footpaths; drink / sit down chips; wayfarers sit and drink there; ?wayside=0 off
 2026-12-16	W109-V1-WAYFARER-TALK	done	WORLD		claude3 W109: talk chip by the v1 wayfarers: where to (a village or your camp) and how far, from where, the wayside spring / bench they rested at
+2026-12-16	W110-DESIRE-LINES	done	WORLD		claude3 W110: where the family walks often the v1 grass yellows, then wears to bare earth (desire lines, ~6 / ~35 passes), greens over with play time (half-life 6 h); kept on the device per world; ?desire=0 off

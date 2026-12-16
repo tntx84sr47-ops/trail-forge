@@ -5850,3 +5850,7 @@ S-6cdcf25	S-6cdcf25	2026-12-16	WORLD	coord/HANDOFF.md:3577	a wayfarer could gree
 S-b4456c4	S-b4456c4	2026-12-16	WORLD	coord/HANDOFF.md:3577	on v1, a wayfarer could mention the nearest unexplored village or the lake swim spot as its «rumour»
 S-3aa95e8	S-3aa95e8	2026-12-16	WORLD	coord/HANDOFF.md:3577	talk lines could depend on weather (rain: «hurry home, it is pouring»)
 S-4575edd	S-4575edd	2026-12-16	WORLD	coord/HANDOFF.md:3577	VoiceOver label for the talk line (iPhone)
+S-b523756	S-b523756	2026-12-16	WORLD	coord/HANDOFF.md:3578	MAP-REAL: the v1 family map could draw the family's worn lines (window.__tfDesire.view.grid)
+S-aaf11b2	S-aaf11b2	2026-12-16	WORLD	coord/HANDOFF.md:3578	share the wear grid in a room (host merges the members' grids) so every phone shows the same lines
+S-f8bd847	S-f8bd847	2026-12-16	WORLD	coord/HANDOFF.md:3578	the grass blades / undergrowth could thin out on worn cells
+S-cfe9f4a	S-cfe9f4a	2026-12-16	WORLD	coord/HANDOFF.md:3578	snow (W87) could show the same lines as packed snow
