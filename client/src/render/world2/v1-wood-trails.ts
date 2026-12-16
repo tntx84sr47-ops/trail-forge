@@ -7,6 +7,7 @@
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
+import { setTrailField } from './v1-trail-field'; // W137
 import { v1WoodTrails } from './v1-woodland.ts';
 
 /** For specs (window.__tfWoodTrails). */
@@ -49,6 +50,7 @@ export function v1WoodTrailsMesh(game: Game): THREE.Mesh | null {
   woodTrailsQa.metres = Math.round(trails.reduce((s, t) => s + t.length, 0));
   woodTrailsQa.list = trails.map((t) => ({ id: t.id, m: Math.round(t.length), a: [Math.round(t.pts[0]!.x), Math.round(t.pts[0]!.z)], b: [Math.round(t.pts[t.pts.length - 1]!.x), Math.round(t.pts[t.pts.length - 1]!.z)] }));
   woodTrailsQa.verts = 0;
+  setTrailField(trails.map((t) => t.pts)); // W137: plants keep off the trails (trodden.ts)
   if (!trails.length) return null;
   const tex = trailTexture();
   if (!tex) return null;
