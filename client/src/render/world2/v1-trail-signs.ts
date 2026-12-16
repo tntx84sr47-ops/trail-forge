@@ -6,6 +6,8 @@
  * None with ?woodtrails=0 or no named wood. QA: window.__tfTrailSigns { signs, names, locale, paints }.
  * W136: the same two meshes also carry the footpath fingerposts (v1-fingerposts.ts): a post with one or more arms
  * stacked down it, each arm its own atlas row («Lakeside 120 m»). QA: __tfTrailSigns.posts / .arms / .texts / .postAt.
+ * W141: and the giants' plaques (v1-giant-glade.ts): a short board of two rows on two legs, no tip, its front turned to the
+ * way in. QA: __tfTrailSigns.plaques / .plaqueAt (with the rows painted now).
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -13,11 +15,14 @@ import type { Game } from '@shared/index.ts';
 import { getLocale } from '../../i18n/index.ts';
 import { v1TrailSigns } from './v1-woodland.ts';
 import { armText, v1Fingerposts } from './v1-fingerposts.ts'; // W136
+import { v1Glades } from './v1-giant-glade.ts'; // W141
 
 /** For specs (window.__tfTrailSigns). */
-export const trailSignsQa = { signs: 0, names: [] as string[], locale: '', paints: 0, at: [] as { id: string; x: number; z: number; y: number }[], posts: 0, arms: 0, texts: [] as string[], postAt: [] as { id: string; x: number; z: number; y: number; dirs: { x: number; z: number }[] }[] };
+export const trailSignsQa = { signs: 0, names: [] as string[], locale: '', paints: 0, at: [] as { id: string; x: number; z: number; y: number }[], posts: 0, arms: 0, texts: [] as string[], plaques: 0, plaqueAt: [] as { id: string; x: number; z: number; y: number; face: { x: number; z: number }; rows: string[] }[], postAt: [] as { id: string; x: number; z: number; y: number; dirs: { x: number; z: number }[] }[] };
 if (typeof window !== 'undefined') (window as unknown as { __tfTrailSigns?: unknown }).__tfTrailSigns = trailSignsQa;
 
+/** W141 a plaque: its board's length, a row's height and the gap between rows, the top row's centre, the legs' height */
+const PLQ_L = 0.95, PLQ_H = 0.22, PLQ_GAP = 0.25, PLQ_TOP = 0.98, PLQ_LEG = 1.12;
 const POST_H = 1.7, BOARD_Y = 1.48, ARM_GAP = 0.44, BOARD_L = 1.5, BOARD_H = 0.36, BOARD_T = 0.05, ROW_PX = 64, ATLAS_W = 512;
 
 function tint(g: THREE.BufferGeometry, hex: string): THREE.BufferGeometry {
@@ -30,7 +35,7 @@ function tint(g: THREE.BufferGeometry, hex: string): THREE.BufferGeometry {
 
 /** W136: a post (a trail sign or a fingerpost) and its arms, top first; each arm's text by language. */
 interface Arm { text: (ru: boolean) => string; dir: { x: number; z: number } }
-interface Post { id: string; x: number; z: number; arms: Arm[] }
+interface Post { id: string; x: number; z: number; arms: Arm[]; plaque?: true }
 
 /** The atlas: one row per arm, its text in the current language on a weathered board colour. */
 function paintAtlas(ctx: CanvasRenderingContext2D, signs: readonly Arm[], ru: boolean): void {
@@ -67,6 +72,10 @@ export function v1TrailSignsMesh(game: Game): THREE.Group | null {
   trailSignsQa.posts = fps.length;
   trailSignsQa.arms = fps.reduce((n, f) => n + f.arms.length, 0);
   trailSignsQa.texts = fps.flatMap((f) => f.arms.map((a) => armText(a, false)));
+  const glades = game.state.worldV === 2 ? [] : v1Glades(game.state); // W141
+  for (const g of glades) posts.push({ id: `plaque:${g.id}`, x: g.plaque.x, z: g.plaque.z, plaque: true, arms: [0, 1].map((k) => ({ text: (ru: boolean) => (ru ? g.plaque.rows.ru : g.plaque.rows.en)[k]!, dir: g.plaque.dir })) });
+  trailSignsQa.plaques = glades.length;
+  trailSignsQa.plaqueAt = [];
   const signs = posts.flatMap((p) => p.arms);
   if (!signs.length || typeof document === 'undefined') return null;
   const cv = document.createElement('canvas');
@@ -86,6 +95,7 @@ export function v1TrailSignsMesh(game: Game): THREE.Group | null {
     painted = loc;
     trailSignsQa.locale = loc;
     trailSignsQa.paints++;
+    for (const q of trailSignsQa.plaqueAt) q.rows = posts.find((p) => p.id === q.id)!.arms.map((a) => a.text(loc === 'ru')); // W141
   };
   repaint();
 
@@ -95,6 +105,32 @@ export function v1TrailSignsMesh(game: Game): THREE.Group | null {
   for (const s of posts) {
     const y = game.heightAt(s.x, s.z);
     const n = s.arms.length;
+    if (s.plaque) { // W141: two legs at the board's ends, the rows between them, centred, no tip
+      const d = s.arms[0]!.dir, yaw = Math.atan2(-d.z, d.x);
+      const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(s.x, y, s.z);
+      for (const lx of [-PLQ_L / 2 + 0.04, PLQ_L / 2 - 0.04]) {
+        const leg = new THREE.BoxGeometry(0.07, PLQ_LEG, 0.07);
+        leg.translate(lx, PLQ_LEG / 2 - 0.1, -BOARD_T); // a little into the ground, just behind the board
+        wood.push(tint(leg, '#5e4430').applyMatrix4(m));
+      }
+      s.arms.forEach((_, k) => {
+        const by = PLQ_TOP - k * PLQ_GAP;
+        wood.push(tint(new THREE.BoxGeometry(PLQ_L, PLQ_H, BOARD_T).translate(0, by, 0), '#a8845a').applyMatrix4(m));
+        const v0 = 1 - (row + 1) / rows, v1 = 1 - row / rows;
+        row++;
+        for (const side of [1, -1]) {
+          const q = new THREE.PlaneGeometry(PLQ_L - 0.08, PLQ_H - 0.03);
+          const uv = q.attributes.uv!;
+          for (let h = 0; h < uv.count; h++) uv.setXY(h, uv.getX(h), v0 + uv.getY(h) * (v1 - v0));
+          if (side < 0) q.rotateY(Math.PI);
+          q.translate(0, by, side * (BOARD_T / 2 + 0.004));
+          text.push(q.applyMatrix4(m));
+        }
+      });
+      const g = glades.find((q) => `plaque:${q.id}` === s.id)!;
+      trailSignsQa.plaqueAt.push({ id: s.id, x: s.x, z: s.z, y, face: g.plaque.face, rows: s.arms.map((a) => a.text(getLocale() === 'ru')) });
+      continue;
+    }
     // a fingerpost: a taller post, its arms from 2 m down to no lower than 0.8 m, thinner when there are many
     const ph = n > 1 ? POST_H + 0.5 : POST_H, top = n > 1 ? 2.0 : BOARD_Y, gap = n > 1 ? Math.min(ARM_GAP, 1.2 / (n - 1)) : 0;
     const bh = Math.min(BOARD_H, gap > 0 ? gap - 0.04 : BOARD_H);
