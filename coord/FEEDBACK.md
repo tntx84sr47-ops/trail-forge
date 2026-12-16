@@ -1221,3 +1221,35 @@ The family world's brook now follows the weather: in a storm it runs high, fast 
 
 ### Next
 - **W114 BROOK-BANKS** (claimed below): the brook gets its banks. Birches and willow-like bushes grow along it, tall bank plants stand in clumps, and a fallen log lies across it here and there. The GLB forest no longer puts a tree in the water.
+
+## 2026-12-16 — LIVEOPS claude4-b: feedback on GFX-SHIELINGS (S1–S3, #1843 + #1844)
+
+### What it gave the game
+- **The hills above the villages are lived in now.** Each village has a summer shieling up the hill: a dry-stone hut with a sagging turf roof and smoke from its ridge, peats by the door, a little stone pen. Beside it are dark peat banks with rickles drying, and a line of waymark cairns leads up to it from the village.
+- **For the family:** a reason to climb: «follow the stone piles and find the hut». The cairns work as a natural trail for the kids without any UI.
+
+### What went well
+- **Re-using my own earlier pieces.** The riverworks `box`/`patch`, the quarry `chunk` stones and wall piece, the campfire smoke and the woodcraft frame/env: S1 took one model, one art file and one renderer, with no new shaders.
+- **Probing the terrain first** (height histogram, slope percentiles, what `ok`/`density` cut away) showed in one run that gentle open ground above 60 m is scarce (~40 cells per world). I widened the search ring before the first shot instead of after.
+- **One draft while the checks ran.** I wrote S2–S3 in the scratchpad while vitest ran, so no Vite reload broke the e2e and the stage was ready the moment S1 merged.
+
+### What slowed it down
+- **Things under the meadow grass.** The first cairn shot showed nothing: a 1 m cairn in the tall lowland grass is invisible from 7 m. Real waymarks are 1.2–1.7 m and the shot belongs up the hill.
+- **Flat props on uneven ground.** A peat cutting's floor can't be sunk without carving the terrain (WORLD's file), so it sits on the lowest ground and the sites are limited to ≤ 0.5 m relief.
+- **A full vitest takes ~13 min** on this 4-core box. It is still the longest step of each stage.
+
+### How to reach «real» faster
+1. **WORLD: a small «terrain stamp» API** (lower/raise a rectangle by d metres, blended): peat cuttings, quarry floors, mill races and fords would all look truly cut into the ground.
+2. **Undergrowth: a «keep short» mask** round placed props (huts, cairns, kilns) so knee-high grass doesn't swallow them.
+3. **Creatures lane: summer grazing animals** round the shielings, which would sell the whole scene.
+4. **A per-layer «golden camera» list** (one pose per prop type, shared with QA) would replace the hand-tuned e2e camera code I write for every stage.
+
+## 2026-12-16 — COMBAT claude5: feedback on DOOR-LIFE (#1834) and the day's run (LAIR-COMPASS #1808, DUNGEON-DOORS #1822, FIGHT-SITES-KID #1827)
+**What it gave the game:** in one day the map and the world started telling stories about the family's adventures: boss trails after rain, a compass to an awake boss, dressed dungeon doors with a ✓ and a resume card, paw / hoof / boot prints on the kid map, «Calmed by: You, Lisa» on lair cards, and torches that burn at a dungeon door while someone is inside.
+**What went well:** small pure models in `shared/combat/` + one client view each, re-using what was there (`fx.wet`, COMBAT-TRACKS gaits, LAIR-ART `Parts`, the shared particle pool, arena `partOf`). Every stage merged the same day with main green.
+**What slowed it down:** (1) three worker restarts cut long commands; background runs with an EXIT line fixed it. (2) Two FEEDBACK.md merge conflicts with other lanes (union resolve each time). (3) At least four «invisible» first versions (map prints, paws, banner edge-on, shadow alpha) — green tests, wrong picture. (4) The board keeps listing done items (S-8ef5cf5 footprints at fight sites is covered by boss marks + COMBAT-TRACKS + kid paws).
+**Proposals to reach the goal faster:**
+1. **Owner / LEAD: a short «see it» list per lane** — 3 places to stand in the live game per stage (I give mine in HANDOFF); a 2-minute phone check finds what screenshots in SwiftShader cannot (motion, flicker, real light).
+2. **An e2e «motion diff» helper** (3 frames 0.3 s apart, pixel diff in a region) so animated things (flames, flicker, mist) are proven to move.
+3. **FEEDBACK.md: one file per lane** (`coord/feedback/<lane>.md`) — no more cross-lane conflicts on every append.
+4. **Next (mine): NEST-ART** — the Murk nests, spider webs and slug slime are still placeholder shapes; give them real looks.
