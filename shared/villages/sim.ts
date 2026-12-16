@@ -31,7 +31,7 @@ import { applyDayErrand, dayErrand, tickDayErrand, type Weather } from '../world
 import { jobBrain } from './brain.ts'; // W-C2b villagers' job decisions on a behaviour tree
 import { isKeeper } from '../shop-keeper.ts'; // ==== LEAD ==== G-5b
 import { npcHoldStep } from '../npc-hold.ts'; // ==== STORY-SUBS L2 ====
-import { followRoad } from '../world/caravan-route.ts'; // WORLD MAP-REAL-26
+import { followRoad, ROAD_PACE } from '../world/caravan-route.ts'; // WORLD MAP-REAL-26
 
 export interface VillageTickCtx {
   heightAt: (x: number, z: number) => number;
@@ -1062,7 +1062,7 @@ function tickCaravans(state: GameState, ctx: VillageTickCtx, dt: number) {
       c.progress = 1;
     } else {
       const spd = c.horse ? 3.2 : 2.2;
-      if (!followRoad(c, from, to, spd * dt, state.worldV === 2)) { // WORLD MAP-REAL-26: keep to the trails (v2)
+      if (!followRoad(c, from, to, spd * ROAD_PACE * dt, state.worldV === 2)) { // WORLD MAP-REAL-26: keep to the trails (v2), faster on a road
         c.yaw = Math.atan2(dx, dz);
         c.x += Math.sin(c.yaw) * spd * dt;
         c.z += Math.cos(c.yaw) * spd * dt;

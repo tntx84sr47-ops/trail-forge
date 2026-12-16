@@ -11,6 +11,9 @@ import type { P2 } from './path.ts';
 interface Ends { id: string; center: P2 }
 interface Cart { fromId: string; toId: string; x: number; z: number; yaw: number; leg?: number }
 
+/** A cart on a beaten trail rolls this much faster than across rough ground (the old straight drive), so the longer road costs little time. */
+export const ROAD_PACE = 1.5;
+
 const cache = new Map<string, P2[] | null>();
 
 /** The road between two village centres (null: no usable road — drive straight). */

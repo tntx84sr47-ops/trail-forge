@@ -39,6 +39,7 @@ test('MAP-REAL-24: caravans on the world map, village people on the close-up', a
   const whole = await page.evaluate(() => ({ life: document.getElementById('mapV2Canvas')!.dataset.life, stats: { ...(window as any).__tfMapLife }, left: (window as any).__tf.state.caravans.some((c: any) => c.id === 'cv-t24') }));
   console.log('MAP-REAL-24 whole', JSON.stringify(whole));
   expect(whole.stats.cargo).toContain('🪵');
+  expect(whole.stats.roads).toBeGreaterThanOrEqual(1); // MAP-REAL-26: on v2 the dotted line follows the trails ahead
   await page.screenshot({ path: 'docs/shots/world-map-real-life-whole-956x440.png' });
   // MAP-REAL-25: tap the big cart → «Meadow → … · 🪵 12 🍞 6»
   const cp = await page.evaluate(() => {
