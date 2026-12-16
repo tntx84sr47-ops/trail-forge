@@ -153,3 +153,125 @@ export function penPieces(s: Shieling, piece = 2): { x: number; z: number; yaw: 
   }
   return out;
 }
+
+// ==== S2: peat cuttings ====
+export const PEAT = {
+  /** Cuttings per shieling, and how far from its hut (m). */
+  perShieling: 2,
+  dMin: 16,
+  dMax: 75,
+  tries: 70,
+  salt: 9127,
+  /** The bank's length along x (m), the cut-away floor's depth (−z, m) and the face's height (m). */
+  len: [7, 13] as readonly [number, number],
+  floor: 2.6,
+  face: 0.75,
+  /** Flat ground only: at most this rise (m) along the bank and across the floor. */
+  relief: 0.5,
+  /** Rickles (little stacks of peats drying) on the bank top behind the face, about this far apart (m). */
+  rickle: 1.5,
+  /** Two cuttings at least this far apart (m), and this far from a hut (m). */
+  gap: 16,
+  hutClear: 9,
+} as const;
+
+export interface PeatBank { shieling: string; x: number; z: number; yaw: number; len: number; tint: number }
+
+/** The ground points a cutting must hold: along the face, the floor's far edge, the rickles' line. */
+function bankParts(len: number): [number, number][] {
+  const out: [number, number][] = [];
+  for (let i = 0; i <= 4; i++) {
+    const lx = -len / 2 + (len * i) / 4;
+    out.push([lx, 0], [lx, -PEAT.floor], [lx, 2.2]);
+  }
+  return out;
+}
+
+/**
+ * S2: the peat cuttings round each shieling: a straight bank of dark peat cut back into the flat moss (+z of its frame
+ * is the uncut ground behind the face, −z the cut-away floor, x along the face), on flat, good, open ground clear of
+ * the hut, its pen and each other. `trees`: none on the cutting.
+ */
+export function peatBanks(env: WoodEnv, seed: number, list: readonly Shieling[], trees?: TreeIndex): PeatBank[] {
+  const out: PeatBank[] = [];
+  for (const s of list) {
+    const sh = strHash(s.village) ^ PEAT.salt;
+    const pen = partAt(s, SHIELING.pen.x, SHIELING.pen.z);
+    let got = 0;
+    for (let n = 0; n < PEAT.tries && got < PEAT.perShieling; n++) {
+      const H = (k: number) => hash01(seed, sh, n, k);
+      const a = H(0) * Math.PI * 2, d = PEAT.dMin + (PEAT.dMax - PEAT.dMin) * H(1);
+      const x = s.x + Math.sin(a) * d, z = s.z + Math.cos(a) * d;
+      const len = PEAT.len[0] + (PEAT.len[1] - PEAT.len[0]) * H(2);
+      // the face runs across the slope (along the contour), cut back into the higher ground: +z up the slope
+      const yaw = s.yaw + Math.PI + (H(3) - 0.5) * 0.6;
+      const b = { x, z, yaw };
+      if (Math.hypot(x - s.x, z - s.z) < PEAT.hutClear + len / 2 || Math.hypot(x - pen.x, z - pen.z) < SHIELING.pen.r + 3 + len / 2) continue;
+      if (out.some((o) => Math.hypot(o.x - x, o.z - z) < PEAT.gap + (o.len + len) / 4)) continue;
+      if (env.density(x, z) > SHIELING.looseDensity) continue;
+      let lo = Infinity, hi = -Infinity, ok = true;
+      for (const [lx, lz] of bankParts(len)) {
+        const p = partAt(b, lx, lz);
+        if (!env.ok(p.x, p.z)) { ok = false; break; }
+        const y = env.height(p.x, p.z);
+        lo = Math.min(lo, y);
+        hi = Math.max(hi, y);
+      }
+      if (!ok || hi - lo > PEAT.relief) continue;
+      if (trees) {
+        const c = partAt(b, 0, -PEAT.floor / 2);
+        if (trees.near(c.x, c.z, len / 2 + 1).length) continue;
+      }
+      out.push({ shieling: s.village, x, z, yaw, len, tint: H(4) });
+      got++;
+    }
+  }
+  return out;
+}
+
+/** S2: the rickles along a bank (on the uncut ground behind the face). */
+export function rickles(b: PeatBank): { x: number; z: number; yaw: number; s: number }[] {
+  const n = Math.max(2, Math.floor(b.len / PEAT.rickle));
+  const out: { x: number; z: number; yaw: number; s: number }[] = [];
+  for (let i = 0; i < n; i++) {
+    const r = hash01(Math.round(b.x * 10), Math.round(b.z * 10), i, 7);
+    if (r < 0.25) continue;
+    const p = partAt(b, -b.len / 2 + (b.len * (i + 0.5)) / n + (r - 0.5) * 0.5, 2.0 + r * 0.8);
+    out.push({ x: p.x, z: p.z, yaw: b.yaw + r * 3, s: 0.8 + 0.4 * r });
+  }
+  return out;
+}
+
+// ==== S3: waymark cairns ====
+export const CAIRN = {
+  /** One cairn about every this many metres along the way from the village to its shieling. */
+  step: 38,
+  /** Start this far out of the village's edge, stop this far short of the hut (m). */
+  start: 30,
+  stop: 14,
+  /** Wobble sideways off the straight line (m). */
+  wobble: 3,
+  reach: { low: 0, medium: 220, high: 320, ultra: 420 } as Readonly<Record<string, number>>,
+} as const;
+
+export interface Cairn { shieling: string; x: number; z: number; s: number; yaw: number }
+
+/** S3: the waymark cairns from each village up to its shieling, on good ground (none on a road or in water). */
+export function cairns(env: WoodEnv, list: readonly Shieling[], trees?: TreeIndex): Cairn[] {
+  const out: Cairn[] = [];
+  for (const s of list) {
+    const v = env.villages.find((w) => w.id === s.village);
+    if (!v) continue;
+    const dx = s.x - v.x, dz = s.z - v.z, L = Math.hypot(dx, dz);
+    const ux = dx / L, uz = dz / L;
+    const sh = strHash(s.village);
+    for (let t = v.r + CAIRN.start, i = 0; t < L - CAIRN.stop; t += CAIRN.step, i++) {
+      const w = (hash01(sh, i, 3, 1) - 0.5) * 2 * CAIRN.wobble;
+      const x = v.x + ux * t - uz * w, z = v.z + uz * t + ux * w;
+      if (!env.ok(x, z)) continue;
+      if (trees && trees.near(x, z, 1.5).length) continue;
+      out.push({ shieling: s.village, x, z, s: 1.15 + 0.45 * hash01(sh, i, 5, 2), yaw: hash01(sh, i, 6, 3) * 6.283 });
+    }
+  }
+  return out;
+}

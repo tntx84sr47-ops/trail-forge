@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { buf, done, tube } from './burns-art.ts';
 import { box, patch } from './riverworks-art.ts';
 import { chunk } from './quarry-art.ts';
-import { SHIELING } from './shielings-model.ts';
+import { PEAT as PEAT_CUT, SHIELING } from './shielings-model.ts';
 
 const rnd = (i: number): number => {
   const s = Math.sin(i * 91.7 + 47.3) * 43758.5453;
@@ -152,5 +152,105 @@ export function peatStackGeometry(): THREE.BufferGeometry {
   }
   // a cap of old turves against the rain
   box(b, [0, 7 * Hh + 0.04, 0], [1.05, 0.1, 0.5], TURF, 590, 0.03, 0.4);
+  return done(b);
+}
+
+// ==== S2: peat cuttings; S3: waymark cairns ====
+const CUT = [0.042, 0.028, 0.018], CUT_L = [0.06, 0.04, 0.026], FLOOR = [0.04, 0.034, 0.022], POOL = [0.012, 0.014, 0.016];
+
+/** The geometry's length along x (m): scale x by bank.len / BANK_L. */
+export const BANK_L = 10;
+
+/**
+ * S2: a peat cutting BANK_L m long (x −5..5): the cut-away floor (−z, 2.6 m deep, dark and wet with a black pool or
+ * two and peats spread flat to dry), the spade-cut face (z 0, PEAT_CUT.face high, in courses, tapering out at the ends) and
+ * the turf lip over it sloping back down to the ground behind (+z).
+ */
+export function peatBankGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  const L = BANK_L, F = PEAT_CUT.floor, Hf = PEAT_CUT.face, N = 14;
+  const hAt = (u: number) => Hf * Math.min(1, Math.min(u, 1 - u) / 0.09);
+  // the floor: a thin slab, its top just above y 0, sunk at the sides
+  const s0 = b.pos.length / 3;
+  for (let j = 0; j <= 3; j++) for (let i = 0; i <= N; i++) {
+    const u = i / N, t = j / 3;
+    const end = Math.min(1, Math.min(u, 1 - u) / 0.09);
+    b.pos.push(-L / 2 + L * u, 0.07 - (j === 3 || i === 0 || i === N ? 0.25 : 0) + (rnd(i * 5 + j) - 0.5) * 0.04, -F * t * (0.75 + 0.25 * end) - 0.02);
+    const c = rnd(i * 3 + j * 7) < 0.12 && j > 0 && j < 3 ? POOL : FLOOR;
+    const v = 0.8 + 0.4 * rnd(i + j * 13);
+    b.col.push(c[0]! * v, c[1]! * v, c[2]! * v);
+  }
+  for (let j = 0; j < 3; j++) for (let i = 0; i < N; i++) {
+    const a = s0 + j * (N + 1) + i, c = a + N + 1;
+    b.idx.push(a, c, a + 1, a + 1, c, c + 1);
+  }
+  // the face: three courses of spade cuts, then the turf lip and its slope back to the ground
+  for (let row = 0; row < 3; row++) {
+    const s = b.pos.length / 3;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, h = hAt(u), x = -L / 2 + L * u, jz = (rnd(i * 11 + row) - 0.5) * 0.05;
+      b.pos.push(x, (h * row) / 3, jz + 0.04 * row, x, (h * (row + 1)) / 3, jz + 0.04 * (row + 1));
+      const c = row % 2 ? CUT_L : CUT, v = 0.8 + 0.4 * rnd(i * 7 + row * 3);
+      for (let q = 0; q < 2; q++) b.col.push(c[0]! * v, c[1]! * v, c[2]! * v);
+    }
+    for (let i = 0; i < N; i++) {
+      const a = s + i * 2;
+      b.idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+  }
+  const sl = b.pos.length / 3;
+  const LIP = [[0.12, 0.04], [0.3, 0.06], [0.9, -0.12], [1.7, -1]];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, h = hAt(u), x = -L / 2 + L * u;
+    for (const [z, dy] of LIP) {
+      b.pos.push(x, dy! < -0.5 ? -0.05 : h + dy! * (h / Hf) + (rnd(i * 3 + z! * 10) - 0.5) * 0.04, z! + (dy! < -0.5 ? 0 : 0.0));
+      const c = z! < 0.2 ? SOD : rnd(i + z! * 7) < 0.35 ? TURF_DRY : TURF;
+      const v = 0.85 + 0.3 * rnd(i * 5 + z! * 3);
+      b.col.push(c[0]! * v, c[1]! * v, c[2]! * v);
+    }
+  }
+  for (let i = 0; i < N; i++) for (let k = 0; k < LIP.length - 1; k++) {
+    const a = sl + i * LIP.length + k, c = a + LIP.length;
+    b.idx.push(a, a + 1, c, c, a + 1, c + 1);
+  }
+  // peats spread flat on the floor to dry, in rows
+  let k = 0;
+  for (let r = 0; r < 2; r++) for (let x = -L / 2 + 1.2; x < L / 2 - 1.2; x += 0.42) {
+    if (rnd(k + 400) < 0.3) { k++; continue; }
+    box(b, [x + (rnd(k + 401) - 0.5) * 0.1, 0.07, -0.8 - r * 0.9 + (rnd(k + 402) - 0.5) * 0.12], [0.3, 0.08, 0.16], rnd(k + 403) < 0.5 ? PEAT_DRY : PEAT, 400 + k, (rnd(k + 404) - 0.5) * 0.5, 0.3);
+    k++;
+  }
+  return done(b);
+}
+
+/** S2: a rickle — peats set criss-cross in a little stack to dry (~0.7 m across, ~0.6 m high). */
+export function rickleGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  let k = 0;
+  for (let layer = 0; layer < 5; layer++) {
+    const n = Math.max(1, 3 - Math.floor(layer / 2)), yaw = layer % 2 ? Math.PI / 2 : 0, y = 0.06 + layer * 0.115;
+    for (let i = 0; i < n; i++) {
+      const off = (i - (n - 1) / 2) * 0.2;
+      box(b, [Math.sin(yaw) * off + (rnd(k) - 0.5) * 0.04, y, layer % 2 ? 0 : off], [0.34, 0.11, 0.15], rnd(k + 9) < 0.5 ? PEAT_DRY : PEAT, 600 + k, yaw + (rnd(k + 3) - 0.5) * 0.25, 0.35);
+      k++;
+    }
+  }
+  return done(b);
+}
+
+/** S3: a waymark cairn — field stones piled in narrowing rings to about 1.1 m, a long stone standing on top. */
+export function cairnGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  // a core of big stones, then courses round it, each narrower and smaller: a solid, rounded pile
+  const rings: [number, number, number, number][] = [[7, 0.34, 0.14, 0.22], [6, 0.27, 0.38, 0.2], [5, 0.19, 0.6, 0.17], [4, 0.11, 0.8, 0.14]];
+  let k = 800;
+  const grey = (n: number) => stone(n).map((q) => q * 0.8);
+  for (const [y, r] of [[0.15, 0.3], [0.42, 0.25], [0.66, 0.19]] as const) chunk(b, [0, y, 0], r, grey(k), k++);
+  for (const [n, r, y, s] of rings) for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 + y * 3;
+    chunk(b, [Math.cos(a) * r, y, Math.sin(a) * r], s * (0.85 + 0.3 * rnd(k)), grey(k), k);
+    k++;
+  }
+  box(b, [0.02, 1.05, 0], [0.14, 0.4, 0.11], grey(k + 1), k + 1, 0.4, 0.2);
   return done(b);
 }

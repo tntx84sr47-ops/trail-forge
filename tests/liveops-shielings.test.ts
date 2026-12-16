@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { SHIELING, SITE_PARTS, penPieces, shielings, shielingsOn } from '../client/src/render/shielings-model.ts';
+import { CAIRN, PEAT, SHIELING, SITE_PARTS, cairns, peatBanks, penPieces, rickles, shielings, shielingsOn } from '../client/src/render/shielings-model.ts';
 import { partAt } from '../client/src/render/woodcraft-model.ts';
 import { woodEnv } from '../client/src/render/woodcraft-env.ts';
 
@@ -65,6 +65,64 @@ describe('GFX-SHIELINGS', () => {
     for (const p of ps) {
       expect(Math.hypot(p.x - c.x, p.z - c.z)).toBeCloseTo(SHIELING.pen.r, 5);
       expect(Math.hypot(p.x - gap.x, p.z - gap.z)).toBeGreaterThan(SHIELING.pen.gap / 2);
+    }
+  });
+
+  it('S2: peat cuttings round the shielings, on flat good ground clear of the hut, the pen and each other', () => {
+    let total = 0;
+    for (const seed of [1, 42, 777]) {
+      const { e, seed: s2 } = env(seed);
+      const ss = shielings(e, s2);
+      const bs = peatBanks(e, s2, ss);
+      total += bs.length;
+      for (const b of bs) {
+        const s = ss.find((o) => o.village === b.shieling)!;
+        const d = Math.hypot(b.x - s.x, b.z - s.z);
+        expect(d).toBeLessThanOrEqual(PEAT.dMax + 0.01);
+        expect(d).toBeGreaterThanOrEqual(PEAT.hutClear + b.len / 2 - 0.01);
+        expect(b.len).toBeGreaterThanOrEqual(PEAT.len[0]);
+        expect(b.len).toBeLessThanOrEqual(PEAT.len[1]);
+        let lo = Infinity, hi = -Infinity;
+        for (const lx of [-b.len / 2, 0, b.len / 2]) for (const lz of [0, -PEAT.floor, 2.2]) {
+          const p = partAt(b, lx, lz);
+          expect(e.ok(p.x, p.z)).toBe(true);
+          lo = Math.min(lo, e.height(p.x, p.z));
+          hi = Math.max(hi, e.height(p.x, p.z));
+        }
+        expect(hi - lo).toBeLessThanOrEqual(PEAT.relief + 0.01);
+        expect(bs.filter((o) => o.shieling === b.shieling).length).toBeLessThanOrEqual(PEAT.perShieling);
+        for (const o of bs) if (o !== b) expect(Math.hypot(o.x - b.x, o.z - b.z)).toBeGreaterThanOrEqual(PEAT.gap);
+        // the rickles stand behind the face (+z of the bank's frame), along it
+        const rs = rickles(b);
+        expect(rs.length).toBeGreaterThan(0);
+        for (const r of rs) {
+          const lz = (r.x - b.x) * Math.sin(b.yaw) + (r.z - b.z) * Math.cos(b.yaw);
+          expect(lz).toBeGreaterThan(1.5);
+        }
+      }
+      expect(peatBanks(e, s2, ss)).toEqual(bs);
+    }
+    expect(total).toBeGreaterThanOrEqual(4);
+  });
+
+  it('S3: waymark cairns on good ground along the way from each village up to its shieling', () => {
+    for (const seed of [1, 42, 777]) {
+      const { e, seed: s2 } = env(seed);
+      const ss = shielings(e, s2);
+      const cs = cairns(e, ss);
+      for (const s of ss) {
+        const v = e.villages.find((w) => w.id === s.village)!;
+        const mine = cs.filter((c) => c.shieling === s.village);
+        expect(mine.length).toBeGreaterThanOrEqual(2);
+        const L = Math.hypot(s.x - v.x, s.z - v.z), ux = (s.x - v.x) / L, uz = (s.z - v.z) / L;
+        for (const c of mine) {
+          expect(e.ok(c.x, c.z)).toBe(true);
+          const along = (c.x - v.x) * ux + (c.z - v.z) * uz, off = Math.abs(-(c.x - v.x) * uz + (c.z - v.z) * ux);
+          expect(along).toBeGreaterThanOrEqual(v.r + CAIRN.start - 0.01);
+          expect(along).toBeLessThanOrEqual(L - CAIRN.stop + 0.01);
+          expect(off).toBeLessThanOrEqual(CAIRN.wobble + 0.01);
+        }
+      }
     }
   });
 
