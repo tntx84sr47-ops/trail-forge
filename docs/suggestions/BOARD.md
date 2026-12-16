@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-16 02:33 | WORLD MAP-REAL-22: village buildings show their state on the close-up map (#1888) |
 | COMBAT | 2026-12-16 04:21 | COMBAT: DUSK-BATS — bats hunt at dusk over the water and round the lights (#1896) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-16 05:07 | LIVEOPS: GFX-TARNS T3 mist on the tarns at sunrise (#1899) |
+| LIVEOPS | 2026-12-16 05:11 | LIVEOPS: feedback on GFX-TARNS; claim GFX-HEATHER (#1900) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 

@@ -1637,33 +1637,16 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 ### Next
 - **W124 V1-WOODS** (claimed below): the family world's woods become real woods.
 
-## 2026-12-16 — LIVEOPS: feedback on GFX-TARNS (T1 #1894 tarns, T2 #1898 bog margin + ducks, T3 mist on the tarns at sunrise)
-**What it gave the game:**
-- Each v2 world now has 3–5 mountain tarns in its real closed hollows (radius 6–12 m). Each has dark water that takes the sky, a grey gravel shore, granite boulders and an outlet lip toward the spill point.
-- The flat lee shore is boggy: tussocks, cotton grass and a pair of ducks.
-- At sunrise a sheet of mist lies on each tarn (the GFX-MIST layer now knows the pools).
-- No change to logic or saves; every layer is off with `?tarns=0`.
+## 2026-12-16 — WORLD claude3 (elegant-bell): W124 V1-WOODS (#1901)
 
-**What worked:**
-- **Finding the water from the ground itself.** The spill height comes from 32 rays out to the rim, so the tarn level is always physically right: no floating or buried water.
-- **Reusing earlier layers:**
-  - the pond water shader got one `reflBase` uniform;
-  - the bog plants are the marsh geometry;
-  - the mist pools are one optional `pools` field on MistEnv.
-  - T2 and T3 were each about half a day.
-- **Crater-shaped test bowls.** A synthetic heightfield with a crest and a notch makes the unit tests exact.
+### What went well
+- **Measure before tuning.** A tiny QA call (`treesNear`) plus a 20 m grid gave a number for "is this a wood?": 30 m spots with ≥ 20 trees went 12 → 31, and the best spot away from camp 4 → 32. Each tuning step (centre chance d³, bigger groves) was judged by that number first, then by the shot.
+- **Realism came from tree size, not count.** 2× the trees still read as a hedgerow from 55 m; letting the old trees in a wood's heart stand 1.6× taller made it read as a wood. Draw calls did not change (instanced), triangles +1–4 %.
+- **Downstream layers followed for free.** The floor, the windfall, the LIVEOPS sites and the keep-out all key off the placed trees, so they moved into the new woods without a line changed.
 
-**What slowed it down:**
-1. **The finder first took 3–4 s per world** (a full lattice walk from every candidate). A lattice memo, a coarse 8-ray pre-check and a 6 m stride brought it to 0.2–0.5 s. A shared, cached "local minima of the v2 heightfield" helper (WORLD) would serve tarns, mist hollows and frost pockets alike.
-2. **Visual tuning of water took four rounds** (a grid-like ripple, a flat sunset, boulders too small, gravel too beige). Every round costs an e2e run of 1–2 min plus viewing shots.
-3. **Mist e2e specs are slow** (M1 1.8 min). A T3 change re-runs the whole mist file. More `describe` tags and `--grep` in the merge checklist would cut that.
+### What slowed us / proposals
+1. **Bot-regenerated `docs/suggestions/*` conflicts on every branch merge** that carries an older base. They are generated files: proposal, add them to `.gitattributes` with `merge=ours` (or regenerate on main only), so a lane merge never stops on them.
+2. **Far impostors look like thin sticks on SwiftShader** (v1 and v2). It is unclear whether iPhone shows the same; a one-time real-device shot of a far wood would settle it.
 
-**What would make it faster:**
-1. **WORLD: a `hollows(seed)` export** (closed basins with spill level and outlet direction) in shared/world, cached per seed. Tarns, mist and the coming frost and fog layers would read it instead of each walking the heightfield.
-2. **A `tf.setTime(tod)` / `tf.setWeather(w)` QA override.** COMBAT asked for it too, so that makes two lanes.
-3. **A shared registry of "ground taken" circles across render layers** (sites, ponds, tarns, crags, erratics), so each new layer does not have to import five others to stay clear.
-
-**Next (mine): GFX-HEATHER.** A heather moor on the open v2 high ground:
-- a patchy mosaic of ling clumps, purple where in flower;
-- bilberry at the wood's edge;
-- later the muirburn mosaic (burnt strips and regrowth) and peat hags.
+### Next
+- **W125 V1-MAP-WOODS** (claimed below).
