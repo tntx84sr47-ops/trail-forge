@@ -201,6 +201,7 @@ import { BuildDamage } from './world/build-damage.ts'; // ==== ITEMS ==== GFX-18
 import { WorkTrace } from './world/work-trace.ts'; // ==== ITEMS ==== GFX-21 work leaves a trace
 import { ItemMoment } from './fx/item-moment.ts'; // ==== ITEMS ==== GFX-22 item moments in the world
 import { StowedKit } from './actors/stowed-kit.ts'; // ==== ITEMS ==== GFX-23 the kit on the body
+import { QuiverLook } from './actors/quiver-look.ts'; // ==== ITEMS ==== GFX-24 a quiver that shows your arrows
 import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 import { GearWear } from './actors/gear-wear.ts'; // ==== ITEMS ==== GFX-16 worn gear shows its wear
 import { RemoteHeld } from './net/remote-held.ts'; // ==== ITEMS ==== GFX-17 other members' tools and wear
@@ -660,6 +661,7 @@ const buildDamage = new BuildDamage(scene); // ==== ITEMS ==== GFX-18: weatherin
 const workTrace = new WorkTrace(scene); // ==== ITEMS ==== GFX-21: chips / flakes / stems around worked nodes (≤3 instanced draws, ?worktrace=0 off)
 const itemMoment = new ItemMoment(scene, () => character?.root); // ==== ITEMS ==== GFX-22: repair glint + sparks, break chips + puff at the hands (?itemfx=0 off)
 const stowedKit = new StowedKit(); // ==== ITEMS ==== GFX-23: hotbar tools not in hand hang at the hip / across the back (?stowkit=0 off)
+const quiverLook = new QuiverLook(); // ==== ITEMS ==== GFX-24: a back-left quiver filling with the arrows you carry (?quiver3d=0 off)
 const heldLook = new HeldLook(); // ==== ITEMS ==== GFX-15: the held tool's metal shows its grade and wear (?toollook=0 off)
 const gearWear = new GearWear(); // ==== ITEMS ==== GFX-16: worn gear fades / scuffs / rusts with its condition (?gearwear=0 off)
 const remoteHeld = new RemoteHeld(); // ==== ITEMS ==== GFX-17: other members hold their real tool; their tools and gear show grade and wear (?remoteheld=0 off)
@@ -1778,6 +1780,7 @@ function frame(now: number) {
   remotePacks.update(scene, remotePlayers.ids, game.state.market?.packs, (id) => !!remoteGearOf(game.state, id)?.equipment?.bag); // ==== ITEMS ==== GFX-11
   remoteHeld.update(scene, remotePlayers.snapshot(), game.state); // ==== ITEMS ==== GFX-17
   stowedKit.update(scene, character.root, remotePlayers.snapshot(), game.state); // ==== ITEMS ==== GFX-23
+  quiverLook.update(scene, character.root, remotePlayers.snapshot(), game.state); // ==== ITEMS ==== GFX-24
 
   // Fade companions that occlude the hero (between camera and player)
 
