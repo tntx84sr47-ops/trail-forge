@@ -47,6 +47,7 @@ import { CART_WEATHER, cartCrossings, ROAD_PACE, roadAhead, roadLeft } from '@sh
 import { crossingText } from '@shared/world/cart-crossings.ts'; // MAP-REAL-28
 import type { CaravanState } from '@shared/villages/types.ts';
 import { etaText } from './map-life'; // MAP-REAL-27
+import { firstMapTap } from './map-taps'; // MAP-REAL-30
 import { bridgeAtTap, bridgeCardText, drawBridges, noteBridges, type BridgeHit, type MapBridge } from './map-bridges'; // MAP-REAL-29
 import { caravanAtTap, caravanCardText, drawCaravans, drawPeople, mapLifeStats } from './map-life'; // MAP-REAL-24 (-25: cart cards)
 import { kitName } from './build-ext'; // MAP-REAL-22: the village building names (read only)
@@ -1526,17 +1527,21 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     return v ? projectShortage(v) : null;
   };
   /** MAP-REAL-18: an adult's tap on one of the family's pieces on the close-up → its card for 4 s (no walk). */
-  function buildTapCard(e: PointerEvent, g: Game): boolean {
+  function tapPx(e: PointerEvent): { px: number; py: number } {
     const r = canvas.getBoundingClientRect();
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28)); // as the tap → world code below
-    const px = ((e.clientX - r.left) * side) / Math.max(1, r.width);
-    const py = ((e.clientY - r.top) * side) / Math.max(1, r.height);
+    return { px: ((e.clientX - r.left) * side) / Math.max(1, r.width), py: ((e.clientY - r.top) * side) / Math.max(1, r.height) };
+  }
+  function pieceTapCard(e: PointerEvent, g: Game): boolean {
+    const { px, py } = tapPx(e);
     const bt = buildAtTap(g.state.worldV === 2 ? buildHits : kidV1Builds.hits, px, py);
-    if (bt) {
-      buildCard = { uid: bt.uid, until: performance.now() + 4000 };
-      canvas.dataset.buildTap = bt.uid;
-      return true;
-    }
+    if (!bt) return false;
+    buildCard = { uid: bt.uid, until: performance.now() + 4000 };
+    canvas.dataset.buildTap = bt.uid;
+    return true;
+  }
+  function houseTapCard(e: PointerEvent): boolean {
+    const { px, py } = tapPx(e);
     const vt = villageAtTap(mapBuildingsStats.hits, px, py); // MAP-REAL-22: a village building's card
     if (!vt) return false;
     villageCard = { id: vt.id, until: performance.now() + 4000 };
@@ -2215,9 +2220,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   canvas.addEventListener('pointerdown', (e) => {
     const g = getGame();
     if (!g.state.childMode && g.state.worldV === 2 && lairCardTap(e, canvas)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // ==== COMBAT ==== MAP-LAIRS-3 adult: lair card
-    if (!g.state.childMode && zoom >= 4 && buildTapCard(e, g)) { e.preventDefault(); draw(); return; } // MAP-REAL-18: adult close-up — a piece's card
-    if (!g.state.childMode && zoom !== 2 && caravanTapCard(e)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // MAP-REAL-25: a cart's card (after houses and pieces: carts parked at a village must not hide them) (not on the CSS-scaled ×2)
-    if (!g.state.childMode && zoom >= 4 && bridgeTapCard(e, g)) { e.preventDefault(); draw(); return; } // MAP-REAL-29: a bridge's card
+    if (!g.state.childMode) { // MAP-REAL-30: pieces > village houses > carts > bridges, one table (map-taps.ts)
+      const took = firstMapTap(zoom, { piece: () => pieceTapCard(e, g), house: () => houseTapCard(e), cart: () => caravanTapCard(e), bridge: () => bridgeTapCard(e, g) });
+      if (took) { e.preventDefault(); if (took.stop) e.stopPropagation(); draw(); return; }
+    }
     if (!g.state.childMode) return;
     // W73 (S-56477d6): a tap on a shortened dungeon name shows its full name for 2 s (no walk);
     // S-abd6077: the same for a shortened village name

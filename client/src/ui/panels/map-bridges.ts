@@ -24,7 +24,7 @@ const RIVER_NAME: Readonly<Record<string, readonly [string, string]>> = {
 };
 
 /** Draws the decks; returns the tap targets. `k` = page pixels per metre. */
-export function drawBridges(ctx: CanvasRenderingContext2D, list: readonly MapBridge[], X: (x: number) => number, Z: (z: number) => number, k: number, side: number): BridgeHit[] {
+export function drawBridges(ctx: CanvasRenderingContext2D, list: readonly MapBridge[], X: (x: number) => number, Z: (z: number) => number, k: number, side: number, stats = true): BridgeHit[] {
   const hits: BridgeHit[] = [];
   list.forEach((b, i) => {
     if (b.surface === 'bridge_or_ferry') return; // the story's crossing
@@ -62,8 +62,10 @@ export function drawBridges(ctx: CanvasRenderingContext2D, list: readonly MapBri
     ctx.restore();
     hits.push({ i, x: b.x, z: b.z, px: cx, py: cy, r: Math.max(10, L / 2) });
   });
-  mapBridgeStats.drawn = hits.length;
-  mapBridgeStats.hits = hits;
+  if (stats) { // MAP-REAL-30: the minimap draws decks too, without touching the big map's tap targets
+    mapBridgeStats.drawn = hits.length;
+    mapBridgeStats.hits = hits;
+  }
   return hits;
 }
 
