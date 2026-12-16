@@ -2183,9 +2183,9 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('pointerdown', (e) => {
     const g = getGame();
-    if (!g.state.childMode && zoom !== 2 && caravanTapCard(e)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // MAP-REAL-25: a cart's card (not on the CSS-scaled ×2)
     if (!g.state.childMode && g.state.worldV === 2 && lairCardTap(e, canvas)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // ==== COMBAT ==== MAP-LAIRS-3 adult: lair card
     if (!g.state.childMode && zoom >= 4 && buildTapCard(e, g)) { e.preventDefault(); draw(); return; } // MAP-REAL-18: adult close-up — a piece's card
+    if (!g.state.childMode && zoom !== 2 && caravanTapCard(e)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // MAP-REAL-25: a cart's card (after houses and pieces: carts parked at a village must not hide them) (not on the CSS-scaled ×2)
     if (!g.state.childMode) return;
     // W73 (S-56477d6): a tap on a shortened dungeon name shows its full name for 2 s (no walk);
     // S-abd6077: the same for a shortened village name

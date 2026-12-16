@@ -116,7 +116,7 @@ export function drawCaravans(ctx: CanvasRenderingContext2D, list: readonly MapCa
       ctx.fillText(icons, x + L + 3, y - W - 5);
       cargoSeen.push(icons);
     }
-    hits.push({ id: c.id, px: x, py: y, r: Math.max(12, 8 * scale) });
+    hits.push({ id: c.id, px: x, py: y, r: Math.max(10, 7 * scale) });
     n++;
   }
   ctx.restore();
