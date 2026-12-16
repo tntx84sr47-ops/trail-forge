@@ -6205,3 +6205,6 @@ S-6e777e1	S-6e777e1	2026-12-16	WORLD	coord/HANDOFF.md:3678	per-wood ambient soun
 S-1815db2	S-1815db2	2026-12-16	WORLD	coord/HANDOFF.md:3679	LEAD/Courier: count "woods found 1/4" as explorer places
 S-642f529	S-642f529	2026-12-16	WORLD	coord/HANDOFF.md:3679	the kid map frames the nearest «?» wood so 3 of 4 are not off-screen
 S-4044737	S-4044737	2026-12-16	WORLD	coord/HANDOFF.md:3679	a «?» tap could set a waypoint to that wood |
+S-7b5fc58	S-7b5fc58	2026-12-16	WORLD	coord/HANDOFF.md:3681	a tap on the «?» sets a walk route there (map tap already walks)
+S-ce8a2eb	S-ce8a2eb	2026-12-16	WORLD	coord/HANDOFF.md:3681	LEAD: "woods found 1/4" on the Courier card
+S-5ef388a	S-5ef388a	2026-12-16	WORLD	coord/HANDOFF.md:3681	fix w101/w34 (mine, next) |

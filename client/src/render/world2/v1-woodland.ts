@@ -194,4 +194,27 @@ if (typeof window !== 'undefined')
         const c = w.cells.reduce((a, b) => (b.v > a.v ? b : a));
         return { id: w.id, name: w.name, x: c.x, z: c.z, cells: w.cells.length };
       }),
+    /** W129: the id of the wood the map frames (still to find), or null */
+    toFind: (st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'villages'>) => v1WoodToFind(st)?.id ?? null,
   };
+
+/**
+ * W129 V1-WOOD-FRAME: the named wood the family map's default view also frames — the one nearest the camp that this
+ * device has not reached yet (W128 shows it as a «?»), with a margin round its label. null once all are found, before
+ * the forest stands, or with `?woodframe=0` (before).
+ */
+export function v1WoodToFind(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'villages'>): { x: number; z: number; r: number; id: string } | null {
+  try {
+    if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('woodframe') === '0') return null;
+  } catch {
+    /* no location: on */
+  }
+  let best: V1Wood | null = null;
+  let bd = Infinity;
+  for (const w of v1Woodlands(st)) {
+    if (!w.name || v1WoodKnown(st.seed, w.id)) continue;
+    const d = Math.hypot(w.x - st.camp.x, w.z - st.camp.z);
+    if (d < bd) { bd = d; best = w; }
+  }
+  return best ? { x: best.x, z: best.z, r: 60, id: best.id } : null; // a margin: the «?» clear of the map edge and its buttons
+}
