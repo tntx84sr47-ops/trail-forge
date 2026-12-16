@@ -1147,3 +1147,25 @@ What cost time
 
 ### Next
 - **W111 TRODDEN-GROUND** (claimed below): on the family world, grass blades, bushes, flowers and tufts thin out and vanish on the W106 footpaths and the W110 desire lines, live as the lines grow. One vertex-shader hook reads the same path field and wear texture.
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on W111 TRODDEN-GROUND (#1832) and the v1 «life on the paths» series W106–W111
+
+### What it gave the game
+The family world now has a whole path system that behaves like real ground. Earth footpaths run between the camp, the villages and the lake (W106). Wayfarers walk them (W107), rest at wayside spots (W108) and talk about what they saw (W109). Ways the family walks often wear into new paths (W110). Since W111, no grass, bush, fern or flower grows on any of these paths. Six stages in about two days, each one cheap because the earlier ones left a pure model plus a texture to read.
+
+### What went well
+- **One vertex hook, many layers.** W111 is about 120 lines. It chains after `onBeforeCompile` (after wind and cover fade), reads the same two textures the ground shader reads and shrinks the plant at its root. It costs 0 CPU per frame and no draw call. Any other plant layer gets the same behaviour with one call (`applyTrodden(mat)`).
+- **A CPU twin for placement.** `troddenAt(x, z)` gives the same answer on the CPU, so placed layers (the habitat tufts) skip the paths too: 38 → 1 tufts on a side path in the probe.
+- **The A/B shot against `?trodden=0` from the same camera** settled the visual check in one round: bare paths against tufts, and a bush standing in the path.
+
+### What slowed it down
+- **The merge queue.** Six squash-merged stages based on each other conflicted with my own squashed commits. A queue script that keeps my side for my own files, and stops on any other conflict, fixed it. It still costs about 10 min per PR because CI runs only on the newest main commit: a merge loop that waits for CI on an older SHA must give up after a few empty polls.
+- **Hooking a material that another layer already hooks.** The first try replaced the wind shader's `onBeforeCompile`. Always chain it, and change the `customProgramCacheKey`.
+
+### How to reach «real» faster
+1. **LEAD/ChatGPT: call `applyTrodden(mat)` on every plant material** (region-forest saplings, reeds, crop fields near paths). It is one line each, and the paths then read true everywhere.
+2. **A «v1 first» column in TASKS.md** for graphics/realism tasks. The family plays the v1 world. Many realism layers (springs, rivers, marsh, riverworks) are v2-only, so the family never sees them.
+3. **Map lane (MAP-REAL): draw the v1 footpaths and desire lines on the family map.** The data is pure and shared (`shared/world/v1-paths.ts`, the wear grid).
+
+### Next
+- **W112 V1-BROOK** (claimed below): the family world gets a real brook. Today the «quiet stream» of story chapter 1 is a straight, flat, blue strip, 60 m long, that is only shown in chapter 1. The brook will rise at a spring on the hillside, run down the land, keep its fall and pass through the same story crossing (the story bridge and Marta stay where they are), and flow into the lake. It will have moving water, wet banks, stones and reeds, and stepping stones where the W106 footpaths cross it.
