@@ -184,6 +184,7 @@ import { Burns } from './render/burns.ts'; // ==== LIVEOPS ==== GFX-BURNS
 import { Woodcraft } from './render/woodcraft.ts'; // ==== LIVEOPS ==== GFX-WOODCRAFT
 import { QuarryLayer } from './render/quarry.ts'; // ==== LIVEOPS ==== GFX-QUARRY
 import { Riverworks } from './render/riverworks.ts'; // ==== LIVEOPS ==== GFX-RIVERWORKS
+import { Shielings } from './render/shielings.ts'; // ==== LIVEOPS ==== GFX-SHIELINGS
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
@@ -564,6 +565,7 @@ const burns = new Burns(scene, location.search); // ==== LIVEOPS ==== GFX-BURNS:
 const woodcraft = new Woodcraft(scene, location.search); // ==== LIVEOPS ==== GFX-WOODCRAFT: charcoal hearths out of the villages; ?woodcraft=0 off
 const quarry = new QuarryLayer(scene, location.search); // ==== LIVEOPS ==== GFX-QUARRY: stone quarries in the hills by the villages; ?quarry=0 off
 const riverworks = new Riverworks(scene, location.search); // ==== LIVEOPS ==== GFX-RIVERWORKS: watermills on the rivers; ?riverworks=0 off
+const shielings = new Shielings(scene, location.search); // ==== LIVEOPS ==== GFX-SHIELINGS: summer huts on the high pastures; ?shielings=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1827,6 +1829,7 @@ function frame(now: number) {
   woodcraft.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-WOODCRAFT
   quarry.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-QUARRY
   riverworks.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-RIVERWORKS
+  shielings.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHIELINGS
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {

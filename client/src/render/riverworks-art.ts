@@ -23,7 +23,7 @@ const STONE = [0.24, 0.225, 0.19], STONE_D = [0.12, 0.11, 0.095], PLANK = [0.2, 
 const SHINGLE = [0.085, 0.07, 0.06], DARK = [0.02, 0.018, 0.016], WET = [0.1, 0.085, 0.06], IRON = [0.05, 0.05, 0.055];
 
 /** A box (24 vertices) centred at c, size s, turned by yaw about y; shades per face. */
-function box(b: Buf, c: number[], s: number[], colour: number[], k: number, yaw = 0, mottle = 0.2): void {
+export function box(b: Buf, c: number[], s: number[], colour: number[], k: number, yaw = 0, mottle = 0.2): void {
   const cy = Math.cos(yaw), sy = Math.sin(yaw);
   const P = (x: number, y: number, z: number): number[] => [c[0]! + x * cy + z * sy, c[1]! + y, c[2]! - x * sy + z * cy];
   const hx = s[0]! / 2, hy = s[1]! / 2, hz = s[2]! / 2;
@@ -47,7 +47,7 @@ function box(b: Buf, c: number[], s: number[], colour: number[], k: number, yaw 
 }
 
 /** A flat quad on a wall (a door, a window), facing +z (nz = 1) or −z (nz = −1). */
-function patch(b: Buf, cx: number, cy: number, z: number, w: number, h: number, nz: number, colour: number[]): void {
+export function patch(b: Buf, cx: number, cy: number, z: number, w: number, h: number, nz: number, colour: number[]): void {
   const s = b.pos.length / 3;
   b.pos.push(cx - w / 2, cy - h / 2, z, cx + w / 2, cy - h / 2, z, cx + w / 2, cy + h / 2, z, cx - w / 2, cy + h / 2, z);
   for (let i = 0; i < 4; i++) b.col.push(...colour);
