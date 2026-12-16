@@ -19,6 +19,8 @@ import { createDivingStoneMesh } from './world2/diving-stone-mesh'; // W63
 import { LAKE_LEAVES, lakeDriftDir } from '@shared/world/lake-leaves.ts'; // W51
 import { wantExtraTerrainNormals } from './terrain-normals.ts';
 import { v1PathField } from './world2/v1-paths-field'; // W106 V1-FOOTPATHS
+import { desireTexture } from './world2/desire-lines'; // W110 DESIRE-LINES
+import { DESIRE } from '@shared/world/desire-lines.ts';
 
 const SIZE = 1600;
 const SIZE_V2 = 2200;
@@ -170,6 +172,11 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
       shader.uniforms.uPathTex = { value: pathField.tex };
       shader.uniforms.uPathRect = { value: pathField.rect };
     }
+    if (!w2) {
+      const wear = desireTexture(); // W110: filled live by render/world2/desire-lines.ts
+      shader.uniforms.uWearTex = { value: wear.tex };
+      shader.uniforms.uWearRect = { value: wear.rect };
+    }
     shader.uniforms.uTfHole = { value: holeRect };
     if (groundTex) {
       shader.uniforms.uGround = { value: groundTex };
@@ -203,6 +210,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         `#include <common>
         #define TF_PATHS ${PATHS}
         ${groundTex ? '#define TF_W2 1' : ''}
+        ${!w2 ? `#define TF_WEAR 1\n        uniform sampler2D uWearTex;\n        uniform vec4 uWearRect;` : ''}
         ${pathField ? `#define TF_V1P 1\n        uniform sampler2D uPathTex;\n        uniform vec4 uPathRect;\n        float tfPathD(vec2 p) { return texture2D(uPathTex, (p - uPathRect.xy) * uPathRect.zw).r * ${pathField.span.toFixed(3)} - ${pathField.lo.toFixed(3)}; }` : ''}
         varying vec3 vTint;
         varying float vTfPatch;
@@ -277,6 +285,12 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         #ifdef TF_V1P
         pd = min(pd, tfPathD(wp));
         #endif
+        float wearK = 0.0;
+        #ifdef TF_WEAR
+        // W110: the family's own desire lines — passes over this spot (noisy edge), worn grass first, then bare earth
+        float wearP = texture2D(uWearTex, (wp - uWearRect.xy) * uWearRect.zw).r * ${DESIRE.cap.toFixed(1)} * (0.8 + 0.4 * tfNoise(wp * 1.3));
+        wearK = smoothstep(${DESIRE.showFrom.toFixed(1)}, ${DESIRE.full.toFixed(1)}, wearP);
+        #endif
         float pe = pd + (tfNoise(wp * 0.8) - 0.5) * 0.55 + (nMid - 0.5) * 0.3;
         float pathK = (1.0 - smoothstep(1.05, 1.4, pe)) * (1.0 - steep) * (1.0 - smoothstep(0.0, 1.0, sW * 1.4));
         float rim = smoothstep(1.2, 1.55, pe) * (1.0 - smoothstep(1.55, 2.3, pe)) * (1.0 - steep);
@@ -297,10 +311,12 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         vec3 meadowTint = mix(lush, dry, smoothstep(0.25, 0.8, nLow * 0.65 + tfNoise(wp * 0.07) * 0.35));
         meadowTint *= 0.9 + 0.22 * fleck;
         meadowTint *= mix(vec3(1.0), vec3(0.88, 1.06, 0.8), rim * 0.7);
+        meadowTint *= mix(vec3(1.0), vec3(1.08, 0.98, 0.7), smoothstep(0.0, 0.45, wearK)); // W110: trampled grass yellows first
         grassC = grassC * 1.12 * meadowTint * vec3(0.98, 1.0, 0.95) * diffuse;
         vec3 dirtC = vec3(0.0);
         vec3 rockC = vec3(0.0);
         vec3 sandC = vec3(0.0);
+        pathK = max(pathK, smoothstep(0.35, 1.0, wearK) * (1.0 - steep)); // W110: then the earth shows through
         float dMix = clamp(dW + pathK, 0.0, 1.0);
         if (dMix > 0.04) dirtC = tfAntiTile(uDirt, wp, 6.0, far) * vec3(1.05, 0.98, 0.9);
         if (rW > 0.04) {
