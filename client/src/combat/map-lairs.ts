@@ -18,6 +18,7 @@ import { BOSS_TITLES } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { memberName } from '../ui/panels/text'; // FIGHT-OUTCOME
 import { drawMapTrails, drawMiniTrails } from './lair-trails-view'; // LAIR-COMPASS
+import { TOES, pawCluster } from '@shared/combat/kid-paws.ts'; // FIGHT-SITES-KID
 import { closeDoorCard, doorProjection, doorTap, drawDoors } from './map-doors'; // DUNGEON-DOORS
 import { closeWildCard, drawMiniWild, drawWild, drawWildCard, wildTap } from './map-wild'; // MAP-WILD
 import { fightMarks, fightSites, foughtLine, lairFoughtAgo, memberColor, siteCardLines, sitePulse, type FightSite } from './marks-store'; // MAP-FIGHT-MARKS
@@ -46,7 +47,9 @@ export function lairLine(m: LairMark, gentleWorld: boolean, kid: boolean): strin
 }
 
 /** QA: what the last map draw showed (`minimap`: marks on the minimap, `tap`: the last lair a child tapped). */
-export const mapLairStats = { cardMs: 0 /* QA: hold a site card longer for slow e2e frames */, siteRing: [] as string[], sitePulse: [] as number[], siteOld: [] as number[], siteTap: '', siteCard: [] as string[], sites: 0, miniSites: 0, siteAt: [] as [number, number, number][], drawn: 0, labels: 0, last: '', minimap: 0, tap: '', card: '', cardLines: [] as string[], at: {} as Record<string, [number, number]> };
+export const mapLairStats = {
+  paws: 0, // FIGHT-SITES-KID: paw clusters drawn (cumulative)
+ cardMs: 0 /* QA: hold a site card longer for slow e2e frames */, siteRing: [] as string[], sitePulse: [] as number[], siteOld: [] as number[], siteTap: '', siteCard: [] as string[], sites: 0, miniSites: 0, siteAt: [] as [number, number, number][], drawn: 0, labels: 0, last: '', minimap: 0, tap: '', card: '', cardLines: [] as string[], at: {} as Record<string, [number, number]> };
 
 /** MAP-LAIRS-3: an adult's tapped lair card (id, shown until performance.now() ms). */
 export const CARD_MS = 3000;
@@ -91,7 +94,7 @@ export function lairCardTap(e: { clientX: number; clientY: number }, canvas: HTM
 }
 
 /** The card lines (RU / EN): full name, state, best finish time. */
-export function lairCardLines(m: LairMark, gentleWorld: boolean, best?: number, foughtAgo?: number | null): string[] {
+export function lairCardLines(m: LairMark, gentleWorld: boolean, best?: number, foughtAgo?: number | null, by?: readonly string[]): string[] {
   const t = BOSS_TITLES[m.id];
   const out = [t ? L(t[0], t[1]) : m.id];
   const done = gentleWorld ? L('успокоен', 'calmed') : L('побеждён', 'beaten');
@@ -100,6 +103,7 @@ export function lairCardLines(m: LairMark, gentleWorld: boolean, best?: number, 
   else if (m.state === 'resting') out.push(`${done} ×${m.wins} · ${L('отдыхает', 'resting')} ${Math.max(1, Math.ceil(m.restSec / 60))} ${L('мин', 'min')}`);
   else out.push(`${done} ×${m.wins} · ${L('можно снова', 'ready again')}`);
   out[1] = out[1]!.charAt(0).toUpperCase() + out[1]!.slice(1);
+  if (by?.length && m.wins > 0) out.push(`${gentleWorld ? L('Успокоили', 'Calmed by') : L('Победили', 'Beaten by')}: ${by.join(', ')}`); // FIGHT-SITES-KID
   if (foughtAgo !== undefined && foughtAgo !== null) out.push(foughtLine(foughtAgo, getLocale() === 'ru')); // MAP-FIGHT-MARKS
   if (best !== undefined && Number.isFinite(best)) out.push(`${L('Лучшее время', 'Best time')} ${Math.floor(best / 60)}:${String(Math.round(best % 60)).padStart(2, '0')}`);
   return out;
@@ -129,7 +133,36 @@ export function lairTapTo(px: number, py: number, me: { x: number; z: number }):
  * MAP-FIGHT-MARKS: a fresh fight site — a small dark disc with three scuff strokes (the ground torn up), amber for a boss
  * fight, brown for a mob scuffle, as faded as its marks.
  */
-function drawSite(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, boss: boolean, a: number, old = false, calmed = false, ring: string | null = null, pulse = 0): void {
+/** FIGHT-SITES-KID: the kid map's paw cluster in place of the scuffed disc (pad + 4 toes per print, member colour edge). */
+function drawPaws(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, boss: boolean, old: boolean, ring: string | null, seed: number): void {
+  const fill = old ? '#8f8a84' : boss ? '#7a4a12' : '#5a3d24';
+  for (const p of pawCluster(boss, seed)) {
+    const px = x + p.x * r;
+    const py = y + p.y * r;
+    const sz = p.s * r;
+    const c = Math.cos(p.a + Math.PI / 2);
+    const sn = Math.sin(p.a + Math.PI / 2);
+    ctx.fillStyle = ring ?? 'rgba(255,248,230,.9)'; // a light edge (or the member's colour) so prints read on any ground
+    ctx.beginPath();
+    ctx.ellipse(px, py, sz * 0.72, sz * 0.62, p.a, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.ellipse(px, py, sz * 0.55, sz * 0.46, p.a, 0, Math.PI * 2);
+    ctx.fill();
+    for (const [tx, ty] of TOES) {
+      // toes ahead of the pad, turned with the print (local y up = the way it walks)
+      const ox = tx * sz * 0.62;
+      const oy = ty * sz * 0.72;
+      ctx.beginPath();
+      ctx.arc(px + ox * c - oy * sn, py + ox * sn + oy * c, sz * 0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  mapLairStats.paws++;
+}
+
+function drawSite(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, boss: boolean, a: number, old = false, calmed = false, ring: string | null = null, pulse = 0, kid = false, seed = 0): void {
   ctx.globalAlpha = Math.max(0.25, a);
   if (pulse > 0) {
     // FIGHT-COLORS: the creature is still nearby — an amber halo breathes around the site
@@ -139,6 +172,8 @@ function drawSite(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
     ctx.arc(x, y, r * (1.35 + 0.35 * pulse), 0, Math.PI * 2);
     ctx.stroke();
   }
+  if (kid) drawPaws(ctx, x, y, r, boss, old, ring, seed); // FIGHT-SITES-KID
+  else {
   ctx.fillStyle = 'rgba(40,28,18,.72)';
   ctx.beginPath();
   ctx.arc(x, y, r, 0, Math.PI * 2);
@@ -160,6 +195,7 @@ function drawSite(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
     ctx.lineTo(x + r * 0.05 + i * r * 0.38, y - r * 0.5);
     ctx.stroke();
   }
+  } // FIGHT-SITES-KID: end of the adults' disc
   if (calmed) {
     // FIGHT-OUTCOME: a small green tick once the creature was calmed
     const bx = x + r * 0.8, by = y - r * 0.8;
@@ -210,7 +246,7 @@ export function drawMapLairs(
     const x = X(sx.x);
     const y = Z(sx.z);
     if (x < rs || y < rs || x > side - rs || y > side - rs) continue;
-    drawSite(ctx, x, y, rs, sx.boss, sx.a, sx.old, sx.out === 'calmed', memberColor(st, sx.pid), sitePulse(sx, performance.now()));
+    drawSite(ctx, x, y, rs * (st.childMode ? 2.2 : 1), sx.boss, sx.a, sx.old, sx.out === 'calmed', memberColor(st, sx.pid), sitePulse(sx, performance.now()), !!st.childMode, Math.round(Math.abs(sx.x * 7 + sx.z * 13)));
     mapLairStats.siteRing.push(memberColor(st, sx.pid) ?? '');
     mapLairStats.sitePulse.push(sx.out === 'here' ? 1 : 0);
     out.push({ x0: x - rs, y0: y - rs, x1: x + rs, y1: y + rs });
@@ -360,7 +396,8 @@ export function drawLairCard(ctx: CanvasRenderingContext2D, g: Game, side: numbe
   }
   ctx.save();
   const best = (st.combat as { arenas?: Record<string, { best?: number }> } | undefined)?.arenas?.[open.id]?.best;
-  const lines = lairCardLines(open.m, gentle(st), best, lairFoughtAgo(open.m, fightMarks.list));
+  const by = (st.combat as { arenas?: Record<string, { by?: string[] }> } | undefined)?.arenas?.[open.id]?.by?.map((pid) => memberName(st, pid)); // FIGHT-SITES-KID
+  const lines = lairCardLines(open.m, gentle(st), best, lairFoughtAgo(open.m, fightMarks.list), by);
   const fs = Math.round(side / 48);
   ctx.font = `600 ${fs}px system-ui`;
   const cw = Math.max(...lines.map((q) => ctx.measureText(q).width)) + 16;
