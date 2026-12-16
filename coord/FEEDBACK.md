@@ -1378,3 +1378,12 @@ Seen from any hill, the bare earth, the sand flats and the meadow now meet in so
 
 ### Next
 - **W118 V1-MAP-WATERS** (claimed below).
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-20 (#1835, camp + 🔧 chip on the HUD minimap)
+**What went well:** the minimap relief already draws in a heading-up *world* basis (1 unit = 1 m), so the map's footprint drawer worked there unchanged — only a `stats=false` flag so the per-frame minimap does not overwrite the big map's numbers. The «🔧 N» chip is the part that reads at a glance.
+**What slowed us:** (1) the honest limit: at the minimap's fixed 180 m range a 4 m house is ~1.5 px. Three screenshot rounds (true size → ×2 → ×2 + pale yard) before the camp read as anything. The range lives in hud.ts (hot), so the real fix (a closer range at home) is not mine to make. (2) The first screenshots put the test camp under the «you» arrow and a 🎯 icon: e2e scenes for small marks must place things off-centre. (3) The HUD resource dots are dense and drawn on top. Any new minimap layer fights them.
+**Proposals to reach the goal faster:**
+1. **LEAD (hud owner): an adaptive minimap range** — ~90 m inside your own camp or a village, 180 m in the wild. That one change makes the camp, the village plans and the gardens readable on the round map.
+2. **A minimap layer order contract** (relief → land use → buildings → resource dots → marks) written in hud.ts as a comment, so lanes know where their layer goes.
+3. **A canvas-dump e2e helper** (`dumpCanvas(page, id, path)`) — reading the minimap's own pixels was faster than cropping page screenshots; add it to tests/e2e/helpers.
+4. **Next (mine):** a tap on the «🔧 N» chip opens the map at ×8 on the nearest worn piece with its card.
