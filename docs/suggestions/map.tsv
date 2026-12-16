@@ -496,6 +496,7 @@ S-6401065	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	a lit torch/campfi
 S-642f529	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the kid map frames the nearest «?» wood so 3 of 4 are not off-screen		player family recent		coord/HANDOFF.md:3679
 S-652356f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: v1 paths could lead past the stone circle (a «walk to the old stones» for the kids)		player family recent		coord/HANDOFF.md:3645
 S-7155363	P2	6	work	ART	open		3	2026-12-16	2026-12-16	COMBAT	frogs on lily pads in GFX-PONDS ponds (LIVEOPS hook)		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
+S-71deee8	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the kid map could show the same distances on the paths		player family recent		coord/HANDOFF.md:3696
 S-7747b0c	P2	6	work	AUDIO	open		3	2026-12-16	2026-12-16	COMBAT	a soft frog croak chorus near the shore at night (realistic recorded CC0 only, AUDIO lane)		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
 S-7b5fc58	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a tap on the «?» sets a walk route there (map tap already walks)		player phone recent		coord/HANDOFF.md:3681
 S-8191f1d	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the family map could mark the ponds and old stones once found		player family recent		coord/HANDOFF.md:3645
@@ -539,7 +540,7 @@ S-43f4e69	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	Night: stooks ar
 S-49eb269	P2	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: «pine needles» gatherable at an anthill? No — kids would poke it; keep it a sight only		player family recent		coord/HANDOFF.md:3507
 S-55dff49	P2	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	The generic discovery kit (flag, basket, cone hut, fence bit) of another lane now doubles some places (two benches at lake_view, two log seats): its owner could skip a kit item where placeSpots() has a landmark		player owner recent		coord/HANDOFF.md:3451
 S-56c4594	P2	6	work	WORLD	open		3	2026-12-15	2026-12-15	COMBAT	one shared member-colour palette for all lanes (party list, chat, map arrows)		player x3 recent		coord/HANDOFF.md:3495 coord/HANDOFF.md:3497 coord/HANDOFF.md:3499
-S-5c56d45	P2	6	work	COMBAT	open		1	2026-12-15	2026-12-15	LIVEOPS	COMBAT/WORLD: mountain goats or chamois on the crags (Family-safe wildlife)		player family recent		coord/HANDOFF.md:3487
+S-5c56d45	P3	6	work	COMBAT	open		1	2026-12-15	2026-12-15	LIVEOPS	COMBAT/WORLD: mountain goats or chamois on the crags (Family-safe wildlife)		player family recent		coord/HANDOFF.md:3487
 S-61b6299	P3	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	The map screen could show the 35 landmark icons once found (map owner; placeSpots() is pure)		player owner recent		coord/HANDOFF.md:3453
 S-6f30b1b	P3	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	A «crop circle» easter egg for the 9-year-old: walking a full circle in the wheat lights a firefly ring at night		player family recent		coord/HANDOFF.md:3439
 S-7e9ab57	P3	6	work	ART	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the adult idle pose hangs a held axe head-down at shin height (local and remote): a 'carry' arm pose when a tool is held would read better (rig owner)		player owner recent		coord/HANDOFF.md:3473
@@ -1622,6 +1623,7 @@ S-1d59ae0	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	v1 far hills could
 S-1e8859b	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	cattle / horses graze the wet meadow first (pasture AI reads valleyAt)		player recent		coord/HANDOFF.md:3620
 S-1ed98ae	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	H2 muirburn: burnt strips (black stems, ash) and regrowth of different ages across the moor (mine, next)		player recent		coord/HANDOFF.md:3669
 S-1f79e7c	P3	4	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	the dipper/common sandpiper on the stones of the lip as a sound + sprite (audio lane: existing sounds stay, new must be realistic)		player recent		coord/HANDOFF.md:3664
+S-2777ea8	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	hide arms to villages not yet discovered (W2 fog) for a sense of discovery		player recent		coord/HANDOFF.md:3696
 S-27d2fd2	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	LIFE: grouse feeding on the young strips at dawn		player recent		coord/HANDOFF.md:3674
 S-29f99d7	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	v2 map could reuse the dashed-path style for its trails		player recent		coord/HANDOFF.md:3627
 S-2a2d6de	P3	4	work	COMBAT	open		1	2026-12-16	2026-12-16	COMBAT	the Murk haze could thicken at nests in fog (mistOpacity)		player recent		coord/HANDOFF.md:3616
@@ -1655,6 +1657,7 @@ S-6a94242	P3	4	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	the racks and hayc
 S-6bb6448	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS: the 1-line v1 mist hook above		player recent		coord/HANDOFF.md:3620
 S-6c75fa2	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v1 minimap woods tint could follow the planted groves instead of the raw field		player recent		coord/HANDOFF.md:3661
 S-6ccd3dc	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS weather: a long rain could leave the low seep end of the brook as a wet meadow for a while		player recent		coord/HANDOFF.md:3603
+S-6db593f	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the fast-travel signpost and the fingerpost could become one object (travel on the fingerpost)		player recent		coord/HANDOFF.md:3696
 S-72bc289	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	at the solstice the sun rises through the entrance stone (a tiny light shaft)		player recent		coord/HANDOFF.md:3625
 S-740cd74	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	v2's region paint (paintWorld2) could get the same band wander at region borders		player recent		coord/HANDOFF.md:3623
 S-749affc	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	ITEMS/LEAD: «bring 🪵 14» delivery errand from the card		player recent		coord/HANDOFF.md:3675
@@ -1669,6 +1672,7 @@ S-872e05f	P3	4	work	AUDIO	open		1	2026-12-16	2026-12-16	COMBAT	an existing crack
 S-8a807f3	P3	4	work	AUDIO	open		1	2026-12-16	2026-12-16	LIVEOPS	frogs croaking at dusk by the village ponds (a realistic recorded sound, AUDIO lane)		player recent		coord/HANDOFF.md:3640
 S-8a9b8fd	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the same bed/bank treatment for the v1 lake shore (shoreWet is only a height band now)		player recent		coord/HANDOFF.md:3613
 S-8b6389c	P3	4	work	COMBAT	open		1	2026-12-16	2026-12-16	WORLD	COMBAT: raid damage would then show on the map at once		player recent		coord/HANDOFF.md:3653
+S-94c6ace	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a wayfarer (W107) stops to read a fingerpost		player recent		coord/HANDOFF.md:3696
 S-9b38adf	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	T3: dawn mist on the tarns (GFX-MIST could take them as water bodies — a 1-line env addition, mine)		player recent		coord/HANDOFF.md:3664
 S-9c0e9d1	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	one shared ground-object registry for all lanes |		player recent		coord/HANDOFF.md:3657
 S-9ed993f	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the story stream (v2-like sites) could join the same map layer		player recent		coord/HANDOFF.md:3627
