@@ -1096,6 +1096,7 @@ S-594c16c	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	cycle through worn 
 S-6e777e1	P3	5	work	AUDIO	open		2	2026-12-16	2026-12-16	WORLD	per-wood ambient sound (owl at Owl Grove) from existing realistic sounds |		player x2 recent		coord/HANDOFF.md:3677 coord/HANDOFF.md:3678
 S-6e77e0b	P3	5	work	ITEMS	open		2	2026-12-16	2026-12-16	WORLD	ITEMS: a waterskin the W108 springs fill		player x2 recent		coord/HANDOFF.md:3588 coord/HANDOFF.md:3589
 S-75140b3	P3	5	work	ART	open		2	2026-12-16	2026-12-16	COMBAT	ChatGPT art lane: authored door props to replace the primitives		player x2 recent		coord/HANDOFF.md:3590 coord/HANDOFF.md:3591
+S-7b3222c	P3	5	work	ART	open		2	2026-12-16	2026-12-16	WORLD	QA datasets should expose model counts, not just drawn counts |		player x2 recent		coord/HANDOFF.md:3682 coord/HANDOFF.md:3683
 S-80c7fb2	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	the ruins as a free stone source in Classic (gathering limited, never the quest sites)		player x2 recent		coord/HANDOFF.md:3632 coord/HANDOFF.md:3633
 S-911cb89	P3	5	work	ART	open		2	2026-12-16	2026-12-16	WORLD	ChatGPT/LEAD: other plant layers (region-forest saplings, reeds) can call applyTrodden(mat) / troddenAt(x, z)		player x2 recent		coord/HANDOFF.md:3579 coord/HANDOFF.md:3580
 S-957a77f	P3	5	work	ITEMS	open		2	2026-12-16	2026-12-16	LIVEOPS	ITEMS: grind grain at the watermill (flour), like the windmill		player x2 recent		coord/HANDOFF.md:3600 coord/HANDOFF.md:3601
@@ -1641,7 +1642,6 @@ S-72bc289	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	at the solstice t
 S-740cd74	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	v2's region paint (paintWorld2) could get the same band wander at region borders		player recent		coord/HANDOFF.md:3623
 S-749affc	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	ITEMS/LEAD: «bring 🪵 14» delivery errand from the card		player recent		coord/HANDOFF.md:3675
 S-7afcb80	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the terrain shader could tint the moor ground a peaty brown under the patches (WORLD owns terrain.ts)		player recent		coord/HANDOFF.md:3669
-S-7b3222c	P3	4	work	ART	open		1	2026-12-16	2026-12-16	WORLD	QA datasets should expose model counts, not just drawn counts |		player recent		coord/HANDOFF.md:3682
 S-7b804f0	P3	4	work	Grok	open		1	2026-12-16	2026-12-16	LIVEOPS	Grok audio: a realistic crackle near a lit basket		player recent		coord/HANDOFF.md:3621
 S-7d1a1b9	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS riverworks: a little mill or stepping stones on the v1 brook too		player recent		coord/HANDOFF.md:3581
 S-80b632d	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	bigger templates (an oak or a beech at 15–20 m) would let woods read as woods with fewer trees |		player recent		coord/HANDOFF.md:3661
@@ -3927,6 +3927,7 @@ S-43dada9	P3	2	work	LEAD	open		1	2026-12-04	2026-12-04	WORLD	v2 walking test sho
 S-44f23f9	P3	2	work	COMBAT	open		1	2026-12-04	2026-12-04	WORLD	COMBAT: b1-dungeons Hardcore test needs await-yields (it is the only >50 s synchronous test; main Tests red until then)		process bug/save		coord/HANDOFF.md:197
 S-4921a01	P3	2	work	LEAD	open		1	2026-12-04	2026-12-04	Claude	if Tests goes red again read the log for 'FAIL' lines, not the RPC line		process bug/save		coord/HANDOFF.md:195
 S-3d052d0	P3	2	work	LEAD	open		1	2026-12-03	2026-12-03	WORLD	actual corridor walk test, stable save version, align forest with harvestable positions		process bug/save		coord/HANDOFF.md:124
+S-aeb40e4	P3	1	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	a nightly e2e run of the WORLD map specs on main would have caught w34/w101 the day they broke		process x2 recent		coord/HANDOFF.md:3682 coord/HANDOFF.md:3683
 S-03a031a	P3	1	work	LEAD	open		2	2026-12-14	2026-12-14	WORLD	(1) LEAD/QA: a shared e2e helper `clearStory(page)` (skip + clear scenes) so specs that teleport do not each re-learn this		process x2 recent		coord/HANDOFF.md:3347 coord/HANDOFF.md:3348
 S-9bb3c58	P3	1	work	LEAD	open		2	2026-12-14	2026-12-14	ITEMS/GFX	`__tfLoad` is the asset loader's global — new test globals should be listed somewhere (docs/TEST-API.md)		process x2 recent		coord/HANDOFF.md:3335 coord/HANDOFF.md:3336
 S-b23c2c4	P3	1	work	WORLD	open		2	2026-12-14	2026-12-14	WORLD	use ?bgfast=1 in the minimap and forest e2e too		process x2 recent		coord/HANDOFF.md:3376 coord/HANDOFF.md:3377
@@ -3982,7 +3983,6 @@ S-67e0809	P3	1	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	keep comedy in sa
 S-b22e81b	ASK	1	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Grok/Cursor	owner should copy docs/workflows/pages.yml to .github/workflows		process owner		coord/HANDOFF.md:41
 S-bf79e9b	P3	1	work	LEAD	open		1	2026-12-03	2026-12-03	patch	lead dispatch kitlab, test 956x440 and integrate visuals with existing W1 footprints		process phone		coord/HANDOFF.md:69
 S-e47a14d	P3	1	work	WORLD	open		1	2026-12-03	2026-12-03	ChatGPT	direct-render vertical slice first, measure real phone, coordinate terrain with T-26. T-20/T-25 ZIP already in replies/chatgpt		process phone		coord/HANDOFF.md:44
-S-aeb40e4	P3	0	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a nightly e2e run of the WORLD map specs on main would have caught w34/w101 the day they broke		process recent		coord/HANDOFF.md:3682
 S-1df4b28	P3	0	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	A «?story=0» e2e flag would keep cutscenes out of graphics shots		process recent		coord/HANDOFF.md:3451
 S-25768a1	P3	0	work	ART	open		1	2026-12-15	2026-12-15	ITEMS/GFX	1 a «what already exists» list of visual systems in coord/README		process recent		coord/HANDOFF.md:3502
 S-29d3f71	P3	0	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	1) a vitest per-test time budget warning (e.g. reporter flag at > 10 s) in check:fast so slow tests are caught before CI		process recent		coord/HANDOFF.md:3530
