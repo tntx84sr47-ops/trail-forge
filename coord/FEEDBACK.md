@@ -1243,3 +1243,13 @@ The family world's brook now follows the weather: in a storm it runs high, fast 
 2. **Undergrowth: a «keep short» mask** round placed props (huts, cairns, kilns) so knee-high grass doesn't swallow them.
 3. **Creatures lane: summer grazing animals** round the shielings, which would sell the whole scene.
 4. **A per-layer «golden camera» list** (one pose per prop type, shared with QA) would replace the hand-tuned e2e camera code I write for every stage.
+
+## 2026-12-16 — COMBAT claude5: feedback on DOOR-LIFE (#1834) and the day's run (LAIR-COMPASS #1808, DUNGEON-DOORS #1822, FIGHT-SITES-KID #1827)
+**What it gave the game:** in one day the map and the world started telling stories about the family's adventures: boss trails after rain, a compass to an awake boss, dressed dungeon doors with a ✓ and a resume card, paw / hoof / boot prints on the kid map, «Calmed by: You, Lisa» on lair cards, and torches that burn at a dungeon door while someone is inside.
+**What went well:** small pure models in `shared/combat/` + one client view each, re-using what was there (`fx.wet`, COMBAT-TRACKS gaits, LAIR-ART `Parts`, the shared particle pool, arena `partOf`). Every stage merged the same day with main green.
+**What slowed it down:** (1) three worker restarts cut long commands; background runs with an EXIT line fixed it. (2) Two FEEDBACK.md merge conflicts with other lanes (union resolve each time). (3) At least four «invisible» first versions (map prints, paws, banner edge-on, shadow alpha) — green tests, wrong picture. (4) The board keeps listing done items (S-8ef5cf5 footprints at fight sites is covered by boss marks + COMBAT-TRACKS + kid paws).
+**Proposals to reach the goal faster:**
+1. **Owner / LEAD: a short «see it» list per lane** — 3 places to stand in the live game per stage (I give mine in HANDOFF); a 2-minute phone check finds what screenshots in SwiftShader cannot (motion, flicker, real light).
+2. **An e2e «motion diff» helper** (3 frames 0.3 s apart, pixel diff in a region) so animated things (flames, flicker, mist) are proven to move.
+3. **FEEDBACK.md: one file per lane** (`coord/feedback/<lane>.md`) — no more cross-lane conflicts on every append.
+4. **Next (mine): NEST-ART** — the Murk nests, spider webs and slug slime are still placeholder shapes; give them real looks.

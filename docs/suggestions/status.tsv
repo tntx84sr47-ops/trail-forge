@@ -766,3 +766,5 @@ date	id	status	by	target	note
 2026-12-16	FIGHT-SITES-KID	claimed	COMBAT		claude5: kid map fight sites as paw clusters (S-b8c29ab, S-d662a4f) + kid tap walks there (S-4abf744) + lair card «who calmed it» (S-5268506)
 2026-12-15	W109-V1-WAYFARER-TALK	claimed	WORLD		claude3 W109: talk with the v1 wayfarers (WQ4 A4 talk on the family world: where to, how far, from where, the spring / bench they rested at)
 2026-12-16	W111-TRODDEN-GROUND	claimed	WORLD		claude3 W111: grass, bushes, flowers and tufts thin out / vanish on the v1 footpaths and the family desire lines (one vertex hook reading the path field + wear texture)
+2026-12-16	S-8ef5cf5	done	COMBAT		claude5: covered by BOSS-GROUND-MARKS + COMBAT-TRACKS prints + FIGHT-SITES-KID paws
+2026-12-16	NEST-ART	claimed	COMBAT		claude5: Murk nests, spider webs and slug slime get real 3D looks (field-render placeholders)
