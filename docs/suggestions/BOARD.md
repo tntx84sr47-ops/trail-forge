@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6015** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4625** distinct after merging repeats (`map.tsv`)
+- **6019** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4629** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 85
-- next (P0) 0 · open 4203 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4207 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-15 22:45 | WORLD: feedback on W115, claim W116 BROOK-VALLEY (#1853) |
 | COMBAT | 2026-12-15 22:01 | COMBAT: feedback on DOOR-LIFE, claim NEST-ART (#1847) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-15 22:44 | LIVEOPS: feedback on GFX-HAYMAKING, claim GFX-BEACONS (#1854) |
+| LIVEOPS | 2026-12-15 23:09 | LIVEOPS GFX-BEACONS B1–B2: hill beacons above the villages, lit at night (#1855) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 130 | 1914 |
-| WORLD | 13 | 53 | 558 |
+| LEAD | 24 | 131 | 1914 |
+| WORLD | 13 | 52 | 561 |
 | COMBAT | 2 | 15 | 272 |
 | ITEMS | 14 | 29 | 445 |
 | ART | 4 | 6 | 299 |
 | AUDIO | 0 | 2 | 61 |
 | LIVEOPS | 1 | 2 | 55 |
-| Grok | 2 | 3 | 168 |
+| Grok | 2 | 3 | 169 |

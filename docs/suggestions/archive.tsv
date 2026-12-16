@@ -6014,3 +6014,7 @@ S-6bb6448	S-6bb6448	2026-12-16	WORLD	coord/HANDOFF.md:3620	LIVEOPS: the 1-line v
 S-111e494	S-111e494	2026-12-16	WORLD	coord/HANDOFF.md:3620	frogs croaking at dusk on the wet meadow (realistic recorded sound; Grok audio lane)
 S-b1d50cb	S-b1d50cb	2026-12-16	WORLD	coord/HANDOFF.md:3620	the same wet-meadow field for the v1 lake shore flats
 S-1e8859b	S-1e8859b	2026-12-16	WORLD	coord/HANDOFF.md:3620	cattle / horses graze the wet meadow first (pasture AI reads valleyAt)
+S-aebe1f5	S-aebe1f5	2026-12-16	LIVEOPS	coord/HANDOFF.md:3621	QUESTS: «light the beacon» — the family carries a torch up at dusk and the beacon lights for that night (beaconLit + a per-world override)
+S-3f65edb	S-3f65edb	2026-12-16	LIVEOPS	coord/HANDOFF.md:3621	Map lane: beacon icons on the map, lit ones glowing at night
+S-7b804f0	S-7b804f0	2026-12-16	LIVEOPS	coord/HANDOFF.md:3621	Grok audio: a realistic crackle near a lit basket
+S-3fce833	S-3fce833	2026-12-16	LIVEOPS	coord/HANDOFF.md:3621	WORLD: a worn path up to each beacon (desire-lines)
