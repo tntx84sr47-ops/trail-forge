@@ -40,7 +40,8 @@ import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
 import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1)
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
 import { chipTapAt } from '../minimap-relief'; // MAP-REAL-21
-import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, type BuildHit, type MapRepairDetail } from './map-buildings'; // MAP-REAL-15 (-18: the family's builds)
+import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuildingsStats, villageAtTap, villageCardText, villageStateKey, type BuildHit, type MapRepairDetail } from './map-buildings';
+import { kitName } from './build-ext'; // MAP-REAL-22: the village building names (read only) // MAP-REAL-15 (-18: the family's builds)
 import { drawHomes, HOME_TINT, homesFor, homesKey, mapHomesStats } from './map-homesteads'; // MAP-REAL-13
 import { drawGlyph, drawLighthouse, drawMangroves, GLYPH, glyphR, lightR, mapPlacesStats, placesFor } from './map-places'; // MAP-REAL-12
 import { crumbTrail, drawCrumbs, recordCrumb } from './map-breadcrumbs'; // W101 (S-2b31e8d)
@@ -1012,7 +1013,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.cx = canvas.dataset.cz = '0';
     const st = g.state;
     const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
-    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}|${homesKey(st)}|z${zoom}${zoom >= 4 ? `b${st.villages.reduce((a, v) => a + v.buildings.filter((b) => b.stage === 'done').length, 0)}` : ''}${zoom >= 4 && closeView ? `@${closeView.cx},${closeView.cz}` : ''}${zoom >= 4 ? `|pb${buildsKey(st.builds ?? [])}` : ''}`; // MAP-REAL-13: + village growth (homestead lots) // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
+    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}|${homesKey(st)}|z${zoom}${zoom >= 4 ? `b${villageStateKey(st.villages.flatMap((v) => v.buildings))}` : ''}${zoom >= 4 && closeView ? `@${closeView.cx},${closeView.cz}` : ''}${zoom >= 4 ? `|pb${buildsKey(st.builds ?? [])}` : ''}`; // MAP-REAL-13: + village growth (homestead lots) // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
     if (key !== baseKey) {
       const s0 = performance.now();
       drawStatic(g, w, geo, found);
@@ -1378,7 +1379,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
     const st = g.state;
     const cu = zoom >= 4 ? closeViewV1(g) : null; // MAP-REAL-17: the family map's close-up window
-    const key = `v1|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}|${st.childMode ? 1 : 0}${cu ? `|cu${cu.cx},${cu.cz},${cu.half}|b${st.villages.reduce((a, v) => a + v.buildings.length + v.buildings.filter((b) => b.stage === 'done').length, 0)}|pb${buildsKey(st.builds ?? [])}` : ''}`; // MAP-REAL-6: the scale bar moves above a child's goal button
+    const key = `v1|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}|${st.childMode ? 1 : 0}${cu ? `|cu${cu.cx},${cu.cz},${cu.half}|b${villageStateKey(st.villages.flatMap((v) => v.buildings))}|pb${buildsKey(st.builds ?? [])}` : ''}`; // MAP-REAL-6: the scale bar moves above a child's goal button
     if (key !== v1Key || !v1View) v1View = cu ?? kidV1View(g);
     const vw = v1View;
     canvas.dataset.close = cu ? `${cu.cx},${cu.cz},${cu.half}` : ''; // MAP-REAL-17 e2e
@@ -1435,6 +1436,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   /** MAP-REAL-18: tap targets of the family's builds on the v2 close-up, and the piece whose card shows (adults). */
   let buildHits: BuildHit[] = [];
   let buildCard: { uid: string; until: number } | null = null;
+  let villageCard: { id: string; until: number } | null = null; // MAP-REAL-22
   /** MAP-REAL-18: an adult's tap on one of the family's pieces on the close-up → its card for 4 s (no walk). */
   function buildTapCard(e: PointerEvent, g: Game): boolean {
     const r = canvas.getBoundingClientRect();
@@ -1442,9 +1444,15 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const px = ((e.clientX - r.left) * side) / Math.max(1, r.width);
     const py = ((e.clientY - r.top) * side) / Math.max(1, r.height);
     const bt = buildAtTap(g.state.worldV === 2 ? buildHits : kidV1Builds.hits, px, py);
-    if (!bt) return false;
-    buildCard = { uid: bt.uid, until: performance.now() + 4000 };
-    canvas.dataset.buildTap = bt.uid;
+    if (bt) {
+      buildCard = { uid: bt.uid, until: performance.now() + 4000 };
+      canvas.dataset.buildTap = bt.uid;
+      return true;
+    }
+    const vt = villageAtTap(mapBuildingsStats.hits, px, py); // MAP-REAL-22: a village building's card
+    if (!vt) return false;
+    villageCard = { id: vt.id, until: performance.now() + 4000 };
+    canvas.dataset.villageBuildTap = vt.id;
     return true;
   }
   function drawBuildCard(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
@@ -1452,8 +1460,14 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.wornRings = String(zoom >= 4 ? drawWornRings(ctx, st.builds ?? [], X, Z, side / (2 * (closeView?.half ?? 1)), side, performance.now() / 1000) : 0);
     const b = buildCard && buildCard.until > performance.now() && zoom >= 4 ? (st.builds ?? []).find((q) => q.uid === buildCard!.uid) : undefined;
     canvas.dataset.buildCard = b ? b.uid : '';
-    if (!b) return;
-    const text = buildCardText(b, tr, L('нужен ремонт', 'needs repair'), st.player.position, L('м', 'm')); // MAP-REAL-19: + how far, which way
+    // MAP-REAL-22: or a village building's card
+    const vb = !b && villageCard && villageCard.until > performance.now() && zoom >= 4 ? st.villages.flatMap((v) => v.buildings).find((q) => q.id === villageCard!.id) : undefined;
+    canvas.dataset.villageCard = vb ? vb.id : '';
+    if (!b && !vb) return;
+    const text = b
+      ? buildCardText(b, tr, L('нужен ремонт', 'needs repair'), st.player.position, L('м', 'm')) // MAP-REAL-19: + how far, which way
+      : villageCardText(vb!, kitName(vb!.type), { level: L('ур.', 'level'), building: L('строится', 'building'), repair: L('нужен ремонт', 'needs repair'), kept: L('хранит мир', 'kept by the world') });
+    const at = b ?? vb!;
     ctx.save();
     ctx.font = `700 ${Math.max(12, Math.round(side / 34))}px system-ui`;
     ctx.textAlign = 'center';
@@ -1461,8 +1475,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const bx = textBox(ctx, text, 0, 0);
     const hw = (bx.x1 - bx.x0) / 2;
     const hh = (bx.y1 - bx.y0) / 2;
-    const cx = Math.max(hw + 6, Math.min(side - hw - 6, X(b.x)));
-    const cy = Math.max(hh + 6, Z(b.z) - hh - 14);
+    const cx = Math.max(hw + 6, Math.min(side - hw - 6, X(at.x)));
+    const cy = Math.max(hh + 6, Z(at.z) - hh - 14);
     ctx.fillStyle = 'rgba(246,236,210,.96)';
     ctx.strokeStyle = '#6b4a24';
     ctx.lineWidth = 1.5;
