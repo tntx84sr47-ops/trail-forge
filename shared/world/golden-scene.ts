@@ -42,7 +42,7 @@ export const GOLDEN = {
   benchViews: {
     camp: { back: -10, turn: false },
     river: { back: 6, turn: false },
-    market: { back: -26, turn: true },
+    market: { back: -52, turn: true }, // MAP-REAL-26: the stable now stands 43 m out (was -26)
   },
   presets: {
     day: { timeOfDay: 0.45, weather: 'clear' },
