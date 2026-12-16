@@ -6092,3 +6092,9 @@ S-dc9ba54	S-dc9ba54	2026-12-16	WORLD	coord/HANDOFF.md:3644	ChatGPT ART: softer, 
 S-4836fec	S-4836fec	2026-12-16	LIVEOPS	coord/HANDOFF.md:3645	F2: hay meadows (8 fit the v1 ground) and the woodcraft hearths / cuttings / bee yards on v1
 S-652356f	S-652356f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3645	WORLD: v1 paths could lead past the stone circle (a «walk to the old stones» for the kids)
 S-8191f1d	S-8191f1d	2026-12-16	LIVEOPS	coord/HANDOFF.md:3645	the family map could mark the ponds and old stones once found
+S-48bcad2	S-48bcad2	2026-12-16	LIVEOPS	coord/HANDOFF.md:3649	the hay meadow's stubble reads weakly on the bright v1 lawn: a v1 tint for it (F3)
+S-0b91db0	S-0b91db0	2026-12-16	LIVEOPS	coord/HANDOFF.md:3649	WORLD: the v1 brooks could get GFX-RIVERWORKS' stepping stones and a washing place (a v1 washEnv from the brooks, in my lane, if WORLD agrees)
+S-e206016	S-e206016	2026-12-16	LIVEOPS	coord/HANDOFF.md:3649	the toddler could «help» stack the hay cocks
+S-86c172a	S-86c172a	2026-12-16	WORLD	coord/HANDOFF.md:3650	bake the lie field in the worker only and post it back, to save the ~120 ms on the main thread
+S-431b4b2	S-431b4b2	2026-12-16	WORLD	coord/HANDOFF.md:3650	the same lie could thin the v2 trees on crests and thicken them in hollows
+S-34fa339	S-34fa339	2026-12-16	WORLD	coord/HANDOFF.md:3650	the minimap relief could pick up the macro tint so the HUD disc shows the same fields
