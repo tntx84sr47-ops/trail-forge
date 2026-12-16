@@ -616,6 +616,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   /** W102 QA: the crumb dots drawn (count + first / last screen px). */
   const crumbsQa = (pts: [number, number][]): void => {
     canvas.dataset.crumbs = String(pts.length);
+    canvas.dataset.crumbsAll = String(crumbTrail.crumbs.length); // W130: the crumbs recorded (the dots drawn are spaced on screen)
     canvas.dataset.crumbPts = pts.length ? `${pts[0]!.join(',')};${pts[pts.length - 1]!.join(',')}` : '';
   };
   // W101 (S-2b31e8d) + W102: breadcrumbs of the way walked since leaving camp, for the v1 and v2 maps (recorded with the map shut too)
