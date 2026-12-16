@@ -22,7 +22,7 @@ export const lairArtStats = { built: 0, shown: 0, pieces: 0, tris: 0, flowers: 0
 const C = (hex: string) => new THREE.Color(hex);
 const mix = (a: string, b: string, t: number) => C(a).lerp(C(b), t);
 
-class Parts {
+export class Parts {
   readonly list: THREE.BufferGeometry[] = [];
   private readonly m = new THREE.Matrix4();
   private readonly q = new THREE.Quaternion();
