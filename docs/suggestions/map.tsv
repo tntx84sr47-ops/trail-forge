@@ -1534,16 +1534,20 @@ S-370c7c2	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	other plant and tr
 S-3c89b24	P3	4	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	atmosphere: low cloud drifting over the shielings at dawn (GFX-MIST machinery)		player recent		coord/HANDOFF.md:3609
 S-4cb8de6	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	W104 wet-feet could treat the brook and ponds as water: a step in it splashes and leaves wet prints		player recent		coord/HANDOFF.md:3581
 S-50fd42a	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: a «peat» fuel item gathered at the cuttings (burns longer than wood)		player recent		coord/HANDOFF.md:3609
+S-517f038	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «hay» gathered at the cocks to feed the horses (horse-care exists)		player recent		coord/HANDOFF.md:3614
 S-64b3097	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	map lane: the brook on the map, brown in spate		player recent		coord/HANDOFF.md:3603
 S-64e2d39	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	bank birches on the v1 map's woods layer		player recent		coord/HANDOFF.md:3610
 S-6ccd3dc	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS weather: a long rain could leave the low seep end of the brook as a wet meadow for a while		player recent		coord/HANDOFF.md:3603
 S-7d1a1b9	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS riverworks: a little mill or stepping stones on the v1 brook too		player recent		coord/HANDOFF.md:3581
 S-858262a	P3	4	work	COMBAT	open		1	2026-12-16	2026-12-16	LIVEOPS	COMBAT/mobs: a few sheep or cattle grazing round the shielings in summer		player recent		coord/HANDOFF.md:3608
 S-acb9cdc	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	S2/S3 next: peat cuttings and waymark cairns		player recent		coord/HANDOFF.md:3608
+S-b6447bb	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	H3 next: hay-drying racks at the meadow edge, a scythe and a rake left leaning		player recent		coord/HANDOFF.md:3614
 S-bd09c20	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	ITEMS: give items-i10 a longer timeout or split it (it reddens full runs under load)		player recent		coord/HANDOFF.md:3603
+S-d9d756c	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	Undergrowth: skip tall grass tufts inside the mown swaths (a rectangle mask)		player recent		coord/HANDOFF.md:3614
 S-db911b6	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	tree-colliders for the bank birches (now walk-through like the reeds) once woodcraft can chop non-forest trees		player recent		coord/HANDOFF.md:3610
 S-f2a8649	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	Map lane: draw the cairn line as a dotted «shepherds' way» on the map		player recent		coord/HANDOFF.md:3609
 S-f2bff54	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a faint trodden path from each village to its shieling (desire-lines has the machinery)		player recent		coord/HANDOFF.md:3608
+S-f9be73f	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	weather: the haycocks darken after rain (wetness-model has the signal)		player recent		coord/HANDOFF.md:3614
 S-00ed59f	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	a `mapSymbol` registry so other lanes add a sign + legend label without touching map-v2.ts		player recent		coord/HANDOFF.md:3462
 S-03564a9	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	Leave a real trampled trail in the crop (a small ring buffer of player positions → shader), like WORLD's footprint tracks		player recent		coord/HANDOFF.md:3435
 S-0411847	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: a grass mask so the pools and rills push the meadow grass aside		player recent		coord/HANDOFF.md:3543

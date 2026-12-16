@@ -5996,3 +5996,7 @@ S-db911b6	S-db911b6	2026-12-16	WORLD	coord/HANDOFF.md:3610	tree-colliders for th
 S-0e965b6	S-0e965b6	2026-12-16	WORLD	coord/HANDOFF.md:3610	a sit/balance on the fallen trunk for the kids (cross the brook on it)
 S-14b7f5f	S-14b7f5f	2026-12-16	WORLD	coord/HANDOFF.md:3610	alders/willows as real species in gfx/tree-art (ChatGPT lane) — the scrub is a stand-in
 S-64e2d39	S-64e2d39	2026-12-16	WORLD	coord/HANDOFF.md:3610	bank birches on the v1 map's woods layer
+S-b6447bb	S-b6447bb	2026-12-16	LIVEOPS	coord/HANDOFF.md:3614	H3 next: hay-drying racks at the meadow edge, a scythe and a rake left leaning
+S-517f038	S-517f038	2026-12-16	LIVEOPS	coord/HANDOFF.md:3614	ITEMS: «hay» gathered at the cocks to feed the horses (horse-care exists)
+S-f9be73f	S-f9be73f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3614	weather: the haycocks darken after rain (wetness-model has the signal)
+S-d9d756c	S-d9d756c	2026-12-16	LIVEOPS	coord/HANDOFF.md:3614	Undergrowth: skip tall grass tufts inside the mown swaths (a rectangle mask)
