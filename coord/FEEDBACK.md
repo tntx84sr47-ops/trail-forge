@@ -1557,3 +1557,17 @@ The big world's meadows got the same light and shade by the land as the family w
 
 ### Next
 - **W122 V1-COUNTRYSIDE** (claimed below).
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): W122 V1-COUNTRYSIDE (#1889)
+
+### What went well
+- **One v1 env file fed two LIVEOPS layers** (forest floor and wild signs) without touching their models: about 12 marked hook lines in all. The same pattern can bring the rest of the countryside to the family world cheaply.
+- **Real trees, not the field.** The first attempt put the floor in an empty glade, because the v1 forest is a 600-tree sample of the woods field. Noting the trees the forest really places (a trees-version in the cache keys) fixed it for good.
+
+### What slowed us / proposals
+1. **Layers that build on another layer's env inherit its world silently.** windthrow-env and steppe-env spread `floorEnv` and add **v2** heights, so a v1 floorEnv would have put v2-height trunks on v1. I caught it by grepping callers before the merge; the chain was stopped and both layers were kept off on v1. Proposal: each env takes its height from `createHeightContext(st.seed, st.mapId, st.worldV === 2 ? 2 : 1)`, never a hard-coded 2.
+2. **A vitest run takes about 12 min with e2e running alongside.** Run the e2e batch in the background first, then vitest, never both in the foreground.
+3. **LIVEOPS tests assert "nothing on v1".** Each v1 port flips one of them; marking those asserts as "v1 not yet" would make clear they are meant to flip.
+
+### Next
+- **W123 V1-WINDTHROW** (claimed below): fallen trees with root plates in the v1 woods (GFX-WINDTHROW through the W122 env with v1 heights), then audit springs / homesteads for v1.

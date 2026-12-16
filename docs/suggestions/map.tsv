@@ -222,6 +222,7 @@ S-aaf11b2	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	share the wear grid
 S-b1c5d1f	P2	7	work	WORLD	open		2	2026-12-16	2026-12-16	COMBAT	the kid map could show ✓ doors as a sticker		player family x2 recent		coord/HANDOFF.md:3590 coord/HANDOFF.md:3591
 S-b523756	P2	7	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	MAP-REAL: the v1 family map could draw the family's worn lines (window.__tfDesire.view.grid)		player family x2 recent		coord/HANDOFF.md:3578 coord/HANDOFF.md:3579
 S-c1ded7d	P2	7	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	MAP-REAL: draw v1Paths / v1Sights / wayfarer poses on the v1 family map		player family x2 recent		coord/HANDOFF.md:3588 coord/HANDOFF.md:3589
+S-c71fcbc	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	v1 molehill density (≈1 run per 400 m²) could be thinned near paths if the owner finds it busy		player owner x2 recent		coord/HANDOFF.md:3654 coord/HANDOFF.md:3655
 S-e6e0ef7	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	explorer: find each ruin (a «memory» page on its story — who lived there)		player phone x2 recent		coord/HANDOFF.md:3632 coord/HANDOFF.md:3633
 S-07aed6e	P2	7	work	COMBAT	open		2	2026-12-15	2026-12-15	COMBAT	the child could get a calm sound cue (existing sounds) at the territory edge		player family x2 recent		coord/HANDOFF.md:3550 coord/HANDOFF.md:3551
 S-24b356e	P2	7	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	the kid card uses a big ✓ and an emoji instead of text		player family x2 recent		coord/HANDOFF.md:3489 coord/HANDOFF.md:3490
@@ -484,7 +485,6 @@ S-a1b607d	P2	6	work	ITEMS	open		3	2026-12-16	2026-12-16	WORLD	the same chip for 
 S-aebe1f5	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	QUESTS: «light the beacon» — the family carries a torch up at dusk and the beacon lights for that night (beaconLit + a per-world override)		player family recent		coord/HANDOFF.md:3621
 S-b6fa93c	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	MAP-REAL (map lane): draw the brook and its ponds on the family map (v1BrooksOf(state) is pure and shared)		player family recent		coord/HANDOFF.md:3581
 S-bd603a3	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	moths bump the hero's lantern glass (a tiny tick, same rule)		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
-S-c71fcbc	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	v1 molehill density (≈1 run per 400 m²) could be thinned near paths if the owner finds it busy		player owner recent		coord/HANDOFF.md:3654
 S-d206ebd	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a soft brook murmur near it (a real recording, owner rule)		player owner recent		coord/HANDOFF.md:3581
 S-dc9ba54	P2	6	work	ART	open		1	2026-12-16	2026-12-16	WORLD	ChatGPT ART: softer, paler, finer bunchgrass tufts in the family meadow		player family recent		coord/HANDOFF.md:3644
 S-e206016	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	the toddler could «help» stack the hay cocks		player family recent		coord/HANDOFF.md:3649
@@ -1062,6 +1062,7 @@ S-ab94690	-	6	owner-ask	LEAD	decided	Viktor	2	2026-12-04	2026-12-04	WORLD	DECISI
 S-b38aec2	-	6	work	COMBAT	done	COMBAT	1	2026-12-04	2026-12-04	WORLD	COMBAT: apply ITEMS' exact b1-dungeons fix (await setTimeout every ~40 steps) — main stays red until then		player bug/save	already fixed in K7 #63 (clearDungeonAsync yields); b1-dungeons 19/19 in 15 s	coord/HANDOFF.md:192
 S-fba0f03	P3	6	work	LEAD	open		4	2026-12-04	2026-12-04	ChatGPT	G02 compare with existing 12-call rig and current A2 world, then return G04 per dependencies		player x4		coord/inbox-grok.md:91 coord/inbox-grok.md:97 coord/inbox-grok.md:96 coord/inbox-grok.md:98
 S-fa63de1	P3	6	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	keep camp at (0,0) for save compat		player bug/save		coord/HANDOFF.md:24
+S-1b54a5f	P3	5	work	ART	open		2	2026-12-16	2026-12-16	WORLD	bunchgrass reads as agave up close (render/gfx) |		player x2 recent		coord/HANDOFF.md:3654 coord/HANDOFF.md:3655
 S-23302d2	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	the v2 road verges could use the same hook with the v2 ground bake		player x2 recent		coord/HANDOFF.md:3579 coord/HANDOFF.md:3580
 S-2e3f823	P3	5	work	COMBAT	open		2	2026-12-16	2026-12-16	LIVEOPS	COMBAT/mobs: let the village sheep graze in and round the folds		player x2 recent		coord/HANDOFF.md:3587 coord/HANDOFF.md:3588
 S-2f397f2	P3	5	work	ITEMS	open		2	2026-12-16	2026-12-16	WORLD	the same chip for village storages that need repair |		player x2 recent		coord/HANDOFF.md:3636 coord/HANDOFF.md:3635
@@ -1070,6 +1071,7 @@ S-38e8ffc	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	a path worn from 
 S-3aa95e8	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	talk lines could depend on weather (rain: «hurry home, it is pouring»)		player x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
 S-471c3d0	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	LIVEOPS	a «ford» label on the close-up map (WORLD map lane)		player x2 recent		coord/HANDOFF.md:3601 coord/HANDOFF.md:3602
 S-47aa249	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	a fox den or an owl at night in the tower		player x2 recent		coord/HANDOFF.md:3632 coord/HANDOFF.md:3633
+S-4d8d616	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	the rain sky still stays blue (sky.ts, ChatGPT lane)		player x2 recent		coord/HANDOFF.md:3654 coord/HANDOFF.md:3655
 S-594c16c	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	cycle through worn pieces on repeated chip taps		player x2 recent		coord/HANDOFF.md:3636 coord/HANDOFF.md:3635
 S-6e77e0b	P3	5	work	ITEMS	open		2	2026-12-16	2026-12-16	WORLD	ITEMS: a waterskin the W108 springs fill		player x2 recent		coord/HANDOFF.md:3588 coord/HANDOFF.md:3589
 S-75140b3	P3	5	work	ART	open		2	2026-12-16	2026-12-16	COMBAT	ChatGPT art lane: authored door props to replace the primitives		player x2 recent		coord/HANDOFF.md:3590 coord/HANDOFF.md:3591
@@ -1079,6 +1081,7 @@ S-957a77f	P3	5	work	ITEMS	open		2	2026-12-16	2026-12-16	LIVEOPS	ITEMS: grind gra
 S-965d175	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	a plant on the edge could lean away from the path instead of only shrinking		player x2 recent		coord/HANDOFF.md:3579 coord/HANDOFF.md:3580
 S-9793ed3	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	LEAD: a shared merge-queue script in the repo (check main latest runs, not the merge sha)		player x2 recent		coord/HANDOFF.md:3588 coord/HANDOFF.md:3589
 S-9b8866d	P3	5	work	COMBAT	open		2	2026-12-16	2026-12-16	LIVEOPS	eels/fish shadows gathering below the weir (mobs lane)		player x2 recent		coord/HANDOFF.md:3604 coord/HANDOFF.md:3605
+S-a1b8bbd	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	more LIVEOPS layers can follow on v1 the same way (homesteads, haymaking, ruins, beacons) through v1-countryside-env		player x2 recent		coord/HANDOFF.md:3654 coord/HANDOFF.md:3655
 S-a2a6e19	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	LEAD: adaptive minimap range at home (see FEEDBACK)		player x2 recent		coord/HANDOFF.md:3636 coord/HANDOFF.md:3635
 S-a5134c6	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	COMBAT	the door dressing could react to a run (lit torches while someone is inside)		player x2 recent		coord/HANDOFF.md:3590 coord/HANDOFF.md:3591
 S-aa2def7	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	LIVEOPS	a realistic new sound: water slapping the paddles near the mill (Grok audio lane)		player x2 recent		coord/HANDOFF.md:3600 coord/HANDOFF.md:3601
@@ -1573,7 +1576,6 @@ S-110773b	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the near grass blad
 S-111e494	P3	4	work	AUDIO	open		1	2026-12-16	2026-12-16	WORLD	frogs croaking at dusk on the wet meadow (realistic recorded sound; Grok audio lane)		player recent		coord/HANDOFF.md:3620
 S-14b7f5f	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	alders/willows as real species in gfx/tree-art (ChatGPT lane) — the scrub is a stand-in		player recent		coord/HANDOFF.md:3610
 S-1757b9c	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	COMBAT	webs could also hang vertically between two bushes		player recent		coord/HANDOFF.md:3616
-S-1b54a5f	P3	4	work	ART	open		1	2026-12-16	2026-12-16	WORLD	bunchgrass reads as agave up close (render/gfx) |		player recent		coord/HANDOFF.md:3654
 S-1d59ae0	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	v1 far hills could carry a few far-tree specks on the nearest band		player recent		coord/HANDOFF.md:3639
 S-1e8859b	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	cattle / horses graze the wet meadow first (pasture AI reads valleyAt)		player recent		coord/HANDOFF.md:3620
 S-29f99d7	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	v2 map could reuse the dashed-path style for its trails		player recent		coord/HANDOFF.md:3627
@@ -1588,7 +1590,6 @@ S-431b4b2	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the same lie could
 S-4836fec	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	F2: hay meadows (8 fit the v1 ground) and the woodcraft hearths / cuttings / bee yards on v1		player recent		coord/HANDOFF.md:3645
 S-48bcad2	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	the hay meadow's stubble reads weakly on the bright v1 lawn: a v1 tint for it (F3)		player recent		coord/HANDOFF.md:3649
 S-4cb8de6	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	W104 wet-feet could treat the brook and ponds as water: a step in it splashes and leaves wet prints		player recent		coord/HANDOFF.md:3581
-S-4d8d616	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the rain sky still stays blue (sky.ts, ChatGPT lane)		player recent		coord/HANDOFF.md:3654
 S-4eb29e8	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «armful of hay» for the stables		player recent		coord/HANDOFF.md:3618
 S-4ef4ad3	P3	4	work	Grok	open		1	2026-12-16	2026-12-16	LIVEOPS	Grok audio: a soft realistic scythe swish when standing at a meadow's mowing edge in daytime		player recent		coord/HANDOFF.md:3618
 S-50d350d	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: the world's grass tufts grow in pond water (a pond mask from __tfPonds would keep them out, like the river's)		player recent		coord/HANDOFF.md:3640
@@ -1612,7 +1613,6 @@ S-8a807f3	P3	4	work	AUDIO	open		1	2026-12-16	2026-12-16	LIVEOPS	frogs croaking a
 S-8a9b8fd	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the same bed/bank treatment for the v1 lake shore (shoreWet is only a height band now)		player recent		coord/HANDOFF.md:3613
 S-8b6389c	P3	4	work	COMBAT	open		1	2026-12-16	2026-12-16	WORLD	COMBAT: raid damage would then show on the map at once		player recent		coord/HANDOFF.md:3653
 S-9ed993f	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the story stream (v2-like sites) could join the same map layer		player recent		coord/HANDOFF.md:3627
-S-a1b8bbd	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	more LIVEOPS layers can follow on v1 the same way (homesteads, haymaking, ruins, beacons) through v1-countryside-env		player recent		coord/HANDOFF.md:3654
 S-a745ee5	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the v2 regions could get the same aerial perspective		player recent		coord/HANDOFF.md:3644
 S-a8f9df8	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	LEAD: a «help build» quest pin from that card |		player recent		coord/HANDOFF.md:3653
 S-acb9cdc	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	S2/S3 next: peat cuttings and waymark cairns		player recent		coord/HANDOFF.md:3608
