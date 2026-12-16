@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6326** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4840** distinct after merging repeats (`map.tsv`)
+- **6342** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4852** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 92
-- next (P0) 0 · open 4418 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4430 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,12 +17,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 17:28 | WORLD MAP-REAL-28: bridges, fords and the ferry as named stops on cart roads (#1959) |
+| WORLD | 2026-12-16 17:56 | WORLD W142 V1-WOOD-FAMILIES: wood visitors bring a child to the old giant (#1963) |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 16:03 | LIVEOPS: FEEDBACK (claude4-b) + claim GFX-CANOPY (#1943) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-16 17:42 | GFX-27: the hub rack: gear for sale (#1965) |
+| ChatGPT/art | 2026-12-16 18:05 | GFX-28: your goods wait at the hub (#1970) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -124,7 +124,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-bc1e64f | P1 | 8 | LIVEOPS | open | 1 | 2026-12-10 | 1) S-80aa971 (try 'Restore a family world' on a throwaway room) waits for the owner's OK: it restarts the live server |
 
-## Waiting for the owner (Viktor) — top 40 of 131
+## Waiting for the owner (Viktor) — top 40 of 132
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -165,18 +165,18 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
+| S-5f9e1c6 | ASK | 6 | LEAD | open | 1 | 2026-12-16 | 3 claim on walk-up by tapping your crate (owner decision) |
 | S-38f03f5 | ASK | 6 | ITEMS | open | 1 | 2026-12-15 | a horse carrying a trade pack (G185 forbids stashing, but a pack saddle could show the crate) — owner decision |
 | S-8231aba | ASK | 6 | LEAD | open | 1 | 2026-12-15 | GX-LIFE: frogs calling at dusk by the pools (a real recording, owner rule) |
-| S-f542659 | ASK | 6 | WORLD | open | 1 | 2026-12-14 | WORLD: the existing ferry bell could ring once at the call, only if the owner wants (no new sound) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 23 | 148 | 2000 |
-| WORLD | 16 | 40 | 645 |
-| COMBAT | 3 | 12 | 278 |
-| ITEMS | 12 | 25 | 461 |
-| ART | 5 | 7 | 310 |
+| LEAD | 23 | 147 | 2005 |
+| WORLD | 16 | 42 | 648 |
+| COMBAT | 3 | 11 | 279 |
+| ITEMS | 12 | 25 | 462 |
+| ART | 5 | 7 | 311 |
 | AUDIO | 0 | 3 | 64 |
 | LIVEOPS | 1 | 1 | 57 |
 | Grok | 0 | 4 | 172 |
