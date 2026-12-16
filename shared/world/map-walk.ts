@@ -156,11 +156,16 @@ export function placeLabel(px: number, py: number, w: number, h: number, boxes: 
     [0, 2 * gap],
     [0, -2 * gap],
   ];
+  // W130: when every try touches a box (a crowded map round the camp), take the one that covers the least, not the
+  // first: the first (just below) sat right on the «Camp» name
+  let best = { x: px, y: py + gap, a: Infinity };
   for (const [dx, dy] of tries) {
     const x = px + dx;
     const y = py + dy;
-    const hit = boxes.some((b) => x - w / 2 < b.x1 && x + w / 2 > b.x0 && y - h / 2 < b.y1 && y + h / 2 > b.y0);
-    if (!hit) return { x, y };
+    let a = 0;
+    for (const b of boxes) a += Math.max(0, Math.min(x + w / 2, b.x1) - Math.max(x - w / 2, b.x0)) * Math.max(0, Math.min(y + h / 2, b.y1) - Math.max(y - h / 2, b.y0));
+    if (a === 0) return { x, y };
+    if (a < best.a) best = { x, y, a };
   }
-  return { x: px, y: py + gap };
+  return { x: best.x, y: best.y };
 }
