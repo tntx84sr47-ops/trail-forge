@@ -491,6 +491,7 @@ S-3722b21	P2	6	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «milk/ch
 S-3c59b75	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	bats swoop through the moth cloud at dusk		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
 S-4044737	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a «?» tap could set a waypoint to that wood |		player phone recent		coord/HANDOFF.md:3679
 S-55607e0	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	kids could find a carved spiral on one stone of each circle		player family recent		coord/HANDOFF.md:3625
+S-5e73564	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	family outings: the companion suggests "let's visit the old oak"		player family recent		coord/HANDOFF.md:3694
 S-6401065	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	a lit torch/campfire as extra light sources (not just the camera lantern)		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-642f529	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the kid map frames the nearest «?» wood so 3 of 4 are not off-screen		player family recent		coord/HANDOFF.md:3679
 S-652356f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: v1 paths could lead past the stone circle (a «walk to the old stones» for the kids)		player family recent		coord/HANDOFF.md:3645
@@ -539,7 +540,7 @@ S-49eb269	P2	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: «pine ne
 S-55dff49	P2	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	The generic discovery kit (flag, basket, cone hut, fence bit) of another lane now doubles some places (two benches at lake_view, two log seats): its owner could skip a kit item where placeSpots() has a landmark		player owner recent		coord/HANDOFF.md:3451
 S-56c4594	P2	6	work	WORLD	open		3	2026-12-15	2026-12-15	COMBAT	one shared member-colour palette for all lanes (party list, chat, map arrows)		player x3 recent		coord/HANDOFF.md:3495 coord/HANDOFF.md:3497 coord/HANDOFF.md:3499
 S-5c56d45	P2	6	work	COMBAT	open		1	2026-12-15	2026-12-15	LIVEOPS	COMBAT/WORLD: mountain goats or chamois on the crags (Family-safe wildlife)		player family recent		coord/HANDOFF.md:3487
-S-61b6299	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	The map screen could show the 35 landmark icons once found (map owner; placeSpots() is pure)		player owner recent		coord/HANDOFF.md:3453
+S-61b6299	P3	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	The map screen could show the 35 landmark icons once found (map owner; placeSpots() is pure)		player owner recent		coord/HANDOFF.md:3453
 S-6f30b1b	P3	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	A «crop circle» easter egg for the 9-year-old: walking a full circle in the wheat lights a firefly ring at night		player family recent		coord/HANDOFF.md:3439
 S-7e9ab57	P3	6	work	ART	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the adult idle pose hangs a held axe head-down at shin height (local and remote): a 'carry' arm pose when a tool is held would read better (rig owner)		player owner recent		coord/HANDOFF.md:3473
 S-8231aba	ASK	6	owner-ask	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	GX-LIFE: frogs calling at dusk by the pools (a real recording, owner rule)		player owner recent		coord/HANDOFF.md:3522
@@ -1120,7 +1121,7 @@ S-a2a6e19	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	LEAD: adaptive mini
 S-a5134c6	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	COMBAT	the door dressing could react to a run (lit torches while someone is inside)		player x2 recent		coord/HANDOFF.md:3590 coord/HANDOFF.md:3591
 S-aa2def7	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	LIVEOPS	a realistic new sound: water slapping the paddles near the mill (Grok audio lane)		player x2 recent		coord/HANDOFF.md:3600 coord/HANDOFF.md:3601
 S-b4456c4	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	on v1, a wayfarer could mention the nearest unexplored village or the lake swim spot as its «rumour»		player x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
-S-c497901	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	a signpost where a trail leaves the footpath («→ Дубрава») |		player x2 recent		coord/HANDOFF.md:3692 coord/HANDOFF.md:3693
+S-c497901	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	a signpost where a trail leaves the footpath («→ Дубрава») |	c0e769972 W135 V1-TRAIL-SIGNS: a signpost where each wood trail leaves the footpath	player x2 recent		coord/HANDOFF.md:3692 coord/HANDOFF.md:3693
 S-c6c2d29	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	COMBAT	a «resume from room N» button on the door card		player x2 recent		coord/HANDOFF.md:3590 coord/HANDOFF.md:3591
 S-cdeb879	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	LIVEOPS	WORLD/physics: let the player actually step across on the stones (colliders at their tops)		player x2 recent		coord/HANDOFF.md:3601 coord/HANDOFF.md:3602
 S-cfe9f4a	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	snow (W87) could show the same lines as packed snow		player x2 recent		coord/HANDOFF.md:3578 coord/HANDOFF.md:3579
@@ -1693,7 +1694,9 @@ S-db911b6	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	tree-colliders for
 S-e28de8d	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the round minimap could take the same waters into its own base (map-v1 minimap draw)		player recent		coord/HANDOFF.md:3627
 S-e464270	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a thin worn-grass rim along bare patches (grass thins, not a line)		player recent		coord/HANDOFF.md:3623
 S-e65c016	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	count damaged village buildings in the 🔧 chip as «help the village»		player recent		coord/HANDOFF.md:3653
+S-e7354ec	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	keep grass off trails with a sparse path field		player recent		coord/HANDOFF.md:3694
 S-ed30215	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	mown strips near villages (haymaking) could take the straw tint		player recent		coord/HANDOFF.md:3644
+S-ed58fb1	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	signs also at village exits toward neighbouring villages		player recent		coord/HANDOFF.md:3694
 S-f2a8649	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	Map lane: draw the cairn line as a dotted «shepherds' way» on the map		player recent		coord/HANDOFF.md:3609
 S-f2bff54	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a faint trodden path from each village to its shieling (desire-lines has the machinery)		player recent		coord/HANDOFF.md:3608
 S-f3e811c	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v1 map / minimap relief could read the same splat so the map patches match the ground		player recent		coord/HANDOFF.md:3623
@@ -4414,6 +4417,7 @@ S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor list
 S-05efadd	P3	-4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a shared villages/names.ts		player terse recent		coord/HANDOFF.md:3675
 S-2f67b82	P3	-4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	H3 peat hags (mine, next)		player terse recent		coord/HANDOFF.md:3674
 S-5ef388a	P3	-4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	fix w101/w34 (mine, next) |		player terse recent		coord/HANDOFF.md:3681
+S-61a1067	P3	-4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	minimap tree glyphs for found woods		player terse recent		coord/HANDOFF.md:3694
 S-e2f02ff	P3	-4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	geese grazing by the village ponds		player terse recent		coord/HANDOFF.md:3640
 S-0fcd4b9	P3	-4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	a «Fields» region-arrival line		player terse recent		coord/HANDOFF.md:3446
 S-29d6e21	P3	-4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	gather small stones from gully beds		player terse recent		coord/HANDOFF.md:3528
