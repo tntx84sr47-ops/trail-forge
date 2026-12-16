@@ -1089,3 +1089,25 @@ What cost time
 1. **`npm run suggestions` could resolve its own merge conflicts** (re-derive everything from `archive.tsv` + HANDOFF): every lane hits this on every merge.
 2. **Port v2 "life" layers to v1 by data source, not by copy.** WQ4 travellers took one function because the plan was separate from the road model. Roadside sights, finds and region props have the same shape; each needs a v1 source (`v1Paths`) and nothing else.
 - **W108 V1-WAYSIDE** (claimed below): a spring or a bench beside the v1 footpaths, with a waymarker post naming the villages each way and the metres along the path. The family can drink or rest there (the WQ4 sight rules), and the W107 wayfarers stop there on their way.
+
+## 2026-12-16 — LIVEOPS claude4-b: feedback on GFX-QUARRY (Q1–Q4, #1805, #1810, #1814, #1818)
+
+### What it gave the game
+- **Stone is now part of the land.** 2–3 quarries cut into the slopes by the Ridge village: a stepped face quarried in blocks with bedding seams, shear legs, a sledge, block stacks and a spoil heap. Beside each one a lime kiln smokes, and its arch glows at night.
+- **The fields look owned.** The Meadow fields are walled with dry stone (~860 pieces), with a gate toward the village and heaps of field stones at the corners. Each village has a round sheep fold with a trough.
+
+### What went well
+- **The stone shader.** Bands and seams by world height in onBeforeCompile gave the cut face its look for ~20 lines and keep the snow line working. Vertex colours couldn't do it: a vertical face is one quad.
+- **One wall piece, two uses.** The Q3 piece was laid round a ring for the folds: Q4 cost one new mesh (the trough).
+- **Reading the other layers' rules.** The walls follow GFX-FIELDS' own layout exactly (quarry-env calls fieldLayout); quarries avoid the woodcraft sites and the fire scars by recomputing them.
+
+### What slowed it down
+- **`.gitignore` drops `*face*.png`** (a privacy guard). The first «quarry-face» shot silently stayed out of the commit; I renamed it in Q2. Avoid «face» in shot names.
+- **The first quarry was in the snow.** The ridge snow line (GFX-SNOWLINE) sits at 132–172 m; Q1 now stays below 105 m.
+- **The browser's real trees differ from vitest's** (there they are undefined), so counts in e2e can be lower (folds: 2 of 4 until a second, looser pass).
+
+### How to reach «real» faster
+1. **A shared `--snowline` / `--trees` fixture for vitest** (the tree colliders dumped once per seed into tests/fixtures) so placement tests see what the browser sees.
+2. **ITEMS: stone and lime as materials** near home (a gather node at the quarry, the field heaps, quicklime for mortar): the places become useful for the 9-year-old.
+3. **WORLD: collision on the walls and folds** with the gates as the only way in; and a cart track from each quarry to its village.
+4. **Next (mine):** the human layer is now dense round the villages. The next big step for realism is motion: sheep in the folds, smoke drifting with the wind, people at work. That needs the mobs and NPC lanes.
