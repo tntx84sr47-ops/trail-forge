@@ -231,11 +231,36 @@ export function v1WoodToFind(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'vi
 export const V1_HEART = { factor: 1.8, findM: 14, clearM: 5 } as const;
 type Mat = { elements: number[] | Float32Array };
 /** For specs (window.__tfV1Woodland.hearts): the giants planted by the last forest build. */
-export const v1Hearts: { id: string; x: number; z: number; scale: number; cleared: number }[] = [];
+export const v1Hearts: { id: string; x: number; z: number; scale: number; cleared: number; kind: string }[] = [];
 
 export function v1WoodHeartsOn(): boolean {
   try {
     return typeof location === 'undefined' || new URLSearchParams(location.search).get('woodheart') !== '0';
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * W132 V1-WOOD-KIND: the giant is of the wood's own kind (a template-url pattern per English name). The broadleaf «oak»
+ * is the forest's CommonTree (LEAD's art pass draws it as its oak), loaded for the v1 forest only to stand as these
+ * giants; birch and pine are the v1 forest's own. `?woodkind=0` = W131 (the nearest tree of any kind).
+ */
+export const V1_HEART_KIND: Record<string, RegExp> = {
+  'Old Wood': /CommonTree/i,
+  'Oak Wood': /CommonTree/i,
+  'Hazel Copse': /CommonTree/i,
+  'Birch Grove': /BirchTree/i,
+  'Deer Grove': /BirchTree/i,
+  'Fox Wood': /PineTree/i,
+  'Owl Grove': /PineTree/i,
+  'Mossy Wood': /PineTree/i,
+};
+/** The broadleaf template glb-forest loads for the oak giants (never scattered: weight 0). */
+export const V1_HEART_OAK = 'CommonTree_1.glb';
+export function v1WoodKindOn(): boolean {
+  try {
+    return v1WoodHeartsOn() && (typeof location === 'undefined' || new URLSearchParams(location.search).get('woodkind') !== '0');
   } catch {
     return true;
   }
@@ -248,15 +273,29 @@ export function v1WoodHearts(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'vi
   for (const w of v1Woodlands(st)) {
     if (!w.id || !w.cells.length) continue;
     const c = w.cells.reduce((a, b) => (b.v > a.v ? b : a));
-    let best: { m: Mat; d: number } | null = null;
-    for (const [url, mats] of buckets) {
-      if (!tree(url)) continue;
-      for (const m of mats) {
-        const d = Math.hypot(m.elements[12]! - c.x, m.elements[14]! - c.z);
-        if (d < V1_HEART.findM && (!best || d < best.d)) best = { m, d };
+    // W132: the wood's own kind first (the nearest of it), else the nearest tree of any kind
+    const kind = v1WoodKindOn() ? V1_HEART_KIND[w.name![1]] : undefined;
+    const kindUrl = kind ? [...buckets.keys()].find((u) => kind.test(u)) : undefined;
+    const nearest = (ok: (url: string) => boolean) => {
+      let b: { m: Mat; d: number; url: string } | null = null;
+      for (const [url, mats] of buckets) {
+        if (!tree(url) || !ok(url)) continue;
+        for (const m of mats) {
+          const d = Math.hypot(m.elements[12]! - c.x, m.elements[14]! - c.z);
+          if (d < V1_HEART.findM && (!b || d < b.d)) b = { m, d, url };
+        }
       }
-    }
+      return b;
+    };
+    const best = (kindUrl ? nearest((u) => u === kindUrl) : null) ?? nearest(() => true);
     if (!best) continue;
+    // a kind with no tree of its own here (the oak, never scattered): the nearest tree becomes one, where it stood
+    if (kindUrl && best.url !== kindUrl) {
+      const from = buckets.get(best.url)!;
+      from.splice(from.indexOf(best.m), 1);
+      buckets.get(kindUrl)!.push(best.m);
+      best.url = kindUrl;
+    }
     const e = best.m.elements, hx = e[12]!, hz = e[14]!;
     for (const i of [0, 1, 2, 4, 5, 6, 8, 9, 10]) e[i]! *= V1_HEART.factor;
     let cleared = 0;
@@ -267,6 +306,6 @@ export function v1WoodHearts(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'vi
         if (Math.hypot(m.elements[12]! - hx, m.elements[14]! - hz) < V1_HEART.clearM) { mats.splice(i, 1); cleared++; }
       }
     }
-    v1Hearts.push({ id: w.id, x: hx, z: hz, scale: Math.hypot(e[0]!, e[1]!, e[2]!), cleared });
+    v1Hearts.push({ id: w.id, x: hx, z: hz, scale: Math.hypot(e[0]!, e[1]!, e[2]!), cleared, kind: best.url.split('/').pop()! });
   }
 }
