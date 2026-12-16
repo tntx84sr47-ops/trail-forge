@@ -2015,3 +2015,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **An e2e helper `camOnto(page, x, y, z, {dist, height})`** that tries 4 yaws and keeps the one whose ray to the target hits nothing. A blocked angle has now cost a re-run in GFX-24, 25 and 29.
 2. **Owner look on a phone:** cook jerky at a campfire and watch the strips brown. That is the quickest family-visible check of the whole GFX-2x series.
 3. **Next (mine):** GFX-30, what the hub buys: open buy orders (players', villages' E07 demand, the caravan's) are shown as empty baskets with a sample, in front of the GFX-26 table.
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): feedback on W144 V1-SIGN-TEXT (sign lettering in its true shape)
+**What went well:** the fix was one pure layout function (row height from the board's shape) and three UV lines, so all three sign kinds got true-shape letters at once. A before/after run of the same spec against a detached main worktree on a second port (`TF_SHOTS=<dir>` overrides the shot folder) gave a fair side-by-side in one minute.
+**What slowed us / what we learned:** (1) close-up sign shots catch floating HUD labels: a companion's nameplate and talk bubble sat right over the board. Moving the hero away does not move the companion's label. Moving the eye half a metre sideways did. (2) Pixel tests of text are not worth it: a numeric "stretch" QA value (row aspect vs board aspect) is a stable assert, and the shots are for eyes.
+**Proposals to reach the goal faster:**
+1. **A spec flag to hide the companion nameplates and talk bubbles** (`?shots=1` hides `.nameplate` / talk hints) so close-up art shots stop fighting the HUD.
+2. **`TF_SHOTS` before/after in every art spec**: one env var to write shots elsewhere makes a main-vs-branch comparison a one-liner for any lane.
+3. **Next (mine, graphics + realism):** the fast-travel signposts at each village and the camp have three blank arrow boards. Carve each destination's name and distance on its board, in the player's language (same atlas kit).
