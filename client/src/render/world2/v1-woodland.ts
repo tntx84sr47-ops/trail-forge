@@ -374,3 +374,29 @@ export function v1WoodTrails(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'vi
   trailMemo.trails = out;
   return out;
 }
+
+/**
+ * W135 V1-TRAIL-SIGNS: a signpost where each wood trail (W134) leaves the footpath / village — beside the trail's
+ * first metres (sideM off its middle), its board pointing along the trail (dir), the wood's name [ru, en] on it.
+ */
+export const V1_TRAIL_SIGN = { sideM: 1.4, aheadM: 10 } as const;
+export interface V1TrailSign { id: string; name: readonly [string, string]; x: number; z: number; dir: P2 }
+export function v1TrailSigns(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'villages'>): V1TrailSign[] {
+  const named = new Map(v1Woodlands(st).filter((w) => w.id && w.name).map((w) => [`trail-${w.id}`, w]));
+  const out: V1TrailSign[] = [];
+  for (const t of v1WoodTrails(st)) {
+    const w = named.get(t.id);
+    if (!w || t.pts.length < 2) continue;
+    const a = t.pts[0]!;
+    let b = t.pts[t.pts.length - 1]!;
+    let s = 0;
+    for (let i = 1; i < t.pts.length; i++) {
+      s += Math.hypot(t.pts[i]!.x - t.pts[i - 1]!.x, t.pts[i]!.z - t.pts[i - 1]!.z);
+      if (s >= V1_TRAIL_SIGN.aheadM) { b = t.pts[i]!; break; }
+    }
+    const L = Math.hypot(b.x - a.x, b.z - a.z) || 1, dx = (b.x - a.x) / L, dz = (b.z - a.z) / L;
+    // on the trail's right hand (seen walking in), off its trodden middle
+    out.push({ id: w.id, name: w.name!, x: a.x - dz * V1_TRAIL_SIGN.sideM, z: a.z + dx * V1_TRAIL_SIGN.sideM, dir: { x: dx, z: dz } });
+  }
+  return out;
+}
