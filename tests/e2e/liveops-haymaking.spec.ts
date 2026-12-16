@@ -3,7 +3,8 @@ import { APP, SWIFT } from './helpers/touch';
 
 /**
  * GFX-HAYMAKING at 956x440 on the iPhone path (iPhone UA = composer off, ?gpu=1, v2 Moontrail world, High graphics):
- * H1 a hay meadow by a village — the mown stubble swaths, windrows and haycocks; H2 the thatched hayrick; Low draws
+ * H1 a hay meadow by a village — the mown stubble swaths, windrows and haycocks; H2 the thatched hayrick; H3 the
+ * drying racks and the mowers' tools; Low draws
  * nothing; ?haymaking=0 adds nothing. SwiftShader: colours and shapes.
  */
 const VP = { width: 956, height: 440 };
@@ -11,7 +12,7 @@ const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleW
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type ME = { village: string; x: number; z: number; yaw: number; len: number; wid: number; mown: number };
 type RK = { village: string; x: number; z: number; yaw: number };
-type SI = { on: boolean; reach: number; meadows: ME[]; ricks: RK[]; shown: { meadows: number; stubbleTris: number; windrows: number; cocks: number; ricks: number } };
+type SI = { on: boolean; reach: number; meadows: ME[]; ricks: RK[]; racks: RK[]; shown: { meadows: number; stubbleTris: number; windrows: number; cocks: number; ricks: number; racks: number; tools: number } };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -78,6 +79,27 @@ test('GFX-HAYMAKING H1–H2: a hay meadow being mown, its windrows and haycocks,
   await look(page, [0, 0], 2, [5, 0, 5], 'low');
   await page.waitForTimeout(800);
   expect((await info(page)).reach).toBe(0);
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-HAYMAKING H3: hay hung on a drying rack by the meadow', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  await look(page, [0, 0], 2, [10, 0, 10]);
+  await page.waitForFunction(() => (window as unknown as { __tfHaymaking: SI }).__tfHaymaking.racks.length > 0, null, { timeout: 90_000 });
+  const i0 = await info(page);
+  expect(i0.racks.length).toBeGreaterThanOrEqual(2);
+  const r = i0.racks[0]!;
+  // from outside the meadow, off the rack's end and side: its hay wall in perspective, the meadow beyond
+  const xx = Math.cos(r.yaw), xz = -Math.sin(r.yaw), zx = Math.sin(r.yaw), zz = Math.cos(r.yaw);
+  const y = await hAt(page, r.x, r.z);
+  await look(page, [r.x + xx * 6 + zx * 7, r.z + xz * 6 + zz * 7], 1.6, [r.x - xx * 3, y + 1, r.z - xz * 3]);
+  await page.waitForTimeout(4500);
+  const i = await info(page);
+  expect(i.shown.racks).toBeGreaterThan(0);
+  expect(i.shown.tools).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/liveops-haymaking-rack-956x440.png' });
   expect(errors).toEqual([]);
   await browser.close();
 });

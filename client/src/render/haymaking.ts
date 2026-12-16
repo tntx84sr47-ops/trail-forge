@@ -3,7 +3,8 @@
  * fields, art in haymaking-art.ts): the hay meadows of the v2 Moontrail villages. H1: the meadows, part mown — pale
  * stubble swaths over the ground (one merged mesh for the meadows in reach), the newest cut hay raked into windrows,
  * the older piled into rows of haycocks (2 instanced draws). H2: a big thatched hayrick by each village's nearest
- * meadow (1 draw). Built once per world (and when the standing trees change), clear of the woodcraft and quarry sites,
+ * meadow (1 draw). H3: hay hung to dry on racks outside each meadow's unmown side, a scythe and a rake left lying
+ * where the mowers stopped (2 draws). Built once per world (and when the standing trees change), clear of the woodcraft and quarry sites,
  * the folds and the fire scars; drawn within HAY.reach[quality]. None on Low or battery saver; ?haymaking=0 off.
  */
 import * as THREE from 'three';
@@ -15,12 +16,13 @@ import { woodEnv } from './woodcraft-env.ts';
 import { folds, quarries } from './quarry-model.ts';
 import { wallEnv } from './quarry-env.ts';
 import type { Field } from './fields-model.ts';
-import { HAY, haymakingOn, hayRows, meadows, ricks, swaths, type Meadow, type Rick } from './haymaking-model.ts';
-import { WINDROW_L, haycockGeometry, hayrickGeometry, stubbleColour, windrowGeometry } from './haymaking-art.ts';
+import { HAY, hayRacks, haymakingOn, hayRows, meadows, mowersRest, ricks, swaths, type HayRack, type Meadow, type Rick } from './haymaking-model.ts';
+import { WINDROW_L, hayRackGeometry, haycockGeometry, hayrickGeometry, mowersToolsGeometry, stubbleColour, windrowGeometry } from './haymaking-art.ts';
 
 const ROW_CAP = 96;
 const COCK_CAP = 400;
 const RICK_CAP = 8;
+const RACK_CAP = 32;
 const MOVE_M = 10;
 
 export class Haymaking {
@@ -29,13 +31,17 @@ export class Haymaking {
     on: true, reach: 0, hidden: false, trees: 0,
     meadows: [] as Meadow[],
     ricks: [] as Rick[],
-    shown: { meadows: 0, stubbleTris: 0, windrows: 0, cocks: 0, ricks: 0 },
+    /** H3: the drying racks beside the meadows. */
+    racks: [] as HayRack[],
+    shown: { meadows: 0, stubbleTris: 0, windrows: 0, cocks: 0, ricks: 0, racks: 0, tools: 0 },
   };
   private readonly root = new THREE.Group();
   private readonly stubble: THREE.Mesh;
   private readonly windrow: THREE.InstancedMesh;
   private readonly cock: THREE.InstancedMesh;
   private readonly rick: THREE.InstancedMesh;
+  private readonly rack: THREE.InstancedMesh;
+  private readonly tools: THREE.InstancedMesh;
   private env: WoodEnv | null = null;
   private fields: Field[] = [];
   private trees: TreeIndex | null = null;
@@ -66,7 +72,9 @@ export class Haymaking {
     this.windrow = new THREE.InstancedMesh(windrowGeometry(), hay, ROW_CAP);
     this.cock = new THREE.InstancedMesh(haycockGeometry(), hay, COCK_CAP);
     this.rick = new THREE.InstancedMesh(hayrickGeometry(), solid, RICK_CAP);
-    for (const m of [this.windrow, this.cock, this.rick]) {
+    this.rack = new THREE.InstancedMesh(hayRackGeometry(), hay, RACK_CAP);
+    this.tools = new THREE.InstancedMesh(mowersToolsGeometry(), solid, RACK_CAP);
+    for (const m of [this.windrow, this.cock, this.rick, this.rack, this.tools]) {
       m.count = 0;
       m.frustumCulled = false;
       m.raycast = () => undefined;
@@ -103,6 +111,8 @@ export class Haymaking {
       this.list = meadows(this.env, this.seed, this.fields, this.trees, [...scars, ...sites, ...qs.map((q) => ({ x: q.x, z: q.z, r: 22 })), ...fs.map((f) => ({ x: f.x, z: f.z, r: 10 }))]);
       this.info.meadows = this.list;
       this.info.ricks = ricks(this.env, this.list);
+      const env = this.env;
+      this.info.racks = this.list.flatMap((m) => hayRacks(env, m));
       this.shownKey = '';
     }
     const reach = this.list && !st.batterySaver && !this.info.hidden ? HAY.reach[st.quality] ?? 0 : 0;
@@ -208,15 +218,36 @@ export class Haymaking {
       this.rick.setMatrixAt(i, this.dummy.matrix);
       this.rick.setColorAt(i, this.col.setRGB(1, 1, 1));
     });
+    // H3: the racks by the meadows in reach (on the lowest of their ends) and the mowers' tools on each mown edge
+    const racks = this.info.racks.filter((r) => Math.hypot(r.x - cam.x, r.z - cam.z) <= reach).slice(0, RACK_CAP);
     this.dummy.rotation.order = 'XYZ';
+    racks.forEach((r, i) => {
+      const a = partAt(r, 0, -4), b = partAt(r, 0, 4);
+      this.dummy.position.set(r.x, Math.min(h(a.x, a.z), h(r.x, r.z), h(b.x, b.z)), r.z);
+      this.dummy.rotation.set(0, r.yaw, 0);
+      this.dummy.scale.set(1, 1, 1);
+      this.dummy.updateMatrix();
+      this.rack.setMatrixAt(i, this.dummy.matrix);
+      this.rack.setColorAt(i, this.col.setRGB(1, 1, 1));
+    });
+    const rests = near.slice(0, RACK_CAP).map(mowersRest);
+    rests.forEach((t, i) => {
+      this.dummy.position.set(t.x, h(t.x, t.z) + 0.03, t.z);
+      this.dummy.rotation.set(0, t.yaw + 0.25, 0);
+      this.dummy.updateMatrix();
+      this.tools.setMatrixAt(i, this.dummy.matrix);
+      this.tools.setColorAt(i, this.col.setRGB(1, 1, 1));
+    });
+    this.rack.count = racks.length;
+    this.tools.count = rests.length;
     this.dummy.scale.set(1, 1, 1);
     this.windrow.count = nw;
     this.cock.count = nc;
     this.rick.count = rk.length;
-    for (const m of [this.windrow, this.cock, this.rick]) {
+    for (const m of [this.windrow, this.cock, this.rick, this.rack, this.tools]) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
-    this.info.shown = { meadows: near.length, stubbleTris: idx.length / 3, windrows: nw, cocks: nc, ricks: rk.length };
+    this.info.shown = { meadows: near.length, stubbleTris: idx.length / 3, windrows: nw, cocks: nc, ricks: rk.length, racks: racks.length, tools: rests.length };
   }
 }

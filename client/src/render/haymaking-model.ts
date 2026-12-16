@@ -172,3 +172,37 @@ export function ricks(env: WoodEnv, list: readonly Meadow[]): Rick[] {
   }
   return out;
 }
+
+// ==== H3: hay racks and the tools ====
+export const RACK = {
+  /** A rack's length (m) along the meadow's swaths, and how far outside its unmown long side (m). */
+  len: 8,
+  out: 2.6,
+  /** Racks per meadow (1 or 2, by the meadow's length). */
+  longMeadow: 32,
+} as const;
+
+export interface HayRack { x: number; z: number; yaw: number }
+
+/** H3: the drying racks of a meadow (its frame's yaw: the rack runs along the swaths), outside its unmown long side, on good ground. */
+export function hayRacks(env: WoodEnv, m: Meadow): HayRack[] {
+  const n = m.len >= RACK.longMeadow ? 2 : 1;
+  const out: HayRack[] = [];
+  for (let i = 0; i < n; i++) {
+    const lz = n === 1 ? 0 : (i ? 1 : -1) * (m.len / 4);
+    const c = partAt(m, m.wid / 2 + RACK.out, lz), a = partAt(m, m.wid / 2 + RACK.out, lz - RACK.len / 2), b = partAt(m, m.wid / 2 + RACK.out, lz + RACK.len / 2);
+    if (!env.ok(c.x, c.z) || !env.ok(a.x, a.z) || !env.ok(b.x, b.z)) continue;
+    if (Math.abs(env.height(a.x, a.z) - env.height(b.x, b.z)) > 1.2) continue;
+    out.push({ x: c.x, z: c.z, yaw: m.yaw });
+  }
+  return out;
+}
+
+/** H3: where the mowers stopped: the scythe and the rake left on the mown edge (in the meadow's frame → world). */
+export function mowersRest(m: Meadow): { x: number; z: number; yaw: number } {
+  const { mown } = swaths(m);
+  const lx = -m.wid / 2 + mown * HAY.swath - 0.4;
+  const lz = (hash01(Math.round(m.x * 10), Math.round(m.z * 10), 3, 13) - 0.5) * m.len * 0.6;
+  const p = partAt(m, lx, lz);
+  return { x: p.x, z: p.z, yaw: m.yaw };
+}
