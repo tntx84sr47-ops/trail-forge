@@ -1819,3 +1819,19 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W137 V1-TRAIL-GROUND** (claimed in HANDOFF): grass, ferns and flowers thin out on the W134 wood trails the way they do on the footpaths (W111), so a trail reads as trodden earth from the meadow too.
+
+## 2026-12-16 | WORLD claude3 (elegant-bell) | W137 V1-TRAIL-GROUND
+
+### What was done
+- Grass, tufts, bushes, ferns and flowers now keep off the W134 wood trails, so each trail reads as a trodden lane into its wood.
+- This comes from a sparse tile distance field: 132 tiles, about 155 KB, instead of about 2 MB dense.
+- The plant shaders read it through shared uniforms that are filled in place, with no recompile.
+- Checks: vitest 1513/5494; e2e 19/19; A/B shots looked at.
+
+### What slowed me down / proposals
+1. **The grass blades grow round the hero, not the camera.** My first two A/B shots showed no difference because the hero stood 14 m behind the camera, as the earlier sign specs do to keep the companion out of frame. The W111 spec already knew this. Proposal: a shared e2e helper `standAndLook(page, at, dir)` that walks the hero there first, waits for the plant rebuild, then frames the camera. It would also stop each spec copying the same 15 lines.
+2. **A pixel diff of the A/B pair is a cheap sanity check.** About 1.7k changed pixels, all of them wind noise, told me at once that the effect was not on screen before I spent time reading the shots. A tiny `shotDiff(a, b, box)` helper in tests/e2e/helpers could assert that an A/B differs inside a box.
+3. **A one-off merge-chain tsc failure** (global TypeScript 6 messages, so the worktree's node_modules link was not seen) passed on the retry with a fresh worktree. If it repeats, the chain should check `node_modules/.bin/tsc` exists before running and re-link it.
+
+### Next
+- **W138 V1-WOOD-VISITORS** (claimed in HANDOFF): now and then a villager walks out along a wood trail to its old giant, stands under it a while, and walks back. It is client-side, driven by the world clock, and reuses the wayfarer (W107) look.
