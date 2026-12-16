@@ -757,3 +757,4 @@ date	id	status	by	target	note
 2026-12-15	W108-V1-WAYSIDE	done	WORLD		claude3 W108: 5 wayside sights (waymarker + spring / bench) beside the v1 footpaths; drink / sit down chips; wayfarers sit and drink there; ?wayside=0 off
 2026-12-16	W109-V1-WAYFARER-TALK	done	WORLD		claude3 W109: talk chip by the v1 wayfarers: where to (a village or your camp) and how far, from where, the wayside spring / bench they rested at
 2026-12-16	W110-DESIRE-LINES	done	WORLD		claude3 W110: where the family walks often the v1 grass yellows, then wears to bare earth (desire lines, ~6 / ~35 passes), greens over with play time (half-life 6 h); kept on the device per world; ?desire=0 off
+2026-12-16	W111-TRODDEN-GROUND	done	WORLD		claude3 W111: grass blades, bushes, ferns, flowers and habitat tufts thin out / vanish on the v1 footpaths and the family desire lines (vertex hook + troddenAt); ?trodden=0 off

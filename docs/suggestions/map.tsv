@@ -1475,7 +1475,10 @@ S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap 
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
+S-23302d2	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v2 road verges could use the same hook with the v2 ground bake		player recent		coord/HANDOFF.md:3579
 S-3aa95e8	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	talk lines could depend on weather (rain: «hurry home, it is pouring»)		player recent		coord/HANDOFF.md:3577
+S-911cb89	P3	4	work	ART	open		1	2026-12-16	2026-12-16	WORLD	ChatGPT/LEAD: other plant layers (region-forest saplings, reeds) can call applyTrodden(mat) / troddenAt(x, z)		player recent		coord/HANDOFF.md:3579
+S-965d175	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a plant on the edge could lean away from the path instead of only shrinking		player recent		coord/HANDOFF.md:3579
 S-b4456c4	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	on v1, a wayfarer could mention the nearest unexplored village or the lake swim spot as its «rumour»		player recent		coord/HANDOFF.md:3577
 S-cfe9f4a	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	snow (W87) could show the same lines as packed snow		player recent		coord/HANDOFF.md:3578
 S-f8bd847	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the grass blades / undergrowth could thin out on worn cells		player recent		coord/HANDOFF.md:3578
