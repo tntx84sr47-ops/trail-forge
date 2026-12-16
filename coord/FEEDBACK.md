@@ -1650,3 +1650,16 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W125 V1-MAP-WOODS** (claimed below).
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): W125 V1-MAP-WOODS (#1904)
+
+### What went well
+- **A metric exposed a false assumption.** The MAP-REAL-10 spec's "minimap woods > 3000 px" looked like a woods check, but the field's lone-tree floor made *every* pixel count (18062 of the tile). Counting the real woods (1572) showed what the test had really been measuring. Lowering it with a marked comment kept it honest.
+- **Version keys instead of timers.** The forest loads after the first map draw; putting the trees version into the map's cache keys redraws the map exactly once when the forest stands, with no polling.
+
+### What slowed us / proposals
+1. **Honest maps can look emptier.** After W125 the family map shows 3–6 woods instead of half the map painted green. That is truthful, but it reads sparser to the owner. The next step is to make the real woods *readable* (tree symbols, names), not bigger.
+2. **Two map code paths (map-v2 and minimap-relief) each wire the woods source by hand.** A tiny shared `v1MapWoods(st)` adapter would make the next change one line instead of eight.
+
+### Next
+- **W126 V1-MAP-WOODLAND** (claimed below).
