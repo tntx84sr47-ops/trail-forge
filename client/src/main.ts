@@ -209,6 +209,7 @@ import { QuiverLook } from './actors/quiver-look.ts'; // ==== ITEMS ==== GFX-24 
 import { WorkYard } from './world/work-yard.ts'; // ==== ITEMS ==== GFX-25 the workshop yard shows the job
 import { HubStall } from './world/hub-stall.ts'; // ==== ITEMS ==== GFX-26 the exchange hub shows what is for sale
 import { HubRack } from './world/hub-rack.ts'; // ==== ITEMS ==== GFX-27 the hub rack: gear for sale
+import { HubCrates } from './world/hub-crates.ts'; // ==== ITEMS ==== GFX-28 your goods wait at the hub
 import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 import { GearWear } from './actors/gear-wear.ts'; // ==== ITEMS ==== GFX-16 worn gear shows its wear
 import { RemoteHeld } from './net/remote-held.ts'; // ==== ITEMS ==== GFX-17 other members' tools and wear
@@ -667,6 +668,7 @@ const storeGoods = new StoreGoods(scene); // ==== ITEMS ==== GFX-7: a crate show
 const workYard = new WorkYard(scene); // ==== ITEMS ==== GFX-25: inputs held by village jobs and output waiting to be claimed, piled by the workshop (4 instanced draws, ?workyard=0 off)
 const hubStall = new HubStall(scene); // ==== ITEMS ==== GFX-26: a trestle table at each exchange hub with the goods of the resting sell orders (5 instanced draws, ?hubstall=0 off)
 const hubRack = new HubRack(scene, hubStall); // ==== ITEMS ==== GFX-27: gear lots for sale hang on a rack by the hub table, real tool meshes with their grade / wear (?hubrack=0 off)
+const hubCrates = new HubCrates(scene, hubStall); // ==== ITEMS ==== GFX-28: a crate per member with goods / gear waiting at the hub, tagged in their colour (6 instanced draws, ?hubcrates=0 off)
 const carryLoad = new CarryLoad(); // ==== ITEMS ==== GFX-9: what the player carries shows on the back (1 merged mesh, ?load=0 off)
 const remotePacks = new RemotePacks(); // ==== ITEMS ==== GFX-11: other players' trade packs show on their avatars
 const caravanView = new CaravanView(scene); // ==== ITEMS ==== GFX-13: village caravans walk the world (?caravans=0 off)
@@ -1833,6 +1835,7 @@ function frame(now: number) {
   workYard.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-25
   hubStall.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-26
   hubRack.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-27
+  hubCrates.sync(game.state, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-28
 
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
   updateCloudShadows(dt, game.state.weather, game.state.timeOfDay, game.state.wind); // ==== ITEMS ==== GFX-5
