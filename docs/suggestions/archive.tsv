@@ -6047,3 +6047,7 @@ S-bc69497	S-bc69497	2026-12-16	COMBAT	coord/HANDOFF.md:3634	eyeshine on the nigh
 S-6401065	S-6401065	2026-12-16	COMBAT	coord/HANDOFF.md:3634	a lit torch/campfire as extra light sources (not just the camera lantern)
 S-30a311f	S-30a311f	2026-12-16	COMBAT	coord/HANDOFF.md:3634	horses' eyes shine blue-green when you call them at night
 S-0b0f078	S-0b0f078	2026-12-16	COMBAT	coord/HANDOFF.md:3634	a perf-budget hook so e2e specs read frame cost, not fixed waits
+S-a2a6e19	S-a2a6e19	2026-12-16	WORLD	coord/HANDOFF.md:3635	LEAD: adaptive minimap range at home (see FEEDBACK)
+S-594c16c	S-594c16c	2026-12-16	WORLD	coord/HANDOFF.md:3635	cycle through worn pieces on repeated chip taps
+S-edebe86	S-edebe86	2026-12-16	WORLD	coord/HANDOFF.md:3635	ITEMS: «needs 3 planks» in the card
+S-2f397f2	S-2f397f2	2026-12-16	WORLD	coord/HANDOFF.md:3635	the same chip for village storages that need repair |
