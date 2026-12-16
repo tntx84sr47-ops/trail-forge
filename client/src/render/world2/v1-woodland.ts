@@ -154,6 +154,17 @@ export function v1WoodCard(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'vill
  * Safe without a browser (tests): then nothing is remembered.
  */
 const knownKey = (seed: number) => `tf.v1woods.${seed}`;
+/** W128: bumped when a wood is first marked, so a cached map base redraws with the new ✓. */
+let knownVer = 0;
+export const v1WoodsKnownVersion = (): number => knownVer;
+/** W128 V1-WOODS-FOUND: the map hides the names of woods not yet reached; `?woodsfound=0` = before (every name shown). */
+export function v1WoodsFoundOn(): boolean {
+  try {
+    return typeof location === 'undefined' || new URLSearchParams(location.search).get('woodsfound') !== '0';
+  } catch {
+    return true;
+  }
+}
 export function v1WoodKnown(seed: number, id: string): boolean {
   try {
     return typeof localStorage !== 'undefined' && (JSON.parse(localStorage.getItem(knownKey(seed)) ?? '[]') as string[]).includes(id);
@@ -166,7 +177,10 @@ export function markV1WoodKnown(seed: number, id: string): void {
     if (typeof localStorage === 'undefined') return;
     const k = knownKey(seed);
     const list = JSON.parse(localStorage.getItem(k) ?? '[]') as string[];
-    if (!list.includes(id)) localStorage.setItem(k, JSON.stringify([...list, id]));
+    if (!list.includes(id)) {
+      localStorage.setItem(k, JSON.stringify([...list, id]));
+      knownVer++;
+    }
   } catch {
     /* storage full or blocked: the card simply shows again next time */
   }

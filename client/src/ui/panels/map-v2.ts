@@ -39,6 +39,7 @@ import { onReliefReady, reliefCanvas, reliefCanvasV1, reliefCanvasWindow, RES, R
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
 import { coarseWoods, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1; W126: v1 through v1MapWoodsAt)
 import { v1MapWoodsAt, v1TreesVersion } from '../../render/world2/v1-countryside-env.ts'; // W125 V1-MAP-WOODS
+import { v1WoodsKnownVersion } from '../../render/world2/v1-woodland.ts'; // W128 V1-WOODS-FOUND
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
 import { chipTapAt } from '../minimap-relief'; // MAP-REAL-21
 import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuildingsStats, villageAtTap, villageCardText, villageStateKey, type BuildHit, type MapRepairDetail } from './map-buildings';
@@ -1381,7 +1382,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
     const st = g.state;
     const cu = zoom >= 4 ? closeViewV1(g) : null; // MAP-REAL-17: the family map's close-up window
-    const key = `v1|t${v1TreesVersion()}|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}|${st.childMode ? 1 : 0}${cu ? `|cu${cu.cx},${cu.cz},${cu.half}|b${villageStateKey(st.villages.flatMap((v) => v.buildings))}|pb${buildsKey(st.builds ?? [])}` : ''}`; // MAP-REAL-6: the scale bar moves above a child's goal button W126: + the v1 trees version (the woods layer)
+    const key = `v1|t${v1TreesVersion()}|w${v1WoodsKnownVersion()}|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}|${st.childMode ? 1 : 0}${cu ? `|cu${cu.cx},${cu.cz},${cu.half}|b${villageStateKey(st.villages.flatMap((v) => v.buildings))}|pb${buildsKey(st.builds ?? [])}` : ''}`; // MAP-REAL-6: the scale bar moves above a child's goal button W126: + the v1 trees version (the woods layer) W128: + the found-woods version
     if (key !== v1Key || !v1View) v1View = cu ?? kidV1View(g);
     const vw = v1View;
     canvas.dataset.close = cu ? `${cu.cx},${cu.cz},${cu.half}` : ''; // MAP-REAL-17 e2e
