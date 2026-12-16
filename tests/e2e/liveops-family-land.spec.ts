@@ -4,7 +4,7 @@ import { APP, SWIFT } from './helpers/touch';
 /**
  * GFX-FAMILY-LAND at 956x440 on the iPhone path (iPhone UA = composer off, ?gpu=1, the family v1 world, High
  * graphics): F1 the LIVEOPS ponds, old stones and ruins on the v1 world (a village pond, a monument, a ruin if the
- * ground has one); F2 a hay meadow, a charcoal hearth, a bee yard and a sheep fold there. SwiftShader: colours and
+ * ground has one); F2 a hay meadow, a charcoal hearth, a bee yard and a sheep fold there; F3 a fallen tree in its woods (the forest floor there is WORLD's W122). SwiftShader: colours and
  * shapes.
  */
 const VP = { width: 956, height: 440 };
@@ -95,6 +95,23 @@ test('GFX-FAMILY-LAND F2: hay meadows, woodcraft and sheep folds on the family (
   if (w.yards?.length) await view(page, '__tfWoodcraft', w.yards[0]!, 0.6, 9, 1.8, 0.8, 'bees');
   const f = (await info(page, '__tfQuarry')).folds![0]!;
   await view(page, '__tfQuarry', f, 0.4, 14, 3, 0.5, 'fold');
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-FAMILY-LAND F3: the windfall in the family (v1) woods', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=1');
+  await look(page, [0, 0], 2, [10, 0, 10]);
+  type WT = { trees: number; near(x: number, z: number, r: number): MO[] };
+  await page.waitForFunction(() => ((window as unknown as { __tfWindthrow?: WT }).__tfWindthrow?.trees ?? 0) > 0, null, { timeout: 120_000 });
+  await page.waitForTimeout(1500);
+  const fallen = await page.evaluate(() => (window as unknown as { __tfWindthrow: WT }).__tfWindthrow.near(0, 0, 470));
+  expect(fallen.length).toBeGreaterThan(0);
+  const f = [...fallen].sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z))[0]!;
+  const i = await view(page, '__tfWindthrow', { ...f, yaw: f.yaw + Math.PI / 2 }, 0, 9, 2, 0.6, 'windfall');
+  expect(i.shown.trunk + i.shown.snag + i.shown.log).toBeGreaterThan(0);
+  console.log(`fallen ${fallen.length}: ${fallen.map((q) => q.kind).join(', ')}`);
   expect(errors).toEqual([]);
   await browser.close();
 });

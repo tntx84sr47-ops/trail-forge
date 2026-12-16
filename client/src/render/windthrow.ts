@@ -7,9 +7,11 @@
  * logs half sunk into the moss, green all over (the trunk draw again). 4 instanced draws. None on Low or battery saver; ?windthrow=0 off.
  */
 import * as THREE from 'three';
-import type { Game } from '@shared/types.ts';
+import type { Game, GameState } from '@shared/types.ts';
 import { SNAG_BACK, TreeIndex, WINDTHROW, amongTrees, cellFallen, fallCellsAround, trunkEnds, windthrowOn, type Fallen, type WindEnv } from './windthrow-model.ts';
 import { windEnv } from './windthrow-env.ts';
+import { v1WoodEnv } from './v1-wood-env.ts';
+import { inKeepout, v1Keepout } from './v1-keepout.ts';
 import { pitGeometry, plateGeometry, snagGeometry, trunkGeometry } from './windthrow-art.ts';
 
 const CAP = 160;
@@ -29,6 +31,8 @@ export class Windthrow {
   private readonly snag: THREE.InstancedMesh;
   private env: WindEnv | null = null;
   private trees: TreeIndex | null = null;
+  /** F3: the v1 world's state while the layer runs on v1 (its fallen keep off the other LIVEOPS sites and the ponds) */
+  private v1: GameState | null = null;
   private treeSrc: { mesh: THREE.Object3D | null; count: number } = { mesh: null, count: -1 };
   private readonly scene: THREE.Scene;
   private seed = 0;
@@ -73,7 +77,8 @@ export class Windthrow {
       let c = this.cells.get(k);
       if (!c) {
         const trees = this.trees;
-        c = trees ? cellFallen(this.env, this.seed, cx, cz).filter((f) => amongTrees(f, trees)) : [];
+        const keep = this.v1 && trees ? v1Keepout(this.v1, trees) : [];
+        c = trees ? cellFallen(this.env, this.seed, cx, cz).filter((f) => amongTrees(f, trees) && !(keep.length && touchesKeepout(f, keep))) : [];
         if (this.cells.size >= CACHE) this.cells.delete(this.cells.keys().next().value!);
         this.cells.set(k, c);
       }
@@ -85,10 +90,12 @@ export class Windthrow {
   update(game: Game, cam: THREE.Vector3): void {
     if (!this.info.on) return;
     const st = game.state;
-    const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}`;
+    const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}|${st.worldV === 2 ? 0 : st.builds?.length ?? 0}`;
     if (key !== this.key) {
       this.key = key;
-      this.env = windEnv(st);
+      const v2 = windEnv(st);
+      this.env = v2 ?? v1WoodEnv(st); // GFX-FAMILY-LAND F3: the family (v1) woods with their own heights
+      this.v1 = !v2 && this.env ? st : null;
       this.seed = st.seed;
       this.cells.clear();
       this.last.reach = -1;
@@ -187,4 +194,14 @@ export class Windthrow {
     }
     this.info.shown = { trunk: nt, plate: np, pit: nq, snag: ns, log: nl };
   }
+}
+
+/** F3: does a fallen tree (its base with the root plate and pit, its middle or its tip) touch a keep-out circle? */
+function touchesKeepout(f: Fallen, keep: readonly { x: number; z: number; r: number }[]): boolean {
+  const dx = Math.sin(f.yaw), dz = Math.cos(f.yaw);
+  for (const s of [-0.15, 0, 0.35, 0.7, 1]) {
+    const t = s * f.len;
+    if (inKeepout(keep, f.x + dx * t, f.z + dz * t, s <= 0 ? f.plate : 1)) return true;
+  }
+  return false;
 }
