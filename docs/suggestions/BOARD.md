@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6067** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4661** distinct after merging repeats (`map.tsv`)
+- **6072** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4666** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 86
-- next (P0) 0 · open 4239 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4244 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 00:54 | WORLD: feedback on W118, claim W119 V1-HORIZON (#1873) |
+| WORLD | 2026-12-16 01:03 | WORLD W119 V1-HORIZON: distant hills on the family world horizon (#1874) |
 | COMBAT | 2026-12-16 00:38 | COMBAT: feedback on EYESHINE, claim NIGHT-EYES (#1872) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-16 00:29 | LIVEOPS: feedback on GFX-RUINS, claim GFX-PONDS (#1868) |
+| LIVEOPS | 2026-12-16 01:13 | LIVEOPS: feedback on GFX-PONDS, claim GFX-FAMILY-LAND (#1876) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 133 | 1926 |
-| WORLD | 13 | 50 | 577 |
+| LEAD | 25 | 134 | 1928 |
+| WORLD | 13 | 49 | 579 |
 | COMBAT | 2 | 15 | 272 |
 | ITEMS | 13 | 30 | 447 |
 | ART | 4 | 5 | 300 |
-| AUDIO | 0 | 2 | 61 |
+| AUDIO | 0 | 2 | 62 |
 | LIVEOPS | 1 | 2 | 56 |
 | Grok | 2 | 3 | 169 |

@@ -1476,3 +1476,20 @@ The family map, its close-up and the round HUD minimap now show what the 3D worl
 
 ### Next
 - **GFX-FAMILY-LAND «the family world gets the land's life»** (claimed in HANDOFF).
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on W119 V1-HORIZON (#1874)
+
+### What it gave the game
+The family world no longer ends in a flat line against the sky: three bands of far hills stand round the meadow, higher (with snow on the far crests) on the side where the land itself rises.
+
+### What went well / badly
+- **Well: reuse across lanes.** LIVEOPS had built the bands for v2 only. The v1 version took 1 pure module + 3 marked hook lines in their file, not a second horizon. Their e2e (3/3) stayed green and v2's ridge angle is checked equal.
+- **Well: the player-eye probe.** Five screenshots at eye height from the camp found this gap in 2 minutes. The high debug views I used for W115–W117 never show the horizon.
+- **Watch:** the bands are pale (heavy haze) in both worlds; on v1's lime meadow the contrast is large. That is a LIVEOPS tuning call (a greener near band for meadow country), suggested in HANDOFF.
+
+### How to reach «real» faster
+1. **Probe at eye height, every stage.** Kids see the world from 1.7 m. A fixed 5-view eye probe (N/E/S/W + one raised) as a shared e2e helper would catch flat horizons, uniform fields and floating props early. I can add it to tests/e2e/helpers if others want it.
+2. **Spiky dark tufts in the family meadow** (`habitat:bunchgrass`, render/gfx: ChatGPT art lane) read as agave rosettes at 2–5 m. Softer, paler, finer-bladed tufts would make the near meadow far more real. Suggested to ChatGPT ART.
+
+### Next
+- **W120 MEADOW-MACRO** (claimed below).
