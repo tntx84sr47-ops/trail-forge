@@ -1169,3 +1169,26 @@ The family world now has a whole path system that behaves like real ground. Eart
 
 ### Next
 - **W112 V1-BROOK** (claimed below): the family world gets a real brook. Today the «quiet stream» of story chapter 1 is a straight, flat, blue strip, 60 m long, that is only shown in chapter 1. The brook will rise at a spring on the hillside, run down the land, keep its fall and pass through the same story crossing (the story bridge and Marta stay where they are), and flow into the lake. It will have moving water, wet banks, stones and reeds, and stepping stones where the W106 footpaths cross it.
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on W112 V1-BROOK (#1837)
+
+### What it gave the game
+The family world has running water besides the lake: a brook in the real low line of each world. It rises at a spring, runs over stones, past reeds and through small ponds, and goes into the lake or seeps away in the low ground. Its bed is bare earth (no grass in the water). 29 of 30 probed seeds have one.
+
+### What went well
+- **Rules from the land, not hand placement.** A textbook algorithm (priority-flood + flow accumulation, ~60 lines) puts the brook where water really would run on every seed. Unit tests check what matters for realism: the water never climbs, ponds are wading-deep at most, and the brook keeps off the camp, villages and family builds.
+- **No hooks at all.** Hanging the brook off `createWater` in my own `terrain.ts` avoided every hot file and foreign file.
+- **The bisect switch (`?brookdbg=N`) and the flat `paint()` colour** found two invisible-bug causes in one round each: back-face culling, and the foam term making dotted rows.
+
+### What slowed it down
+- **The claim promised something the land does not allow** (the brook through the story crossing, which is a small rise on many seeds). A 10-line probe of the heights at claim time would have caught it. I now probe first, then claim.
+- **Seven shader rounds** to get water that reads as water and not as a dirt road or marble. Lessons: draw the sky share from the flat-surface fresnel (ripples only move the glints), keep the water nearly opaque over a field that carries a pattern, and turn any value-noise domain off the flow axis.
+- **"Lake" ≠ "below the water level."** On some seeds most of the lowland lies below the lake surface but is dry, because the lake is drawn only in a 216 m square. Anything that asks «is this water?» must use the drawn lake.
+
+### How to reach «real» faster
+1. **One shared `waterAt(x, z)` for v1** (lake square, brook, ponds). Wet-feet, swimming, fishing, the map and placement layers can all use it. I can put it in `shared/world/` next stage.
+2. **Map lane:** draw the brook on the family map (`v1BrooksOf(state)` is pure).
+3. **Probe at claim time:** a 10-line vitest probe of the data the stage depends on, before the HANDOFF claim.
+
+### Next
+- **W113 BROOK-WEATHER** (claimed below): the brook lives with the weather. In rain it swells, runs faster and turns brown with mud; afterwards it settles and clears over minutes. The ponds rise a little. A step into the brook or a pond splashes and leaves wet prints (W104 wet-feet).
