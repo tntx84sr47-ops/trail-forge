@@ -5,7 +5,9 @@ import { v1BrooksOf } from '../shared/world/v1-brook.ts';
 import { v1Paths } from '../shared/world/v1-paths.ts';
 import { v1VillagesOf } from '../shared/world/v1-wayside.ts';
 import { V1_LAND, v1WoodEnv } from '../client/src/render/v1-wood-env.ts';
-import { TreeIndex } from '../client/src/render/windthrow-model.ts';
+import { cellFallen, TreeIndex, WINDTHROW } from '../client/src/render/windthrow-model.ts';
+import { inKeepout, v1Keepout } from '../client/src/render/v1-keepout.ts';
+import { liveopsSites } from '../client/src/render/liveops-sites.ts';
 import { ponds } from '../client/src/render/ponds-model.ts';
 import { monuments } from '../client/src/render/ancient-model.ts';
 import { ruins } from '../client/src/render/ruins-model.ts';
@@ -72,5 +74,35 @@ describe('GFX-FAMILY-LAND: the v1 ground rules', () => {
     expect(hs.length).toBeGreaterThanOrEqual(2);
     expect(beeYards(e, st.seed, T, hs).length).toBeGreaterThanOrEqual(1);
     for (const q of hs) expect(e.ok(q.x, q.z)).toBe(true);
+  });
+});
+
+describe('GFX-FAMILY-LAND F3: the windfall on v1', () => {
+  it('fallen trees in the v1 woods, all on good v1 ground at v1 heights', () => {
+    for (const seed of [1, 42, 777]) {
+      const st = v1(seed), e = v1WoodEnv(st)!;
+      const c = createHeightContext(st.seed, st.mapId, 1);
+      expect(e.height(37, -51)).toBe(c.heightAt(37, -51));
+      const m = Math.ceil(V1_LAND.half / WINDTHROW.cell);
+      let fallen = 0;
+      for (let cx = -m; cx < m; cx++) for (let cz = -m; cz < m; cz++) for (const f of cellFallen(e, seed, cx, cz)) {
+        fallen++;
+        expect(e.ok(f.x, f.z)).toBe(true);
+      }
+      expect(fallen).toBeGreaterThan(5);
+    }
+  });
+
+  it('the keep-out circles hold the hearths, the folds and the ponds', () => {
+    const st = v1(42), e = v1WoodEnv(st)!;
+    const T = new TreeIndex([]);
+    const k = v1Keepout(st, T);
+    expect(v1Keepout(st, T)).toBe(k);
+    const s = liveopsSites(e, st.seed, T);
+    for (const q of s.all) expect(inKeepout(k, q.x, q.z)).toBe(true);
+    const ps = ponds(e, st.seed, T, s.all, [], s.meadows, s.shielings);
+    expect(ps.length).toBeGreaterThan(0);
+    for (const p of ps) expect(inKeepout(k, p.x + p.r, p.z)).toBe(true);
+    expect(k.length).toBeGreaterThan(5);
   });
 });
