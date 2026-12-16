@@ -104,7 +104,7 @@ export function buildsKey(list: readonly PlacedBuild[]): string {
 }
 
 /** Draws the pieces inside the visible square and returns their tap targets (screen px). */
-export function drawPlayerBuilds(ctx: CanvasRenderingContext2D, list: readonly PlacedBuild[], X: (x: number) => number, Z: (z: number) => number, k: number, side: number): BuildHit[] {
+export function drawPlayerBuilds(ctx: CanvasRenderingContext2D, list: readonly PlacedBuild[], X: (x: number) => number, Z: (z: number) => number, k: number, side: number, stats = true): BuildHit[] {
   const hits: BuildHit[] = [];
   let worn = 0;
   let roofs = 0;
@@ -161,6 +161,7 @@ export function drawPlayerBuilds(ctx: CanvasRenderingContext2D, list: readonly P
     hits.push({ uid: b.uid, px: x, py: y, r: Math.max(6, Math.hypot(hu, hv)) });
   }
   ctx.restore();
+  if (!stats) return hits; // MAP-REAL-20: the HUD minimap draws every frame and must not overwrite the map's numbers
   mapBuildsStats.drawn = vis.length;
   mapBuildsStats.worn = worn;
   mapBuildsStats.roofs = roofs;
