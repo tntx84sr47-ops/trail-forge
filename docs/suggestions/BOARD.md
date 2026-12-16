@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6138** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4709** distinct after merging repeats (`map.tsv`)
+- **6157** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4714** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 87
-- next (P0) 0 · open 4287 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4292 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | none in last 400 |  |
 | WORLD | 2026-12-16 02:33 | WORLD MAP-REAL-22: village buildings show their state on the close-up map (#1888) |
-| COMBAT | 2026-12-16 03:54 | COMBAT: feedback on NIGHT-LIFE, claim DUSK-BATS (#1893) |
+| COMBAT | 2026-12-16 04:21 | COMBAT: DUSK-BATS — bats hunt at dusk over the water and round the lights (#1896) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-16 04:17 | LIVEOPS: GFX-TARNS T1 mountain tarns in the high hollows of the v2 world (#1894) |
 | Grok/Cursor | none in last 400 |  |
@@ -40,7 +40,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (24)
+### LEAD (23)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6e684cf | P1 | 12 | LEAD | open | 4 | 2026-12-15 | LEAD: own lead-g3-perf-budget (red on main) |
@@ -66,9 +66,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-0bede76 | P1 | 7 | LEAD | open | 2 | 2026-12-16 | the kids could «tidy» a steading's yard and plant a garden (a family project) |
-| S-4575edd | P1 | 7 | LEAD | open | 2 | 2026-12-16 | VoiceOver label for the talk line (iPhone) |
 
-### WORLD (13)
+### WORLD (14)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-63454ee | P1 | 9 | WORLD | open | 4 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
@@ -76,6 +75,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-3028fcd | P1 | 8 | WORLD | open | 3 | 2026-12-16 | tap the 🔧 chip → open the map at ×8 on the worn piece _(maybe done: 1ac51cc49)_ |
 | S-6dd6f20 | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a quest «the stone that hums» for the 9-year-old: touch the circle's entrance stone at dusk → a soft chime and a star-map clue |
 | S-bc69497 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | eyeshine on the night minimap as 'something watches' dots for kid mode |
+| S-d2ad52d | P1 | 8 | WORLD | open | 3 | 2026-12-16 | a kid 'evening sky' card: how many bats can you count |
 | S-d97d43e | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a tap on the brook on the big map could tell kids where to cross |
 | S-da9bfe9 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | kid-map prints could fade with age like the 3D marks |
 | S-6d6d767 | P1 | 8 | WORLD | open | 1 | 2026-12-15 | the mill as a tap target on the child map (walk there) |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 136 | 1947 |
-| WORLD | 13 | 43 | 600 |
-| COMBAT | 3 | 16 | 273 |
+| LEAD | 23 | 137 | 1948 |
+| WORLD | 14 | 43 | 602 |
+| COMBAT | 3 | 15 | 274 |
 | ITEMS | 13 | 29 | 448 |
-| ART | 4 | 8 | 301 |
+| ART | 4 | 9 | 301 |
 | AUDIO | 0 | 3 | 62 |
-| LIVEOPS | 1 | 2 | 56 |
+| LIVEOPS | 1 | 1 | 57 |
 | Grok | 2 | 3 | 169 |
