@@ -1594,6 +1594,7 @@ S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap 
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
+S-00ee469	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the region card (W127) could say "Find the old oak in its heart"		player recent		coord/HANDOFF.md:3684
 S-024be2d	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	WORLD's v1 lists (villages, wayside, brook banks) could join v1-keepout so LIVEOPS sites avoid them too		player recent		coord/HANDOFF.md:3657
 S-0b0f078	P3	4	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	a perf-budget hook so e2e specs read frame cost, not fixed waits		process phone x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-0b91db0	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: the v1 brooks could get GFX-RIVERWORKS' stepping stones and a washing place (a v1 washEnv from the brooks, in my lane, if WORLD agrees)		player recent		coord/HANDOFF.md:3649
@@ -1630,6 +1631,7 @@ S-50d350d	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: the world
 S-50fd42a	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: a «peat» fuel item gathered at the cuttings (burns longer than wood)		player recent		coord/HANDOFF.md:3609
 S-517f038	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «hay» gathered at the cocks to feed the horses (horse-care exists)		player recent		coord/HANDOFF.md:3615
 S-5a68ca4	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS: a greener tint for the nearest band in v1 (meadow country) would tie it to the lime grass		player recent		coord/HANDOFF.md:3639
+S-5babc50	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	per-wood species for the giant (an oak in Oak Wood, a hollow old tree in Owl Grove) once the forest has those GLBs		player recent		coord/HANDOFF.md:3684
 S-5cb8df2	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the map could mark found monuments in the explorer's journal		player recent		coord/HANDOFF.md:3625
 S-64b3097	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	map lane: the brook on the map, brown in spate		player recent		coord/HANDOFF.md:3603
 S-64e2d39	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	bank birches on the v1 map's woods layer		player recent		coord/HANDOFF.md:3610
@@ -1683,6 +1685,7 @@ S-f2a8649	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	Map lane: draw t
 S-f2bff54	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a faint trodden path from each village to its shieling (desire-lines has the machinery)		player recent		coord/HANDOFF.md:3608
 S-f3e811c	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v1 map / minimap relief could read the same splat so the map patches match the ground		player recent		coord/HANDOFF.md:3623
 S-f9be73f	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	weather: the haycocks darken after rain (wetness-model has the signal)		player recent		coord/HANDOFF.md:3615
+S-ff15872	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the map «?» → ✓ could also draw a tiny giant glyph at the heart |		player recent		coord/HANDOFF.md:3684
 S-00ed59f	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	a `mapSymbol` registry so other lanes add a sign + legend label without touching map-v2.ts		player recent		coord/HANDOFF.md:3462
 S-03564a9	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	Leave a real trampled trail in the crop (a small ring buffer of player positions → shader), like WORLD's footprint tracks		player recent		coord/HANDOFF.md:3435
 S-0411847	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: a grass mask so the pools and rills push the meadow grass aside		player recent		coord/HANDOFF.md:3543

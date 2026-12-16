@@ -6212,3 +6212,6 @@ S-aeb40e4	S-aeb40e4	2026-12-16	WORLD	coord/HANDOFF.md:3682	a nightly e2e run of 
 S-7b3222c	S-7b3222c	2026-12-16	WORLD	coord/HANDOFF.md:3682	QA datasets should expose model counts, not just drawn counts |
 S-aeb40e4	S-aeb40e4	2026-12-16	WORLD	coord/HANDOFF.md:3683	a nightly e2e run of the WORLD map specs on main would have caught w34/w101 the day they broke
 S-7b3222c	S-7b3222c	2026-12-16	WORLD	coord/HANDOFF.md:3683	QA datasets should expose model counts, not just drawn counts |
+S-5babc50	S-5babc50	2026-12-16	WORLD	coord/HANDOFF.md:3684	per-wood species for the giant (an oak in Oak Wood, a hollow old tree in Owl Grove) once the forest has those GLBs
+S-00ee469	S-00ee469	2026-12-16	WORLD	coord/HANDOFF.md:3684	the region card (W127) could say "Find the old oak in its heart"
+S-ff15872	S-ff15872	2026-12-16	WORLD	coord/HANDOFF.md:3684	the map «?» → ✓ could also draw a tiny giant glyph at the heart |

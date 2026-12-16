@@ -65,7 +65,9 @@ test('W124: real woods on the family (v1) world', async () => {
   const after = await woods(page);
   const stats = await page.evaluate(() => (window as unknown as { __tfV1Woods: unknown }).__tfV1Woods);
   console.log('W124 v1 woods', JSON.stringify({ before, after, stats }));
-  expect(after.total).toBeGreaterThanOrEqual(420);
+  // W131: the clearings round the woods' giants take a few plants out on purpose; 420 were planted
+  const cleared = await page.evaluate(() => ((window as unknown as { __tfV1Woodland?: { hearts(): { cleared: number }[] } }).__tfV1Woodland?.hearts() ?? []).reduce((a, h) => a + h.cleared, 0));
+  expect(after.total + cleared).toBeGreaterThanOrEqual(420);
   expect(after.total).toBeGreaterThan(before.total);
   expect(after.dense).toBeGreaterThan(2 * Math.max(1, before.dense));
   await look(page, after.best);
