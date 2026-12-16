@@ -220,6 +220,7 @@ S-4f65d99	-	8	work	LIVEOPS	done	LIVEOPS	1	2026-12-03	2026-12-03	Claude	a red dep
 S-f0a64b6	-	8	work	WORLD	done		1	2026-12-03	2026-12-03	ChatGPT	review T-26 terrain integration, old save compatibility and phone performance before adoption		player bug/save phone	T-26 absorbed by T-36: world v2 adopted (default for new worlds, v1 saves stay v1); phone perf gated by W23 draw budget	coord/HANDOFF.md:39
 S-0bede76	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	the kids could «tidy» a steading's yard and plant a garden (a family project)		player family x2 recent		coord/HANDOFF.md:3632 coord/HANDOFF.md:3633
 S-104ad98	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	the finder runs on the main thread once per world (~0.5 s on a phone): a worker if it shows in the load profile		player phone x2 recent		coord/HANDOFF.md:3659 coord/HANDOFF.md:3660
+S-11f9b27	P2	7	work	ITEMS	open		2	2026-12-16	2026-12-16	WORLD	the family's horse-cart loads on the map (ITEMS)		player family x2 recent		coord/HANDOFF.md:3691 coord/HANDOFF.md:3700
 S-1fae750	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	QA lane: a check that no fixed card overlaps a visible button at 956x440 |		player phone x2 recent		coord/HANDOFF.md:3688 coord/HANDOFF.md:3689
 S-3158ebf	P2	7	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	the kid map frames the nearest unvisited named wood		player family x2 recent		coord/HANDOFF.md:3677 coord/HANDOFF.md:3678
 S-4575edd	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	VoiceOver label for the talk line (iPhone)		player phone x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
@@ -487,7 +488,6 @@ S-1f0b895	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	toddler: the barr
 S-285ecd8	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the minimap could show carts too (a dot) — hud owner		player owner recent		coord/HANDOFF.md:3691
 S-29ad5c5	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	far impostors read as thin sticks on SwiftShader (v1 and v2); worth a check on a real iPhone (render/impostors.ts)		player phone recent		coord/HANDOFF.md:3661
 S-30a311f	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	horses' eyes shine blue-green when you call them at night		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
-S-31aa3f9	P2	6	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	ITEMS: the family's own cart/horse loads on the map |		player family recent		coord/HANDOFF.md:3691
 S-3722b21	P2	6	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «milk/cheese at the shieling» as a family daily		player family recent		coord/HANDOFF.md:3608
 S-3c59b75	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	bats swoop through the moth cloud at dusk		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
 S-4044737	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a «?» tap could set a waypoint to that wood |		player phone recent		coord/HANDOFF.md:3679
@@ -1637,6 +1637,7 @@ S-3c89b24	P3	4	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	atmosphere: low cl
 S-3f65edb	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	Map lane: beacon icons on the map, lit ones glowing at night		player recent		coord/HANDOFF.md:3621
 S-3fce833	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a worn path up to each beacon (desire-lines)		player recent		coord/HANDOFF.md:3621
 S-431b4b2	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the same lie could thin the v2 trees on crests and thicken them in hollows		player recent		coord/HANDOFF.md:3650
+S-44a6bf0	P3	4	work	ART	open		1	2026-12-16	2026-12-16	WORLD	the ground shader could darken a thin verge along the trails from this field (a worn edge)		player recent		coord/HANDOFF.md:3698
 S-4836fec	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	F2: hay meadows (8 fit the v1 ground) and the woodcraft hearths / cuttings / bee yards on v1		player recent		coord/HANDOFF.md:3645
 S-48bcad2	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	the hay meadow's stubble reads weakly on the bright v1 lawn: a v1 tint for it (F3)		player recent		coord/HANDOFF.md:3649
 S-4b81dd3	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	a trickle from each tarn's lip down the slope (headwater) — needs WORLD's river system or a small LIVEOPS rill		player recent		coord/HANDOFF.md:3664
@@ -1679,14 +1680,17 @@ S-9ed993f	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the story stream (
 S-a59a715	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v1 map could label the biggest woods with a name (like the v2 "Old Pinewood")		player recent		coord/HANDOFF.md:3666
 S-a745ee5	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the v2 regions could get the same aerial perspective		player recent		coord/HANDOFF.md:3644
 S-a8f9df8	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	LEAD: a «help build» quest pin from that card |		player recent		coord/HANDOFF.md:3653
+S-aba8bdc	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a cart's dotted line could follow the trail, not a straight line (needs the road graph route)		player recent		coord/HANDOFF.md:3700
 S-acb9cdc	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	S2/S3 next: peat cuttings and waymark cairns		player recent		coord/HANDOFF.md:3608
 S-b0935f6	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v2 minimap could use the same line drawing instead of per-pixel masks for crisper trails		player recent		coord/HANDOFF.md:3632
 S-b1d50cb	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the same wet-meadow field for the v1 lake shore flats		player recent		coord/HANDOFF.md:3620
+S-b2286ab	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	LEAD: caravan arriving → toast + a pulse on the map |		player recent		coord/HANDOFF.md:3700
 S-b6447bb	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	H3 next: hay-drying racks at the meadow edge, a scythe and a rake left leaning		player recent		coord/HANDOFF.md:3615
 S-b6e4035	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v1 map could print «hills» toward the high side		player recent		coord/HANDOFF.md:3639
 S-b7c111c	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a per-instance kind on the v1 tree colliders (LIVEOPS suggestion		player recent		coord/HANDOFF.md:3657
 S-bd09c20	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	ITEMS: give items-i10 a longer timeout or split it (it reddens full runs under load)		player recent		coord/HANDOFF.md:3603
 S-c24b3a0	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	a shared ground-object registry for all lanes (one query instead of each layer guessing)		player recent		coord/HANDOFF.md:3656
+S-c699b9c	P3	4	work	ART	open		1	2026-12-16	2026-12-16	WORLD	gfx-live habitat tufts placed before the woods are built do not see the trails yet: rebuild on setTrailField		player recent		coord/HANDOFF.md:3698
 S-c8fddb8	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	would let every "among trees" rule skip shrubs		player recent		coord/HANDOFF.md:3657
 S-c9e6a4e	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the sound of a tarn — a curlew or a wind over the water at dawn — for the audio lane (existing sounds stay, new must be realistic)		player recent		coord/HANDOFF.md:3665
 S-ce67418	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a headwater rill from each tarn's lip (river system)		player recent		coord/HANDOFF.md:3665
@@ -1701,6 +1705,7 @@ S-e28de8d	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the round minimap 
 S-e464270	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a thin worn-grass rim along bare patches (grass thins, not a line)		player recent		coord/HANDOFF.md:3623
 S-e65c016	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	count damaged village buildings in the 🔧 chip as «help the village»		player recent		coord/HANDOFF.md:3653
 S-ed30215	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	mown strips near villages (haymaking) could take the straw tint		player recent		coord/HANDOFF.md:3644
+S-ee64157	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the same tile field could carry the W110 desire lines beyond ±192 m		player recent		coord/HANDOFF.md:3698
 S-f2a8649	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	Map lane: draw the cairn line as a dotted «shepherds' way» on the map		player recent		coord/HANDOFF.md:3609
 S-f2bff54	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a faint trodden path from each village to its shieling (desire-lines has the machinery)		player recent		coord/HANDOFF.md:3608
 S-f3e811c	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v1 map / minimap relief could read the same splat so the map patches match the ground		player recent		coord/HANDOFF.md:3623
@@ -4328,6 +4333,7 @@ S-bd8c6ff	P3	-1	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	accessible star/
 S-c4e41cc	P3	-1	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT sends the dramaturgy as a diff to docs/story/ and RU/EN text fixes as a patch to data/story/*.json		process		coord/HANDOFF.md:19
 S-d15eb95	P3	-1	work	LEAD	open		1	2026-12-03	2026-12-03	ChatGPT	run both tsc/Vitest and labs, leave opt-in until QA		process		coord/HANDOFF.md:67
 S-d1a0820	P3	-1	work	ITEMS	open		1	?	?	?	Shader compile smoke test across quality tiers		process		coord/visual-01-production.md:23
+S-5d3f0d7	P3	-2	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	map-label budget owner (FEEDBACK)		player owner terse recent		coord/HANDOFF.md:3700
 S-69a77be	P3	-2	work	LEAD	open		3	2026-12-15	2026-12-15	COMBAT	fade the ring with site age		player terse x3 recent		coord/HANDOFF.md:3495 coord/HANDOFF.md:3497 coord/HANDOFF.md:3499
 S-8de75c8	P3	-2	work	LEAD	open		3	2026-12-15	2026-12-15	COMBAT	a legend chip for the rings		player terse x3 recent		coord/HANDOFF.md:3495 coord/HANDOFF.md:3497 coord/HANDOFF.md:3499
 S-0c14df0	P3	-2	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	tap «С» to toggle north-up		player phone terse recent		coord/HANDOFF.md:3364

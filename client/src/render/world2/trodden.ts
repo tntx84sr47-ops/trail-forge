@@ -7,12 +7,14 @@
  *  - `troddenAt(x, z)`: the same answer on the CPU (0 untouched … 1 path middle / bare earth), for layers that place plants
  *    once (gfx-live habitat `blocked`).
  * v1 only (v2 roads have their own verges); ?trodden=0 off. QA: window.__tfTrodden.
+ * W137: the W134 wood trails too, from their sparse tile field (v1-trail-field.ts), filled in once the woods are built.
  */
 import * as THREE from 'three';
 import { DESIRE } from '@shared/world/desire-lines.ts';
 import { PATH_FIELD, sampleField } from './v1-paths-bake';
 import { currentPathField } from './v1-paths-field';
 import { desireTexture, desireGrid } from './desire-lines';
+import { TRAIL_GLSL, trailDistance, trailGroundOn, trailUniforms } from './v1-trail-field'; // W137
 
 export const TRODDEN = {
   /** Path field (shader distance, ≈ half-width + 0.35 on the path middle): plants gone below `in`, full height past `out`. */
@@ -21,6 +23,9 @@ export const TRODDEN = {
   /** Wear: plants start to thin at worn-grass level and are gone a little before bare earth. */
   wearIn: DESIRE.showFrom,
   wearOut: DESIRE.full * 0.75,
+  /** W137: wood trails (0.9 m wide), metres from the trail middle: plants gone below `trailIn`, full height past `trailOut`. */
+  trailIn: 0.55,
+  trailOut: 1.15,
 } as const;
 
 const off = (): boolean => typeof location !== 'undefined' && /[?&]trodden=0/.test(location.search);
@@ -44,6 +49,7 @@ export function troddenAt(x: number, z: number): number {
     const w = c > 0 ? DESIRE.showFrom + c * (DESIRE.full - DESIRE.showFrom) : 0;
     k = Math.max(k, smooth(TRODDEN.wearIn, TRODDEN.wearOut, w));
   }
+  if (trailGroundOn()) k = Math.max(k, 1 - smooth(TRODDEN.trailIn, TRODDEN.trailOut, trailDistance(x, z))); // W137
   if (k > 0.5) stats.cpuHidden++;
   return k;
 }
@@ -63,6 +69,8 @@ export function applyTrodden(mat: THREE.Material): void {
     const wear = desireTexture();
     shader.uniforms.uTdWearTex = { value: wear.tex };
     shader.uniforms.uTdWearRect = { value: wear.rect };
+    const tr = trailGroundOn(); // W137: the shared trail-field uniforms (filled in when the woods are built)
+    if (tr) Object.assign(shader.uniforms, trailUniforms);
     if (pf) {
       shader.uniforms.uTdPathTex = { value: pf.tex };
       shader.uniforms.uTdPathRect = { value: pf.rect };
@@ -71,12 +79,16 @@ export function applyTrodden(mat: THREE.Material): void {
       uniform sampler2D uTdWearTex;
       uniform vec4 uTdWearRect;
       ${pf ? '#define TF_TD_PATH 1\n      uniform sampler2D uTdPathTex;\n      uniform vec4 uTdPathRect;' : ''}
+      ${tr ? `#define TF_TD_TRAIL 1\n${TRAIL_GLSL}` : ''}
       float tfTrodden(vec2 p) {
         float w = texture2D(uTdWearTex, (p - uTdWearRect.xy) * uTdWearRect.zw).r * ${DESIRE.cap.toFixed(1)};
         float k = smoothstep(${TRODDEN.wearIn.toFixed(2)}, ${TRODDEN.wearOut.toFixed(2)}, w);
         #ifdef TF_TD_PATH
         float d = texture2D(uTdPathTex, (p - uTdPathRect.xy) * uTdPathRect.zw).r * ${(PATH_FIELD.lo + PATH_FIELD.hi).toFixed(3)} - ${PATH_FIELD.lo.toFixed(3)};
         k = max(k, 1.0 - smoothstep(${TRODDEN.in.toFixed(2)}, ${TRODDEN.out.toFixed(2)}, d));
+        #endif
+        #ifdef TF_TD_TRAIL
+        k = max(k, 1.0 - smoothstep(${TRODDEN.trailIn.toFixed(2)}, ${TRODDEN.trailOut.toFixed(2)}, tfTrailD(p)));
         #endif
         return k;
       }`;
@@ -94,7 +106,7 @@ export function applyTrodden(mat: THREE.Material): void {
     if (shader.vertexShader.includes('#include <project_vertex>')) shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `${shrink}\n#include <project_vertex>`);
     else shader.vertexShader = shader.vertexShader.replace('vec4 mvPosition = vec4( transformed, 1.0 );', `${shrink}\nvec4 mvPosition = vec4( transformed, 1.0 );`); // applyWind's own project step
   };
-  mat.customProgramCacheKey = () => `${key}:tf-trodden`;
+  mat.customProgramCacheKey = () => `${key}:tf-trodden${trailGroundOn() ? ':trail' : ''}`;
   mat.needsUpdate = true;
 }
 
