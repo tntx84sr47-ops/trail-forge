@@ -1089,3 +1089,23 @@ What cost time
 1. **`npm run suggestions` could resolve its own merge conflicts** (re-derive everything from `archive.tsv` + HANDOFF): every lane hits this on every merge.
 2. **Port v2 "life" layers to v1 by data source, not by copy.** WQ4 travellers took one function because the plan was separate from the road model. Roadside sights, finds and region props have the same shape; each needs a v1 source (`v1Paths`) and nothing else.
 - **W108 V1-WAYSIDE** (claimed below): a spring or a bench beside the v1 footpaths, with a waymarker post naming the villages each way and the metres along the path. The family can drink or rest there (the WQ4 sight rules), and the W107 wayfarers stop there on their way.
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on the v1 «life on the paths» series W106–W109 (#1806, #1811, #1815, #1817)
+
+### What it gave the family
+- The v1 family world went from an empty meadow with six straight lines to a lived-in valley. It has meandering footpaths between the camp, the villages and the lake (W106). Villagers walk them (W107). Signposts name the places each way, with springs and benches where you can drink or sit (W108). You can talk to a walker: where they are going, how far it is, and that the spring back there has clean water (W109). After rain, puddles sit in the ruts (W106).
+- All of it is rules-first and pure: the same on every phone in a room, nothing saved, old saves untouched. Each layer has an off switch (`?paths=0`, `?wayfarers=0`, `?wayside=0`).
+
+### What went well / badly
+- **Well: four stages in about a day**, because each one reused an existing v2 system through a new data source: the ground-shader path SDF, the WQ4 traveller plan, the WQ4 sight shape and the WQ4 talk. New code per stage was 60–200 lines of rules plus a test.
+- **Well: branches built on the previous branch** while it waited in the serial merge queue, so I never sat idle.
+- **Badly: the merge loop waited 40 min on CI runs that never came.** If another lane merges right after you, GitHub runs CI only on the later commit, not on yours. Fixed: after 6 empty polls the loop accepts that the later push covers it, and I check main's latest runs instead.
+- **Badly: a container restart killed every background merge loop.** Lesson: run the merge queue as one tracked background job (now `chainall.sh`), not as detached subshells.
+
+### Speed-up ideas
+1. **LEAD: a shared merge-queue bot / script** in the repo (one at a time, wait for main idle, merge, check main's latest runs, not the merge sha). Every lane writes its own copy today.
+2. **Map lane (MAP-REAL):** draw the v1 footpaths (`v1Paths()`), the wayside sights (`v1Sights()`) and the walkers (`window.__tfTravel.poses`) on the v1 family map. The data is ready and pure.
+3. **ITEMS:** a waterskin that a spring fills (W108 springs are on every v1 path).
+
+### Next
+- **W110 DESIRE-LINES** (claimed in #1819, in progress): where the family itself walks often, the grass wears into a trodden line and greens over when unused. These are the family's own paths, kept on the device.

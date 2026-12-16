@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5885** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4544** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 82
-- next (P0) 0 · open 4128 · claimed 1 · done 357 · rejected 32 · dup 2
+- **5888** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4547** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 83
+- next (P0) 0 · open 4131 · claimed 1 · done 357 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 18:52 | WORLD: feedback on W107, claim W108 V1-WAYSIDE (#1812) |
+| WORLD | 2026-12-15 19:17 | WORLD W107 V1-WAYFARERS: villagers walk the v1 footpaths (#1811) |
 | COMBAT | 2026-12-15 18:48 | COMBAT: feedback on LAIR-COMPASS, claim DUNGEON-DOORS (#1813) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-15 19:11 | LIVEOPS GFX-QUARRY Q4: dry-stone sheep folds by the villages (#1818) |
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 127 | 1892 |
-| WORLD | 11 | 50 | 536 |
+| LEAD | 24 | 126 | 1894 |
+| WORLD | 11 | 51 | 536 |
 | COMBAT | 3 | 19 | 268 |
-| ITEMS | 14 | 30 | 433 |
+| ITEMS | 14 | 30 | 434 |
 | ART | 4 | 7 | 293 |
 | AUDIO | 0 | 1 | 58 |
 | LIVEOPS | 2 | 2 | 51 |

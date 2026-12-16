@@ -442,6 +442,7 @@ S-c06cb4a	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	postpone random 
 S-daddfed	P2	7	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	read eight key scenes aloud, approve RU before EN adaptation		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
 S-e5c6044	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	first validate T-18 economy using simulated novice/mid/endgame cohorts		player x6		coord/inbox-claude.md:45 coord/inbox-claude.md:48 coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:64 coord/inbox-claude.md:71
 S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
+S-c1ded7d	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	MAP-REAL: draw v1Paths / v1Sights / wayfarer poses on the v1 family map		player family recent		coord/HANDOFF.md:3583
 S-051a16c	P2	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: toadstools / cones as gatherables would be a natural extension (not poison: «look, don't eat» for the kids)		player family recent		coord/HANDOFF.md:3471
 S-0733e09	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	tap a glyph on the map → the place's name and purpose card (data already in world-map.json)		player phone recent		coord/HANDOFF.md:3462
 S-0b5f48a	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	the close-up for the v1 family map (its view already is a window)		player family recent		coord/HANDOFF.md:3483
@@ -541,7 +542,7 @@ S-4d1e538	P2	6	work	Grok	open		1	2026-12-13	2026-12-13	GFX	Cursor (atmosphere.ts
 S-5871a3e	P2	6	work	ART	open		1	2026-12-13	2026-12-13	LIVEOPS	HERO/LEAD: hero near art only in close-ups (−~43k/frame)		player phone recent		coord/HANDOFF.md:3302
 S-6e593fe	P2	6	work	LEAD	open		1	2026-12-13	2026-12-13	LIVEOPS	LEAD: a ?gpu=1 variant of lead-g3-perf-budget (or the phone's default quality = medium)		player phone recent		coord/HANDOFF.md:3300
 S-a070318	P2	6	work	ITEMS	open		1	2026-12-13	2026-12-13	ITEMS	once Viktor answers, ITEMS implements its part the same day (1a/2b/4c are ITEMS or ITEMS+WORLD)		player owner recent		coord/HANDOFF.md:3296
-S-cf17b6f	P2	6	work	LEAD	open		1	2026-12-13	2026-12-13	GFX	check on a real iPhone whether contrast is right in direct sun		player phone recent		coord/HANDOFF.md:3310
+S-cf17b6f	P3	6	work	LEAD	open		1	2026-12-13	2026-12-13	GFX	check on a real iPhone whether contrast is right in direct sun		player phone recent		coord/HANDOFF.md:3310
 S-e592f9e	P3	6	work	LEAD	open		1	2026-12-13	2026-12-13	LIVEOPS	LEAD: once the phone keeps shadows (GFX-SHADOW-KEEP), SUN_FADE_FROM could follow the real shadow camera size		player phone recent		coord/HANDOFF.md:3320
 S-f1b9088	P3	6	work	LEAD	open		1	2026-12-13	2026-12-13	LIVEOPS	LEAD: decide High's budget (lite 150 vs own number / phone default Medium)		player phone recent		coord/HANDOFF.md:3305
 S-f36fa85	P3	6	work	ART	open		1	2026-12-13	2026-12-13	LIVEOPS	HERO/LEAD: near hero art only in close-ups, mid in the play camera (−~43k/frame with shadows)		player phone recent		coord/HANDOFF.md:3300
@@ -1480,6 +1481,8 @@ S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rath
 S-2e3f823	P3	4	work	COMBAT	open		1	2026-12-16	2026-12-16	LIVEOPS	COMBAT/mobs: let the village sheep graze in and round the folds		player recent		coord/HANDOFF.md:3582
 S-32485af	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	a shepherd's hut by the fold		player recent		coord/HANDOFF.md:3582
 S-38e8ffc	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	a path worn from the fold's gate to the village (WORLD tracks)		player recent		coord/HANDOFF.md:3582
+S-6e77e0b	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	ITEMS: a waterskin the W108 springs fill		player recent		coord/HANDOFF.md:3583
+S-9793ed3	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	LEAD: a shared merge-queue script in the repo (check main latest runs, not the merge sha)		player recent		coord/HANDOFF.md:3583
 S-00ed59f	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	a `mapSymbol` registry so other lanes add a sign + legend label without touching map-v2.ts		player recent		coord/HANDOFF.md:3462
 S-03564a9	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	Leave a real trampled trail in the crop (a small ring buffer of player positions → shader), like WORLD's footprint tracks		player recent		coord/HANDOFF.md:3435
 S-0411847	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: a grass mask so the pools and rills push the meadow grass aside		player recent		coord/HANDOFF.md:3543
@@ -1500,7 +1503,7 @@ S-18b3cec	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	frost rims on the
 S-19a49b2	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	W2: ferns sway in the wind (windU), bracken turns rust in the Ridge, density per quality	270f8ccf4 GFX-WOODFLOOR W2: ferns in the wind, ridge bracken, quality share (#1714)	player recent		coord/HANDOFF.md:3471
 S-1a29b49	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	the camp's builds (tent, fire, workbench) as footprints on the v1 close-up too		player recent		coord/HANDOFF.md:3556
 S-1aca957	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	1 a freezeAt convention for timed visuals		player recent		coord/HANDOFF.md:3505
-S-1d364a7	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Q3 dry-stone field walls round the meadow fields		player recent		coord/HANDOFF.md:3572
+S-1d364a7	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Q3 dry-stone field walls round the meadow fields	5f26b1e14 LIVEOPS GFX-QUARRY Q3: dry-stone walls round the Meadow fields (#1814)	player recent		coord/HANDOFF.md:3572
 S-1d50b8e	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: tint the terrain itself under the steppe stands (a grass-mask API would replace this overlay)		player recent		coord/HANDOFF.md:3537
 S-1dab705	P3	4	work	ART	open		1	2026-12-15	2026-12-15	ITEMS/GFX	4 GFX-23 the kit on the body (claimed next)		player recent		coord/HANDOFF.md:3505
 S-1f4b310	P3	4	work	ART	open		1	2026-12-15	2026-12-15	LIVEOPS	bees could visit GFX-BURNS' fireweed (a famous honey plant)		player recent		coord/HANDOFF.md:3557
