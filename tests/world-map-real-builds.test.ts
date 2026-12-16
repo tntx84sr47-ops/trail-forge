@@ -66,4 +66,13 @@ describe('MAP-REAL-18 player builds on the close-up map', () => {
     expect(buildCardText(list[2]!, tr, 'needs repair', { x: 0.5, z: -1 })).toBe('Wall · Wood · 20% · needs repair'); // right beside it
     expect(wornBuilds(list).map((b) => b.uid)).toEqual(['w']);
   });
+
+  it('MAP-REAL-20: the HUD minimap draw leaves the map numbers alone', async () => {
+    const { mapBuildsStats } = await import('../client/src/ui/panels/map-buildings.ts');
+    drawPlayerBuilds(fakeCtx(), list, X, Z, 2, 200);
+    const before = { ...mapBuildsStats };
+    const hits = drawPlayerBuilds(fakeCtx(), list.slice(0, 2), X, Z, 1, 400, false);
+    expect(hits.length).toBe(2);
+    expect(mapBuildsStats).toEqual(before);
+  });
 });

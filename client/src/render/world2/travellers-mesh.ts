@@ -20,11 +20,27 @@ import { updateFaunaClip } from '../../actors/glb-fauna';
 import { hasPackHorse, packHorseAt, type TieSpot } from '@shared/world/pack-horses.ts';
 import { HITCH, rails, railSlot } from '@shared/world/horse-hitch.ts';
 import { v1TravellerPlans } from '@shared/world/travellers.ts'; // W107 V1-WAYFARERS
-import { createHeightContext } from '@shared/terrain.ts';
+import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
+import type { TravellerPlan } from '@shared/world/travellers.ts';
 import { animationGround } from '../../actors/grounding';
 
 /** WQ4 A4: the traveller you are talking to turns to you (only while standing) until this clock (performance.now ms). */
 export const travellerFace: { id: string | null; until: number } = { id: null, until: 0 };
+
+/** W109: this world's traveller plans and the context their talk reads — v2 roads, or the v1 footpath wayfarers. */
+let v1Pl: { key: string; c: HeightContext; plans: TravellerPlan[] } | null = null;
+export function travelPlansOf(game: Game): { c: HeightContext; plans: TravellerPlan[]; v1: boolean } | null {
+  const c2 = roadsideCtx(game);
+  if (c2) return { c: c2, plans: travellerPlans(c2), v1: false };
+  const st = game.state;
+  if (st.worldV === 2 || /[?&]wayfarers=0/.test(globalThis.location?.search ?? '')) return null;
+  const key = `${st.seed}|${st.mapId}|${(st.villages ?? []).map((v) => v.id).join()}`;
+  if (v1Pl?.key !== key) {
+    const c = createHeightContext(st.seed, st.mapId, 1);
+    v1Pl = { key, c, plans: v1TravellerPlans(c, st.seed, (st.villages ?? []).map((v) => ({ id: v.id, x: v.center.x, z: v.center.z, r: v.radius }))) };
+  }
+  return { c: v1Pl.c, plans: v1Pl.plans, v1: true };
+}
 
 /** Figures are drawn within this distance of the player (m). */
 export const TRAVELLER_DRAW_M = 140;

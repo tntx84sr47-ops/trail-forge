@@ -141,6 +141,7 @@ import { updateFamilyCameraFade } from './render/gfx/companion-camera-fade'; // 
 import { makeBoatView } from './render/world2/boats-art-live'; // ==== LEAD ==== ChatGPT marine art wraps the WORLD BoatView (WQ3 B1)
 import { SnowTracks } from './render/world2/snow-tracks'; // ==== WORLD ==== W87 SNOW-TRACKS (S-2ffc5fb)
 import { PuddlesView } from './render/world2/puddles'; // ==== WORLD ==== W103 RAIN-PUDDLES
+import { DesireLines } from './render/world2/desire-lines'; // ==== WORLD ==== W110 DESIRE-LINES
 import { mountBoatUi } from './ui/panels/boat-ui'; // ==== WORLD ==== WQ3 B1
 import { mountTracksChip } from './ui/panels/tracks-chip'; // ==== WORLD ==== W96 TRACKS-CHIP
 import { RoadsideView } from './render/world2/roadside-mesh'; import { mountRoadsideUi } from './ui/panels/roadside-ui'; // ==== WORLD ==== WQ4 A2
@@ -182,6 +183,7 @@ import { Springs } from './render/springs.ts'; // ==== LIVEOPS ==== GFX-SPRINGS
 import { Burns } from './render/burns.ts'; // ==== LIVEOPS ==== GFX-BURNS
 import { Woodcraft } from './render/woodcraft.ts'; // ==== LIVEOPS ==== GFX-WOODCRAFT
 import { QuarryLayer } from './render/quarry.ts'; // ==== LIVEOPS ==== GFX-QUARRY
+import { Riverworks } from './render/riverworks.ts'; // ==== LIVEOPS ==== GFX-RIVERWORKS
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
@@ -561,6 +563,7 @@ const springs = new Springs(scene, location.search); // ==== LIVEOPS ==== GFX-SP
 const burns = new Burns(scene, location.search); // ==== LIVEOPS ==== GFX-BURNS: old fire scars in the woods (4 draws); ?burns=0 off
 const woodcraft = new Woodcraft(scene, location.search); // ==== LIVEOPS ==== GFX-WOODCRAFT: charcoal hearths out of the villages; ?woodcraft=0 off
 const quarry = new QuarryLayer(scene, location.search); // ==== LIVEOPS ==== GFX-QUARRY: stone quarries in the hills by the villages; ?quarry=0 off
+const riverworks = new Riverworks(scene, location.search); // ==== LIVEOPS ==== GFX-RIVERWORKS: watermills on the rivers; ?riverworks=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -580,6 +583,7 @@ const horseRopes = new HorseRopes(); scene.add(horseRopes.group); (window as unk
 const boatView = makeBoatView(() => camRig.camera.position); scene.add(boatView.group); /* ==== LEAD ==== ChatGPT marine art, ?marine16=0 off */ (window as unknown as { __tfBoats?: unknown }).__tfBoats = boatView.stats; // ==== WORLD ==== WQ3 B1
 const snowTracks = new SnowTracks(location.search); scene.add(snowTracks.group); // ==== WORLD ==== W87 footprints / hoof prints in the snow, ?tracks=0 off
 const puddles = new PuddlesView(location.search); scene.add(puddles.group); // ==== WORLD ==== W103 rain puddles on the v2 roads, ?puddles=0 off
+const desireLines = new DesireLines(location.search); // ==== WORLD ==== W110 the family's own worn paths on v1, ?desire=0 off
 const boatUi = mountBoatUi(uiRoot, () => game); // ==== WORLD ==== WQ3 B1 boat chips
 const tracksChip = mountTracksChip(uiRoot); // ==== WORLD ==== W96 TRACKS-CHIP «whose tracks?»
 const roadsideView = new RoadsideView(); scene.add(roadsideView.group); (window as unknown as { __tfRoadside?: unknown }).__tfRoadside = roadsideView.stats; const roadsideUi = mountRoadsideUi(uiRoot, () => game); // ==== WORLD ==== WQ4 A2
@@ -1822,6 +1826,7 @@ function frame(now: number) {
   burns.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-BURNS
   woodcraft.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-WOODCRAFT
   quarry.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-QUARRY
+  riverworks.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-RIVERWORKS
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {
@@ -1914,6 +1919,7 @@ function frame(now: number) {
   tracksChip.update(game); // ==== WORLD ==== W96 TRACKS-CHIP
   snowTracks.update(game, camRig.camera, dt, terrain); // ==== WORLD ==== W87 SNOW-TRACKS + W88 shores (prints on the drawn ground)
   puddles.update(game, camRig.camera, dt, scene, terrain); // ==== WORLD ==== W103 RAIN-PUDDLES (+ W105 v1 on the drawn ground)
+  desireLines.update(game, dt); // ==== WORLD ==== W110 DESIRE-LINES
   roadsideView.update(game); roadsideUi.update(game); // ==== WORLD ==== WQ4 A2 roadside sights
   findsView.update(game); findsUi.update(game); // ==== WORLD ==== T-33 T33a region finds
   travellerView.update(game, dt); travellerUi.update(game); // ==== WORLD ==== WQ4 A3 road travellers, A4 talk

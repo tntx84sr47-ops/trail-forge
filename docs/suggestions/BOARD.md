@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5900** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4548** distinct after merging repeats (`map.tsv`)
+- **5933** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4583** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 83
-- next (P0) 0 · open 4127 · claimed 1 · done 362 · rejected 32 · dup 2
+- next (P0) 0 · open 4162 · claimed 1 · done 362 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 19:32 | WORLD: feedback on W108, claim W109 V1-WAYFARER-TALK (#1816) |
-| COMBAT | 2026-12-15 19:29 | COMBAT: feedback on DUNGEON-DOORS, claim FIGHT-SITES-KID (#1824) |
+| WORLD | 2026-12-15 20:40 | WORLD W111 TRODDEN-GROUND: no plants on the v1 footpaths and desire lines (#1832) |
+| COMBAT | 2026-12-15 19:57 | COMBAT: feedback on FIGHT-SITES-KID, claim DOOR-LIFE (#1828) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-15 19:21 | LIVEOPS: feedback on GFX-QUARRY (#1820) |
+| LIVEOPS | 2026-12-15 20:45 | LIVEOPS GFX-RIVERWORKS R1–R2: watermills and stepping-stone fords (#1836) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
@@ -40,7 +40,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (24)
+### LEAD (25)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6e684cf | P1 | 12 | LEAD | open | 4 | 2026-12-15 | LEAD: own lead-g3-perf-budget (red on main) |
@@ -62,35 +62,37 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
+| S-327fa86 | P1 | 7 | LEAD | open | 2 | 2026-12-16 | the kid lair label could show the calmer's colour dot |
+| S-4575edd | P1 | 7 | LEAD | open | 2 | 2026-12-16 | VoiceOver label for the talk line (iPhone) |
+| S-6cdcf25 | P1 | 7 | LEAD | open | 2 | 2026-12-16 | a wayfarer could greet the toddler by name (kid mode) |
+| S-aaf11b2 | P1 | 7 | LEAD | open | 2 | 2026-12-16 | share the wear grid in a room (host merges the members' grids) so every phone shows the same lines |
+| S-c3b206f | P1 | 7 | LEAD | open | 2 | 2026-12-16 | LEAD/hud owner: the minimap range could shrink to ~90 m at home so the camp reads piece by piece |
 | S-24b356e | P1 | 7 | LEAD | open | 2 | 2026-12-15 | the kid card uses a big ✓ and an emoji instead of text |
-| S-35de964 | P1 | 7 | LEAD | open | 1 | 2026-12-15 | The discovery markers (red flag + basket) could hide once the place has its landmark, so the place reads as itself |
-| S-5c8c9d7 | P1 | 7 | LEAD | open | 4 | 2026-12-15 | prints that also show in the 3D ground after rain |
-| S-644a9a5 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | tap a place sign → its name/purpose card |
-| S-824925f | P1 | 7 | LEAD | open | 1 | 2026-12-15 | W3: a quarry at the Ridge village (cut stone face, blocks, shear-legs crane) |
 
-### WORLD (11)
+### WORLD (12)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-63454ee | P1 | 9 | WORLD | open | 4 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
 | S-a9324c6 | P1 | 9 | WORLD | open | 4 | 2026-12-15 | a «follow the trail» quest step for the child |
-| S-b1c5d1f | P1 | 8 | WORLD | open | 3 | 2026-12-16 | the kid map could show ✓ doors as a sticker |
-| S-0c6fda8 | P1 | 8 | WORLD | open | 5 | 2026-12-15 | WORLD: a cart track from the quarry to its village |
 | S-6d6d767 | P1 | 8 | WORLD | open | 1 | 2026-12-15 | the mill as a tap target on the child map (walk there) |
 | S-13619ae | P1 | 8 | WORLD | open | 3 | 2026-12-14 | 'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room |
 | S-5fe79b7 | P1 | 8 | WORLD | open | 3 | 2026-12-14 | an edge arrow on the v1 kid map toward a known lair |
 | S-a7de8c7 | P1 | 8 | WORLD | open | 1 | 2026-12-14 | The weather owner could start storms over the ridge first (caps darken and flicker before rain reaches the camp) as a natural «storm coming» warning for kids |
 | S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
-| S-68e87cd | P1 | 7 | WORLD | open | 2 | 2026-12-15 | the toddler map could show only the friendliest glyph per zone |
+| S-3028fcd | P1 | 7 | WORLD | open | 2 | 2026-12-16 | tap the 🔧 chip → open the map at ×8 on the worn piece |
+| S-b523756 | P1 | 7 | WORLD | open | 2 | 2026-12-16 | MAP-REAL: the v1 family map could draw the family's worn lines (window.__tfDesire.view.grid) |
+| S-da9bfe9 | P1 | 7 | WORLD | open | 2 | 2026-12-16 | kid-map prints could fade with age like the 3D marks |
+| S-2b4489a | P1 | 7 | WORLD | open | 2 | 2026-12-15 | the v1 family map could show the walkers as tiny dots (window.__tfTravel.poses) |
 
 ### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
+| S-9a08a6f | P1 | 7 | COMBAT | open | 2 | 2026-12-16 | a family «calm book» page listing every boss and who calmed it |
 | S-07aed6e | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the child could get a calm sound cue (existing sounds) at the territory edge |
-| S-4abf744 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | tap a fight site → walk there (like a lair tap) |
 
-### ITEMS (14)
+### ITEMS (13)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5a46753 | P1 | 9 | ITEMS | open | 1 | 2026-12-15 | ITEMS: let the quarry sell stone blocks / the family gather stone there |
@@ -106,7 +108,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9aa9bff | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | tap a row to open that item's chain |
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
-| S-31a435d | P1 | 7 | ITEMS | open | 4 | 2026-12-15 | ITEMS: quicklime as a building material (mortar for stone walls) |
 
 ### ART (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -116,11 +117,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-07c7e30 | P1 | 9 | ART | open | 6 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 | S-cbc4ab3 | P1 | 8 | ART | open | 3 | 2026-12-08 | the toddler profile: an icon-only legend (👣 out of the circle) |
 
-### LIVEOPS (2)
+### LIVEOPS (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-bc1e64f | P1 | 8 | LIVEOPS | open | 1 | 2026-12-10 | 1) S-80aa971 (try 'Restore a family world' on a throwaway room) waits for the owner's OK: it restarts the live server |
-| S-1778db0 | P1 | 7 | LIVEOPS | open | 4 | 2026-12-15 | LIVEOPS/LEAD: an adult «walk there» (walkTo for adults behind a setting) would let the card offer «go repair» |
 
 ### Grok (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 130 | 1891 |
-| WORLD | 11 | 51 | 536 |
-| COMBAT | 3 | 14 | 268 |
-| ITEMS | 14 | 30 | 433 |
-| ART | 4 | 8 | 293 |
-| AUDIO | 0 | 1 | 58 |
-| LIVEOPS | 2 | 2 | 51 |
+| LEAD | 25 | 130 | 1905 |
+| WORLD | 12 | 54 | 543 |
+| COMBAT | 3 | 15 | 269 |
+| ITEMS | 13 | 27 | 442 |
+| ART | 4 | 7 | 295 |
+| AUDIO | 0 | 1 | 59 |
+| LIVEOPS | 1 | 2 | 52 |
 | Grok | 2 | 4 | 166 |

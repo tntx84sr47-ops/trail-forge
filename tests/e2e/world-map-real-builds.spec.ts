@@ -7,7 +7,7 @@ import { launch, tap } from './helpers/touch';
  * fire, a tent, a bench, a pen and farm plots at their real size and turn, coloured by material, a worn wall paler with a
  * dashed edge; an adult's tap on a piece shows «what · material · state». 956x440 emulated touch.
  * MAP-REAL-19: a ×8 «home» step (~62 m round you) where the pieces are big; worn pieces get a pulsing red ring; the card
- * says how far and which way. Shots: docs/shots/world-map-real-builds-{v1,v2,home}[-card]-956x440.png.
+ * says how far and which way. MAP-REAL-20: the HUD minimap shows the camp cluster and a «🔧 N» chip. Shots: docs/shots/world-map-real-builds-{v1,v2,home}[-card]-956x440.png.
  */
 function seedHomestead() {
   const tf = (window as any).__tf;
@@ -124,5 +124,23 @@ test('MAP-REAL-19: the ×8 home step — pieces at a readable size, a red ring o
   const text = await page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.buildCardText);
   console.log('MAP-REAL-19 card', text);
   expect(text).toMatch(/(Wall|Стена).*\d+%.*(needs repair|нужен ремонт).*\d+ (m|м) [↑↗→↘↓↙←↖]/);
+  await browser.close();
+});
+
+test('MAP-REAL-20: the HUD minimap shows the camp and a «🔧 N» chip for worn pieces', async () => {
+  test.setTimeout(300_000);
+  const { browser, page } = await launch({ width: 956, height: 440 }, '?world=1&bgfast=1');
+  await page.evaluate(seedHomestead);
+  await page.evaluate(() => { // step 35 m west of the camp so it shows off the centre of the disc, clear of the «you» arrow
+    const tf = (window as any).__tf;
+    const p = tf.state.player.position;
+    p.x -= 35; p.y = tf.heightAt(p.x, p.z) + 0.1; tf.state.player.yaw = 0;
+  });
+  await page.waitForFunction(() => Number(document.getElementById('minimap')?.dataset.camp ?? 0) >= 20, null, { timeout: 120_000, polling: 250 });
+  const info = await page.evaluate(() => ({ camp: document.getElementById('minimap')!.dataset.camp, repair: document.getElementById('minimap')!.dataset.repair, mini: (window as any).__tfMiniRelief }));
+  console.log('MAP-REAL-20', JSON.stringify(info));
+  expect(Number(info.repair)).toBeGreaterThanOrEqual(1);
+  expect(info.mini.campWorn).toBeGreaterThanOrEqual(1);
+  await page.screenshot({ path: 'docs/shots/world-map-real-builds-minimap-956x440.png' });
   await browser.close();
 });

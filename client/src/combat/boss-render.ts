@@ -204,6 +204,7 @@ export class BossRender {
     this.dustFn = fn;
     kickFx.bind(fn, this.heightAt, () => this.waterLevel()); // SURFACE-KICK: what flies depends on the ground
     creatureShadows.bindWater(() => this.waterLevel()); // CREATURE-SHADOWS
+    this.doorArt.bindFx(fn); // DOOR-LIFE: torch embers and smoke
     kickStats.qa = (x, z, act = 'step', n = 9) => kickFx.kick(this.lastState ?? ({} as GameState), act, x, z, n, 1.6);
   }
 
