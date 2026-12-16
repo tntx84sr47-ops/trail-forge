@@ -29,6 +29,18 @@ export interface ArenaRecord {
   best?: number;
   /** CQ4-7: combat clock when the live boss arrived (not saved: a fight does not survive a restart). */
   t0?: number;
+  /** FIGHT-SITES-KID (S-5268506): who in the family took part in a finish, first finishers first (max BY_MAX, saved). */
+  by?: string[];
+}
+
+/** FIGHT-SITES-KID: names kept on a lair card. */
+export const BY_MAX = 6;
+
+/** Add the members of this finish to `by` (no repeats, the earliest kept, max BY_MAX). */
+export function addFinishers(prev: readonly string[] | undefined, now: readonly string[]): string[] {
+  const out = [...(prev ?? [])];
+  for (const id of now) if (out.length < BY_MAX && !out.includes(id)) out.push(id);
+  return out;
 }
 
 export function arenaRecords(state: GameState): Record<string, ArenaRecord> {
@@ -76,6 +88,7 @@ export function tickArenas(state: GameState, dt: number, env: CombatEnv): void {
         // CQ4-7: the finish time against the arena's best (a boss that arrived before a reload has no start: no time)
         if (r.t0 !== undefined) env.events.push({ type: 'boss', name: 'time', uid: present.uid, boss: a.id, x: present.x, z: present.z, yaw: present.yaw, ...noteFinish(r, c.clock - r.t0) });
         delete r.t0;
+        r.by = addFinishers(r.by, partOf(state, a.id).length ? partOf(state, a.id) : players.filter((p) => inArena(p.pos, a)).map((p) => p.id)); // FIGHT-SITES-KID: who calmed it
         payBoss(state, a, r.wins - 1, players, env, present, partOf(state, a.id)); // OD-1: loot every finish; coins on rematches (first: via its quest)
         delete parts(state)[a.id];
       } else if (r.doneAt === undefined) {

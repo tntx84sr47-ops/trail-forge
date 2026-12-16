@@ -58,7 +58,7 @@ const CLOTHES = 6;
 /** Washing colours (linear): white linen, faded blue, red, ochre, white, green. */
 const DYES = [[0.85, 0.84, 0.8], [0.22, 0.32, 0.55], [0.55, 0.1, 0.08], [0.6, 0.42, 0.12], [0.8, 0.8, 0.78], [0.2, 0.38, 0.18]];
 
-const GLOW_VERT = /* glsl */ `
+export const GLOW_VERT = /* glsl */ `
 attribute float aPhase;
 uniform float uTime, uPx, uDay;
 varying float vA;
@@ -70,7 +70,7 @@ void main() {
   vA = night * breathe;
   gl_PointSize = clamp(uPx * 0.3 / max(0.5, -mv.z), 2.0, 56.0) * (0.8 + 0.4 * breathe);
 }`;
-const GLOW_FRAG = /* glsl */ `
+export const GLOW_FRAG = /* glsl */ `
 varying float vA;
 void main() {
   float d = length(gl_PointCoord - 0.5) * 2.0;
