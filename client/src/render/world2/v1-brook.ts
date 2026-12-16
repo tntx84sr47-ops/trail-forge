@@ -21,6 +21,7 @@ import { applyWind } from '../wind';
 import { groundFix } from '../mesh-ground';
 import { nearPatchStats } from '../near-patch';
 import { addBrookBanks } from './v1-brook-banks'; // W114: the wood along the banks
+import { addBrookValley } from './v1-brook-valley'; // W116: the wet meadow's plants
 
 export const BROOK_LOOK = {
   /** Water a little above the drawn ground (m), and the ribbon this much wider than the water (tucks under the banks). */
@@ -474,6 +475,7 @@ export function createBrooks(game: Game, sky: Record<string, THREE.IUniform> | u
   };
   relay();
   const banks = addBrookBanks(group, game, brooks, (x, z) => drawnAt(game, terrainOf(), x, z), () => stats.relays); // W114
+  const valley = addBrookValley(group, game, brooks, (x, z) => drawnAt(game, terrainOf(), x, z), () => stats.relays); // W116
   // W113: the brook's own wetness clock (the rain-puddle one: fills in 90 s of rain / 40 s of storm, dries in 5 min)
   let wet = 0, held: number | null = null, last = performance.now();
   const pondOff = (): number[] => pondList.map((pd) => pd.cells.reduce((s2, q) => s2 + groundFix(terrainOf(), game.heightAt, q.x, q.z), 0) / pd.cells.length);
@@ -493,6 +495,7 @@ export function createBrooks(game: Game, sky: Record<string, THREE.IUniform> | u
     relay();
     if (stats.relays !== before) offs = pondOff();
     banks.follow();
+    valley.follow();
     tick();
   };
   qa.setSwell = (v) => { held = v == null ? null : Math.max(0, Math.min(1, v)); swellU.value = held ?? wet; stats.swell = swellU.value; };
