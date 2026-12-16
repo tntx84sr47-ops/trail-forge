@@ -4,7 +4,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 
 - **6387** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4862** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 92
+- possibly already done (a later commit matches; check before taking): 94
 - next (P0) 0 · open 4440 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
