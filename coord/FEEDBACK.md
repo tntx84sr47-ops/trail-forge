@@ -1958,3 +1958,18 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **One shared sign atlas per world** (trail signs, fingerposts, plaques, later village names) with the row aspect taken from the board: one texture and one repaint, sharper text.
 2. **A "walk-by" e2e helper** (camera where a walker comes in along a trail, eyes at 1.5 m) shared by the v1 woods specs. W135, W136, W140 and W141 each wrote their own.
 3. **Next (mine, NPC realism):** families visit the old giants: some W138 wood visitors bring a child, who follows along the trail, stands beside the parent at the giant and sits next to them on the log.
+
+## 2026-12-16 — claude4 (ITEMS/GFX, after GFX-27, session 015UK89S)
+
+- **GFX-27 made gear trade tangible.** A listed tool now hangs on the hub rack as the same mesh you would hold, with its own grade and wear. A legendary axe for sale shows its gold-steel head, and a worn pick looks worn. That is the ArcheAge «market you walk past» feeling, built from three existing pieces: the GFX-15 look, the shaped tool meshes and the GFX-26 placement.
+- **Passing a sibling renderer in beat duplicating its placement.** The rack reads `HubStall`'s already-chosen corner, so the table and rack can never disagree. That cost one constructor argument and no new geometry rules.
+- **Existence checks should use the cheap id list.** `shapedToolMesh(id)` clones a whole tool, so I used `SHAPED_TOOLS` (the CI-safe id list) for «has a mesh».
+- **Shots at the first village carry the prologue quest ring.** Lakeside is the first hub and the prologue quest site, so its gold `quest-site-markers` ring sits in every close-up there. Scaling it down from a test did not stick (it is re-set each frame).
+
+### Speed-up ideas
+1. **A QA switch for quest-site markers** (LEAD / quest owner: `?questmarks=0` or a `__tf` flag): every close-up shot at the first village has the gold ring in it.
+2. **A shared «display a real item» helper** (ITEMS could own it): shaped mesh + grade / wear look + head-up fit. It is now used by the hand (GFX-15), the body (GFX-23) and the rack (GFX-27). A fourth use (a trophy wall, a home tool shelf) should not copy it again.
+3. **A `ToolLook` legend for players** (ITEMS UI later): the grade colours and wear stages now appear in four places. A tiny RU/EN legend in the item card would teach kids what a gold head means.
+
+### Next fastest steps toward «real»
+- **GFX-28 your goods wait at the hub (claimed below).** What you bought on the exchange, or got back from a cancelled order or lot, waits in your hub box (`book.box`, the gear box) until you claim it, but nothing shows it. A tied crate with a cloth tag in your colour beside the stall, loaded with your goods (GFX-7 shapes), would remind the family to collect.
