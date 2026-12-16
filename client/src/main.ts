@@ -204,6 +204,7 @@ import { CartLoad } from './world/cart-load.ts'; // ==== ITEMS ==== GFX-14 the c
 import { BuildDamage } from './world/build-damage.ts'; // ==== ITEMS ==== GFX-18 damaged buildings show it
 import { WorkTrace } from './world/work-trace.ts'; // ==== ITEMS ==== GFX-21 work leaves a trace
 import { ItemMoment } from './fx/item-moment.ts'; // ==== ITEMS ==== GFX-22 item moments in the world
+import { FireCook } from './fx/fire-cook.ts'; // ==== ITEMS ==== GFX-29 what cooks on the fire
 import { StowedKit } from './actors/stowed-kit.ts'; // ==== ITEMS ==== GFX-23 the kit on the body
 import { QuiverLook } from './actors/quiver-look.ts'; // ==== ITEMS ==== GFX-24 a quiver that shows your arrows
 import { WorkYard } from './world/work-yard.ts'; // ==== ITEMS ==== GFX-25 the workshop yard shows the job
@@ -676,6 +677,7 @@ const cartLoad = new CartLoad(scene); // ==== ITEMS ==== GFX-14: the cart's good
 const buildDamage = new BuildDamage(scene); // ==== ITEMS ==== GFX-18: weathering / cracks / holes over damaged pieces (≤3 instanced draws, ?bdamage=0 off)
 const workTrace = new WorkTrace(scene); // ==== ITEMS ==== GFX-21: chips / flakes / stems around worked nodes (≤3 instanced draws, ?worktrace=0 off)
 const itemMoment = new ItemMoment(scene, () => character?.root); // ==== ITEMS ==== GFX-22: repair glint + sparks, break chips + puff at the hands (?itemfx=0 off)
+const fireCook = new FireCook(scene); // ==== ITEMS ==== GFX-29: a spit / a loaf on a hot stone / a pot on the campfire while a campfire recipe cooks, browning (?firecook=0 off)
 const stowedKit = new StowedKit(); // ==== ITEMS ==== GFX-23: hotbar tools not in hand hang at the hip / across the back (?stowkit=0 off)
 const quiverLook = new QuiverLook(); // ==== ITEMS ==== GFX-24: a back-left quiver filling with the arrows you carry (?quiver3d=0 off)
 const heldLook = new HeldLook(); // ==== ITEMS ==== GFX-15: the held tool's metal shows its grade and wear (?toollook=0 off)
@@ -1922,6 +1924,7 @@ function frame(now: number) {
   sfx.muted = game.state.audio.muted;
   actionFx.update(dt, game, character.poser, renderer.info.render.calls);
   itemMoment.update(dt); // ==== ITEMS ==== GFX-22
+  fireCook.update(game.state, dt); // ==== ITEMS ==== GFX-29
   mobRender.update(game.state, dt, camRig.camera);
   craftFocusUi(game); // ==== LEAD ==== CRAFT-2 6 focus ring
   bossRender.update(game.state, dt, camRig.camera);
