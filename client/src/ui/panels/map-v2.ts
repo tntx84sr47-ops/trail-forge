@@ -43,6 +43,7 @@ import { v1WoodsKnownVersion } from '../../render/world2/v1-woodland.ts'; // W12
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
 import { chipTapAt } from '../minimap-relief'; // MAP-REAL-21
 import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuildingsStats, villageAtTap, villageCardText, villageStateKey, type BuildHit, type MapRepairDetail } from './map-buildings';
+import { drawCaravans, drawPeople } from './map-life'; // MAP-REAL-24
 import { kitName } from './build-ext'; // MAP-REAL-22: the village building names (read only)
 import { projectShortage } from '@shared/villages/sim.ts'; // MAP-REAL-23 // MAP-REAL-15 (-18: the family's builds)
 import { drawHomes, HOME_TINT, homesFor, homesKey, mapHomesStats } from './map-homesteads'; // MAP-REAL-13
@@ -1329,6 +1330,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.fillText(L(`Игрок ${n}`, `Player ${n}`) + (m.online ? '' : L(' (не в сети)', ' (offline)')), X(p.x), Z(p.z) - 11);
     }
     canvas.dataset.others = String(others);
+    drawLife(ctx, st, X, Z, side); // MAP-REAL-24: caravans on the trails, village people at work on the close-up
     drawCompanions(ctx, st, X, Z, side); // W47 (S-3c89c35)
     drawWalk(ctx, st, X, Z); // W22: the walk the map tap started (route + flag)
     const me = st.player;
@@ -1425,6 +1427,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (goal) drawGoal(ctx, goal, X, Z, side, performance.now() / 1000); // W27: the quest goal on the v1 child map
     syncGoBtn(st, goal);
     syncHorse(ctx, st, X, Z); // S-f1ed640
+    drawLife(ctx, st, X, Z, side); // MAP-REAL-24: caravans on the trails, village people at work on the close-up
     drawCompanions(ctx, st, X, Z, side); // W47 (S-3c89c35)
     drawStableHorses(ctx, st, X, Z, side, frameAvoid); // W75 (S-6afaf84): the toddler 🐴 on the v1 child map too
     drawBuildCard(ctx, st, X, Z, side); // MAP-REAL-18
@@ -1437,6 +1440,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   /** W74 (S-278c062): the toddler map shows a 🐴 at each village stable (no word to read), on a clear spot beside it.
    *  W75 (S-a98a8a2): each 🐴 is a finger-sized tap target that walks to that stable's gate; S-6afaf84: v1 maps too. */
   let stableHits: { id: string; px: number; py: number; r: number; gate: { x: number; z: number } }[] = [];
+  /** MAP-REAL-24: what moves — caravans on every zoom, village people (not fights) on the ×4 / ×8 close-up. */
+  function drawLife(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
+    const close = zoom >= 4 && closeView;
+    const cars = drawCaravans(ctx, st.caravans ?? [], st.villages, X, Z, side, close ? 1.4 : 1);
+    const people = close ? drawPeople(ctx, st.npcs ?? [], X, Z, side / (2 * closeView!.half), side, performance.now() / 1000) : 0;
+    canvas.dataset.life = `${cars},${people}`;
+  }
   /** MAP-REAL-18: tap targets of the family's builds on the v2 close-up, and the piece whose card shows (adults). */
   let buildHits: BuildHit[] = [];
   let buildCard: { uid: string; until: number } | null = null;
