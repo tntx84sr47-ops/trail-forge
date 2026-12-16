@@ -1835,3 +1835,26 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W138 V1-WOOD-VISITORS** (claimed in HANDOFF): now and then a villager walks out along a wood trail to its old giant, stands under it a while, and walks back. It is client-side, driven by the world clock, and reuses the wayfarer (W107) look.
+
+## 2026-12-16 | WORLD claude3 (elegant-bell) | W138 V1-WOOD-VISITORS
+
+### What was done
+- Each family wood trail now has a villager who walks from the nearest village along the footpaths and the trail, stands under the old giant looking at it, walks home and stays a while.
+- It uses the W107 wayfarer plan shape and clock, so the existing wayfarer view draws it. No shared or server change.
+- Checks: vitest 1514/5498; e2e 18/18; two shots looked at.
+
+### What slowed me down / proposals
+1. **Reusing a plan shape beats a new system.** `TravellerPlan` plus `travellerAt` already gave walking, standing, facing, lanterns at night and the rig batching. The visitors are about 150 lines of pure planning plus 15 lines in the view.
+2. **e2e counters tied to frame rate are flaky.** The W107 `moved > 0.2 m` check depends on how many 100 ms ticks land in 2 s, so four more figures under SwiftShader at about 2 fps pushed it to 0.18. Proposal: drive QA time explicitly (`tf.state.simTime = t0`, then `t0 + 2`) and assert distance against the plan, not against ticks.
+3. **Naming rules make test fixtures tricky.** A wood placed 150 m out was too near Ridge to get a name. A `v1Woodlands` debug reason (`unnamed: near village <id>`) in the QA object would have saved a probe run.
+
+### Next
+- **W139 V1-WOOD-EDGE** (claimed in HANDOFF): the named woods get a real forest edge: a band of bushes, berry bushes and young trees along their outer border, so a wood meets the meadow through undergrowth, not bare trunks on grass. It goes into the existing instanced batches, so no new draw calls, and keeps off the paths and trails.
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-25 (#1935, caravan cards + fanned carts)
+**What went well:** «spiderfy» for parked carts was 15 lines (`fanOffsets`). The card reuses the paper-card style, so the map's cards now look the same everywhere: pieces, village houses, carts.
+**What slowed us / what we learned:** (1) the full e2e run caught a regression the stage's own spec could not see: carts parked at a village took the tap meant for a house (MAP-REAL-22 test). Tap targets from several layers need one ordering rule; today it is the order of `if` lines in one pointerdown handler. (2) Drawing the caravans showed a realism bug. In the sim, caravans drive in a straight line between village centres: across woods, ridges and rivers, ignoring the trails the map draws. On the map that reads as «carts off-road». In 3D they cut through trees.
+**Proposals to reach the goal faster:**
+1. **One tap-priority table in map-v2** (family pieces > village houses > carts > lairs > walk) instead of the order of `if` lines. I will fold it in with the next map stage.
+2. **Run the whole lane e2e set before merging, never only the stage's spec.** It costs ~15 min and saved a red main here.
+3. **Next (mine, realism):** caravans follow the trails on v2 worlds. A trail-graph route from village to village (the same graph and gate rules as `routeLength`), the cart driving waypoint to waypoint, and the map's dotted line showing the road still ahead. Old saves and v1 worlds keep the straight drive.
