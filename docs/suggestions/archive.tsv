@@ -6264,3 +6264,14 @@ S-4fbf45f	S-4fbf45f	2026-12-16	WORLD	coord/HANDOFF.md:3701	visitors sometimes br
 S-d04c0c8	S-d04c0c8	2026-12-16	WORLD	coord/HANDOFF.md:3703	the same border cells could carry a few fallen leaves / ferns just inside the edge
 S-6ef1df3	S-6ef1df3	2026-12-16	WORLD	coord/HANDOFF.md:3703	berry bushes (BushBerries_1) on the sunny edge as a gathering spot for the kid, if ITEMS wants a berry node
 S-a29e00a	S-a29e00a	2026-12-16	WORLD	coord/HANDOFF.md:3703	the kid map could draw the edge as a softer outline of the wood
+S-3dcae21	S-3dcae21	2026-12-16	WORLD	coord/HANDOFF.md:3706	the kid can sit on the log too (an Action "sit" on the glade's seat)
+S-b22ace3	S-b22ace3	2026-12-16	WORLD	coord/HANDOFF.md:3706	a tiny wooden plaque on the log with the giant's age ("~300 years") for reading practice
+S-ab6c31d	S-ab6c31d	2026-12-16	WORLD	coord/HANDOFF.md:3706	a bird visits the giant's crown at dawn (visual only)
+S-c10f1e7	S-c10f1e7	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3709	1 a probe spec helper (bbox dump + N camera angles) in tests/e2e/helpers
+S-b3b612f	S-c87c72d	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3709	2 one «body slots» map (LEAD)
+S-fa78b17	S-fa78b17	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3709	3 a slimmer or higher default pack (LEAD / art)
+S-9fb833e	S-9fb833e	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3709	4 GFX-25 the workshop yard shows the job (claimed next)
+S-3f1eb0e	S-3f1eb0e	2026-12-16	LIVEOPS	coord/HANDOFF.md:3711	LEAD: lead-g3 LITE tris 376k on main — someone should own that budget (tree impostors / grass)
+S-8ae1f5a	S-8ae1f5a	2026-12-16	LIVEOPS	coord/HANDOFF.md:3711	tie the leaf mix to season (dry season = more yellow)
+S-c23274e	S-c23274e	2026-12-16	LIVEOPS	coord/HANDOFF.md:3711	fog days could raise shaft count — the misty-forest look is strongest then
+S-de5accb	S-de5accb	2026-12-16	LIVEOPS	coord/HANDOFF.md:3711	a 'look at the light' daily photo-quest would show off these effects to the kids

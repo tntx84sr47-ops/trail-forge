@@ -11,6 +11,7 @@ import { travellerAt, travellerWhen } from '../shared/world/travellers.ts';
 import { noteV1Tree, resetV1Trees } from '../client/src/render/world2/v1-countryside-env.ts';
 import { v1Hearts, v1WoodTrails, v1Woodlands } from '../client/src/render/world2/v1-woodland.ts';
 import { V1_VISITORS, v1WoodVisitorPlans, visitorAway, wayFromVillage } from '../client/src/render/world2/v1-wood-visitors.ts';
+import { v1Glades } from '../client/src/render/world2/v1-giant-glade.ts';
 
 const st = createGame({ seed: 42, worldV: 1 } as never).state;
 afterEach(() => { resetV1Trees(st); v1Hearts.length = 0; });
@@ -63,7 +64,10 @@ describe('W138 v1 wood visitors', () => {
     const tAway = travellerWhen(p, 'idle', 'away:')!;
     expect(visitorAway(travellerAt(p, tAway).at)).toBe(true);
     // the cycle: walk there + linger + walk back + home, at the stroll speed
-    expect(p.cycle).toBeCloseTo((2 * p.length) / V1_VISITORS.speed + V1_VISITORS.lingerS + V1_VISITORS.homeS, 3);
+    // (W140: with the glade, a shorter stand, the steps to its log and back, and the sit)
+    const gl = v1Glades(st).find((q) => q.id === w.id)!;
+    const toLog = Math.hypot(gl.seat.x - end.x, gl.seat.z - end.z);
+    expect(p.cycle).toBeCloseTo((2 * p.length + 2 * toLog) / V1_VISITORS.speed + V1_VISITORS.standS + V1_VISITORS.sitS + V1_VISITORS.homeS, 3);
     // memo
     expect(v1WoodVisitorPlans(st)).toBe(plans);
   });

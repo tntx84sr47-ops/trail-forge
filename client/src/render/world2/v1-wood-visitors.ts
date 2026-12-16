@@ -2,7 +2,7 @@
  * WORLD W138 V1-WOOD-VISITORS — now and then a villager walks out to an old giant (pure, no three). On the family (v1)
  * world each named wood has a trail to its giant (W131 v1Hearts, W134 v1WoodTrails); this gives each trail a visitor
  * from the nearest village by the ways a walker would take (the footpaths, then the trail, or the trail it branches off),
- * who walks in, stands under the giant a while facing it, walks home and stays in the village a while (hidden there:
+ * who walks in, stands under the giant a while facing it (W140: then sits on its glade's log), walks home and stays in the village a while (hidden there:
  * the village folk are many, the walker is not missed).
  *
  * The plans have the W107 wayfarer shape (shared/world/travellers.ts TravellerPlan, the same clock: travellerAt), so the
@@ -14,6 +14,7 @@ import { createHeightContext } from '@shared/terrain.ts';
 import { v1Paths, type P2 } from '@shared/world/v1-paths.ts';
 import type { TravellerPlan } from '@shared/world/travellers.ts';
 import { v1Hearts, v1WoodTrails } from './v1-woodland.ts';
+import { v1Glades } from './v1-giant-glade.ts'; // W140: the log to sit on
 
 export const V1_VISITORS = {
   /** at most this many visitors (one per trail, nearest woods first) */
@@ -22,6 +23,9 @@ export const V1_VISITORS = {
   speed: 1.0,
   /** standing under the giant (s) */
   lingerS: 45,
+  /** W140: with a glade, a shorter stand, then sitting on its log facing the giant (s) */
+  standS: 18,
+  sitS: 35,
   /** at home in the village between visits (s) */
   homeS: 150,
   /** two ways meet where their points are this close (m) */
@@ -130,7 +134,14 @@ export function v1WoodVisitorPlans(st: Pick<GameState, 'seed' | 'mapId' | 'camp'
     const w = way.pts;
     for (let i = 1; i < w.length; i++) walk(w[i - 1]!, w[i]!);
     const last = w[w.length - 1]!;
-    stay(last, V.lingerS, `giant:${h.id}`, Math.atan2(h.x - last.x, h.z - last.z)); // facing the old tree
+    const glade = v1Glades(st).find((g) => g.id === h.id); // W140
+    if (glade) {
+      stay(last, V.standS, `giant:${h.id}`, Math.atan2(h.x - last.x, h.z - last.z)); // a look at the old tree,
+      walk(last, glade.seat); // then over to the log,
+      segs.push({ t0: time, dur: V.sitS, ax: glade.seat.x, az: glade.seat.z, bx: glade.seat.x, bz: glade.seat.z, clip: 'sit', at: `glade:${h.id}`, yaw: glade.seatYaw });
+      time += V.sitS;
+      walk(glade.seat, last); // and back to the trail
+    } else stay(last, V.lingerS, `giant:${h.id}`, Math.atan2(h.x - last.x, h.z - last.z)); // facing the old tree
     for (let i = w.length - 1; i > 0; i--) walk(w[i]!, w[i - 1]!);
     stay(w[0]!, V.homeS, `away:${way.village}`);
     let len = 0;
@@ -151,7 +162,8 @@ export function v1WoodVisitorPlans(st: Pick<GameState, 'seed' | 'mapId' | 'camp'
 export const visitorAway = (at: string | null): boolean => !!at && at.startsWith('away:');
 /** The giant a visitor stands under (for the figure to look at it), or null. */
 export function visitorGiant(at: string | null): P2 | null {
-  if (!at || !at.startsWith('giant:')) return null;
-  const h = v1Hearts.find((q) => q.id === at.slice('giant:'.length));
+  const m = at ? /^(?:giant|glade):(.*)$/.exec(at) : null; // W140: sitting on the glade's log, too
+  if (!m) return null;
+  const h = v1Hearts.find((q) => q.id === m[1]);
   return h ? { x: h.x, z: h.z } : null;
 }
