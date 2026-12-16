@@ -284,3 +284,49 @@ export function fordPathGeometry(list: readonly { x: number; z: number; yaw: num
   g.computeVertexNormals();
   return g;
 }
+
+const WITHY = [0.17, 0.12, 0.065], STAKE = [0.1, 0.075, 0.05];
+
+/** R3: a wattle panel of a fish weir, 1.5 m along x (scaled to fit): stakes driven into the bed every 0.3 m, rising 0.7 m above the water (y 0 = surface), withies woven between them from below the water up to 0.45 m. */
+export function wattlePanelGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  const L = 1.5, N = 6;
+  for (let i = 0; i <= N; i++) {
+    const x = -L / 2 + (L * i) / N;
+    tube(b, [x, -1.3, 0], [x + 0.02, 0.62 + 0.12 * rnd(i + 300), 0.01], 0.035, 0.028, 4, 1, () => STAKE, true);
+  }
+  // the weave: each withy passes in front of one stake and behind the next
+  for (let row = 0; row < 9; row++) {
+    const y = -0.6 + row * 0.13, ph = row % 2;
+    const pts: number[][] = [];
+    for (let i = 0; i <= N * 2; i++) {
+      const x = -L / 2 + (L * i) / (N * 2);
+      pts.push([x, y + 0.02 * Math.sin(i + row), ((i + ph) % 2 ? 1 : -1) * (i % 2 ? 0.045 : 0)]);
+    }
+    for (let i = 0; i < pts.length - 1; i++) tube(b, pts[i]!, pts[i + 1]!, 0.018, 0.018, 3, 1, () => WITHY.map((v) => v * (0.85 + 0.3 * rnd(row * 13 + i))), false);
+  }
+  return done(b);
+}
+
+/** R3: the basket trap at the weir's apex: a long tapering basket of withies lying along +x (mouth at −x, 1.7 m), half under the water (y 0), on two stakes. */
+export function basketTrapGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  const L = 1.7, R0 = 0.42, R1 = 0.1, S = 10;
+  // ribs along it
+  for (let i = 0; i < S; i++) {
+    const a = (i / S) * Math.PI * 2;
+    tube(b, [-L / 2, Math.sin(a) * R0 - 0.05, Math.cos(a) * R0], [L / 2, Math.sin(a) * R1 - 0.05, Math.cos(a) * R1], 0.016, 0.014, 3, 1, () => WITHY, false);
+  }
+  // hoops round it
+  for (let k = 0; k < 5; k++) {
+    const t = k / 4, x = -L / 2 + L * t, r = R0 + (R1 - R0) * t;
+    for (let i = 0; i < S; i++) {
+      const a0 = (i / S) * Math.PI * 2, a1 = ((i + 1) / S) * Math.PI * 2;
+      tube(b, [x, Math.sin(a0) * r - 0.05, Math.cos(a0) * r], [x, Math.sin(a1) * r - 0.05, Math.cos(a1) * r], 0.02, 0.02, 3, 1, () => WITHY.map((v) => v * 0.9), false);
+    }
+  }
+  // the tie at the tail, the two stakes holding it
+  tube(b, [L / 2 - 0.02, -0.05, 0], [L / 2 + 0.15, -0.05, 0], 0.07, 0.03, 5, 1, () => STAKE, true);
+  for (const x of [-L / 2 + 0.1, L / 2 - 0.2]) tube(b, [x, -1.2, R0 * 0.9], [x, 0.7, R0 * 0.9 + 0.03], 0.04, 0.03, 4, 1, () => STAKE, true);
+  return done(b);
+}

@@ -198,3 +198,81 @@ export function fords(env: WashEnv, seed: number, avoid: readonly { x: number; z
   }
   return out;
 }
+
+// ==== R3: fish weirs ====
+export const WEIR = {
+  /** Only slow, lowland water: a river falling at most this much per metre, and reaches near a village (m). */
+  maxGrade: 0.02,
+  maxFromVillage: 420,
+  /** The V's apex points downstream this far past the middle of the river's width (as a share of the width). */
+  depth: 0.7,
+  /** One wattle panel per `panel` m along each arm. */
+  panel: 1.5,
+  perRiver: 1,
+  bridgeClear: 50,
+  siteClear: 40,
+  tries: 80,
+  salt: 5519,
+} as const;
+
+export interface Weir {
+  river: string;
+  village: string;
+  /** the river's middle where the arms start (upstream end) */
+  x: number;
+  z: number;
+  /** the frame's +x runs downstream, +z across */
+  yaw: number;
+  surface: number;
+  width: number;
+  /** the panels along the two arms (world), and the basket trap at the apex */
+  panels: { x: number; z: number; yaw: number; len: number }[];
+  trap: { x: number; z: number; yaw: number };
+}
+
+/** R3: a fish weir on a slow river near a village: a V of wattle across the water, apex downstream, a basket trap in it. */
+export function weirs(env: WashEnv, seed: number, avoid: readonly { x: number; z: number; r?: number }[] = []): Weir[] {
+  const out: Weir[] = [];
+  for (const r of env.rivers) {
+    const cand: { i: number; d: number; v: (typeof env.villages)[number] }[] = [];
+    r.pts.forEach((p, i) => {
+      if (i < 3 || i > r.pts.length - 4) return;
+      const ds = Math.hypot(r.pts[i + 2]!.x - r.pts[i - 2]!.x, r.pts[i + 2]!.z - r.pts[i - 2]!.z) || 1;
+      if ((r.pts[i - 2]!.surface - r.pts[i + 2]!.surface) / ds > WEIR.maxGrade) return;
+      for (const v of env.villages) {
+        const d = Math.hypot(p.x - v.x, p.z - v.z);
+        if (d <= WEIR.maxFromVillage && d > v.r + 10) cand.push({ i, d: d + hash01(seed, strHash(r.id) ^ WEIR.salt, i) * 80, v });
+      }
+    });
+    cand.sort((a, b) => a.d - b.d);
+    let got = 0;
+    for (const { i, v } of cand.slice(0, WEIR.tries)) {
+      if (got >= WEIR.perRiver) break;
+      const p = r.pts[i]!, q0 = r.pts[i - 1]!, q1 = r.pts[i + 1]!;
+      if (env.bridges.some((b) => Math.hypot(b.x - p.x, b.z - p.z) < WEIR.bridgeClear)) continue;
+      if (avoid.some((o) => Math.hypot(o.x - p.x, o.z - p.z) < (o.r ?? 0) + WEIR.siteClear)) continue;
+      if (env.road(p.x, p.z) || env.keep.some((c) => Math.hypot(c.x - p.x, c.z - p.z) < c.r + 4)) continue;
+      if (env.lake && Math.hypot(p.x - env.lake.x, p.z - env.lake.z) < (env.lake.bank(Math.atan2(p.z - env.lake.z, p.x - env.lake.x)) ?? 0) + 30) continue;
+      const tx = q1.x - q0.x, tz = q1.z - q0.z;
+      // the frame's +x downstream: x = (cos yaw, −sin yaw) = t̂
+      const yaw = Math.atan2(-tz, tx);
+      const f = { x: p.x, z: p.z, yaw };
+      const half = r.width / 2, apexX = r.width * WEIR.depth;
+      const w: Weir = { river: r.id, village: v.id, x: p.x, z: p.z, yaw, surface: p.surface, width: r.width, panels: [], trap: { ...partAt(f, apexX + 0.6, 0), yaw } };
+      for (const sgn of [-1, 1]) {
+        // from a little into the bank down to the apex, leaving a gap for the trap's mouth
+        const a = { x: -0.3, z: sgn * (half + 0.4) }, b = { x: apexX, z: sgn * 0.35 };
+        const L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(2, Math.round(L / WEIR.panel));
+        for (let k = 0; k < n; k++) {
+          const t = (k + 0.5) / n;
+          const c = partAt(f, a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t);
+          const e0 = partAt(f, a.x, a.z), e1 = partAt(f, b.x, b.z);
+          w.panels.push({ x: c.x, z: c.z, yaw: Math.atan2(e1.x - e0.x, e1.z - e0.z), len: L / n });
+        }
+      }
+      out.push(w);
+      got++;
+    }
+  }
+  return out;
+}

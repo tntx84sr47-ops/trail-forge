@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { FORD, MILL, fords, houseParts, mills, riverworksOn } from '../client/src/render/riverworks-model.ts';
+import { FORD, MILL, WEIR, fords, houseParts, mills, riverworksOn, weirs } from '../client/src/render/riverworks-model.ts';
 import { partAt, washPlaces } from '../client/src/render/woodcraft-model.ts';
 import { washEnv } from '../client/src/render/woodcraft-env.ts';
 
@@ -84,6 +84,29 @@ describe('GFX-RIVERWORKS', () => {
           const bank = e.height(p.x, p.z) - f.surface;
           if (bank < 0.15 || bank > FORD.bankMax) bad++;
         }
+      }
+      expect(bad).toBe(0);
+    }
+  });
+
+  it('R3: a fish weir on a slow reach of each river, a V of wattle across it pointing downstream, clear of the other works', () => {
+    for (const seed of [1, 42, 777]) {
+      const { e, seed: s2 } = env(seed);
+      const ws = washPlaces(e, s2), ms = mills(e, s2, ws), fs = fords(e, s2, [...ws, ...ms]);
+      const wr = weirs(e, s2, [...ws, ...ms, ...fs]);
+      expect(wr.length).toBeGreaterThanOrEqual(2);
+      let bad = 0;
+      for (const w of wr) {
+        if (e.bridges.some((b) => Math.hypot(b.x - w.x, b.z - w.z) < WEIR.bridgeClear)) bad++;
+        if ([...ws, ...ms, ...fs].some((o) => Math.hypot(o.x - w.x, o.z - w.z) < WEIR.siteClear)) bad++;
+        // the trap lies downstream of the arms' start: lower water there
+        const r = e.rivers.find((q) => q.id === w.river)!;
+        const near = (x: number, z: number) => r.pts.reduce((b, p, i) => (Math.hypot(p.x - x, p.z - z) < Math.hypot(r.pts[b]!.x - x, r.pts[b]!.z - z) ? i : b), 0);
+        if (near(w.trap.x, w.trap.z) < near(w.x, w.z)) bad++;
+        // the arms span the river from bank to bank
+        const across = w.panels.map((p) => (p.x - w.x) * Math.sin(w.yaw) + (p.z - w.z) * Math.cos(w.yaw));
+        if (Math.min(...across) > -w.width / 2 + 1 || Math.max(...across) < w.width / 2 - 1) bad++;
+        if (w.panels.some((p) => p.len < 0.8 || p.len > 2.2)) bad++;
       }
       expect(bad).toBe(0);
     }
