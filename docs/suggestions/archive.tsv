@@ -6261,3 +6261,6 @@ S-6b40191	S-6b40191	2026-12-16	WORLD	coord/HANDOFF.md:3701	the visitor could lay
 S-9dfc601	S-9dfc601	2026-12-16	WORLD	coord/HANDOFF.md:3701	let the kid talk to a visitor ("I come to see the old oak every day")
 S-763295a	S-763295a	2026-12-16	WORLD	coord/HANDOFF.md:3701	a family member can join the walk (follow mode)
 S-4fbf45f	S-4fbf45f	2026-12-16	WORLD	coord/HANDOFF.md:3701	visitors sometimes bring a child figure
+S-d04c0c8	S-d04c0c8	2026-12-16	WORLD	coord/HANDOFF.md:3703	the same border cells could carry a few fallen leaves / ferns just inside the edge
+S-6ef1df3	S-6ef1df3	2026-12-16	WORLD	coord/HANDOFF.md:3703	berry bushes (BushBerries_1) on the sunny edge as a gathering spot for the kid, if ITEMS wants a berry node
+S-a29e00a	S-a29e00a	2026-12-16	WORLD	coord/HANDOFF.md:3703	the kid map could draw the edge as a softer outline of the wood
