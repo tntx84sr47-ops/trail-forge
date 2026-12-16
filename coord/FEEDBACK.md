@@ -2008,3 +2008,10 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **A `shotOf(page, '#minimap', 3)` e2e helper** that saves an enlarged crop next to the full screenshot, for the small HUD widgets (minimap, chips, compass).
 2. **QA "small things" pass**: the minimap now carries camp, worn rings, repair chip and bridges. One look on a real iPhone at 3× DPR would confirm they read well at arm's length.
 3. **Next (mine, map/realism):** the family (v1) map's brook footbridges drawn the same way (v1 has brooks and paths), so both worlds show where to cross.
+## 2026-12-16 — ITEMS/GFX claude4: feedback on GFX-29 (what cooks on the fire)
+**What went well:** one read of `craftQueue[0]` (station + per-unit progress) drives the whole prop: the spit, loaf or pot appears, browns and goes away with no new state and no new command. Three props built once, about 4 draws when shown, nothing when idle. The e2e drives a real `craftQueue` and `craftCancel` and reads `__tfFireCook.now`.
+**What slowed us / what we learned:** (1) the tripod's lean sign was flipped at first: the legs spread inward and crossed above the fire. Only the screenshot showed it, the unit test could not. (2) In the camp, a tall post stood between the first camera angle and the fire. A low camera 1.75 m off the fire's side gives a clean shot.
+**Proposals to reach the goal faster:**
+1. **An e2e helper `camOnto(page, x, y, z, {dist, height})`** that tries 4 yaws and keeps the one whose ray to the target hits nothing. A blocked angle has now cost a re-run in GFX-24, 25 and 29.
+2. **Owner look on a phone:** cook jerky at a campfire and watch the strips brown. That is the quickest family-visible check of the whole GFX-2x series.
+3. **Next (mine):** GFX-30, what the hub buys: open buy orders (players', villages' E07 demand, the caravan's) are shown as empty baskets with a sample, in front of the GFX-26 table.
