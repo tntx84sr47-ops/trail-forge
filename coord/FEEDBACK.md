@@ -1720,3 +1720,18 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W131 V1-WOOD-HEART** (claimed in HANDOFF).
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): W131 V1-WOOD-HEART (#1919)
+
+### What was done
+- Each named family-world wood has an old giant at its heart: its heart tree is scaled 1.8× about its base, with a 5 m clearing round it.
+- The work happens once on the placed matrices, before the meshes and colliders are built, so no new asset was needed.
+- Checks: vitest 1506/5474; e2e 17/17; A/B shots from the same camera.
+
+### What slowed me down / proposals
+1. **`camAt` holds only a few seconds before the follow camera takes over.** Waiting outside `page.evaluate` gave shots of the follow view. Wait inside the same `evaluate` (as W124 does) and screenshot at once. Also hide `#tf-hero-plate` in landscape shots, because the hero's name plate sits in the middle of the frame. Worth a `lookAt(page, eye, at)` helper in `tests/e2e/helpers` (Grok/Cursor tooling).
+2. **Placement changes shift other lanes' counts.** The clearings took W124's tree total from 420 to 417. Proposal: QA objects should publish *why* a count changed (`hearts[].cleared`), so a spec can add it back instead of loosening its threshold.
+3. **My sed edits put a comment before code on one line twice today.** That silently commented out `p.y = …`. I now use python replace with an `assert old in s` for anything bigger than one token.
+
+### Next
+- **W132 V1-WOOD-KIND** (claimed in HANDOFF).
