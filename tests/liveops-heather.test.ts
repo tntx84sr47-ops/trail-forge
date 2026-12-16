@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { cellClumps, keptAt, MOOR, moorAt, moorCellsAround, mosaic, type MoorEnv } from '../client/src/render/heather-model.ts';
+import { BURN, burnt, cellClumps, cellStrip, charOf, keptAt, MOOR, moorAt, moorCellsAround, mosaic, stripIn, stripLocal, stripsAround, type BurnStrip, type MoorEnv } from '../client/src/render/heather-model.ts';
 import { moorEnv } from '../client/src/render/heather-env.ts';
 import { TARN, tarns } from '../client/src/render/tarns-model.ts';
 import { tarnEnv } from '../client/src/render/tarns-env.ts';
@@ -78,6 +78,73 @@ describe('GFX-HEATHER H1: the heather moor', () => {
         expect(e.height(c.x, c.z)).toBeGreaterThanOrEqual(MOOR.minY);
         expect(e.ok(c.x, c.z)).toBe(true);
         for (const t of ts) expect(Math.hypot(t.x - c.x, t.z - c.z)).toBeGreaterThan(Math.max(...t.radii) + TARN.shore);
+      }
+    }
+  });
+});
+
+describe('GFX-HEATHER H2: the muirburn mosaic', () => {
+  const strip: BurnStrip = { x: 300, z: 300, yaw: 0.4, len: 40, wide: 12, age: 'fresh', seed: 1234 };
+
+  it('a strip is a long ragged rectangle in its own frame', () => {
+    expect(stripIn(strip, 300, 300)).toBeGreaterThan(4);
+    const along = (u: number, v: number) => ({ x: 300 + u * Math.cos(0.4) - v * Math.sin(0.4), z: 300 + u * Math.sin(0.4) + v * Math.cos(0.4) });
+    let p = along(14, 0);
+    expect(stripIn(strip, p.x, p.z)).toBeGreaterThan(0);
+    expect(stripLocal(strip, p.x, p.z).u).toBeCloseTo(14, 5);
+    p = along(0, 10);
+    expect(stripIn(strip, p.x, p.z)).toBeLessThan(0);
+    p = along(30, 0);
+    expect(stripIn(strip, p.x, p.z)).toBeLessThan(0);
+  });
+
+  it('the burn takes the ling: none in a fresh strip, low green regrowth in a young one, shorter in a building one; bilberry and the ling outside stay', () => {
+    const c = { kind: 'heather' as const, x: 300, z: 300, yaw: 0, s: 1.2, bloom: 0.8, tint: 0.5 };
+    expect(burnt(c, [strip])).toBeNull();
+    const y = burnt(c, [{ ...strip, age: 'young' }])!;
+    expect(y.age).toBe('young');
+    expect(y.s).toBeLessThan(c.s * 0.6);
+    expect(y.bloom).toBe(0);
+    const b = burnt(c, [{ ...strip, age: 'building' }])!;
+    expect(b.age).toBe('building');
+    expect(b.s).toBeLessThan(c.s);
+    expect(b.s).toBeGreaterThan(y.s);
+    expect(burnt({ ...c, kind: 'bilberry' }, [strip])).toEqual({ ...c, kind: 'bilberry' });
+    expect(burnt({ ...c, x: 360 }, [strip])).toEqual({ ...c, x: 360 });
+  });
+
+  it('charred stems only inside a fresh strip, about BURN.stems per 100 m²', () => {
+    const e = flat(() => 80);
+    const ch = charOf(e, strip);
+    expect(ch.length).toBeGreaterThan((strip.len * strip.wide * BURN.stems) / 100 * 0.5);
+    expect(ch.every((p) => stripIn(strip, p.x, p.z) > 0)).toBe(true);
+    expect(charOf(e, { ...strip, age: 'young' })).toEqual([]);
+  });
+
+  it('strips lie on heather moor along the contour, in all three ages, the same every time', () => {
+    // a slope rising toward +z: the strips run along x (yaw ≈ 0 or π)
+    const e = flat((_x, z) => 80 + z * 0.15);
+    const ss: BurnStrip[] = [];
+    for (let bx = 2; bx < 30; bx++) for (let bz = 2; bz < 30; bz++) { const s = cellStrip(e, 7, bx, bz); if (s) ss.push(s); }
+    expect(ss.length).toBeGreaterThan(40);
+    for (const s of ss) {
+      expect(mosaic(7, s.x, s.z)).toBeGreaterThan(MOOR.heather);
+      expect(Math.abs(Math.sin(s.yaw))).toBeLessThan(0.05);
+      expect(s.len).toBeGreaterThan(s.wide);
+    }
+    for (const a of ['fresh', 'young', 'building']) expect(ss.some((s) => s.age === a)).toBe(true);
+    expect(stripsAround(e, 7, 800, 800, 200)).toEqual(stripsAround(e, 7, 800, 800, 200));
+  });
+
+  it('on v2 Moontrail: some strips of each age on the real moor, clear of the camp', () => {
+    for (const seed of [1, 42, 777]) {
+      const e = moorEnv(v2(seed))!;
+      const ss = stripsAround(e, seed, 0, 0, 960);
+      expect(ss.length).toBeGreaterThan(5);
+      expect(ss.some((s) => s.age === 'fresh')).toBe(true);
+      for (const s of ss) {
+        expect(moorAt(e, s.x, s.z)).toBe(1);
+        expect(Math.hypot(s.x - e.camp.x, s.z - e.camp.z)).toBeGreaterThan(MOOR.campClear);
       }
     }
   });

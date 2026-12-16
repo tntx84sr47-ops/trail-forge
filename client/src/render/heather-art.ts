@@ -14,6 +14,9 @@ const rnd = (i: number): number => {
 };
 
 type RGB = readonly [number, number, number];
+/** A cheap smooth 2D noise in 0..1 (sum of skewed sines). */
+const noise = (x: number, z: number, seed: number): number =>
+  0.5 + 0.25 * Math.sin(x * 1.3 + Math.sin(z * 0.9 + seed) * 1.7) + 0.25 * Math.sin(z * 1.1 + Math.sin(x * 0.7 - seed) * 1.9);
 const mix = (a: RGB, b: RGB, t: number): [number, number, number] => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 /** Ling: the woody base, the green shoots, the bells in flower, and the old (unflowering) tops. */
@@ -128,4 +131,77 @@ export function bilberryGeometry(): THREE.BufferGeometry {
   cushion(b, 37, 3, 0.48, 0.3, BILBERRY.stem, BILBERRY.leafTop, 0.1);
   spikes(b, 307, 18, 0.48, 0.3, 0.12, 0.06, BILBERRY.stem, BILBERRY.leaf, BILBERRY.leafTop);
   return geometry(b);
+}
+
+/** H2: the burnt ground — char, speckled with grey ash, a scorched brown rim where the fire was beaten out. */
+export const BURNT = {
+  char: [0.032, 0.028, 0.024] as RGB,
+  ash: [0.1, 0.095, 0.088] as RGB,
+  scorch: [0.07, 0.045, 0.025] as RGB,
+  stem: [0.03, 0.025, 0.02] as RGB,
+  stemTip: [0.13, 0.12, 0.11] as RGB,
+};
+
+/** H2: a stool of charred ling stems (~0.5 m across, 0.3 m tall at scale 1): thin black twigs fanning out of the root. */
+export function charGeometry(): THREE.BufferGeometry {
+  const b: Build = { pos: [], col: [], idx: [] };
+  for (let k = 0; k < 9; k++) {
+    const a = rnd(500 + k * 3) * Math.PI * 2, lean = 0.2 + 0.5 * rnd(501 + k * 3), h = 0.18 + 0.16 * rnd(502 + k * 3);
+    const w = 0.018, px = -Math.sin(a) * w, pz = Math.cos(a) * w;
+    const tx = Math.cos(a) * lean * h, tz = Math.sin(a) * lean * h;
+    const mx = tx * 0.45, mz = tz * 0.45;
+    const i0 = push(b, px, -0.02, pz, BURNT.stem), i1 = push(b, -px, -0.02, -pz, BURNT.stem);
+    const i2 = push(b, mx - px * 0.7, h * 0.55, mz - pz * 0.7, BURNT.stem), i3 = push(b, mx + px * 0.7, h * 0.55, mz + pz * 0.7, BURNT.stem);
+    const i4 = push(b, tx, h, tz, BURNT.stemTip);
+    b.idx.push(i0, i1, i2, i0, i2, i3, i3, i2, i4);
+    // a forked side twig
+    const fa = a + (rnd(503 + k * 3) - 0.5) * 1.6;
+    const j0 = push(b, mx, h * 0.55, mz, BURNT.stem), j1 = push(b, mx + px, h * 0.5, mz + pz, BURNT.stem);
+    const j2 = push(b, mx + Math.cos(fa) * 0.1, h * 0.55 + 0.08, mz + Math.sin(fa) * 0.1, BURNT.stemTip);
+    b.idx.push(j0, j1, j2);
+  }
+  return geometry(b);
+}
+
+/**
+ * H2: the burnt ground of a fresh strip, draped over the terrain (world coords) on a ~1.2 m grid, with a soft ragged
+ * edge (vertex alpha from `inside`: metres inside the strip's edge) and the char speckled with ash.
+ */
+export function burntGroundGeometry(
+  strip: { x: number; z: number; yaw: number; len: number; wide: number; seed: number },
+  inside: (x: number, z: number) => number,
+  h: (x: number, z: number) => number,
+): THREE.BufferGeometry {
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const L = strip.len / 2 + 4, W = strip.wide / 2 + 3, step = 1;
+  const nu = Math.ceil((2 * L) / step), nv = Math.ceil((2 * W) / step);
+  const c = Math.cos(strip.yaw), s = Math.sin(strip.yaw);
+  for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) {
+    const u = -L + (2 * L * i) / nu, v = -W + (2 * W * j) / nv;
+    const x = strip.x + u * c - v * s, z = strip.z + u * s + v * c;
+    const d = inside(x, z);
+    // a fairly crisp edge: the keepers beat the fire out along a line
+    const al = Math.max(0, Math.min(1, (d + 0.3) / 0.45));
+    // char, speckled with grey ash in small patches, a brown scorch in the last metre
+    const k = rnd(strip.seed + i * 131 + j * 17);
+    const ashy = Math.max(0, noise(u * 0.9, v * 0.9, strip.seed) - 0.72) * 2.4 * (0.4 + 0.6 * k);
+    const grain = 0.75 + 0.5 * rnd(strip.seed * 3 + i * 7 + j * 131);
+    const b0 = mix(BURNT.char, BURNT.ash, Math.min(1, ashy));
+    const base: RGB = [b0[0] * grain, b0[1] * grain, b0[2] * grain];
+    const cc = mix(base, BURNT.scorch, Math.max(0, Math.min(1, 1 - d / 1.0)) * 0.8);
+    // lifted like the tarn shore: the terrain mesh is triangulated differently from heightAt and would show through
+    pos.push(x, h(x, z) + 0.2, z);
+    col.push(cc[0], cc[1], cc[2], al);
+  }
+  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) {
+    const a = i * (nv + 1) + j, b2 = (i + 1) * (nv + 1) + j;
+    idx.push(a, a + 1, b2, b2, a + 1, b2 + 1);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  g.computeBoundingSphere();
+  return g;
 }
