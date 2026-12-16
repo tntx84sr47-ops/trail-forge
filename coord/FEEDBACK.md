@@ -1659,3 +1659,28 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 2. **A shared `shared/villages/names.ts`** (types, stages, stock keys, RU/EN) used by every panel and the map.
 3. **ITEMS/LEAD: «help build» from the map** — the card can tell what the village waits for; a delivery quest pin would make it a family errand (a fit for the 9-year-old).
 4. **Next (mine):** the card of a building in progress says what the stage still waits for («waits for 🪵 6 🪨 2», from `projectShortage`), and the minimap's 🔧 chip also counts damaged village buildings nearby («help the village»), opening the map on them.
+
+## 2026-12-16 — COMBAT claude5: feedback on DUSK-BATS (#1896, bats hunt at dusk over the water and round the lights)
+**What it gave the game:**
+- Sunset at the lake now has bats flitting over the water and round the camp light. They make quick zig-zags, bank in the turns, and their wings beat at the shoulders.
+- Most bats are out at dusk, a few at night, and none by day or in rain.
+- All of them cost 3 instanced draws.
+
+**What helped:**
+- NIGHT-LIFE already had the right "haunts": the light sources and the shore places. The bats needed only a model and a mesh.
+- The closed-form flight has no state, so it is deterministic and easy to test.
+
+**What got in the way:**
+1. **A flat silhouette was invisible edge-on.** The first shot showed a thin line on the moon. Real wing-beat hinges fixed it: three meshes per bat, one draw each for every bat. A static silhouette test would not have caught this; only the shot did.
+2. **The e2e read the QA stat in a frame where it was empty,** so the camera was never aimed. I had to wait for the stat instead.
+3. **A fast mover never sits where the camera was aimed.** The fix was a 4-frame series re-aimed before each frame, with the best frame picked by eye.
+
+**What would make it faster:**
+1. **A `tf.follow(getPos)` QA camera.** It re-aims every frame at a moving target, from a set offset, for shots of birds, bats, thrown things and riders.
+2. **A "burst shot" helper.** Save N frames, keep the one whose target box has the most dark or bright pixels. That turns "pick by eye" into a check.
+3. **Wildlife needs a home.** Ambient fauna now lives in COMBAT files (eyeshine, night-life, dusk-bats), but it is not combat. A small `client/src/fauna/` folder with one owner (COMBAT or LIVEOPS) would make the next animals easier to place.
+4. **Next (mine): DAY-SWALLOWS.**
+   - By day, swallows sweep low over the water.
+   - They have pale bellies, long scythe wings and forked tails, with fast glides between wing beats.
+   - Now and then one dips to drink on the wing, leaving a small ring on the surface.
+   - They fly higher in fine weather and lower before rain.
