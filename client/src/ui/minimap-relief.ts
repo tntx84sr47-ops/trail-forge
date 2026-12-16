@@ -14,6 +14,7 @@ import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woo
 import { drawFarm, farmFor, mapFieldsStats } from './panels/map-fields'; // MAP-REAL-11
 import { drawHomes, homesFor, mapHomesStats } from './panels/map-homesteads'; // MAP-REAL-13
 import { drawLightStar, drawMangroves, mapPlacesStats, placesFor } from './panels/map-places'; // MAP-REAL-12
+import { drawPlayerBuilds, drawWornRings, mapBuilds, wornBuilds } from './panels/map-buildings'; // MAP-REAL-20
 
 const HALF = 320; // m: minimap range (180) + rebuild drift (100) + margin
 const RES = 160; // 4 m per pixel
@@ -40,7 +41,7 @@ const START_AFTER_MS = 8000;
 const GAIN: readonly [number, number, number] = [0.32, 0.42, 0.32];
 const LIFT: readonly [number, number, number] = [8, 12, 8];
 
-export const miniReliefStats = { builds: 0, ready: false, cx: 0, cz: 0, slices: 0, enabled: true, tileMean: 0, tileSd: 0, roadPx: 0, riverPx: 0, north: '', woodsPx: 0 };
+export const miniReliefStats = { camp: 0, campWorn: 0, builds: 0, ready: false, cx: 0, cz: 0, slices: 0, enabled: true, tileMean: 0, tileSd: 0, roadPx: 0, riverPx: 0, north: '', woodsPx: 0 };
 
 /** MAP-REAL-4: trail / river / bridge colours on the dim tile (bright enough to read, softer than the marks). */
 const CARTO_RGB: Record<number, readonly [number, number, number]> = {
@@ -214,9 +215,67 @@ export function drawMinimapRelief(ctx: CanvasRenderingContext2D, g: Game, w: num
   ctx.transform(-scale * cos, -scale * sin, scale * sin, -scale * cos, w / 2, w / 2);
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(tile.canvas, tile.cx - HALF - p.x, tile.cz - HALF - p.z, 2 * HALF, 2 * HALF);
+  drawCamp(ctx, st, range); // MAP-REAL-20: still in the heading-up world basis (1 unit = 1 m)
   ctx.restore();
   ctx.canvas.dataset.relief = '1';
   drawNorth(ctx, w, yaw);
+  drawRepairChip(ctx, st, w, range);
+}
+
+/**
+ * MAP-REAL-20: the family's camp on the HUD disc — the same footprints as the map close-up (MAP-REAL-18), at their real spots,
+ * drawn twice their size so home reads as a small brown block with its roofs; worn pieces get a thin red ring. Drawn in metres
+ * round you.
+ */
+function drawCamp(ctx: CanvasRenderingContext2D, st: Game['state'], range: number): void {
+  const p = st.player.position;
+  const R = range * 1.2; // a square a little past the rim
+  const X = (x: number) => x - p.x + R;
+  const Z = (z: number) => z - p.z + R;
+  ctx.translate(-R, -R);
+  // a pale trodden yard under the camp, so the cluster stands off the dark woods and the HUD's resource dots
+  ctx.fillStyle = 'rgba(232,214,168,.6)';
+  ctx.beginPath();
+  for (const b of mapBuilds(st.builds ?? [])) {
+    const x = X(b.x), z = Z(b.z);
+    if (x < 0 || z < 0 || x > 2 * R || z > 2 * R) continue;
+    ctx.moveTo(x + 7, z);
+    ctx.arc(x, z, 7, 0, Math.PI * 2);
+  }
+  ctx.fill();
+  // pieces at twice their size round their own spot (positions stay true): at ~0.4 px/m a real 2 m floor is under one px,
+  // doubled the house reads as one roofed block among the resource dots
+  const hits = drawPlayerBuilds(ctx, st.builds ?? [], X, Z, 2, 2 * R, false);
+  const worn = drawWornRings(ctx, st.builds ?? [], X, Z, 1, 2 * R, performance.now() / 1000);
+  ctx.translate(R, R);
+  miniReliefStats.camp = hits.length;
+  miniReliefStats.campWorn = worn;
+  ctx.canvas.dataset.camp = String(hits.length);
+}
+
+/** MAP-REAL-20: «🔧 N» at the foot of the disc while pieces within sight of the minimap need repair. */
+function drawRepairChip(ctx: CanvasRenderingContext2D, st: Game['state'], w: number, range: number): void {
+  const p = st.player.position;
+  const n = wornBuilds(st.builds ?? []).filter((b) => Math.hypot(b.x - p.x, b.z - p.z) <= range).length;
+  ctx.canvas.dataset.repair = String(n);
+  if (!n) return;
+  const text = `🔧 ${n}`;
+  ctx.save();
+  ctx.font = `800 ${Math.round(w * 0.075)}px system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(text).width;
+  const x = w / 2;
+  const y = w * 0.78;
+  const h = w * 0.1;
+  ctx.fillStyle = 'rgba(150,40,30,.88)';
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x - tw / 2 - 6, y - h / 2, tw + 12, h, h / 2);
+  else ctx.rect(x - tw / 2 - 6, y - h / 2, tw + 12, h);
+  ctx.fill();
+  ctx.fillStyle = '#fff3e0';
+  ctx.fillText(text, x, y + 0.5);
+  ctx.restore();
 }
 
 /**
