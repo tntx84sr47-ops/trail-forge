@@ -1964,5 +1964,5 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 **What slowed us / what we learned:** (1) the bug: on the short 2 m walk from the stand to the log, the "ease out of the last stop" and "ease into the next stop" blends did not chain, and the child jumped 0.3 m. Now the walk-in starts from the eased walk-out. (2) A coord PR worktree without the node_modules links failed its merge chain on tsc, because npx fetched TypeScript 6 and its baseUrl deprecation is an error. Every worktree, coord ones too, needs both links.
 **Proposals to reach the goal faster:**
 1. **A `scripts/wt.sh <dir> <branch>` helper** that creates a worktree from origin/main with both node_modules links. Then no lane can forget them, and coord PRs stop failing on a stray TypeScript.
-2. **Pin `typescript` in the root devDependencies' lockfile path for npx** (or call `node_modules/.bin/tsc` in scripts), so a missing link fails loudly instead of type-checking with another major version.
+2. **Call `node_modules/.bin/tsc` instead of `npx tsc` in check scripts and merge chains**, so a missing link fails loudly instead of type-checking with another major version.
 3. **Next (mine, NPC realism):** the child plays at the glade: while the parent sits on the log, it gets up, runs laps round the old giant inside the flower ring, then comes back to sit.
