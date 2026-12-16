@@ -5,8 +5,11 @@
  * 32 rays out to TARN.rim m), with the shore where the ground rises to that level. T1: corrie tarns, the water dark and
  * deep (the sky in it), a pale gravel and scree shore, boulders half in the water, a stony lip where it spills out.
  * Kept off the roads, the rivers, the villages, the camp, every keep circle and each other; at most TARN.cap a world.
+ * T2: the boggy margin on the flat side (sedge tussocks and cotton grass where the ground rises slowly from the water,
+ * none at the outlet) and a pair of ducks out on the bigger tarns.
  */
 import { hash01 } from './woodfloor-model.ts';
+import { partAt } from './woodcraft-model.ts';
 
 export interface TarnEnv {
   height(x: number, z: number): number;
@@ -205,4 +208,56 @@ export function tarns(env: TarnEnv, seed: number): Tarn[] {
     if (clearOf(env, t, out)) out.push(t);
   }
   return out;
+}
+
+/** T2: the boggy margin on a tarn's flat side: sedge tussocks and cotton grass where the ground rises slowly from the water. */
+export const BOG = {
+  /** A shore is boggy where the ground 4 m out rises at most this far over the water (m). */
+  flat: 0.6,
+  /** The band of the margin, from the water's edge (m; negative = standing in the shallows). */
+  band: [-0.5, 3.4] as readonly [number, number],
+  /** Plants per metre of fully flat shore. */
+  per: 3.2,
+  /** Share of the plants that are cotton grass. */
+  cotton: 0.35,
+  /** At most this many plants per tarn. */
+  cap: 110,
+  /** A pair of ducks on tarns at least this big (mean radius, m). */
+  duckR: 9,
+};
+
+export interface BogPlant { kind: 'tussock' | 'cotton'; x: number; z: number; s: number; yaw: number }
+
+/** T2: the margin's plants (world coordinates), none at the outlet's lip. */
+export function bogOf(env: TarnEnv, t: Tarn, seed: number): BogPlant[] {
+  const N = t.radii.length, out: BogPlant[] = [];
+  const k0 = Math.round(t.x * 7 + t.z * 13);
+  for (let i = 0; i < N && out.length < BOG.cap; i++) {
+    const a = (i / N) * Math.PI * 2;
+    if (Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) < 0.45) continue;
+    const r = t.radii[i]!;
+    const o = partAt(t, Math.sin(a) * (r + 4), Math.cos(a) * (r + 4));
+    const rise = env.height(o.x, o.z) - t.level;
+    if (rise > BOG.flat) continue;
+    const flat = 1 - Math.max(0, rise) / BOG.flat;
+    const n = Math.round(BOG.per * ((2 * Math.PI * r) / N) * flat);
+    for (let k = 0; k < n && out.length < BOG.cap; k++) {
+      const H = (q: number) => hash01(seed, k0 + i, k, 300 + q);
+      const aa = a + (H(0) - 0.5) * ((2 * Math.PI) / N);
+      const d = tarnShoreR(t, aa) + BOG.band[0] + (BOG.band[1] - BOG.band[0]) * H(1) ** 1.4;
+      const w = partAt(t, Math.sin(aa) * d, Math.cos(aa) * d);
+      const cotton = H(2) < BOG.cotton;
+      out.push({ kind: cotton ? 'cotton' : 'tussock', x: w.x, z: w.z, s: cotton ? 0.7 + 0.5 * H(3) : 0.45 + 0.45 * H(3), yaw: H(4) * Math.PI * 2 });
+    }
+  }
+  return out;
+}
+
+/** T2: a pair of ducks out on a bigger tarn (frame coordinates, inside half its radius toward the open water). */
+export function tarnDucksOf(t: Tarn, seed: number): { x: number; z: number; yaw: number }[] {
+  if (t.r < BOG.duckR) return [];
+  const k0 = Math.round(t.x * 3 + t.z * 5);
+  const a = hash01(seed, k0, 1, 410) * Math.PI * 2, d = t.r * (0.2 + 0.3 * hash01(seed, k0, 2, 411));
+  const x = Math.sin(a) * d, z = Math.cos(a) * d;
+  return [{ x, z, yaw: a }, { x: x + 1.2, z: z + 0.6, yaw: a + 0.4 }];
 }
