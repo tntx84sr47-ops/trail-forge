@@ -5854,6 +5854,9 @@ S-b523756	S-b523756	2026-12-16	WORLD	coord/HANDOFF.md:3578	MAP-REAL: the v1 fami
 S-aaf11b2	S-aaf11b2	2026-12-16	WORLD	coord/HANDOFF.md:3578	share the wear grid in a room (host merges the members' grids) so every phone shows the same lines
 S-f8bd847	S-f8bd847	2026-12-16	WORLD	coord/HANDOFF.md:3578	the grass blades / undergrowth could thin out on worn cells
 S-cfe9f4a	S-cfe9f4a	2026-12-16	WORLD	coord/HANDOFF.md:3578	snow (W87) could show the same lines as packed snow
+S-911cb89	S-911cb89	2026-12-16	WORLD	coord/HANDOFF.md:3579	ChatGPT/LEAD: other plant layers (region-forest saplings, reeds) can call applyTrodden(mat) / troddenAt(x, z)
+S-23302d2	S-23302d2	2026-12-16	WORLD	coord/HANDOFF.md:3579	the v2 road verges could use the same hook with the v2 ground bake
+S-965d175	S-965d175	2026-12-16	WORLD	coord/HANDOFF.md:3579	a plant on the edge could lean away from the path instead of only shrinking
 S-a3b2aaa	S-a3b2aaa	2026-12-15	WORLD	coord/HANDOFF.md:3574	map lane (MAP-REAL): window.__tfPaths.paths / v1Paths() gives the real v1 footpath polylines — draw them on the v1 family map instead of straight lines
 S-818b1d5	S-818b1d5	2026-12-15	WORLD	coord/HANDOFF.md:3574	signposts at the path forks (the v2 signposts model could take v1 path ends)
 S-aa33433	S-aa33433	2026-12-15	WORLD	coord/HANDOFF.md:3574	NPC villagers could walk the side paths between villages (a cheap lived-in feel)
@@ -5878,41 +5881,37 @@ S-b523756	S-b523756	2026-12-16	WORLD	coord/HANDOFF.md:3579	MAP-REAL: the v1 fami
 S-aaf11b2	S-aaf11b2	2026-12-16	WORLD	coord/HANDOFF.md:3579	share the wear grid in a room (host merges the members' grids) so every phone shows the same lines
 S-f8bd847	S-f8bd847	2026-12-16	WORLD	coord/HANDOFF.md:3579	the grass blades / undergrowth could thin out on worn cells
 S-cfe9f4a	S-cfe9f4a	2026-12-16	WORLD	coord/HANDOFF.md:3579	snow (W87) could show the same lines as packed snow
-S-1778db0	S-1778db0	2026-12-15	WORLD	coord/HANDOFF.md:3581	LIVEOPS/LEAD: an adult «walk there» (walkTo for adults behind a setting) would let the card offer «go repair»
-S-b1c61c0	S-b1c61c0	2026-12-15	WORLD	coord/HANDOFF.md:3581	ITEMS: the card could list the repair cost
-S-9159f2b	S-9159f2b	2026-12-15	WORLD	coord/HANDOFF.md:3581	a «needs repair» count chip on the minimap
-S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3581	rings for raid/decay damage too |
-S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3582	ITEMS: quicklime as a building material (mortar for stone walls)
-S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3582	Q3 dry-stone field walls
-S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3582	a cart track to the village (WORLD)
-S-0b8c5b3	S-0b8c5b3	2026-12-15	LIVEOPS	coord/HANDOFF.md:3584	a sheep fold (round walled pen) on the open meadow
-S-6198794	S-6198794	2026-12-15	LIVEOPS	coord/HANDOFF.md:3584	WORLD: let the player walk through the gates only (collision on the walls)
-S-9ae65c6	S-9ae65c6	2026-12-15	LIVEOPS	coord/HANDOFF.md:3584	ITEMS: «stone» from the heaps as a gather node
-S-2e3f823	S-2e3f823	2026-12-16	LIVEOPS	coord/HANDOFF.md:3586	COMBAT/mobs: let the village sheep graze in and round the folds
-S-32485af	S-32485af	2026-12-16	LIVEOPS	coord/HANDOFF.md:3586	a shepherd's hut by the fold
-S-38e8ffc	S-38e8ffc	2026-12-16	LIVEOPS	coord/HANDOFF.md:3586	a path worn from the fold's gate to the village (WORLD tracks)
-S-9793ed3	S-9793ed3	2026-12-16	WORLD	coord/HANDOFF.md:3587	LEAD: a shared merge-queue script in the repo (check main latest runs, not the merge sha)
-S-c1ded7d	S-c1ded7d	2026-12-16	WORLD	coord/HANDOFF.md:3587	MAP-REAL: draw v1Paths / v1Sights / wayfarer poses on the v1 family map
-S-6e77e0b	S-6e77e0b	2026-12-16	WORLD	coord/HANDOFF.md:3587	ITEMS: a waterskin the W108 springs fill
-S-a5134c6	S-a5134c6	2026-12-16	COMBAT	coord/HANDOFF.md:3589	the door dressing could react to a run (lit torches while someone is inside)
-S-c6c2d29	S-c6c2d29	2026-12-16	COMBAT	coord/HANDOFF.md:3589	a «resume from room N» button on the door card
-S-75140b3	S-75140b3	2026-12-16	COMBAT	coord/HANDOFF.md:3589	ChatGPT art lane: authored door props to replace the primitives
-S-b1c5d1f	S-b1c5d1f	2026-12-16	COMBAT	coord/HANDOFF.md:3589	the kid map could show ✓ doors as a sticker
-S-327fa86	S-327fa86	2026-12-16	COMBAT	coord/HANDOFF.md:3591	the kid lair label could show the calmer's colour dot
-S-9a08a6f	S-9a08a6f	2026-12-16	COMBAT	coord/HANDOFF.md:3591	a family «calm book» page listing every boss and who calmed it
-S-0c23cdc	S-0c23cdc	2026-12-16	COMBAT	coord/HANDOFF.md:3591	the paw clusters could match the species (hoof slots for deer / boar)
-S-f85d8f8	S-f85d8f8	2026-12-16	COMBAT	coord/HANDOFF.md:3591	put arena records on the wire (LEAD/COMBAT) so guests see the same card
-S-82f7a1e	S-82f7a1e	2026-12-16	COMBAT	coord/HANDOFF.md:3595	a short e2e motion check (3 frames diffed) for flames
-S-17c7aea	S-17c7aea	2026-12-16	COMBAT	coord/HANDOFF.md:3595	the torch could also crackle with an existing fire sound when close (no new sound)
-S-da9bfe9	S-da9bfe9	2026-12-16	COMBAT	coord/HANDOFF.md:3595	kid-map prints could fade with age like the 3D marks
-S-327fa86	S-327fa86	2026-12-16	COMBAT	coord/HANDOFF.md:3592	the kid lair label could show the calmer's colour dot
-S-9a08a6f	S-9a08a6f	2026-12-16	COMBAT	coord/HANDOFF.md:3592	a family «calm book» page listing every boss and who calmed it
-S-0c23cdc	S-0c23cdc	2026-12-16	COMBAT	coord/HANDOFF.md:3592	the paw clusters could match the species (hoof slots for deer / boar)
-S-f85d8f8	S-f85d8f8	2026-12-16	COMBAT	coord/HANDOFF.md:3592	put arena records on the wire (LEAD/COMBAT) so guests see the same card
-S-82f7a1e	S-82f7a1e	2026-12-16	COMBAT	coord/HANDOFF.md:3596	a short e2e motion check (3 frames diffed) for flames
-S-17c7aea	S-17c7aea	2026-12-16	COMBAT	coord/HANDOFF.md:3596	the torch could also crackle with an existing fire sound when close (no new sound)
-S-da9bfe9	S-da9bfe9	2026-12-16	COMBAT	coord/HANDOFF.md:3596	kid-map prints could fade with age like the 3D marks
-S-3028fcd	S-3028fcd	2026-12-16	WORLD	coord/HANDOFF.md:3597	tap the 🔧 chip → open the map at ×8 on the worn piece
-S-c3b206f	S-c3b206f	2026-12-16	WORLD	coord/HANDOFF.md:3597	LEAD/hud owner: the minimap range could shrink to ~90 m at home so the camp reads piece by piece
-S-f2d8739	S-f2d8739	2026-12-16	WORLD	coord/HANDOFF.md:3597	ITEMS: the chip could turn green when you carry enough material to fix all
-S-a1b607d	S-a1b607d	2026-12-16	WORLD	coord/HANDOFF.md:3597	the same chip for village storage needing repair (NPC villages follow player rules) |
+S-911cb89	S-911cb89	2026-12-16	WORLD	coord/HANDOFF.md:3580	ChatGPT/LEAD: other plant layers (region-forest saplings, reeds) can call applyTrodden(mat) / troddenAt(x, z)
+S-23302d2	S-23302d2	2026-12-16	WORLD	coord/HANDOFF.md:3580	the v2 road verges could use the same hook with the v2 ground bake
+S-965d175	S-965d175	2026-12-16	WORLD	coord/HANDOFF.md:3580	a plant on the edge could lean away from the path instead of only shrinking
+S-1778db0	S-1778db0	2026-12-15	WORLD	coord/HANDOFF.md:3582	LIVEOPS/LEAD: an adult «walk there» (walkTo for adults behind a setting) would let the card offer «go repair»
+S-b1c61c0	S-b1c61c0	2026-12-15	WORLD	coord/HANDOFF.md:3582	ITEMS: the card could list the repair cost
+S-9159f2b	S-9159f2b	2026-12-15	WORLD	coord/HANDOFF.md:3582	a «needs repair» count chip on the minimap
+S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3582	rings for raid/decay damage too |
+S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3583	ITEMS: quicklime as a building material (mortar for stone walls)
+S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3583	Q3 dry-stone field walls
+S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3583	a cart track to the village (WORLD)
+S-0b8c5b3	S-0b8c5b3	2026-12-15	LIVEOPS	coord/HANDOFF.md:3585	a sheep fold (round walled pen) on the open meadow
+S-6198794	S-6198794	2026-12-15	LIVEOPS	coord/HANDOFF.md:3585	WORLD: let the player walk through the gates only (collision on the walls)
+S-9ae65c6	S-9ae65c6	2026-12-15	LIVEOPS	coord/HANDOFF.md:3585	ITEMS: «stone» from the heaps as a gather node
+S-2e3f823	S-2e3f823	2026-12-16	LIVEOPS	coord/HANDOFF.md:3587	COMBAT/mobs: let the village sheep graze in and round the folds
+S-32485af	S-32485af	2026-12-16	LIVEOPS	coord/HANDOFF.md:3587	a shepherd's hut by the fold
+S-38e8ffc	S-38e8ffc	2026-12-16	LIVEOPS	coord/HANDOFF.md:3587	a path worn from the fold's gate to the village (WORLD tracks)
+S-9793ed3	S-9793ed3	2026-12-16	WORLD	coord/HANDOFF.md:3588	LEAD: a shared merge-queue script in the repo (check main latest runs, not the merge sha)
+S-c1ded7d	S-c1ded7d	2026-12-16	WORLD	coord/HANDOFF.md:3588	MAP-REAL: draw v1Paths / v1Sights / wayfarer poses on the v1 family map
+S-6e77e0b	S-6e77e0b	2026-12-16	WORLD	coord/HANDOFF.md:3588	ITEMS: a waterskin the W108 springs fill
+S-a5134c6	S-a5134c6	2026-12-16	COMBAT	coord/HANDOFF.md:3590	the door dressing could react to a run (lit torches while someone is inside)
+S-c6c2d29	S-c6c2d29	2026-12-16	COMBAT	coord/HANDOFF.md:3590	a «resume from room N» button on the door card
+S-75140b3	S-75140b3	2026-12-16	COMBAT	coord/HANDOFF.md:3590	ChatGPT art lane: authored door props to replace the primitives
+S-b1c5d1f	S-b1c5d1f	2026-12-16	COMBAT	coord/HANDOFF.md:3590	the kid map could show ✓ doors as a sticker
+S-327fa86	S-327fa86	2026-12-16	COMBAT	coord/HANDOFF.md:3593	the kid lair label could show the calmer's colour dot
+S-9a08a6f	S-9a08a6f	2026-12-16	COMBAT	coord/HANDOFF.md:3593	a family «calm book» page listing every boss and who calmed it
+S-0c23cdc	S-0c23cdc	2026-12-16	COMBAT	coord/HANDOFF.md:3593	the paw clusters could match the species (hoof slots for deer / boar)
+S-f85d8f8	S-f85d8f8	2026-12-16	COMBAT	coord/HANDOFF.md:3593	put arena records on the wire (LEAD/COMBAT) so guests see the same card
+S-82f7a1e	S-82f7a1e	2026-12-16	COMBAT	coord/HANDOFF.md:3597	a short e2e motion check (3 frames diffed) for flames
+S-17c7aea	S-17c7aea	2026-12-16	COMBAT	coord/HANDOFF.md:3597	the torch could also crackle with an existing fire sound when close (no new sound)
+S-da9bfe9	S-da9bfe9	2026-12-16	COMBAT	coord/HANDOFF.md:3597	kid-map prints could fade with age like the 3D marks
+S-3028fcd	S-3028fcd	2026-12-16	WORLD	coord/HANDOFF.md:3598	tap the 🔧 chip → open the map at ×8 on the worn piece
+S-c3b206f	S-c3b206f	2026-12-16	WORLD	coord/HANDOFF.md:3598	LEAD/hud owner: the minimap range could shrink to ~90 m at home so the camp reads piece by piece
+S-f2d8739	S-f2d8739	2026-12-16	WORLD	coord/HANDOFF.md:3598	ITEMS: the chip could turn green when you carry enough material to fix all
+S-a1b607d	S-a1b607d	2026-12-16	WORLD	coord/HANDOFF.md:3598	the same chip for village storage needing repair (NPC villages follow player rules) |

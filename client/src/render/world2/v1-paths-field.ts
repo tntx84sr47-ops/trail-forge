@@ -11,7 +11,11 @@ import { PATH_FIELD, bakePathField, sampleField, type PathField } from './v1-pat
 
 export interface V1PathFieldGpu { tex: THREE.DataTexture; rect: THREE.Vector4; span: number; lo: number; field: PathField; paths: V1Path[] }
 
+/** W111: the last field built for the drawn v1 ground (plant layers read it too: render/world2/trodden.ts). */
+export let currentPathField: V1PathFieldGpu | null = null;
+
 export function v1PathField(game: Game): V1PathFieldGpu | null {
+  currentPathField = null;
   const st = game.state;
   const stats = { paths: 0, metres: 0, texels: 0, ms: 0, list: [] as { id: string; m: number; a: [number, number]; b: [number, number] }[] };
   const qa = { stats, field: null as PathField | null, at: (_x: number, _z: number): number => PATH_FIELD.hi, paths: [] as V1Path[] };
@@ -36,5 +40,6 @@ export function v1PathField(game: Game): V1PathFieldGpu | null {
   qa.field = field;
   qa.paths = paths;
   qa.at = (x, z) => sampleField(field, x, z);
-  return { tex, rect, span: PATH_FIELD.lo + PATH_FIELD.hi, lo: PATH_FIELD.lo, field, paths };
+  currentPathField = { tex, rect, span: PATH_FIELD.lo + PATH_FIELD.hi, lo: PATH_FIELD.lo, field, paths };
+  return currentPathField;
 }

@@ -21,6 +21,7 @@ import { wantExtraTerrainNormals } from './terrain-normals.ts';
 import { v1PathField } from './world2/v1-paths-field'; // W106 V1-FOOTPATHS
 import { desireTexture } from './world2/desire-lines'; // W110 DESIRE-LINES
 import { DESIRE } from '@shared/world/desire-lines.ts';
+import { applyTrodden } from './world2/trodden'; // W111 TRODDEN-GROUND
 
 const SIZE = 1600;
 const SIZE_V2 = 2200;
@@ -768,6 +769,7 @@ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
     roughness: 1,
   });
   applyWind(mat, { height: 0.55, amp: 0.4, grass: true });
+  if (game.state.worldV !== 2) applyTrodden(mat); // W111: no blades on the footpaths and desire lines (v1)
   const mesh = new THREE.InstancedMesh(blade, mat, count);
   const dummy = new THREE.Object3D();
   const camp = game.state.camp;
@@ -1087,6 +1089,7 @@ export function createUndergrowth(game: Game, quality: 'low' | 'medium' | 'high'
   const fernMat = new THREE.MeshStandardMaterial({ color: detailedPlants ? 0xffffff : 0x3a7038, vertexColors: detailedPlants, side: detailedPlants ? THREE.DoubleSide : THREE.FrontSide, roughness: 1, flatShading: true });
   applyWind(fernMat, { height: 0.48, amp: 0.2 });
   if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('gfx') !== '0' /* ==== LEAD ==== owner 2026-12-10 "integrate everything ChatGPT made": ON by default, ?gfx=0 restores the legacy spheres/cones */) for (const mat of [bushMat, fernMat]) applyCoverFade(mat, 'undergrowth');
+  if (game.state.worldV !== 2) for (const m of [bushMat, fernMat, flowerMat]) applyTrodden(m); // W111: trodden ground stays bare (v1)
   const ferns = new THREE.InstancedMesh(fernGeo, fernMat, fernN);
   const dummy = new THREE.Object3D();
 

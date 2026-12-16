@@ -42,6 +42,7 @@ import { HabitatArtView } from './gfx/habitat-art-view';
 import type { HabitatQuality, HabitatRegion, HabitatSample } from './gfx/habitat-art-data.mjs';
 import { regionAt } from '@shared/world2-spawn.ts';
 import { roadsideCtx } from './world2/roadside-mesh';
+import { troddenAt } from './world2/trodden'; // ==== WORLD ==== W111
 
 /** ?habitat=0 off. Region plants (bunchgrass, wildflowers, ferns, saplings, sedge, cattails, reeds, scrub, dune grass, lily pads; gfx/habitat-art-*.ts) scattered by
  *  region around the hero, rebuilt when the hero has moved 24 m or the quality changes. Visual only, no shadows, none on Low / battery saver. */
@@ -72,7 +73,7 @@ export class HabitatLive {
     const sample = (x: number, z: number): HabitatSample => {
       const y = game.heightAt(x, z);
       const slope = Math.hypot(game.heightAt(x + 1.5, z) - y, game.heightAt(x, z + 1.5) - y) / 1.5;
-      return { y, waterY, slope, blocked: false };
+      return { y, waterY, slope, blocked: troddenAt(x, z) > 0.5 }; // ==== WORLD ==== W111 no tufts on v1 footpaths / desire lines
     };
     const r = regionAt(p.x, p.z);
     const region: HabitatRegion = r === 'wild' ? 'meadow' : r;
