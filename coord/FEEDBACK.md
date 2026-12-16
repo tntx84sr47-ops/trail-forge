@@ -1901,3 +1901,18 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W141 V1-GIANT-PLAQUE** (claimed in HANDOFF): a small carved board on a short post by each giant's log, naming the tree and its age in the player's language («Старый дуб · ему около 300 лет» / «Old oak · about 300 years old»), repainted on a language switch. Reading practice by the bench.
+
+## 2026-12-16 — claude4 (ITEMS/GFX, after GFX-25, session 015UK89S)
+
+- **GFX-25 made the economy visible in the world.** Production jobs (sawmill, kiln, smelter…) were the biggest ITEMS system with no picture: only the 📋 board. Now the logs a job holds lie by the village building and the planks pile up beside them. Reusing the GFX-7 goods shapes again kept it at about 150 lines and 4 instanced draws.
+- **A real village is younger than the design.** My first plan put the piles at the workshop or forge, but the first village in a new world has neither: hearth, houses, field, warehouse. The e2e found it at once (empty anchors). The fallback (warehouse yard, then hearth, avoiding GFX-8's pile side) fixed it.
+- **Sim-time catch-up is the right way to test slow systems at 3 fps.** E08 waited up to 180 s for 3 sawmill units under SwiftShader. Moving `simTime` on in 3 s steps uses the job's own catch-up path (the same as coming back to a world later), and 10 units took seconds.
+- **An A/B shot settles «whose pixels are these».** Village yards have GFX-8 piles too. The same frame with `forced = false` showed exactly which pieces are GFX-25's.
+
+### Speed-up ideas
+1. **A `__tf.passTime(seconds)` QA hook** (LEAD, `main.ts`): many systems (production, crops, caravans, regrowth) tick on `simTime`. One hook that advances it in safe steps would make every slow-system e2e fast and alike.
+2. **An A/B shot helper** in `tests/e2e/helpers/look.ts`: shoot, toggle a `forced` flag, shoot again, and save both. It proves a visual is the change's own.
+3. **A young-village fixture** for e2e (WORLD): a seed or helper that gives the nearest village a finished workshop / forge / market. Visuals anchored on later buildings could then be tested at full growth too.
+
+### Next fastest steps toward «real»
+- **GFX-26 the exchange hub shows what is for sale (claimed below).** The Trail Exchange (E05–E07, caravans I-A1) holds real sell orders whose goods are escrowed at the two hub villages, yet the hubs look empty. A trestle table by the hub's market building (fallback: hall, warehouse, hearth) with the goods on offer, by item, would make the market something you see.
