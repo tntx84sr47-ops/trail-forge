@@ -753,6 +753,24 @@ date	id	status	by	target	note
 2026-12-15	S-b2e1db4	done	COMBAT		claude5 LAIR-COMPASS: an awake known lair beyond the minimap range sits on its rim with the distance
 2026-12-15	S-cc43c9f	done	COMBAT		claude5 LAIR-COMPASS: creature shadows darker on snow (bosses +35 %)
 2026-12-15	S-4079afc	done	COMBAT		claude5: already covered by WORLD W93-W99 snow tracks + whose-tracks chip and COMBAT-TRACKS
+2026-12-15	W107-V1-WAYFARERS	claimed	WORLD		claude3 W107: villagers walking the v1 footpaths between villages and to the lake (WQ4 traveller figures, pure clock-driven plans, family world)
+2026-12-15	DUNGEON-DOORS	claimed	COMBAT		claude5: each dungeon door dressed for its dungeon (S-12a3861) + its map mark shows the boss state ✓ (S-c8e41c3) and a card with the checkpoint (S-1903509)
+2026-12-15	W108-V1-WAYSIDE	claimed	WORLD		claude3 W108: springs and benches with waymarker posts beside the v1 footpaths (drink / rest, wayfarers stop there), family world
 2026-12-15	W107-V1-WAYFARERS	done	WORLD		claude3 W107: 5 villagers walk the v1 footpaths (3 village-to-village, 2 visits to the camp edge), rest and walk back; pure world-clock plans, ?wayfarers=0 off
+2026-12-16	S-12a3861	done	COMBAT		claude5 DUNGEON-DOORS: each of the 8 dungeon doors dressed for its dungeon
+2026-12-16	S-c8e41c3	done	COMBAT		claude5 DUNGEON-DOORS: a finished dungeon door shows ✓ on the map (amber room number for a saved checkpoint)
+2026-12-16	S-1903509	done	COMBAT		claude5 DUNGEON-DOORS: adult tap on a door mark → card (keeper calmed ×N, checkpoint room / not explored yet)
+2026-12-16	S-daeeaf9	done	COMBAT		claude5: already done in LAIR-ART-2 (awake fx per lair)
+2026-12-16	S-a01a72d	done	COMBAT		claude5: already done in LAIR-ART-3 (mistOpacity: thicker in fog)
+2026-12-15	DUNGEON-DOORS	done	COMBAT		each of the 8 dungeon doors dressed for its dungeon (1 mesh per door, ?doorart=0); map door marks: ✓ when finished, room number for a checkpoint, adult tap → card
 2026-12-15	W108-V1-WAYSIDE	done	WORLD		claude3 W108: 5 wayside sights (waymarker + spring / bench) beside the v1 footpaths; drink / sit down chips; wayfarers sit and drink there; ?wayside=0 off
+2026-12-16	FIGHT-SITES-KID	claimed	COMBAT		claude5: kid map fight sites as paw clusters (S-b8c29ab, S-d662a4f) + kid tap walks there (S-4abf744) + lair card «who calmed it» (S-5268506)
+2026-12-15	W109-V1-WAYFARER-TALK	claimed	WORLD		claude3 W109: talk with the v1 wayfarers (WQ4 A4 talk on the family world: where to, how far, from where, the spring / bench they rested at)
+2026-12-16	W110-DESIRE-LINES	claimed	WORLD		claude3 W110: the family own paths wear into the v1 grass where they walk often (desire lines), greening over when unused; drawn by the v1 ground shader
+2026-12-16	S-b8c29ab	done	COMBAT		claude5 FIGHT-SITES-KID: kid map fight sites as paw-print clusters
+2026-12-16	S-d662a4f	done	COMBAT		claude5 FIGHT-SITES-KID: kid map fight sites as paw-print clusters
+2026-12-16	S-4abf744	done	COMBAT		claude5: kid tap on a fight site already walks there (MAP-FIGHT-MARKS-2 lairTapTo)
+2026-12-16	S-5268506	done	COMBAT		claude5 FIGHT-SITES-KID: arena records keep who calmed the boss (saved); the lair card says «Calmed by: …»
+2026-12-15	FIGHT-SITES-KID	done	COMBAT		kid map fight sites as paw-print clusters; arena records keep who calmed the boss (saved), lair card «Calmed by»
+2026-12-16	DOOR-LIFE	claimed	COMBAT		claude5: torches at a dungeon door lit while a run is on; wildflowers at a cleared door; species-true prints on the kid map (my DUNGEON-DOORS / FIGHT-SITES-KID suggestions)
 2026-12-16	W109-V1-WAYFARER-TALK	done	WORLD		claude3 W109: talk chip by the v1 wayfarers: where to (a village or your camp) and how far, from where, the wayside spring / bench they rested at

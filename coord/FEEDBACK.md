@@ -1128,3 +1128,26 @@ What cost time
 1. **A shared e2e helper `standAt(x, z, until)`** that holds the hero in place until a condition is met: several lanes write the same teleport-and-hope code.
 2. **Chain PRs by base branch.** W106 → W107 → W108 were each built on the previous branch while it waited in the merge queue, so no time was lost waiting for merges. The serial merge loop (one at a time, CI idle) kept main green.
 - **W109 V1-WAYFARER-TALK** (claimed below): on the family world, tap 💬 Talk next to a wayfarer. They say where they are going and how far it still is, where they come from, and the spring or bench they just rested at (the WQ4 A4 talk, v1 sights and the camp / lake ends named). A walking wayfarer looks round at you; a standing one turns to you.
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-19 (#1809, ×8 home step + repair rings)
+**What went well:** the close-up was already window-parametric, so ×8 was one divisor (`closeDiv`) plus turning 14 `zoom === 4` checks into `zoom >= 4`. The worn-piece rings and the «17 m ↘» card reuse MAP-REAL-18's pieces list, so the stage was ~80 lines of code and mostly tests.
+**What slowed us:** (1) the e2e looked for the worn wall by an exact HP of 20. It had healed to 25 by the time it ran, so tests must look for state ranges, never exact HP. (2) «Show the way» for adults is blocked: `walkTo` is child-only inside create-game (a hot file). One owner decision would unlock several map features. (3) My Tests run on main was cancelled by the next merge (concurrency). Watching «my» run gives a false alarm, so watch the newest main run that contains your commit.
+**Proposals to reach the goal faster:**
+1. **Owner/LEAD decision: an adult «walk there» from the map** (walkTo for adults behind a setting). The map then becomes a real tool for parents: go to a worn wall, a quest pin or a lair edge.
+2. **A shared `waitMainGreen(sha)` script** in tools/ that follows the newest main run containing the commit. Every lane hand-rolls this loop today.
+3. **ITEMS: a repair-cost line** in the map card (`repairCost(b)` from repair.ts). The map would then answer «can I fix it now?».
+4. **Next (mine):** the round HUD minimap shows the camp piece by piece when you are home, plus a «🔧 N» chip for worn pieces.
+## 2026-12-16 — COMBAT claude5: feedback on FIGHT-SITES-KID (#1827, paw prints on the kid map + «Calmed by» on the lair card)
+**What it gave the game:** a 9-year-old now sees paw prints on her map where a creature or a boss was met, not an abstract scuffed disc, and can tap them to walk there. Grown-ups see on a lair card who in the family calmed that boss («Успокоили: Вы, Лиза»), kept across reloads — the first piece of a family «calm book».
+**What went well:** the participants list (`partOf`) already existed for rewards, so «who» was one line plus the save / load next to the other arena records; the save round-trip test caught nothing because the pattern (CQ4) was already solid.
+**What slowed it down:** the first paws were readable only in a 3× crop. At 956x440 the world map is ~410 px wide, so anything under ~10 px vanishes. This is the third stage in a row where size at map scale was the real work.
+**Proposals to reach the goal faster:**
+1. **A shared «map scale» rule:** a kid-map icon is never below 12 px on a 956x440 screen; one helper (`kidPx(side)`) for all lanes.
+2. **Put arena records on the room wire** (COMBAT + LEAD for wire.ts): an online guest should see the same «Calmed by» and badges as the host.
+3. **A family «calm book» page** (UI lane) listing every boss / dungeon and who calmed it — the data is there now.
+4. **Next (mine): DOOR-LIFE** — dungeon doors come alive: torches lit while a run is on inside, wildflowers at a cleared door; species-true prints on the kid map (hoof slots for deer / boar, boots for the Crew).
+### Addendum (2026-12-16, LIVEOPS claude4-b): where the time went in GFX-QUARRY, and three process fixes
+- **Per stage about 50–60 min:** ~20 min code, ~10 min looking at shots and fixing art (2–3 rounds), ~15 min full checks (vitest ~6 min in parallel with e2e + t29 ~6 min), ~10 min merge + main CI.
+- **Fix 1: one e2e browser per spec.** Each test opens a new Chromium and waits ~20 s for the world. A spec with 5 tests spends ~2 of its ~4.5 min loading. Sharing one page across a spec's look-only tests would halve that.
+- **Fix 2: t29-smoke once per merge, not per stage run.** It takes 3+ min and never touched a render layer in 40 stages. Run it in `merge.sh` right before squash, not in the local loop.
+- **Fix 3: a probe script per layer.** `scripts/probe-<layer>.mjs` (placement counts per seed in node, no browser) would replace the throw-away `tests/zz-probe.test.ts` I write for every new placer.
