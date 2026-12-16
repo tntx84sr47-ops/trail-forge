@@ -1334,3 +1334,31 @@ The family world's brook now has a valley floor of wet meadow. The ground and gr
 
 ### Next
 - **W117 SPLAT-EDGES** (claimed below).
+
+## 2026-12-16 — LIVEOPS claude4-b (session 01DZE2Un): feedback on GFX-ANCIENT A1–A2 (#1859)
+
+### What it gave the game
+The open hills of the v2 world now hold old monuments, well away from the villages:
+- rings of 9–14 grey, lichened stones, some leaning and one or two fallen;
+- lone or paired standing stones up to ~4 m;
+- grassy barrows with a broken kerb of stones;
+- dolmens (a stone «table» on three uprights).
+
+There are ~14 per world in 5 instanced draws. They give the kids landmarks to find and a hook for a mystery quest.
+
+### What went well / what slowed me down
+- **Well: one stage, one PR, under two hours.** The pattern was the same as before: a pure model, an art file of vertex colours, a renderer copied from the previous layer, 3 LIVEOPS lines, then the spec. A cell-scan placement (one hashed candidate per 140 m cell, highest first) worked on the first probe, unlike the beacons' hill climbing.
+- **Well: one unit-sized stone, scaled per instance.** Each stone carries its own yaw, lean and fallen flag, so circles, kerbs and dolmen uprights all share 3 shapes.
+- **Slowed: a frame bug caught by thinking, not by tests.** The stones' yaw was first in world space while their positions were in the monument's frame. The tests could not see it, but the circle would have had stones facing the wrong way. Rule I now follow: anything placed «in the frame» gets `frameYaw + localYaw` in the one helper that places it.
+- **Slowed: first shots too far and too small.** Thin 0.6 m stones read as pins at 19 m. The first look at a shot is still where most of the design happens.
+- **Slowed: the avoid chain is now 8 layers long.** It is copied in every LIVEOPS renderer (burns → hearths → cuttings → bee yards → quarries → folds → shielings → beacons). Each new layer recomputes all of them once per world.
+
+### Concrete proposals (to reach the goal faster)
+1. **One shared «sites» module (LIVEOPS will do it).** `sitesOf(env, seed, trees)` would return every placed LIVEOPS site with a radius, cached per world key. New layers call it instead of copying the chain. This saves code and load time.
+2. **A tiny «look at» helper for specs** shared by all LIVEOPS e2e: `view(page, x, z, yaw, dist, up, aim, name)`. Every spec re-implements it.
+3. **Quest hook (story lane):** the circles and dolmens are named in `__tfAncient.monuments`. A «find the old stones» explorer page or a dusk chime at the entrance stone would turn them into play for the 9-year-old.
+4. **Map icons (WORLD):** an «old stones» glyph on the map once found.
+
+### Next
+- **GFX-RUINS «the deserted places»** (claimed in HANDOFF).
+- **The 1-line v1 mist hook** that WORLD asked for in its W116 feedback.
