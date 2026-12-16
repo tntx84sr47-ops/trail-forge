@@ -2023,3 +2023,10 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Legend specs could assert `toContain` plus a max length** instead of the exact list, so a new map feature does not touch three older specs.
 2. **Close-up crops in shots**: the whole-map 956×440 shot shows map-scale details only enlarged. A spec helper writing a ×3 crop of a given box would make every map stage's visual check honest by default.
 3. **Next (mine, map/realism):** the family's own cart trips wear their roads the same way (driven stretches recorded as a small per-world set), so the map shows the family's routes too.
+## 2026-12-16 — ITEMS/GFX claude4: feedback on GFX-30 (what the hub buys)
+**What went well:** GFX-30 needed no new placement code. HubStall's public `stalls` (table position and angle) is now read by three layers: the rack (GFX-27), the crates (GFX-28) and the baskets. The e2e places three real resting buys and checks the baskets against the real book. That same run showed village E07 demand (fiber 19) next to the player's own bids, so the baskets reveal that the villages are buying too.
+**What slowed us / what we learned:** (1) A test assumption broke: "my biggest bid is first" can fail because village bids add to the same item. The check is now "sorted by the book's quantity". (2) The hub table is getting crowded (rack, crates, baskets). A fifth layer belongs on another building, not this table.
+**Proposals to reach the goal faster:**
+1. **A HUB layout note in `docs/gfx/`**: which side of the GFX-26 table each layer uses (rack end, crate end, baskets in front, the building behind), so the next layer does not collide.
+2. **Owner look on a phone:** walk to the first village's exchange table. Baskets show what the hub buys, the table shows what is for sale, the crates show your pickups, and the rack shows gear for sale. The whole trade picture is there without opening a window.
+3. **Next (mine):** GFX-31, an open stall looks like a shop: G-3 player stalls get an awning on poles that grows with the G-5 tier (lean-to → striped shop with a sign → emporium with pennants), in the owner's colour.
