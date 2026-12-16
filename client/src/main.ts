@@ -186,6 +186,7 @@ import { QuarryLayer } from './render/quarry.ts'; // ==== LIVEOPS ==== GFX-QUARR
 import { Riverworks } from './render/riverworks.ts'; // ==== LIVEOPS ==== GFX-RIVERWORKS
 import { Shielings } from './render/shielings.ts'; // ==== LIVEOPS ==== GFX-SHIELINGS
 import { Haymaking } from './render/haymaking.ts'; // ==== LIVEOPS ==== GFX-HAYMAKING
+import { Beacons } from './render/beacons.ts'; // ==== LIVEOPS ==== GFX-BEACONS
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
@@ -568,6 +569,7 @@ const quarry = new QuarryLayer(scene, location.search); // ==== LIVEOPS ==== GFX
 const riverworks = new Riverworks(scene, location.search); // ==== LIVEOPS ==== GFX-RIVERWORKS: watermills on the rivers; ?riverworks=0 off
 const shielings = new Shielings(scene, location.search); // ==== LIVEOPS ==== GFX-SHIELINGS: summer huts on the high pastures; ?shielings=0 off
 const haymaking = new Haymaking(scene, location.search); // ==== LIVEOPS ==== GFX-HAYMAKING: hay meadows by the villages; ?haymaking=0 off
+const beacons = new Beacons(scene, location.search); // ==== LIVEOPS ==== GFX-BEACONS: hill beacons above the villages; ?beacons=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1833,6 +1835,7 @@ function frame(now: number) {
   riverworks.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-RIVERWORKS
   shielings.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHIELINGS
   haymaking.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-HAYMAKING
+  beacons.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-BEACONS
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {
