@@ -4,8 +4,10 @@
  * dry-stone hut with a turf roof, its door looking down the slope, a stack of peats by the door, a little round stone
  * pen beside (GFX-QUARRY's wall pieces); most are lived in for the summer and their smoke hole smokes (the campfire's
  * smoke, one draw each). Built once per world (and when the standing trees change), clear of the woodcraft and quarry
- * sites and the fire scars; drawn within SHIELING.reach[quality]: 3 instanced draws. None on Low or battery saver;
- * ?shielings=0 off.
+ * sites and the fire scars; drawn within SHIELING.reach[quality]: 3 instanced draws. S2: one or two peat cuttings
+ * round each shieling — a straight bank of dark peat cut back into the flat moss, the wet floor in front with peats
+ * spread to dry, rickles of peats stacked on the ground behind (2 draws). S3: a line of small waymark cairns from each
+ * village up to its shieling (1 draw, within CAIRN.reach). None on Low or battery saver; ?shielings=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
@@ -15,12 +17,15 @@ import { beeYards, cuttings, hearths, partAt, type WoodEnv } from './woodcraft-m
 import { woodEnv } from './woodcraft-env.ts';
 import { folds, quarries } from './quarry-model.ts';
 import { wallPieceGeometry } from './quarry-art.ts';
-import { SHIELING, penPieces, shielings, shielingsOn, type Shieling } from './shielings-model.ts';
-import { peatStackGeometry, shielingHutGeometry } from './shielings-art.ts';
+import { CAIRN, PEAT, SHIELING, cairns, peatBanks, penPieces, rickles, shielings, shielingsOn, type Cairn, type PeatBank, type Shieling } from './shielings-model.ts';
+import { BANK_L, cairnGeometry, peatBankGeometry, peatStackGeometry, rickleGeometry, shielingHutGeometry } from './shielings-art.ts';
 import { createSmokeFx } from './campfire-fx.ts';
 
 const CAP = 12;
 const PEN_CAP = 12 * 12;
+const BANK_CAP = 32;
+const RICKLE_CAP = 256;
+const CAIRN_CAP = 160;
 const MOVE_M = 10;
 const SMOKE_SCALE = 1.2;
 const SMOKE_ALPHA = 1.6;
@@ -32,13 +37,20 @@ export class Shielings {
   readonly info = {
     on: true, reach: 0, hidden: false, trees: 0,
     shielings: [] as Shieling[],
-    shown: { huts: 0, peat: 0, pens: 0, smoke: 0 },
+    /** S2: the peat cuttings round the shielings. */
+    banks: [] as PeatBank[],
+    /** S3: the waymark cairns from the villages up to their shielings. */
+    cairns: [] as Cairn[],
+    shown: { huts: 0, peat: 0, pens: 0, smoke: 0, banks: 0, rickles: 0, cairns: 0 },
   };
   private readonly root = new THREE.Group();
   private readonly hut: THREE.InstancedMesh;
   private readonly peat: THREE.InstancedMesh;
   private readonly pen: THREE.InstancedMesh;
   private readonly smokes: THREE.Points[] = [];
+  private readonly bank: THREE.InstancedMesh;
+  private readonly rickle: THREE.InstancedMesh;
+  private readonly cairn: THREE.InstancedMesh;
   private env: WoodEnv | null = null;
   private trees: TreeIndex | null = null;
   private treeSrc: { mesh: THREE.Object3D | null; count: number } = { mesh: null, count: -1 };
@@ -58,8 +70,11 @@ export class Shielings {
     this.hut = new THREE.InstancedMesh(shielingHutGeometry(), solid, CAP);
     this.peat = new THREE.InstancedMesh(peatStackGeometry(), solid, CAP);
     this.pen = new THREE.InstancedMesh(wallPieceGeometry(), solid, PEN_CAP);
+    this.bank = new THREE.InstancedMesh(peatBankGeometry(), solid, BANK_CAP);
+    this.rickle = new THREE.InstancedMesh(rickleGeometry(), solid, RICKLE_CAP);
+    this.cairn = new THREE.InstancedMesh(cairnGeometry(), solid, CAIRN_CAP);
     this.hut.name = 'tf-shieling-hut';
-    for (const m of [this.hut, this.peat, this.pen]) {
+    for (const m of [this.hut, this.peat, this.pen, this.bank, this.rickle, this.cairn]) {
       m.count = 0;
       m.frustumCulled = false;
       m.raycast = () => undefined;
@@ -95,14 +110,69 @@ export class Shielings {
       const fs = folds(this.env, this.seed, this.trees, [...scars, ...sites, ...qs.map((q) => ({ x: q.x, z: q.z, r: 22 }))]);
       this.list = shielings(this.env, this.seed, this.trees, [...scars, ...sites, ...qs.map((q) => ({ x: q.x, z: q.z, r: 22 })), ...fs.map((f) => ({ x: f.x, z: f.z, r: 10 }))]);
       this.info.shielings = this.list;
+      this.info.banks = peatBanks(this.env, this.seed, this.list, this.trees);
+      this.info.cairns = cairns(this.env, this.list, this.trees);
     }
-    const reach = this.list && !st.batterySaver && !this.info.hidden ? SHIELING.reach[st.quality] ?? 0 : 0;
+    const reach = this.list && !st.batterySaver && !this.info.hidden ? Math.max(SHIELING.reach[st.quality] ?? 0, CAIRN.reach[st.quality] ?? 0) : 0;
     this.info.reach = reach;
     this.root.visible = reach > 0;
     if (!reach) return;
     if (reach === this.last.reach && Math.hypot(cam.x - this.last.x, cam.z - this.last.z) < MOVE_M) return;
     this.last = { x: cam.x, z: cam.z, reach };
-    this.refill(game, cam, reach);
+    this.refill(game, cam, SHIELING.reach[st.quality] ?? 0);
+    this.refillMoor(game, cam, SHIELING.reach[st.quality] ?? 0, CAIRN.reach[st.quality] ?? 0);
+  }
+
+  /** S2 the peat cuttings and their rickles, S3 the waymark cairns. */
+  private refillMoor(game: Game, cam: THREE.Vector3, reach: number, cairnReach: number): void {
+    const h = (x: number, z: number) => game.heightAt(x, z);
+    const inR = (p: { x: number; z: number }, r: number) => Math.hypot(p.x - cam.x, p.z - cam.z) <= r;
+    const banks = this.info.banks.filter((b) => inR(b, reach)).slice(0, BANK_CAP);
+    let nr = 0;
+    banks.forEach((b, i) => {
+      // the cut floor sits on the lowest ground along the bank
+      let y = Infinity;
+      for (const [lx, lz] of [[-b.len / 2, 0], [0, 0], [b.len / 2, 0], [-b.len / 2, -PEAT.floor], [b.len / 2, -PEAT.floor], [0, -PEAT.floor]] as const) {
+        const p = partAt(b, lx, lz);
+        y = Math.min(y, h(p.x, p.z));
+      }
+      this.dummy.position.set(b.x, y - 0.03, b.z);
+      this.dummy.rotation.set(0, b.yaw, 0);
+      this.dummy.scale.set(b.len / BANK_L, 1, 1);
+      this.dummy.updateMatrix();
+      this.bank.setMatrixAt(i, this.dummy.matrix);
+      const v = 0.9 + 0.2 * b.tint;
+      this.bank.setColorAt(i, this.col.setRGB(v, v, v));
+      for (const r of rickles(b)) {
+        if (nr >= RICKLE_CAP) break;
+        this.dummy.position.set(r.x, Math.min(h(r.x, r.z), h(r.x + 0.3, r.z), h(r.x - 0.3, r.z)) - 0.03, r.z);
+        this.dummy.rotation.set(0, r.yaw, 0);
+        this.dummy.scale.set(r.s, r.s, r.s);
+        this.dummy.updateMatrix();
+        this.rickle.setMatrixAt(nr, this.dummy.matrix);
+        this.rickle.setColorAt(nr, this.col.setRGB(1, 1, 1));
+        nr++;
+      }
+    });
+    const cs = this.info.cairns.filter((c) => inR(c, cairnReach)).slice(0, CAIRN_CAP);
+    cs.forEach((c, i) => {
+      this.dummy.position.set(c.x, Math.min(h(c.x, c.z), h(c.x + 0.4, c.z), h(c.x - 0.4, c.z), h(c.x, c.z + 0.4), h(c.x, c.z - 0.4)) - 0.05, c.z);
+      this.dummy.rotation.set(0, c.yaw, 0);
+      this.dummy.scale.set(c.s, c.s, c.s);
+      this.dummy.updateMatrix();
+      this.cairn.setMatrixAt(i, this.dummy.matrix);
+      const v = 0.85 + 0.3 * ((c.s * 7.1) % 1);
+      this.cairn.setColorAt(i, this.col.setRGB(v, v, v));
+    });
+    this.dummy.scale.set(1, 1, 1);
+    this.bank.count = banks.length;
+    this.rickle.count = nr;
+    this.cairn.count = cs.length;
+    for (const m of [this.bank, this.rickle, this.cairn]) {
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+    Object.assign(this.info.shown, { banks: banks.length, rickles: nr, cairns: cs.length });
   }
 
   /** The standing trees (the forest's tree colliders): none on a shieling's site. */
@@ -182,6 +252,6 @@ export class Shielings {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
-    this.info.shown = { huts: near.length, peat: near.length, pens: np, smoke: nsm };
+    Object.assign(this.info.shown, { huts: near.length, peat: near.length, pens: np, smoke: nsm });
   }
 }
