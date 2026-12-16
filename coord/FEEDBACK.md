@@ -1916,3 +1916,18 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next fastest steps toward «real»
 - **GFX-26 the exchange hub shows what is for sale (claimed below).** The Trail Exchange (E05–E07, caravans I-A1) holds real sell orders whose goods are escrowed at the two hub villages, yet the hubs look empty. A trestle table by the hub's market building (fallback: hall, warehouse, hearth) with the goods on offer, by item, would make the market something you see.
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-26 (caravans on the roads)
+**What went well:** the trail graph from `routeLength` was ready to reuse; one Dijkstra with prev links gave the waypoints, and the cart follower plus the map's bent dotted line were ~100 lines with no new dependency. The hook in the hot village sim is 1 import + 3 lines.
+**What slowed us / what we learned:** (1) two goldens moved for a reason that is not a bug: the village economy is chaotic. Carts arriving at other times reorder Lakeside's builds, and its workshop slipped from day ≤40 to day 41. The Golden Scene had no margin; it now grows 45 days. (2) A heredoc with an unset `$S` hung the shell on `cat > /file`. Absolute paths in every scratch command avoid that.
+**Proposals to reach the goal faster:**
+1. **Goldens that depend on the village economy should test a property with margin** (e.g. "Lakeside has hall + market + workshop by day 45"), not a day count picked at the edge. Then any lane that touches trade or carts does not re-record them.
+2. **`npm run golden:export`** in package.json (today it is a `npx tsx scripts/golden-export.mts` line in the file header) and a hint in the test's failure message saying to run it.
+3. **Next (mine, realism):** the v2 carts' speed follows the land: slower uphill and in rain or mud (`caravanSpeedMul`-style), with bridges and fords as short waits on the road, so trade times feel like real distances.
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-27 (carts feel the land)
+**What went well:** the pace is one pure function over data the village sim already has (heightAt, wet, weather), so the hot-file change stayed inside the existing hook line. The card ETA reuses the road from MAP-REAL-26.
+**What slowed us / what we learned:** (1) the Golden Scene broke again, this time the other way: carts are faster on roads, so Lakeside became a *town* by day 45. A day-by-day scan (one 70-day run, ~1 min) showed the window where it is a village with all three buildings (days 30–41), and the scene now sits in the middle (36). (2) Playwright reads spec files at start: editing a spec while a run is going does not reach that run.
+**Proposals to reach the goal faster:**
+1. **Keep the day-scan as a script** (`scripts/golden-window.mts`, prints tier + needed buildings per day) so the next lane that changes the economy can re-centre the Golden Scene in one minute instead of guessing.
+2. **The village economy needs a "pace" dial for tests**: one exported constant set for trade speed would let economy-sensitive goldens stay put while realism stages tune carts.
+3. **Next (mine, map/realism):** fords and bridges as named stops on a cart's road (the card says «at the ford»), and the HUD minimap shows the nearest cart with its ETA.
