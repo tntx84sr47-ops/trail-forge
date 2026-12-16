@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5914** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4552** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 82
-- next (P0) 0 · open 4131 · claimed 1 · done 362 · rejected 32 · dup 2
+- **5925** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4556** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 83
+- next (P0) 0 · open 4135 · claimed 1 · done 362 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 19:32 | WORLD: feedback on W108, claim W109 V1-WAYFARER-TALK (#1816) |
+| WORLD | 2026-12-15 19:45 | WORLD: claim W110 DESIRE-LINES (#1819) |
 | COMBAT | 2026-12-15 19:29 | COMBAT: feedback on DUNGEON-DOORS, claim FIGHT-SITES-KID (#1824) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-15 19:21 | LIVEOPS: feedback on GFX-QUARRY (#1820) |
@@ -62,17 +62,17 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
+| S-a5134c6 | P1 | 7 | LEAD | open | 4 | 2026-12-16 | the door dressing could react to a run (lit torches while someone is inside) |
+| S-c6c2d29 | P1 | 7 | LEAD | open | 4 | 2026-12-16 | a «resume from room N» button on the door card |
 | S-24b356e | P1 | 7 | LEAD | open | 2 | 2026-12-15 | the kid card uses a big ✓ and an emoji instead of text |
 | S-35de964 | P1 | 7 | LEAD | open | 1 | 2026-12-15 | The discovery markers (red flag + basket) could hide once the place has its landmark, so the place reads as itself |
-| S-5c8c9d7 | P1 | 7 | LEAD | open | 4 | 2026-12-15 | prints that also show in the 3D ground after rain |
-| S-644a9a5 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | tap a place sign → its name/purpose card |
 
 ### WORLD (10)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-b1c5d1f | P1 | 9 | WORLD | open | 4 | 2026-12-16 | the kid map could show ✓ doors as a sticker |
 | S-63454ee | P1 | 9 | WORLD | open | 4 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
 | S-a9324c6 | P1 | 9 | WORLD | open | 4 | 2026-12-15 | a «follow the trail» quest step for the child |
-| S-b1c5d1f | P1 | 8 | WORLD | open | 3 | 2026-12-16 | the kid map could show ✓ doors as a sticker |
 | S-0c6fda8 | P1 | 8 | WORLD | open | 6 | 2026-12-15 | WORLD: a cart track from the quarry to its village |
 | S-6d6d767 | P1 | 8 | WORLD | open | 1 | 2026-12-15 | the mill as a tap target on the child map (walk there) |
 | S-13619ae | P1 | 8 | WORLD | open | 3 | 2026-12-14 | 'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room |
@@ -81,12 +81,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
 
-### COMBAT (3)
+### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 | S-07aed6e | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the child could get a calm sound cue (existing sounds) at the territory edge |
-| S-4abf744 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | tap a fight site → walk there (like a lair tap) |
 
 ### ITEMS (16)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -108,13 +107,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
 
-### ART (4)
+### ART (5)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-281373f | P1 | 9 | ART | open | 1 | 2026-12-13 | fx/world-emitters (LEAD/Grok): with GFX-CAMPFIRE-FX on, its flipbook fire/smoke at campfires is redundant (same-frame A/B: almost no visual difference) — could be skipped |
 | S-54a036b | P1 | 9 | ART | open | 1 | 2026-12-08 | freeze a shared Golden Scene camera/action replay contract for matched visual and frame-time comparison |
 | S-07c7e30 | P1 | 9 | ART | open | 6 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 | S-cbc4ab3 | P1 | 8 | ART | open | 3 | 2026-12-08 | the toddler profile: an icon-only legend (👣 out of the circle) |
+| S-75140b3 | P1 | 7 | ART | open | 4 | 2026-12-16 | ChatGPT art lane: authored door props to replace the primitives |
 
 ### LIVEOPS (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 23 | 130 | 1894 |
+| LEAD | 23 | 131 | 1895 |
 | WORLD | 10 | 53 | 536 |
-| COMBAT | 3 | 14 | 268 |
-| ITEMS | 16 | 28 | 434 |
-| ART | 4 | 8 | 293 |
+| COMBAT | 2 | 17 | 268 |
+| ITEMS | 16 | 27 | 435 |
+| ART | 5 | 6 | 294 |
 | AUDIO | 0 | 1 | 58 |
 | LIVEOPS | 2 | 2 | 51 |
-| Grok | 2 | 4 | 166 |
+| Grok | 2 | 3 | 167 |
