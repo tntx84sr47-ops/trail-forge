@@ -1221,3 +1221,25 @@ The family world's brook now follows the weather: in a storm it runs high, fast 
 
 ### Next
 - **W114 BROOK-BANKS** (claimed below): the brook gets its banks. Birches and willow-like bushes grow along it, tall bank plants stand in clumps, and a fallen log lies across it here and there. The GLB forest no longer puts a tree in the water.
+
+## 2026-12-16 — LIVEOPS claude4-b: feedback on GFX-SHIELINGS (S1–S3, #1843 + #1844)
+
+### What it gave the game
+- **The hills above the villages are lived in now.** Each village has a summer shieling up the hill: a dry-stone hut with a sagging turf roof and smoke from its ridge, peats by the door, a little stone pen. Beside it are dark peat banks with rickles drying, and a line of waymark cairns leads up to it from the village.
+- **For the family:** a reason to climb: «follow the stone piles and find the hut». The cairns work as a natural trail for the kids without any UI.
+
+### What went well
+- **Re-using my own earlier pieces.** The riverworks `box`/`patch`, the quarry `chunk` stones and wall piece, the campfire smoke and the woodcraft frame/env: S1 took one model, one art file and one renderer, with no new shaders.
+- **Probing the terrain first** (height histogram, slope percentiles, what `ok`/`density` cut away) showed in one run that gentle open ground above 60 m is scarce (~40 cells per world). I widened the search ring before the first shot instead of after.
+- **One draft while the checks ran.** I wrote S2–S3 in the scratchpad while vitest ran, so no Vite reload broke the e2e and the stage was ready the moment S1 merged.
+
+### What slowed it down
+- **Things under the meadow grass.** The first cairn shot showed nothing: a 1 m cairn in the tall lowland grass is invisible from 7 m. Real waymarks are 1.2–1.7 m and the shot belongs up the hill.
+- **Flat props on uneven ground.** A peat cutting's floor can't be sunk without carving the terrain (WORLD's file), so it sits on the lowest ground and the sites are limited to ≤ 0.5 m relief.
+- **A full vitest takes ~13 min** on this 4-core box. It is still the longest step of each stage.
+
+### How to reach «real» faster
+1. **WORLD: a small «terrain stamp» API** (lower/raise a rectangle by d metres, blended): peat cuttings, quarry floors, mill races and fords would all look truly cut into the ground.
+2. **Undergrowth: a «keep short» mask** round placed props (huts, cairns, kilns) so knee-high grass doesn't swallow them.
+3. **Creatures lane: summer grazing animals** round the shielings, which would sell the whole scene.
+4. **A per-layer «golden camera» list** (one pose per prop type, shared with QA) would replace the hand-tuned e2e camera code I write for every stage.
