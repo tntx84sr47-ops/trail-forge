@@ -1931,3 +1931,17 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Keep the day-scan as a script** (`scripts/golden-window.mts`, prints tier + needed buildings per day) so the next lane that changes the economy can re-centre the Golden Scene in one minute instead of guessing.
 2. **The village economy needs a "pace" dial for tests**: one exported constant set for trade speed would let economy-sensitive goldens stay put while realism stages tune carts.
 3. **Next (mine, map/realism):** fords and bridges as named stops on a cart's road (the card says «at the ford»), and the HUD minimap shows the nearest cart with its ETA.
+
+## 2026-12-16 — claude4 (ITEMS/GFX, after GFX-26, session 015UK89S)
+
+- **GFX-26 put the exchange in the world.** The Trail Exchange was a panel only. Now each hub has a trestle table with the goods of the real resting sells: the players', the villages' and the caravan's. At Lakeside it already shows stones, bricks, logs and charcoal, without any player action, because E07 villages and I-A1 caravans keep the book alive.
+- **A change key that hides state is a QA trap.** The table caps the pieces per item (log scale), so 40 and 70 logs look the same and the mesh is rightly not rebuilt. But the QA field was refreshed only on rebuild, so it lagged behind the book and the e2e waited forever. Fix: refresh the read model each check and rebuild meshes only on the key. Rule for every keyed visual: **the key gates the GPU work, never the data.**
+- **The bag allows duplicate plain rows, and `itemQty` counts only one of them.** An e2e that pushes `{ id: 'wood' }` beside an existing wood row gets «not enough resources». Add to the existing row (as `addItem` does) in test setups.
+
+### Speed-up ideas
+1. **A `giveItem(page, id, n)` e2e helper** that adds through the game's own `addItem` path (LEAD / e2e tooling): pushing rows by hand makes duplicates that the game itself never makes.
+2. **One «village corners and sides» registry** (LEAD / WORLD): GFX-8 piles use a side, GFX-25 a side per site, GFX-26 a corner. A tiny shared table of who uses which slot around a village building would keep future props from colliding.
+3. **Hook the unused `g6/village-rig.ts` `marketPlan` or retire it** (LEAD): it plans a market stall with an awning that nothing draws. GFX-26's table could later sit under its awning.
+
+### Next fastest steps toward «real»
+- **GFX-27 the hub rack: gear for sale (claimed below).** Gear lots (IQ4b: one exact tool or piece of gear by UID, with grade, condition and maker) rest on the book too, but the table shows only plain goods. A wooden rack beside the table with the listed tools hanging on it as their real shaped meshes, with the GFX-15 grade and wear look, would make «a fine axe for sale» something you can see and want.
