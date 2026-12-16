@@ -5999,3 +5999,11 @@ S-64e2d39	S-64e2d39	2026-12-16	WORLD	coord/HANDOFF.md:3610	bank birches on the v
 S-8a9b8fd	S-8a9b8fd	2026-12-16	WORLD	coord/HANDOFF.md:3613	the same bed/bank treatment for the v1 lake shore (shoreWet is only a height band now)
 S-33f24cb	S-33f24cb	2026-12-16	WORLD	coord/HANDOFF.md:3613	caustics flicker on the bed in the shallows on sunny days (cheap: one noise in the ground shader under the bed field)
 S-110773b	S-110773b	2026-12-16	WORLD	coord/HANDOFF.md:3613	the near grass blades could lean/thin on the damp bank (trodden-like hook from the bed field)
+S-b6447bb	S-b6447bb	2026-12-16	LIVEOPS	coord/HANDOFF.md:3615	H3 next: hay-drying racks at the meadow edge, a scythe and a rake left leaning
+S-517f038	S-517f038	2026-12-16	LIVEOPS	coord/HANDOFF.md:3615	ITEMS: «hay» gathered at the cocks to feed the horses (horse-care exists)
+S-f9be73f	S-f9be73f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3615	weather: the haycocks darken after rain (wetness-model has the signal)
+S-d9d756c	S-d9d756c	2026-12-16	LIVEOPS	coord/HANDOFF.md:3615	Undergrowth: skip tall grass tufts inside the mown swaths (a rectangle mask)
+S-872e05f	S-872e05f	2026-12-16	COMBAT	coord/HANDOFF.md:3616	an existing crackle sound while a nest burns (no new sound)
+S-1757b9c	S-1757b9c	2026-12-16	COMBAT	coord/HANDOFF.md:3616	webs could also hang vertically between two bushes
+S-2a2d6de	S-2a2d6de	2026-12-16	COMBAT	coord/HANDOFF.md:3616	the Murk haze could thicken at nests in fog (mistOpacity)
+S-1a25a66	S-1a25a66	2026-12-16	COMBAT	coord/HANDOFF.md:3616	kid map: a burnt nest as a little sprout icon
