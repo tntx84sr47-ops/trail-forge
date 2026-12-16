@@ -8,6 +8,7 @@ import { ForestLOD, type Species } from './impostors.ts';
 import { artTreeParts } from './gfx-trees-live'; // ==== LEAD ==== ChatGPT tree art
 import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts'; // ==== WORLD ==== T-33 T33c region trees
 import { v1ForestCount, v1WoodsDensity } from '@shared/world/region-trees.ts'; // ==== WORLD ==== MAP-REAL-9 (+10 count)
+import { treeInBrookWater } from './world2/v1-brook-keep.ts'; // ==== WORLD ==== W114 BROOK-BANKS
 
 const loader = new GLTFLoader();
 const partsCache = new Map<string, MeshPart[]>();
@@ -153,6 +154,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
     dummy.rotation.set(0, rnd() * Math.PI * 2, 0);
     dummy.scale.setScalar(s);
     dummy.updateMatrix();
+    if (treeInBrookWater(game, x, z)) return false; // ==== WORLD ==== W114: no tree in the brook (after the draws: the other trees keep their places)
     buckets.get(spec.url)!.push(dummy.matrix.clone());
     n++;
     return true;

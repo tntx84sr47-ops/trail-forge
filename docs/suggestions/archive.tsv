@@ -5992,3 +5992,7 @@ S-a02776f	S-a02776f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3609	WORLD/physics: give
 S-f2a8649	S-f2a8649	2026-12-16	LIVEOPS	coord/HANDOFF.md:3609	Map lane: draw the cairn line as a dotted «shepherds' way» on the map
 S-50fd42a	S-50fd42a	2026-12-16	LIVEOPS	coord/HANDOFF.md:3609	ITEMS: a «peat» fuel item gathered at the cuttings (burns longer than wood)
 S-3c89b24	S-3c89b24	2026-12-16	LIVEOPS	coord/HANDOFF.md:3609	atmosphere: low cloud drifting over the shielings at dawn (GFX-MIST machinery)
+S-db911b6	S-db911b6	2026-12-16	WORLD	coord/HANDOFF.md:3610	tree-colliders for the bank birches (now walk-through like the reeds) once woodcraft can chop non-forest trees
+S-0e965b6	S-0e965b6	2026-12-16	WORLD	coord/HANDOFF.md:3610	a sit/balance on the fallen trunk for the kids (cross the brook on it)
+S-14b7f5f	S-14b7f5f	2026-12-16	WORLD	coord/HANDOFF.md:3610	alders/willows as real species in gfx/tree-art (ChatGPT lane) — the scrub is a stand-in
+S-64e2d39	S-64e2d39	2026-12-16	WORLD	coord/HANDOFF.md:3610	bank birches on the v1 map's woods layer
