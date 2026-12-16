@@ -469,6 +469,8 @@ S-30a311f	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	horses' eyes shine
 S-3722b21	P2	6	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «milk/cheese at the shieling» as a family daily		player family recent		coord/HANDOFF.md:3608
 S-55607e0	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	kids could find a carved spiral on one stone of each circle		player family recent		coord/HANDOFF.md:3625
 S-6401065	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	a lit torch/campfire as extra light sources (not just the camera lantern)		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
+S-652356f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: v1 paths could lead past the stone circle (a «walk to the old stones» for the kids)		player family recent		coord/HANDOFF.md:3645
+S-8191f1d	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the family map could mark the ponds and old stones once found		player family recent		coord/HANDOFF.md:3645
 S-9c0a2e0	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	glints blink (a short dark gap every few s)		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-9f7041a	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	the toddler can feed the ducks (bread crumbs → the ducks paddle over)		player family recent		coord/HANDOFF.md:3640
 S-a02776f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD/physics: give the cairns a small collider so kids can stand by them as a «checkpoint»		player family recent		coord/HANDOFF.md:3609
@@ -542,8 +544,8 @@ S-5d19c59	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	a soft «sniff» h
 S-615c16c	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	scale bar on the v1 family map too		player family recent		coord/HANDOFF.md:3367
 S-6d4848c	P2	6	work	LEAD	open		3	2026-12-14	2026-12-14	COMBAT	fx/action-fx.ts + main.ts projections: updateMatrixWorld before project (LEAD/Grok)		player x3 recent		coord/HANDOFF.md:3334 coord/HANDOFF.md:3336 coord/HANDOFF.md:3337
 S-8016f02	P2	6	work	LEAD	open		3	2026-12-14	2026-12-14	COMBAT	Squall's swirl could follow state.wind direction and strength		player x3 recent		coord/HANDOFF.md:3374 coord/HANDOFF.md:3376 coord/HANDOFF.md:3381
-S-872ed18	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	The sky dome could take a faint glow toward the ridge at the same moment (sky.ts owner)		player owner recent		coord/HANDOFF.md:3389
-S-877737e	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: footprints of other family members in a room (remote actors)	e6288dc0f WORLD W89 FAMILY-TRACKS: family members leave footprints too (#1636)	player family recent		coord/HANDOFF.md:3397
+S-872ed18	P3	6	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	The sky dome could take a faint glow toward the ridge at the same moment (sky.ts owner)		player owner recent		coord/HANDOFF.md:3389
+S-877737e	P3	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: footprints of other family members in a room (remote actors)	e6288dc0f WORLD W89 FAMILY-TRACKS: family members leave footprints too (#1636)	player family recent		coord/HANDOFF.md:3397
 S-99e5b0e	P3	6	work	ITEMS	open		1	2026-12-14	2026-12-14	LIVEOPS	ITEMS: a «mill» crafting station there (grain → flour) would turn the landmark into a place the family visits		player family recent		coord/HANDOFF.md:3412
 S-9f03802	P3	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: other family members (remote players) leave prints too (stage 2: their rendered actors positions)		player family recent		coord/HANDOFF.md:3378
 S-9f1a31a	P3	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	S-a7de8c7 storms start over the ridge first as a «storm coming» warning (weather owner)		player owner recent		coord/HANDOFF.md:3424
@@ -1570,6 +1572,7 @@ S-370c7c2	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	other plant and tr
 S-3c89b24	P3	4	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	atmosphere: low cloud drifting over the shielings at dawn (GFX-MIST machinery)		player recent		coord/HANDOFF.md:3609
 S-3f65edb	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	Map lane: beacon icons on the map, lit ones glowing at night		player recent		coord/HANDOFF.md:3621
 S-3fce833	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a worn path up to each beacon (desire-lines)		player recent		coord/HANDOFF.md:3621
+S-4836fec	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	F2: hay meadows (8 fit the v1 ground) and the woodcraft hearths / cuttings / bee yards on v1		player recent		coord/HANDOFF.md:3645
 S-4cb8de6	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	W104 wet-feet could treat the brook and ponds as water: a step in it splashes and leaves wet prints		player recent		coord/HANDOFF.md:3581
 S-4eb29e8	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «armful of hay» for the stables		player recent		coord/HANDOFF.md:3618
 S-4ef4ad3	P3	4	work	Grok	open		1	2026-12-16	2026-12-16	LIVEOPS	Grok audio: a soft realistic scythe swish when standing at a meadow's mowing edge in daytime		player recent		coord/HANDOFF.md:3618

@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6090** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4675** distinct after merging repeats (`map.tsv`)
+- **6093** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4678** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 86
-- next (P0) 0 · open 4253 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4256 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 01:15 | WORLD: feedback on W119, claim W120 MEADOW-MACRO (#1877) |
+| WORLD | 2026-12-16 01:37 | WORLD W120 MEADOW-MACRO: the lie of the land paints the family meadow (#1879) |
 | COMBAT | 2026-12-16 01:17 | COMBAT: NIGHT-EYES — blinks, spider sparkles, watchers on the minimap (#1878) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-16 01:13 | LIVEOPS: feedback on GFX-PONDS, claim GFX-FAMILY-LAND (#1876) |
+| LIVEOPS | 2026-12-16 01:41 | LIVEOPS: GFX-FAMILY-LAND F1 ponds, old stones and ruins on the family v1 world (#1880) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
@@ -176,8 +176,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 134 | 1933 |
-| WORLD | 13 | 48 | 582 |
+| LEAD | 25 | 134 | 1934 |
+| WORLD | 13 | 48 | 584 |
 | COMBAT | 2 | 16 | 272 |
 | ITEMS | 13 | 29 | 448 |
 | ART | 4 | 6 | 300 |
