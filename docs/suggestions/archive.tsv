@@ -5846,3 +5846,7 @@ S-201d379	S-201d379	2026-12-15	WORLD	coord/HANDOFF.md:3576	WQ4 talk for the v1 w
 S-ee81921	S-ee81921	2026-12-15	WORLD	coord/HANDOFF.md:3576	the v1 family map could show the wayside springs (the v2 map already draws springs, W77)
 S-03e8f63	S-03e8f63	2026-12-15	WORLD	coord/HANDOFF.md:3576	a drink at the spring could also fill the waterskin if ITEMS adds one
 S-673e281	S-673e281	2026-12-15	WORLD	coord/HANDOFF.md:3576	the toddler mode could use the bench as a «rest» spot in its routine
+S-6cdcf25	S-6cdcf25	2026-12-16	WORLD	coord/HANDOFF.md:3577	a wayfarer could greet the toddler by name (kid mode)
+S-b4456c4	S-b4456c4	2026-12-16	WORLD	coord/HANDOFF.md:3577	on v1, a wayfarer could mention the nearest unexplored village or the lake swim spot as its «rumour»
+S-3aa95e8	S-3aa95e8	2026-12-16	WORLD	coord/HANDOFF.md:3577	talk lines could depend on weather (rain: «hurry home, it is pouring»)
+S-4575edd	S-4575edd	2026-12-16	WORLD	coord/HANDOFF.md:3577	VoiceOver label for the talk line (iPhone)

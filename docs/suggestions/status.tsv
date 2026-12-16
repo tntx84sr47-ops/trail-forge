@@ -755,3 +755,4 @@ date	id	status	by	target	note
 2026-12-15	S-4079afc	done	COMBAT		claude5: already covered by WORLD W93-W99 snow tracks + whose-tracks chip and COMBAT-TRACKS
 2026-12-15	W107-V1-WAYFARERS	done	WORLD		claude3 W107: 5 villagers walk the v1 footpaths (3 village-to-village, 2 visits to the camp edge), rest and walk back; pure world-clock plans, ?wayfarers=0 off
 2026-12-15	W108-V1-WAYSIDE	done	WORLD		claude3 W108: 5 wayside sights (waymarker + spring / bench) beside the v1 footpaths; drink / sit down chips; wayfarers sit and drink there; ?wayside=0 off
+2026-12-16	W109-V1-WAYFARER-TALK	done	WORLD		claude3 W109: talk chip by the v1 wayfarers: where to (a village or your camp) and how far, from where, the wayside spring / bench they rested at
