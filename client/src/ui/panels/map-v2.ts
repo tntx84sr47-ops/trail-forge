@@ -47,6 +47,7 @@ import { CART_WEATHER, cartCrossings, ROAD_PACE, roadAhead, roadLeft } from '@sh
 import { crossingText } from '@shared/world/cart-crossings.ts'; // MAP-REAL-28
 import type { CaravanState } from '@shared/villages/types.ts';
 import { etaText } from './map-life'; // MAP-REAL-27
+import { bridgeAtTap, bridgeCardText, drawBridges, noteBridges, type BridgeHit, type MapBridge } from './map-bridges'; // MAP-REAL-29
 import { caravanAtTap, caravanCardText, drawCaravans, drawPeople, mapLifeStats } from './map-life'; // MAP-REAL-24 (-25: cart cards)
 import { kitName } from './build-ext'; // MAP-REAL-22: the village building names (read only)
 import { projectShortage } from '@shared/villages/sim.ts'; // MAP-REAL-23 // MAP-REAL-15 (-18: the family's builds)
@@ -705,6 +706,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.stroke();
       ctx.setLineDash([]);
     }
+    bridgeList = w.bridges as readonly MapBridge[]; // MAP-REAL-29: the decks the 3D world lays, at their true size up close
+    noteBridges(bridgeList);
+    bridgeHits = zoom >= 4 ? drawBridges(ctx, bridgeList, X, Z, k, side) : [];
+    canvas.dataset.bridges = String(bridgeHits.length);
     drawScaleBar(ctx, side, k, !!g.state.childMode); // MAP-REAL-5 (+6: above a child's goal button)
     mapLegend.shown = false;
     if (relief && !opts.toddler?.()) drawMapLegend(ctx, side, mapFieldsStats.drawn > 0, { light: !!lm.light, mangroves: lm.mangroves.length > 0, gardens: mapHomesStats.drawn > 0 }); // MAP-REAL-7 (a toddler cannot read it; +11 fields)
@@ -1497,10 +1502,24 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.caravanTap = hit.id;
     return true;
   }
+  /** MAP-REAL-29: a bridge's card on the v2 close-up (after pieces, houses and carts: a cart on a bridge keeps its own card). */
+  function bridgeTapCard(e: PointerEvent, g: Game): boolean {
+    if (g.state.worldV !== 2) return false;
+    const r = canvas.getBoundingClientRect();
+    const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
+    const bh = bridgeAtTap(bridgeHits, ((e.clientX - r.left) * side) / Math.max(1, r.width), ((e.clientY - r.top) * side) / Math.max(1, r.height));
+    if (!bh) return false;
+    bridgeCard = { i: bh.i, until: performance.now() + 4000 };
+    canvas.dataset.bridgeTap = String(bh.i);
+    return true;
+  }
   /** MAP-REAL-18: tap targets of the family's builds on the v2 close-up, and the piece whose card shows (adults). */
   let buildHits: BuildHit[] = [];
   let buildCard: { uid: string; until: number } | null = null;
   let villageCard: { id: string; until: number } | null = null; // MAP-REAL-22
+  let bridgeHits: BridgeHit[] = []; // MAP-REAL-29
+  let bridgeList: readonly MapBridge[] = [];
+  let bridgeCard: { i: number; until: number } | null = null;
   /** MAP-REAL-23: what the village's current build stage still waits for (null when this building is not its project). */
   const villageShort = (st: Game['state'], id: string): Partial<Record<string, number>> | null => {
     const v = st.villages.find((q) => q.project?.buildingId === id);
@@ -1532,11 +1551,13 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     // MAP-REAL-22: or a village building's card
     const vb = !b && villageCard && villageCard.until > performance.now() && zoom >= 4 ? st.villages.flatMap((v) => v.buildings).find((q) => q.id === villageCard!.id) : undefined;
     canvas.dataset.villageCard = vb ? vb.id : '';
-    if (!b && !vb) return;
-    const text = b
+    const br = !b && !vb && bridgeCard && bridgeCard.until > performance.now() && zoom >= 4 && st.worldV === 2 ? bridgeList[bridgeCard.i] : undefined; // MAP-REAL-29
+    canvas.dataset.bridgeCard = br ? String(bridgeCard!.i) : '';
+    if (!b && !vb && !br) return;
+    const text = br ? bridgeCardText(br, getLocale() === 'ru') : b
       ? buildCardText(b, tr, L('нужен ремонт', 'needs repair'), st.player.position, L('м', 'm')) // MAP-REAL-19: + how far, which way
       : villageCardText(vb!, kitName(vb!.type), { level: L('ур.', 'level'), building: L('строится', 'building'), repair: L('нужен ремонт', 'needs repair'), kept: L('хранит мир', 'kept by the world'), waits: L('ждёт', 'waits for'), ready: L('всё есть', 'has what it needs') }, villageShort(st, vb!.id)); // MAP-REAL-23: + what the stage waits for
-    const at = b ?? vb!;
+    const at: { x: number; z: number } = b ?? vb ?? br!;
     ctx.save();
     ctx.font = `700 ${Math.max(12, Math.round(side / 34))}px system-ui`;
     ctx.textAlign = 'center';
@@ -2196,6 +2217,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (!g.state.childMode && g.state.worldV === 2 && lairCardTap(e, canvas)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // ==== COMBAT ==== MAP-LAIRS-3 adult: lair card
     if (!g.state.childMode && zoom >= 4 && buildTapCard(e, g)) { e.preventDefault(); draw(); return; } // MAP-REAL-18: adult close-up — a piece's card
     if (!g.state.childMode && zoom !== 2 && caravanTapCard(e)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // MAP-REAL-25: a cart's card (after houses and pieces: carts parked at a village must not hide them) (not on the CSS-scaled ×2)
+    if (!g.state.childMode && zoom >= 4 && bridgeTapCard(e, g)) { e.preventDefault(); draw(); return; } // MAP-REAL-29: a bridge's card
     if (!g.state.childMode) return;
     // W73 (S-56477d6): a tap on a shortened dungeon name shows its full name for 2 s (no walk);
     // S-abd6077: the same for a shortened village name
