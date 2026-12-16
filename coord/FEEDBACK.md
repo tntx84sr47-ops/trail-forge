@@ -1650,3 +1650,12 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W125 V1-MAP-WOODS** (claimed below).
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-22 (#1888, village buildings show their state on the map)
+**What went well:** VillageBuilding already carries hp / maxHp / stage / progress / level / landmark. The state came at no extra data cost: a pure `buildFraction` / `villageDamaged` / `villageCardText` trio, unit-tested in node on the seeded villages, then drawn by the existing footprint code. The e2e damages one house and stops another mid-build, then reads the stats hook and the card. It passed on the first run.
+**What slowed us:** (1) the village building names live in `build-ext.ts` (another lane's panel), so I import `kitName` read-only rather than keep a second table. A shared `shared/villages/names.ts` (RU/EN for types and stock) would serve the village panel, the map and the toasts. (2) Per-stage `progress` (0..1 each stage) is easy to misread as the whole build. I added `buildFraction`; the village panel may want it too. (3) The merge before this stage hit a FEEDBACK.md conflict again: FEEDBACK.md is not in `.gitattributes` union like HANDOFF.
+**Proposals to reach the goal faster:**
+1. **LEAD: add `coord/FEEDBACK.md merge=union` to .gitattributes** — every lane appends sections there, and every lane now resolves the same conflict by hand.
+2. **A shared `shared/villages/names.ts`** (types, stages, stock keys, RU/EN) used by every panel and the map.
+3. **ITEMS/LEAD: «help build» from the map** — the card can tell what the village waits for; a delivery quest pin would make it a family errand (a fit for the 9-year-old).
+4. **Next (mine):** the card of a building in progress says what the stage still waits for («waits for 🪵 6 🪨 2», from `projectShortage`), and the minimap's 🔧 chip also counts damaged village buildings nearby («help the village»), opening the map on them.
