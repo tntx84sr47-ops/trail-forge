@@ -49,5 +49,20 @@ test('MAP-REAL-29: bridges on the v2 map close-up, with a tap card', async () =>
   await page.screenshot({ path: 'docs/shots/world-map-real-bridges-card-956x440.png' });
   console.log('MAP-REAL-29 card', text);
   expect(text).toMatch(/(Plank bridge|Stone bridge|Bridge) · \d+ m/);
+  // MAP-REAL-30: walk up to the bridge — the HUD minimap shows the deck across the river too
+  const cb = (await page.locator('#mapV2Close').boundingBox())!;
+  for (let i = 0; i < 4; i++) {
+    await tap(cdp, { x: cb.x + cb.width / 2, y: cb.y + cb.height / 2 });
+    if (await page.waitForFunction(() => (document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 5_000 }).then(() => true, () => false)) break;
+  }
+  await page.evaluate((b) => {
+    const tf = (window as any).__tf;
+    const p = tf.state.player.position;
+    p.x = b.x - 14; p.z = b.z - 14; p.y = tf.heightAt(p.x, p.z) + 0.2;
+  }, spot);
+  await page.waitForFunction(() => Number(document.getElementById('minimap')?.dataset.bridges ?? '0') >= 1 && document.getElementById('minimap')?.dataset.relief === '1', null, { timeout: 90_000, polling: 500 });
+  await page.waitForTimeout(1500);
+  console.log('MAP-REAL-30 minimap bridges', await page.evaluate(() => document.getElementById('minimap')!.dataset.bridges));
+  await page.screenshot({ path: 'docs/shots/world-map-real-bridges-minimap-956x440.png' });
   await browser.close();
 });

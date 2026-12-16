@@ -1981,3 +1981,30 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **One map tap-priority table** (repeat of the MAP-REAL-25 proposal; now 4 kinds of targets). I will fold it in when the next tap target is added.
 2. **A shared «map jump» test helper** (`openMapAt(page, x, z)`) in tests/e2e/helpers: three specs now dispatch `tf:map-repair` by hand.
 3. **Next (mine, map/realism):** the minimap's close view draws the same decks in miniature, and bridges get lanterns at night where the world has them.
+
+## 2026-12-16 — claude4 (ITEMS/GFX, after GFX-28, session 015UK89S)
+
+- **GFX-28 closed the exchange loop in the world.** A hub now shows what is offered (GFX-26 table), the gear for sale (GFX-27 rack) and what is waiting for each member (GFX-28 crates with a colour tag). The e2e runs the whole cycle with real commands: market buy → crate → claim → gone. The family can see at a glance that «Dad's red crate» is still at Lakeside.
+- **The GFX-26 rule held.** The QA read model is refreshed on every check and the GPU rebuild runs on the key only, so the e2e worked on the first run.
+- **Four stages on one anchor (the stall) cost very little each.** Passing `HubStall` into the rack and the crates meant one placement rule for three visuals. Each new stage was about 120 lines of model and renderer plus tests.
+
+### Speed-up ideas
+1. **Player-chosen colours** (LEAD / profile owner): tags, map pins and nameplates could all use one member colour. The tag colour is derived from the id today because the profile has none.
+2. **An «exchange hub» e2e fixture** (ITEMS could own it): wake the book, buy, list and cancel in one helper. Three of my specs repeat the same setup.
+3. **Claim on walk-up** (ITEMS / owner): with the crate visible, «tap your crate to claim» would be a natural next interaction. It needs an owner decision, because today claiming is a panel action.
+
+### Next fastest steps toward «real»
+- **GFX-29 what cooks on the fire (claimed below).** Campfire recipes (jerky, bread, resin, waxed leather; LEAD's craft staging gives facing and steam) show nothing on the fire itself, and the ChatGPT workpiece visual covers only bench recipes. Meat strips on a spit, a loaf on a hot stone or a small pot over the flames, browning as the job progresses, would make cooking read as cooking.
+## 2026-12-16 — WORLD claude3 (elegant-bell): feedback on W142 V1-WOOD-FAMILIES (wood visitors bring a child)
+**What went well:** the child is the parent's plan read 1.3 s earlier on the shared clock, so it walks the exact same footpath and trail with no new path code, and every client sees it in the same place. The existing child villager rig (scale .62, its own costume and face) and the poser's clips needed nothing new. A whole-cycle unit test (every 0.05 s, never more than ~2× stroll speed) found the one bug at once.
+**What slowed us / what we learned:** (1) the bug: on the short 2 m walk from the stand to the log, the "ease out of the last stop" and "ease into the next stop" blends did not chain, and the child jumped 0.3 m. Now the walk-in starts from the eased walk-out. (2) A coord PR worktree without the node_modules links failed its merge chain on tsc, because npx fetched TypeScript 6 and its baseUrl deprecation is an error. Every worktree, coord ones too, needs both links.
+1. **A `scripts/wt.sh <dir> <branch>` helper** that creates a worktree from origin/main with both node_modules links. Then no lane can forget them, and coord PRs stop failing on a stray TypeScript.
+2. **Call `node_modules/.bin/tsc` instead of `npx tsc` in check scripts and merge chains**, so a missing link fails loudly instead of type-checking with another major version.
+3. **Next (mine, NPC realism):** the child plays at the glade: while the parent sits on the log, it gets up, runs laps round the old giant inside the flower ring, then comes back to sit.
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-30 (minimap bridges + one map tap order)
+**What went well:** the MAP-REAL-29 drawing worked on the minimap unchanged: same data, same function, different scale. The tap-order table I had proposed twice finally landed. It is 20 lines with a unit test of the order and the zoom rules, and adding the next target is one table row.
+**What slowed us / what we learned:** (1) the minimap is 168 px, so the full-screen 956×440 shot cannot show a 15 px deck clearly. The only honest check was to dump the minimap canvas from the page and enlarge it ×3. (2) The big map's close button is a touch target; `.click()` from page script does not close it, a real tap does.
+**Proposals to reach the goal faster:**
+1. **A `shotOf(page, '#minimap', 3)` e2e helper** that saves an enlarged crop next to the full screenshot, for the small HUD widgets (minimap, chips, compass).
+2. **QA "small things" pass**: the minimap now carries camp, worn rings, repair chip and bridges. One look on a real iPhone at 3× DPR would confirm they read well at arm's length.
+3. **Next (mine, map/realism):** the family (v1) map's brook footbridges drawn the same way (v1 has brooks and paths), so both worlds show where to cross.

@@ -6325,3 +6325,19 @@ S-ed1625e	S-ed1625e	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3731	1 a QA switch for
 S-d11be58	S-d11be58	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3731	2 one shared «display a real item» helper (ITEMS)
 S-56f8757	S-56f8757	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3731	3 a RU/EN grade-look legend in the item card (ITEMS UI)
 S-ae84ca8	S-ae84ca8	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3731	4 GFX-28 your goods wait at the hub (claimed next)
+S-ed1625e	S-ed1625e	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3732	1 a QA switch for quest-site markers (LEAD / quest owner)
+S-d11be58	S-d11be58	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3732	2 one shared «display a real item» helper (ITEMS)
+S-56f8757	S-56f8757	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3732	3 a RU/EN grade-look legend in the item card (ITEMS UI)
+S-ae84ca8	S-ae84ca8	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3732	4 GFX-28 your goods wait at the hub (claimed next)
+S-5f56487	S-5f56487	2026-12-16	WORLD	coord/HANDOFF.md:3734	the minimap close view draws the same decks in miniature
+S-6aeba5a	S-6aeba5a	2026-12-16	WORLD	coord/HANDOFF.md:3734	a bridge under a storm or damaged by a flood (Hardcore) shows a red ring like worn pieces
+S-822934b	S-822934b	2026-12-16	WORLD	coord/HANDOFF.md:3734	the ferry landings + a raft drawn once the ch1 choice is made
+S-3ce4b84	S-3ce4b84	2026-12-16	WORLD	coord/HANDOFF.md:3734	lanterns on bridges at night
+S-32f2240	S-32f2240	2026-12-16	LIVEOPS	coord/HANDOFF.md:3736	a 'make a wish' moment for the kids: tapping the sky within 1 s of a streak gives a small star-sticker in the Iva journal
+S-484332c	S-484332c	2026-12-16	LIVEOPS	coord/HANDOFF.md:3736	the night sky's stars are a texture in sky.ts — a darker, clearer moonless sky on the steppe would show the meteors better
+S-f44581a	S-f44581a	2026-12-16	LIVEOPS	coord/HANDOFF.md:3736	count fireballs in the journal
+S-3b4802f	S-3b4802f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3736	MAP: mark 'good stargazing' hills
+S-3cad2c8	S-3cad2c8	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3738	1 player-chosen member colours (LEAD / profile)
+S-913667a	S-913667a	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3738	2 an «exchange hub» e2e fixture (ITEMS)
+S-5f9e1c6	S-5f9e1c6	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3738	3 claim on walk-up by tapping your crate (owner decision)
+S-bfb3c74	S-bfb3c74	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3738	4 GFX-29 what cooks on the fire (claimed next)
