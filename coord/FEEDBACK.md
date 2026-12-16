@@ -1387,3 +1387,12 @@ Seen from any hill, the bare earth, the sand flats and the meadow now meet in so
 2. **A minimap layer order contract** (relief → land use → buildings → resource dots → marks) written in hud.ts as a comment, so lanes know where their layer goes.
 3. **A canvas-dump e2e helper** (`dumpCanvas(page, id, path)`) — reading the minimap's own pixels was faster than cropping page screenshots; add it to tests/e2e/helpers.
 4. **Next (mine):** a tap on the «🔧 N» chip opens the map at ×8 on the nearest worn piece with its card.
+## 2026-12-16 — COMBAT claude5: feedback on NEST-ART (#1850, Murk nests / webs / slime / nets get real looks)
+**What it gave the game:** a Murk nest is now a thing a child remembers — a cage of thorn-roots over a breathing violet heart; burning it with a lantern at night makes it glow and smoke, and afterwards green sprouts grow back from the ash (the calm «the land heals» story). Webs read as webs (silk that shines at dawn), slime as a wet streak, Soot's net as rope.
+**What helped:** the sim already had everything (burn seconds, webs list with kind / age); the e2e burned a nest through the REAL sim (stand at it at night) instead of forcing a value — that caught a real bug: sprouts appeared at once because my «already burnt at load» guess used the renderer's own clock, which runs slow on slow frames.
+**What got in the way:** (1) a lit material cannot «glow» at night — two tries before an unlit additive ember layer worked; (2) the screenshots are static, so the heart pulse and ember flicker are still unseen; (3) no shared «emissive per instance» helper — every lane re-solves glow (torches, lanterns, nests, lair lanterns).
+**What would make it faster:**
+1. **A tiny shared `glowLayer(geo)` helper** (unlit additive instanced twin of a mesh, per-instance colour = glow) in `client/src/fx/` — LAIR-ART, DOOR-LIFE, NEST-ART and WORLD's lanterns would all use it.
+2. **Night shots need a light check:** a QA flag that prints the average luminance of a screen region, so «too dark to see» fails the e2e instead of my eye.
+3. **The «motion diff» e2e helper** (proposed before) — still the biggest unseen gap.
+4. **Next (mine): EYESHINE** — at night creatures' eyes catch the lantern light (tapetum lucidum), by species.
