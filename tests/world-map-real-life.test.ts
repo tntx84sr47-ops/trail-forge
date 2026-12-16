@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { cargoIcons, drawCaravans, drawPeople, mapLifeStats } from '../client/src/ui/panels/map-life.ts';
+import { caravanAtTap, caravanCardText, cargoIcons, drawCaravans, drawPeople, fanOffsets, mapLifeStats } from '../client/src/ui/panels/map-life.ts';
 
 function fakeCtx() {
   const texts: string[] = [];
@@ -44,5 +44,22 @@ describe('MAP-REAL-24 living map', () => {
     const n = drawPeople(fakeCtx(), st.npcs, (x) => x + 1e4, (z) => z + 1e4, 1, 2e4, 0); // the whole world on one page
     console.log('MAP-REAL-24 npcs', st.npcs.length, 'drawn', n, 'caravans', st.caravans.length);
     expect(n).toBeGreaterThan(0);
+  });
+
+  it('MAP-REAL-25: a cart card says where from, where to and the load; carts on one spot fan out and stay tappable', () => {
+    const names: Record<string, string> = { a: 'Meadow', b: 'Lakeside' };
+    expect(caravanCardText({ id: 'c', fromId: 'a', toId: 'b', x: 0, z: 0, yaw: 0, cargo: { wood: 12, food: 6, stone: 0 } }, (id) => names[id]!)).toBe('Meadow → Lakeside · 🪵 12 🍞 6');
+    expect(caravanCardText({ id: 'c', toId: 'b', x: 0, z: 0, yaw: 0, cargo: {} }, (id) => names[id]!)).toBe('→ Lakeside');
+    const f = fanOffsets([{ x: 10, y: 10 }, { x: 11, y: 10 }, { x: 100, y: 100 }]);
+    expect(f[2]).toEqual({ dx: 0, dy: 0 });
+    expect(Math.hypot(f[0]!.dx - f[1]!.dx, f[0]!.dy - f[1]!.dy)).toBeGreaterThan(15);
+    drawCaravans(fakeCtx(), [
+      { id: 'p1', toId: 'b', x: 0, z: 0, yaw: 0, cargo: {} },
+      { id: 'p2', toId: 'b', x: 0.5, z: 0, yaw: 0, cargo: {} },
+    ], [{ id: 'b', center: { x: 100, z: 0 } }], (x) => x + 50, (z) => z + 50, 200);
+    expect(mapLifeStats.fanned).toBe(2);
+    const [h1, h2] = mapLifeStats.hits;
+    expect(caravanAtTap(mapLifeStats.hits, h1!.px, h1!.py)!.id).toBe('p1');
+    expect(caravanAtTap(mapLifeStats.hits, h2!.px, h2!.py)!.id).toBe('p2');
   });
 });
