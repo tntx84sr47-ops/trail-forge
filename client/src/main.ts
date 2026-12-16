@@ -107,6 +107,7 @@ import { initAssetLoader, loadTexture, loaderStats, trackModelLoads, afterFirstF
 import { AutoQuality, DrawGovernor, getGfxMode, gfx, profileFor } from './render/quality';
 import { createShadowKeep } from './render/shadow-keep'; // ==== LIVEOPS ==== GFX-SHADOW-KEEP
 import { createContactAO } from './render/contact-ao'; // ==== LIVEOPS ==== GFX-CONTACT-AO
+import { createCanopy } from './render/canopy'; // ==== LIVEOPS ==== GFX-CANOPY
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
 import { Sfx } from './audio/sfx';
 import { ActionFx } from './fx/action-fx';
@@ -201,6 +202,7 @@ import { BuildDamage } from './world/build-damage.ts'; // ==== ITEMS ==== GFX-18
 import { WorkTrace } from './world/work-trace.ts'; // ==== ITEMS ==== GFX-21 work leaves a trace
 import { ItemMoment } from './fx/item-moment.ts'; // ==== ITEMS ==== GFX-22 item moments in the world
 import { StowedKit } from './actors/stowed-kit.ts'; // ==== ITEMS ==== GFX-23 the kit on the body
+import { QuiverLook } from './actors/quiver-look.ts'; // ==== ITEMS ==== GFX-24 a quiver that shows your arrows
 import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 import { GearWear } from './actors/gear-wear.ts'; // ==== ITEMS ==== GFX-16 worn gear shows its wear
 import { RemoteHeld } from './net/remote-held.ts'; // ==== ITEMS ==== GFX-17 other members' tools and wear
@@ -589,6 +591,7 @@ const logRender = new LogRender(scene); // ==== WORLD ==== W-C1
 const fallWarn = new FallWarnRender(scene, (x, z) => game.heightAt(x, z)); (window as unknown as { __tfFallWarn?: FallWarnRender }).__tfFallWarn = fallWarn; // ==== WORLD ==== W33
 const logRace = new LogRaceRender(scene, (x, z) => game.heightAt(x, z)); (window as unknown as { __tfLogRace?: LogRaceRender }).__tfLogRace = logRace; // ==== WORLD ==== W41
 const contactAO = createContactAO(scene); // ==== LIVEOPS ==== GFX-CONTACT-AO: soft ground shade under trees/rocks/nodes (1 instanced draw)
+const canopy = createCanopy(scene); // ==== LIVEOPS ==== GFX-CANOPY: sun shafts between crowns + falling leaves (2 draws)
 setHorseCoatSource(() => game.state); // ==== WORLD ==== WQ3 H1a: horses look like their identity
 const crocRipples = new CrocRipples(); scene.add(crocRipples.group); (window as unknown as { __tfCrocRipples?: unknown }).__tfCrocRipples = crocRipples.stats; // ==== WORLD ==== croc dives
 const stableView = new StableView(); scene.add(stableView.group); (window as unknown as { __tfStables?: unknown }).__tfStables = stableView.stats; // ==== WORLD ==== WQ3 H1b
@@ -660,6 +663,7 @@ const buildDamage = new BuildDamage(scene); // ==== ITEMS ==== GFX-18: weatherin
 const workTrace = new WorkTrace(scene); // ==== ITEMS ==== GFX-21: chips / flakes / stems around worked nodes (≤3 instanced draws, ?worktrace=0 off)
 const itemMoment = new ItemMoment(scene, () => character?.root); // ==== ITEMS ==== GFX-22: repair glint + sparks, break chips + puff at the hands (?itemfx=0 off)
 const stowedKit = new StowedKit(); // ==== ITEMS ==== GFX-23: hotbar tools not in hand hang at the hip / across the back (?stowkit=0 off)
+const quiverLook = new QuiverLook(); // ==== ITEMS ==== GFX-24: a back-left quiver filling with the arrows you carry (?quiver3d=0 off)
 const heldLook = new HeldLook(); // ==== ITEMS ==== GFX-15: the held tool's metal shows its grade and wear (?toollook=0 off)
 const gearWear = new GearWear(); // ==== ITEMS ==== GFX-16: worn gear fades / scuffs / rusts with its condition (?gearwear=0 off)
 const remoteHeld = new RemoteHeld(); // ==== ITEMS ==== GFX-17: other members hold their real tool; their tools and gear show grade and wear (?remoteheld=0 off)
@@ -1778,6 +1782,7 @@ function frame(now: number) {
   remotePacks.update(scene, remotePlayers.ids, game.state.market?.packs, (id) => !!remoteGearOf(game.state, id)?.equipment?.bag); // ==== ITEMS ==== GFX-11
   remoteHeld.update(scene, remotePlayers.snapshot(), game.state); // ==== ITEMS ==== GFX-17
   stowedKit.update(scene, character.root, remotePlayers.snapshot(), game.state); // ==== ITEMS ==== GFX-23
+  quiverLook.update(scene, character.root, remotePlayers.snapshot(), game.state); // ==== ITEMS ==== GFX-24
 
   // Fade companions that occlude the hero (between camera and player)
 
@@ -2061,6 +2066,7 @@ function frame(now: number) {
   bench?.sample(now, renderer.info, performance.now() - cpu0, renderer.getPixelRatio()); // ==== LEAD ==== WD-1
   {
     contactAO.update(now, scene, camRig.camera.position, (x, z) => game.heightAt(x, z), game.state.quality, renderer.shadowMap.enabled); // ==== LIVEOPS ==== GFX-CONTACT-AO
+    canopy.update(now, scene, camRig.camera.position, (x, z) => game.heightAt(x, z), game.state); // ==== LIVEOPS ==== GFX-CANOPY
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
       shadowsOn: renderer.shadowMap.enabled,

@@ -400,3 +400,107 @@ export function v1TrailSigns(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'vi
   }
   return out;
 }
+
+/**
+ * W139 V1-WOOD-EDGE — a forest edge (a mantle) round each named wood: where a wood meets the meadow, real woods grow a
+ * band of shrubs, low plants and young trees, not bare trunks on grass. Along each named wood's border cells (a wood cell
+ * with open ground beside it) a few plants stand in the cell's outer part and just past it, facing out; denser on the sunny
+ * (south, +z) side; the young trees are of the wood's own kind (V1_HEART_KIND). Kept off the footpaths, the wood trails, the
+ * camp and the villages. Pure; glb-forest adds them to its existing instance buckets (no new draw calls), checking the
+ * ground there as for any tree. `?woodedge=0` off.
+ */
+export const V1_EDGE = {
+  /** plants per border cell (side facing open ground), by quality; ×1.5 on the sunny side */
+  perCell: { low: 2, medium: 3, high: 4 } as Record<string, number>,
+  /** from the cell centre outward (× gridM): the band's inner and outer reach */
+  inner: 0.2,
+  outer: 0.75,
+  /** a share of the spots left open (gaps in the band) */
+  gap: 0.15,
+  /** mix: bushes, low plants, the rest young trees */
+  bush: 0.55,
+  plant: 0.2,
+  /** scales */
+  bushS: [0.75, 1.3] as const,
+  plantS: [0.8, 1.2] as const,
+  youngS: [0.45, 0.72] as const,
+  /** keep clear of the footpath / trail middle (m beyond its half width), the camp (m) and a village's edge (m) */
+  pathM: 1.6,
+  campM: 26,
+  villageM: 8,
+} as const;
+
+export interface V1EdgePlant { x: number; z: number; s: number; rot: number; want: RegExp; wood: string }
+
+export function v1WoodEdgeOn(): boolean {
+  return !(typeof location !== 'undefined' && /[?&]woodedge=0/.test(location.search));
+}
+
+const edgeMemo: { key: string; plants: V1EdgePlant[] } = { key: '', plants: [] };
+
+export function v1WoodEdge(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'villages'> & { quality?: string }): V1EdgePlant[] {
+  if (!v1WoodEdgeOn()) return [];
+  const woods = v1Woodlands(st).filter((w) => w.id);
+  const trails = v1WoodTrails(st);
+  const q = st.quality ?? 'medium';
+  const key = `${st.seed}|${st.mapId}|${v1TreesVersion()}|${woods.map((w) => w.id).join()}|${trails.map((t) => t.id).join()}|${q}`;
+  if (edgeMemo.key === key) return edgeMemo.plants;
+  const E = V1_EDGE, G = V1_WOODLAND.gridM;
+  const per = E.perCell[q] ?? E.perCell.medium!;
+  const c = createHeightContext(st.seed, st.mapId, 1);
+  const villages = st.villages.map((v) => ({ id: v.id, x: v.center.x, z: v.center.z, r: v.radius }));
+  const ways = [...v1Paths(c, st.seed, villages), ...trails];
+  const clear = (x: number, z: number) => {
+    if (Math.hypot(x - st.camp.x, z - st.camp.z) < E.campM) return false;
+    if (st.villages.some((v) => Math.hypot(x - v.center.x, z - v.center.z) < v.radius + E.villageM)) return false;
+    for (const p of ways) {
+      const half = p.width / 2 + E.pathM;
+      for (let i = 1; i < p.pts.length; i++) {
+        const a = p.pts[i - 1]!, b = p.pts[i]!;
+        if (Math.min(a.x, b.x) - half > x || Math.max(a.x, b.x) + half < x || Math.min(a.z, b.z) - half > z || Math.max(a.z, b.z) + half < z) continue;
+        const dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz;
+        const t = L2 > 0 ? Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / L2)) : 0;
+        if (Math.hypot(x - a.x - t * dx, z - a.z - t * dz) < half) return false;
+      }
+    }
+    return true;
+  };
+  // a small seeded generator per wood (stable whatever the other woods do)
+  const rng = (s: string) => {
+    let h = 2166136261 ^ st.seed;
+    for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    return () => {
+      h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) >>> 0;
+      h = Math.imul(h ^ (h >>> 13), 0x297a2d39) >>> 0;
+      return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+    };
+  };
+  const out: V1EdgePlant[] = [];
+  for (const w of woods) {
+    const r = rng(w.id);
+    const own = new Set(w.cells.map((q) => `${Math.round(q.x / G)},${Math.round(q.z / G)}`));
+    const young = V1_HEART_KIND[w.name![1]] ?? /BirchTree/i;
+    for (const cell of w.cells) {
+      const ci = Math.round(cell.x / G), cj = Math.round(cell.z / G);
+      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        if (own.has(`${ci + di},${cj + dj}`)) continue; // that side is wood too
+        // the open side: plants along it, in the cell's outer part and a little past it
+        const n = Math.round(per * (dj > 0 ? 1.5 : 1)); // +z: the sunny side
+        const shift = (r() - 0.4) * 0.4; // this side's band bulges out or in a little: a ragged edge, not a hedge along the grid
+        for (let k = 0; k < n; k++) {
+          const along = (k + 0.5) / n - 0.5 + (r() - 0.5) * (1.6 / n);
+          const out_ = Math.max(0.05, E.inner + r() * (E.outer - E.inner) + shift);
+          if (r() < E.gap) continue; // and a few gaps
+          const x = cell.x + (di * out_ + (di === 0 ? along : 0)) * G, z = cell.z + (dj * out_ + (dj === 0 ? along : 0)) * G;
+          const roll = r(), s0 = r(), rot = r() * Math.PI * 2;
+          if (!clear(x, z)) continue;
+          const [want, sr] = roll < E.bush ? [/Bush_1/i, E.bushS] : roll < E.bush + E.plant ? [/Plant_2/i, E.plantS] : [young, E.youngS];
+          out.push({ x, z, s: sr[0] + s0 * (sr[1] - sr[0]), rot, want, wood: w.id });
+        }
+      }
+    }
+  }
+  edgeMemo.key = key;
+  edgeMemo.plants = out;
+  return out;
+}

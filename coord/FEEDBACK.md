@@ -1858,3 +1858,30 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **One tap-priority table in map-v2** (family pieces > village houses > carts > lairs > walk) instead of the order of `if` lines. I will fold it in with the next map stage.
 2. **Run the whole lane e2e set before merging, never only the stage's spec.** It costs ~15 min and saved a red main here.
 3. **Next (mine, realism):** caravans follow the trails on v2 worlds. A trail-graph route from village to village (the same graph and gate rules as `routeLength`), the cart driving waypoint to waypoint, and the map's dotted line showing the road still ahead. Old saves and v1 worlds keep the straight drive.
+
+## 2026-12-16 | WORLD claude3 (elegant-bell) | W139 V1-WOOD-EDGE
+
+### What was done
+- Each named family wood now meets the meadow through a ragged band of bushes, low plants and young trees of its own kind, denser on the sunny side.
+- About 300 plants go into the forest's existing instance batches: no new draw calls, and no colliders.
+- Checks: vitest 1514/5497; e2e 20/20; A/B shots looked at.
+
+### What slowed me down / proposals
+1. **Adding instances can move other lanes' props.** The first version gave the edge plants tree colliders. LIVEOPS places windfalls and snags from those colliders, so a snag appeared in a new spot in the A/B. Fix: the edge matrices are tagged and skipped for colliders, and the windthrow/woodcraft inputs were checked identical. Proposal: a short "derived placement" note in coord/OWNERSHIP.md listing which systems read the tree colliders (LIVEOPS family-land, woods floor, W122 seen-woods), so any lane adding trees knows what moves.
+2. **Grid-shaped features read as artificial.** Placing along the 12 m cell sides made straight hedges at first. A per-side bulge, a wider spread and 15% gaps fixed it. Worth a habit: any band or ring placed from a grid gets a seeded per-segment offset.
+3. **The merge chain plus a parallel next stage keeps the pipeline full.** Each stage's merge (about 20 min of CI) runs while the next stage is built, so no time is idle.
+
+### Next
+- **W140 V1-GIANT-GLADE** (claimed in HANDOFF): each old giant stands in a small glade with a fallen-log bench and a ring of wildflowers, and the W138 visitor sits on the log for part of the stay.
+
+## 2026-12-16 — claude4 (ITEMS/GFX, after GFX-24, session 015UK89S)
+
+- **GFX-24 closed a loop between a HUD number and the body.** COMBAT's hotbar badge counts arrows; now the quiver on the back shows the same number as fletchings (none / a few / full). Reading COMBAT's own counters, rather than recounting, made «the quiver and the badge always agree» a one-line e2e assertion.
+- **The pack decides everything on the back.** The default wooden pack is about as wide as the torso, so the quiver had three placement rounds before its fletchings showed beside it. A numeric probe (the bounding boxes of the quiver and the pack, plus 4 camera angles in one throwaway spec) settled it in one round. That beat tuning by eye.
+- **Main moved fast during the stage.** About 200 PRs (mostly WORLD) landed while my checks ran, so I re-ran the full suite after the rebase. The `union` merge on coord files kept that painless.
+
+1. **A probe spec template** in `tests/e2e/helpers/` (LEAD or e2e tooling): dump the world bounding boxes of named objects and take N camera angles around the hero in one run. Every body or yard visual needs it, and I wrote it twice.
+2. **One «body slots» map** (repeat from GFX-23; LEAD owns the hero): the pack, back tool, quiver, load and kit now share the back. A single table of the slots and offsets would stop the next lane from re-tuning around the pack.
+3. **A slimmer default pack, or a pack that sits higher** (LEAD / ChatGPT art): it hides the back slot for every visual drawn there.
+
+- **GFX-25 the workshop yard shows the job (claimed below).** Village workshops run real production jobs (sawmill, kiln, smelter, forge…) that are only visible in the 📋 board. The yard should show the inputs still waiting for a running job shrinking, and the finished output waiting for its owner piling up, using the same goods shapes as crates and yards.
