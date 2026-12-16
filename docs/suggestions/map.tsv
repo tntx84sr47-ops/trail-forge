@@ -1538,10 +1538,13 @@ S-33f24cb	P3	4	work	ART	open		1	2026-12-16	2026-12-16	WORLD	caustics flicker on 
 S-370c7c2	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	other plant and tree layers could skip the brook with brookDist(brooks, x, z) (the placeholder trees still can stand in it)		player recent		coord/HANDOFF.md:3581
 S-3c89b24	P3	4	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	atmosphere: low cloud drifting over the shielings at dawn (GFX-MIST machinery)		player recent		coord/HANDOFF.md:3609
 S-4cb8de6	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	W104 wet-feet could treat the brook and ponds as water: a step in it splashes and leaves wet prints		player recent		coord/HANDOFF.md:3581
+S-4eb29e8	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «armful of hay» for the stables		player recent		coord/HANDOFF.md:3618
+S-4ef4ad3	P3	4	work	Grok	open		1	2026-12-16	2026-12-16	LIVEOPS	Grok audio: a soft realistic scythe swish when standing at a meadow's mowing edge in daytime		player recent		coord/HANDOFF.md:3618
 S-50fd42a	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: a «peat» fuel item gathered at the cuttings (burns longer than wood)		player recent		coord/HANDOFF.md:3609
 S-517f038	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «hay» gathered at the cocks to feed the horses (horse-care exists)		player recent		coord/HANDOFF.md:3615
 S-64b3097	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	map lane: the brook on the map, brown in spate		player recent		coord/HANDOFF.md:3603
 S-64e2d39	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	bank birches on the v1 map's woods layer		player recent		coord/HANDOFF.md:3610
+S-6a94242	P3	4	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	the racks and haycocks could sway a hand in strong wind (wind-model's gust signal, the laundry's swing formula)		player recent		coord/HANDOFF.md:3618
 S-6ccd3dc	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS weather: a long rain could leave the low seep end of the brook as a wet meadow for a while		player recent		coord/HANDOFF.md:3603
 S-7d1a1b9	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS riverworks: a little mill or stepping stones on the v1 brook too		player recent		coord/HANDOFF.md:3581
 S-858262a	P3	4	work	COMBAT	open		1	2026-12-16	2026-12-16	LIVEOPS	COMBAT/mobs: a few sheep or cattle grazing round the shielings in summer		player recent		coord/HANDOFF.md:3608

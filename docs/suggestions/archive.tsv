@@ -6007,3 +6007,6 @@ S-872e05f	S-872e05f	2026-12-16	COMBAT	coord/HANDOFF.md:3616	an existing crackle 
 S-1757b9c	S-1757b9c	2026-12-16	COMBAT	coord/HANDOFF.md:3616	webs could also hang vertically between two bushes
 S-2a2d6de	S-2a2d6de	2026-12-16	COMBAT	coord/HANDOFF.md:3616	the Murk haze could thicken at nests in fog (mistOpacity)
 S-1a25a66	S-1a25a66	2026-12-16	COMBAT	coord/HANDOFF.md:3616	kid map: a burnt nest as a little sprout icon
+S-4ef4ad3	S-4ef4ad3	2026-12-16	LIVEOPS	coord/HANDOFF.md:3618	Grok audio: a soft realistic scythe swish when standing at a meadow's mowing edge in daytime
+S-6a94242	S-6a94242	2026-12-16	LIVEOPS	coord/HANDOFF.md:3618	the racks and haycocks could sway a hand in strong wind (wind-model's gust signal, the laundry's swing formula)
+S-4eb29e8	S-4eb29e8	2026-12-16	LIVEOPS	coord/HANDOFF.md:3618	ITEMS: «armful of hay» for the stables
