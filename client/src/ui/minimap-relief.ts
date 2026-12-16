@@ -15,6 +15,7 @@ import { drawFarm, farmFor, mapFieldsStats } from './panels/map-fields'; // MAP-
 import { drawHomes, homesFor, mapHomesStats } from './panels/map-homesteads'; // MAP-REAL-13
 import { drawLightStar, drawMangroves, mapPlacesStats, placesFor } from './panels/map-places'; // MAP-REAL-12
 import { drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuilds, nearestWorn, wornBuilds, type MapRepairDetail } from './panels/map-buildings'; // MAP-REAL-20 (-21: chip tap)
+import { drawV1WatersMini } from './panels/map-v1-waters'; // W118b
 
 const HALF = 320; // m: minimap range (180) + rebuild drift (100) + margin
 const RES = 160; // 4 m per pixel
@@ -179,7 +180,7 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
       mapHomesStats.mini = drawHomes(cv.getContext('2d')!, homesFor(st), tx, tz, 1 / cell, true); // MAP-REAL-13: village gardens + walls
       mapPlacesStats.mini = drawMangroves(cv.getContext('2d')!, lm.mangroves.filter(near2), tx, tz, 1 / cell, true);
       if (lm.light && near2(lm.light)) { drawLightStar(cv.getContext('2d')!, tx(lm.light.x), tz(lm.light.z), 7); mapPlacesStats.mini++; }
-    }
+    } else drawV1WatersMini(cv.getContext('2d')!, g, (x) => (x - j.grid.minX) / j.grid.cell, (z) => (z - j.grid.minZ) / j.grid.cell, 1 / j.grid.cell); // W118b: the family brook + footpaths
     tile = { canvas: cv, cx: b.cx, cz: b.cz, world: b.world };
     job = null;
     miniReliefStats.builds++;

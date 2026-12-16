@@ -8,7 +8,7 @@ import type { Game } from '@shared/index.ts';
 import { brookLinePx, v1MapWaters, type MapCrossing } from '@shared/world/v1-map-waters.ts';
 
 /** QA (e2e): what the last base drew. */
-export const mapV1Waters = { brooks: 0, paths: 0, ponds: 0, stones: 0, logs: 0, label: '', draws: 0, crossings: [] as { kind: string; x: number; z: number }[] };
+export const mapV1Waters = { brooks: 0, paths: 0, ponds: 0, stones: 0, logs: 0, label: '', draws: 0, crossings: [] as { kind: string; x: number; z: number }[], mini: 0 };
 (globalThis as unknown as { __tfMapWaters?: unknown }).__tfMapWaters = mapV1Waters;
 
 const BROOK = '#3b82c4';
@@ -112,6 +112,49 @@ export function drawV1Waters(
   }
   ctx.restore();
   Object.assign(mapV1Waters, { brooks: w.brooks.length, paths: w.paths.length, ponds, stones, logs, label, draws: mapV1Waters.draws + 1, crossings: w.crossings.map((c) => ({ kind: c.kind, x: c.x, z: c.z })) });
+}
+
+/**
+ * W118b: the same brook, ponds and footpaths on the round HUD minimap tile (4 m per tile pixel, drawn dim like the rest
+ * of the disc): plain thin lines, no dashes, names or crossing marks at that size. Returns the lines drawn.
+ */
+export function drawV1WatersMini(ctx: CanvasRenderingContext2D, g: Game, X: (x: number) => number, Z: (z: number) => number, k: number): number {
+  const w = v1MapWaters(g.state, g.heightAt, g.waterLevel);
+  let n = 0;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.globalAlpha = 0.9;
+  for (const p of w.paths) {
+    if (p.pts.length < 2) continue;
+    ctx.beginPath();
+    ctx.moveTo(X(p.pts[0]!.x), Z(p.pts[0]!.z));
+    for (const q of p.pts) ctx.lineTo(X(q.x), Z(q.z));
+    ctx.lineWidth = p.main ? 1.4 : 1.1;
+    ctx.strokeStyle = 'rgb(176,140,92)'; // the v2 trail colour of the minimap (MAP-REAL-4)
+    ctx.stroke();
+    n++;
+  }
+  for (const b of w.brooks) {
+    for (const p of b.ponds) {
+      ctx.fillStyle = 'rgb(70,140,176)';
+      const s = Math.max(1, p.cell * k * 1.15);
+      for (const c of p.cells) ctx.fillRect(X(c.x) - s / 2, Z(c.z) - s / 2, s, s);
+    }
+    for (let i = 1; i < b.pts.length; i++) {
+      const a = b.pts[i - 1]!, c = b.pts[i]!;
+      ctx.beginPath();
+      ctx.moveTo(X(a.x), Z(a.z));
+      ctx.lineTo(X(c.x), Z(c.z));
+      ctx.lineWidth = Math.max(c.w * k, 1.3 + 0.7 * c.t);
+      ctx.strokeStyle = 'rgb(70,140,176)'; // the v2 river colour of the minimap
+      ctx.stroke();
+    }
+    n++;
+  }
+  ctx.restore();
+  mapV1Waters.mini = n;
+  return n;
 }
 
 function drawCrossing(ctx: CanvasRenderingContext2D, c: MapCrossing, X: (x: number) => number, Z: (z: number) => number, k: number, fs: number): void {

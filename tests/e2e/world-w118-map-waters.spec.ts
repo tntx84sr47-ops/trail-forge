@@ -79,3 +79,30 @@ test('W118: the close-up at a crossing shows the stones or the trunk over the br
   await page.screenshot({ path: 'docs/shots/world-w118-map-crossing-956x440.png' });
   await browser.close();
 });
+
+test('W118b: the round HUD minimap shows the brook and the footpaths too', async () => {
+  test.setTimeout(300_000);
+  const { browser, page } = await launch({ width: 956, height: 440 }, `?world=1&bgfast=1${process.env.TFQ ?? ''}`);
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    document.getElementById('tutSkip')?.click();
+    if (tf.state.story) tf.state.story.card = null;
+    document.querySelectorAll('.q1-scene,.q1-foot,#storyCard,#tf-region-card,#pwaHint').forEach((e) => e.remove());
+  });
+  await page.waitForFunction(() => (window as any).__tf?.state, null, { timeout: 60_000 });
+  // stand between the camp and a village: footpaths all round
+  await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    const v = tf.state.villages[0];
+    const p = tf.state.player.position;
+    p.x = v.center.x - 40; p.z = v.center.z + 40; p.y = tf.heightAt(p.x, p.z) + 0.1;
+  });
+  await page.waitForFunction(() => (window as any).__tfMapWaters?.mini > 0, null, { timeout: 120_000, polling: 500 });
+  await page.waitForTimeout(800);
+  const qa = await page.evaluate(() => (window as any).__tfMapWaters.mini);
+  console.log('W118b minimap lines', qa);
+  expect(qa).toBeGreaterThan(1);
+  const mm = await page.locator('#minimap').first().boundingBox().catch(() => null);
+  await page.screenshot({ path: 'docs/shots/world-w118-minimap-956x440.png', clip: mm ? { x: Math.max(0, mm.x - 10), y: Math.max(0, mm.y - 10), width: mm.width + 20, height: mm.height + 20 } : undefined });
+  await browser.close();
+});
