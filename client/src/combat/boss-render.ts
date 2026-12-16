@@ -61,6 +61,7 @@ import { gfx } from '../render/quality'; // S-05f4d6a
 import { TierPips } from './tier-pips'; // S-79ec6c1
 import { LandMarker } from './land-marker'; // S-1c8c657
 import { LairArtLayer } from './lair-art'; // LAIR-ART
+import { DoorArtLayer } from './door-art'; // DUNGEON-DOORS
 import { BossMarksLayer } from './boss-marks'; // BOSS-GROUND-MARKS
 import { firstFightAid, FirstFightLegend, HardcoreFirstCard, firstAidStats } from './first-fight-aid'; // S-a9f217c; S-ed05fea; S-d7450bf
 import { rangedRank } from '../../../shared/skills.ts'; // S-3f80030
@@ -136,6 +137,7 @@ export class BossRender {
   private landMarker: LandMarker | null = null; // S-1c8c657
   /** LAIR-ART: the landmark at each open-world lair (QA: __tfB1.lairArt). */
   readonly lairArt: LairArtLayer;
+  readonly doorArt: DoorArtLayer; // DUNGEON-DOORS
   /** BOSS-GROUND-MARKS: scuffs / furrows / pits / craters a physical boss blow leaves (QA: __tfB1.bossMarks). */
   readonly bossMarks: BossMarksLayer;
   private readonly legend = new FirstFightLegend(); // S-ed05fea
@@ -192,6 +194,7 @@ export class BossRender {
     this.sling = new SlingCharge(scene);
     this.landMarker = new LandMarker(scene, heightAt); // S-1c8c657
     this.lairArt = new LairArtLayer(scene, heightAt); // LAIR-ART
+    this.doorArt = new DoorArtLayer(scene, heightAt); // DUNGEON-DOORS
     this.bossMarks = new BossMarksLayer(scene, heightAt); // BOSS-GROUND-MARKS
   }
 
@@ -201,6 +204,7 @@ export class BossRender {
     this.dustFn = fn;
     kickFx.bind(fn, this.heightAt, () => this.waterLevel()); // SURFACE-KICK: what flies depends on the ground
     creatureShadows.bindWater(() => this.waterLevel()); // CREATURE-SHADOWS
+    this.doorArt.bindFx(fn); // DOOR-LIFE: torch embers and smoke
     kickStats.qa = (x, z, act = 'step', n = 9) => kickFx.kick(this.lastState ?? ({} as GameState), act, x, z, n, 1.6);
   }
 
@@ -444,6 +448,7 @@ export class BossRender {
     if (this.fireRing.span.takeReady()) { spanStats.clicks++; spanStats.heard += audioEngine.play(LATCH_SOUND, state.player.position, LATCH_GAIN, 'effects', LATCH_PITCH) ? 1 : 0; } // S-29dc472 the crossbow latch click
     this.sling.update(state, cam, dt);
     this.lairArt.update(state, cam); // LAIR-ART
+    this.doorArt.update(state, cam); // DUNGEON-DOORS
     this.bossMarks.update(state, dt, cam); // BOSS-GROUND-MARKS
     this.landMarker?.update(state, dt, slingStats); // S-1c8c657 where the sling stone / arrow lands; S-b3df4bc white in the perfect window
     markFullDraw(slingStats, state); // S-37225f5 / S-f72b4e2 (blowpipe / net reloaded): the aim arc brightens when the throw is ready

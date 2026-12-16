@@ -6,7 +6,9 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { FLOOR_PARTS, QUARRY, quarries, quarryOn, quarryYaw, rockTop } from '../client/src/render/quarry-model.ts';
+import { FLOOR_PARTS, FOLD, QUARRY, WALLS, fieldWalls, foldGapHalf, foldPieces, folds, quarries, quarryOn, quarryYaw, rockTop } from '../client/src/render/quarry-model.ts';
+import { wallEnv } from '../client/src/render/quarry-env.ts';
+import { insideField } from '../client/src/render/fields-model.ts';
 import { partAt } from '../client/src/render/woodcraft-model.ts';
 import { woodEnv } from '../client/src/render/woodcraft-env.ts';
 import { TreeIndex } from '../client/src/render/windthrow-model.ts';
@@ -64,7 +66,7 @@ describe('GFX-QUARRY', () => {
     const { e } = env(1);
     const flat = { ...e, height: () => 10 };
     expect(quarryYaw(flat, e.villages[0]!.x + 120, e.villages[0]!.z)).toBeNull();
-    const q = { village: 'x', x: 0, z: 0, yaw: 0, faceH: 5, tint: 0.3 };
+    const q = { village: 'x', x: 0, z: 0, yaw: 0, faceH: 5, tint: 0.3, burning: false };
     expect(rockTop(q, 0, -1)).toBeNaN();
     expect(rockTop(q, 0, 0.5)).toBeGreaterThan(5 * QUARRY.bench * 0.7);
     expect(rockTop(q, 0, QUARRY.benchD + 0.5)).toBeGreaterThan(rockTop(q, 0, 0.5));
@@ -72,6 +74,77 @@ describe('GFX-QUARRY', () => {
     expect(rockTop(q, 0, QUARRY.benchD + 10)).toBeLessThan(5 - 3.5);
     // the sides are lower than the middle
     expect(rockTop(q, QUARRY.width / 2 - 0.1, QUARRY.benchD + 0.5)).toBeLessThan(rockTop(q, 0, QUARRY.benchD + 0.5));
+  });
+
+  it('Q2: a lime kiln beside every face on good ground, about two in three of them firing', () => {
+    let all = 0, firing = 0, bad = 0;
+    for (const seed of [1, 42, 777, 5, 9]) {
+      const { e, seed: s2 } = env(seed);
+      for (const q of quarries(e, s2)) {
+        all++;
+        if (q.burning) firing++;
+        for (const part of [QUARRY.kiln, QUARRY.lime, QUARRY.brush]) {
+          const p = partAt(q, part.x, part.z);
+          if (!e.ok(p.x, p.z)) bad++;
+        }
+        // beside the face, not in front of it: clear of its width
+        if (Math.abs(QUARRY.kiln.x) < QUARRY.width / 2 + 2) bad++;
+      }
+    }
+    expect(bad).toBe(0);
+    expect(firing).toBeGreaterThan(all * 0.3);
+    expect(firing).toBeLessThan(all);
+  });
+
+  it('Q3: dry-stone walls round the Meadow fields, outside them, a gate toward the village, never on a road or water', () => {
+    for (const seed of [1, 42]) {
+      const g = createGame({ seed, worldV: 2, mapId: 'moontrail' } as never);
+      g.tick(0.25);
+      const e = wallEnv(g.state)!;
+      expect(e.fields.length).toBeGreaterThan(5);
+      const w = fieldWalls(e.fields, g.state.seed, e.village, e.blocked);
+      expect(w.pieces.length).toBeGreaterThan(e.fields.length * 20);
+      expect(w.gates.length).toBeGreaterThanOrEqual(e.fields.length * 0.6);
+      let bad = 0;
+      for (const p of w.pieces) {
+        if (e.blocked(p.x, p.z)) bad++;
+        // never inside a field's crop: just outside its edge
+        if (e.fields.some((f) => insideField(f, p.x, p.z, WALLS.offset - 0.3))) bad++;
+        if (p.s <= 0 || p.s > 1 + 1e-9) bad++;
+      }
+      // no two pieces on top of each other (neighbouring fields share one wall)
+      const keys = new Set(w.pieces.map((p) => `${Math.round(p.x)},${Math.round(p.z)}`));
+      expect(keys.size).toBeGreaterThan(w.pieces.length * 0.9);
+      for (const q of w.gates) if (w.pieces.some((p) => Math.hypot(p.x - q.x, p.z - q.z) < WALLS.gate / 2)) bad++;
+      expect(bad).toBe(0);
+      expect(JSON.stringify(fieldWalls(e.fields, g.state.seed, e.village, e.blocked))).toBe(JSON.stringify(w));
+    }
+  });
+
+  it('Q4: a round sheep fold by each village on open flat ground, its gateway toward the village', () => {
+    for (const seed of [1, 42]) {
+      const { e, seed: s2 } = env(seed);
+      const fs = folds(e, s2);
+      expect(fs.length).toBeGreaterThanOrEqual(e.villages.length - 1);
+      let bad = 0;
+      for (const f of fs) {
+        const v = e.villages.find((w) => w.id === f.village)!;
+        const d = Math.hypot(f.x - v.x, f.z - v.z);
+        if (d < v.r + FOLD.dMin - 0.01 || d > v.r + FOLD.dMax + 0.01) bad++;
+        // the gateway (+z) is the point of the ring nearest the village
+        const gw = partAt(f, 0, FOLD.r), back = partAt(f, 0, -FOLD.r);
+        if (Math.hypot(gw.x - v.x, gw.z - v.z) >= Math.hypot(back.x - v.x, back.z - v.z)) bad++;
+        const ps = foldPieces(f);
+        for (const p of ps) {
+          if (Math.abs(Math.hypot(p.x - f.x, p.z - f.z) - FOLD.r) > 0.01) bad++;
+          if (Math.hypot(p.x - gw.x, p.z - gw.z) < FOLD.gap / 2) bad++;
+        }
+        if (ps.length < 15) bad++;
+      }
+      expect(bad).toBe(0);
+    }
+    expect(foldGapHalf()).toBeGreaterThan(FOLD.gap / 2 - 0.01);
+    expect(foldGapHalf()).toBeLessThan(FOLD.gap);
   });
 
   it('?quarry=0 turns it off', () => {

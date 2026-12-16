@@ -314,8 +314,8 @@ export function dungeonSignals(): string[] {
 
 /** Save: checkpoints, wins and earned signals only (a reload resumes at the checkpoint; nothing live is saved).
  * Undefined when no dungeon was ever entered, so older saves stay byte-identical. */
-type Extra = { practice?: Record<string, Record<string, number>>; grounded?: boolean; shots?: number; arenas?: Record<string, { w: number; cd?: number; b?: number }> };
-type ArenaRec = { wins: number; doneAt?: number; best?: number };
+type Extra = { practice?: Record<string, Record<string, number>>; grounded?: boolean; shots?: number; arenas?: Record<string, { w: number; cd?: number; b?: number; by?: string[] }> };
+type ArenaRec = { wins: number; doneAt?: number; best?: number; by?: string[] };
 /** CQ2b: the small combat records outside dungeons that a reload must keep (old saves: none). */
 function saveCombatExtra(state: GameState): Extra | undefined {
   const c = state.combat as Extra | undefined;
@@ -326,12 +326,13 @@ function saveCombatExtra(state: GameState): Extra | undefined {
   // CQ4: boss finishes (the reward index: first finish = trophy, later = rematch coins) and the rematch wait survive a
   // reload — before, a reload reset them and the next finish paid the first-finish trophy again
   const cc = state.combat as (Extra & { arenas?: Record<string, ArenaRec>; clock?: number }) | undefined;
-  const ar: Record<string, { w: number; cd?: number; b?: number }> = {};
+  const ar: Record<string, { w: number; cd?: number; b?: number; by?: string[] }> = {};
   for (const [id, r] of Object.entries(cc?.arenas ?? {})) {
     if (!r?.wins) continue;
     const cd = r.doneAt === undefined ? 0 : Math.max(0, REMATCH_SEC - ((cc?.clock ?? 0) - r.doneAt));
     ar[id] = cd > 0 ? { w: r.wins, cd: Math.round(cd) } : { w: r.wins };
     if (r.best !== undefined) ar[id]!.b = r.best; // CQ4-7 arena best time
+    if (r.by?.length) ar[id]!.by = r.by.slice(0, 6); // FIGHT-SITES-KID: who calmed it
   }
   if (Object.keys(ar).length) out.arenas = ar;
   return Object.keys(out).length ? out : undefined;
@@ -361,6 +362,7 @@ function loadCombatExtra(state: GameState, saved: unknown): void {
       recs[id] = cd > 0 ? { wins: Math.min(1e6, w), doneAt: (c.clock ?? 0) - (REMATCH_SEC - cd) } : { wins: Math.min(1e6, w) };
       const best = Number(r?.b);
       if (Number.isFinite(best) && best >= 0) recs[id]!.best = Math.min(1e6, Math.round(best)); // CQ4-7
+      if (Array.isArray(r?.by)) { const by = r.by.filter((x) => typeof x === 'string' && x.length > 0 && x.length <= 64).slice(0, 6); if (by.length) recs[id]!.by = by; } // FIGHT-SITES-KID
     }
   }
 }
