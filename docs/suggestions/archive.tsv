@@ -5915,3 +5915,20 @@ S-3028fcd	S-3028fcd	2026-12-16	WORLD	coord/HANDOFF.md:3598	tap the 🔧 chip →
 S-c3b206f	S-c3b206f	2026-12-16	WORLD	coord/HANDOFF.md:3598	LEAD/hud owner: the minimap range could shrink to ~90 m at home so the camp reads piece by piece
 S-f2d8739	S-f2d8739	2026-12-16	WORLD	coord/HANDOFF.md:3598	ITEMS: the chip could turn green when you carry enough material to fix all
 S-a1b607d	S-a1b607d	2026-12-16	WORLD	coord/HANDOFF.md:3598	the same chip for village storage needing repair (NPC villages follow player rules) |
+S-327fa86	S-327fa86	2026-12-16	COMBAT	coord/HANDOFF.md:3594	the kid lair label could show the calmer's colour dot
+S-9a08a6f	S-9a08a6f	2026-12-16	COMBAT	coord/HANDOFF.md:3594	a family «calm book» page listing every boss and who calmed it
+S-0c23cdc	S-0c23cdc	2026-12-16	COMBAT	coord/HANDOFF.md:3594	the paw clusters could match the species (hoof slots for deer / boar)
+S-f85d8f8	S-f85d8f8	2026-12-16	COMBAT	coord/HANDOFF.md:3594	put arena records on the wire (LEAD/COMBAT) so guests see the same card
+S-82f7a1e	S-82f7a1e	2026-12-16	COMBAT	coord/HANDOFF.md:3598	a short e2e motion check (3 frames diffed) for flames
+S-17c7aea	S-17c7aea	2026-12-16	COMBAT	coord/HANDOFF.md:3598	the torch could also crackle with an existing fire sound when close (no new sound)
+S-da9bfe9	S-da9bfe9	2026-12-16	COMBAT	coord/HANDOFF.md:3598	kid-map prints could fade with age like the 3D marks
+S-3028fcd	S-3028fcd	2026-12-16	WORLD	coord/HANDOFF.md:3599	tap the 🔧 chip → open the map at ×8 on the worn piece
+S-c3b206f	S-c3b206f	2026-12-16	WORLD	coord/HANDOFF.md:3599	LEAD/hud owner: the minimap range could shrink to ~90 m at home so the camp reads piece by piece
+S-f2d8739	S-f2d8739	2026-12-16	WORLD	coord/HANDOFF.md:3599	ITEMS: the chip could turn green when you carry enough material to fix all
+S-a1b607d	S-a1b607d	2026-12-16	WORLD	coord/HANDOFF.md:3599	the same chip for village storage needing repair (NPC villages follow player rules) |
+S-957a77f	S-957a77f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3600	ITEMS: grind grain at the watermill (flour), like the windmill
+S-840ff0f	S-840ff0f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3600	R2 stepping-stone fords
+S-aa2def7	S-aa2def7	2026-12-16	LIVEOPS	coord/HANDOFF.md:3600	a realistic new sound: water slapping the paddles near the mill (Grok audio lane)
+S-cdeb879	S-cdeb879	2026-12-16	LIVEOPS	coord/HANDOFF.md:3601	WORLD/physics: let the player actually step across on the stones (colliders at their tops)
+S-d97fb83	S-d97fb83	2026-12-16	LIVEOPS	coord/HANDOFF.md:3601	R3 fish weir
+S-471c3d0	S-471c3d0	2026-12-16	LIVEOPS	coord/HANDOFF.md:3601	a «ford» label on the close-up map (WORLD map lane)
