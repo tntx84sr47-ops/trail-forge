@@ -1394,7 +1394,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (key !== v1Key || (relief && !v1Relief)) {
       v1Relief = !!relief;
       base.width = base.height = Math.round(side * dpr);
-      drawKidV1Base(base.getContext('2d')!, g, vw, side, dpr, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp'), relief, !!cu);
+      drawKidV1Base(base.getContext('2d')!, g, vw, side, dpr, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp'), relief, !!cu, L('Ручей', 'Brook'));
       const sbc = base.getContext('2d')!; // MAP-REAL-6: the same printed scale bar on the v1 map
       sbc.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawScaleBar(sbc, side, side / (2 * vw.half), !!g.state.childMode);

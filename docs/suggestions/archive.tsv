@@ -6027,3 +6027,8 @@ S-1f0b895	S-1f0b895	2026-12-16	LIVEOPS	coord/HANDOFF.md:3625	toddler: the barrow
 S-5cb8df2	S-5cb8df2	2026-12-16	LIVEOPS	coord/HANDOFF.md:3625	the map could mark found monuments in the explorer's journal
 S-55607e0	S-55607e0	2026-12-16	LIVEOPS	coord/HANDOFF.md:3625	kids could find a carved spiral on one stone of each circle
 S-e3f7cf1	S-e3f7cf1	2026-12-16	LIVEOPS	coord/HANDOFF.md:3628	1) WORLD: the v1 lake bed reads brown-muddy at dawn from the shore — a little more water depth tint would help the mist read as on water
+S-e28de8d	S-e28de8d	2026-12-16	WORLD	coord/HANDOFF.md:3627	the round minimap could take the same waters into its own base (map-v1 minimap draw)
+S-021b950	S-021b950	2026-12-16	WORLD	coord/HANDOFF.md:3627	a tap on the brook/crossing could show a short kid card («Here you can cross on the trunk»)
+S-9ed993f	S-9ed993f	2026-12-16	WORLD	coord/HANDOFF.md:3627	the story stream (v2-like sites) could join the same map layer
+S-29f99d7	S-29f99d7	2026-12-16	WORLD	coord/HANDOFF.md:3627	v2 map could reuse the dashed-path style for its trails
+S-e3f7cf1	S-e3f7cf1	2026-12-16	LIVEOPS	coord/HANDOFF.md:3629	1) WORLD: the v1 lake bed reads brown-muddy at dawn from the shore — a little more water depth tint would help the mist read as on water
