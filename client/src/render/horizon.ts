@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
 import { AIR_BLUE, AIR_SHARE, HORIZON, RINGS, horizonOn, ridgeAngle, ridgeHeight } from './horizon-model.ts';
 import { fx } from './fx.ts';
+import { v1HorizonOn, v1RidgeAngle } from '@shared/world/v1-horizon.ts'; // ==== WORLD ==== W119 V1-HORIZON
 
 const SNOW: readonly [number, number, number] = [0.78, 0.8, 0.84];
 
@@ -139,9 +140,9 @@ export class Horizon {
       this.key = key;
       for (const c of [...this.root.children]) { this.root.remove(c); (c as THREE.Mesh).geometry.dispose(); }
       this.info.rings = 0;
-      if (st.worldV === 2 && st.mapId === 'moontrail') {
+      if ((st.worldV === 2 && st.mapId === 'moontrail') || v1HorizonOn(st)) { // ==== WORLD ==== W119: the family (v1) world too
         const camp = st.camp;
-        const ra = ridgeAngle(camp);
+        const ra = st.worldV === 2 ? ridgeAngle(camp) : v1RidgeAngle(st, (x, z) => game.heightAt(x, z)); // ==== WORLD ==== W119: v1 high side = where its land rises
         this.info.ridgeAng = ra;
         RINGS.forEach((_, i) => {
           const m = new THREE.Mesh(ringGeometry(st.seed, i, ra), this.mats[i]!);
