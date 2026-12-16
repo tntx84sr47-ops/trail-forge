@@ -1119,7 +1119,7 @@ S-23302d2	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	the v2 road verges
 S-2dc2740	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	LIVEOPS	T3 ice on the tarns in the cold and mist at dawn (MIST could take the tarns as water)		player x2 recent		coord/HANDOFF.md:3659 coord/HANDOFF.md:3660
 S-2e3f823	P3	5	work	COMBAT	open		2	2026-12-16	2026-12-16	LIVEOPS	COMBAT/mobs: let the village sheep graze in and round the folds		player x2 recent		coord/HANDOFF.md:3587 coord/HANDOFF.md:3588
 S-2f397f2	P3	5	work	ITEMS	open		2	2026-12-16	2026-12-16	WORLD	the same chip for village storages that need repair |		player x2 recent		coord/HANDOFF.md:3636 coord/HANDOFF.md:3635
-S-2fb316e	P3	5	work	ITEMS	open		2	2026-12-16	2026-12-16	ITEMS/GFX	4 GFX-27 the hub rack: gear for sale (claimed next)		player x2 recent		coord/HANDOFF.md:3724 coord/HANDOFF.md:3725
+S-2fb316e	P3	5	work	ITEMS	open		2	2026-12-16	2026-12-16	ITEMS/GFX	4 GFX-27 the hub rack: gear for sale (claimed next)	7e941e82e GFX-27: the hub rack: gear for sale (#1965)	player x2 recent		coord/HANDOFF.md:3724 coord/HANDOFF.md:3725
 S-32485af	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	a shepherd's hut by the fold		player x2 recent		coord/HANDOFF.md:3587 coord/HANDOFF.md:3588
 S-38e8ffc	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	a path worn from the fold's gate to the village (WORLD tracks)		player x2 recent		coord/HANDOFF.md:3587 coord/HANDOFF.md:3588
 S-38fa38d	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	grass and flowers could keep off the trails (trodden.ts reads the path texture; a trail field for the woods' few hundred metres near the trail would do)		player x2 recent		coord/HANDOFF.md:3692 coord/HANDOFF.md:3693
