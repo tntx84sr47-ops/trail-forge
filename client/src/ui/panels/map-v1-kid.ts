@@ -11,6 +11,7 @@ import { v1MapWaters } from '@shared/world/v1-map-waters.ts';
 import { drawBuildings, drawPlayerBuilds, type BuildHit } from './map-buildings'; // MAP-REAL-17 (-18: the family's own builds)
 import { drawV1Waters } from './map-v1-waters'; // W118: brook, ponds, footpaths, crossings
 import { drawV1Woods } from './map-v1-woods'; // W126: tree symbols and names over the real woods
+import { v1WoodToFind } from '../../render/world2/v1-woodland.ts'; // W129: frame the nearest wood still to find
 /** MAP-REAL-18: tap targets of the family's builds on the last drawn close-up (screen px). */
 export const kidV1Builds: { hits: BuildHit[] } = { hits: [] };
 
@@ -23,6 +24,7 @@ export function kidV1View(g: Game): MapView {
     { x: st.camp.x, z: st.camp.z, r: 12 },
     ...st.villages.map((v) => ({ x: v.center.x, z: v.center.z, r: 25 })),
     ...v1MapWaters(st, g.heightAt, g.waterLevel).brooks.flatMap((b) => b.pts.filter((_, i) => i % 8 === 0 || i === b.pts.length - 1).map((p) => ({ x: p.x, z: p.z, r: 8 }))), // W118: the whole brook on the map
+    ...[v1WoodToFind(st)].filter((w) => w !== null), // W129: the nearest named wood not reached yet (its «?»)
   ]);
 }
 /** Ground samples per side of the base (128² heightAt calls ≈ a few ms, once). */

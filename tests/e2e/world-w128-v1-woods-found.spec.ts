@@ -25,7 +25,7 @@ async function openMap(page: Page, cdp: any, draws: number) {
 
 test('W128: the family map names only the woods the family has walked into', async () => {
   test.setTimeout(600_000);
-  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, '?world=1&bgfast=1&jac=0&lang=en');
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, '?world=1&bgfast=1&jac=0&lang=en&woodframe=0'); // W129 off: the view must not reframe between the two looks
   await page.evaluate(() => {
     const tf = (window as any).__tf;
     document.getElementById('tutSkip')?.click();
