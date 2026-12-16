@@ -25,6 +25,12 @@ export function desireTexture(): { tex: THREE.DataTexture; rect: THREE.Vector4; 
   return gpu;
 }
 
+let liveGrid: WearGrid | null = null;
+/** W111: the live wear grid (null off v1 / before the first update). */
+export function desireGrid(): WearGrid | null {
+  return liveGrid;
+}
+
 export const DESIRE_RUN = { sampleS: 0.5, uploadS: 1.5, storeS: 30, keyPrefix: 'tf-desire:' } as const;
 
 export class DesireLines {
@@ -76,6 +82,7 @@ export class DesireLines {
       this.last.clear();
       this.lastSim = -1;
       this.grid = null;
+      liveGrid = null;
       const g = desireTexture();
       if (on) {
         const camp = { x: st.camp.x, z: st.camp.z };
@@ -86,6 +93,7 @@ export class DesireLines {
         } catch { grid = null; }
         this.stats.loaded = !!grid;
         this.grid = grid ?? new WearGrid(camp.x, camp.z);
+        liveGrid = this.grid;
         g.rect.set(this.grid.x0, this.grid.z0, 1 / (N * DESIRE.cellM), 1 / (N * DESIRE.cellM));
         this.tUpload = DESIRE_RUN.uploadS; // upload at once
       } else {
