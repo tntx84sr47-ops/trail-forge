@@ -502,6 +502,7 @@ S-47b6391	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a tiny trade journa
 S-4eab0ef	P2	6	work	WORLD	open		3	2026-12-16	2026-12-16	WORLD	the minimap shows the cart nearest to the player with its ETA		player x3 recent		coord/HANDOFF.md:3719 coord/HANDOFF.md:3726 coord/HANDOFF.md:3727
 S-55607e0	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	kids could find a carved spiral on one stone of each circle		player family recent		coord/HANDOFF.md:3625
 S-5adbe60	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the plaque card on tap tells one line of the wood's story (data/story)		player phone recent		coord/HANDOFF.md:3716
+S-5f9e1c6	ASK	6	owner-ask	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	3 claim on walk-up by tapping your crate (owner decision)		player owner recent		coord/HANDOFF.md:3738
 S-6401065	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	a lit torch/campfire as extra light sources (not just the camera lantern)		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-642f529	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the kid map frames the nearest «?» wood so 3 of 4 are not off-screen		player family recent		coord/HANDOFF.md:3679
 S-652356f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: v1 paths could lead past the stone circle (a «walk to the old stones» for the kids)		player family recent		coord/HANDOFF.md:3645
@@ -1668,6 +1669,7 @@ S-33f24cb	P3	4	work	ART	open		1	2026-12-16	2026-12-16	WORLD	caustics flicker on 
 S-34fa339	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the minimap relief could pick up the macro tint so the HUD disc shows the same fields		player recent		coord/HANDOFF.md:3650
 S-370c7c2	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	other plant and tree layers could skip the brook with brookDist(brooks, x, z) (the placeholder trees still can stand in it)		player recent		coord/HANDOFF.md:3581
 S-3c89b24	P3	4	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	atmosphere: low cloud drifting over the shielings at dawn (GFX-MIST machinery)		player recent		coord/HANDOFF.md:3609
+S-3cad2c8	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	1 player-chosen member colours (LEAD / profile)		player recent		coord/HANDOFF.md:3738
 S-3f1eb0e	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	LEAD: lead-g3 LITE tris 376k on main — someone should own that budget (tree impostors / grass)		player recent		coord/HANDOFF.md:3711
 S-3f65edb	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	Map lane: beacon icons on the map, lit ones glowing at night		player recent		coord/HANDOFF.md:3621
 S-3fce833	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a worn path up to each beacon (desire-lines)		player recent		coord/HANDOFF.md:3621
@@ -1739,6 +1741,7 @@ S-b6e4035	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v1 map could p
 S-b7c111c	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a per-instance kind on the v1 tree colliders (LIVEOPS suggestion		player recent		coord/HANDOFF.md:3657
 S-bd09c20	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	ITEMS: give items-i10 a longer timeout or split it (it reddens full runs under load)		player recent		coord/HANDOFF.md:3603
 S-be23627	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	mushrooms after rain round the giant's foot		player recent		coord/HANDOFF.md:3716
+S-bfb3c74	P3	4	work	ART	open		1	2026-12-16	2026-12-16	ITEMS/GFX	4 GFX-29 what cooks on the fire (claimed next)		player recent		coord/HANDOFF.md:3738
 S-c23274e	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	fog days could raise shaft count — the misty-forest look is strongest then		player recent		coord/HANDOFF.md:3711
 S-c24b3a0	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	a shared ground-object registry for all lanes (one query instead of each layer guessing)		player recent		coord/HANDOFF.md:3656
 S-c699b9c	P3	4	work	ART	open		1	2026-12-16	2026-12-16	WORLD	gfx-live habitat tufts placed before the woods are built do not see the trails yet: rebuild on setTrailField		player recent		coord/HANDOFF.md:3698
@@ -4069,6 +4072,7 @@ S-b22e81b	ASK	1	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Grok/Cursor	owner s
 S-bf79e9b	P3	1	work	LEAD	open		1	2026-12-03	2026-12-03	patch	lead dispatch kitlab, test 956x440 and integrate visuals with existing W1 footprints		process phone		coord/HANDOFF.md:69
 S-e47a14d	P3	1	work	WORLD	open		1	2026-12-03	2026-12-03	ChatGPT	direct-render vertical slice first, measure real phone, coordinate terrain with T-26. T-20/T-25 ZIP already in replies/chatgpt		process phone		coord/HANDOFF.md:44
 S-866d754	P3	0	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	2 an A/B shot helper in helpers/look.ts		process recent		coord/HANDOFF.md:3717
+S-913667a	P3	0	work	ITEMS	open		1	2026-12-16	2026-12-16	ITEMS/GFX	2 an «exchange hub» e2e fixture (ITEMS)		process recent		coord/HANDOFF.md:3738
 S-c10f1e7	P3	0	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	1 a probe spec helper (bbox dump + N camera angles) in tests/e2e/helpers		process recent		coord/HANDOFF.md:3709
 S-c82016e	P3	0	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	3 a grown-village e2e fixture (WORLD)		process recent		coord/HANDOFF.md:3717
 S-1df4b28	P3	0	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	A «?story=0» e2e flag would keep cutscenes out of graphics shots		process recent		coord/HANDOFF.md:3451

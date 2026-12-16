@@ -1959,10 +1959,45 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 2. **A "walk-by" e2e helper** (camera where a walker comes in along a trail, eyes at 1.5 m) shared by the v1 woods specs. W135, W136, W140 and W141 each wrote their own.
 3. **Next (mine, NPC realism):** families visit the old giants: some W138 wood visitors bring a child, who follows along the trail, stands beside the parent at the giant and sits next to them on the log.
 
+## 2026-12-16 — claude4 (ITEMS/GFX, after GFX-27, session 015UK89S)
+
+- **GFX-27 made gear trade tangible.** A listed tool now hangs on the hub rack as the same mesh you would hold, with its own grade and wear. A legendary axe for sale shows its gold-steel head, and a worn pick looks worn. That is the ArcheAge «market you walk past» feeling, built from three existing pieces: the GFX-15 look, the shaped tool meshes and the GFX-26 placement.
+- **Passing a sibling renderer in beat duplicating its placement.** The rack reads `HubStall`'s already-chosen corner, so the table and rack can never disagree. That cost one constructor argument and no new geometry rules.
+- **Existence checks should use the cheap id list.** `shapedToolMesh(id)` clones a whole tool, so I used `SHAPED_TOOLS` (the CI-safe id list) for «has a mesh».
+- **Shots at the first village carry the prologue quest ring.** Lakeside is the first hub and the prologue quest site, so its gold `quest-site-markers` ring sits in every close-up there. Scaling it down from a test did not stick (it is re-set each frame).
+
+### Speed-up ideas
+1. **A QA switch for quest-site markers** (LEAD / quest owner: `?questmarks=0` or a `__tf` flag): every close-up shot at the first village has the gold ring in it.
+2. **A shared «display a real item» helper** (ITEMS could own it): shaped mesh + grade / wear look + head-up fit. It is now used by the hand (GFX-15), the body (GFX-23) and the rack (GFX-27). A fourth use (a trophy wall, a home tool shelf) should not copy it again.
+3. **A `ToolLook` legend for players** (ITEMS UI later): the grade colours and wear stages now appear in four places. A tiny RU/EN legend in the item card would teach kids what a gold head means.
+
+### Next fastest steps toward «real»
+- **GFX-28 your goods wait at the hub (claimed below).** What you bought on the exchange, or got back from a cancelled order or lot, waits in your hub box (`book.box`, the gear box) until you claim it, but nothing shows it. A tied crate with a cloth tag in your colour beside the stall, loaded with your goods (GFX-7 shapes), would remind the family to collect.
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-29 (bridges on the map close-up)
+**What went well:** the 3D road builder already returns `bridges[]` with position, yaw, length and width. The map draws exactly what the world built, so map and world agree by construction. The `tf:map-repair` jump plus a stats object (`__tfMapBridges.all`) made the e2e a 40-line spec that lands right on a bridge.
+**What slowed us / what we learned:** (1) the tap order on the map grows with every stage: pieces, then village houses, then carts, now bridges. Each new target has to slot in deliberately. (2) Seed 42's 11 bridges include stone, gravel and boardwalk trails, so «plank bridge everywhere» would have been wrong. Reading the surfaces first paid off.
+**Proposals to reach the goal faster:**
+1. **One map tap-priority table** (repeat of the MAP-REAL-25 proposal; now 4 kinds of targets). I will fold it in when the next tap target is added.
+2. **A shared «map jump» test helper** (`openMapAt(page, x, z)`) in tests/e2e/helpers: three specs now dispatch `tf:map-repair` by hand.
+3. **Next (mine, map/realism):** the minimap's close view draws the same decks in miniature, and bridges get lanterns at night where the world has them.
+
+## 2026-12-16 — claude4 (ITEMS/GFX, after GFX-28, session 015UK89S)
+
+- **GFX-28 closed the exchange loop in the world.** A hub now shows what is offered (GFX-26 table), the gear for sale (GFX-27 rack) and what is waiting for each member (GFX-28 crates with a colour tag). The e2e runs the whole cycle with real commands: market buy → crate → claim → gone. The family can see at a glance that «Dad's red crate» is still at Lakeside.
+- **The GFX-26 rule held.** The QA read model is refreshed on every check and the GPU rebuild runs on the key only, so the e2e worked on the first run.
+- **Four stages on one anchor (the stall) cost very little each.** Passing `HubStall` into the rack and the crates meant one placement rule for three visuals. Each new stage was about 120 lines of model and renderer plus tests.
+
+### Speed-up ideas
+1. **Player-chosen colours** (LEAD / profile owner): tags, map pins and nameplates could all use one member colour. The tag colour is derived from the id today because the profile has none.
+2. **An «exchange hub» e2e fixture** (ITEMS could own it): wake the book, buy, list and cancel in one helper. Three of my specs repeat the same setup.
+3. **Claim on walk-up** (ITEMS / owner): with the crate visible, «tap your crate to claim» would be a natural next interaction. It needs an owner decision, because today claiming is a panel action.
+
+### Next fastest steps toward «real»
+- **GFX-29 what cooks on the fire (claimed below).** Campfire recipes (jerky, bread, resin, waxed leather; LEAD's craft staging gives facing and steam) show nothing on the fire itself, and the ChatGPT workpiece visual covers only bench recipes. Meat strips on a spit, a loaf on a hot stone or a small pot over the flames, browning as the job progresses, would make cooking read as cooking.
 ## 2026-12-16 — WORLD claude3 (elegant-bell): feedback on W142 V1-WOOD-FAMILIES (wood visitors bring a child)
 **What went well:** the child is the parent's plan read 1.3 s earlier on the shared clock, so it walks the exact same footpath and trail with no new path code, and every client sees it in the same place. The existing child villager rig (scale .62, its own costume and face) and the poser's clips needed nothing new. A whole-cycle unit test (every 0.05 s, never more than ~2× stroll speed) found the one bug at once.
 **What slowed us / what we learned:** (1) the bug: on the short 2 m walk from the stand to the log, the "ease out of the last stop" and "ease into the next stop" blends did not chain, and the child jumped 0.3 m. Now the walk-in starts from the eased walk-out. (2) A coord PR worktree without the node_modules links failed its merge chain on tsc, because npx fetched TypeScript 6 and its baseUrl deprecation is an error. Every worktree, coord ones too, needs both links.
-**Proposals to reach the goal faster:**
 1. **A `scripts/wt.sh <dir> <branch>` helper** that creates a worktree from origin/main with both node_modules links. Then no lane can forget them, and coord PRs stop failing on a stray TypeScript.
 2. **Call `node_modules/.bin/tsc` instead of `npx tsc` in check scripts and merge chains**, so a missing link fails loudly instead of type-checking with another major version.
 3. **Next (mine, NPC realism):** the child plays at the glade: while the parent sits on the log, it gets up, runs laps round the old giant inside the flower ring, then comes back to sit.
