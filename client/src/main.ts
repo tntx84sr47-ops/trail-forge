@@ -108,6 +108,7 @@ import { AutoQuality, DrawGovernor, getGfxMode, gfx, profileFor } from './render
 import { createShadowKeep } from './render/shadow-keep'; // ==== LIVEOPS ==== GFX-SHADOW-KEEP
 import { createContactAO } from './render/contact-ao'; // ==== LIVEOPS ==== GFX-CONTACT-AO
 import { createCanopy } from './render/canopy'; // ==== LIVEOPS ==== GFX-CANOPY
+import { createSkyLife } from './render/skylife'; // ==== LIVEOPS ==== GFX-SKYLIFE
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
 import { Sfx } from './audio/sfx';
 import { ActionFx } from './fx/action-fx';
@@ -593,6 +594,7 @@ const fallWarn = new FallWarnRender(scene, (x, z) => game.heightAt(x, z)); (wind
 const logRace = new LogRaceRender(scene, (x, z) => game.heightAt(x, z)); (window as unknown as { __tfLogRace?: LogRaceRender }).__tfLogRace = logRace; // ==== WORLD ==== W41
 const contactAO = createContactAO(scene); // ==== LIVEOPS ==== GFX-CONTACT-AO: soft ground shade under trees/rocks/nodes (1 instanced draw)
 const canopy = createCanopy(scene); // ==== LIVEOPS ==== GFX-CANOPY: sun shafts between crowns + falling leaves (2 draws)
+const skyLife = createSkyLife(scene); // ==== LIVEOPS ==== GFX-SKYLIFE: skeins of geese + dusk murmuration (≤2 draws)
 setHorseCoatSource(() => game.state); // ==== WORLD ==== WQ3 H1a: horses look like their identity
 const crocRipples = new CrocRipples(); scene.add(crocRipples.group); (window as unknown as { __tfCrocRipples?: unknown }).__tfCrocRipples = crocRipples.stats; // ==== WORLD ==== croc dives
 const stableView = new StableView(); scene.add(stableView.group); (window as unknown as { __tfStables?: unknown }).__tfStables = stableView.stats; // ==== WORLD ==== WQ3 H1b
@@ -2070,6 +2072,7 @@ function frame(now: number) {
   {
     contactAO.update(now, scene, camRig.camera.position, (x, z) => game.heightAt(x, z), game.state.quality, renderer.shadowMap.enabled); // ==== LIVEOPS ==== GFX-CONTACT-AO
     canopy.update(now, scene, camRig.camera.position, (x, z) => game.heightAt(x, z), game.state); // ==== LIVEOPS ==== GFX-CANOPY
+    skyLife.update(now, scene, camRig.camera.position, (x, z) => game.heightAt(x, z), game.state); // ==== LIVEOPS ==== GFX-SKYLIFE
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
       shadowsOn: renderer.shadowMap.enabled,
