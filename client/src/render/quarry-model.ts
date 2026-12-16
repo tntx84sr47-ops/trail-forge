@@ -262,3 +262,81 @@ export function fieldWalls(fields: readonly Field[], seed: number, village: { x:
   });
   return out;
 }
+
+// ==== Q4: sheep folds ====
+export const FOLD = {
+  /** The fold's radius (m) to the wall's middle, and its gap toward the village. */
+  r: 6.5,
+  gap: 2.4,
+  dMin: 25,
+  dMax: 160,
+  tries: 120,
+  salt: 7717,
+  /** open, flat ground: wood density at most this, no tree within r + 3, slope at most this (deg) round the ring */
+  maxDensity: 0.5,
+  maxSlope: 8,
+  /** the stone trough inside, against the wall opposite the gap */
+  trough: 4.6,
+} as const;
+
+export interface Fold { village: string; x: number; z: number; yaw: number }
+
+/** Q4: one sheep fold per village on open, flat, good ground near it, its gap (+z of its frame) toward the village. */
+export function folds(env: WoodEnv, seed: number, trees?: TreeIndex, avoid: readonly { x: number; z: number; r?: number }[] = []): Fold[] {
+  const out: Fold[] = [];
+  for (const v of env.villages) {
+    const vh = strHash(v.id) ^ FOLD.salt;
+    // a second pass (a hill or a forest village): any wood density, a little steeper
+    for (let n = 0; n < FOLD.tries * 2; n++) {
+      const strict = n < FOLD.tries;
+      const H = (k: number) => hash01(seed, vh, n * 16 + k);
+      const a = H(0) * Math.PI * 2, d = v.r + FOLD.dMin + (FOLD.dMax - FOLD.dMin) * H(1);
+      const x = v.x + Math.sin(a) * d, z = v.z + Math.cos(a) * d;
+      const yaw = Math.atan2(v.x - x, v.z - z);
+      if (Math.hypot(x - env.camp.x, z - env.camp.z) < QUARRY.campClear) continue;
+      if (strict && env.density(x, z) > FOLD.maxDensity) continue;
+      if ((env.keep ?? []).some((k) => Math.hypot(k.x - x, k.z - z) < k.r + FOLD.r + 4)) continue;
+      if (env.villages.some((w) => Math.hypot(w.x - x, w.z - z) < w.r + FOLD.dMin - 5)) continue;
+      if (avoid.some((o) => Math.hypot(o.x - x, o.z - z) < (o.r ?? 8) + FOLD.r + 4)) continue;
+      if (out.some((o) => Math.hypot(o.x - x, o.z - z) < 40)) continue;
+      const y0 = env.height(x, z);
+      let ok = env.ok(x, z);
+      for (let i = 0; i < 12 && ok; i++) {
+        const t = (i / 12) * Math.PI * 2, px = x + Math.sin(t) * FOLD.r, pz = z + Math.cos(t) * FOLD.r;
+        if (!env.ok(px, pz) || Math.abs(env.height(px, pz) - y0) > Math.tan(((strict ? FOLD.maxSlope : FOLD.maxSlope * 1.5) * Math.PI) / 180) * FOLD.r) ok = false;
+      }
+      if (!ok) continue;
+      if (trees && trees.near(x, z, FOLD.r + 3).length) continue;
+      out.push({ village: v.id, x, z, yaw });
+      break;
+    }
+  }
+  return out;
+}
+
+/** Q4: the wall pieces of a fold: round its ring, the gap toward +z (its village) left open. */
+export function foldPieces(f: Fold): WallPiece[] {
+  const C = 2 * Math.PI * FOLD.r, n = Math.round(C / WALLS.piece), step = (2 * Math.PI) / n;
+  const out: WallPiece[] = [];
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) * step; // angle from the frame's +z
+    // the gap: centred on +z
+    const arc = Math.min(t, 2 * Math.PI - t) * FOLD.r;
+    if (arc < FOLD.gap / 2 + WALLS.piece * 0.4) continue;
+    const p = partAt(f, Math.sin(t) * FOLD.r, Math.cos(t) * FOLD.r);
+    const a = partAt(f, Math.sin(t - 0.1) * FOLD.r, Math.cos(t - 0.1) * FOLD.r), b = partAt(f, Math.sin(t + 0.1) * FOLD.r, Math.cos(t + 0.1) * FOLD.r);
+    out.push({ x: p.x, z: p.z, yaw: Math.atan2(b.x - a.x, b.z - a.z), s: (step * FOLD.r) / WALLS.piece * 1.02 });
+  }
+  return out;
+}
+
+/** Q4: half the fold's real gateway (m along the ring): from its middle to the end of the first piece of wall. */
+export function foldGapHalf(): number {
+  const C = 2 * Math.PI * FOLD.r, n = Math.round(C / WALLS.piece), step = (2 * Math.PI) / n;
+  let kept = Infinity;
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) * step, arc = Math.min(t, 2 * Math.PI - t) * FOLD.r;
+    if (arc >= FOLD.gap / 2 + WALLS.piece * 0.4) kept = Math.min(kept, arc);
+  }
+  return kept - (step * FOLD.r) / 2;
+}

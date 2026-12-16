@@ -8,7 +8,8 @@
  * its heap of burnt lime and brushwood (3 draws); the firing ones smoke (the campfire's smoke, one draw each) and glow
  * at the draw-hole and the pot at night (one additive point draw, the charcoal kilns' glow shader). Q3: dry-stone walls
  * round the Meadow village's crop fields (GFX-FIELDS' own layout), a gate toward the village, heaps of stones picked
- * off the fields at some corners: 3 instanced draws within WALLS.reach. None on Low or battery saver; ?quarry=0 off.
+ * off the fields at some corners: 3 instanced draws within WALLS.reach. Q4: a round dry-stone sheep fold on open ground
+ * by each village (the same wall pieces round a ring, a gate toward the village, a stone trough inside): +1 draw. None on Low or battery saver; ?quarry=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
@@ -16,9 +17,9 @@ import { TreeIndex } from './windthrow-model.ts';
 import { burns } from './burns-model.ts';
 import { beeYards, cuttings, hearths, partAt, type WoodEnv } from './woodcraft-model.ts';
 import { woodEnv } from './woodcraft-env.ts';
-import { QUARRY, WALLS, fieldWalls, quarries, quarryOn, type Quarry, type Walls } from './quarry-model.ts';
+import { FOLD, QUARRY, WALLS, fieldWalls, foldGapHalf, foldPieces, folds, quarries, quarryOn, type Fold, type Quarry, type Walls } from './quarry-model.ts';
 import { wallEnv } from './quarry-env.ts';
-import { LIME_KILN, blockStackGeometry, brushGeometry, gateGeometry, stoneHeapGeometry, wallPieceGeometry, floorGeometry, limeHeapGeometry, limeKilnGeometry, rockFaceGeometry, rockMaterial, shearLegsGeometry, sledgeGeometry, spoilGeometry } from './quarry-art.ts';
+import { LIME_KILN, blockStackGeometry, brushGeometry, gateGeometry, stoneHeapGeometry, troughGeometry, wallPieceGeometry, floorGeometry, limeHeapGeometry, limeKilnGeometry, rockFaceGeometry, rockMaterial, shearLegsGeometry, sledgeGeometry, spoilGeometry } from './quarry-art.ts';
 
 import { GLOW_FRAG, GLOW_VERT } from './woodcraft.ts';
 import { createSmokeFx } from './campfire-fx.ts';
@@ -34,7 +35,9 @@ export class QuarryLayer {
   /** For specs (window.__tfQuarry). */
   readonly info = {
     on: true, reach: 0, hidden: false, trees: 0, quarries: [] as Quarry[],
-    shown: { quarries: 0, faceTris: 0, spoil: 0, stacks: 0, sledges: 0, legs: 0, kilns: 0, smoke: 0, glow: 0, walls: 0, gates: 0, heaps: 0 },
+    shown: { quarries: 0, faceTris: 0, spoil: 0, stacks: 0, sledges: 0, legs: 0, kilns: 0, smoke: 0, glow: 0, walls: 0, gates: 0, heaps: 0, folds: 0 },
+    /** Q4: the sheep folds, one per village. */
+    folds: [] as Fold[],
     /** Q3: the walls of the Meadow fields (all of them; drawn within WALLS.reach). */
     walls: { pieces: [], gates: [], heaps: [] } as Walls,
     /** The nearest quarry to (x, z), for specs. */
@@ -63,6 +66,7 @@ export class QuarryLayer {
   private readonly wall: THREE.InstancedMesh;
   private readonly gate: THREE.InstancedMesh;
   private readonly heap: THREE.InstancedMesh;
+  private readonly trough: THREE.InstancedMesh;
   private wallKey = '';
   private env: WoodEnv | null = null;
   private trees: TreeIndex | null = null;
@@ -123,7 +127,8 @@ export class QuarryLayer {
     this.wall = new THREE.InstancedMesh(wallPieceGeometry(), solid, WALL_CAP);
     this.gate = new THREE.InstancedMesh(gateGeometry(), solid, 64);
     this.heap = new THREE.InstancedMesh(stoneHeapGeometry(), solid, 128);
-    for (const m of [this.spoil, this.stack, this.sledge, this.legs, this.kiln, this.lime, this.brush, this.wall, this.gate, this.heap]) {
+    this.trough = new THREE.InstancedMesh(troughGeometry(), solid, 16);
+    for (const m of [this.spoil, this.stack, this.sledge, this.legs, this.kiln, this.lime, this.brush, this.wall, this.gate, this.heap, this.trough]) {
       m.count = 0;
       m.frustumCulled = false;
       m.raycast = () => undefined;
@@ -160,6 +165,8 @@ export class QuarryLayer {
       const sites = [...hs, ...cs, ...ys].map((s) => ({ x: s.x, z: s.z, r: 10 }));
       this.list = quarries(this.env, this.seed, this.trees, [...scars, ...sites]);
       this.info.quarries = this.list;
+      this.info.folds = folds(this.env, this.seed, this.trees, [...scars, ...sites, ...this.list.map((q) => ({ x: q.x, z: q.z, r: 22 }))]);
+      this.wallKey = '';
     }
     const reach = this.list && !st.batterySaver && !this.info.hidden ? QUARRY.reach[st.quality] ?? 0 : 0;
     this.info.reach = reach;
@@ -206,8 +213,15 @@ export class QuarryLayer {
     const h = (x: number, z: number) => game.heightAt(x, z);
     const W = this.info.walls;
     const inR = (p: { x: number; z: number }) => Math.hypot(p.x - cam.x, p.z - cam.z) <= reach;
-    const pieces = W.pieces.filter(inR).slice(0, WALL_CAP), gates = W.gates.filter(inR).slice(0, 64), heaps = W.heaps.filter(inR).slice(0, 128);
-    const key = `${pieces.length}|${gates.length}|${heaps.length}|${pieces[0]?.x ?? 0}|${pieces[pieces.length - 1]?.z ?? 0}`;
+    // the field walls and the sheep folds share the pieces; a fold's gateway gets the gate, narrowed to its gap
+    const fs = this.info.folds.filter((f) => Math.hypot(f.x - cam.x, f.z - cam.z) <= reach);
+    const pieces = [...W.pieces.filter(inR), ...fs.flatMap(foldPieces)].slice(0, WALL_CAP);
+    const gates = [...W.gates.filter(inR).map((g) => ({ ...g, w: 1 })), ...fs.map((f) => {
+      const p = partAt(f, 0, FOLD.r);
+      return { x: p.x, z: p.z, yaw: f.yaw + Math.PI / 2, w: (foldGapHalf() + 0.1) / 1.72 };
+    })].slice(0, 64);
+    const heaps = W.heaps.filter(inR).slice(0, 128);
+    const key = `${pieces.length}|${gates.length}|${heaps.length}|${fs.length}|${pieces[0]?.x ?? 0}|${pieces[pieces.length - 1]?.z ?? 0}`;
     if (key === this.wallKey) return;
     this.wallKey = key;
     const put = (m: THREE.InstancedMesh, i: number, x: number, z: number, yaw: number, sx: number, sy: number, k: number, sink: number) => {
@@ -222,14 +236,20 @@ export class QuarryLayer {
       m.setColorAt(i, this.col.setRGB(v, v, v));
     };
     pieces.forEach((p, i) => put(this.wall, i, p.x, p.z, p.yaw, p.s, 0.9 + 0.2 * ((p.x * 7.3 + p.z * 3.1) % 1 + 1) % 1, ((p.x * 1.7 + p.z) % 1 + 1) % 1, 0.08));
-    gates.forEach((g, i) => put(this.gate, i, g.x, g.z, g.yaw, 1, 1, 0.5, 0.05));
+    gates.forEach((g, i) => put(this.gate, i, g.x, g.z, g.yaw, g.w, 1, 0.5, 0.05));
+    fs.forEach((f, i) => {
+      const p = partAt(f, 0, -FOLD.trough);
+      put(this.trough, i, p.x, p.z, f.yaw + Math.PI / 2, 1, 1, 0.5, 0.04);
+    });
+    this.trough.count = fs.length;
+    this.info.shown.folds = fs.length;
     heaps.forEach((q, i) => {
       put(this.heap, i, q.x, q.z, q.x * 3.1, q.s, q.s, 0.5, 0.05);
     });
     this.wall.count = pieces.length;
     this.gate.count = gates.length;
     this.heap.count = heaps.length;
-    for (const m of [this.wall, this.gate, this.heap]) {
+    for (const m of [this.wall, this.gate, this.heap, this.trough]) {
       m.instanceMatrix.needsUpdate = true;
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
@@ -299,7 +319,7 @@ export class QuarryLayer {
       faceTris: (this.rock.geometry.getAttribute('position')?.count ?? 0) / 3,
       spoil: near.length, stacks: near.length, sledges: near.length, legs: near.length,
       kilns: near.length, smoke: nsm, glow: gpos.length / 3,
-      walls: this.info.shown.walls, gates: this.info.shown.gates, heaps: this.info.shown.heaps,
+      walls: this.info.shown.walls, gates: this.info.shown.gates, heaps: this.info.shown.heaps, folds: this.info.shown.folds,
     };
   }
 }

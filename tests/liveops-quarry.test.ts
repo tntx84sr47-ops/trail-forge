@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { FLOOR_PARTS, QUARRY, WALLS, fieldWalls, quarries, quarryOn, quarryYaw, rockTop } from '../client/src/render/quarry-model.ts';
+import { FLOOR_PARTS, FOLD, QUARRY, WALLS, fieldWalls, foldGapHalf, foldPieces, folds, quarries, quarryOn, quarryYaw, rockTop } from '../client/src/render/quarry-model.ts';
 import { wallEnv } from '../client/src/render/quarry-env.ts';
 import { insideField } from '../client/src/render/fields-model.ts';
 import { partAt } from '../client/src/render/woodcraft-model.ts';
@@ -119,6 +119,32 @@ describe('GFX-QUARRY', () => {
       expect(bad).toBe(0);
       expect(JSON.stringify(fieldWalls(e.fields, g.state.seed, e.village, e.blocked))).toBe(JSON.stringify(w));
     }
+  });
+
+  it('Q4: a round sheep fold by each village on open flat ground, its gateway toward the village', () => {
+    for (const seed of [1, 42]) {
+      const { e, seed: s2 } = env(seed);
+      const fs = folds(e, s2);
+      expect(fs.length).toBeGreaterThanOrEqual(e.villages.length - 1);
+      let bad = 0;
+      for (const f of fs) {
+        const v = e.villages.find((w) => w.id === f.village)!;
+        const d = Math.hypot(f.x - v.x, f.z - v.z);
+        if (d < v.r + FOLD.dMin - 0.01 || d > v.r + FOLD.dMax + 0.01) bad++;
+        // the gateway (+z) is the point of the ring nearest the village
+        const gw = partAt(f, 0, FOLD.r), back = partAt(f, 0, -FOLD.r);
+        if (Math.hypot(gw.x - v.x, gw.z - v.z) >= Math.hypot(back.x - v.x, back.z - v.z)) bad++;
+        const ps = foldPieces(f);
+        for (const p of ps) {
+          if (Math.abs(Math.hypot(p.x - f.x, p.z - f.z) - FOLD.r) > 0.01) bad++;
+          if (Math.hypot(p.x - gw.x, p.z - gw.z) < FOLD.gap / 2) bad++;
+        }
+        if (ps.length < 15) bad++;
+      }
+      expect(bad).toBe(0);
+    }
+    expect(foldGapHalf()).toBeGreaterThan(FOLD.gap / 2 - 0.01);
+    expect(foldGapHalf()).toBeLessThan(FOLD.gap);
   });
 
   it('?quarry=0 turns it off', () => {
