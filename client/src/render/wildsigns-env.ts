@@ -11,8 +11,10 @@ import { okGround, regionAt } from '@shared/world2-spawn.ts';
 import { homeEnv } from './homesteads-env.ts';
 import { bankEnv } from './riverbanks-env.ts';
 import type { WildEnv } from './wildsigns-model.ts';
+import { v1WildEnv } from './world2/v1-countryside-env.ts'; // ==== WORLD ==== W122 V1-COUNTRYSIDE
 
 export function wildEnv(st: GameState): WildEnv | null {
+  if (st.worldV !== 2 && st.mapId === 'moontrail') return v1WildEnv(st); // ==== WORLD ==== W122: molehills and anthills on the family (v1) world too
   const b = bankEnv(st);
   if (!b || st.mapId !== 'moontrail') return null;
   const c = createHeightContext(st.seed, 'moontrail', 2);

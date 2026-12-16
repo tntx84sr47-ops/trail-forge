@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6114** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4689** distinct after merging repeats (`map.tsv`)
+- **6122** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4697** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 86
-- next (P0) 0 · open 4267 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4275 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 02:21 | WORLD W121 V2-MEADOW-MACRO: the lie of the land paints the v2 meadows too (#1885) |
+| WORLD | 2026-12-16 02:33 | WORLD MAP-REAL-22: village buildings show their state on the close-up map (#1888) |
 | COMBAT | 2026-12-16 02:26 | COMBAT: NIGHT-LIFE — moths round the lights, frogs' eyes at the water edge (#1886) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-16 02:15 | LIVEOPS: GFX-FAMILY-LAND F2 hay meadows, woodcraft and sheep folds on the family v1 world  |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 135 | 1939 |
-| WORLD | 13 | 45 | 590 |
-| COMBAT | 3 | 16 | 272 |
+| LEAD | 24 | 135 | 1944 |
+| WORLD | 13 | 45 | 591 |
+| COMBAT | 3 | 16 | 273 |
 | ITEMS | 13 | 29 | 448 |
-| ART | 4 | 7 | 300 |
+| ART | 4 | 7 | 301 |
 | AUDIO | 0 | 3 | 62 |
 | LIVEOPS | 1 | 2 | 56 |
 | Grok | 2 | 3 | 169 |
