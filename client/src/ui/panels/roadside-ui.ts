@@ -8,6 +8,17 @@ import { specFor } from '@shared/economy.ts';
 import { roadsideAt } from '@shared/world/roadside.ts';
 import { roadsideCtx } from '../../render/world2/roadside-mesh.ts';
 import { L, esc, loc } from './text.ts';
+import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
+
+/** W108: the v1 height context (cached per seed + map) for the wayside sights; null on v2 or with ?wayside=0. */
+let v1c: { key: string; c: HeightContext } | null = null;
+function v1Ctx(game: Game): HeightContext | null {
+  const st = game.state;
+  if (st.worldV === 2 || /[?&]wayside=0/.test(location.search)) return null;
+  const key = `${st.seed}|${st.mapId}`;
+  if (v1c?.key !== key) v1c = { key, c: createHeightContext(st.seed, st.mapId, 1) };
+  return v1c.c;
+}
 
 export function mountRoadsideUi(root: HTMLElement, getGame: () => Game): { update(game: Game): void } {
   const style = document.createElement('style');
@@ -41,15 +52,15 @@ export function mountRoadsideUi(root: HTMLElement, getGame: () => Game): { updat
         dock.appendChild(el);
         el.classList.add('tf-near-dock-chip');
       }
-      const c = roadsideCtx(game);
+      const c = roadsideCtx(game) ?? v1Ctx(game); // W108: the v1 wayside sights too
       const p = game.state.player.position;
-      const s = c && !game.state.player.mounted ? roadsideAt(c, p.x, p.z) : null;
+      const s = c && !game.state.player.mounted ? roadsideAt(c, p.x, p.z, game.state) : null;
       const next = `${s?.id ?? ''}|${loc()}`;
       if (next === sig) return;
       sig = next;
       sign.hidden = act.hidden = !s;
       if (!s) return;
-      const name = (id: string) => esc(game.state.villages.find((v) => v.id === id)?.name[loc()] ?? specFor(id)?.name[loc()] ?? id);
+      const name = (id: string) => (id === 'camp' ? L('Лагерь', 'Camp') : id === 'lake' ? L('Озеро', 'Lake') : esc(game.state.villages.find((v) => v.id === id)?.name[loc()] ?? specFor(id)?.name[loc()] ?? id)); // W108: v1 path ends
       // the same village both ways (a road near it): name it once, the nearer way
       const ways = s.ways
         .filter((w): w is { village: string; m: number } => !!w)
