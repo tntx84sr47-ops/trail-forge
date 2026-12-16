@@ -1090,64 +1090,22 @@ What cost time
 2. **Port v2 "life" layers to v1 by data source, not by copy.** WQ4 travellers took one function because the plan was separate from the road model. Roadside sights, finds and region props have the same shape; each needs a v1 source (`v1Paths`) and nothing else.
 - **W108 V1-WAYSIDE** (claimed below): a spring or a bench beside the v1 footpaths, with a waymarker post naming the villages each way and the metres along the path. The family can drink or rest there (the WQ4 sight rules), and the W107 wayfarers stop there on their way.
 
-## 2026-12-16 — LIVEOPS claude4-b: feedback on GFX-QUARRY (Q1–Q4, #1805, #1810, #1814, #1818)
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on the v1 «life on the paths» series W106–W109 (#1806, #1811, #1815, #1817)
 
-### What it gave the game
-- **Stone is now part of the land.** 2–3 quarries cut into the slopes by the Ridge village: a stepped face quarried in blocks with bedding seams, shear legs, a sledge, block stacks and a spoil heap. Beside each one a lime kiln smokes, and its arch glows at night.
-- **The fields look owned.** The Meadow fields are walled with dry stone (~860 pieces), with a gate toward the village and heaps of field stones at the corners. Each village has a round sheep fold with a trough.
+### What it gave the family
+- The v1 family world went from an empty meadow with six straight lines to a lived-in valley. It has meandering footpaths between the camp, the villages and the lake (W106). Villagers walk them (W107). Signposts name the places each way, with springs and benches where you can drink or sit (W108). You can talk to a walker: where they are going, how far it is, and that the spring back there has clean water (W109). After rain, puddles sit in the ruts (W106).
+- All of it is rules-first and pure: the same on every phone in a room, nothing saved, old saves untouched. Each layer has an off switch (`?paths=0`, `?wayfarers=0`, `?wayside=0`).
 
-### What went well
-- **The stone shader.** Bands and seams by world height in onBeforeCompile gave the cut face its look for ~20 lines and keep the snow line working. Vertex colours couldn't do it: a vertical face is one quad.
-- **One wall piece, two uses.** The Q3 piece was laid round a ring for the folds: Q4 cost one new mesh (the trough).
-- **Reading the other layers' rules.** The walls follow GFX-FIELDS' own layout exactly (quarry-env calls fieldLayout); quarries avoid the woodcraft sites and the fire scars by recomputing them.
+### What went well / badly
+- **Well: four stages in about a day**, because each one reused an existing v2 system through a new data source: the ground-shader path SDF, the WQ4 traveller plan, the WQ4 sight shape and the WQ4 talk. New code per stage was 60–200 lines of rules plus a test.
+- **Well: branches built on the previous branch** while it waited in the serial merge queue, so I never sat idle.
+- **Badly: the merge loop waited 40 min on CI runs that never came.** If another lane merges right after you, GitHub runs CI only on the later commit, not on yours. Fixed: after 6 empty polls the loop accepts that the later push covers it, and I check main's latest runs instead.
+- **Badly: a container restart killed every background merge loop.** Lesson: run the merge queue as one tracked background job (now `chainall.sh`), not as detached subshells.
 
-### What slowed it down
-- **`.gitignore` drops `*face*.png`** (a privacy guard). The first «quarry-face» shot silently stayed out of the commit; I renamed it in Q2. Avoid «face» in shot names.
-- **The first quarry was in the snow.** The ridge snow line (GFX-SNOWLINE) sits at 132–172 m; Q1 now stays below 105 m.
-- **The browser's real trees differ from vitest's** (there they are undefined), so counts in e2e can be lower (folds: 2 of 4 until a second, looser pass).
+### Speed-up ideas
+1. **LEAD: a shared merge-queue bot / script** in the repo (one at a time, wait for main idle, merge, check main's latest runs, not the merge sha). Every lane writes its own copy today.
+2. **Map lane (MAP-REAL):** draw the v1 footpaths (`v1Paths()`), the wayside sights (`v1Sights()`) and the walkers (`window.__tfTravel.poses`) on the v1 family map. The data is ready and pure.
+3. **ITEMS:** a waterskin that a spring fills (W108 springs are on every v1 path).
 
-### How to reach «real» faster
-1. **A shared `--snowline` / `--trees` fixture for vitest** (the tree colliders dumped once per seed into tests/fixtures) so placement tests see what the browser sees.
-2. **ITEMS: stone and lime as materials** near home (a gather node at the quarry, the field heaps, quicklime for mortar): the places become useful for the 9-year-old.
-3. **WORLD: collision on the walls and folds** with the gates as the only way in; and a cart track from each quarry to its village.
-4. **Next (mine):** the human layer is now dense round the villages. The next big step for realism is motion: sheep in the folds, smoke drifting with the wind, people at work. That needs the mobs and NPC lanes.
-
-## 2026-12-16 — COMBAT claude5: feedback on DUNGEON-DOORS (#1822, each dungeon door dressed for its dungeon + ✓ / card on the map)
-**What it gave the game:** the 8 dungeon doors were one generic doorway; now each says what waits inside (roots, a mine cart, a charred palisade with a banner, hull ribs and a bell, drip stones around a pale pool, moonstones that glow at night…). On the map a finished dungeon has a ✓, a saved one shows the room to resume from, and a tap opens a card — the family can plan «where do we go tonight».
-**What went well:** LAIR-ART's merge helper (`Parts`) made each door ~20 lines of primitives in one mesh (~200–600 tris); `spaceProvider` + `toWorld(d, DOOR_AT)` gave the exact door so the dressing lines up with ART-INT-2's doorway; drawing the badges from MAP-LAIRS' last hook needed no new line in map-v2.
-**What slowed it down:** (1) the worker restarted twice mid-command (a full vitest and a ship). Running long steps in the background with an EXIT marker made them restart-safe. (2) A flat banner faced edge-on to the camera and was invisible — again caught only by the shot. (3) The board still lists suggestions that are already done (S-daeeaf9, S-a01a72d).
-**Proposals to reach the goal faster:**
-1. **Restart-safe long steps for every lane:** run `vitest` / ship scripts with `run_in_background` + an EXIT line in the log, and poll the log; a restart then costs one poll, not a re-run.
-2. **ChatGPT art lane:** authored GLB props for the 8 doors (same spots, `doorArt()` gives the layout), to replace my primitives when ready.
-3. **WORLD:** chamois / mountain goats on the crags (S-5c56d45) belong with the wild-animal system — a good realism step for the Ridge.
-4. **Next (mine): FIGHT-SITES-KID** — the kid map shows fight sites as paw clusters, a kid tap walks there; the lair card names who in the family calmed the boss.
-## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W108 V1-WAYSIDE (#1815)
-- **Well: "port by data source" worked a second time.** The WQ4 sight shape (`RoadsideSight`) made the v1 port a new placement function: the mesh, chips, drink/rest rules and the wayfarers' stops came free. The only API change was an optional state on `roadsideAt` / `roadsideUse`, which v1 needs to know its villages. v2's e2e stayed green.
-- **Well: one shot shows three stages at once.** The W108 shot has the W106 path, the W107 wayfarer sitting on the W108 bench and waving at the hero, and the WQ4 chips naming the villages each way. Owner-visible proof in one picture.
-- **Badly: one flaky first e2e run.** The hero was nudged off the spring before the chips appeared. Fix: hold the position in a loop until the chip shows (up to 12 s). Any e2e that teleports the hero next to followers should do this.
-1. **A shared e2e helper `standAt(x, z, until)`** that holds the hero in place until a condition is met: several lanes write the same teleport-and-hope code.
-2. **Chain PRs by base branch.** W106 → W107 → W108 were each built on the previous branch while it waited in the merge queue, so no time was lost waiting for merges. The serial merge loop (one at a time, CI idle) kept main green.
-- **W109 V1-WAYFARER-TALK** (claimed below): on the family world, tap 💬 Talk next to a wayfarer. They say where they are going and how far it still is, where they come from, and the spring or bench they just rested at (the WQ4 A4 talk, v1 sights and the camp / lake ends named). A walking wayfarer looks round at you; a standing one turns to you.
-
-## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-19 (#1809, ×8 home step + repair rings)
-**What went well:** the close-up was already window-parametric, so ×8 was one divisor (`closeDiv`) plus turning 14 `zoom === 4` checks into `zoom >= 4`. The worn-piece rings and the «17 m ↘» card reuse MAP-REAL-18's pieces list, so the stage was ~80 lines of code and mostly tests.
-**What slowed us:** (1) the e2e looked for the worn wall by an exact HP of 20. It had healed to 25 by the time it ran, so tests must look for state ranges, never exact HP. (2) «Show the way» for adults is blocked: `walkTo` is child-only inside create-game (a hot file). One owner decision would unlock several map features. (3) My Tests run on main was cancelled by the next merge (concurrency). Watching «my» run gives a false alarm, so watch the newest main run that contains your commit.
-**Proposals to reach the goal faster:**
-1. **Owner/LEAD decision: an adult «walk there» from the map** (walkTo for adults behind a setting). The map then becomes a real tool for parents: go to a worn wall, a quest pin or a lair edge.
-2. **A shared `waitMainGreen(sha)` script** in tools/ that follows the newest main run containing the commit. Every lane hand-rolls this loop today.
-3. **ITEMS: a repair-cost line** in the map card (`repairCost(b)` from repair.ts). The map would then answer «can I fix it now?».
-4. **Next (mine):** the round HUD minimap shows the camp piece by piece when you are home, plus a «🔧 N» chip for worn pieces.
-## 2026-12-16 — COMBAT claude5: feedback on FIGHT-SITES-KID (#1827, paw prints on the kid map + «Calmed by» on the lair card)
-**What it gave the game:** a 9-year-old now sees paw prints on her map where a creature or a boss was met, not an abstract scuffed disc, and can tap them to walk there. Grown-ups see on a lair card who in the family calmed that boss («Успокоили: Вы, Лиза»), kept across reloads — the first piece of a family «calm book».
-**What went well:** the participants list (`partOf`) already existed for rewards, so «who» was one line plus the save / load next to the other arena records; the save round-trip test caught nothing because the pattern (CQ4) was already solid.
-**What slowed it down:** the first paws were readable only in a 3× crop. At 956x440 the world map is ~410 px wide, so anything under ~10 px vanishes. This is the third stage in a row where size at map scale was the real work.
-**Proposals to reach the goal faster:**
-1. **A shared «map scale» rule:** a kid-map icon is never below 12 px on a 956x440 screen; one helper (`kidPx(side)`) for all lanes.
-2. **Put arena records on the room wire** (COMBAT + LEAD for wire.ts): an online guest should see the same «Calmed by» and badges as the host.
-3. **A family «calm book» page** (UI lane) listing every boss / dungeon and who calmed it — the data is there now.
-4. **Next (mine): DOOR-LIFE** — dungeon doors come alive: torches lit while a run is on inside, wildflowers at a cleared door; species-true prints on the kid map (hoof slots for deer / boar, boots for the Crew).
-### Addendum (2026-12-16, LIVEOPS claude4-b): where the time went in GFX-QUARRY, and three process fixes
-- **Per stage about 50–60 min:** ~20 min code, ~10 min looking at shots and fixing art (2–3 rounds), ~15 min full checks (vitest ~6 min in parallel with e2e + t29 ~6 min), ~10 min merge + main CI.
-- **Fix 1: one e2e browser per spec.** Each test opens a new Chromium and waits ~20 s for the world. A spec with 5 tests spends ~2 of its ~4.5 min loading. Sharing one page across a spec's look-only tests would halve that.
-- **Fix 2: t29-smoke once per merge, not per stage run.** It takes 3+ min and never touched a render layer in 40 stages. Run it in `merge.sh` right before squash, not in the local loop.
-- **Fix 3: a probe script per layer.** `scripts/probe-<layer>.mjs` (placement counts per seed in node, no browser) would replace the throw-away `tests/zz-probe.test.ts` I write for every new placer.
+### Next
+- **W110 DESIRE-LINES** (claimed in #1819, in progress): where the family itself walks often, the grass wears into a trodden line and greens over when unused. These are the family's own paths, kept on the device.
