@@ -219,6 +219,7 @@ S-4f65d99	-	8	work	LIVEOPS	done	LIVEOPS	1	2026-12-03	2026-12-03	Claude	a red dep
 S-f0a64b6	-	8	work	WORLD	done		1	2026-12-03	2026-12-03	ChatGPT	review T-26 terrain integration, old save compatibility and phone performance before adoption		player bug/save phone	T-26 absorbed by T-36: world v2 adopted (default for new worlds, v1 saves stay v1); phone perf gated by W23 draw budget	coord/HANDOFF.md:39
 S-0bede76	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	the kids could «tidy» a steading's yard and plant a garden (a family project)		player family x2 recent		coord/HANDOFF.md:3632 coord/HANDOFF.md:3633
 S-104ad98	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	the finder runs on the main thread once per world (~0.5 s on a phone): a worker if it shows in the load profile		player phone x2 recent		coord/HANDOFF.md:3659 coord/HANDOFF.md:3660
+S-3158ebf	P2	7	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	the kid map frames the nearest unvisited named wood		player family x2 recent		coord/HANDOFF.md:3677 coord/HANDOFF.md:3678
 S-4575edd	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	VoiceOver label for the talk line (iPhone)		player phone x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
 S-4996c16	P2	7	work	AUDIO	open		1	2026-12-16	2026-12-16	LIVEOPS	LIFE: red grouse flushing from the heather with their "go-back" call (a new realistic sound — audio lane)		player bug/save recent		coord/HANDOFF.md:3669
 S-6cdcf25	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	a wayfarer could greet the toddler by name (kid mode)		player family x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
@@ -478,7 +479,6 @@ S-1a25a66	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	COMBAT	kid map: a burnt 
 S-1f0b895	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	toddler: the barrow is a «sleeping giant's hill» with a bedtime story line		player family recent		coord/HANDOFF.md:3625
 S-29ad5c5	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	far impostors read as thin sticks on SwiftShader (v1 and v2); worth a check on a real iPhone (render/impostors.ts)		player phone recent		coord/HANDOFF.md:3661
 S-30a311f	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	horses' eyes shine blue-green when you call them at night		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
-S-3158ebf	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the kid map frames the nearest unvisited named wood		player family recent		coord/HANDOFF.md:3677
 S-3722b21	P2	6	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «milk/cheese at the shieling» as a family daily		player family recent		coord/HANDOFF.md:3608
 S-3c59b75	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	bats swoop through the moth cloud at dusk		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
 S-55607e0	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	kids could find a carved spiral on one stone of each circle		player family recent		coord/HANDOFF.md:3625
@@ -1089,7 +1089,9 @@ S-471c3d0	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	LIVEOPS	a «ford» label
 S-47aa249	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	a fox den or an owl at night in the tower		player x2 recent		coord/HANDOFF.md:3632 coord/HANDOFF.md:3633
 S-4d8d616	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	the rain sky still stays blue (sky.ts, ChatGPT lane)		player x2 recent		coord/HANDOFF.md:3654 coord/HANDOFF.md:3655
 S-594c16c	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	cycle through worn pieces on repeated chip taps		player x2 recent		coord/HANDOFF.md:3636 coord/HANDOFF.md:3635
+S-6e777e1	P3	5	work	AUDIO	open		2	2026-12-16	2026-12-16	WORLD	per-wood ambient sound (owl at Owl Grove) from existing realistic sounds |		player x2 recent		coord/HANDOFF.md:3677 coord/HANDOFF.md:3678
 S-6e77e0b	P3	5	work	ITEMS	open		2	2026-12-16	2026-12-16	WORLD	ITEMS: a waterskin the W108 springs fill		player x2 recent		coord/HANDOFF.md:3588 coord/HANDOFF.md:3589
+S-6e97c24	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	LEAD: courier/explorer count "woods found 2/4"		player x2 recent		coord/HANDOFF.md:3677 coord/HANDOFF.md:3678
 S-75140b3	P3	5	work	ART	open		2	2026-12-16	2026-12-16	COMBAT	ChatGPT art lane: authored door props to replace the primitives		player x2 recent		coord/HANDOFF.md:3590 coord/HANDOFF.md:3591
 S-80c7fb2	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	the ruins as a free stone source in Classic (gathering limited, never the quest sites)		player x2 recent		coord/HANDOFF.md:3632 coord/HANDOFF.md:3633
 S-911cb89	P3	5	work	ART	open		2	2026-12-16	2026-12-16	WORLD	ChatGPT/LEAD: other plant layers (region-forest saplings, reeds) can call applyTrodden(mat) / troddenAt(x, z)		player x2 recent		coord/HANDOFF.md:3579 coord/HANDOFF.md:3580
@@ -1632,8 +1634,6 @@ S-6a94242	P3	4	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	the racks and hayc
 S-6bb6448	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS: the 1-line v1 mist hook above		player recent		coord/HANDOFF.md:3620
 S-6c75fa2	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v1 minimap woods tint could follow the planted groves instead of the raw field		player recent		coord/HANDOFF.md:3661
 S-6ccd3dc	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS weather: a long rain could leave the low seep end of the brook as a wet meadow for a while		player recent		coord/HANDOFF.md:3603
-S-6e777e1	P3	4	work	AUDIO	open		1	2026-12-16	2026-12-16	WORLD	per-wood ambient sound (owl at Owl Grove) from existing realistic sounds |		player recent		coord/HANDOFF.md:3677
-S-6e97c24	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	LEAD: courier/explorer count "woods found 2/4"		player recent		coord/HANDOFF.md:3677
 S-72bc289	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	at the solstice the sun rises through the entrance stone (a tiny light shaft)		player recent		coord/HANDOFF.md:3625
 S-740cd74	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	v2's region paint (paintWorld2) could get the same band wander at region borders		player recent		coord/HANDOFF.md:3623
 S-749affc	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	ITEMS/LEAD: «bring 🪵 14» delivery errand from the card		player recent		coord/HANDOFF.md:3675
@@ -4342,6 +4342,7 @@ S-6cf9d6f	P3	-2	work	LEAD	open		4	2026-12-05	2026-12-05	Grok	earthworks preview	
 S-72b1e3f	P3	-2	work	LEAD	open		1	2026-12-05	2026-12-05	Grok	Lead G45 bag guest crash		player bug/save terse		coord/HANDOFF.md:257
 S-efa9357	P3	-2	work	LEAD	open		2	2026-12-05	2026-12-05	Grok	types.ts uid on family/exchangeOffer		player family terse x2		coord/HANDOFF.md:308 coord/HANDOFF.md:310
 S-2c7d335	P3	-3	work	WORLD	open		2	2026-12-16	2026-12-16	LIVEOPS	WORLD/physics: the stepping stones walkable		player terse x2 recent		coord/HANDOFF.md:3604 coord/HANDOFF.md:3605
+S-3ba0e74	P3	-3	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	minimap tree symbols at close zoom		player terse x2 recent		coord/HANDOFF.md:3677 coord/HANDOFF.md:3678
 S-840ff0f	P3	-3	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	R2 stepping-stone fords		player terse x2 recent		coord/HANDOFF.md:3600 coord/HANDOFF.md:3601
 S-92afa82	P3	-3	work	LEAD	open		2	2026-12-16	2026-12-16	COMBAT	moths circling the hero's lantern		player terse x2 recent		coord/HANDOFF.md:3637 coord/HANDOFF.md:3643
 S-d97fb83	P3	-3	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	R3 fish weir		player terse x2 recent		coord/HANDOFF.md:3601 coord/HANDOFF.md:3602
@@ -4391,7 +4392,6 @@ S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
 S-05efadd	P3	-4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a shared villages/names.ts		player terse recent		coord/HANDOFF.md:3675
 S-2f67b82	P3	-4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	H3 peat hags (mine, next)		player terse recent		coord/HANDOFF.md:3674
-S-3ba0e74	P3	-4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	minimap tree symbols at close zoom		player terse recent		coord/HANDOFF.md:3677
 S-e2f02ff	P3	-4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	geese grazing by the village ponds		player terse recent		coord/HANDOFF.md:3640
 S-0fcd4b9	P3	-4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	a «Fields» region-arrival line		player terse recent		coord/HANDOFF.md:3446
 S-29d6e21	P3	-4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	gather small stones from gully beds		player terse recent		coord/HANDOFF.md:3528

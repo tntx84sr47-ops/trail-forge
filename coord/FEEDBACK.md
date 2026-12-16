@@ -1676,3 +1676,17 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W127 V1-WOOD-ARRIVAL** (claimed below).
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): W127 V1-WOOD-ARRIVAL (#1912)
+
+### What was done
+- On the family (v1) world, walking into a named wood shows the region card the first time. It has the wood's name and a short RU/EN line, e.g. «Оленья роща — Олени приходят сюда на рассвете». Later visits show only the name chip.
+- No save change: each world stores one key on the device.
+- Checks: vitest 1502/5466; e2e 10/10, including the v2 region card spec, so v2 is unchanged.
+
+### What slowed me down / proposals
+1. **SwiftShader takes about 5 s per region-card tick, which looked like a bug.** The card logic runs every Nth frame, and at about 2 fps the first e2e attempt timed out while waiting for "outside". Proposal: when an e2e waits for a periodic UI tick, give it 40 s, or add a `__tf…QA.tick()` that forces one update. I'll add a tick hook to my own panels next time.
+2. **The "outside" spot must be really outside.** Open ground beside a wood still counted as inside the wood's smoothed cells. The camp is a reliable outside spot, because named woods are never next to the camp (W126).
+
+### Next
+- **W128 V1-WOODS-FOUND** (claimed in HANDOFF).
