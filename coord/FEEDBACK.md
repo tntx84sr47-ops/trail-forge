@@ -1735,3 +1735,17 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W132 V1-WOOD-KIND** (claimed in HANDOFF).
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): W132 V1-WOOD-KIND (#1921)
+
+### What was done
+- The named woods' giants take the wood's own kind. Oak Wood gets a broad old oak, using CommonTree_1, which was already in the repo (CC0, 158 KB). Birch and pine woods grow their own kind.
+- Checks: vitest 1507/5477; e2e 18/19. W23 is red on main too.
+
+### What slowed me down / proposals
+1. **The W23 draw-budget e2e is red on main** (v1/low/camp WORLD 24 > 22; characters and "other" over budget at most spots). It isn't my stage's cost (vegetation equals main ±1), but nobody seems to run it. Proposal for LEAD: give the budget an owner, or move the over-budget owners into `coord/QA.md` as known issues, so each lane stops re-proving the failure is pre-existing (it cost me a 4-minute main run).
+2. **e2e runs rewrite tracked files** (`docs/world/draw-census.json` from W23, plus every spec's shots). I committed the census by mistake and reverted it in the PR. Proposal: tracked outputs written by specs should go to `test-results/` unless the spec is run with `UPDATE=1`.
+3. **Reusing a shipped asset beat a new one.** CommonTree_1 was already shipped for Florida, and LEAD's art pass turns it into a real oak. A short "assets in the repo by kind" table in `docs/art` would make this kind of reuse easier to find.
+
+### Next
+- **W133 V1-WOOD-HEART-SIGN** (claimed in HANDOFF).

@@ -2,7 +2,7 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6221** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **6223** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4758** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 87
 - next (P0) 0 · open 4336 · claimed 1 · done 363 · rejected 32 · dup 2
@@ -17,9 +17,9 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 10:23 | WORLD W131 V1-WOOD-HEART: an old giant at the heart of each named family wood (#1919) |
+| WORLD | 2026-12-16 11:10 | WORLD W132 V1-WOOD-KIND: an old oak in Oak Wood — each named wood's giant is of its own ki |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
-| ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
+| ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 06:10 | LIVEOPS: GFX-HEATHER H2 the muirburn mosaic (#1908) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
@@ -40,7 +40,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (22)
+### LEAD (23)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6e684cf | P1 | 12 | LEAD | open | 4 | 2026-12-15 | LEAD: own lead-g3-perf-budget (red on main) |
@@ -54,6 +54,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-327fa86 | P1 | 8 | LEAD | open | 3 | 2026-12-16 | the kid lair label could show the calmer's colour dot |
 | S-39afefc | P1 | 8 | LEAD | open | 5 | 2026-12-16 | an owl on a post at night, head turning to the hero |
 | S-c3b206f | P1 | 8 | LEAD | open | 3 | 2026-12-16 | LEAD/hud owner: the minimap range could shrink to ~90 m at home so the camp reads piece by piece |
+| S-d6fd8ce | P1 | 8 | LEAD | open | 2 | 2026-12-16 | LEAD/owners of W23: the draw budget is red on main (characters 34/30, "other" up to 78/2 at v1/medium/camp) — worth a pass |
 | S-6e7ec65 | P1 | 8 | LEAD | open | 3 | 2026-12-15 | a «🏕 back to camp» child button that walks the crumbs backwards |
 | S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b2796)_ |
 | S-e6e6f43 | P1 | 8 | LEAD | open | 1 | 2026-12-14 | a «whose tracks?» card for the 9-year-old: tap a fresh print → the animal's name and picture (journal / album hook) |
@@ -123,11 +124,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-bc1e64f | P1 | 8 | LIVEOPS | open | 1 | 2026-12-10 | 1) S-80aa971 (try 'Restore a family world' on a throwaway room) waits for the owner's OK: it restarts the live server |
 
-### Grok (1)
-| id | prio | score | to | status | ×said | last | suggestion |
-|---|---|---|---|---|---|---|---|
-| S-6131f17 | P1 | 8 | Grok | open | 1 | 2026-12-07 | GROK: tell kids why — a one-line hint under the row («She can join any time from the Team menu») |
-
 ## Waiting for the owner (Viktor) — top 40 of 131
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,11 +172,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 22 | 139 | 1964 |
+| LEAD | 23 | 138 | 1964 |
 | WORLD | 16 | 42 | 621 |
 | COMBAT | 3 | 13 | 277 |
 | ITEMS | 12 | 30 | 450 |
 | ART | 5 | 8 | 303 |
 | AUDIO | 0 | 4 | 63 |
 | LIVEOPS | 1 | 1 | 57 |
-| Grok | 1 | 3 | 170 |
+| Grok | 0 | 4 | 170 |
