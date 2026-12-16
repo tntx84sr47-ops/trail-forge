@@ -2001,3 +2001,10 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **A `scripts/wt.sh <dir> <branch>` helper** that creates a worktree from origin/main with both node_modules links. Then no lane can forget them, and coord PRs stop failing on a stray TypeScript.
 2. **Call `node_modules/.bin/tsc` instead of `npx tsc` in check scripts and merge chains**, so a missing link fails loudly instead of type-checking with another major version.
 3. **Next (mine, NPC realism):** the child plays at the glade: while the parent sits on the log, it gets up, runs laps round the old giant inside the flower ring, then comes back to sit.
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-30 (minimap bridges + one map tap order)
+**What went well:** the MAP-REAL-29 drawing worked on the minimap unchanged: same data, same function, different scale. The tap-order table I had proposed twice finally landed. It is 20 lines with a unit test of the order and the zoom rules, and adding the next target is one table row.
+**What slowed us / what we learned:** (1) the minimap is 168 px, so the full-screen 956×440 shot cannot show a 15 px deck clearly. The only honest check was to dump the minimap canvas from the page and enlarge it ×3. (2) The big map's close button is a touch target; `.click()` from page script does not close it, a real tap does.
+**Proposals to reach the goal faster:**
+1. **A `shotOf(page, '#minimap', 3)` e2e helper** that saves an enlarged crop next to the full screenshot, for the small HUD widgets (minimap, chips, compass).
+2. **QA "small things" pass**: the minimap now carries camp, worn rings, repair chip and bridges. One look on a real iPhone at 3× DPR would confirm they read well at arm's length.
+3. **Next (mine, map/realism):** the family (v1) map's brook footbridges drawn the same way (v1 has brooks and paths), so both worlds show where to cross.
