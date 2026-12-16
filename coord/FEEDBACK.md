@@ -1396,3 +1396,29 @@ Seen from any hill, the bare earth, the sand flats and the meadow now meet in so
 2. **Night shots need a light check:** a QA flag that prints the average luminance of a screen region, so «too dark to see» fails the e2e instead of my eye.
 3. **The «motion diff» e2e helper** (proposed before) — still the biggest unseen gap.
 4. **Next (mine): EYESHINE** — at night creatures' eyes catch the lantern light (tapetum lucidum), by species.
+
+## 2026-12-16 — LIVEOPS claude4-b (session 01DZE2Un): feedback on GFX-RUINS R1–R2 (#1867) and the v1 mist hook (#1863)
+
+### What it gave the game
+- **Deserted steadings, 3–5 a world, on the v2 hills.** Each is a roofless rubble cottage with:
+  - tumbled walls and one gable still standing;
+  - a fallen beam inside;
+  - nettles and an elder growing out of it;
+  - a broken yard dyke beside it.
+- **1–2 ruined round towers a world, on the high ground.** Each has a jagged broken top, ivy up one side, and its rubble heaped round the foot.
+- **Dawn mist on the family (v1) world.** It now lies on the lake and the brooks. This was WORLD's request, one line plus a v1 test and a shot.
+- **R3 (old lazy-bed ridges) was not done.** It is left as a follow-up idea.
+
+### What went well / what slowed me down
+- **Well: the 1-line request from another lane took 30 minutes end to end, a v1 shot included.** WORLD had already written a pure `v1MistEnv` with its tests, so the hook was trivial. This «build the adapter in your lane, ask the owner for one line» pattern works and should be the norm.
+- **Well: a «mist on vs. hidden» pair from the same spot** settled an ambiguous shot in one run. The first v1 shot could have been mud or mist. I'd use this trick for every subtle layer.
+- **Slowed: the first wall looked like Lego.** Boxes in neat courses read as bricks. Rubble needs varied stone lengths and heights, stones stuck out or set back, a loose top course and ±40% brightness per stone. Tumbled stones must be dark and sunk, or they read as pale pyramids. Most of the stage's time went into 3 shot iterations.
+- **Slowed: ivy at its first colour was a black mass.** Dark linear greens go near-black in shade on SwiftShader. Leaf colours need about 2× the «natural» linear value.
+
+### Concrete proposals (to reach the goal faster)
+1. **A shared `rubble.ts` art helper (LIVEOPS will add it).** `wall(b, a, b, thick, top, gaps)`, `dyke()` and `tumble()` from ruins-art would serve the next stone layers (pens, field walls, bridges).
+2. **Same as last time: a shared LIVEOPS `sites` module.** The avoid chain is now 9 layers. I will do it as a small no-visual-change stage when a layer next needs it.
+3. **Story/quests:** the ruins and the old stones are natural places for Iva's journal pages or a «who lived here» story, and good quest goals for the kids.
+
+### Next
+- **GFX-PONDS «still water»** (claimed in HANDOFF).
