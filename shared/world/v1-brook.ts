@@ -515,3 +515,38 @@ export function v1BrooksOf(st: BrookWorld): Brook[] {
   const built = [...(st.builds ?? []), ...(st.farms ?? [])].map((b) => ({ x: b.x, z: b.z }));
   return v1Brooks(c, st.seed, villages, { story: st.story?.sites?.stream ?? null, built }, v1Paths(c, st.seed, villages));
 }
+
+/**
+ * W113 BROOK-WEATHER: the brook lives with the rain. `swell` 0..1 is the ground's wetness (the rain-puddle clock: full
+ * after 90 s of rain / 40 s of storm, back to dry over 5 min): the water spreads wider, stands higher and runs faster.
+ */
+export const BROOK_SWELL = {
+  /** At full swell: this much wider (share of the width), this much higher (m), this much faster (share of the pace). */
+  widthK: 0.45,
+  riseM: 0.08,
+  paceK: 0.9,
+  /** Ponds rise this much (m) at full swell. */
+  pondRiseM: 0.1,
+} as const;
+
+/** The water's half width (m) at a brook point for a swell. */
+export const swellHalf = (w: number, swell: number): number => (w / 2) * (1 + BROOK_SWELL.widthK * Math.max(0, Math.min(1, swell)));
+
+export interface BrookWater { kind: 'brook' | 'pond'; brook: Brook; pond: BrookPond | null }
+
+/** Is (x, z) in a brook's water (its swollen width) or in one of its ponds? Null on dry ground. */
+export function brookWaterAt(brooks: readonly Brook[], x: number, z: number, swell = 0): BrookWater | null {
+  for (const b of brooks) {
+    for (const pd of b.ponds) {
+      if (Math.abs(pd.x - x) > 70 || Math.abs(pd.z - z) > 70) continue;
+      if (pondAt({ ponds: [pd] } as Brook, x, z)) return { kind: 'pond', brook: b, pond: pd };
+    }
+    const p = b.pts;
+    for (let i = 0; i < p.length - 1; i++) {
+      const a = p[i]!, q = p[i + 1]!;
+      if ((a.x - x > 4 && q.x - x > 4) || (x - a.x > 4 && x - q.x > 4) || (a.z - z > 4 && q.z - z > 4) || (z - a.z > 4 && z - q.z > 4)) continue;
+      if (segDist(x, z, a.x, a.z, q.x, q.z) <= swellHalf((a.w + q.w) / 2, swell)) return { kind: 'brook', brook: b, pond: null };
+    }
+  }
+  return null;
+}

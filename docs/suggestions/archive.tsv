@@ -5977,3 +5977,10 @@ S-471c3d0	S-471c3d0	2026-12-16	LIVEOPS	coord/HANDOFF.md:3602	a «ford» label on
 S-8896c90	S-8896c90	2026-12-16	LIVEOPS	coord/HANDOFF.md:3604	ITEMS: «check the trap» at a weir for a fish once a day (a family chore for the 9-year-old)
 S-2c7d335	S-2c7d335	2026-12-16	LIVEOPS	coord/HANDOFF.md:3604	WORLD/physics: the stepping stones walkable
 S-9b8866d	S-9b8866d	2026-12-16	LIVEOPS	coord/HANDOFF.md:3604	eels/fish shadows gathering below the weir (mobs lane)
+S-bd09c20	S-bd09c20	2026-12-16	WORLD	coord/HANDOFF.md:3603	ITEMS: give items-i10 a longer timeout or split it (it reddens full runs under load)
+S-6ccd3dc	S-6ccd3dc	2026-12-16	WORLD	coord/HANDOFF.md:3603	LIVEOPS weather: a long rain could leave the low seep end of the brook as a wet meadow for a while
+S-ffe2a54	S-ffe2a54	2026-12-16	WORLD	coord/HANDOFF.md:3603	a real recorded brook murmur, louder in spate (owner rule: realistic new sounds only)
+S-64b3097	S-64b3097	2026-12-16	WORLD	coord/HANDOFF.md:3603	map lane: the brook on the map, brown in spate
+S-8896c90	S-8896c90	2026-12-16	LIVEOPS	coord/HANDOFF.md:3605	ITEMS: «check the trap» at a weir for a fish once a day (a family chore for the 9-year-old)
+S-2c7d335	S-2c7d335	2026-12-16	LIVEOPS	coord/HANDOFF.md:3605	WORLD/physics: the stepping stones walkable
+S-9b8866d	S-9b8866d	2026-12-16	LIVEOPS	coord/HANDOFF.md:3605	eels/fish shadows gathering below the weir (mobs lane)
