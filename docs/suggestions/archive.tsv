@@ -6113,3 +6113,11 @@ S-bd603a3	S-bd603a3	2026-12-16	COMBAT	coord/HANDOFF.md:3652	moths bump the hero'
 S-3c59b75	S-3c59b75	2026-12-16	COMBAT	coord/HANDOFF.md:3652	bats swoop through the moth cloud at dusk
 S-7155363	S-7155363	2026-12-16	COMBAT	coord/HANDOFF.md:3652	frogs on lily pads in GFX-PONDS ponds (LIVEOPS hook)
 S-7cfedee	S-7cfedee	2026-12-16	COMBAT	coord/HANDOFF.md:3652	a kid 'night walk' card: count frogs, moths, spider sparkles (calm)
+S-e65c016	S-e65c016	2026-12-16	WORLD	coord/HANDOFF.md:3653	count damaged village buildings in the 🔧 chip as «help the village»
+S-8b6389c	S-8b6389c	2026-12-16	WORLD	coord/HANDOFF.md:3653	COMBAT: raid damage would then show on the map at once
+S-8878f60	S-8878f60	2026-12-16	WORLD	coord/HANDOFF.md:3653	tap a building in progress → what materials it still needs (village project need/delivered)
+S-a8f9df8	S-a8f9df8	2026-12-16	WORLD	coord/HANDOFF.md:3653	LEAD: a «help build» quest pin from that card |
+S-a1b8bbd	S-a1b8bbd	2026-12-16	WORLD	coord/HANDOFF.md:3654	more LIVEOPS layers can follow on v1 the same way (homesteads, haymaking, ruins, beacons) through v1-countryside-env
+S-c71fcbc	S-c71fcbc	2026-12-16	WORLD	coord/HANDOFF.md:3654	v1 molehill density (≈1 run per 400 m²) could be thinned near paths if the owner finds it busy
+S-4d8d616	S-4d8d616	2026-12-16	WORLD	coord/HANDOFF.md:3654	the rain sky still stays blue (sky.ts, ChatGPT lane)
+S-1b54a5f	S-1b54a5f	2026-12-16	WORLD	coord/HANDOFF.md:3654	bunchgrass reads as agave up close (render/gfx) |
