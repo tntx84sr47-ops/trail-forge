@@ -9,6 +9,9 @@ import { TreeIndex } from '../client/src/render/windthrow-model.ts';
 import { ponds } from '../client/src/render/ponds-model.ts';
 import { monuments } from '../client/src/render/ancient-model.ts';
 import { ruins } from '../client/src/render/ruins-model.ts';
+import { meadows } from '../client/src/render/haymaking-model.ts';
+import { folds } from '../client/src/render/quarry-model.ts';
+import { beeYards, hearths } from '../client/src/render/woodcraft-model.ts';
 
 const v1 = (seed: number, builds: { x: number; z: number }[] = []) => {
   const g = createGame({ seed, worldV: 1 } as never);
@@ -55,5 +58,19 @@ describe('GFX-FAMILY-LAND: the v1 ground rules', () => {
     expect(p).toBeGreaterThanOrEqual(6);
     expect(m).toBeGreaterThanOrEqual(6);
     expect(r).toBeGreaterThanOrEqual(1);
+  });
+
+  it('F2: hay meadows, sheep folds and (round the woods) charcoal hearths and bee yards on the family world', () => {
+    const st = v1(42), e = v1WoodEnv(st)!;
+    // a stand-in for the decorative forest: a tree every 9 m where the v1 woods are dense
+    const pts: { x: number; z: number }[] = [];
+    for (let x = -460; x <= 460; x += 9) for (let z = -460; z <= 460; z += 9) if (e.density(x, z) > 0.55 && e.ok(x, z)) pts.push({ x, z });
+    const T = new TreeIndex(pts);
+    const hs = hearths(e, st.seed, T, []);
+    expect(meadows(e, st.seed, [], T, []).length).toBeGreaterThanOrEqual(4);
+    expect(folds(e, st.seed, T, []).length).toBeGreaterThanOrEqual(2);
+    expect(hs.length).toBeGreaterThanOrEqual(2);
+    expect(beeYards(e, st.seed, T, hs).length).toBeGreaterThanOrEqual(1);
+    for (const q of hs) expect(e.ok(q.x, q.z)).toBe(true);
   });
 });
