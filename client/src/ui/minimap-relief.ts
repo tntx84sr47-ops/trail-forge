@@ -10,8 +10,8 @@ import { createHeightContext } from '@shared/terrain.ts';
 import { CARTO_BRIDGE, CARTO_RIVER, CARTO_ROAD, cartoMarkAt, createReliefJob, shadeRelief, type ReliefJob } from '@shared/world/map-relief.ts';
 import { getLocale } from '../i18n';
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-6
-import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-6 (+10 v1)
-import { v1TreesVersion, v1WoodsSeenAt } from '../render/world2/v1-countryside-env.ts'; // ==== WORLD ==== W125 V1-MAP-WOODS
+import { coarseWoods, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-6 (+10 v1; W126: v1 through v1MapWoodsAt)
+import { v1MapWoodsAt, v1TreesVersion } from '../render/world2/v1-countryside-env.ts'; // ==== WORLD ==== W125 V1-MAP-WOODS
 import { drawFarm, farmFor, mapFieldsStats } from './panels/map-fields'; // MAP-REAL-11
 import { drawHomes, homesFor, mapHomesStats } from './panels/map-homesteads'; // MAP-REAL-13
 import { drawLightStar, drawMangroves, mapPlacesStats, placesFor } from './panels/map-places'; // MAP-REAL-12
@@ -91,7 +91,7 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
     : wc
       ? coarseWoods((x, z) => woodsCoverAt(wc, x, z), j.grid.cell * 2)
       : v === 1
-        ? coarseWoods((x, z) => v1WoodsSeenAt(st, x, z) ?? v1WoodsCoverAt(st.seed, (hx, hz) => g.heightAt(hx, hz), st.camp, st.lake, x, z), j.grid.cell * 2) // W125: the woods that stand
+        ? coarseWoods(v1MapWoodsAt(st, (hx, hz) => g.heightAt(hx, hz)), j.grid.cell * 2) // W125/W126: the woods that stand
         : null;
   miniReliefStats.woodsPx = 0;
   const opts = {

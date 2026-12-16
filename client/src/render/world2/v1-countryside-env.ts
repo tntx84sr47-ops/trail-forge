@@ -7,6 +7,7 @@
  */
 import type { GameState } from '@shared/types.ts';
 import { createHeightContext } from '@shared/terrain.ts';
+import { v1WoodsCoverAt } from '@shared/world/map-woods.ts';
 import { v1WoodsDensity } from '@shared/world/region-trees.ts';
 import { v1BrooksOf } from '@shared/world/v1-brook.ts';
 import { bankClear, pathEdgeDist, treeInBrook, type BankWorld } from '@shared/world/v1-brook-banks.ts';
@@ -96,6 +97,14 @@ export function v1WoodsSeenAt(st: { seed: number; mapId: string }, x: number, z:
     for (let q = 0; q < c.length; q += 2) if ((c[q]! - x) ** 2 + (c[q + 1]! - z) ** 2 < r2) n++;
   }
   return Math.max(0, Math.min(1, (n - 1) / (V1_COUNTRY.mapFull - 1)));
+}
+
+/**
+ * W126: the woods a family map draws at (x, z) (0..1): the planted trees (v1WoodsSeenAt) once the forest stands,
+ * else the MAP-REAL-9 woods field (v1WoodsCoverAt). One adapter for the map screen and the HUD minimap.
+ */
+export function v1MapWoodsAt(st: GameState, heightAt: (x: number, z: number) => number): (x: number, z: number) => number {
+  return (x, z) => v1WoodsSeenAt(st, x, z) ?? v1WoodsCoverAt(st.seed, heightAt, st.camp, st.lake, x, z);
 }
 
 /** Changes whenever the noted forest changes (for the woodfloor cache key). */

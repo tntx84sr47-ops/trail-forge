@@ -10,6 +10,7 @@ import { frameView, type MapBox, type MapView } from '@shared/world/map-walk.ts'
 import { v1MapWaters } from '@shared/world/v1-map-waters.ts';
 import { drawBuildings, drawPlayerBuilds, type BuildHit } from './map-buildings'; // MAP-REAL-17 (-18: the family's own builds)
 import { drawV1Waters } from './map-v1-waters'; // W118: brook, ponds, footpaths, crossings
+import { drawV1Woods } from './map-v1-woods'; // W126: tree symbols and names over the real woods
 /** MAP-REAL-18: tap targets of the family's builds on the last drawn close-up (screen px). */
 export const kidV1Builds: { hits: BuildHit[] } = { hits: [] };
 
@@ -38,6 +39,7 @@ export function drawKidV1Base(
   relief: HTMLCanvasElement | null = null, // MAP-REAL-2: the realistic relief of this view (built in the background)
   plan = false, // MAP-REAL-17: the close-up — real house footprints instead of the 🏘️ sign
   brookLabel = '', // W118: the brook's name on the map
+  L: ((ru: string, en: string) => string) | null = null, // W126: the woods' names (RU/EN); null = no woods layer
 ): void {
   const { cx, cz, half } = view;
   const x0 = cx - half;
@@ -50,6 +52,7 @@ export function drawKidV1Base(
   } else drawFlatShade(ctx, g, view);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const k = side / (2 * half);
+  if (L) drawV1Woods(ctx, g, (x) => (x - x0) * k, (z) => (z - z0) * k, k, side, L); // W126 (under the brook and the labels)
   drawV1Waters(ctx, g, (x) => (x - x0) * k, (z) => (z - z0) * k, k, side, brookLabel); // W118
   labelsV1(ctx, g, x0, z0, side / (2 * half), side, villageName, campLabel, plan);
 }
