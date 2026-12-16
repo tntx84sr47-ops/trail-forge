@@ -8,6 +8,8 @@ import { createHeightContext } from '@shared/terrain.ts';
 import { waterAt } from '@shared/world/water.ts';
 import type { MistEnv } from './mist-model.ts';
 import { v1MistEnv } from './world2/v1-mist-env.ts';
+import { tarnEnv } from './tarns-env.ts';
+import { tarns } from './tarns-model.ts';
 
 export function mistEnv(st: GameState): MistEnv | null {
   // the family (v1) world: its lake and W112 brooks (WORLD's v1MistEnv)
@@ -20,5 +22,7 @@ export function mistEnv(st: GameState): MistEnv | null {
     height: c.heightAt,
     half: 990,
     lake: { x: c.lake.x, z: c.lake.z, level: c.waterLevel, radius: c.lakeRadius, inLake: (x, z) => waterAt(c, x, z, 1.3).source === 'lake' },
+    // GFX-TARNS T3: the tarns of the high ground (tarns() is memoised per world: the tarn layer's own search)
+    pools: (() => { const e = tarnEnv(st); return e ? tarns(e, st.seed).map((t) => ({ x: t.x, z: t.z, level: t.level, r: t.r })) : []; })(),
   };
 }

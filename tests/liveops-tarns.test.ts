@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { floorOf, hollowTarn, TARN, tarns, tarnShoreR, type TarnEnv } from '../client/src/render/tarns-model.ts';
+import { BOG, bogOf, floorOf, hollowTarn, TARN, tarnDucksOf, tarns, tarnShoreR, type TarnEnv } from '../client/src/render/tarns-model.ts';
 import { tarnEnv } from '../client/src/render/tarns-env.ts';
 
 const v2 = (seed: number) => {
@@ -71,3 +71,31 @@ describe('GFX-TARNS T1: tarns in the high hollows', () => {
     expect(total).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe('GFX-TARNS T2: the boggy margin and the ducks', () => {
+  it('tussocks and cotton grass on the flat shore, in the margin band, none at the outlet; two ducks out on the water', () => {
+    const e = bowl();
+    const t = hollowTarn(e, 0, 0)!;
+    const bog = bogOf(e, t, 7);
+    expect(bog.length).toBeGreaterThan(20);
+    expect(bog.length).toBeLessThanOrEqual(BOG.cap);
+    expect(bog.some((p) => p.kind === 'cotton')).toBe(true);
+    expect(bog.some((p) => p.kind === 'tussock')).toBe(true);
+    for (const p of bog) {
+      const lx = (p.x - t.x) * Math.cos(t.yaw) - (p.z - t.z) * Math.sin(t.yaw), lz = (p.x - t.x) * Math.sin(t.yaw) + (p.z - t.z) * Math.cos(t.yaw);
+      const a = Math.atan2(lx, lz), d = Math.hypot(lx, lz), r = tarnShoreR(t, a);
+      expect(d).toBeGreaterThanOrEqual(r + BOG.band[0] - 0.01);
+      expect(d).toBeLessThanOrEqual(r + BOG.band[1] + 0.01);
+      expect(Math.abs(a)).toBeGreaterThan(0.3);
+    }
+    expect(bogOf(e, t, 7)).toEqual(bog);
+    // steep banks hold no bog
+    const steep: TarnEnv = { ...e, height: (x, z) => { const d = Math.hypot(x, z); return d < 14 ? 60 + 2 * (d / 14) ** 2 : 62 + (d - 14) * 1.5 - (z > 0 && Math.abs(x) < 3 && d < 16 ? 0.6 : 0); } };
+    const ts = hollowTarn(steep, 0, 0);
+    if (ts) expect(bogOf(steep, ts, 7).length).toBe(0);
+    const ducks = tarnDucksOf(t, 7);
+    expect(ducks.length).toBe(t.r >= BOG.duckR ? 2 : 0);
+    for (const d of ducks) expect(Math.hypot(d.x, d.z)).toBeLessThan(t.r * 0.6 + 1.5);
+  });
+});
+

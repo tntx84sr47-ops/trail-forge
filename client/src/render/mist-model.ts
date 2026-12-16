@@ -65,6 +65,8 @@ export interface MistEnv {
   height?(x: number, z: number): number;
   half?: number;
   lake: { x: number; z: number; level: number; radius: number; inLake(x: number, z: number): boolean } | null;
+  /** GFX-TARNS T3: still water on the high ground (the tarns): a sheet each, the mist lying in their hollows at dawn */
+  pools?: readonly { x: number; z: number; level: number; r: number }[];
 }
 
 export interface MistSheet {
@@ -111,6 +113,9 @@ export function waterSheets(env: MistEnv): MistSheet[] {
       out.push({ x, z, y: L.level, r: MIST.lakeStep * 0.8, phase: u, kind: 'water' });
     }
   }
+  (env.pools ?? []).forEach((p, i) => {
+    out.push({ x: p.x, z: p.z, y: p.level, r: Math.max(MIST.rMin, p.r * 1.25), phase: hash01('pool', i * 17 + Math.round(p.x)), kind: 'water' });
+  });
   return out;
 }
 
@@ -150,6 +155,8 @@ export function lowSheets(env: MistEnv): MistSheet[] {
     if (deep < LOW.depth) continue;
     // a river valley already has the river's mist
     if (env.rivers.some((r) => r.pts.some((p) => Math.hypot(p.x - x, p.z - z) < LOW.rMin))) continue;
+    // a tarn's hollow already has the tarn's mist
+    if ((env.pools ?? []).some((p) => Math.hypot(p.x - x, p.z - z) < p.r + LOW.rMin)) continue;
     const k = `${x},${z}`;
     out.push({ x, z, y: y + 0.2, r: Math.min(LOW.rMax, LOW.rMin + (deep - LOW.depth) * 3), phase: hash01(k, 3), kind: 'low' });
   }

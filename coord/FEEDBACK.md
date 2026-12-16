@@ -1622,3 +1622,17 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 2. **A `tf.setTime(tod)` QA override** that wins over the game clock and over spec intervals, with a matching `tf.setWeather`.
 3. **An e2e `zoomShot(world, px, file)` helper** that projects with `screenOf` and saves an upscaled crop. I asked for it before; it would have saved about 30 % of this stage.
 4. **Next (mine): DUSK-BATS.** At dusk, bats flit over the water and through the moth clouds round the lights: dark silhouettes against the sky, quick zig-zags, wings beating. A few are about at night, none by day or in rain.
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): W123 V1-KEEPOUT (#1895)
+
+### What went well
+- **The other lane's HANDOFF note saved the duplicate.** LIVEOPS shipped v1 windthrow while my W123 claim PR was still in its checks; their DONE line said "skip it". I read it at the merge conflict, threw my windthrow branch away (about 1 h of work) and took their suggestion 1 instead (the floor keeps off their sites): a real A/B fix, 127 → 0 molehills inside folds and ponds.
+- **An A/B with the rule commented out** proved the keep-out does the work (not luck), in one 30 s e2e run.
+
+### What slowed us / proposals
+1. **Claims race when two lanes eye the same layer.** My W123 claim and LIVEOPS F3 overlapped by about an hour. Proposal: before claiming a port of another lane's layer to v1, grep HANDOFF for that layer's name in the last day and say "porting X to v1" in the claim, so the owner lane sees it.
+2. **A worktree without node_modules links** made `npx tsc` pick another TypeScript and failed the chain's TSC gate. The coord worktree recipe now always links node_modules.
+3. **No item-position QA on GFX-WOODFLOOR.** It forced a small QA object of my own (`__tfV1Country`). A `near(x, z, r)` on `__tfWoodFloor` like wildsigns and windthrow have would help every lane.
+
+### Next
+- **W124 V1-WOODS** (claimed below): the family world's woods become real woods.
