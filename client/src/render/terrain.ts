@@ -237,7 +237,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         `#include <common>
         #define TF_PATHS ${PATHS}
         ${groundTex ? '#define TF_W2 1' : ''}
-        ${!w2 && meadowMacroOn() ? `#define TF_V1AIR 1\n        const vec3 TF_AIR = vec3(${V1_LIE.airBlue.join(', ')});\n` : ''}
+        ${meadowMacroOn() ? `#define TF_V1AIR 1\n        const vec3 TF_AIR = vec3(${V1_LIE.airBlue.join(', ')});\n` : ''}
         ${!w2 ? `#define TF_WEAR 1\n        uniform sampler2D uWearTex;\n        uniform vec4 uWearRect;` : ''}
         ${pathField ? `#define TF_V1P 1\n        uniform sampler2D uPathTex;\n        uniform vec4 uPathRect;\n        float tfPathD(vec2 p) { return texture2D(uPathTex, (p - uPathRect.xy) * uPathRect.zw).r * ${pathField.span.toFixed(3)} - ${pathField.lo.toFixed(3)}; }` : ''}
         ${pathField?.valley ? `#define TF_V1V 1\n        uniform sampler2D uValleyTex;\n        uniform vec4 uValleyRect;` : ''}
@@ -445,7 +445,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         col = mix(col, mix(vec3(lumC), col, 0.8), far * 0.7);
         col = mix(col, fogColor * 0.85, smoothstep(220.0, 800.0, vFogDepth) * 0.35);
         #ifdef TF_V1AIR
-        // W120: aerial perspective — the far meadow keeps its brightness but takes the blue-grey hue of the air (the
+        // W120 (v1) + W121 (v2): aerial perspective — the far meadow keeps its brightness but takes the blue-grey hue of the air (the
         // same haze as the W119 hill bands), so the land meets the hills instead of standing out bright lime
         float air = smoothstep(${V1_LIE.airNear.toFixed(1)}, ${V1_LIE.airFar.toFixed(1)}, vFogDepth) * ${V1_LIE.airK.toFixed(2)};
         vec3 airC = mix(fogColor, TF_AIR, 0.5);

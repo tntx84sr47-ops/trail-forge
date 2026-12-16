@@ -10,6 +10,7 @@
  * Vertices past the world edge are clamped to it (degenerate, invisible triangles).
  */
 import { REGION_GROUND } from './ground-bake';
+import { macroOnRegion, type LieField } from '@shared/world/v1-meadow-lie.ts'; // W121
 
 export interface Band {
   step: number;
@@ -97,6 +98,8 @@ export interface Sampler {
   lake: { x: number; z: number };
   /** Nearest river (v2): centre-line distance, water surface and the river's width. */
   riverAt?(x: number, z: number): { d: number; surface: number; river: { width: number } } | null;
+  /** W121 V2-MEADOW-MACRO: the lie of the land for the macro grass tint (null = off). */
+  lie?: LieField | null;
 }
 
 /** Fine grid steps only: on coarser rings a lowered vertex would pull a long dent out of the far banks. */
@@ -185,6 +188,7 @@ export class SampleCache {
     d[o + 4] = rock * k;
     d[o + 5] = dirt * k;
     d[o + 6] = sand * k;
+    if (this.s.lie) macroOnRegion(this.s.lie, x, z, rock * k, sand * k, d, o + 1); // W121: hollows, crests, fields
     this.map.set(key, o);
     return o;
   }

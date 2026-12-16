@@ -11,11 +11,12 @@ import type { MapId } from '@shared/types.ts';
 import type { TerrainDelta } from '@shared/world/terrain-delta.ts';
 import type { GradedMesh, Tier } from './terrain-graded';
 import { createGradedBuilder, type GradedBuilder } from './terrain-builder';
+import { V1_LIE, bakeLie } from '@shared/world/v1-meadow-lie.ts'; // W121
 
 let builder: GradedBuilder | null = null;
 
 type In =
-  | { type: 'init'; seed: number; mapId: MapId; tier: Tier; half: number; last?: GradedMesh; delta?: TerrainDelta | null }
+  | { type: 'init'; seed: number; mapId: MapId; tier: Tier; half: number; last?: GradedMesh; delta?: TerrainDelta | null; meadow?: boolean }
   | { type: 'build'; id: number; cx: number; cz: number }
   | { type: 'delta'; id: number; delta: TerrainDelta };
 
@@ -31,7 +32,9 @@ function send(id: number, cx: number, cz: number): void {
 self.onmessage = (e: MessageEvent<In>) => {
   const m = e.data;
   if (m.type === 'init') {
-    builder = createGradedBuilder(createHeightContext(m.seed, m.mapId, 2), m.tier, m.half, m.last ?? null, m.delta ?? null);
+    const ctx = createHeightContext(m.seed, m.mapId, 2);
+    const lie = m.meadow ? bakeLie((x, z) => ctx.heightAt(x, z), m.seed, m.mapId, m.half, V1_LIE.texelV2) : null; // W121: same field as the main thread
+    builder = createGradedBuilder(ctx, m.tier, m.half, m.last ?? null, m.delta ?? null, lie);
     return;
   }
   if (!builder) return;
