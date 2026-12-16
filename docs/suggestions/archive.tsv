@@ -5919,3 +5919,37 @@ S-327fa86	S-327fa86	2026-12-16	COMBAT	coord/HANDOFF.md:3590	the kid lair label c
 S-9a08a6f	S-9a08a6f	2026-12-16	COMBAT	coord/HANDOFF.md:3590	a family «calm book» page listing every boss and who calmed it
 S-0c23cdc	S-0c23cdc	2026-12-16	COMBAT	coord/HANDOFF.md:3590	the paw clusters could match the species (hoof slots for deer / boar)
 S-f85d8f8	S-f85d8f8	2026-12-16	COMBAT	coord/HANDOFF.md:3590	put arena records on the wire (LEAD/COMBAT) so guests see the same card
+S-1778db0	S-1778db0	2026-12-15	WORLD	coord/HANDOFF.md:3579	LIVEOPS/LEAD: an adult «walk there» (walkTo for adults behind a setting) would let the card offer «go repair»
+S-b1c61c0	S-b1c61c0	2026-12-15	WORLD	coord/HANDOFF.md:3579	ITEMS: the card could list the repair cost
+S-9159f2b	S-9159f2b	2026-12-15	WORLD	coord/HANDOFF.md:3579	a «needs repair» count chip on the minimap
+S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3579	rings for raid/decay damage too |
+S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3580	ITEMS: quicklime as a building material (mortar for stone walls)
+S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3580	Q3 dry-stone field walls
+S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3580	a cart track to the village (WORLD)
+S-0b8c5b3	S-0b8c5b3	2026-12-15	LIVEOPS	coord/HANDOFF.md:3582	a sheep fold (round walled pen) on the open meadow
+S-6198794	S-6198794	2026-12-15	LIVEOPS	coord/HANDOFF.md:3582	WORLD: let the player walk through the gates only (collision on the walls)
+S-9ae65c6	S-9ae65c6	2026-12-15	LIVEOPS	coord/HANDOFF.md:3582	ITEMS: «stone» from the heaps as a gather node
+S-2e3f823	S-2e3f823	2026-12-16	LIVEOPS	coord/HANDOFF.md:3583	COMBAT/mobs: let the village sheep graze in and round the folds
+S-32485af	S-32485af	2026-12-16	LIVEOPS	coord/HANDOFF.md:3583	a shepherd's hut by the fold
+S-38e8ffc	S-38e8ffc	2026-12-16	LIVEOPS	coord/HANDOFF.md:3583	a path worn from the fold's gate to the village (WORLD tracks)
+S-a5134c6	S-a5134c6	2026-12-16	COMBAT	coord/HANDOFF.md:3584	the door dressing could react to a run (lit torches while someone is inside)
+S-c6c2d29	S-c6c2d29	2026-12-16	COMBAT	coord/HANDOFF.md:3584	a «resume from room N» button on the door card
+S-75140b3	S-75140b3	2026-12-16	COMBAT	coord/HANDOFF.md:3584	ChatGPT art lane: authored door props to replace the primitives
+S-b1c5d1f	S-b1c5d1f	2026-12-16	COMBAT	coord/HANDOFF.md:3584	the kid map could show ✓ doors as a sticker
+S-2e3f823	S-2e3f823	2026-12-16	LIVEOPS	coord/HANDOFF.md:3584	COMBAT/mobs: let the village sheep graze in and round the folds
+S-32485af	S-32485af	2026-12-16	LIVEOPS	coord/HANDOFF.md:3584	a shepherd's hut by the fold
+S-38e8ffc	S-38e8ffc	2026-12-16	LIVEOPS	coord/HANDOFF.md:3584	a path worn from the fold's gate to the village (WORLD tracks)
+S-a5134c6	S-a5134c6	2026-12-16	COMBAT	coord/HANDOFF.md:3586	the door dressing could react to a run (lit torches while someone is inside)
+S-c6c2d29	S-c6c2d29	2026-12-16	COMBAT	coord/HANDOFF.md:3586	a «resume from room N» button on the door card
+S-75140b3	S-75140b3	2026-12-16	COMBAT	coord/HANDOFF.md:3586	ChatGPT art lane: authored door props to replace the primitives
+S-b1c5d1f	S-b1c5d1f	2026-12-16	COMBAT	coord/HANDOFF.md:3586	the kid map could show ✓ doors as a sticker
+S-327fa86	S-327fa86	2026-12-16	COMBAT	coord/HANDOFF.md:3588	the kid lair label could show the calmer's colour dot
+S-9a08a6f	S-9a08a6f	2026-12-16	COMBAT	coord/HANDOFF.md:3588	a family «calm book» page listing every boss and who calmed it
+S-0c23cdc	S-0c23cdc	2026-12-16	COMBAT	coord/HANDOFF.md:3588	the paw clusters could match the species (hoof slots for deer / boar)
+S-f85d8f8	S-f85d8f8	2026-12-16	COMBAT	coord/HANDOFF.md:3588	put arena records on the wire (LEAD/COMBAT) so guests see the same card
+S-82f7a1e	S-82f7a1e	2026-12-16	COMBAT	coord/HANDOFF.md:3591	a short e2e motion check (3 frames diffed) for flames
+S-17c7aea	S-17c7aea	2026-12-16	COMBAT	coord/HANDOFF.md:3591	the torch could also crackle with an existing fire sound when close (no new sound)
+S-da9bfe9	S-da9bfe9	2026-12-16	COMBAT	coord/HANDOFF.md:3591	kid-map prints could fade with age like the 3D marks
+S-82f7a1e	S-82f7a1e	2026-12-16	COMBAT	coord/HANDOFF.md:3594	a short e2e motion check (3 frames diffed) for flames
+S-17c7aea	S-17c7aea	2026-12-16	COMBAT	coord/HANDOFF.md:3594	the torch could also crackle with an existing fire sound when close (no new sound)
+S-da9bfe9	S-da9bfe9	2026-12-16	COMBAT	coord/HANDOFF.md:3594	kid-map prints could fade with age like the 3D marks

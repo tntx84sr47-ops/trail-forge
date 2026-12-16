@@ -9,14 +9,15 @@
 import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
 import { spaceProvider } from '@shared/combat/space-provider.ts';
-import { DOOR_ART_RANGE, doorArt, type DoorArt, type DoorProp } from '@shared/combat/door-art-model.ts';
+import { DOOR_ART_RANGE, TORCH_H, doorArt, flicker, torchMode, type DoorArt, type DoorProp, type TorchMode } from '@shared/combat/door-art-model.ts';
+import { dungeonRecords } from '@shared/combat/dungeons.ts';
 import { lairNight } from '@shared/combat/lair-art-model.ts';
 import { Parts } from './lair-art';
 
 type H = (x: number, z: number) => number;
 
 /** QA (`__tfB1.doorArt`): doors known / built / shown, pieces and triangles of the shown ones, their ids. */
-export const doorArtStats = { doors: 0, built: 0, shown: 0, pieces: 0, tris: 0, ids: '', off: false, glow: 0 };
+export const doorArtStats = { doors: 0, built: 0, shown: 0, pieces: 0, tris: 0, ids: '', off: false, glow: 0, /** DOOR-LIFE */ torches: {} as Record<string, TorchMode>, lit: 0, flowers: 0, embers: 0 };
 
 export const doorArtOff = (): boolean => typeof location !== 'undefined' && new URLSearchParams(location.search).get('doorart') === '0';
 
@@ -133,6 +134,24 @@ function addProp(p: DoorProp, h: H, body: Parts, glow: Parts): void {
       glow.add(new THREE.CircleGeometry(1.1 * s, 18).rotateX(-Math.PI / 2), V(p.x, y + 0.04, p.z), p.yaw, 0, V(1.3, 1, 1), C('#9fc7d8'));
       body.add(new THREE.TorusGeometry(1.15 * s, 0.12, 4, 18).rotateX(Math.PI / 2), V(p.x, y + 0.02, p.z), p.yaw, 0, V(1.3, 1, 1), C('#2f3238'));
       break;
+    case 'torch': {
+      // DOOR-LIFE: a post with an iron bracket and a pitch-wrapped head; the flame is a separate mesh (lit / unlit)
+      body.add(new THREE.CylinderGeometry(0.07, 0.09, TORCH_H - 0.25, 6), V(p.x, y + (TORCH_H - 0.25) / 2, p.z), p.yaw, 0, S(1), mix('#4a3828', '#5a4532', p.tone));
+      body.add(new THREE.CylinderGeometry(0.13, 0.09, 0.26, 7), V(p.x, y + TORCH_H - 0.12, p.z), p.yaw, 0, S(1), C('#26201b'));
+      body.add(new THREE.TorusGeometry(0.12, 0.025, 4, 10).rotateX(Math.PI / 2), V(p.x, y + TORCH_H - 0.22, p.z), p.yaw, 0, S(1), C('#3b3936'));
+      break;
+    }
+    case 'flower': {
+      const petals = ['#f2e14d', '#e86fa8', '#ffffff', '#8f7de8', '#ff9b4a'];
+      for (let i = 0; i < 3; i++) {
+        const ox = Math.sin(p.yaw + i * 2.1) * 0.18;
+        const oz = Math.cos(p.yaw + i * 2.1) * 0.18;
+        const hh = (0.28 + i * 0.07) * p.s;
+        body.add(new THREE.CylinderGeometry(0.012, 0.018, hh, 3), V(p.x + ox, y + hh / 2, p.z + oz), 0, 0.1, S(1), C('#4f7a35'));
+        body.add(new THREE.OctahedronGeometry(0.07 * p.s, 0), V(p.x + ox, y + hh + 0.03, p.z + oz), p.yaw, 0, V(1, 0.55, 1), C(petals[Math.floor((p.tone * 5 + i) % 5)]!));
+      }
+      break;
+    }
     case 'moonstone': {
       const hh = 1.5 * s;
       body.add(new THREE.CylinderGeometry(0.3 * s, 0.5 * s, hh, 6), V(p.x, y + hh / 2 - 0.15, p.z), p.yaw, p.lean * 0.3, V(1, 1, 0.7), mix('#c9ccd2', '#b6bac2', p.tone));
@@ -150,7 +169,20 @@ interface View {
   group: THREE.Group | null;
   glow: THREE.Mesh | null;
   tris: number;
+  /** DOOR-LIFE: one flame per torch (scaled each frame), and the wildflowers */
+  flames: THREE.Mesh[];
+  flowers: THREE.Mesh | null;
 }
+
+/** DOOR-LIFE: a flame = an outer orange cone + an inner yellow core, unlit and additive, its base at the origin. */
+function flameGeo(): THREE.BufferGeometry {
+  const p = new Parts();
+  p.add(new THREE.ConeGeometry(0.15, 0.5, 7), V(0, 0.25, 0), 0, 0, S(1), C('#ff8a2a'));
+  p.add(new THREE.ConeGeometry(0.08, 0.32, 6), V(0, 0.17, 0), 0, 0, S(1), C('#ffe07a'));
+  return p.merge()!;
+}
+let flameG: THREE.BufferGeometry | null = null;
+const flameMat = new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true, opacity: 0.92, depthWrite: false, blending: THREE.AdditiveBlending });
 
 export class DoorArtLayer {
   private readonly root = new THREE.Group();
@@ -158,6 +190,13 @@ export class DoorArtLayer {
   private key = '';
   private readonly off = doorArtOff();
   private readonly heightAt: H;
+  private lastT = 0;
+  private fx: ((kind: 'spark' | 'smoke', x: number, y: number, z: number, n: number, scale: number) => void) | null = null;
+
+  /** DOOR-LIFE: embers and smoke through the shared particle pool (boss-render's dust hook). */
+  bindFx(fn: (kind: 'spark' | 'smoke', x: number, y: number, z: number, n: number, scale: number) => void): void {
+    this.fx = fn;
+  }
 
   constructor(scene: THREE.Object3D, heightAt: H) {
     this.heightAt = heightAt;
@@ -186,6 +225,24 @@ export class DoorArtLayer {
       v.glow.raycast = () => undefined;
       g.add(v.glow);
     }
+    flameG ??= flameGeo();
+    for (const t of v.art.torches) {
+      const f = new THREE.Mesh(flameG, flameMat);
+      f.position.set(t.x, this.heightAt(t.x, t.z) + TORCH_H, t.z);
+      f.raycast = () => undefined;
+      f.visible = false;
+      v.flames.push(f);
+      g.add(f);
+    }
+    const fl = new Parts();
+    for (const p of v.art.flowers) addProp(p, this.heightAt, fl, fl);
+    const fg = fl.merge();
+    if (fg) {
+      v.flowers = new THREE.Mesh(fg, bodyMat);
+      v.flowers.raycast = () => undefined;
+      v.flowers.visible = false;
+      g.add(v.flowers);
+    }
     v.group = g;
     this.root.add(g);
     doorArtStats.built++;
@@ -196,11 +253,18 @@ export class DoorArtLayer {
     const key = `${state.seed}|${state.mapId}|${state.worldV ?? 1}`;
     if (key !== this.key) {
       for (const v of this.views) if (v.group) this.root.remove(v.group);
-      this.views = spaceProvider().dungeons(state).map((d) => ({ art: doorArt(d), group: null, glow: null, tris: 0 }));
+      this.views = spaceProvider().dungeons(state).map((d) => ({ art: doorArt(d), group: null, glow: null, tris: 0, flames: [], flowers: null }));
       this.key = key;
       doorArtStats.doors = this.views.length;
     }
     const night = lairNight(state.timeOfDay);
+    const recs = dungeonRecords(state);
+    const t = performance.now() / 1000;
+    const dtE = Math.min(0.1, Math.max(0, t - this.lastT));
+    this.lastT = t;
+    const torches: Record<string, TorchMode> = {};
+    let lit = 0;
+    let flowersN = 0;
     let shown = 0;
     let pieces = 0;
     let tris = 0;
@@ -220,11 +284,35 @@ export class DoorArtLayer {
         (v.glow.material as THREE.MeshBasicMaterial).opacity = night ? 0.95 : 0.55;
         glowN++;
       }
+      // DOOR-LIFE: torches while a run is on (or a cleared door at night), flowers at a cleared door
+      const rec = recs[v.art.id];
+      const mode = torchMode(rec, night);
+      torches[v.art.id] = mode;
+      v.flames.forEach((f, i) => {
+        f.visible = mode !== 'off';
+        if (!f.visible) return;
+        lit++;
+        const k = flicker(t, i + v.art.x * 0.01) * (mode === 'run' ? 1 : 0.8);
+        f.scale.set(0.9 + (k - 1) * 0.4, k, 0.9 + (k - 1) * 0.4);
+        f.rotation.y = t * 0.7 + i;
+        if (this.fx && Math.random() < dtE * (mode === 'run' ? 2.2 : 1.2)) {
+          this.fx('spark', f.position.x, f.position.y + 0.35, f.position.z, 1, 0.5);
+          doorArtStats.embers++;
+        }
+        if (this.fx && Math.random() < dtE * 0.9) this.fx('smoke', f.position.x, f.position.y + 0.6, f.position.z, 1, 0.45);
+      });
+      if (v.flowers) {
+        v.flowers.visible = (rec?.wins ?? 0) > 0;
+        if (v.flowers.visible) flowersN++;
+      }
     }
     doorArtStats.shown = shown;
     doorArtStats.pieces = pieces;
     doorArtStats.tris = Math.round(tris);
     doorArtStats.ids = ids.join(',');
     doorArtStats.glow = glowN;
+    doorArtStats.torches = torches;
+    doorArtStats.lit = lit;
+    doorArtStats.flowers = flowersN;
   }
 }
