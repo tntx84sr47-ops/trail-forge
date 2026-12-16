@@ -6210,3 +6210,5 @@ S-ce8a2eb	S-ce8a2eb	2026-12-16	WORLD	coord/HANDOFF.md:3681	LEAD: "woods found 1/
 S-5ef388a	S-5ef388a	2026-12-16	WORLD	coord/HANDOFF.md:3681	fix w101/w34 (mine, next) |
 S-aeb40e4	S-aeb40e4	2026-12-16	WORLD	coord/HANDOFF.md:3682	a nightly e2e run of the WORLD map specs on main would have caught w34/w101 the day they broke
 S-7b3222c	S-7b3222c	2026-12-16	WORLD	coord/HANDOFF.md:3682	QA datasets should expose model counts, not just drawn counts |
+S-aeb40e4	S-aeb40e4	2026-12-16	WORLD	coord/HANDOFF.md:3683	a nightly e2e run of the WORLD map specs on main would have caught w34/w101 the day they broke
+S-7b3222c	S-7b3222c	2026-12-16	WORLD	coord/HANDOFF.md:3683	QA datasets should expose model counts, not just drawn counts |

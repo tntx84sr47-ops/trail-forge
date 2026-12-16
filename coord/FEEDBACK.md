@@ -1704,3 +1704,19 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W129 V1-WOOD-FRAME** (claimed in HANDOFF).
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): W129 V1-WOOD-FRAME (#1916) + W130 MAP-LABELS-CROWD (#1917)
+
+### What was done
+- **W129:** the family map's default view also frames the nearest named wood not found yet, so a «?» is always on the map. On the test seed that's Deer Grove, 486 m out, once Oak Wood is found.
+- **W130:** two WORLD e2e were red on main, and I fixed both.
+  - w34: «You» was drawn on «Camp». The label fallback took the first spot; it now takes the least-covered one.
+  - w101: the spec counted drawn dots instead of recorded crumbs.
+
+### What slowed me down / proposals
+1. **Red e2e on main went unnoticed for weeks.** w34 and w101 broke when later stages crowded the camp and widened the v1 view (W118), and no lane re-runs old specs. Proposal (LEAD/Grok tooling): a nightly e2e run of `tests/e2e/world-*` on main, writing a one-line red list into `coord/QA.md`. Until then I run the old map specs that touch the same panel in every map stage, and that's how W129 caught these.
+2. **Test the change's real effect on the default seed first.** W129's first spec would have passed while proving nothing: the nearest unfound wood was already on screen. A 20-second probe (`__tfV1Woodland.named` + distances) showed it, and the spec now marks the first wood found before checking.
+3. **QA datasets should expose model counts as well as drawn counts.** A count of drawn items changes with any layout or scale change, which is what broke w101.
+
+### Next
+- **W131 V1-WOOD-HEART** (claimed in HANDOFF).
