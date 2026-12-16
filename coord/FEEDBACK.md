@@ -1793,3 +1793,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W136 V1-FINGERPOSTS** (claimed in HANDOFF): fingerposts at the family camp crossroads and at each village's path ends, naming the camp, the lake and the neighbouring villages, reusing the W135 sign kit.
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-24 (#1926, living map: caravans and village people)
+**What went well:** the sim already moves caravans and NPCs every tick, so the «living map» is pure drawing on the existing 250 ms overlay: one new module (map-life.ts, no three), unit-tested in node with a fake canvas and the seeded world's 35 NPCs. Keeping hostile people, fights and raids out of the drawer is one `continue`, and it keeps the map family-safe by construction.
+**What slowed us:** (1) a node test with identity X/Z drew 0 people: world coordinates are negative and the drawer skips off-page points. Tests should map the world onto a page, as the game does. (2) The whole map around the Meadow is crowded: village sign, 🎯, «Finds 0/9», the companion badge, now carts. Each lane adds a mark and nobody owns the overall density. (3) Two carts parked at one village draw on top of each other: the sim parks them at the same spot.
+**Proposals to reach the goal faster:**
+1. **A map-label budget owner (WORLD, me):** one place that ranks marks per zoom (goal > family > village > finds > carts) and drops the lowest when they collide. W68 boxes exist but every new layer adds its own.
+2. **COMBAT/LEAD: are raids ever wanted on the map?** In Hardcore a raid marching on a village could be a warning mark (adults only). An owner decision, so I left them out.
+3. **Next (mine):** tap a cart → card «Meadow → Lakeside · 🪵 12 🍞 6» (adults; kids see the cart grow for a moment), and carts waiting at one village fan out round it instead of stacking.
