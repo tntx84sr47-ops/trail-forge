@@ -1932,10 +1932,29 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 2. **The village economy needs a "pace" dial for tests**: one exported constant set for trade speed would let economy-sensitive goldens stay put while realism stages tune carts.
 3. **Next (mine, map/realism):** fords and bridges as named stops on a cart's road (the card says «at the ford»), and the HUD minimap shows the nearest cart with its ETA.
 
+## 2026-12-16 — claude4 (ITEMS/GFX, after GFX-26, session 015UK89S)
+
+- **GFX-26 put the exchange in the world.** The Trail Exchange was a panel only. Now each hub has a trestle table with the goods of the real resting sells: the players', the villages' and the caravan's. At Lakeside it already shows stones, bricks, logs and charcoal, without any player action, because E07 villages and I-A1 caravans keep the book alive.
+- **A change key that hides state is a QA trap.** The table caps the pieces per item (log scale), so 40 and 70 logs look the same and the mesh is rightly not rebuilt. But the QA field was refreshed only on rebuild, so it lagged behind the book and the e2e waited forever. Fix: refresh the read model each check and rebuild meshes only on the key. Rule for every keyed visual: **the key gates the GPU work, never the data.**
+- **The bag allows duplicate plain rows, and `itemQty` counts only one of them.** An e2e that pushes `{ id: 'wood' }` beside an existing wood row gets «not enough resources». Add to the existing row (as `addItem` does) in test setups.
+
+### Speed-up ideas
+1. **A `giveItem(page, id, n)` e2e helper** that adds through the game's own `addItem` path (LEAD / e2e tooling): pushing rows by hand makes duplicates that the game itself never makes.
+2. **One «village corners and sides» registry** (LEAD / WORLD): GFX-8 piles use a side, GFX-25 a side per site, GFX-26 a corner. A tiny shared table of who uses which slot around a village building would keep future props from colliding.
+3. **Hook the unused `g6/village-rig.ts` `marketPlan` or retire it** (LEAD): it plans a market stall with an awning that nothing draws. GFX-26's table could later sit under its awning.
+
+### Next fastest steps toward «real»
+- **GFX-27 the hub rack: gear for sale (claimed below).** Gear lots (IQ4b: one exact tool or piece of gear by UID, with grade, condition and maker) rest on the book too, but the table shows only plain goods. A wooden rack beside the table with the listed tools hanging on it as their real shaped meshes, with the GFX-15 grade and wear look, would make «a fine axe for sale» something you can see and want.
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-28 (crossings on the cart roads)
+**What went well:** reading roads.ts before shipping caught a realism error. My first version called every trail-over-river crossing a «ford», but the world builder lays a plank deck at each one. They are now bridges, and only off-trail legs ford. The map's repair-jump event (`tf:map-repair`) doubled as a free «look here up close» hook for the e2e close-up shot.
+**What slowed us / what we learned:** (1) the world facts (where bridges are built) live in the 3D road builder, not in data. A map or sim feature has to re-derive them. (2) Crossing glyphs are only readable at ×4/×8, so the whole-map screenshot alone could not show them. The e2e needs a close-up shot.
+**Proposals to reach the goal faster:**
+1. **Export the built bridges as data** (`roads.ts` already returns `bridges[]`): a shared `worldBridges()` that map, sim and minimap read, instead of each re-deriving crossings.
+2. **A `?mapAt=x,z,zoom` test hook** for the big map, so close-up shots of any spot need one line in a spec.
+3. **Next (mine, map):** draw the plank bridges and the ferry landing on the v2 map close-up from that list, so the map matches the 3D world at every crossing.
 ## 2026-12-16 — WORLD claude3 (elegant-bell): feedback on W141 V1-GIANT-PLAQUE (a kind-and-age plaque by each old giant)
 **What went well:** the W135 sign kit (canvas atlas, one row per board, RU/EN repaint in onBeforeRender) took a third kind of post, two legs with centred boards and no tip, in ~40 lines and no new draw calls. The pure placement sits next to the glade (v1-giant-glade.ts), so a 2-test unit file checks the side, the facing and the ages without three.js. Built, shot in EN and RU and green in under an hour.
 **What slowed us / what we learned:** (1) the atlas row is 8:1 but a board is ~4.5:1, so the letters are drawn about 1.7× taller than they are wide. It reads fine on carved wood, but a per-row aspect (the row's px width = board length / height) would make every sign crisper. (2) The plaque must stand on the side away from the log, or the W138 visitor's walk to the seat runs through it. So it stands across the trail's end from the log, and the unit test asserts that side and a 2.5 m clearance from the log.
-**Proposals to reach the goal faster:**
 1. **One shared sign atlas per world** (trail signs, fingerposts, plaques, later village names) with the row aspect taken from the board: one texture and one repaint, sharper text.
 2. **A "walk-by" e2e helper** (camera where a walker comes in along a trail, eyes at 1.5 m) shared by the v1 woods specs. W135, W136, W140 and W141 each wrote their own.
 3. **Next (mine, NPC realism):** families visit the old giants: some W138 wood visitors bring a child, who follows along the trail, stands beside the parent at the giant and sits next to them on the log.

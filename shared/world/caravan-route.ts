@@ -7,6 +7,7 @@
  */
 import { routePath } from './route-length.ts';
 import type { P2 } from './path.ts';
+import { crossingAt, crossingsOn, CROSS_PACE, type Crossing } from './cart-crossings.ts'; // MAP-REAL-28
 
 interface Ends { id: string; center: P2 }
 interface Cart { fromId: string; toId: string; x: number; z: number; yaw: number; leg?: number }
@@ -46,8 +47,33 @@ export function paceAt(c: Cart, from: Ends, to: Ends, env: PaceEnv): number {
     const grade = (env.heightAt(ax, az) - env.heightAt(c.x, c.z)) / Math.min(GRADE_LOOK, d);
     mul *= grade > 0 ? Math.max(CLIMB_MIN, 1 - 4 * grade) : Math.min(DESCENT_MAX, 1 - 1.5 * grade);
   }
-  if (env.wet?.(c.x, c.z)) mul *= WADE;
+  const cross = crossingAt(roadCrossings(from, to), c.x, c.z); // MAP-REAL-28: fords, bridges and the ferry are stops of their own
+  if (cross) mul *= CROSS_PACE[cross.kind];
+  else if (env.wet?.(c.x, c.z)) mul *= WADE;
   return mul;
+}
+
+const crossCache = new Map<P2[], Crossing[]>();
+/** MAP-REAL-28: the river crossings on the road between two villages (cached with the road). */
+export function roadCrossings(from: Ends, to: Ends): Crossing[] {
+  const road = villageRoad(from, to);
+  if (!road) return [];
+  let list = crossCache.get(road);
+  if (!list) crossCache.set(road, (list = crossingsOn(road)));
+  return list;
+}
+
+/** MAP-REAL-28: the crossing a cart is on now, and the crossings still ahead of it (for the map). */
+export function cartCrossings(c: Cart, from: Ends | undefined, to: Ends | undefined, v2: boolean): { now: Crossing | null; ahead: Crossing[] } {
+  if (!v2 || !from || !to) return { now: null, ahead: [] };
+  const list = roadCrossings(from, to);
+  if (!list.length) return { now: null, ahead: [] };
+  const road = villageRoad(from, to)!;
+  let total = 0;
+  for (let i = 1; i < road.length; i++) total += Math.hypot(road[i]!.x - road[i - 1]!.x, road[i]!.z - road[i - 1]!.z);
+  const done = total - (roadLeft(c, from, to, v2) ?? total);
+  const now = crossingAt(list, c.x, c.z);
+  return { now, ahead: list.filter((q) => q !== now && q.s > done) };
 }
 
 /** MAP-REAL-27: road metres still ahead of the cart (null: no road). */

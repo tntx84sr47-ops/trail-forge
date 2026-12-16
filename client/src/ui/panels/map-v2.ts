@@ -43,7 +43,8 @@ import { v1WoodsKnownVersion } from '../../render/world2/v1-woodland.ts'; // W12
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
 import { chipTapAt } from '../minimap-relief'; // MAP-REAL-21
 import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuildingsStats, villageAtTap, villageCardText, villageStateKey, type BuildHit, type MapRepairDetail } from './map-buildings';
-import { CART_WEATHER, ROAD_PACE, roadAhead, roadLeft } from '@shared/world/caravan-route.ts'; // MAP-REAL-26 (-27: ETA)
+import { CART_WEATHER, cartCrossings, ROAD_PACE, roadAhead, roadLeft } from '@shared/world/caravan-route.ts'; // MAP-REAL-26 (-27: ETA, -28: crossings)
+import { crossingText } from '@shared/world/cart-crossings.ts'; // MAP-REAL-28
 import type { CaravanState } from '@shared/villages/types.ts';
 import { etaText } from './map-life'; // MAP-REAL-27
 import { caravanAtTap, caravanCardText, drawCaravans, drawPeople, mapLifeStats } from './map-life'; // MAP-REAL-24 (-25: cart cards)
@@ -1447,7 +1448,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   function drawLife(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
     const close = zoom >= 4 && closeView;
     const v2w = st.worldV === 2;
-    const cars = drawCaravans(ctx, st.caravans ?? [], st.villages, X, Z, side, close ? 1.4 : 1, (c) => roadAhead(c as CaravanState, st.villages.find((v) => v.id === (c as CaravanState).fromId), st.villages.find((v) => v.id === c.toId), v2w)); // MAP-REAL-26: the road ahead
+    const cars = drawCaravans(ctx, st.caravans ?? [], st.villages, X, Z, side, close ? 1.4 : 1, (c) => roadAhead(c as CaravanState, st.villages.find((v) => v.id === (c as CaravanState).fromId), st.villages.find((v) => v.id === c.toId), v2w), (c) => cartCrossings(c as CaravanState, st.villages.find((v) => v.id === (c as CaravanState).fromId), st.villages.find((v) => v.id === c.toId), v2w).ahead); // MAP-REAL-26: the road ahead (-28: its crossings)
     const people = close ? drawPeople(ctx, st.npcs ?? [], X, Z, side / (2 * closeView!.half), side, performance.now() / 1000) : 0;
     canvas.dataset.life = `${cars},${people}`;
     // MAP-REAL-25: the tapped cart's card (where from → where to · load) over everything near it
@@ -1459,6 +1460,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const cs = c as CaravanState;
     const left = roadLeft(cs, st.villages.find((v) => v.id === cs.fromId), st.villages.find((v) => v.id === cs.toId), st.worldV === 2); // MAP-REAL-27: ETA by road
     if (left !== null) text += ` · ${etaText(left, (cs.horse ? 3.2 : 2.2) * ROAD_PACE * (CART_WEATHER[st.weather] ?? 1), getLocale() === 'ru')}`;
+    const at = cartCrossings(cs, st.villages.find((v) => v.id === cs.fromId), st.villages.find((v) => v.id === cs.toId), st.worldV === 2).now; // MAP-REAL-28
+    if (at) text += ` · ${crossingText(at.kind, getLocale() === 'ru')}`;
     canvas.dataset.caravanCardText = text;
     ctx.save();
     ctx.font = `700 ${Math.max(12, Math.round(side / 34))}px system-ui`;
