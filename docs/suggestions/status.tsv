@@ -766,3 +766,8 @@ date	id	status	by	target	note
 2026-12-16	FIGHT-SITES-KID	claimed	COMBAT		claude5: kid map fight sites as paw clusters (S-b8c29ab, S-d662a4f) + kid tap walks there (S-4abf744) + lair card «who calmed it» (S-5268506)
 2026-12-15	W109-V1-WAYFARER-TALK	claimed	WORLD		claude3 W109: talk with the v1 wayfarers (WQ4 A4 talk on the family world: where to, how far, from where, the spring / bench they rested at)
 2026-12-16	W110-DESIRE-LINES	claimed	WORLD		claude3 W110: the family own paths wear into the v1 grass where they walk often (desire lines), greening over when unused; drawn by the v1 ground shader
+2026-12-16	S-b8c29ab	done	COMBAT		claude5 FIGHT-SITES-KID: kid map fight sites as paw-print clusters
+2026-12-16	S-d662a4f	done	COMBAT		claude5 FIGHT-SITES-KID: kid map fight sites as paw-print clusters
+2026-12-16	S-4abf744	done	COMBAT		claude5: kid tap on a fight site already walks there (MAP-FIGHT-MARKS-2 lairTapTo)
+2026-12-16	S-5268506	done	COMBAT		claude5 FIGHT-SITES-KID: arena records keep who calmed the boss (saved); the lair card says «Calmed by: …»
+2026-12-15	FIGHT-SITES-KID	done	COMBAT		kid map fight sites as paw-print clusters; arena records keep who calmed the boss (saved), lair card «Calmed by»
