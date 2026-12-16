@@ -9,6 +9,7 @@ import { createGame } from '../shared/index.ts';
 import { createHeightContext } from '../shared/terrain.ts';
 import { v1Paths, nearestPath } from '../shared/world/v1-paths.ts';
 import { TRAVEL, TRAVEL_V1, travellerAt, v1TravellerPlans } from '../shared/world/travellers.ts';
+import { v1Sights } from '../shared/world/v1-wayside.ts';
 
 describe('W107 v1 wayfarers', () => {
   for (const seed of [1, 42, 777]) {
@@ -19,6 +20,7 @@ describe('W107 v1 wayfarers', () => {
       const c = createHeightContext(seed, 'moontrail', 1);
       const plans = v1TravellerPlans(c, seed, vs);
       const paths = v1Paths(c, seed, vs);
+      const sights = v1Sights(c, seed, vs); // W108: the short walks over to a spring / bench are off the path
       expect(plans.length).toBeGreaterThanOrEqual(3);
       expect(plans.length).toBeLessThanOrEqual(TRAVEL_V1.max);
       expect(plans.filter((p) => p.to === 'camp').length).toBeGreaterThanOrEqual(1);
@@ -36,7 +38,7 @@ describe('W107 v1 wayfarers', () => {
           expect(c.heightAt(q.x, q.z)).toBeGreaterThan(c.waterLevel);
           if (q.clip === 'walk') {
             walked++;
-            if (nearestPath(paths, q.x, q.z).d > 0.75) off++;
+            if (nearestPath(paths, q.x, q.z).d > 0.75 && !sights.some((r) => Math.hypot(r.x - q.x, r.z - q.z) < 5)) off++;
           }
         }
         expect(walked).toBeGreaterThan(10);

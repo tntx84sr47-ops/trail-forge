@@ -3,13 +3,15 @@
  * road longer than ROADSIDE.spacing gets evenly spaced sights beside it, never near a village, a point of interest, a
  * bridge or another sight. Each sight is a waymarker post naming the nearest village each way along the roads, with the
  * road distance; beside it stands a spring (drink: thirst back up) or a bench (sit: stamina back). Pure: placed from the
- * terrain model alone, cached per terrain, the same on every client and never saved. v1 worlds have no roads: none.
+ * terrain model alone, cached per terrain, the same on every client and never saved. v1 worlds have no roads: W108
+ * puts the same sights beside the v1 footpaths (v1-wayside.ts; sightsOf / roadsideAt with the state).
  * Numbers are proposals.
  */
 import type { GameEvent, GameState } from '../types.ts';
 import type { HeightContext } from '../terrain.ts';
 import { hash01 } from './geom.ts';
 import { waterAt } from './water.ts';
+import { v1Sights, v1VillagesOf } from './v1-wayside.ts'; // W108 V1-WAYSIDE
 
 export const ROADSIDE = {
   /** Roughly one sight per this many metres of road. */
@@ -111,11 +113,17 @@ export function roadsideSights(c: HeightContext): RoadsideSight[] {
   return out;
 }
 
-/** The sight you stand at (null = none). */
-export function roadsideAt(c: HeightContext, x: number, z: number): RoadsideSight | null {
+/** W108: the sights of any world — v2 roadside, or v1 wayside beside the footpaths (needs the world's villages). */
+export function sightsOf(c: HeightContext, state?: Pick<GameState, 'seed' | 'villages'>): RoadsideSight[] {
+  if (c.world2) return roadsideSights(c);
+  return state ? v1Sights(c, state.seed, v1VillagesOf(state)) : [];
+}
+
+/** The sight you stand at (null = none). W108: pass the state for the v1 wayside sights. */
+export function roadsideAt(c: HeightContext, x: number, z: number, state?: Pick<GameState, 'seed' | 'villages'>): RoadsideSight | null {
   let best: RoadsideSight | null = null;
   let bd: number = ROADSIDE.useR;
-  for (const s of roadsideSights(c)) {
+  for (const s of sightsOf(c, state)) {
     const d = Math.hypot(s.x - x, s.z - z);
     if (d <= bd) {
       bd = d;
@@ -128,7 +136,7 @@ export function roadsideAt(c: HeightContext, x: number, z: number): RoadsideSigh
 /** Drink at a spring / sit on a bench. */
 export function roadsideUse(state: GameState, events: GameEvent[], c: HeightContext): boolean {
   const p = state.player.position;
-  const s = roadsideAt(c, p.x, p.z);
+  const s = roadsideAt(c, p.x, p.z, state); // W108: v1 wayside too
   if (!s || state.player.mounted) return false;
   const v = state.vitals;
   if (s.kind === 'spring') {

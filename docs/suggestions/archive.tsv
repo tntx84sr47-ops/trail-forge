@@ -5887,3 +5887,35 @@ S-38e8ffc	S-38e8ffc	2026-12-16	LIVEOPS	coord/HANDOFF.md:3582	a path worn from th
 S-9793ed3	S-9793ed3	2026-12-16	WORLD	coord/HANDOFF.md:3583	LEAD: a shared merge-queue script in the repo (check main latest runs, not the merge sha)
 S-c1ded7d	S-c1ded7d	2026-12-16	WORLD	coord/HANDOFF.md:3583	MAP-REAL: draw v1Paths / v1Sights / wayfarer poses on the v1 family map
 S-6e77e0b	S-6e77e0b	2026-12-16	WORLD	coord/HANDOFF.md:3583	ITEMS: a waterskin the W108 springs fill
+S-201d379	S-201d379	2026-12-15	WORLD	coord/HANDOFF.md:3577	WQ4 talk for the v1 wayfarers (traveller-ui v1 branch: where they go, the next sight)
+S-ee81921	S-ee81921	2026-12-15	WORLD	coord/HANDOFF.md:3577	the v1 family map could show the wayside springs (the v2 map already draws springs, W77)
+S-03e8f63	S-03e8f63	2026-12-15	WORLD	coord/HANDOFF.md:3577	a drink at the spring could also fill the waterskin if ITEMS adds one
+S-673e281	S-673e281	2026-12-15	WORLD	coord/HANDOFF.md:3577	the toddler mode could use the bench as a «rest» spot in its routine
+S-6cdcf25	S-6cdcf25	2026-12-16	WORLD	coord/HANDOFF.md:3578	a wayfarer could greet the toddler by name (kid mode)
+S-b4456c4	S-b4456c4	2026-12-16	WORLD	coord/HANDOFF.md:3578	on v1, a wayfarer could mention the nearest unexplored village or the lake swim spot as its «rumour»
+S-3aa95e8	S-3aa95e8	2026-12-16	WORLD	coord/HANDOFF.md:3578	talk lines could depend on weather (rain: «hurry home, it is pouring»)
+S-4575edd	S-4575edd	2026-12-16	WORLD	coord/HANDOFF.md:3578	VoiceOver label for the talk line (iPhone)
+S-1778db0	S-1778db0	2026-12-15	WORLD	coord/HANDOFF.md:3580	LIVEOPS/LEAD: an adult «walk there» (walkTo for adults behind a setting) would let the card offer «go repair»
+S-b1c61c0	S-b1c61c0	2026-12-15	WORLD	coord/HANDOFF.md:3580	ITEMS: the card could list the repair cost
+S-9159f2b	S-9159f2b	2026-12-15	WORLD	coord/HANDOFF.md:3580	a «needs repair» count chip on the minimap
+S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3580	rings for raid/decay damage too |
+S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3581	ITEMS: quicklime as a building material (mortar for stone walls)
+S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3581	Q3 dry-stone field walls
+S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3581	a cart track to the village (WORLD)
+S-0b8c5b3	S-0b8c5b3	2026-12-15	LIVEOPS	coord/HANDOFF.md:3583	a sheep fold (round walled pen) on the open meadow
+S-6198794	S-6198794	2026-12-15	LIVEOPS	coord/HANDOFF.md:3583	WORLD: let the player walk through the gates only (collision on the walls)
+S-9ae65c6	S-9ae65c6	2026-12-15	LIVEOPS	coord/HANDOFF.md:3583	ITEMS: «stone» from the heaps as a gather node
+S-2e3f823	S-2e3f823	2026-12-16	LIVEOPS	coord/HANDOFF.md:3585	COMBAT/mobs: let the village sheep graze in and round the folds
+S-32485af	S-32485af	2026-12-16	LIVEOPS	coord/HANDOFF.md:3585	a shepherd's hut by the fold
+S-38e8ffc	S-38e8ffc	2026-12-16	LIVEOPS	coord/HANDOFF.md:3585	a path worn from the fold's gate to the village (WORLD tracks)
+S-9793ed3	S-9793ed3	2026-12-16	WORLD	coord/HANDOFF.md:3586	LEAD: a shared merge-queue script in the repo (check main latest runs, not the merge sha)
+S-c1ded7d	S-c1ded7d	2026-12-16	WORLD	coord/HANDOFF.md:3586	MAP-REAL: draw v1Paths / v1Sights / wayfarer poses on the v1 family map
+S-6e77e0b	S-6e77e0b	2026-12-16	WORLD	coord/HANDOFF.md:3586	ITEMS: a waterskin the W108 springs fill
+S-a5134c6	S-a5134c6	2026-12-16	COMBAT	coord/HANDOFF.md:3588	the door dressing could react to a run (lit torches while someone is inside)
+S-c6c2d29	S-c6c2d29	2026-12-16	COMBAT	coord/HANDOFF.md:3588	a «resume from room N» button on the door card
+S-75140b3	S-75140b3	2026-12-16	COMBAT	coord/HANDOFF.md:3588	ChatGPT art lane: authored door props to replace the primitives
+S-b1c5d1f	S-b1c5d1f	2026-12-16	COMBAT	coord/HANDOFF.md:3588	the kid map could show ✓ doors as a sticker
+S-327fa86	S-327fa86	2026-12-16	COMBAT	coord/HANDOFF.md:3590	the kid lair label could show the calmer's colour dot
+S-9a08a6f	S-9a08a6f	2026-12-16	COMBAT	coord/HANDOFF.md:3590	a family «calm book» page listing every boss and who calmed it
+S-0c23cdc	S-0c23cdc	2026-12-16	COMBAT	coord/HANDOFF.md:3590	the paw clusters could match the species (hoof slots for deer / boar)
+S-f85d8f8	S-f85d8f8	2026-12-16	COMBAT	coord/HANDOFF.md:3590	put arena records on the wire (LEAD/COMBAT) so guests see the same card
