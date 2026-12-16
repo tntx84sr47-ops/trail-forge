@@ -10,6 +10,7 @@ import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts';
 import { v1ForestCount, v1WoodsDensity } from '@shared/world/region-trees.ts'; // ==== WORLD ==== MAP-REAL-9 (+10 count)
 import { treeInBrookWater } from './world2/v1-brook-keep.ts'; // ==== WORLD ==== W114 BROOK-BANKS
 import { noteV1Colliders, noteV1Tree, resetV1Trees } from './world2/v1-countryside-env.ts'; // ==== WORLD ==== W122 V1-COUNTRYSIDE
+import { v1WoodsCount, v1WoodsPlan, v1WoodsScale } from './world2/v1-forest.ts'; // ==== WORLD ==== W124 V1-WOODS
 
 const loader = new GLTFLoader();
 const partsCache = new Map<string, MeshPart[]>();
@@ -151,7 +152,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
     if (Math.hypot(x - lake.x, z - lake.z) < 98) return false;
     const spec = pickSpec(specs, rnd);
     if (!templates.has(spec.url)) return false;
-    const s = spec.scale[0] + rnd() * (spec.scale[1] - spec.scale[0]);
+    const s = (spec.scale[0] + rnd() * (spec.scale[1] - spec.scale[0])) * (v2Specs || florida ? 1 : v1WoodsScale(game.state, x, z, spec.url)); // ==== WORLD ==== W124: taller old trees in the heart of a v1 wood
     dummy.position.set(x, y, z);
     dummy.rotation.set(0, rnd() * Math.PI * 2, 0);
     dummy.scale.setScalar(s);
@@ -177,6 +178,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
     const r = 18 + rnd() * 55;
     tryPlace(camp.x + Math.sin(ang) * r, camp.z + Math.cos(ang) * r);
   }
+  if (!v2Specs && !florida) { count = Math.max(count, v1WoodsCount(ringCount, game.state.quality, game.state.batterySaver)); for (const p of v1WoodsPlan(game.state, count - n, rnd)) if (!tryPlace(p.x, p.z) && n >= count) break; } // ==== WORLD ==== W124: v1 woods by groves (the scatter below only tops up)
   let guard = 0;
   while (n < count && guard < count * 30) {
     guard++;
