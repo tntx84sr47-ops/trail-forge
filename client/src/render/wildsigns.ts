@@ -13,6 +13,7 @@ import type { Game } from '@shared/types.ts';
 import { BEAVER, MOUNDS, TRAILS, beaverSites, cellMounds, gameTrails, moundCellsAround, wildsignsOn, type BeaverSite, type Mound, type Trail, type WildEnv } from './wildsigns-model.ts';
 import { wildEnv } from './wildsigns-env.ts';
 import { antHillGeometry, damGeometry, lodgeGeometry, logGeometry, moleHillGeometry, stumpGeometry } from './wildsigns-art.ts';
+import { v1TreesVersion } from './world2/v1-countryside-env.ts'; // ==== WORLD ==== W122 V1-COUNTRYSIDE
 
 const STUMP_CAP = 40;
 /** S2: mounds drawn at most, per kind; refill after this many metres; cells cached. */
@@ -89,7 +90,7 @@ export class WildSigns {
   update(game: Game, cam: THREE.Vector3): void {
     if (!this.info.on || !this.stumps) return;
     const st = game.state;
-    const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}|${(st.builds ?? []).length}`;
+    const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}|${(st.builds ?? []).length}|${st.worldV === 2 ? '' : v1TreesVersion()}`; // ==== WORLD ==== W122: + the v1 trees once placed
     if (key !== this.key) {
       this.key = key;
       this.rebuild(game);
