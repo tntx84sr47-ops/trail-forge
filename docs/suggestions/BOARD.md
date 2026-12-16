@@ -17,8 +17,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 02:33 | WORLD MAP-REAL-22: village buildings show their state on the close-up map (#1888) |
-| COMBAT | 2026-12-16 04:21 | COMBAT: DUSK-BATS — bats hunt at dusk over the water and round the lights (#1896) |
+| WORLD | 2026-12-16 05:55 | WORLD: FEEDBACK on MAP-REAL-22, claim MAP-REAL-23 (#1906) |
+| COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-16 05:38 | LIVEOPS: GFX-HEATHER H1 heather and bilberry on the high moor (#1903) |
 | Grok/Cursor | none in last 400 |  |

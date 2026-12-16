@@ -57,6 +57,8 @@ export interface MoorClump {
   bloom: number;
   /** 0..1, picks a colour variant */
   tint: number;
+  /** H2: regrowth after a burn (none: old, unburnt ling) */
+  age?: 'young' | 'building';
 }
 
 /** The heather mosaic at (x, z): 0..1 (two scales of noise: the patches and their ragged edges). */
@@ -126,6 +128,117 @@ export function moorCellsAround(x: number, z: number, r: number): [number, numbe
       const nx = Math.max(cx * c, Math.min(x, (cx + 1) * c)), nz = Math.max(cz * c, Math.min(z, (cz + 1) * c));
       if (Math.hypot(nx - x, nz - z) <= r) out.push([cx, cz]);
     }
+  }
+  return out;
+}
+
+/**
+ * H2 the muirburn mosaic: the moor is burnt in strips, a few at a time, so the grouse have young shoots to eat and old
+ * cover to hide in. On a coarse grid, some moor cells hold a strip (a long rectangle with ragged ends, its long side
+ * along the contour), of one age: freshly burnt (black ground, charred stems, no live heather), young (a few years: low
+ * green ling, no flower) or building (shorter, denser cushions just starting to flower).
+ */
+export const BURN = {
+  cell: 70,
+  /** Chance a moor cell holds a strip. */
+  chance: 0.5,
+  len: [26, 48] as const,
+  wide: [8, 15] as const,
+  /** Share of the strips per age: fresh, young; the rest are building. */
+  fresh: 0.3,
+  young: 0.4,
+  /** Charred stems per 100 m² of a fresh strip. */
+  stems: 40,
+};
+
+export type BurnAge = 'fresh' | 'young' | 'building';
+
+export interface BurnStrip {
+  x: number;
+  z: number;
+  /** direction of the long side (rad, from +x toward +z) */
+  yaw: number;
+  len: number;
+  wide: number;
+  age: BurnAge;
+  /** fixed per strip, for its art */
+  seed: number;
+}
+
+/** The strip's local frame: (u along, v across), both from its centre. */
+export function stripLocal(s: BurnStrip, x: number, z: number): { u: number; v: number } {
+  const c = Math.cos(s.yaw), n = Math.sin(s.yaw), dx = x - s.x, dz = z - s.z;
+  return { u: dx * c + dz * n, v: -dx * n + dz * c };
+}
+
+/** How far inside the strip (x, z) is: > 0 inside, ≤ 0 outside. The ends are ragged (a fire stopped by hand). */
+export function stripIn(s: BurnStrip, x: number, z: number): number {
+  const { u, v } = stripLocal(s, x, z);
+  const rag = (noise2(v / 3 + s.seed * 0.01, u > 0 ? 1.7 : 5.3, s.seed | 0) - 0.5) * 6;
+  const side = (noise2(u / 5, v > 0 ? 2.1 : 7.9, (s.seed + 3) | 0) - 0.5) * 2.2;
+  return Math.min(s.len / 2 + rag - Math.abs(u), s.wide / 2 + side - Math.abs(v));
+}
+
+/** The strip of coarse cell (bx, bz), if it has one: centred on good moor, along the contour. */
+export function cellStrip(env: MoorEnv, seed: number, bx: number, bz: number): BurnStrip | null {
+  const H = (q: number) => hash01(seed ^ 0xb0e, bx, bz, q);
+  if (H(1) > BURN.chance) return null;
+  const C = BURN.cell;
+  const x = (bx + 0.2 + 0.6 * H(2)) * C, z = (bz + 0.2 + 0.6 * H(3)) * C;
+  // only where the heather already is (a keeper burns old ling, not grass)
+  if (moorAt(env, x, z) < 1 || mosaic(seed, x, z) < MOOR.heather + 0.04) return null;
+  if (Math.hypot(x - env.camp.x, z - env.camp.z) < MOOR.campClear + 30) return null;
+  const e = 3;
+  const gx = env.height(x + e, z) - env.height(x - e, z), gz = env.height(x, z + e) - env.height(x, z - e);
+  // along the contour: across the fall line (flat ground: any way)
+  const yaw = Math.hypot(gx, gz) > 0.05 ? Math.atan2(gz, gx) + Math.PI / 2 : H(4) * Math.PI;
+  const a = H(5);
+  return {
+    x, z, yaw,
+    len: BURN.len[0] + (BURN.len[1] - BURN.len[0]) * H(6),
+    wide: BURN.wide[0] + (BURN.wide[1] - BURN.wide[0]) * H(7),
+    age: a < BURN.fresh ? 'fresh' : a < BURN.fresh + BURN.young ? 'young' : 'building',
+    seed: Math.floor(H(8) * 1e6),
+  };
+}
+
+/** The strips whose coarse cells touch the disc of radius r round (x, z). */
+export function stripsAround(env: MoorEnv, seed: number, x: number, z: number, r: number): BurnStrip[] {
+  const C = BURN.cell, out: BurnStrip[] = [];
+  for (let bx = Math.floor((x - r) / C) - 1; bx <= Math.floor((x + r) / C) + 1; bx++) {
+    for (let bz = Math.floor((z - r) / C) - 1; bz <= Math.floor((z + r) / C) + 1; bz++) {
+      const s = cellStrip(env, seed, bx, bz);
+      if (s) out.push(s);
+    }
+  }
+  return out;
+}
+
+/** A clump as the burn left it: gone (fresh strip), young (small, green, no flower), building (shorter, a little flower). */
+export function burnt(c: MoorClump, strips: readonly BurnStrip[]): MoorClump | null {
+  if (c.kind !== 'heather') return c;
+  for (const s of strips) {
+    if (stripIn(s, c.x, c.z) <= 0) continue;
+    if (s.age === 'fresh') return null;
+    if (s.age === 'young') return { ...c, s: c.s * 0.55, bloom: 0, age: 'young' };
+    return { ...c, s: c.s * 0.72, bloom: c.bloom * 0.5, age: 'building' };
+  }
+  return c;
+}
+
+/** The charred stems standing in a fresh strip (world coords), off the keep circles and whatever env refuses. */
+export function charOf(env: MoorEnv, s: BurnStrip): { x: number; z: number; yaw: number; s: number }[] {
+  const out: { x: number; z: number; yaw: number; s: number }[] = [];
+  if (s.age !== 'fresh') return out;
+  const n = Math.round((s.len * s.wide * BURN.stems) / 100);
+  const c = Math.cos(s.yaw), sn = Math.sin(s.yaw);
+  for (let k = 0; k < n; k++) {
+    const H = (q: number) => hash01(s.seed, k, q, 77);
+    const u = (H(1) - 0.5) * s.len, v = (H(2) - 0.5) * s.wide;
+    const x = s.x + u * c - v * sn, z = s.z + u * sn + v * c;
+    if (stripIn(s, x, z) <= 0.3 || !env.ok(x, z) || (env.clear && !env.clear(x, z))) continue;
+    if (env.keep.some((q) => Math.hypot(q.x - x, q.z - z) < q.r + 0.6)) continue;
+    out.push({ x, z, yaw: H(3) * Math.PI * 2, s: 0.9 + 0.7 * H(4) });
   }
   return out;
 }

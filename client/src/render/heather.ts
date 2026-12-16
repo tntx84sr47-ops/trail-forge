@@ -5,17 +5,22 @@
  * deterministic cell grid round the camera within MOOR.reach[quality] m and refilled after the camera has moved a few
  * metres; cells are computed once and cached. Clumps keep off the standing trees. Off on Low graphics and battery
  * saver. ?heather=0 off. QA: window.__tfHeather.
+ * H2 the muirburn mosaic: strips of moor burnt in different years (heather-model BURN) — fresh ones are black ground
+ * streaked with ash (one draped mesh per strip in reach) with charred stems standing in it (a 4th InstancedMesh); in
+ * young ones the ling is low and green, in building ones shorter and just flowering.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
-import { cellClumps, heatherOn, keptAt, MOOR, moorAt, moorCellsAround, mosaic, type MoorClump, type MoorEnv } from './heather-model.ts';
+import { burnt, cellClumps, charOf, heatherOn, keptAt, MOOR, moorAt, moorCellsAround, mosaic, stripIn, stripsAround, type BurnStrip, type MoorClump, type MoorEnv } from './heather-model.ts';
 import { moorEnv } from './heather-env.ts';
-import { bilberryGeometry, heatherBloomGeometry, heatherOldGeometry } from './heather-art.ts';
+import { bilberryGeometry, burntGroundGeometry, charGeometry, heatherBloomGeometry, heatherOldGeometry } from './heather-art.ts';
 import { TreeIndex } from './windthrow-model.ts';
 
-type Variant = 'bloom' | 'old' | 'bilberry';
-const VARIANTS: readonly Variant[] = ['bloom', 'old', 'bilberry'];
-const CAP: Record<Variant, number> = { bloom: 3200, old: 2000, bilberry: 700 };
+type Variant = 'bloom' | 'old' | 'bilberry' | 'char';
+const VARIANTS: readonly Variant[] = ['bloom', 'old', 'bilberry', 'char'];
+const CAP: Record<Variant, number> = { bloom: 3200, old: 2000, bilberry: 700, char: 1400 };
+/** H2: burnt ground meshes kept built (the nearest strips). */
+const ASH_MAX = 24;
 const MOVE_M = 5;
 const CACHE_MAX = 5000;
 /** Bloom over this reads as a flowering cushion. */
@@ -24,7 +29,10 @@ const BLOOM = 0.45;
 export class Heather {
   readonly info = {
     on: true, reach: 0, hidden: false, refills: 0, trees: 0,
-    shown: { bloom: 0, old: 0, bilberry: 0 } as Record<Variant, number>,
+    shown: { bloom: 0, old: 0, bilberry: 0, char: 0 } as Record<Variant, number>,
+    /** H2: the burn strips round the camera, and how many burnt grounds are drawn */
+    strips: [] as BurnStrip[],
+    ash: 0,
     /** For specs: the open moor nearest (x, z) within r m, on a 10 m grid, where the heather mosaic is thickest. */
     find: (x: number, z: number, r: number): { x: number; z: number; y: number } | null => {
       const env = this.env;
@@ -38,6 +46,8 @@ export class Heather {
       }
       return best && { x: best.x, z: best.z, y: best.y };
     },
+    /** H2, for specs: the burn strips round (x, z). */
+    burns: (x: number, z: number, r: number): BurnStrip[] => (this.env ? stripsAround(this.env, this.seed, x, z, r) : []),
     /** For specs: the clumps within r m of (x, z) (from the cells, before the trees' filter). */
     near: (x: number, z: number, r: number): MoorClump[] => {
       if (!this.env) return [];
@@ -55,6 +65,8 @@ export class Heather {
   private treeSrc: { mesh: THREE.InstancedMesh | null; count: number } = { mesh: null, count: -1 };
   private readonly dummy = new THREE.Object3D();
   private readonly col = new THREE.Color();
+  private readonly ashMat = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, depthWrite: false, roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
+  private readonly ash = new Map<number, THREE.Mesh>();
 
   private readonly scene: THREE.Scene;
 
@@ -64,7 +76,7 @@ export class Heather {
     this.root.name = 'tf-heather';
     if (!this.info.on) return;
     const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide });
-    const geo: Record<Variant, () => THREE.BufferGeometry> = { bloom: heatherBloomGeometry, old: heatherOldGeometry, bilberry: bilberryGeometry };
+    const geo: Record<Variant, () => THREE.BufferGeometry> = { bloom: heatherBloomGeometry, old: heatherOldGeometry, bilberry: bilberryGeometry, char: charGeometry };
     for (const v of VARIANTS) {
       const m = new THREE.InstancedMesh(geo[v](), mat, CAP[v]);
       m.name = `tf-heather-${v}`;
@@ -90,6 +102,8 @@ export class Heather {
       this.seed = st.seed;
       this.env = moorEnv(st);
       this.cells.clear();
+      for (const m of this.ash.values()) { m.geometry.dispose(); this.root.remove(m); }
+      this.ash.clear();
       this.last.reach = -1;
     }
     this.syncTrees();
@@ -118,12 +132,18 @@ export class Heather {
     const C = MOOR.cell;
     const cells = moorCellsAround(cam.x, cam.z, reach).sort((a, b) =>
       Math.hypot((a[0] + 0.5) * C - cam.x, (a[1] + 0.5) * C - cam.z) - Math.hypot((b[0] + 0.5) * C - cam.x, (b[1] + 0.5) * C - cam.z));
-    const count: Record<Variant, number> = { bloom: 0, old: 0, bilberry: 0 };
+    const count: Record<Variant, number> = { bloom: 0, old: 0, bilberry: 0, char: 0 };
+    const strips = stripsAround(this.env!, this.seed, cam.x, cam.z, reach + 30);
+    this.info.strips = strips;
     for (const [cx, cz] of cells) {
-      for (const c of this.clumps(cx, cz)) {
-        if (Math.hypot(c.x - cam.x, c.z - cam.z) > reach || !keptAt(c, share)) continue;
+      for (const c0 of this.clumps(cx, cz)) {
+        if (Math.hypot(c0.x - cam.x, c0.z - cam.z) > reach || !keptAt(c0, share)) continue;
+        const c = burnt(c0, strips);
+        if (!c) continue;
         if (this.trees && this.trees.near(c.x, c.z, 0.9 * c.s).length) continue;
         const v: Variant = c.kind === 'bilberry' ? 'bilberry' : c.bloom > BLOOM ? 'bloom' : 'old';
+        // young regrowth: the fresh shoots are bright green under the old wood's brown
+        const young = c.age === 'young';
         const i = count[v];
         if (i >= CAP[v]) continue;
         this.dummy.position.set(c.x, game.heightAt(c.x, c.z), c.z);
@@ -137,11 +157,13 @@ export class Heather {
         // bilberry turns red-tinged on the exposed tops; flowering ling a touch brighter where in full bloom
         if (v === 'bilberry') this.col.setRGB(k * (1 + 0.9 * c.bloom), k * (1 - 0.35 * c.bloom), k * (1 - 0.2 * c.bloom));
         else if (v === 'bloom') this.col.setScalar(k * (0.9 + 0.2 * c.bloom));
+        else if (young) this.col.setRGB(k * 0.8, k * 1.9, k * 0.55);
         else this.col.setScalar(k);
         m.setColorAt(i, this.col);
         count[v] = i + 1;
       }
     }
+    count.char = this.burns(game, cam, reach, share, strips);
     for (const v of VARIANTS) {
       const m = this.meshes.get(v)!;
       m.count = count[v];
@@ -149,6 +171,43 @@ export class Heather {
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
     }
     this.info.shown = count;
+  }
+
+  /** H2: the fresh strips in reach: their burnt ground (built once, kept for the nearest) and their charred stems. */
+  private burns(game: Game, cam: THREE.Vector3, reach: number, share: number, strips: readonly BurnStrip[]): number {
+    const h = (x: number, z: number) => game.heightAt(x, z);
+    const fresh = strips.filter((s) => s.age === 'fresh' && Math.hypot(s.x - cam.x, s.z - cam.z) <= reach + s.len / 2);
+    const want = new Set(fresh.map((s) => s.seed));
+    for (const [k, m] of this.ash) m.visible = want.has(k);
+    if (this.ash.size > ASH_MAX) {
+      for (const [k, m] of this.ash) if (!want.has(k)) { m.geometry.dispose(); this.root.remove(m); this.ash.delete(k); }
+    }
+    const env = this.env!, char = this.meshes.get('char')!;
+    let n = 0;
+    for (const s of fresh) {
+      if (!this.ash.has(s.seed)) {
+        const m = new THREE.Mesh(burntGroundGeometry(s, (x, z) => stripIn(s, x, z), h), this.ashMat);
+        m.name = 'tf-heather-burnt';
+        m.renderOrder = -1;
+        m.receiveShadow = true;
+        m.raycast = () => undefined;
+        this.ash.set(s.seed, m);
+        this.root.add(m);
+      }
+      for (const p of charOf(env, s)) {
+        if (n >= CAP.char || Math.hypot(p.x - cam.x, p.z - cam.z) > reach || ((p.s * 7919.13) % 1) > share) continue;
+        if (this.trees && this.trees.near(p.x, p.z, 0.5).length) continue;
+        this.dummy.position.set(p.x, h(p.x, p.z), p.z);
+        this.dummy.rotation.set(0, p.yaw, 0);
+        this.dummy.scale.setScalar(p.s);
+        this.dummy.updateMatrix();
+        char.setMatrixAt(n, this.dummy.matrix);
+        char.setColorAt(n, this.col.setScalar(0.8 + 0.4 * ((p.s * 3.7) % 1)));
+        n++;
+      }
+    }
+    this.info.ash = fresh.length;
+    return n;
   }
 
   /** The standing trees (the forest's tree colliders): no cushion through a trunk. */

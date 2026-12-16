@@ -36,10 +36,17 @@ export function villageDamaged(b: MapBuilding): boolean {
   return b.stage === 'done' && !b.landmark && !!b.maxHp && (b.hp ?? b.maxHp) / b.maxHp < DAMAGED;
 }
 /** MAP-REAL-22: the card under a tapped village building — «Workshop · level 2 · 85%» or «House · building 40%». */
-export function villageCardText(b: MapBuilding, name: string, w: { level: string; building: string; repair: string; kept: string }): string {
-  if (b.stage !== 'done') return `${name} · ${w.building} ${Math.round(buildFraction(b) * 100)}%`;
+export function villageCardText(b: MapBuilding, name: string, w: { level: string; building: string; repair: string; kept: string; waits?: string; ready?: string }, short?: Partial<Record<string, number>> | null): string {
+  if (b.stage !== 'done') return `${name} · ${w.building} ${Math.round(buildFraction(b) * 100)}%${short ? waitsText(short, w.waits ?? 'waits for', w.ready ?? 'has what it needs') : ''}`;
   const pct = b.maxHp ? Math.round((100 * Math.max(0, Math.min(b.maxHp, b.hp ?? b.maxHp))) / b.maxHp) : 100;
   return `${name} · ${w.level} ${b.level ?? 1} · ${pct}%${villageDamaged(b) ? ` · ${w.repair}` : ''}${b.landmark ? ` · ${w.kept}` : ''}`;
+}
+/** MAP-REAL-23: the village stock as small pictures, so the 9-year-old reads «waits for 🪵 6 🪨 2» without a word list. */
+export const STOCK_ICON: Record<string, string> = { wood: '🪵', stone: '🪨', fiber: '🌾', food: '🍞', hide: '🦌', tools: '🔨', goods: '📦', coins: '🪙' };
+/** MAP-REAL-23: « · waits for 🪵 6 🪨 2» from projectShortage, or « · has what it needs» when the stage is stocked. */
+export function waitsText(short: Partial<Record<string, number>>, waits: string, ready: string): string {
+  const parts = Object.entries(short).filter(([, n]) => (n ?? 0) > 0).map(([k, n]) => `${STOCK_ICON[k] ?? k} ${n}`);
+  return parts.length ? ` · ${waits} ${parts.join(' ')}` : ` · ${ready}`;
 }
 /** Every footprint key the static map layer must redraw on: stage steps, progress tenths, damage, level. */
 export function villageStateKey(list: readonly MapBuilding[]): string {
@@ -298,7 +305,15 @@ export function drawWornRings(ctx: CanvasRenderingContext2D, list: readonly Plac
 
 /** MAP-REAL-21: the minimap's «🔧 N» chip asks the world map to open on a worn piece (detail: MapRepairDetail). */
 export const MAP_REPAIR_EVENT = 'tf:map-repair';
-export interface MapRepairDetail { uid: string; x: number; z: number }
+export interface MapRepairDetail { uid: string; x: number; z: number; /** MAP-REAL-23: a damaged village building (uid = its id) */ village?: boolean }
+
+/** MAP-REAL-23: what the 🔧 chip counts and points at — the family's worn pieces and damaged village buildings in range. */
+export function repairTargets(st: { builds?: readonly PlacedBuild[]; villages: readonly { buildings: readonly MapBuilding[] }[] }, from: { x: number; z: number }, range: number): MapRepairDetail[] {
+  const out: (MapRepairDetail & { d: number })[] = [];
+  for (const b of wornBuilds(st.builds ?? [])) out.push({ uid: b.uid, x: b.x, z: b.z, d: Math.hypot(b.x - from.x, b.z - from.z) });
+  for (const v of st.villages) for (const b of v.buildings) if (b.id && villageDamaged(b)) out.push({ uid: b.id, x: b.x, z: b.z, village: true, d: Math.hypot(b.x - from.x, b.z - from.z) });
+  return out.filter((t) => t.d <= range).sort((a, b) => a.d - b.d).map(({ d: _d, ...t }) => t);
+}
 
 /** MAP-REAL-21: the worn piece nearest to you within `range` metres (the chip's target), or null. */
 export function nearestWorn(list: readonly PlacedBuild[], from: { x: number; z: number }, range = Infinity): PlacedBuild | null {
