@@ -1973,3 +1973,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next fastest steps toward «real»
 - **GFX-28 your goods wait at the hub (claimed below).** What you bought on the exchange, or got back from a cancelled order or lot, waits in your hub box (`book.box`, the gear box) until you claim it, but nothing shows it. A tied crate with a cloth tag in your colour beside the stall, loaded with your goods (GFX-7 shapes), would remind the family to collect.
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-29 (bridges on the map close-up)
+**What went well:** the 3D road builder already returns `bridges[]` with position, yaw, length and width. The map draws exactly what the world built, so map and world agree by construction. The `tf:map-repair` jump plus a stats object (`__tfMapBridges.all`) made the e2e a 40-line spec that lands right on a bridge.
+**What slowed us / what we learned:** (1) the tap order on the map grows with every stage: pieces, then village houses, then carts, now bridges. Each new target has to slot in deliberately. (2) Seed 42's 11 bridges include stone, gravel and boardwalk trails, so «plank bridge everywhere» would have been wrong. Reading the surfaces first paid off.
+**Proposals to reach the goal faster:**
+1. **One map tap-priority table** (repeat of the MAP-REAL-25 proposal; now 4 kinds of targets). I will fold it in when the next tap target is added.
+2. **A shared «map jump» test helper** (`openMapAt(page, x, z)`) in tests/e2e/helpers: three specs now dispatch `tf:map-repair` by hand.
+3. **Next (mine, map/realism):** the minimap's close view draws the same decks in miniature, and bridges get lanterns at night where the world has them.
