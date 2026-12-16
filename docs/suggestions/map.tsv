@@ -475,14 +475,17 @@ S-0c23cdc	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	the paw clusters c
 S-0e965b6	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a sit/balance on the fallen trunk for the kids (cross the brook on it)		player family recent		coord/HANDOFF.md:3610
 S-1500051	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a tiny tree symbol over each map wood (as paper maps do) would read better for the kids than tint alone		player family recent		coord/HANDOFF.md:3666
 S-17c7aea	P2	6	work	AUDIO	open		3	2026-12-16	2026-12-16	COMBAT	the torch could also crackle with an existing fire sound when close (no new sound)		player x3 recent		coord/HANDOFF.md:3597 coord/HANDOFF.md:3598 coord/HANDOFF.md:3599
+S-1815db2	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	WORLD	LEAD/Courier: count "woods found 1/4" as explorer places		player x3 recent		coord/HANDOFF.md:3677 coord/HANDOFF.md:3678 coord/HANDOFF.md:3679
 S-1a25a66	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	COMBAT	kid map: a burnt nest as a little sprout icon		player family recent		coord/HANDOFF.md:3616
 S-1f0b895	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	toddler: the barrow is a «sleeping giant's hill» with a bedtime story line		player family recent		coord/HANDOFF.md:3625
 S-29ad5c5	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	far impostors read as thin sticks on SwiftShader (v1 and v2); worth a check on a real iPhone (render/impostors.ts)		player phone recent		coord/HANDOFF.md:3661
 S-30a311f	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	horses' eyes shine blue-green when you call them at night		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-3722b21	P2	6	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «milk/cheese at the shieling» as a family daily		player family recent		coord/HANDOFF.md:3608
 S-3c59b75	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	bats swoop through the moth cloud at dusk		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
+S-4044737	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a «?» tap could set a waypoint to that wood |		player phone recent		coord/HANDOFF.md:3679
 S-55607e0	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	kids could find a carved spiral on one stone of each circle		player family recent		coord/HANDOFF.md:3625
 S-6401065	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	a lit torch/campfire as extra light sources (not just the camera lantern)		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
+S-642f529	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the kid map frames the nearest «?» wood so 3 of 4 are not off-screen		player family recent		coord/HANDOFF.md:3679
 S-652356f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: v1 paths could lead past the stone circle (a «walk to the old stones» for the kids)		player family recent		coord/HANDOFF.md:3645
 S-7155363	P2	6	work	ART	open		3	2026-12-16	2026-12-16	COMBAT	frogs on lily pads in GFX-PONDS ponds (LIVEOPS hook)		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
 S-7747b0c	P2	6	work	AUDIO	open		3	2026-12-16	2026-12-16	COMBAT	a soft frog croak chorus near the shore at night (realistic recorded CC0 only, AUDIO lane)		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
@@ -538,9 +541,9 @@ S-8b640b9	P2	6	work	ITEMS	open		1	2026-12-15	2026-12-15	WORLD	tap a house footpr
 S-8fcd351	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Marta's table is the natural spot for the family picnic scene (story lane)		player family recent		coord/HANDOFF.md:3448
 S-9320720	P2	6	work	COMBAT	open		1	2026-12-15	2026-12-15	LIVEOPS	QUEST/story lane: «find the beavers' house» as a calm Family discovery		player family recent		coord/HANDOFF.md:3504
 S-958e74c	P2	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: honey and wax from the bee yard (a sweet first trade for the 9-year-old)		player family recent		coord/HANDOFF.md:3557
-S-98e94df	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	The map screen could draw a tiny icon per landmark (map owner; placeSpots() is pure)		player owner recent		coord/HANDOFF.md:3448
-S-9a4763e	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	the scrub islands as natural hide-and-seek spots for the child mode		player family recent		coord/HANDOFF.md:3535
-S-a23e621	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	a real-phone check of pinch + slide feel		player phone recent		coord/HANDOFF.md:3556
+S-98e94df	P3	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	The map screen could draw a tiny icon per landmark (map owner; placeSpots() is pure)		player owner recent		coord/HANDOFF.md:3448
+S-9a4763e	P3	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	the scrub islands as natural hide-and-seek spots for the child mode		player family recent		coord/HANDOFF.md:3535
+S-a23e621	P3	6	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	a real-phone check of pinch + slide feel		player phone recent		coord/HANDOFF.md:3556
 S-a2d5950	P3	6	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	more v2-only realism layers (fields, homesteads, places) could get a v1 port for the family		player family recent		coord/HANDOFF.md:3565
 S-b74a333	P3	6	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	a tap on a worn piece offers «show the way» to it		player phone recent		coord/HANDOFF.md:3567
 S-bccaec8	P3	6	work	COMBAT	open		1	2026-12-15	2026-12-15	LIVEOPS	S2: drink from a spring (a calm refill of the water flask, family mode)		player family recent		coord/HANDOFF.md:3543
@@ -1091,7 +1094,6 @@ S-4d8d616	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	the rain sky still
 S-594c16c	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	cycle through worn pieces on repeated chip taps		player x2 recent		coord/HANDOFF.md:3636 coord/HANDOFF.md:3635
 S-6e777e1	P3	5	work	AUDIO	open		2	2026-12-16	2026-12-16	WORLD	per-wood ambient sound (owl at Owl Grove) from existing realistic sounds |		player x2 recent		coord/HANDOFF.md:3677 coord/HANDOFF.md:3678
 S-6e77e0b	P3	5	work	ITEMS	open		2	2026-12-16	2026-12-16	WORLD	ITEMS: a waterskin the W108 springs fill		player x2 recent		coord/HANDOFF.md:3588 coord/HANDOFF.md:3589
-S-6e97c24	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	LEAD: courier/explorer count "woods found 2/4"		player x2 recent		coord/HANDOFF.md:3677 coord/HANDOFF.md:3678
 S-75140b3	P3	5	work	ART	open		2	2026-12-16	2026-12-16	COMBAT	ChatGPT art lane: authored door props to replace the primitives		player x2 recent		coord/HANDOFF.md:3590 coord/HANDOFF.md:3591
 S-80c7fb2	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	the ruins as a free stone source in Classic (gathering limited, never the quest sites)		player x2 recent		coord/HANDOFF.md:3632 coord/HANDOFF.md:3633
 S-911cb89	P3	5	work	ART	open		2	2026-12-16	2026-12-16	WORLD	ChatGPT/LEAD: other plant layers (region-forest saplings, reeds) can call applyTrodden(mat) / troddenAt(x, z)		player x2 recent		coord/HANDOFF.md:3579 coord/HANDOFF.md:3580
