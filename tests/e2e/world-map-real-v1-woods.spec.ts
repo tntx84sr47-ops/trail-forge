@@ -50,7 +50,7 @@ test('MAP-REAL-10: family-world woods on the minimap and a grove in 3D', async (
   await page.waitForTimeout(2500);
   const info = await page.evaluate(() => (window as any).__tf.sceneInfo());
   console.log('MAP-REAL-10 scene', JSON.stringify({ drawCalls: info.drawCalls, triangles: info.triangles, treeBatches: info.treeBatches }));
-  expect(info.treeBatches, 'the forest stays a fixed set of batches').toBeLessThanOrEqual(7);
+  expect(info.treeBatches, 'the forest stays a fixed set of batches').toBeLessThanOrEqual(8); // W132: + one batch, the named woods' oak giants
   await page.screenshot({ path: 'docs/shots/world-map-real-v1-grove-956x440.png' });
   const box = (await page.locator('#minimap').boundingBox())!;
   await page.screenshot({ path: 'docs/shots/world-map-real-v1-minimap-956x440.png', clip: { x: box.x - 6, y: box.y - 6, width: box.width + 12, height: box.height + 12 } });
