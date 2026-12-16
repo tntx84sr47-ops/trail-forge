@@ -16,7 +16,7 @@ const spot = { x: 58, z: 15.5, yaw: 1.9635 };
 test('MAP-REAL-10: family-world woods on the minimap and a grove in 3D', async () => {
   test.setTimeout(300_000);
   console.log('MAP-REAL-10 spot', JSON.stringify(spot));
-  const { browser, page } = await launch({ width: 956, height: 440 }, '?bgfast=1');
+  const { browser, page } = await launch({ width: 956, height: 440 }, '?bgfast=1' + (process.env.TF_Q ?? ''));
   await page.evaluate(() => {
     localStorage.setItem('tf.cutscenes.seen', JSON.stringify(['prologue', 'crossroads_lantern', 'lake_lantern', 'soot_gives_cargo', 'moon_deer_heal', 'lantern_festival', 'pro_arrive', 'pro_mist', 'lake_lantern_framed', 'crossroads_lantern_framed', 'ch1_marta_meet', 'ch1_night', 'ch2_lantern_bottom']));
   });
@@ -45,7 +45,7 @@ test('MAP-REAL-10: family-world woods on the minimap and a grove in 3D', async (
   await page.waitForFunction(() => (window as any).__tfMiniRelief?.ready === true, null, { timeout: 120_000, polling: 250 });
   const mini = await page.evaluate(() => (window as any).__tfMiniRelief);
   console.log('MAP-REAL-10 minimap', JSON.stringify(mini));
-  expect(mini.woodsPx, 'v1 minimap tile shows woods').toBeGreaterThan(3000);
+  expect(mini.woodsPx, 'v1 minimap tile shows woods').toBeGreaterThan(600); // W125: the woods that stand (was > 3000: every pixel of the field's lone-tree floor counted)
   await place(spot); // the story may have moved the player meanwhile
   await page.waitForTimeout(2500);
   const info = await page.evaluate(() => (window as any).__tf.sceneInfo());
