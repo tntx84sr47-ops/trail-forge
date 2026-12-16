@@ -75,7 +75,8 @@ function wet(c: HeightContext, x: number, z: number): boolean {
 }
 
 /** One footpath from a to b: routed, swayed, smoothed, sampled. Null when no route. */
-function makePath(c: HeightContext, id: string, a: P2, b: P2, width: number, seed: number, k: number): V1Path | null {
+/** W134: also the family woods' trails (client: render/world2/v1-woodland.ts) — the same routing, sway and smoothing. */
+export function makePath(c: HeightContext, id: string, a: P2, b: P2, width: number, seed: number, k: number): V1Path | null {
   const r = findPath(c, a, b);
   if (!r.ok) return null;
   const straight = resample(r.points, V1_PATHS.sampleM);

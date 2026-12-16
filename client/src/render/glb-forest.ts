@@ -12,6 +12,7 @@ import { treeInBrookWater } from './world2/v1-brook-keep.ts'; // ==== WORLD ====
 import { noteV1Colliders, noteV1Tree, resetV1Trees } from './world2/v1-countryside-env.ts'; // ==== WORLD ==== W122 V1-COUNTRYSIDE
 import { v1WoodsCount, v1WoodsPlan, v1WoodsScale } from './world2/v1-forest.ts'; // ==== WORLD ==== W124 V1-WOODS
 import { V1_HEART_OAK, v1WoodHearts, v1WoodKindOn } from './world2/v1-woodland.ts'; // ==== WORLD ==== W131 V1-WOOD-HEART (W132: + the oak giants' template)
+import { v1WoodTrailsMesh } from './world2/v1-wood-trails.ts'; // ==== WORLD ==== W134 V1-WOOD-TRAILS
 
 const loader = new GLTFLoader();
 const partsCache = new Map<string, MeshPart[]>();
@@ -232,6 +233,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
   colliders.computeBoundingSphere();
   colliders.name = 'tree-colliders';
   if (game.state.worldV !== 2) noteV1Colliders(colliders); // ==== WORLD ==== W123: the v1 floor keeps off LIVEOPS sites placed from these
+  if (!v2Specs && !florida && game.state.worldV !== 2) { const tr = v1WoodTrailsMesh(game); if (tr) group.add(tr); } // ==== WORLD ==== W134: a trodden trail into each named wood
   group.add(colliders);
 
   if (renderer && species.length) {

@@ -7,6 +7,8 @@
  */
 import type { GameState } from '@shared/types.ts';
 import { v1TreesVersion, v1WoodsSeenAt } from './v1-countryside-env.ts';
+import { createHeightContext } from '@shared/terrain.ts'; // W134: the trails route on the real ground
+import { makePath, v1Paths, type P2, type V1Path } from '@shared/world/v1-paths.ts'; // W134: as the footpaths
 
 export const V1_WOODLAND = {
   /** Sample grid (m) and the square it covers (± half, m). */
@@ -318,4 +320,57 @@ export function v1WoodHearts(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'vi
     }
     v1Hearts.push({ id: w.id, x: hx, z: hz, scale: Math.hypot(e[0]!, e[1]!, e[2]!), cleared, kind: best.url.split('/').pop()! });
   }
+}
+
+/**
+ * W134 V1-WOOD-TRAILS: a narrow trodden trail into each named wood — from the nearest footpath, village edge or the
+ * camp to just short of its giant (W131), routed, swayed and smoothed as the footpaths (shared makePath). Client-only:
+ * the shared footpaths the wayfarers walk stay as they are. Needs the giants (the forest built). `?woodtrails=0` = before.
+ */
+export const V1_TRAILS = { width: 0.9, stopM: 3.5, minM: 25, campGapM: 6, villageIn: 0.9 } as const;
+export function v1WoodTrailsOn(): boolean {
+  try {
+    return typeof location === 'undefined' || new URLSearchParams(location.search).get('woodtrails') !== '0';
+  } catch {
+    return true;
+  }
+}
+const trailMemo: { key: string; trails: V1Path[] } = { key: '', trails: [] };
+export function v1WoodTrails(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'villages'>): V1Path[] {
+  if (!v1WoodTrailsOn() || !v1Hearts.length) return [];
+  const key = `${st.seed}|${st.mapId}|${v1Hearts.map((h) => `${h.id}@${Math.round(h.x)},${Math.round(h.z)}`).join(';')}|${st.villages.map((v) => v.id).join()}`;
+  if (trailMemo.key === key) return trailMemo.trails;
+  const c = createHeightContext(st.seed, st.mapId, 1);
+  const villages = st.villages.map((v) => ({ id: v.id, x: v.center.x, z: v.center.z, r: v.radius }));
+  const samples = v1Paths(c, st.seed, villages).flatMap((p) => p.pts.filter((_, i) => i % 3 === 0));
+  const out: V1Path[] = [];
+  const toward = (o: P2, h: P2, gap: number): P2 => {
+    const d = Math.hypot(h.x - o.x, h.z - o.z) || 1;
+    return { x: o.x + ((h.x - o.x) / d) * gap, z: o.z + ((h.z - o.z) / d) * gap };
+  };
+  const startsFor = (h: P2): P2[] => [toward(st.camp, h, V1_TRAILS.campGapM), ...villages.map((v) => toward(v, h, v.r * V1_TRAILS.villageIn)), ...samples];
+  const nearest = (h: P2): { a: P2; d: number } => {
+    let a: P2 = st.camp, d = Infinity;
+    for (const q of startsFor(h)) {
+      const e = Math.hypot(q.x - h.x, q.z - h.z);
+      if (e < d) { d = e; a = q; }
+    }
+    return { a, d };
+  };
+  // nearest woods first; each trail made becomes a start for the next, so far woods branch off a trail (a network,
+  // not two trails side by side out of one village)
+  const todo = [...v1Hearts].sort((p, q) => nearest(p).d - nearest(q).d);
+  let k = 0;
+  for (const h of todo) {
+    const { a, d } = nearest(h);
+    if (d < V1_TRAILS.minM) continue; // a footpath or trail already runs by it
+    const b = { x: h.x + ((a.x - h.x) / d) * V1_TRAILS.stopM, z: h.z + ((a.z - h.z) / d) * V1_TRAILS.stopM };
+    const p = makePath(c, `trail-${h.id}`, a, b, V1_TRAILS.width, st.seed, 200 + k++);
+    if (!p) continue;
+    out.push(p);
+    samples.push(...p.pts.filter((_, i) => i % 3 === 0));
+  }
+  trailMemo.key = key;
+  trailMemo.trails = out;
+  return out;
 }
