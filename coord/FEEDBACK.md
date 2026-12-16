@@ -1885,10 +1885,19 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 3. **A slimmer default pack, or a pack that sits higher** (LEAD / ChatGPT art): it hides the back slot for every visual drawn there.
 
 - **GFX-25 the workshop yard shows the job (claimed below).** Village workshops run real production jobs (sawmill, kiln, smelter, forge…) that are only visible in the 📋 board. The yard should show the inputs still waiting for a running job shrinking, and the finished output waiting for its owner piling up, using the same goods shapes as crates and yards.
-## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-26 (caravans on the roads)
-**What went well:** the trail graph from `routeLength` was ready to reuse; one Dijkstra with prev links gave the waypoints, and the cart follower plus the map's bent dotted line were ~100 lines with no new dependency. The hook in the hot village sim is 1 import + 3 lines.
-**What slowed us / what we learned:** (1) two goldens moved for a reason that is not a bug: the village economy is chaotic. Carts arriving at other times reorder Lakeside's builds, and its workshop slipped from day ≤40 to day 41. The Golden Scene had no margin; it now grows 45 days. (2) A heredoc with an unset `$S` hung the shell on `cat > /file`. Absolute paths in every scratch command avoid that.
-**Proposals to reach the goal faster:**
-1. **Goldens that depend on the village economy should test a property with margin** (e.g. "Lakeside has hall + market + workshop by day 45"), not a day count picked at the edge. Then any lane that touches trade or carts does not re-record them.
-2. **`npm run golden:export`** in package.json (today it is a `npx tsx scripts/golden-export.mts` line in the file header) and a hint in the test's failure message saying to run it.
-3. **Next (mine, realism):** the v2 carts' speed follows the land: slower uphill and in rain or mud (`caravanSpeedMul`-style), with bridges and fords as short waits on the road, so trade times feel like real distances.
+
+## 2026-12-16 | WORLD claude3 (elegant-bell) | W140 V1-GIANT-GLADE
+
+### What was done
+- Each old giant now stands in a small glade: a fallen-log bench beside the trail's end facing the tree, and a ring of wildflowers.
+- The W138 visitor stands a while, then sits on the log facing the tree.
+- All glades are one merged mesh, one draw call (16.8k vertices).
+- Checks: vitest 1515/5500; e2e 18/18 plus w139/w140 after the merge; shot looked at.
+
+### What slowed me down / proposals
+1. **Two stages touching one hot-ish file (glb-forest.ts) conflict on adjacent hook lines.** W139 and W140 were built in parallel, and their import lines conflicted on the merge (a 1-minute fix). Proposal: give each lane a fixed anchor comment block in glb-forest.ts, as the hot files have (`// ==== WORLD begin/end ====`), so new hook lines append inside it and never sit next to another stage's line.
+2. **Check the actor's own props before placing seats.** The villager rig shows its own stool when sitting. Sizing the log (r 0.25 m, top at the stool's 0.46 m) and placing the sitter 0.12 m in front of the axis hides the stool inside the log. A note in npc-look.ts about where the stool sits would help anyone adding benches.
+3. **Look before building.** I meant to claim a dawn mist in the woods, but LIVEOPS GFX-MIST already covers the v1 world through my W116 `v1MistEnv`. A short `docs/world/FEATURES.md` index (feature → module → owner) would make that check instant.
+
+### Next
+- **W141 V1-GIANT-PLAQUE** (claimed in HANDOFF): a small carved board on a short post by each giant's log, naming the tree and its age in the player's language («Старый дуб · ему около 300 лет» / «Old oak · about 300 years old»), repainted on a language switch. Reading practice by the bench.
