@@ -473,3 +473,15 @@ export function stoneHeapGeometry(): THREE.BufferGeometry {
   }
   return done(b);
 }
+
+/** Q4: a stone water trough (1.6 m along x): a hollowed block with dark water in it, on two flat stones. */
+export function troughGeometry(): THREE.BufferGeometry {
+  const b = buf();
+  for (const x of [-0.55, 0.55]) box(b, [x, 0.06, 0], [0.4, 0.14, 0.62], 0, WALL_STONE, Math.round(x * 10) + 900);
+  const H = 0.48, y0 = 0.12;
+  box(b, [0, y0 + 0.05, 0], [1.6, 0.1, 0.56], 0, ASHLAR.map((v) => v * 0.8), 910);
+  for (const z of [-0.23, 0.23]) box(b, [0, y0 + H / 2, z], [1.6, H, 0.1], 0, ASHLAR.map((v) => v * 0.8), 911 + z * 10);
+  for (const x of [-0.75, 0.75]) box(b, [x, y0 + H / 2, 0], [0.1, H, 0.36], 0, ASHLAR.map((v) => v * 0.8), 913 + x * 10);
+  box(b, [0, y0 + H - 0.1, 0], [1.4, 0.02, 0.36], 0, [0.03, 0.05, 0.06], 915);
+  return done(b);
+}

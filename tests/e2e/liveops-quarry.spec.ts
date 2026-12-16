@@ -10,7 +10,7 @@ const VP = { width: 956, height: 440 };
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type QU = { village: string; x: number; z: number; yaw: number; faceH: number; burning: boolean };
-type SI = { on: boolean; reach: number; trees: number; quarries: QU[]; shown: { quarries: number; faceTris: number; spoil: number; stacks: number; sledges: number; legs: number; kilns: number; smoke: number; glow: number; walls: number; gates: number; heaps: number }; walls: { pieces: { x: number; z: number; yaw: number }[]; gates: { x: number; z: number; yaw: number }[]; heaps: unknown[] } };
+type SI = { on: boolean; reach: number; trees: number; quarries: QU[]; shown: { quarries: number; faceTris: number; spoil: number; stacks: number; sledges: number; legs: number; kilns: number; smoke: number; glow: number; walls: number; gates: number; heaps: number; folds: number }; folds: { village: string; x: number; z: number; yaw: number }[]; walls: { pieces: { x: number; z: number; yaw: number }[]; gates: { x: number; z: number; yaw: number }[]; heaps: unknown[] } };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -122,6 +122,26 @@ test('GFX-QUARRY Q3: dry-stone walls round the Meadow fields, a gate toward the 
   await look(page, [g.x + Math.sin(out) * 40, g.z + Math.cos(out) * 40], 26, [g.x - Math.sin(out) * 20, y, g.z - Math.cos(out) * 20]);
   await page.waitForTimeout(3500);
   await page.screenshot({ path: 'docs/shots/liveops-quarry-walls-above-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-QUARRY Q4: a round dry-stone sheep fold by a village', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  await look(page, [0, 0], 2, [10, 0, 10]);
+  await page.waitForFunction(() => (window as unknown as { __tfQuarry: SI }).__tfQuarry.folds.length > 0, null, { timeout: 60_000 });
+  const i0 = await info(page);
+  expect(i0.folds.length).toBeGreaterThanOrEqual(3);
+  const f = i0.folds[0]!;
+  const y = await hAt(page, f.x, f.z);
+  // from the village side, a little up, looking in through the gateway
+  const a = f.yaw + 0.35;
+  await look(page, [f.x + Math.sin(a) * 15, f.z + Math.cos(a) * 15], 4, [f.x, y, f.z]);
+  await page.waitForTimeout(4500);
+  const i = await info(page);
+  expect(i.shown.folds).toBeGreaterThan(0);
+  await page.screenshot({ path: 'docs/shots/liveops-quarry-fold-956x440.png' });
   expect(errors).toEqual([]);
   await browser.close();
 });

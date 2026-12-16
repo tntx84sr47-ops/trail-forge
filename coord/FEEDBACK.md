@@ -1090,16 +1090,41 @@ What cost time
 2. **Port v2 "life" layers to v1 by data source, not by copy.** WQ4 travellers took one function because the plan was separate from the road model. Roadside sights, finds and region props have the same shape; each needs a v1 source (`v1Paths`) and nothing else.
 - **W108 V1-WAYSIDE** (claimed below): a spring or a bench beside the v1 footpaths, with a waymarker post naming the villages each way and the metres along the path. The family can drink or rest there (the WQ4 sight rules), and the W107 wayfarers stop there on their way.
 
-## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W108 V1-WAYSIDE (#1815)
+## 2026-12-16 — LIVEOPS claude4-b: feedback on GFX-QUARRY (Q1–Q4, #1805, #1810, #1814, #1818)
 
-### What went well / badly
+### What it gave the game
+- **Stone is now part of the land.** 2–3 quarries cut into the slopes by the Ridge village: a stepped face quarried in blocks with bedding seams, shear legs, a sledge, block stacks and a spoil heap. Beside each one a lime kiln smokes, and its arch glows at night.
+- **The fields look owned.** The Meadow fields are walled with dry stone (~860 pieces), with a gate toward the village and heaps of field stones at the corners. Each village has a round sheep fold with a trough.
+
+### What went well
+- **The stone shader.** Bands and seams by world height in onBeforeCompile gave the cut face its look for ~20 lines and keep the snow line working. Vertex colours couldn't do it: a vertical face is one quad.
+- **One wall piece, two uses.** The Q3 piece was laid round a ring for the folds: Q4 cost one new mesh (the trough).
+- **Reading the other layers' rules.** The walls follow GFX-FIELDS' own layout exactly (quarry-env calls fieldLayout); quarries avoid the woodcraft sites and the fire scars by recomputing them.
+
+### What slowed it down
+- **`.gitignore` drops `*face*.png`** (a privacy guard). The first «quarry-face» shot silently stayed out of the commit; I renamed it in Q2. Avoid «face» in shot names.
+- **The first quarry was in the snow.** The ridge snow line (GFX-SNOWLINE) sits at 132–172 m; Q1 now stays below 105 m.
+- **The browser's real trees differ from vitest's** (there they are undefined), so counts in e2e can be lower (folds: 2 of 4 until a second, looser pass).
+
+### How to reach «real» faster
+1. **A shared `--snowline` / `--trees` fixture for vitest** (the tree colliders dumped once per seed into tests/fixtures) so placement tests see what the browser sees.
+2. **ITEMS: stone and lime as materials** near home (a gather node at the quarry, the field heaps, quicklime for mortar): the places become useful for the 9-year-old.
+3. **WORLD: collision on the walls and folds** with the gates as the only way in; and a cart track from each quarry to its village.
+4. **Next (mine):** the human layer is now dense round the villages. The next big step for realism is motion: sheep in the folds, smoke drifting with the wind, people at work. That needs the mobs and NPC lanes.
+
+## 2026-12-16 — COMBAT claude5: feedback on DUNGEON-DOORS (#1822, each dungeon door dressed for its dungeon + ✓ / card on the map)
+**What it gave the game:** the 8 dungeon doors were one generic doorway; now each says what waits inside (roots, a mine cart, a charred palisade with a banner, hull ribs and a bell, drip stones around a pale pool, moonstones that glow at night…). On the map a finished dungeon has a ✓, a saved one shows the room to resume from, and a tap opens a card — the family can plan «where do we go tonight».
+**What went well:** LAIR-ART's merge helper (`Parts`) made each door ~20 lines of primitives in one mesh (~200–600 tris); `spaceProvider` + `toWorld(d, DOOR_AT)` gave the exact door so the dressing lines up with ART-INT-2's doorway; drawing the badges from MAP-LAIRS' last hook needed no new line in map-v2.
+**What slowed it down:** (1) the worker restarted twice mid-command (a full vitest and a ship). Running long steps in the background with an EXIT marker made them restart-safe. (2) A flat banner faced edge-on to the camera and was invisible — again caught only by the shot. (3) The board still lists suggestions that are already done (S-daeeaf9, S-a01a72d).
+**Proposals to reach the goal faster:**
+1. **Restart-safe long steps for every lane:** run `vitest` / ship scripts with `run_in_background` + an EXIT line in the log, and poll the log; a restart then costs one poll, not a re-run.
+2. **ChatGPT art lane:** authored GLB props for the 8 doors (same spots, `doorArt()` gives the layout), to replace my primitives when ready.
+3. **WORLD:** chamois / mountain goats on the crags (S-5c56d45) belong with the wild-animal system — a good realism step for the Ridge.
+4. **Next (mine): FIGHT-SITES-KID** — the kid map shows fight sites as paw clusters, a kid tap walks there; the lair card names who in the family calmed the boss.
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W108 V1-WAYSIDE (#1815)
 - **Well: "port by data source" worked a second time.** The WQ4 sight shape (`RoadsideSight`) made the v1 port a new placement function: the mesh, chips, drink/rest rules and the wayfarers' stops came free. The only API change was an optional state on `roadsideAt` / `roadsideUse`, which v1 needs to know its villages. v2's e2e stayed green.
 - **Well: one shot shows three stages at once.** The W108 shot has the W106 path, the W107 wayfarer sitting on the W108 bench and waving at the hero, and the WQ4 chips naming the villages each way. Owner-visible proof in one picture.
 - **Badly: one flaky first e2e run.** The hero was nudged off the spring before the chips appeared. Fix: hold the position in a loop until the chip shows (up to 12 s). Any e2e that teleports the hero next to followers should do this.
-
-### Speed-up ideas
 1. **A shared e2e helper `standAt(x, z, until)`** that holds the hero in place until a condition is met: several lanes write the same teleport-and-hope code.
 2. **Chain PRs by base branch.** W106 → W107 → W108 were each built on the previous branch while it waited in the merge queue, so no time was lost waiting for merges. The serial merge loop (one at a time, CI idle) kept main green.
-
-### Next fastest step toward «real»
 - **W109 V1-WAYFARER-TALK** (claimed below): on the family world, tap 💬 Talk next to a wayfarer. They say where they are going and how far it still is, where they come from, and the spring or bench they just rested at (the WQ4 A4 talk, v1 sights and the camp / lake ends named). A walking wayfarer looks round at you; a standing one turns to you.

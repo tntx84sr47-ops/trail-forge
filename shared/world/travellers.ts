@@ -3,12 +3,15 @@
  * keeping to the right-hand verge. On the way they stop at the roadside sights: a drink at a spring, a sit-down on a
  * bench. At the far village they rest a while, then walk back. Their whole day is a pure function of the terrain model
  * and the world clock (state.simTime). So every client works out the same picture, nothing is saved, and old saves are
- * untouched. They are scenery: not attackable, not in any combat or quest list. v1 worlds have no roads: none.
+ * untouched. They are scenery: not attackable, not in any combat or quest list.
+ * W107 V1-WAYFARERS: the family's v1 world has no roads but has footpaths (W106 v1-paths.ts): a few villagers walk those
+ * (village to village, and a visit to the camp edge), keeping just right of the trodden middle (v1TravellerPlans).
  */
 import type { GameEvent, GameState } from '../types.ts';
 import type { HeightContext } from '../terrain.ts';
 import { hash01 } from './geom.ts';
 import { roadsideSights, type RoadsideSight } from './roadside.ts';
+import { v1Paths, type V1Village } from './v1-paths.ts';
 
 export const TRAVEL = {
   /** At most this many travellers per world. */
@@ -25,6 +28,17 @@ export const TRAVEL = {
   drinkS: 12,
   sitS: 25,
   townS: 40,
+} as const;
+
+/** W107: the v1 footpath wayfarers. Fewer and slower (a stroll between neighbours), close to the path middle (1.5 m wide). */
+export const TRAVEL_V1 = {
+  max: 5,
+  /** Shortest footpath worth a walker (m). */
+  minLen: 35,
+  side: 0.38,
+  /** Rest at the far end (s): a chat in the neighbour village, a look round the family's camp. */
+  townS: 30,
+  campS: 18,
 } as const;
 
 export type TravellerClip = 'walk' | 'idle' | 'sit';
@@ -117,7 +131,7 @@ export function travellerPlans(c: HeightContext): TravellerPlan[] {
   return out;
 }
 
-function plan(id: string, k: number, from: string, to: string, pts0: { x: number; z: number }[], sights: RoadsideSight[]): TravellerPlan {
+function plan(id: string, k: number, from: string, to: string, pts0: { x: number; z: number }[], sights: RoadsideSight[], side: number = TRAVEL.side, restS: (at: string) => number = () => TRAVEL.townS): TravellerPlan {
   // drop repeated points, then offset to the right of the way of travel
   const pts = pts0.filter((p, i) => i === 0 || Math.hypot(p.x - pts0[i - 1]!.x, p.z - pts0[i - 1]!.z) > 0.05);
   const right = (ps: { x: number; z: number }[]): { x: number; z: number }[] =>
@@ -125,7 +139,7 @@ function plan(id: string, k: number, from: string, to: string, pts0: { x: number
       const a = ps[Math.max(0, i - 1)]!, b = ps[Math.min(ps.length - 1, i + 1)]!;
       const tx = b.x - a.x, tz = b.z - a.z, l = Math.hypot(tx, tz) || 1;
       // right-hand side of the heading (facing +z the right hand is -x): walkers going opposite ways pass apart
-      return { x: p.x - (tz / l) * TRAVEL.side, z: p.z + (tx / l) * TRAVEL.side };
+      return { x: p.x - (tz / l) * side, z: p.z + (tx / l) * side };
     });
   const segs: Seg[] = [];
   let t = 0;
@@ -172,7 +186,7 @@ function plan(id: string, k: number, from: string, to: string, pts0: { x: number
       walk(cx, cz, b.x, b.z);
     }
     const e = rp[rp.length - 1]!, pe = rp[Math.max(0, rp.length - 2)]!;
-    stay(e.x, e.z, TRAVEL.townS, 'idle', Math.atan2(e.x - pe.x, e.z - pe.z), end);
+    stay(e.x, e.z, restS(end), 'idle', Math.atan2(e.x - pe.x, e.z - pe.z), end);
   };
   leg(pts, to, new Set());
   leg([...pts].reverse(), from, new Set());
@@ -180,6 +194,39 @@ function plan(id: string, k: number, from: string, to: string, pts0: { x: number
   walk(end.bx, end.bz, first.ax, first.az);
   const h = hash01(k * 104729 + Math.round(length));
   return { id, palette: Math.floor(hash01(k * 7 + 3) * 64), gender: hash01(k * 13 + 5) < 0.5 ? 'f' : 'm', elder: k % 4 === 3, from, to, length, cycle: t, phase: h * t, segs };
+}
+
+const cacheV1 = new Map<string, TravellerPlan[]>();
+
+/**
+ * W107: the wayfarers of a v1 world, on its footpaths (v2: none). Every village-to-village side path gets a walker,
+ * then the longest camp paths (a villager who comes to look at the family's camp and walks home), up to TRAVEL_V1.max.
+ * Same plan shape and clock as the road travellers (travellerAt), ids `trav1:k`; cached per seed + village set.
+ */
+export function v1TravellerPlans(c: HeightContext, seed: number, villages: readonly V1Village[]): TravellerPlan[] {
+  if (c.world2) return [];
+  const paths = v1Paths(c, seed, villages);
+  const key = `${seed}|` + paths.map((p) => `${p.id}:${p.pts.length}`).join('|');
+  const hit = cacheV1.get(key);
+  if (hit) return hit;
+  const side = paths.filter((p) => p.id.startsWith('side-') && p.length >= TRAVEL_V1.minLen);
+  const camp = paths.filter((p) => p.id.startsWith('camp-') && p.id !== 'camp-lake' && p.length >= TRAVEL_V1.minLen).sort((a, b) => b.length - a.length);
+  const pick = [...side, ...camp].slice(0, TRAVEL_V1.max);
+  const out = pick.map((p, k) => {
+    const pts = p.pts.map((q) => ({ x: q.x, z: q.z }));
+    let from: string, to: string;
+    if (p.id.startsWith('side-')) [from, to] = p.id.slice(5).split('~') as [string, string];
+    else {
+      // a villager from that village: start there, walk to the camp edge, look round, walk home
+      from = p.id.slice(5);
+      to = 'camp';
+      pts.reverse();
+    }
+    return plan(`trav1:${k}`, k + 11, from, to, pts, [], TRAVEL_V1.side, (at) => (at === 'camp' ? TRAVEL_V1.campS : TRAVEL_V1.townS));
+  });
+  if (cacheV1.size >= 8) cacheV1.delete(cacheV1.keys().next().value!);
+  cacheV1.set(key, out);
+  return out;
 }
 
 /** Where one traveller is at world time t (s). */
