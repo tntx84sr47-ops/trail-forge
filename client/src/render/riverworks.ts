@@ -4,14 +4,16 @@
  * mill house on the bank, the undershot wheel turning with the current (in the vertex shader, the right way for the
  * flow), its axle, pier and pit walls, white water where the paddles dip. Built once per world, clear of the washing
  * places; drawn within MILL.reach[quality]: 4 draws. R2: stepping-stone fords across the narrow rivers near the
- * villages (flat-topped stones, white water breaking round them, a trodden path up each bank): 3 draws. None on Low or battery saver; ?riverworks=0 off.
+ * villages (flat-topped stones, white water breaking round them, a trodden path up each bank): 3 draws. R3: a fish
+ * weir on each river's slow reach near a village (a V of wattle across the water, apex downstream, a basket trap in
+ * its mouth): 2 draws. None on Low or battery saver; ?riverworks=0 off.
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/types.ts';
 import { partAt, washPlaces } from './woodcraft-model.ts';
 import { washEnv } from './woodcraft-env.ts';
-import { FORD, MILL, fords, mills, riverworksOn, type Ford, type Mill } from './riverworks-model.ts';
-import { foamGeometry, fordPathGeometry, steppingStoneGeometry, millHouseGeometry, millWheelGeometry, millWheelMaterial, wheelFrameGeometry } from './riverworks-art.ts';
+import { FORD, MILL, fords, mills, riverworksOn, weirs, type Ford, type Mill, type Weir } from './riverworks-model.ts';
+import { basketTrapGeometry, foamGeometry, fordPathGeometry, wattlePanelGeometry, steppingStoneGeometry, millHouseGeometry, millWheelGeometry, millWheelMaterial, wheelFrameGeometry } from './riverworks-art.ts';
 import { fx } from './fx.ts';
 
 const CAP = 8;
@@ -20,8 +22,8 @@ const MOVE_M = 10;
 export class Riverworks {
   /** For specs (window.__tfRiverworks). */
   readonly info = {
-    on: true, reach: 0, hidden: false, mills: [] as Mill[], fords: [] as Ford[],
-    shown: { mills: 0, fords: 0, stones: 0 },
+    on: true, reach: 0, hidden: false, mills: [] as Mill[], fords: [] as Ford[], weirs: [] as Weir[],
+    shown: { mills: 0, fords: 0, stones: 0, weirs: 0, panels: 0 },
   };
   private readonly root = new THREE.Group();
   private readonly house: THREE.InstancedMesh;
@@ -31,6 +33,8 @@ export class Riverworks {
   private readonly stone: THREE.InstancedMesh;
   private readonly ripple: THREE.InstancedMesh;
   private readonly path: THREE.Mesh;
+  private readonly panel: THREE.InstancedMesh;
+  private readonly trap: THREE.InstancedMesh;
   private key = '';
   private last = { x: Infinity, z: Infinity, reach: -1 };
   private readonly dummy = new THREE.Object3D();
@@ -54,7 +58,9 @@ export class Riverworks {
     this.path.frustumCulled = false;
     this.path.raycast = () => undefined;
     this.root.add(this.path);
-    for (const m of [this.house, this.wheel, this.frame, this.foam, this.stone, this.ripple]) {
+    this.panel = new THREE.InstancedMesh(wattlePanelGeometry(), solid, 96);
+    this.trap = new THREE.InstancedMesh(basketTrapGeometry(), solid, CAP);
+    for (const m of [this.house, this.wheel, this.frame, this.foam, this.stone, this.ripple, this.panel, this.trap]) {
       m.count = 0;
       m.frustumCulled = false;
       m.raycast = () => undefined;
@@ -77,6 +83,7 @@ export class Riverworks {
       const ws = e ? washPlaces(e, st.seed) : [];
       this.info.mills = e ? mills(e, st.seed, ws) : [];
       this.info.fords = e ? fords(e, st.seed, [...ws, ...this.info.mills]) : [];
+      this.info.weirs = e ? weirs(e, st.seed, [...ws, ...this.info.mills, ...this.info.fords]) : [];
       this.last.reach = -1;
     }
     const reach = !st.batterySaver && !this.info.hidden ? MILL.reach[st.quality] ?? 0 : 0;
@@ -87,6 +94,33 @@ export class Riverworks {
     this.last = { x: cam.x, z: cam.z, reach };
     this.refill(cam, reach);
     this.refillFords(game, cam, reach);
+    this.refillWeirs(cam, reach);
+  }
+
+  /** R3: the weirs' wattle panels standing in the water along the V's arms, the basket trap at the apex. */
+  private refillWeirs(cam: THREE.Vector3, reach: number): void {
+    const near = this.info.weirs.filter((w) => Math.hypot(w.x - cam.x, w.z - cam.z) <= reach).slice(0, CAP);
+    let n = 0;
+    near.forEach((w, i) => {
+      for (const p of w.panels) {
+        if (n >= 96) break;
+        this.dummy.position.set(p.x, w.surface, p.z);
+        // the panel's own x runs along the arm
+        this.dummy.rotation.set(0, p.yaw - Math.PI / 2, 0);
+        this.dummy.scale.set(p.len / 1.5, 1, 1);
+        this.dummy.updateMatrix();
+        this.panel.setMatrixAt(n, this.dummy.matrix);
+        this.panel.setColorAt(n++, this.col.setRGB(1, 1, 1));
+      }
+      this.set(this.trap, i, w.trap.x, w.surface, w.trap.z, w.trap.yaw, 1);
+    });
+    this.panel.count = n;
+    this.trap.count = near.length;
+    for (const m of [this.panel, this.trap]) {
+      m.instanceMatrix.needsUpdate = true;
+      if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+    this.info.shown = { ...this.info.shown, weirs: near.length, panels: n };
   }
 
   /** R2: the stepping stones (their tops a hand above the water), the white water round them, the paths up the banks. */

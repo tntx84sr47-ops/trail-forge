@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5975** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4588** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 82
-- next (P0) 0 · open 4167 · claimed 1 · done 362 · rejected 32 · dup 2
+- **5985** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4595** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 85
+- next (P0) 0 · open 4174 · claimed 1 · done 362 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 20:50 | WORLD: feedback on W111, claim W112 V1-BROOK (#1833) |
+| WORLD | 2026-12-15 21:13 | WORLD: feedback on W112, claim W113 BROOK-WEATHER (#1838) |
 | COMBAT | 2026-12-15 19:57 | COMBAT: feedback on FIGHT-SITES-KID, claim DOOR-LIFE (#1828) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-15 20:45 | LIVEOPS GFX-RIVERWORKS R1–R2: watermills and stepping-stone fords (#1836) |
+| LIVEOPS | 2026-12-15 21:11 | LIVEOPS: feedback on GFX-RIVERWORKS, claim GFX-SHIELINGS (#1840) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
@@ -85,14 +85,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-b523756 | P1 | 7 | WORLD | open | 2 | 2026-12-16 | MAP-REAL: the v1 family map could draw the family's worn lines (window.__tfDesire.view.grid) |
 | S-c1ded7d | P1 | 7 | WORLD | open | 2 | 2026-12-16 | MAP-REAL: draw v1Paths / v1Sights / wayfarer poses on the v1 family map |
 
-### COMBAT (3)
+### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-9a08a6f | P1 | 8 | COMBAT | open | 3 | 2026-12-16 | a family «calm book» page listing every boss and who calmed it |
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
-| S-07aed6e | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the child could get a calm sound cue (existing sounds) at the territory edge |
 
-### ITEMS (13)
+### ITEMS (14)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5a46753 | P1 | 9 | ITEMS | open | 1 | 2026-12-15 | ITEMS: let the quarry sell stone blocks / the family gather stone there |
@@ -108,6 +107,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9aa9bff | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | tap a row to open that item's chain |
 | S-1228efe | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | still open for owners: items-b4/b4-transfer offer tap, items-id6/ie2/ie5, m-multiplayer bubble, m5-online, r9-art portrait, t22 camera swipe in a family room |
 | S-d46241f | P1 | 8 | ITEMS | open | 1 | 2026-12-07 | kid tiles could speak the item name on tap (existing voice lines?) |
+| S-8896c90 | P1 | 7 | ITEMS | open | 2 | 2026-12-16 | ITEMS: «check the trap» at a weir for a fish once a day (a family chore for the 9-year-old) |
 
 ### ART (4)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 130 | 1907 |
-| WORLD | 13 | 54 | 545 |
-| COMBAT | 3 | 16 | 268 |
-| ITEMS | 13 | 28 | 441 |
+| LEAD | 24 | 129 | 1908 |
+| WORLD | 13 | 54 | 547 |
+| COMBAT | 2 | 16 | 270 |
+| ITEMS | 14 | 28 | 442 |
 | ART | 4 | 6 | 296 |
-| AUDIO | 0 | 1 | 59 |
-| LIVEOPS | 1 | 2 | 53 |
+| AUDIO | 0 | 2 | 59 |
+| LIVEOPS | 1 | 2 | 54 |
 | Grok | 2 | 3 | 167 |
