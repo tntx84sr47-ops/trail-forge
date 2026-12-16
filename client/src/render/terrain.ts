@@ -20,6 +20,7 @@ import { LAKE_LEAVES, lakeDriftDir } from '@shared/world/lake-leaves.ts'; // W51
 import { wantExtraTerrainNormals } from './terrain-normals.ts';
 import { v1PathField } from './world2/v1-paths-field'; // W106 V1-FOOTPATHS
 import { PATH_FIELD } from './world2/v1-paths-bake'; // W115 the brook bed's edge
+import { applyWetMeadow } from './world2/v1-brook-valley'; // W116
 import { desireTexture } from './world2/desire-lines'; // W110 DESIRE-LINES
 import { DESIRE } from '@shared/world/desire-lines.ts';
 import { applyTrodden } from './world2/trodden'; // W111 TRODDEN-GROUND
@@ -178,6 +179,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
       shader.uniforms.uPathTex = { value: pathField.tex };
       shader.uniforms.uPathRect = { value: pathField.rect };
       if (pathField.bed) { shader.uniforms.uBedTex = { value: pathField.bed.tex }; shader.uniforms.uBedRect = { value: pathField.bed.rect }; } // W115
+      if (pathField.valley) { shader.uniforms.uValleyTex = { value: pathField.valley.tex }; shader.uniforms.uValleyRect = { value: pathField.valley.rect }; } // W116
     }
     if (!w2) {
       const wear = desireTexture(); // W110: filled live by render/world2/desire-lines.ts
@@ -219,6 +221,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         ${groundTex ? '#define TF_W2 1' : ''}
         ${!w2 ? `#define TF_WEAR 1\n        uniform sampler2D uWearTex;\n        uniform vec4 uWearRect;` : ''}
         ${pathField ? `#define TF_V1P 1\n        uniform sampler2D uPathTex;\n        uniform vec4 uPathRect;\n        float tfPathD(vec2 p) { return texture2D(uPathTex, (p - uPathRect.xy) * uPathRect.zw).r * ${pathField.span.toFixed(3)} - ${pathField.lo.toFixed(3)}; }` : ''}
+        ${pathField?.valley ? `#define TF_V1V 1\n        uniform sampler2D uValleyTex;\n        uniform vec4 uValleyRect;` : ''}
         ${pathField?.bed ? `#define TF_V1B 1\n        uniform sampler2D uBedTex;\n        uniform vec4 uBedRect;\n        float tfBedD(vec2 p) { return texture2D(uBedTex, (p - uBedRect.xy) * uBedRect.zw).r * ${pathField.span.toFixed(3)} - ${(pathField.lo + PATH_FIELD.shaderHalfM).toFixed(3)}; }` : ''}
         varying vec3 vTint;
         varying float vTfPatch;
@@ -379,6 +382,17 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         // Wet dark sand at the waterline (darkens and gets glossy), plus rain wetness everywhere.
         float shoreWet = (1.0 - smoothstep(uWaterY + 0.05, uWaterY + 0.9 + nMid * 0.35, vTfPos.y)) * (1.0 - steep);
         tfWetK = clamp(max(tfWetK, max(shoreWet * (0.4 + 0.6 * b4.w + 0.3 * b4.y), uWet * (0.55 + 0.45 * (b4.y + b4.w)))), 0.0, 1.0); // W115: keeps the v2 wet banks (was overwritten)
+        #ifdef TF_V1V
+        {
+          // W116 BROOK-VALLEY: the brook's valley floor is wet meadow — lusher, cooler green on the grass, darker in its hollows
+          float vk = texture2D(uValleyTex, (wp - uValleyRect.xy) * uValleyRect.zw).r;
+          vk = smoothstep(0.05, 0.95, vk * (0.85 + 0.3 * tfNoise(wp * 0.35)));
+          // (the meadow is near the edge of the colour range: a plain darkening hardly shows, so it also turns bluer-green)
+          vec3 wetMeadow = mix(col * vec3(0.58, 0.76, 0.7), vec3(0.09, 0.24, 0.14) * (0.6 + 2.2 * tfLum(col)), 0.35) * (0.9 + 0.2 * tfNoise(wp * 2.3));
+          col = mix(col, wetMeadow, vk * clamp(b4.x * 1.4, 0.0, 1.0));
+          col = mix(col, col * vec3(0.9, 0.95, 0.88), vk * b4.y * 0.6); // bare earth there is darker, damp
+        }
+        #endif
         #ifdef TF_V1B
         {
           // W115 BROOK-EDGE: the brook's bed is dark wet silt with gravel (seen through the clear shallows), its banks damp,
@@ -796,6 +810,7 @@ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
   });
   applyWind(mat, { height: 0.55, amp: 0.4, grass: true });
   if (game.state.worldV !== 2) applyTrodden(mat); // W111: no blades on the footpaths and desire lines (v1)
+  if (game.state.worldV !== 2) applyWetMeadow(mat); // W116: taller, deeper green blades on the brook's wet meadow (v1)
   const mesh = new THREE.InstancedMesh(blade, mat, count);
   const dummy = new THREE.Object3D();
   const camp = game.state.camp;

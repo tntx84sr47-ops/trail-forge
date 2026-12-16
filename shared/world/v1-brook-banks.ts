@@ -103,7 +103,8 @@ export function treeInBrook(brooks: readonly Brook[], x: number, z: number): boo
   return brookDist(brooks, x, z) < V1_BANKS.treeClearM || inPond(brooks, x, z, V1_BANKS.treeClearM);
 }
 
-function clearOf(w: BankWorld, brooks: readonly Brook[], x: number, z: number, heightAt: (x: number, z: number) => number, waterLevel: number): boolean {
+/** Is (x, z) clear ground for bank plants (camp, villages, builds, footpaths, the lake shore line, ponds)? */
+export function bankClear(w: BankWorld, brooks: readonly Brook[], x: number, z: number, heightAt: (x: number, z: number) => number, waterLevel: number): boolean {
   if (Math.hypot(x - w.camp.x, z - w.camp.z) < V1_BANKS.campClearM) return false;
   for (const v of w.villages) if (Math.hypot(x - v.x, z - v.z) < v.r + V1_BANKS.villageClearM) return false;
   for (const b of w.built) if (Math.abs(b.x - x) < V1_BANKS.builtClearM && Math.abs(b.z - z) < V1_BANKS.builtClearM && Math.hypot(b.x - x, b.z - z) < V1_BANKS.builtClearM) return false;
@@ -147,7 +148,7 @@ export function brookBanks(brooks: readonly Brook[], seed: number, w: BankWorld,
           const off = side * (p.w / 2 + d);
           const along = (rn - 0.5) * V1_BANKS.everyM * (m ? 1.6 : 0.8);
           const x = p.x - tz * off + tx * along, z = p.z + tx * off + tz * along;
-          if (!clearOf(w, brooks, x, z, heightAt, waterLevel)) continue;
+          if (!bankClear(w, brooks, x, z, heightAt, waterLevel)) continue;
           const edge = brookDist(brooks, x, z);
           if (edge < near - 0.3) continue; // a bend of the water came closer
           if (kind === 'tree' && plants.some((o) => o.kind === 'tree' && Math.abs(o.x - x) < 1.6 && Math.abs(o.z - z) < 1.6)) continue; // trunks apart
@@ -171,7 +172,7 @@ export function brookBanks(brooks: readonly Brook[], seed: number, w: BankWorld,
       const len = p.w + 2.6 + 2.2 * hash01(seed + bi, tries + 11);
       const ex = Math.sin(yaw) * len / 2, ez = Math.cos(yaw) * len / 2;
       // both ends must rest on clear dry ground
-      if (!clearOf(w, brooks, p.x + ex, p.z + ez, heightAt, waterLevel) || !clearOf(w, brooks, p.x - ex, p.z - ez, heightAt, waterLevel)) continue;
+      if (!bankClear(w, brooks, p.x + ex, p.z + ez, heightAt, waterLevel) || !bankClear(w, brooks, p.x - ex, p.z - ez, heightAt, waterLevel)) continue;
       if (brookDist(brooks, p.x + ex, p.z + ez) < 0.4 || brookDist(brooks, p.x - ex, p.z - ez) < 0.4) continue;
       logs.push({ x: p.x, z: p.z, yaw, len, r: 0.17 + 0.08 * hash01(tries, seed + 9), brookId: b.id });
       t++;
