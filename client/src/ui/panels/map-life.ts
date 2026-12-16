@@ -14,7 +14,7 @@ export interface MapVillagePoint { id: string; center: { x: number; z: number } 
 export interface MapPerson { id: string; x: number; z: number; yaw: number; anim: string; hostile?: boolean; cargo?: { resource: string; amount: number } | null }
 
 export interface CaravanHit { id: string; px: number; py: number; r: number }
-export const mapLifeStats = { caravans: 0, cargo: '', people: 0, builders: 0, workers: 0, fanned: 0, hits: [] as CaravanHit[] };
+export const mapLifeStats = { roads: 0, caravans: 0, cargo: '', people: 0, builders: 0, workers: 0, fanned: 0, hits: [] as CaravanHit[] };
 
 /** MAP-REAL-25: «Meadow → Lakeside · 🪵 12 🍞 6» — where a caravan comes from, where it goes, what it carries. */
 export function caravanCardText(c: MapCaravan, name: (id: string) => string): string {
@@ -61,26 +61,30 @@ export function cargoIcons(cargo: Partial<Record<string, number>>): string {
 }
 
 /** Caravans on the map; `scale` grows the cart a little on the close-ups. Returns how many were drawn. */
-export function drawCaravans(ctx: CanvasRenderingContext2D, list: readonly MapCaravan[], villages: readonly MapVillagePoint[], X: (x: number) => number, Z: (z: number) => number, side: number, scale = 1): number {
+export function drawCaravans(ctx: CanvasRenderingContext2D, list: readonly MapCaravan[], villages: readonly MapVillagePoint[], X: (x: number) => number, Z: (z: number) => number, side: number, scale = 1, roadFor?: (c: MapCaravan) => readonly { x: number; z: number }[] | null): number {
   let n = 0;
   const cargoSeen: string[] = [];
   const hits: CaravanHit[] = [];
   const vis = list.filter((c) => { const x = X(c.x), y = Z(c.z); return x > -20 && y > -20 && x < side + 20 && y < side + 20; });
   const fan = fanOffsets(vis.map((c) => ({ x: X(c.x), y: Z(c.z) })), 6 * scale, 9 * scale);
   mapLifeStats.fanned = fan.filter((f) => f.dx || f.dy).length;
+  mapLifeStats.roads = 0;
   ctx.save();
   for (const [ci, c] of vis.entries()) {
     const x = X(c.x) + fan[ci]!.dx, y = Z(c.z) + fan[ci]!.dy;
     const to = villages.find((v) => v.id === c.toId);
-    if (to) { // where it is going: a faint dotted line
+    const road = roadFor?.(c) ?? null; // MAP-REAL-26: on v2 the road still ahead along the trails
+    if (to || road) { // where it is going: a faint dotted line
       ctx.strokeStyle = 'rgba(110,70,30,.45)';
       ctx.lineWidth = 1.2;
       ctx.setLineDash([2, 4]);
       ctx.beginPath();
       ctx.moveTo(x, y);
-      ctx.lineTo(X(to.center.x), Z(to.center.z));
+      if (road) for (const q of road.slice(1)) ctx.lineTo(X(q.x), Z(q.z));
+      else ctx.lineTo(X(to!.center.x), Z(to!.center.z));
       ctx.stroke();
       ctx.setLineDash([]);
+      if (road) mapLifeStats.roads++;
     }
     const dx = Math.sin(c.yaw), dy = Math.cos(c.yaw); // heading on the page (x right, z down)
     const L = 5 * scale, W = 3 * scale;
