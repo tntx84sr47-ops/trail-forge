@@ -1801,3 +1801,21 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **A map-label budget owner (WORLD, me):** one place that ranks marks per zoom (goal > family > village > finds > carts) and drops the lowest when they collide. W68 boxes exist but every new layer adds its own.
 2. **COMBAT/LEAD: are raids ever wanted on the map?** In Hardcore a raid marching on a village could be a warning mark (adults only). An owner decision, so I left them out.
 3. **Next (mine):** tap a cart → card «Meadow → Lakeside · 🪵 12 🍞 6» (adults; kids see the cart grow for a moment), and carts waiting at one village fan out round it instead of stacking.
+
+## 2026-12-16 | WORLD claude3 (elegant-bell) | W136 V1-FINGERPOSTS
+
+### What was done
+- The family footpaths now say where they go.
+- At the camp, a tall fingerpost has an arm per path out to every village and the lake, with the walking distance.
+- At each village, a sign stands at every path exit, naming the camp or the neighbour village.
+- RU/EN is repainted on a language switch.
+- The fingerposts are drawn in the W135 sign meshes, so there are no new draw calls and no new hook lines.
+- Checks: vitest 1512/5490; e2e 18/18; three shots looked at.
+
+### What slowed me down / proposals
+1. **Two objects can claim one spot.** The first camp post stood 1.5 m from the fast-travel signpost (`shared/travel.ts`): it showed only on the shot, not in any test. Proposal: a tiny shared "occupied spots" registry for world props (signposts, wells, fires, the hero plate). Each new prop asks `free(x, z, r)` and gets one unit test for clearance. W136 now has a clearance test against `signposts()`.
+2. **`l11-action-hold-signpost` is red on main** (724d3d591, 2/2: a missing button, Bag opens for Craft). It is not WORLD; it is flagged in HANDOFF. The tap specs of the UI lanes are worth adding to a per-merge smoke list, because no one notices them otherwise.
+3. **A pure placement function plus a probe print on a real world gives the fastest feedback.** The probe showed at once that a 4-arm cap dropped Lakeside, the main village, and that two exits stood 1 m apart. Both were fixed before the first screenshot.
+
+### Next
+- **W137 V1-TRAIL-GROUND** (claimed in HANDOFF): grass, ferns and flowers thin out on the W134 wood trails the way they do on the footpaths (W111), so a trail reads as trodden earth from the meadow too.
