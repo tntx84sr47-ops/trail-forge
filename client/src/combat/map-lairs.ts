@@ -18,6 +18,7 @@ import { BOSS_TITLES } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { memberName } from '../ui/panels/text'; // FIGHT-OUTCOME
 import { drawMapTrails, drawMiniTrails } from './lair-trails-view'; // LAIR-COMPASS
+import { closeDoorCard, doorProjection, doorTap, drawDoors } from './map-doors'; // DUNGEON-DOORS
 import { closeWildCard, drawMiniWild, drawWild, drawWildCard, wildTap } from './map-wild'; // MAP-WILD
 import { fightMarks, fightSites, foughtLine, lairFoughtAgo, memberColor, siteCardLines, sitePulse, type FightSite } from './marks-store'; // MAP-FIGHT-MARKS
 
@@ -65,6 +66,8 @@ export function lairCardTap(e: { clientX: number; clientY: number }, canvas: HTM
   const px = ((e.clientX - r.left) * side) / Math.max(1, r.width);
   const py = ((e.clientY - r.top) * side) / Math.max(1, r.height);
   const h = hits.find((q) => Math.hypot(px - q.px, py - q.py) <= q.r + 4);
+  if (!h && doorTap(px, py)) { siteCard = null; card = null; closeWildCard(); return true; } // DUNGEON-DOORS
+  closeDoorCard(); // DUNGEON-DOORS
   if (!h) {
     // MAP-FIGHT-MARKS-2: a fight site → its card (who, how long ago)
     const sh = siteHits.find((q) => Math.hypot(px - q.px, py - q.py) <= q.r + 5);
@@ -194,6 +197,7 @@ export function drawMapLairs(
   hits = [];
   drawWild(ctx, st, X, Z, side, avoid); // MAP-WILD: creature territories + Murk nests, under every other mark
   drawMapTrails(ctx, st, X, Z, side); // LAIR-COMPASS: boss trails to their lairs after rain
+  doorProjection(X, Z); // DUNGEON-DOORS: badges + card draw later, over the G133 arches
   ctx.save();
   // MAP-FIGHT-MARKS: fresh fight sites first (the lair marks draw over them)
   const rs = Math.max(5, r * 0.62);
@@ -336,6 +340,7 @@ export function drawMinimapLairs(ctx: CanvasRenderingContext2D, g: Game, w: numb
 /** MAP-LAIRS-3 (map-v2 hook at the very end of the v2 draw, so doors / names / «You» never cover it): the tapped lair's card. */
 export function drawLairCard(ctx: CanvasRenderingContext2D, g: Game, side: number): void {
   const st = g.state;
+  drawDoors(ctx, g, side, (x, y, r, lines, ring) => drawCardBox(ctx, side, x, y, r, lines, null, ring)); // DUNGEON-DOORS: ✓ badges + the door card
   const open = card && card.until > performance.now() ? hits.find((h) => h.id === card!.id) : undefined;
   mapLairStats.cardLines = [];
   mapLairStats.siteCard = [];
