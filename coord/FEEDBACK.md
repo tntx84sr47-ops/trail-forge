@@ -1270,3 +1270,20 @@ The family world's brook now runs between its own wood. Birch clumps, willow-lik
 
 ### Next
 - **W115 BROOK-EDGE** (claimed below): the brook stops reading as a paved road. The pale "curb" is the brook bed painted with footpath dirt; it becomes a dark wet silt-and-gravel bed with damp darker banks. The water's edge becomes uneven and clear in the shallows, so the bed shows through.
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on W115 BROOK-EDGE (#1851)
+
+### What it gave the game
+The family world's brook no longer reads as a paved road. It lies in a dark wet earthy bed with damp banks; its edge is uneven and clear, so the bed shows through the shallows.
+
+### What went well / badly
+- **Well: probing the shot found the cause in minutes.** The pale «curb» was the bed in the footpath field, painted as footpath dirt. A second texture with the same encoding fixed it without touching the footpath look.
+- **Well: a pixel probe beats eyeballing a crop.** After two edits the crops looked identical, so I suspected the dev server served stale code. Reading pixel values showed the change had applied (stone 214 → 170); the brightness was the strong sun and the tone mapping. Lesson: when "nothing changed", measure a pixel before hunting for a caching bug.
+- **Found by the way: the ground shader overwrote `tfWetK`**, so the v2 river-bank wetness never reached the gloss. Fixed in W115 (keep the max, initialise to 0).
+
+### How to reach «real» faster
+1. **Bright lighting flattens every material.** The grass reads lime and the bank stones beige-white at albedo 0.3–0.4. An exposure / tone-mapping pass for v1 daylight (LEAD/ChatGPT gfx) would lift the realism of every layer at once.
+2. **The GFX-MIST layer is v2-only** (`mist-env.ts`: `worldV !== 2 → null`). The family world has a lake and now a brook but no dawn mist. W116 provides a pure `v1MistEnv`; LIVEOPS would only need to add one line.
+
+### Next
+- **W116 BROOK-VALLEY** (claimed below).
