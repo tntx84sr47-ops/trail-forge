@@ -6018,3 +6018,6 @@ S-aebe1f5	S-aebe1f5	2026-12-16	LIVEOPS	coord/HANDOFF.md:3621	QUESTS: «light the
 S-3f65edb	S-3f65edb	2026-12-16	LIVEOPS	coord/HANDOFF.md:3621	Map lane: beacon icons on the map, lit ones glowing at night
 S-7b804f0	S-7b804f0	2026-12-16	LIVEOPS	coord/HANDOFF.md:3621	Grok audio: a realistic crackle near a lit basket
 S-3fce833	S-3fce833	2026-12-16	LIVEOPS	coord/HANDOFF.md:3621	WORLD: a worn path up to each beacon (desire-lines)
+S-740cd74	S-740cd74	2026-12-16	WORLD	coord/HANDOFF.md:3623	v2's region paint (paintWorld2) could get the same band wander at region borders
+S-e464270	S-e464270	2026-12-16	WORLD	coord/HANDOFF.md:3623	a thin worn-grass rim along bare patches (grass thins, not a line)
+S-f3e811c	S-f3e811c	2026-12-16	WORLD	coord/HANDOFF.md:3623	the v1 map / minimap relief could read the same splat so the map patches match the ground
