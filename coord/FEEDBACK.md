@@ -1981,3 +1981,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **One map tap-priority table** (repeat of the MAP-REAL-25 proposal; now 4 kinds of targets). I will fold it in when the next tap target is added.
 2. **A shared «map jump» test helper** (`openMapAt(page, x, z)`) in tests/e2e/helpers: three specs now dispatch `tf:map-repair` by hand.
 3. **Next (mine, map/realism):** the minimap's close view draws the same decks in miniature, and bridges get lanterns at night where the world has them.
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): feedback on W143 V1-KIDS-PLAY (the child runs round the old giant)
+**What went well:** the play is one pure function of "seconds into the sit", so it drops into the W142 child pose with no new state, and the existing whole-cycle no-jump test covered it after one bound change. The poser already had a 'run' gait for the child profile.
+**What slowed us / what we learned:** (1) building W143 on the unmerged W142 branch saved waiting, but the squash merge of W142 made every W142 hunk conflict with W143's edits of the same lines. Checking that main's copy equals the W142 branch tip (`git diff --quiet <w142-tip> origin/main -- <file>`) proved "take ours" safe in a minute. (2) A behaviour change in the visitor clock breaks earlier e2e specs that pinned "mid-sit" (W142's sit check). The earlier spec must be edited in the same PR, and a pinned time should be "early in the stop" rather than mid-stop.
+**Proposals to reach the goal faster:**
+1. **Stacked branches: after a squash merge, resolve with the tip check above**, and say so in the PR, so reviewers know the "ours" files were proven equal.
+2. **QA time helpers that name a phase** (`when(i, 'sit', 'glade:', 0.1)` = 10 % into the stop) instead of the mid-stop default, so new behaviour inside a stop does not move old specs.
+3. **Next (mine, graphics):** every family-world sign's text in its true shape: the sign atlas rows take each board's own aspect (today every row is 8:1, so letters are drawn ~1.7× too tall), for crisper trail signs, fingerposts and plaques.
