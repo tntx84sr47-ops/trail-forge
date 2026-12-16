@@ -221,5 +221,20 @@ export function drawWornRings(ctx: CanvasRenderingContext2D, list: readonly Plac
   return n;
 }
 
+/** MAP-REAL-21: the minimap's «🔧 N» chip asks the world map to open on a worn piece (detail: MapRepairDetail). */
+export const MAP_REPAIR_EVENT = 'tf:map-repair';
+export interface MapRepairDetail { uid: string; x: number; z: number }
+
+/** MAP-REAL-21: the worn piece nearest to you within `range` metres (the chip's target), or null. */
+export function nearestWorn(list: readonly PlacedBuild[], from: { x: number; z: number }, range = Infinity): PlacedBuild | null {
+  let best: PlacedBuild | null = null;
+  let bd = range;
+  for (const b of wornBuilds(list)) {
+    const d = Math.hypot(b.x - from.x, b.z - from.z);
+    if (d <= bd) { bd = d; best = b; }
+  }
+  return best;
+}
+
 if (typeof window !== 'undefined') (window as unknown as { __tfMapBuilds?: unknown }).__tfMapBuilds = mapBuildsStats;
 // ==== MAP-REAL-18 end ====

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { buildAtTap, buildCardText, buildsKey, drawPlayerBuilds, mapArrow, mapBuilds, wornBuilds } from '../client/src/ui/panels/map-buildings.ts';
+import { buildAtTap, buildCardText, buildsKey, drawPlayerBuilds, mapArrow, mapBuilds, nearestWorn, wornBuilds } from '../client/src/ui/panels/map-buildings.ts';
 import type { PlacedBuild } from '../shared/types.ts';
 
 /** A canvas stand-in that records the fill colour of every filled shape, in order. */
@@ -74,5 +74,12 @@ describe('MAP-REAL-18 player builds on the close-up map', () => {
     const hits = drawPlayerBuilds(fakeCtx(), list.slice(0, 2), X, Z, 1, 400, false);
     expect(hits.length).toBe(2);
     expect(mapBuildsStats).toEqual(before);
+  });
+
+  it('MAP-REAL-21: the repair chip aims at the nearest worn piece in range', () => {
+    const two = [...list, piece('w2', 'wall', 30, 0, { hp: 10 })];
+    expect(nearestWorn(two, { x: 0, z: 0 })!.uid).toBe('w');
+    expect(nearestWorn(two, { x: 28, z: 0 })!.uid).toBe('w2');
+    expect(nearestWorn(two, { x: 200, z: 0 }, 100)).toBeNull();
   });
 });
