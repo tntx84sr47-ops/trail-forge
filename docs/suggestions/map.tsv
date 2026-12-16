@@ -1745,7 +1745,7 @@ S-f2a8649	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	Map lane: draw t
 S-f2bff54	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a faint trodden path from each village to its shieling (desire-lines has the machinery)		player recent		coord/HANDOFF.md:3608
 S-f3e811c	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v1 map / minimap relief could read the same splat so the map patches match the ground		player recent		coord/HANDOFF.md:3623
 S-f6a78ac	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	murmuration over marsh/reed cells when the v2 marsh is near		player recent		coord/HANDOFF.md:3721
-S-f758130	P3	4	work	ART	open		1	2026-12-16	2026-12-16	ITEMS/GFX	4 GFX-26 the exchange hub shows what is for sale (claimed next)		player recent		coord/HANDOFF.md:3717
+S-f758130	P3	4	work	ART	open		1	2026-12-16	2026-12-16	ITEMS/GFX	4 GFX-26 the exchange hub shows what is for sale (claimed next)	f871bd25c GFX-26: the exchange hub shows what is for sale (#1958)	player recent		coord/HANDOFF.md:3717
 S-f9be73f	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	weather: the haycocks darken after rain (wetness-model has the signal)		player recent		coord/HANDOFF.md:3615
 S-fa78b17	P3	4	work	ART	open		1	2026-12-16	2026-12-16	ITEMS/GFX	3 a slimmer or higher default pack (LEAD / art)		player recent		coord/HANDOFF.md:3709
 S-00ed59f	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	a `mapSymbol` registry so other lanes add a sign + legend label without touching map-v2.ts		player recent		coord/HANDOFF.md:3462
