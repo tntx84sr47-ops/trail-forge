@@ -23,7 +23,9 @@ export type DoorPropKind =
   | 'rib' | 'rope' | 'bell'
   | 'stake' | 'banner'
   | 'drip' | 'pool'
-  | 'moonstone';
+  | 'moonstone'
+  | 'torch' // DOOR-LIFE
+  | 'flower'; // DOOR-LIFE: only at a cleared door
 
 export interface DoorProp {
   k: DoorPropKind;
@@ -41,6 +43,10 @@ export interface DoorProp {
 
 export interface DoorArt {
   id: string;
+  /** DOOR-LIFE: wildflowers shown once the dungeon's keeper was finished. */
+  flowers: DoorProp[];
+  /** DOOR-LIFE: the two torch flames (world x, z; the flame sits TORCH_H above the ground). */
+  torches: { x: number; z: number }[];
   /** The door, world m, and the outward direction. */
   x: number;
   z: number;
@@ -153,7 +159,43 @@ export function doorArt(d: { id: string; x: number; z: number; fx: number; fz: n
       tone: r(),
     });
   }
-  return { id: d.id, x, z, ox, oz, props: out };
+  // DOOR-LIFE: two torches on posts flanking the lane just outside the doorway
+  const torches: { x: number; z: number }[] = [];
+  for (const sd of [-TORCH_SIDE, TORCH_SIDE]) {
+    const tx = x + ox * TORCH_OUT + rx * sd;
+    const tz = z + oz * TORCH_OUT + rz * sd;
+    out.push({ k: 'torch', x: tx, z: tz, yaw: head, s: 1, lean: 0, tone: r() });
+    torches.push({ x: tx, z: tz });
+  }
+  // DOOR-LIFE: wildflowers in the verge on both sides (shown at a cleared door)
+  const flowers: DoorProp[] = [];
+  for (let i = 0; i < FLOWERS; i++) {
+    const side = (i % 2 ? 1 : -1) * (LANE + 0.6 + r() * 3.2);
+    const a = 0.4 + r() * 6;
+    flowers.push({ k: 'flower', x: x + ox * a + rx * side, z: z + oz * a + rz * side, yaw: r() * Math.PI * 2, s: 0.8 + r() * 0.5, lean: 0, tone: r() });
+  }
+  return { id: d.id, x, z, ox, oz, props: out, flowers, torches };
+}
+
+/** DOOR-LIFE: torch spots (m across the lane, m out of the doorway), flame height (m), flowers per cleared door. */
+export const TORCH_SIDE = 2.7;
+export const TORCH_OUT = 0.5;
+export const TORCH_H = 2.05;
+export const FLOWERS = 14;
+
+export type TorchMode = 'off' | 'run' | 'welcome';
+
+/** Torches burn while a run is on inside (anyone of the family); at night a cleared door keeps them lit as a welcome. */
+export function torchMode(rec: { run?: boolean; wins?: number } | undefined, night: boolean): TorchMode {
+  if (rec?.run) return 'run';
+  if (night && (rec?.wins ?? 0) > 0) return 'welcome';
+  return 'off';
+}
+
+/** Flame size 0.75..1.2 over time (two flames never in step): a sum of three unrelated sines. */
+export function flicker(t: number, i: number): number {
+  const v = Math.sin(t * 9.1 + i * 2.3) * 0.5 + Math.sin(t * 15.7 + i * 5.1) * 0.3 + Math.sin(t * 3.3 + i) * 0.2;
+  return 0.975 + v * 0.225;
 }
 
 /** Distance across the lane (m) of a point from the door line, for tests. */
