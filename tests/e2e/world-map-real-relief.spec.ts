@@ -108,7 +108,7 @@ test('MAP-REAL-7: the zoomed v2 map swaps in a sharp 512² relief; a legend chip
   console.log('MAP-REAL-7 legend', JSON.stringify(lg));
   expect(lg.res).toBe('256');
   expect(lg.legend.shown).toBe(true);
-  expect(lg.legend.items).toEqual(['Woods', 'Trail', 'River', 'Fields', 'Gardens', 'Contours']);
+  expect(lg.legend.items).toEqual(['Woods', 'Trail', 'Cart road', 'River', 'Fields', 'Gardens', 'Contours']); // MAP-REAL-31: + cart road
   const fields = await page.evaluate(() => (window as any).__tfMapFields);
   console.log('MAP-REAL-11 fields', JSON.stringify(fields));
   expect(fields.fields, 'MAP-REAL-11: the Meadow fields on the map').toBeGreaterThan(4);
