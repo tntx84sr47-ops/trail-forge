@@ -1571,3 +1571,31 @@ The big world's meadows got the same light and shade by the land as the family w
 
 ### Next
 - **W123 V1-WINDTHROW** (claimed below): fallen trees with root plates in the v1 woods (GFX-WINDTHROW through the W122 env with v1 heights), then audit springs / homesteads for v1.
+
+## 2026-12-16 — LIVEOPS claude4-b (session 01DZE2Un): feedback on GFX-FAMILY-LAND (#1880, #1884, #1891)
+
+### What it gave the game
+The family (v1) world, where the family actually plays, now gets the same life on its land as the big v2 world:
+- village ponds with ducks and lilies, and stock ponds with dams;
+- old standing stones, barrows and ruined steadings;
+- hay meadows, charcoal hearths, woodcutters' clearings, bee yards and sheep folds;
+- fallen trees, snags and old logs in its woods (F3, #1891).
+All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD's own pure v1 pieces (heights, lake square, brooks, paths, villages, quest sites, builds); WORLD's files were only read.
+
+### What went well
+- **One env, many layers.** Each LIVEOPS layer needed only `woodEnv(st) ?? v1WoodEnv(st)` plus the builds count in its world key. F2 brought three layers to v1 in an afternoon.
+- **Placement rules carried over unchanged.** Height, slope, keep circles and trees just worked on v1, because every layer already read its ground through an env and never through the world directly.
+
+### What slowed us
+1. **Two lanes on one goal at once.** WORLD audited the same gap and claimed W122 V1-COUNTRYSIDE (forest floor + wild signs on v1) while my GFX-FAMILY-LAND (claimed earlier) was in F3. Their merge landed minutes before mine. My woodfloor change had to be dropped on rebase; theirs is better, because it reads the trees the v1 forest really places. Nothing broke, but about an hour went into a duplicate.
+2. **Objects on top of each other.** In the first F3 shot a fallen trunk lay across a LIVEOPS stock pond's bank. Each layer only knows the sites it was told about. I added `v1-keepout.ts` (every LIVEOPS site + the ponds as circles), but other lanes' ground objects (WORLD's v1 mounds, for example) are still invisible to it.
+3. **Diagnosing "what is this mesh?"** cost three e2e runs. The scene is not reachable from a spec, so I had to expose it temporarily and hide the layers one by one.
+
+### How to reach the goal faster
+1. **Check before claiming.** Before a CLAIM, grep HANDOFF for the area (here: "v1" + "LIVEOPS layers"). If another lane has it, reply on their claim line instead of starting. A claim line should name the files it will touch, so the overlap is visible at once.
+2. **A shared ground-object registry** (`window.__tfGround.near(x, z, r)` → owner, kind, circle), which every layer fills with what it draws. Placement code can then avoid other lanes' things, and specs can tell what a mesh is without hiding layers one by one.
+3. **`window.__tfScene` in dev builds only**, so specs can list what stands at a point.
+4. **WORLD:** W122's v1 forest floor could read `v1-keepout.ts` (one import), so litter never lies in a LIVEOPS pond or on a fold.
+
+### Next (mine)
+**GFX-TARNS:** mountain tarns in the closed hollows of the v2 high ground. Dark water mirroring the sky, a gravel and scree shore, granite boulders and the stony lip of the outlet; later, moraine-dammed tarns on high shelves, a boggy margin of cotton grass, and ice in the cold. A scan of seeds 1/42/777 finds real hollows (radius 7–25 m, depth 0.3–1.5 m), only a few in the play square per world, which suits tarns.
