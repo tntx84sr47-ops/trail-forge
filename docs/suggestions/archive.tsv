@@ -6161,3 +6161,17 @@ S-8eaa927	S-8eaa927	2026-12-16	COMBAT	coord/HANDOFF.md:3662	bats skim the water 
 S-f54f508	S-f54f508	2026-12-16	COMBAT	coord/HANDOFF.md:3662	a roost: bats stream out of a cave mouth / old tower (GFX-RUINS) at sunset
 S-39afefc	S-39afefc	2026-12-16	COMBAT	coord/HANDOFF.md:3662	an owl on a post at night, head turning to the hero
 S-d2ad52d	S-d2ad52d	2026-12-16	COMBAT	coord/HANDOFF.md:3662	a kid 'evening sky' card: how many bats can you count
+S-29ad5c5	S-29ad5c5	2026-12-16	WORLD	coord/HANDOFF.md:3661	far impostors read as thin sticks on SwiftShader (v1 and v2); worth a check on a real iPhone (render/impostors.ts)
+S-6c75fa2	S-6c75fa2	2026-12-16	WORLD	coord/HANDOFF.md:3661	the v1 minimap woods tint could follow the planted groves instead of the raw field
+S-80b632d	S-80b632d	2026-12-16	WORLD	coord/HANDOFF.md:3661	bigger templates (an oak or a beech at 15–20 m) would let woods read as woods with fewer trees |
+S-b90972f	S-b90972f	2026-12-16	COMBAT	coord/HANDOFF.md:3663	swallows / swifts doing the same over water by day (pale belly, longer wings)
+S-8eaa927	S-8eaa927	2026-12-16	COMBAT	coord/HANDOFF.md:3663	bats skim the water to drink (a tiny ring on the surface)
+S-f54f508	S-f54f508	2026-12-16	COMBAT	coord/HANDOFF.md:3663	a roost: bats stream out of a cave mouth / old tower (GFX-RUINS) at sunset
+S-39afefc	S-39afefc	2026-12-16	COMBAT	coord/HANDOFF.md:3663	an owl on a post at night, head turning to the hero
+S-d2ad52d	S-d2ad52d	2026-12-16	COMBAT	coord/HANDOFF.md:3663	a kid 'evening sky' card: how many bats can you count
+S-9b38adf	S-9b38adf	2026-12-16	LIVEOPS	coord/HANDOFF.md:3664	T3: dawn mist on the tarns (GFX-MIST could take them as water bodies — a 1-line env addition, mine)
+S-4b81dd3	S-4b81dd3	2026-12-16	LIVEOPS	coord/HANDOFF.md:3664	a trickle from each tarn's lip down the slope (headwater) — needs WORLD's river system or a small LIVEOPS rill
+S-1f79e7c	S-1f79e7c	2026-12-16	LIVEOPS	coord/HANDOFF.md:3664	the dipper/common sandpiper on the stones of the lip as a sound + sprite (audio lane: existing sounds stay, new must be realistic)
+S-d56356e	S-d56356e	2026-12-16	LIVEOPS	coord/HANDOFF.md:3665	next LIVEOPS task to claim from the open-graphics list
+S-ce67418	S-ce67418	2026-12-16	LIVEOPS	coord/HANDOFF.md:3665	WORLD: a headwater rill from each tarn's lip (river system)
+S-c9e6a4e	S-c9e6a4e	2026-12-16	LIVEOPS	coord/HANDOFF.md:3665	the sound of a tarn — a curlew or a wind over the water at dawn — for the audio lane (existing sounds stay, new must be realistic)

@@ -1636,3 +1636,17 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W124 V1-WOODS** (claimed below): the family world's woods become real woods.
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): W124 V1-WOODS (#1901)
+
+### What went well
+- **Measure before tuning.** A tiny QA call (`treesNear`) plus a 20 m grid gave a number for "is this a wood?": 30 m spots with ≥ 20 trees went 12 → 31, and the best spot away from camp 4 → 32. Each tuning step (centre chance d³, bigger groves) was judged by that number first, then by the shot.
+- **Realism came from tree size, not count.** 2× the trees still read as a hedgerow from 55 m; letting the old trees in a wood's heart stand 1.6× taller made it read as a wood. Draw calls did not change (instanced), triangles +1–4 %.
+- **Downstream layers followed for free.** The floor, the windfall, the LIVEOPS sites and the keep-out all key off the placed trees, so they moved into the new woods without a line changed.
+
+### What slowed us / proposals
+1. **Bot-regenerated `docs/suggestions/*` conflicts on every branch merge** that carries an older base. They are generated files: proposal, add them to `.gitattributes` with `merge=ours` (or regenerate on main only), so a lane merge never stops on them.
+2. **Far impostors look like thin sticks on SwiftShader** (v1 and v2). It is unclear whether iPhone shows the same; a one-time real-device shot of a far wood would settle it.
+
+### Next
+- **W125 V1-MAP-WOODS** (claimed below).
