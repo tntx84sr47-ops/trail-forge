@@ -6325,3 +6325,73 @@ S-ed1625e	S-ed1625e	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3731	1 a QA switch for
 S-d11be58	S-d11be58	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3731	2 one shared «display a real item» helper (ITEMS)
 S-56f8757	S-56f8757	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3731	3 a RU/EN grade-look legend in the item card (ITEMS UI)
 S-ae84ca8	S-ae84ca8	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3731	4 GFX-28 your goods wait at the hub (claimed next)
+S-ed1625e	S-ed1625e	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3732	1 a QA switch for quest-site markers (LEAD / quest owner)
+S-d11be58	S-d11be58	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3732	2 one shared «display a real item» helper (ITEMS)
+S-56f8757	S-56f8757	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3732	3 a RU/EN grade-look legend in the item card (ITEMS UI)
+S-ae84ca8	S-ae84ca8	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3732	4 GFX-28 your goods wait at the hub (claimed next)
+S-5f56487	S-5f56487	2026-12-16	WORLD	coord/HANDOFF.md:3734	the minimap close view draws the same decks in miniature
+S-6aeba5a	S-6aeba5a	2026-12-16	WORLD	coord/HANDOFF.md:3734	a bridge under a storm or damaged by a flood (Hardcore) shows a red ring like worn pieces
+S-822934b	S-822934b	2026-12-16	WORLD	coord/HANDOFF.md:3734	the ferry landings + a raft drawn once the ch1 choice is made
+S-3ce4b84	S-3ce4b84	2026-12-16	WORLD	coord/HANDOFF.md:3734	lanterns on bridges at night
+S-32f2240	S-32f2240	2026-12-16	LIVEOPS	coord/HANDOFF.md:3736	a 'make a wish' moment for the kids: tapping the sky within 1 s of a streak gives a small star-sticker in the Iva journal
+S-484332c	S-484332c	2026-12-16	LIVEOPS	coord/HANDOFF.md:3736	the night sky's stars are a texture in sky.ts — a darker, clearer moonless sky on the steppe would show the meteors better
+S-f44581a	S-f44581a	2026-12-16	LIVEOPS	coord/HANDOFF.md:3736	count fireballs in the journal
+S-3b4802f	S-3b4802f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3736	MAP: mark 'good stargazing' hills
+S-3cad2c8	S-3cad2c8	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3738	1 player-chosen member colours (LEAD / profile)
+S-913667a	S-913667a	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3738	2 an «exchange hub» e2e fixture (ITEMS)
+S-5f9e1c6	S-5f9e1c6	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3738	3 claim on walk-up by tapping your crate (owner decision)
+S-bfb3c74	S-bfb3c74	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3738	4 GFX-29 what cooks on the fire (claimed next)
+S-9a9cb95	S-9a9cb95	2026-12-16	WORLD	coord/HANDOFF.md:3724	the child picks a flower from the ring on its last lap and gives it to the parent
+S-11c3db7	S-11c3db7	2026-12-16	WORLD	coord/HANDOFF.md:3724	two visitors' children play tag when both are at a glade
+S-dda23e2	S-dda23e2	2026-12-16	WORLD	coord/HANDOFF.md:3724	the player's kids can join the laps (a follow on tap)
+S-4d089e5	S-4d089e5	2026-12-16	WORLD	coord/HANDOFF.md:3724	the child hides behind the trunk when the player comes close (peek-a-boo for the toddler)
+S-2d19346	S-2d19346	2026-12-16	WORLD	coord/HANDOFF.md:3724	rain sends them home early
+S-2064096	S-2064096	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3726	1 a giveItem(page, id, n) e2e helper through addItem (duplicate plain rows break itemQty)
+S-e654a33	S-e654a33	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3726	2 a «village corners and sides» slot registry (LEAD / WORLD)
+S-ba10c31	S-ba10c31	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3726	3 wire or retire g6 marketPlan (LEAD)
+S-2fb316e	S-2fb316e	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3726	4 GFX-27 the hub rack: gear for sale (claimed next)
+S-f15d959	S-f15d959	2026-12-16	WORLD	coord/HANDOFF.md:3728	draw the plank bridges themselves on the v2 map close-up (roads.ts bridges list)
+S-a473e2c	S-a473e2c	2026-12-16	WORLD	coord/HANDOFF.md:3728	a ferry wait with a little raft on the map
+S-909bc9c	S-4eab0ef	2026-12-16	WORLD	coord/HANDOFF.md:3728	the minimap shows the nearest cart with its ETA
+S-55e1919	S-55e1919	2026-12-16	WORLD	coord/HANDOFF.md:3728	carts avoid a ford in a storm (take the bridge road if one exists)
+S-adfb6a6	S-adfb6a6	2026-12-16	LIVEOPS	coord/HANDOFF.md:3730	Grok/Cursor audio: a soft realistic wind-rush (CC0) when a devil passes within 30 m
+S-ce44262	S-ce44262	2026-12-16	LIVEOPS	coord/HANDOFF.md:3730	a devil crossing the player could tug the hat/cloak (character lane)
+S-a7fd127	S-a7fd127	2026-12-16	LIVEOPS	coord/HANDOFF.md:3730	dry-season dust behind running horses / carts on dirt roads
+S-fe25a9c	S-fe25a9c	2026-12-16	LIVEOPS	coord/HANDOFF.md:3730	the Iva journal could count 'dust devils seen' for the kids
+S-ed1625e	S-ed1625e	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3733	1 a QA switch for quest-site markers (LEAD / quest owner)
+S-d11be58	S-d11be58	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3733	2 one shared «display a real item» helper (ITEMS)
+S-56f8757	S-56f8757	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3733	3 a RU/EN grade-look legend in the item card (ITEMS UI)
+S-ae84ca8	S-ae84ca8	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3733	4 GFX-28 your goods wait at the hub (claimed next)
+S-5f56487	S-5f56487	2026-12-16	WORLD	coord/HANDOFF.md:3735	the minimap close view draws the same decks in miniature
+S-6aeba5a	S-6aeba5a	2026-12-16	WORLD	coord/HANDOFF.md:3735	a bridge under a storm or damaged by a flood (Hardcore) shows a red ring like worn pieces
+S-822934b	S-822934b	2026-12-16	WORLD	coord/HANDOFF.md:3735	the ferry landings + a raft drawn once the ch1 choice is made
+S-3ce4b84	S-3ce4b84	2026-12-16	WORLD	coord/HANDOFF.md:3735	lanterns on bridges at night
+S-32f2240	S-32f2240	2026-12-16	LIVEOPS	coord/HANDOFF.md:3737	a 'make a wish' moment for the kids: tapping the sky within 1 s of a streak gives a small star-sticker in the Iva journal
+S-484332c	S-484332c	2026-12-16	LIVEOPS	coord/HANDOFF.md:3737	the night sky's stars are a texture in sky.ts — a darker, clearer moonless sky on the steppe would show the meteors better
+S-f44581a	S-f44581a	2026-12-16	LIVEOPS	coord/HANDOFF.md:3737	count fireballs in the journal
+S-3b4802f	S-3b4802f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3737	MAP: mark 'good stargazing' hills
+S-3cad2c8	S-3cad2c8	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3739	1 player-chosen member colours (LEAD / profile)
+S-913667a	S-913667a	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3739	2 an «exchange hub» e2e fixture (ITEMS)
+S-5f9e1c6	S-5f9e1c6	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3739	3 claim on walk-up by tapping your crate (owner decision)
+S-bfb3c74	S-bfb3c74	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3739	4 GFX-29 what cooks on the fire (claimed next)
+S-36d1dd5	S-36d1dd5	2026-12-16	WORLD	coord/HANDOFF.md:3741	a bridge ahead on your way-to-goal route gets a soft glow on the minimap
+S-83bddf2	S-83bddf2	2026-12-16	WORLD	coord/HANDOFF.md:3741	the tap table could also carry each target's hit radius so the map tunes them in one place
+S-0efb468	S-0efb468	2026-12-16	WORLD	coord/HANDOFF.md:3741	the v1 family map draws its brook footbridges the same way
+S-3cad2c8	S-3cad2c8	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3740	1 player-chosen member colours (LEAD / profile)
+S-913667a	S-913667a	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3740	2 an «exchange hub» e2e fixture (ITEMS)
+S-5f9e1c6	S-5f9e1c6	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3740	3 claim on walk-up by tapping your crate (owner decision)
+S-bfb3c74	S-bfb3c74	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3740	4 GFX-29 what cooks on the fire (claimed next)
+S-36d1dd5	S-36d1dd5	2026-12-16	WORLD	coord/HANDOFF.md:3742	a bridge ahead on your way-to-goal route gets a soft glow on the minimap
+S-83bddf2	S-83bddf2	2026-12-16	WORLD	coord/HANDOFF.md:3742	the tap table could also carry each target's hit radius so the map tunes them in one place
+S-0efb468	S-0efb468	2026-12-16	WORLD	coord/HANDOFF.md:3742	the v1 family map draws its brook footbridges the same way
+S-37acb55	S-37acb55	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3744	an e2e camOnto() helper that picks an unblocked yaw
+S-b4be945	S-b4be945	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3744	owner phone look at cooking jerky
+S-4f2e0be	S-4f2e0be	2026-12-16	LIVEOPS	coord/HANDOFF.md:3746	WEATHER owner: if the game ever knows rain is coming, put one shower on the windward horizon ~2 min before (the hook is window.__tfFarShowers.force)
+S-be8efb1	S-be8efb1	2026-12-16	LIVEOPS	coord/HANDOFF.md:3746	the cartoon clouds in sky.ts have dark outlines — an art pass could give the far showers a matching faint outline if the owner prefers the style over realism
+S-e545a4f	S-e545a4f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3746	a rainbow (GFX-RAINBOW) is most likely opposite a far shower at low sun — the two layers could agree on the azimuth
+S-64a03f7	S-64a03f7	2026-12-16	WORLD	coord/HANDOFF.md:3747	roads the family drives with their own cart get the same look over time
+S-f7d116f	S-f7d116f	2026-12-16	WORLD	coord/HANDOFF.md:3747	a road in rain shows darker (mud) on the map
+S-9bbb6bc	S-9bbb6bc	2026-12-16	WORLD	coord/HANDOFF.md:3747	the minimap mask marks cart roads a pixel wider
+S-15e4dad	S-15e4dad	2026-12-16	WORLD	coord/HANDOFF.md:3747	village roads that carts stop using fade back to trails
+S-d6aec26	S-d6aec26	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3749	a HUB layout note in docs/gfx
+S-5de9dc1	S-5de9dc1	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3749	owner phone look at the whole hub
