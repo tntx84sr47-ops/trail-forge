@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6209** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4751** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 89
-- next (P0) 0 · open 4329 · claimed 1 · done 363 · rejected 32 · dup 2
+- **6211** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4753** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 87
+- next (P0) 0 · open 4331 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 08:14 | WORLD W128 V1-WOODS-FOUND: the family map names a wood once you've walked into it (#1914) |
+| WORLD | 2026-12-16 09:09 | WORLD W129 V1-WOOD-FRAME: the family map always shows one wood to find (#1916) |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-16 06:10 | LIVEOPS: GFX-HEATHER H2 the muirburn mosaic (#1908) |
@@ -177,10 +177,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
 | LEAD | 22 | 138 | 1964 |
-| WORLD | 16 | 42 | 616 |
+| WORLD | 16 | 42 | 617 |
 | COMBAT | 3 | 14 | 276 |
 | ITEMS | 12 | 30 | 450 |
-| ART | 5 | 8 | 302 |
+| ART | 5 | 8 | 303 |
 | AUDIO | 0 | 4 | 63 |
 | LIVEOPS | 1 | 1 | 57 |
 | Grok | 1 | 3 | 170 |
