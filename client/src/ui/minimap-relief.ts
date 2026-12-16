@@ -11,6 +11,7 @@ import { CARTO_BRIDGE, CARTO_RIVER, CARTO_ROAD, cartoMarkAt, createReliefJob, sh
 import { getLocale } from '../i18n';
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-6
 import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-6 (+10 v1)
+import { v1TreesVersion, v1WoodsSeenAt } from '../render/world2/v1-countryside-env.ts'; // ==== WORLD ==== W125 V1-MAP-WOODS
 import { drawFarm, farmFor, mapFieldsStats } from './panels/map-fields'; // MAP-REAL-11
 import { drawHomes, homesFor, mapHomesStats } from './panels/map-homesteads'; // MAP-REAL-13
 import { drawLightStar, drawMangroves, mapPlacesStats, placesFor } from './panels/map-places'; // MAP-REAL-12
@@ -59,6 +60,7 @@ let ctxKey = '';
 let hctx: ReturnType<typeof createHeightContext> | null = null;
 let wctx: ReturnType<typeof treeCtx> | null = null; // MAP-REAL-6: tree placement context of this world (v2)
 let enabled: boolean | null = null;
+let tileTrees = '', jobTrees = ''; // ==== WORLD ==== W125: the v1 trees version the tile / the job was drawn with
 
 function on(): boolean {
   if (enabled === null) enabled = typeof location === 'undefined' || new URLSearchParams(location.search).get('relief') !== '0';
@@ -68,6 +70,7 @@ function on(): boolean {
 
 function startBuild(g: Game, cx: number, cz: number, world: string): void {
   const st = g.state;
+  jobTrees = st.worldV === 2 ? '' : v1TreesVersion(); // ==== WORLD ==== W125
   const v = st.worldV === 2 ? 2 : 1;
   const ck = `${st.seed}|${st.mapId}|${v}`;
   if (ck !== ctxKey || !hctx) {
@@ -88,7 +91,7 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
     : wc
       ? coarseWoods((x, z) => woodsCoverAt(wc, x, z), j.grid.cell * 2)
       : v === 1
-        ? coarseWoods((x, z) => v1WoodsCoverAt(st.seed, (hx, hz) => g.heightAt(hx, hz), st.camp, st.lake, x, z), j.grid.cell * 2)
+        ? coarseWoods((x, z) => v1WoodsSeenAt(st, x, z) ?? v1WoodsCoverAt(st.seed, (hx, hz) => g.heightAt(hx, hz), st.camp, st.lake, x, z), j.grid.cell * 2) // W125: the woods that stand
         : null;
   miniReliefStats.woodsPx = 0;
   const opts = {
@@ -182,6 +185,7 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
       if (lm.light && near2(lm.light)) { drawLightStar(cv.getContext('2d')!, tx(lm.light.x), tz(lm.light.z), 7); mapPlacesStats.mini++; }
     } else drawV1WatersMini(cv.getContext('2d')!, g, (x) => (x - j.grid.minX) / j.grid.cell, (z) => (z - j.grid.minZ) / j.grid.cell, 1 / j.grid.cell); // W118b: the family brook + footpaths
     tile = { canvas: cv, cx: b.cx, cz: b.cz, world: b.world };
+    tileTrees = jobTrees; // ==== WORLD ==== W125
     job = null;
     miniReliefStats.builds++;
     miniReliefStats.ready = true;
@@ -200,8 +204,9 @@ export function drawMinimapRelief(ctx: CanvasRenderingContext2D, g: Game, w: num
   const st = g.state;
   const p = st.player.position;
   const world = `${st.seed}|${st.mapId}|${st.worldV ?? 1}`;
-  const far = !tile || tile.world !== world || Math.hypot(p.x - tile.cx, p.z - tile.cz) > DRIFT;
-  const building = job && job.world === world && Math.hypot(p.x - job.cx, p.z - job.cz) <= DRIFT;
+  const tv = st.worldV === 2 ? '' : v1TreesVersion(); // ==== WORLD ==== W125: a newly placed v1 forest redraws the tile (the old one stays shown meanwhile)
+  const far = !tile || tile.world !== world || Math.hypot(p.x - tile.cx, p.z - tile.cz) > DRIFT || tileTrees !== tv;
+  const building = job && job.world === world && Math.hypot(p.x - job.cx, p.z - job.cz) <= DRIFT && jobTrees === tv;
   if (far && !building && performance.now() > START_AFTER_MS) startBuild(g, p.x, p.z, world);
   if (!tile || tile.world !== world) {
     ctx.canvas.dataset.relief = '0';
