@@ -6000,3 +6000,11 @@ S-b6447bb	S-b6447bb	2026-12-16	LIVEOPS	coord/HANDOFF.md:3614	H3 next: hay-drying
 S-517f038	S-517f038	2026-12-16	LIVEOPS	coord/HANDOFF.md:3614	ITEMS: «hay» gathered at the cocks to feed the horses (horse-care exists)
 S-f9be73f	S-f9be73f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3614	weather: the haycocks darken after rain (wetness-model has the signal)
 S-d9d756c	S-d9d756c	2026-12-16	LIVEOPS	coord/HANDOFF.md:3614	Undergrowth: skip tall grass tufts inside the mown swaths (a rectangle mask)
+S-872e05f	S-872e05f	2026-12-16	COMBAT	coord/HANDOFF.md:3612	an existing crackle sound while a nest burns (no new sound)
+S-1757b9c	S-1757b9c	2026-12-16	COMBAT	coord/HANDOFF.md:3612	webs could also hang vertically between two bushes
+S-2a2d6de	S-2a2d6de	2026-12-16	COMBAT	coord/HANDOFF.md:3612	the Murk haze could thicken at nests in fog (mistOpacity)
+S-1a25a66	S-1a25a66	2026-12-16	COMBAT	coord/HANDOFF.md:3612	kid map: a burnt nest as a little sprout icon
+S-872e05f	S-872e05f	2026-12-16	COMBAT	coord/HANDOFF.md:3615	an existing crackle sound while a nest burns (no new sound)
+S-1757b9c	S-1757b9c	2026-12-16	COMBAT	coord/HANDOFF.md:3615	webs could also hang vertically between two bushes
+S-2a2d6de	S-2a2d6de	2026-12-16	COMBAT	coord/HANDOFF.md:3615	the Murk haze could thicken at nests in fog (mistOpacity)
+S-1a25a66	S-1a25a66	2026-12-16	COMBAT	coord/HANDOFF.md:3615	kid map: a burnt nest as a little sprout icon
