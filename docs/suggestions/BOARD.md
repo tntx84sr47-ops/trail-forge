@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6262** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4786** distinct after merging repeats (`map.tsv`)
+- **6265** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4789** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 87
-- next (P0) 0 · open 4364 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4367 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 14:36 | WORLD MAP-REAL-25: caravan cards and fanned carts on the map (#1935) |
+| WORLD | 2026-12-16 15:56 | WORLD: FEEDBACK on MAP-REAL-25, claim MAP-REAL-26 (#1940) |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 06:10 | LIVEOPS: GFX-HEATHER H2 the muirburn mosaic (#1908) |
@@ -172,10 +172,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 23 | 139 | 1979 |
-| WORLD | 16 | 44 | 628 |
+| LEAD | 23 | 139 | 1980 |
+| WORLD | 16 | 44 | 629 |
 | COMBAT | 3 | 12 | 278 |
-| ITEMS | 12 | 29 | 452 |
+| ITEMS | 12 | 29 | 453 |
 | ART | 5 | 7 | 306 |
 | AUDIO | 0 | 4 | 63 |
 | LIVEOPS | 1 | 1 | 57 |

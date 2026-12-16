@@ -13,6 +13,7 @@ import { noteV1Colliders, noteV1Tree, resetV1Trees } from './world2/v1-countrysi
 import { v1WoodsCount, v1WoodsPlan, v1WoodsScale } from './world2/v1-forest.ts'; // ==== WORLD ==== W124 V1-WOODS
 import { V1_HEART_OAK, v1WoodHearts, v1WoodKindOn } from './world2/v1-woodland.ts'; // ==== WORLD ==== W131 V1-WOOD-HEART (W132: + the oak giants' template)
 import { v1WoodTrailsMesh } from './world2/v1-wood-trails.ts'; // ==== WORLD ==== W134 V1-WOOD-TRAILS
+import { v1WoodEdgeInto, woodEdgeMats } from './world2/v1-wood-edge.ts'; // ==== WORLD ==== W139 V1-WOOD-EDGE
 import { v1TrailSignsMesh } from './world2/v1-trail-signs.ts'; // ==== WORLD ==== W135 V1-TRAIL-SIGNS
 
 const loader = new GLTFLoader();
@@ -191,6 +192,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
     tryPlace(sx, sz);
   }
   if (!v2Specs && !florida && game.state.worldV !== 2) v1WoodHearts(game.state, buckets); // ==== WORLD ==== W131: a giant at each named wood's heart
+  if (!v2Specs && !florida && game.state.worldV !== 2) v1WoodEdgeInto(game, buckets, (x, z) => !treeInBrookWater(game, x, z)); // ==== WORLD ==== W139: bushes and saplings at each named wood's edge
 
   const trunkGeo = new THREE.CylinderGeometry(0.2, 0.3, 6, 5);
   const trunkMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -217,6 +219,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
     }
     species.push({ key: url, parts, meshes, mats });
     for (const m of mats) {
+      if (woodEdgeMats.has(m)) continue; // ==== WORLD ==== W139: the edge undergrowth gets no collider (the colliders stay as before)
       const pos = new THREE.Vector3();
       const quat = new THREE.Quaternion();
       const scl = new THREE.Vector3();

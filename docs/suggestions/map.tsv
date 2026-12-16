@@ -495,6 +495,7 @@ S-55607e0	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	kids could find a
 S-6401065	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	a lit torch/campfire as extra light sources (not just the camera lantern)		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-642f529	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the kid map frames the nearest «?» wood so 3 of 4 are not off-screen		player family recent		coord/HANDOFF.md:3679
 S-652356f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: v1 paths could lead past the stone circle (a «walk to the old stones» for the kids)		player family recent		coord/HANDOFF.md:3645
+S-6ef1df3	P2	6	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	berry bushes (BushBerries_1) on the sunny edge as a gathering spot for the kid, if ITEMS wants a berry node		player family recent		coord/HANDOFF.md:3703
 S-7155363	P2	6	work	ART	open		3	2026-12-16	2026-12-16	COMBAT	frogs on lily pads in GFX-PONDS ponds (LIVEOPS hook)		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
 S-71deee8	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the kid map could show the same distances on the paths		player family recent		coord/HANDOFF.md:3696
 S-763295a	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a family member can join the walk (follow mode)		player family recent		coord/HANDOFF.md:3701
@@ -508,6 +509,7 @@ S-9dfc601	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	let the kid talk to
 S-9f7041a	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	the toddler can feed the ducks (bread crumbs → the ducks paddle over)		player family recent		coord/HANDOFF.md:3640
 S-a02776f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD/physics: give the cairns a small collider so kids can stand by them as a «checkpoint»		player family recent		coord/HANDOFF.md:3609
 S-a1b607d	P2	6	work	ITEMS	open		3	2026-12-16	2026-12-16	WORLD	the same chip for village storage needing repair (NPC villages follow player rules) |		player x3 recent		coord/HANDOFF.md:3598 coord/HANDOFF.md:3599 coord/HANDOFF.md:3600
+S-a29e00a	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the kid map could draw the edge as a softer outline of the wood		player family recent		coord/HANDOFF.md:3703
 S-a9f4ecd	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the far-impostor check on a real iPhone stays open (W124) |		player phone recent		coord/HANDOFF.md:3666
 S-ac2172c	P2	6	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	GFX-FAMILY-LAND is complete — next LIVEOPS task GFX-TARNS (mountain tarns in the v2 high hollows)	d6bc14717 LIVEOPS: GFX-TARNS T1 mountain tarns in the high hollows of the v2 world (#1894)	player family recent		coord/HANDOFF.md:3656
 S-aebe1f5	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	QUESTS: «light the beacon» — the family carries a torch up at dusk and the beacon lights for that night (beaconLit + a per-world override)		player family recent		coord/HANDOFF.md:3621
@@ -538,8 +540,8 @@ S-2baecee	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	the Courier/Explo
 S-38400ee	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	sky.ts owner: give the sun disc `depthWrite: false` and a renderOrder before the horizon bands (renderOrder 1), so the hills hide a rising or setting sun		player owner recent		coord/HANDOFF.md:3541
 S-38f03f5	ASK	6	owner-ask	ITEMS	open		1	2026-12-15	2026-12-15	ITEMS/GFX	a horse carrying a trade pack (G185 forbids stashing, but a pack saddle could show the crate) — owner decision		player owner recent		coord/HANDOFF.md:3394
 S-420aaa9	P2	6	work	WORLD	open		3	2026-12-15	2026-12-15	COMBAT	colour the player arrows on the map the same		player x3 recent		coord/HANDOFF.md:3495 coord/HANDOFF.md:3497 coord/HANDOFF.md:3499
-S-43f4e69	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	Night: stooks are perfect silhouettes against the harvest moon (sky owner)		player owner recent		coord/HANDOFF.md:3435
-S-49eb269	P2	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: «pine needles» gatherable at an anthill? No — kids would poke it; keep it a sight only		player family recent		coord/HANDOFF.md:3507
+S-43f4e69	P3	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	Night: stooks are perfect silhouettes against the harvest moon (sky owner)		player owner recent		coord/HANDOFF.md:3435
+S-49eb269	P3	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: «pine needles» gatherable at an anthill? No — kids would poke it; keep it a sight only		player family recent		coord/HANDOFF.md:3507
 S-55dff49	P3	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	The generic discovery kit (flag, basket, cone hut, fence bit) of another lane now doubles some places (two benches at lake_view, two log seats): its owner could skip a kit item where placeSpots() has a landmark		player owner recent		coord/HANDOFF.md:3451
 S-56c4594	P3	6	work	WORLD	open		3	2026-12-15	2026-12-15	COMBAT	one shared member-colour palette for all lanes (party list, chat, map arrows)		player x3 recent		coord/HANDOFF.md:3495 coord/HANDOFF.md:3497 coord/HANDOFF.md:3499
 S-5c56d45	P3	6	work	COMBAT	open		1	2026-12-15	2026-12-15	LIVEOPS	COMBAT/WORLD: mountain goats or chamois on the crags (Family-safe wildlife)		player family recent		coord/HANDOFF.md:3487
@@ -1698,6 +1700,7 @@ S-c8fddb8	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	would let every "a
 S-c9e6a4e	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the sound of a tarn — a curlew or a wind over the water at dawn — for the audio lane (existing sounds stay, new must be realistic)		player recent		coord/HANDOFF.md:3665
 S-ce67418	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a headwater rill from each tarn's lip (river system)		player recent		coord/HANDOFF.md:3665
 S-ce8a2eb	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	LEAD: "woods found 1/4" on the Courier card		player recent		coord/HANDOFF.md:3681
+S-d04c0c8	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the same border cells could carry a few fallen leaves / ferns just inside the edge		player recent		coord/HANDOFF.md:3703
 S-d0e2f53	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	H3 peat hags on the flattest moor (mine)		player recent		coord/HANDOFF.md:3669
 S-d1d1c1e	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the same lie field could steer where the W116 tussocks and flowers grow (hollows) and where the bunchgrass thins (crests)		player recent		coord/HANDOFF.md:3644
 S-d56356e	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	next LIVEOPS task to claim from the open-graphics list		player recent		coord/HANDOFF.md:3665
