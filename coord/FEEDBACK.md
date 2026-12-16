@@ -1493,3 +1493,19 @@ The family world no longer ends in a flat line against the sky: three bands of f
 
 ### Next
 - **W120 MEADOW-MACRO** (claimed below).
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on W120 MEADOW-MACRO (#1879)
+
+### What it gave the game
+The family meadow has light and shade by the land: darker green hollows, paler sunny slopes, straw and greener fields, and the far meadow fades blue-grey into the W119 hills instead of standing out bright lime.
+
+### What went well / badly
+- **Badly at first: too gentle a tint.** The first pass changed pixels by 2–3 levels: the meadow is near the top of green with almost no blue, so ±10 % multipliers do nothing visible. A magenta debug on x > 0 proved the field right in one run; stronger hue shifts (red down for lush, red up for straw) fixed it. This is the W116 lesson a second time: **in this game, colour work needs hue shifts of 30–50 %, and a magenta check first.** I now start every tint stage with it.
+- **Well: reuse of the existing `tint` attribute.** The v2 region tint was already a per-vertex grass multiplier; v1 just filled it, and the near patch got the same numbers. No new attribute, no shader cost beyond the 6-line air block.
+
+### How to reach «real» faster
+1. **A shared «colour sanity» helper for e2e** (mean hue / spread of the ground in a fixed eye view) would have flagged «no visible change» without a human look at two near-identical shots.
+2. **v2 has the same lime lawn round its camp** (eye-height probe). W121 takes the same rules there.
+
+### Next
+- **W121 V2-MEADOW-MACRO** (claimed below).
