@@ -1435,3 +1435,20 @@ Seen from any hill, the bare earth, the sand flats and the meadow now meet in so
 2. **A `tf.zoomShot(worldPos, px)` QA helper** that crops and upscales around a world point. Tiny effects (glints, prints, embers) need it every time.
 3. **A shared "open ground near the start" helper for e2e** (`tf.openSpot()`). Every lane re-solves "away from the camp crowd".
 4. **Next (mine): NIGHT-EYES.** Glints blink, wolf-spider eye sparkles in the grass near the lantern, and a "something watches you" pair of dots on the minimap at night (kid-friendly).
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on W118 V1-MAP-WATERS (#1866, W118b #1871)
+
+### What it gave the game
+The family map, its close-up and the round HUD minimap now show what the 3D world has had for a while: the brook from its spring, its ponds, the footpaths from the camp to every village and the lake, and where to cross (a fallen trunk, stepping stones). The map now matches the land the kids walk.
+
+### What went well / badly
+- **Well: one data source.** The map reads the same v1Paths / v1BrooksOf / brookBanks as the 3D layers (one memoised pure module), so the map cannot drift from the world.
+- **Badly at first: the brook was off the map.** The overview frame was built only from the lake, camp and villages; on seed 42 the brook lies SW of all of them. The first shot showed «no brook» though the QA counters said it was drawn. Lesson again: look at the shot, not just the counters.
+- **Collision: two WORLD sessions in one file.** MAP-REAL-21 (another claude3 session) and my W118b both edited client/src/ui/minimap-relief.ts the same afternoon; my chain stopped on the conflict, as designed (FOREIGN CONFLICT). Resolved by hand in 2 minutes, re-ran their e2e (4/4).
+
+### How to reach «real» faster
+1. **WORLD has two sessions now:** when either claims a task, name the exact files in the CLAIM line (both of us did), and check the other's open claims before touching the shared map files (map-v2.ts, minimap-relief.ts).
+2. **Thin probes before claims pay off:** a 5-view player-eye probe of the family world (2 min) showed the next gap: its horizon is a flat line (GFX-HORIZON runs only on v2). W119 takes it.
+
+### Next
+- **W119 V1-HORIZON** (claimed below).
