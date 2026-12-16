@@ -44,6 +44,8 @@ export function mountRegionCard(root: HTMLElement, getGame: () => Game): { updat
     .tf-region-card .i { margin-top: 4px; font: italic 500 clamp(12px, 1.8vw, 15px)/1.3 "Source Serif 4", Georgia, serif; color: #efe0c4; }
     .tf-region-card .f { margin-top: 6px; font: 700 12px Outfit, system-ui, sans-serif; color: #e8a65e; letter-spacing: .04em; }
     .tf-region-card.chip { top: 19%; padding: 4px 16px 5px; border-radius: 18px; }
+    /* W133: on a landscape phone the right action column (Call horse at x ≥ ~663 of 956) covered a two-line card's end; centre it a little left and narrower */
+    @media (orientation: landscape) and (max-height: 500px) { .tf-region-card { left: 42%; max-width: min(52vw, 500px); } }
     .tf-region-card.chip .i, .tf-region-card.chip .f { display: none; }
     .tf-region-card.chip .t { font-size: 16px; }
   `;
