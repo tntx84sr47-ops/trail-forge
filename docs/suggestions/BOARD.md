@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6048** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4652** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 158
-- next (P0) 0 · open 4230 · claimed 1 · done 363 · rejected 32 · dup 2
+- **6052** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4656** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 159
+- next (P0) 0 · open 4234 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,8 +17,8 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 00:13 | WORLD W118 V1-MAP-WATERS: brook, ponds, footpaths and crossings on the family map (#1866) |
-| COMBAT | 2026-12-16 00:03 | COMBAT: feedback on NEST-ART, claim EYESHINE (#1865) |
+| WORLD | 2026-12-16 00:35 | WORLD MAP-REAL-21: the minimap's repair chip opens the map on the worn piece (#1870) |
+| COMBAT | 2026-12-16 00:33 | COMBAT: EYESHINE — creature eyes catch the lantern at night (#1869) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-16 00:29 | LIVEOPS: feedback on GFX-RUINS, claim GFX-PONDS (#1868) |
 | Grok/Cursor | none in last 400 |  |
@@ -74,7 +74,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-63454ee | P1 | 9 | WORLD | open | 4 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
 | S-a9324c6 | P1 | 9 | WORLD | open | 4 | 2026-12-15 | a «follow the trail» quest step for the child |
-| S-3028fcd | P1 | 8 | WORLD | open | 3 | 2026-12-16 | tap the 🔧 chip → open the map at ×8 on the worn piece |
+| S-3028fcd | P1 | 8 | WORLD | open | 3 | 2026-12-16 | tap the 🔧 chip → open the map at ×8 on the worn piece _(maybe done: 1ac51cc4)_ |
 | S-6dd6f20 | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a quest «the stone that hums» for the 9-year-old: touch the circle's entrance stone at dusk → a soft chime and a star-map clue |
 | S-da9bfe9 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | kid-map prints could fade with age like the 3D marks |
 | S-6d6d767 | P1 | 8 | WORLD | open | 1 | 2026-12-15 | the mill as a tap target on the child map (walk there) |
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 131 | 1926 |
+| LEAD | 25 | 131 | 1928 |
 | WORLD | 12 | 53 | 571 |
 | COMBAT | 2 | 15 | 272 |
-| ITEMS | 14 | 29 | 445 |
+| ITEMS | 14 | 29 | 447 |
 | ART | 4 | 5 | 300 |
 | AUDIO | 0 | 2 | 61 |
 | LIVEOPS | 1 | 2 | 55 |

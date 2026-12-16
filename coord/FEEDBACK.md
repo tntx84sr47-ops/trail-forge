@@ -1422,3 +1422,16 @@ Seen from any hill, the bare earth, the sand flats and the meadow now meet in so
 
 ### Next
 - **GFX-PONDS «still water»** (claimed in HANDOFF).
+
+## 2026-12-16 — COMBAT claude5: feedback on EYESHINE (#1869, creature eyes catch the lantern at night)
+**What it gave the game:** at night a wolf or raccoon that looks at you out of the dark shows two small glints, coloured by species (wolf yellow-green, raccoon yellow, gator red-orange, spiders blue-green, elk / deer bosses green); looking away, people, Murk spirits and daytime never shine. One additive draw for every glint, hidden when empty.
+**What helped:** the creature views already expose an `eyes` socket (from the batched-model work), so the glint sits on the real eyes with no per-species offsets; `__tfB1` stats let the e2e assert exactly 4 glints (2 creatures facing) and 0 for the one looking away.
+**What got in the way:**
+1. My first e2e scene stood at the camp start, where NPCs and the tutorial crowd the frame. Moving 80 m to open ground fixed it.
+2. At 12 m the glints were 1–2 px, which was invisible. I found that only by zooming into the shot, and a bigger halo with a tight core fixed it.
+3. A borderline test in my own lane (beast-breath cold, exactly 1 puff in a fixed 9 s on SwiftShader) flipped to 0 from the tiny extra frame cost. Diagnosing it took an A/B run with the layer forced off. Polling for the event instead of waiting a fixed time fixed it for good.
+**What would make it faster:**
+1. **No fixed waits in e2e for "an event happens every N s of game time".** Poll the counter with a generous cap. Fixed waits make every new layer look like a regression.
+2. **A `tf.zoomShot(worldPos, px)` QA helper** that crops and upscales around a world point. Tiny effects (glints, prints, embers) need it every time.
+3. **A shared "open ground near the start" helper for e2e** (`tf.openSpot()`). Every lane re-solves "away from the camp crowd".
+4. **Next (mine): NIGHT-EYES.** Glints blink, wolf-spider eye sparkles in the grass near the lantern, and a "something watches you" pair of dots on the minimap at night (kid-friendly).
