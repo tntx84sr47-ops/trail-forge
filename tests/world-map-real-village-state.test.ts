@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { buildFraction, drawBuildings, mapBuildingsStats, villageAtTap, villageCardText, villageDamaged, villageStateKey } from '../client/src/ui/panels/map-buildings.ts';
+import { buildFraction, drawBuildings, mapBuildingsStats, repairTargets, villageAtTap, villageCardText, villageDamaged, villageStateKey, waitsText } from '../client/src/ui/panels/map-buildings.ts';
 
 function fakeCtx() {
   const ctx: Record<string, unknown> = { fillStyle: '', strokeStyle: '', lineWidth: 1, globalAlpha: 1, lineJoin: '' };
@@ -43,5 +43,20 @@ describe('MAP-REAL-22 village building state on the map', () => {
     drawBuildings(fakeCtx(), list, (x) => x, (z) => z, 1);
     expect(mapBuildingsStats.damaged).toBeGreaterThanOrEqual(1);
     console.log('MAP-REAL-22', list.length, 'buildings', mapBuildingsStats.building, 'in progress', mapBuildingsStats.landmarks, 'landmarks');
+  });
+
+  it('MAP-REAL-23: a building in progress tells what its stage waits for; the 🔧 chip also counts damaged village buildings', () => {
+    expect(waitsText({ wood: 6, stone: 2, food: 0 }, 'waits for', 'has what it needs')).toBe(' · waits for 🪵 6 🪨 2');
+    expect(waitsText({}, 'waits for', 'has what it needs')).toBe(' · has what it needs');
+    expect(villageCardText({ type: 'house', x: 0, z: 0, rot: 0, stage: 'walls', progress: 0.5 }, 'House', W, { wood: 4 })).toBe('House · building 70% · waits for 🪵 4');
+    const st = createGame({ seed: 42, worldV: 2, mapId: 'moontrail' } as never).state;
+    const v = st.villages[0]!;
+    const b = v.buildings.find((q) => q.stage === 'done' && !q.landmark)!;
+    b.hp = b.maxHp * 0.1;
+    st.builds.push({ uid: 'w1', id: 'wall', mat: 'wood', x: b.x + 500, y: 0, z: b.z, rot: 0, hp: 5 } as never);
+    const t = repairTargets(st, { x: b.x + 2, z: b.z }, 180);
+    expect(t[0]).toEqual({ uid: b.id, x: b.x, z: b.z, village: true });
+    expect(t.some((q) => q.uid === 'w1')).toBe(false); // 500 m away: out of the minimap's range
+    expect(repairTargets(st, { x: b.x + 499, z: b.z }, 180)[0]!.uid).toBe('w1');
   });
 });

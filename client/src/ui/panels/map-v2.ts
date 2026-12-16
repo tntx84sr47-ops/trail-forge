@@ -42,7 +42,8 @@ import { v1TreesVersion, v1WoodsSeenAt } from '../../render/world2/v1-countrysid
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
 import { chipTapAt } from '../minimap-relief'; // MAP-REAL-21
 import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuildingsStats, villageAtTap, villageCardText, villageStateKey, type BuildHit, type MapRepairDetail } from './map-buildings';
-import { kitName } from './build-ext'; // MAP-REAL-22: the village building names (read only) // MAP-REAL-15 (-18: the family's builds)
+import { kitName } from './build-ext'; // MAP-REAL-22: the village building names (read only)
+import { projectShortage } from '@shared/villages/sim.ts'; // MAP-REAL-23 // MAP-REAL-15 (-18: the family's builds)
 import { drawHomes, HOME_TINT, homesFor, homesKey, mapHomesStats } from './map-homesteads'; // MAP-REAL-13
 import { drawGlyph, drawLighthouse, drawMangroves, GLYPH, glyphR, lightR, mapPlacesStats, placesFor } from './map-places'; // MAP-REAL-12
 import { crumbTrail, drawCrumbs, recordCrumb } from './map-breadcrumbs'; // W101 (S-2b31e8d)
@@ -1438,6 +1439,11 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   let buildHits: BuildHit[] = [];
   let buildCard: { uid: string; until: number } | null = null;
   let villageCard: { id: string; until: number } | null = null; // MAP-REAL-22
+  /** MAP-REAL-23: what the village's current build stage still waits for (null when this building is not its project). */
+  const villageShort = (st: Game['state'], id: string): Partial<Record<string, number>> | null => {
+    const v = st.villages.find((q) => q.project?.buildingId === id);
+    return v ? projectShortage(v) : null;
+  };
   /** MAP-REAL-18: an adult's tap on one of the family's pieces on the close-up → its card for 4 s (no walk). */
   function buildTapCard(e: PointerEvent, g: Game): boolean {
     const r = canvas.getBoundingClientRect();
@@ -1467,7 +1473,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (!b && !vb) return;
     const text = b
       ? buildCardText(b, tr, L('нужен ремонт', 'needs repair'), st.player.position, L('м', 'm')) // MAP-REAL-19: + how far, which way
-      : villageCardText(vb!, kitName(vb!.type), { level: L('ур.', 'level'), building: L('строится', 'building'), repair: L('нужен ремонт', 'needs repair'), kept: L('хранит мир', 'kept by the world') });
+      : villageCardText(vb!, kitName(vb!.type), { level: L('ур.', 'level'), building: L('строится', 'building'), repair: L('нужен ремонт', 'needs repair'), kept: L('хранит мир', 'kept by the world'), waits: L('ждёт', 'waits for'), ready: L('всё есть', 'has what it needs') }, villageShort(st, vb!.id)); // MAP-REAL-23: + what the stage waits for
     const at = b ?? vb!;
     ctx.save();
     ctx.font = `700 ${Math.max(12, Math.round(side / 34))}px system-ui`;
@@ -1940,7 +1946,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     zoom = 8;
     const half = w ? closeViewFor(w).half : closeViewV1(g).half; // the home window's size for this world (sets closeView)
     closePan = { cx: d.x, cz: d.z, half };
-    buildCard = { uid: d.uid, until: performance.now() + 6000 };
+    if (d.village) villageCard = { id: d.uid, until: performance.now() + 6000 }; // MAP-REAL-23: a damaged village building
+    else buildCard = { uid: d.uid, until: performance.now() + 6000 };
     canvas.dataset.repairOpen = d.uid;
     syncZoomBtn();
     draw();

@@ -15,7 +15,7 @@ import { v1TreesVersion, v1WoodsSeenAt } from '../render/world2/v1-countryside-e
 import { drawFarm, farmFor, mapFieldsStats } from './panels/map-fields'; // MAP-REAL-11
 import { drawHomes, homesFor, mapHomesStats } from './panels/map-homesteads'; // MAP-REAL-13
 import { drawLightStar, drawMangroves, mapPlacesStats, placesFor } from './panels/map-places'; // MAP-REAL-12
-import { drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuilds, nearestWorn, wornBuilds, type MapRepairDetail } from './panels/map-buildings'; // MAP-REAL-20 (-21: chip tap)
+import { drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuilds, repairTargets, type MapRepairDetail } from './panels/map-buildings'; // MAP-REAL-20 (-21: chip tap)
 import { drawV1WatersMini } from './panels/map-v1-waters'; // W118b
 
 const HALF = 320; // m: minimap range (180) + rebuild drift (100) + margin
@@ -262,7 +262,7 @@ function drawCamp(ctx: CanvasRenderingContext2D, st: Game['state'], range: numbe
 /** MAP-REAL-20: «🔧 N» at the foot of the disc while pieces within sight of the minimap need repair. */
 function drawRepairChip(ctx: CanvasRenderingContext2D, st: Game['state'], w: number, range: number): void {
   const p = st.player.position;
-  const n = wornBuilds(st.builds ?? []).filter((b) => Math.hypot(b.x - p.x, b.z - p.z) <= range).length;
+  const n = repairTargets(st, p, range).length; // MAP-REAL-23: + damaged village buildings (help the village)
   ctx.canvas.dataset.repair = String(n);
   miniReliefStats.chip = [0, 0, 0, 0];
   if (!n) return;
@@ -311,10 +311,10 @@ export function chipTapAt(clientX: number, clientY: number): MapRepairDetail | n
   const pad = 8 * sx; // CSS px of slack round a small chip
   if (px < x0 - pad || px > x1 + pad || py < y0 - pad || py > y1 + pad) return null;
   const st = chipState;
-  const b = st ? nearestWorn(st.builds ?? [], st.player.position, chipRange) : null;
-  if (!b) return null;
+  const t = st ? repairTargets(st, st.player.position, chipRange)[0] : undefined;
+  if (!t) return null;
   miniReliefStats.chipTaps++;
-  return { uid: b.uid, x: b.x, z: b.z };
+  return t;
 }
 function hookChipTap(cv: HTMLCanvasElement, range: number): void {
   chipRange = range;
