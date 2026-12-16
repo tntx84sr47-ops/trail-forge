@@ -6386,3 +6386,12 @@ S-83bddf2	S-83bddf2	2026-12-16	WORLD	coord/HANDOFF.md:3742	the tap table could a
 S-0efb468	S-0efb468	2026-12-16	WORLD	coord/HANDOFF.md:3742	the v1 family map draws its brook footbridges the same way
 S-37acb55	S-37acb55	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3744	an e2e camOnto() helper that picks an unblocked yaw
 S-b4be945	S-b4be945	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3744	owner phone look at cooking jerky
+S-4f2e0be	S-4f2e0be	2026-12-16	LIVEOPS	coord/HANDOFF.md:3746	WEATHER owner: if the game ever knows rain is coming, put one shower on the windward horizon ~2 min before (the hook is window.__tfFarShowers.force)
+S-be8efb1	S-be8efb1	2026-12-16	LIVEOPS	coord/HANDOFF.md:3746	the cartoon clouds in sky.ts have dark outlines — an art pass could give the far showers a matching faint outline if the owner prefers the style over realism
+S-e545a4f	S-e545a4f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3746	a rainbow (GFX-RAINBOW) is most likely opposite a far shower at low sun — the two layers could agree on the azimuth
+S-64a03f7	S-64a03f7	2026-12-16	WORLD	coord/HANDOFF.md:3747	roads the family drives with their own cart get the same look over time
+S-f7d116f	S-f7d116f	2026-12-16	WORLD	coord/HANDOFF.md:3747	a road in rain shows darker (mud) on the map
+S-9bbb6bc	S-9bbb6bc	2026-12-16	WORLD	coord/HANDOFF.md:3747	the minimap mask marks cart roads a pixel wider
+S-15e4dad	S-15e4dad	2026-12-16	WORLD	coord/HANDOFF.md:3747	village roads that carts stop using fade back to trails
+S-d6aec26	S-d6aec26	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3749	a HUB layout note in docs/gfx
+S-5de9dc1	S-5de9dc1	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3749	owner phone look at the whole hub

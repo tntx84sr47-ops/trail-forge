@@ -94,6 +94,7 @@ S-021b950	P1	8	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a tap on the brook/
 S-3028fcd	P1	8	work	WORLD	open		3	2026-12-16	2026-12-16	WORLD	tap the 🔧 chip → open the map at ×8 on the worn piece	1ac51cc49 WORLD MAP-REAL-21: the minimap's repair chip opens the map on the worn piece (#1	player phone x3 recent		coord/HANDOFF.md:3598 coord/HANDOFF.md:3599 coord/HANDOFF.md:3600
 S-327fa86	P1	8	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	the kid lair label could show the calmer's colour dot		player family x3 recent		coord/HANDOFF.md:3593 coord/HANDOFF.md:3594 coord/HANDOFF.md:3595
 S-39afefc	P1	8	work	LEAD	open		5	2026-12-16	2026-12-16	COMBAT	an owl on a post at night, head turning to the hero		player x5 recent		coord/HANDOFF.md:3659 coord/HANDOFF.md:3660 coord/HANDOFF.md:3661 coord/HANDOFF.md:3662 coord/HANDOFF.md:3663
+S-5de9dc1	ASK	8	owner-ask	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	owner phone look at the whole hub		player phone owner recent		coord/HANDOFF.md:3749
 S-5f9e1c6	ASK	8	owner-ask	LEAD	open		3	2026-12-16	2026-12-16	ITEMS/GFX	3 claim on walk-up by tapping your crate (owner decision)		player owner x3 recent		coord/HANDOFF.md:3738 coord/HANDOFF.md:3739 coord/HANDOFF.md:3740
 S-6aeba5a	P1	8	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	a bridge under a storm or damaged by a flood (Hardcore) shows a red ring like worn pieces		player bug/save x2 recent		coord/HANDOFF.md:3734 coord/HANDOFF.md:3735
 S-6dd6f20	P1	8	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	a quest «the stone that hums» for the 9-year-old: touch the circle's entrance stone at dusk → a soft chime and a star-map clue		player family phone recent		coord/HANDOFF.md:3625
@@ -508,12 +509,14 @@ S-3dcae21	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the kid can sit on 
 S-4044737	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a «?» tap could set a waypoint to that wood |		player phone recent		coord/HANDOFF.md:3679
 S-47b6391	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a tiny trade journal per village (arrived / late) for the 9-year-old		player family recent		coord/HANDOFF.md:3719
 S-4d089e5	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the child hides behind the trunk when the player comes close (peek-a-boo for the toddler)		player family recent		coord/HANDOFF.md:3724
+S-4f2e0be	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WEATHER owner: if the game ever knows rain is coming, put one shower on the windward horizon ~2 min before (the hook is window.__tfFarShowers.force)		player owner recent		coord/HANDOFF.md:3746
 S-55607e0	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	kids could find a carved spiral on one stone of each circle		player family recent		coord/HANDOFF.md:3625
 S-55e1919	P2	6	work	WORLD	open		3	2026-12-16	2026-12-16	WORLD	carts avoid a ford in a storm (take the bridge road if one exists)		player x3 recent		coord/HANDOFF.md:3726 coord/HANDOFF.md:3727 coord/HANDOFF.md:3728
 S-56f8757	P2	6	work	ITEMS	open		3	2026-12-16	2026-12-16	ITEMS/GFX	3 a RU/EN grade-look legend in the item card (ITEMS UI)		player x3 recent		coord/HANDOFF.md:3731 coord/HANDOFF.md:3732 coord/HANDOFF.md:3733
 S-5adbe60	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the plaque card on tap tells one line of the wood's story (data/story)		player phone recent		coord/HANDOFF.md:3716
 S-6401065	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	a lit torch/campfire as extra light sources (not just the camera lantern)		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-642f529	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the kid map frames the nearest «?» wood so 3 of 4 are not off-screen		player family recent		coord/HANDOFF.md:3679
+S-64a03f7	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	roads the family drives with their own cart get the same look over time		player family recent		coord/HANDOFF.md:3747
 S-652356f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: v1 paths could lead past the stone circle (a «walk to the old stones» for the kids)		player family recent		coord/HANDOFF.md:3645
 S-6a4f2ae	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a cart tap card shows the ETA in road metres		player phone recent		coord/HANDOFF.md:3714
 S-6cb6469	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	map: mark migration as a seasonal 'event' in the Iva journal for the kids		player family recent		coord/HANDOFF.md:3721
@@ -538,11 +541,12 @@ S-a473e2c	P2	6	work	WORLD	open		3	2026-12-16	2026-12-16	WORLD	a ferry wait with 
 S-a9f4ecd	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the far-impostor check on a real iPhone stays open (W124) |		player phone recent		coord/HANDOFF.md:3666
 S-ac2172c	P2	6	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	GFX-FAMILY-LAND is complete — next LIVEOPS task GFX-TARNS (mountain tarns in the v2 high hollows)	d6bc14717 LIVEOPS: GFX-TARNS T1 mountain tarns in the high hollows of the v2 world (#1894)	player family recent		coord/HANDOFF.md:3656
 S-ae84ca8	P2	6	work	ART	open		3	2026-12-16	2026-12-16	ITEMS/GFX	4 GFX-28 your goods wait at the hub (claimed next)	2c5f1c7f0 GFX-28: your goods wait at the hub (#1970)	player x3 recent		coord/HANDOFF.md:3731 coord/HANDOFF.md:3732 coord/HANDOFF.md:3733
-S-aebe1f5	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	QUESTS: «light the beacon» — the family carries a torch up at dusk and the beacon lights for that night (beaconLit + a per-world override)		player family recent		coord/HANDOFF.md:3621
-S-b047e49	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the kid NPC sits on the log beside the visitor		player family recent		coord/HANDOFF.md:3716
+S-aebe1f5	P3	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	QUESTS: «light the beacon» — the family carries a torch up at dusk and the beacon lights for that night (beaconLit + a per-world override)		player family recent		coord/HANDOFF.md:3621
+S-b047e49	P3	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the kid NPC sits on the log beside the visitor		player family recent		coord/HANDOFF.md:3716
 S-b6fa93c	P3	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	MAP-REAL (map lane): draw the brook and its ponds on the family map (v1BrooksOf(state) is pure and shared)		player family recent		coord/HANDOFF.md:3581
 S-ba10c31	P3	6	work	LEAD	open		3	2026-12-16	2026-12-16	ITEMS/GFX	3 wire or retire g6 marketPlan (LEAD)		player x3 recent		coord/HANDOFF.md:3724 coord/HANDOFF.md:3725 coord/HANDOFF.md:3726
 S-bd603a3	P3	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	moths bump the hero's lantern glass (a tiny tick, same rule)		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
+S-be8efb1	P3	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the cartoon clouds in sky.ts have dark outlines — an art pass could give the far showers a matching faint outline if the owner prefers the style over realism		player owner recent		coord/HANDOFF.md:3746
 S-bfb3c74	P3	6	work	ART	open		3	2026-12-16	2026-12-16	ITEMS/GFX	4 GFX-29 what cooks on the fire (claimed next)	b11aa4459 GFX-29 what cooks on the fire (#1975)	player x3 recent		coord/HANDOFF.md:3738 coord/HANDOFF.md:3739 coord/HANDOFF.md:3740
 S-c54195a	P3	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a wood's name could pop up in the HUD the first time the family walks into it ("You enter the Oak Wood")		player family recent		coord/HANDOFF.md:3670
 S-c9966d2	P3	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the child picks a flower from the glade ring on the way home		player family recent		coord/HANDOFF.md:3723
@@ -1667,6 +1671,7 @@ S-110773b	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the near grass blad
 S-111e494	P3	4	work	AUDIO	open		1	2026-12-16	2026-12-16	WORLD	frogs croaking at dusk on the wet meadow (realistic recorded sound; Grok audio lane)		player recent		coord/HANDOFF.md:3620
 S-11c3db7	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	two visitors' children play tag when both are at a glade		player recent		coord/HANDOFF.md:3724
 S-14b7f5f	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	alders/willows as real species in gfx/tree-art (ChatGPT lane) — the scrub is a stand-in		player recent		coord/HANDOFF.md:3610
+S-15e4dad	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	village roads that carts stop using fade back to trails		player recent		coord/HANDOFF.md:3747
 S-1757b9c	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	COMBAT	webs could also hang vertically between two bushes		player recent		coord/HANDOFF.md:3616
 S-1d59ae0	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	v1 far hills could carry a few far-tree specks on the nearest band		player recent		coord/HANDOFF.md:3639
 S-1e8859b	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	cattle / horses graze the wet meadow first (pasture AI reads valleyAt)		player recent		coord/HANDOFF.md:3620
@@ -1731,6 +1736,7 @@ S-8ae1f5a	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	tie the leaf mix 
 S-8b6389c	P3	4	work	COMBAT	open		1	2026-12-16	2026-12-16	WORLD	COMBAT: raid damage would then show on the map at once		player recent		coord/HANDOFF.md:3653
 S-94c6ace	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a wayfarer (W107) stops to read a fingerpost		player recent		coord/HANDOFF.md:3696
 S-9b38adf	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	T3: dawn mist on the tarns (GFX-MIST could take them as water bodies — a 1-line env addition, mine)		player recent		coord/HANDOFF.md:3664
+S-9bbb6bc	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the minimap mask marks cart roads a pixel wider		player recent		coord/HANDOFF.md:3747
 S-9c0e9d1	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	one shared ground-object registry for all lanes |		player recent		coord/HANDOFF.md:3657
 S-9ed993f	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the story stream (v2-like sites) could join the same map layer		player recent		coord/HANDOFF.md:3627
 S-9fb833e	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	ITEMS/GFX	4 GFX-25 the workshop yard shows the job (claimed next)	b17afe73c GFX-25: the workshop yard shows the job (#1951)	player recent		coord/HANDOFF.md:3709
@@ -1767,6 +1773,7 @@ S-da3dd19	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	1 a __tf.passTi
 S-db911b6	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	tree-colliders for the bank birches (now walk-through like the reeds) once woodcraft can chop non-forest trees		player recent		coord/HANDOFF.md:3610
 S-e28de8d	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the round minimap could take the same waters into its own base (map-v1 minimap draw)		player recent		coord/HANDOFF.md:3627
 S-e464270	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a thin worn-grass rim along bare patches (grass thins, not a line)		player recent		coord/HANDOFF.md:3623
+S-e545a4f	P3	4	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	a rainbow (GFX-RAINBOW) is most likely opposite a far shower at low sun — the two layers could agree on the azimuth		player recent		coord/HANDOFF.md:3746
 S-e65c016	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	count damaged village buildings in the 🔧 chip as «help the village»		player recent		coord/HANDOFF.md:3653
 S-ed30215	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	mown strips near villages (haymaking) could take the straw tint		player recent		coord/HANDOFF.md:3644
 S-ee64157	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the same tile field could carry the W110 desire lines beyond ±192 m		player recent		coord/HANDOFF.md:3698
@@ -1775,6 +1782,7 @@ S-f2bff54	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a faint t
 S-f3e811c	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v1 map / minimap relief could read the same splat so the map patches match the ground		player recent		coord/HANDOFF.md:3623
 S-f6a78ac	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	murmuration over marsh/reed cells when the v2 marsh is near		player recent		coord/HANDOFF.md:3721
 S-f758130	P3	4	work	ART	open		1	2026-12-16	2026-12-16	ITEMS/GFX	4 GFX-26 the exchange hub shows what is for sale (claimed next)	f871bd25c GFX-26: the exchange hub shows what is for sale (#1958)	player recent		coord/HANDOFF.md:3717
+S-f7d116f	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a road in rain shows darker (mud) on the map		player recent		coord/HANDOFF.md:3747
 S-f9be73f	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	weather: the haycocks darken after rain (wetness-model has the signal)		player recent		coord/HANDOFF.md:3615
 S-fa78b17	P3	4	work	ART	open		1	2026-12-16	2026-12-16	ITEMS/GFX	3 a slimmer or higher default pack (LEAD / art)		player recent		coord/HANDOFF.md:3709
 S-00ed59f	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	a `mapSymbol` registry so other lanes add a sign + legend label without touching map-v2.ts		player recent		coord/HANDOFF.md:3462
@@ -4084,6 +4092,7 @@ S-866d754	P3	0	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	2 an A/B shot h
 S-b4be945	ASK	0	owner-ask	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	owner phone look at cooking jerky		player phone owner terse recent		coord/HANDOFF.md:3744
 S-c10f1e7	P3	0	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	1 a probe spec helper (bbox dump + N camera angles) in tests/e2e/helpers		process recent		coord/HANDOFF.md:3709
 S-c82016e	P3	0	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	3 a grown-village e2e fixture (WORLD)		process recent		coord/HANDOFF.md:3717
+S-d6aec26	P3	0	work	ART	open		1	2026-12-16	2026-12-16	ITEMS/GFX	a HUB layout note in docs/gfx		process recent		coord/HANDOFF.md:3749
 S-1df4b28	P3	0	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	A «?story=0» e2e flag would keep cutscenes out of graphics shots		process recent		coord/HANDOFF.md:3451
 S-25768a1	P3	0	work	ART	open		1	2026-12-15	2026-12-15	ITEMS/GFX	1 a «what already exists» list of visual systems in coord/README		process recent		coord/HANDOFF.md:3502
 S-29d3f71	P3	0	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	1) a vitest per-test time budget warning (e.g. reporter flag at > 10 s) in check:fast so slow tests are caught before CI		process recent		coord/HANDOFF.md:3530
