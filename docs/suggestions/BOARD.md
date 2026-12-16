@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-15 20:59 | WORLD W112 V1-BROOK: a real brook on the family v1 world (#1837) |
 | COMBAT | 2026-12-15 19:57 | COMBAT: feedback on FIGHT-SITES-KID, claim DOOR-LIFE (#1828) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-15 21:07 | LIVEOPS GFX-RIVERWORKS R3: fish weirs on the rivers (#1839) |
+| LIVEOPS | 2026-12-15 21:11 | LIVEOPS: feedback on GFX-RIVERWORKS, claim GFX-SHIELINGS (#1840) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
