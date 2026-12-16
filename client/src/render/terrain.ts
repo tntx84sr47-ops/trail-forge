@@ -21,6 +21,7 @@ import { wantExtraTerrainNormals } from './terrain-normals.ts';
 import { v1PathField } from './world2/v1-paths-field'; // W106 V1-FOOTPATHS
 import { PATH_FIELD } from './world2/v1-paths-bake'; // W115 the brook bed's edge
 import { applyWetMeadow } from './world2/v1-brook-valley'; // W116
+import { SPLAT_EDGE, splatBandNoise } from './world2/splat-edge'; // W117
 import { desireTexture } from './world2/desire-lines'; // W110 DESIRE-LINES
 import { DESIRE } from '@shared/world/desire-lines.ts';
 import { applyTrodden } from './world2/trodden'; // W111 TRODDEN-GROUND
@@ -67,15 +68,21 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
     const slope = Math.min(1, Math.abs(n) * 0.18);
     const lakeD = Math.hypot(x - lake.x, z - lake.z);
     // Grass-first meadow; sand only on lake shore / beach fringe (not whole map).
-    let grass = y > 5.0 && y < 16 ? 0.92 : y >= 16 ? 0.18 : 0.35;
-    let dirt = y >= 12 && y < 18 ? 0.26 : 0.07;
-    let rock = slope > 0.4 || y > 17 ? 0.72 : 0.03;
+    // W117 SPLAT-EDGES: the height bands blend over ~1.2 m (were hard steps at the grid vertices, so every border ran
+    // along the triangle edges as a staircase); the band centres are where they were
+    const sm = (a: number, b: number, v: number): number => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+    // …and the upland bands wander up and down by up to ±bandM (smooth noise), so their borders bend instead of tracing contours
+    const yb = y + splatBandNoise(x, z) * SPLAT_EDGE.bandM;
+    const yl = y + splatBandNoise(x + 31.7, z - 17.3) * SPLAT_EDGE.lowBandM; // the low sandy flats: smaller, the ground is flat there
+    let grass = 0.35 + 0.57 * sm(4.6, 5.4, yl) - 0.74 * sm(15.4, 16.6, yb);
+    let dirt = 0.07 + 0.19 * sm(11.4, 12.6, yb) * (1 - sm(17.4, 18.6, yb));
+    let rock = 0.03 + 0.69 * Math.max(sm(0.34, 0.46, slope), sm(16.4, 17.6, yb));
     let sand = 0.02;
-    if (lakeD < 108 && y < 5.9) {
+    if (lakeD < 108 && y < 6.2) {
       const shore = Math.exp(-Math.max(0, lakeD - 86) * 0.14);
-      sand = Math.max(sand, 0.85 * shore);
+      sand = Math.max(sand, 0.85 * shore * (1 - sm(5.6, 6.2, y)));
     }
-    if (y < 5.05) sand = Math.max(sand, 0.55);
+    sand = Math.max(sand, 0.55 * (1 - sm(4.8, 5.3, yl)));
     if (florida && lakeD > 120 && y < 6.5) sand = Math.max(sand, 0.22);
     grass = Math.max(0.05, grass - sand * 0.82);
     // Soft footpaths near camp → lake (worn grass → dirt), not whole meadow dirt
@@ -290,6 +297,16 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         float dW = vSplat.g * (1.0 - steep);
         float rW = max(vSplat.b, steep);
         float sW = clamp(1.0 - (vSplat.r + vSplat.g + vSplat.b), 0.0, 1.0) * (1.0 - steep);
+        // W117 SPLAT-EDGES: patch borders wander (two noise octaves, strongest where two layers meet), so grass, bare earth
+        // and sand meet in ragged natural edges instead of the terrain grid's straight runs
+        {
+          float bn = (tfNoise(wp * 0.23) - 0.5) * 0.75 + (tfNoise(wp * 0.9 + 3.7) - 0.5) * 0.4 + (tfNoise(wp * 3.1 + 9.2) - 0.5) * 0.15;
+          float kG = 4.0 * gW * (1.0 - gW);
+          gW = clamp(gW + bn * ${SPLAT_EDGE.warp.toFixed(2)} * kG, 0.0, 1.0);
+          dW = clamp(dW - bn * ${SPLAT_EDGE.warp.toFixed(2)} * 4.0 * dW * (1.0 - dW), 0.0, 1.0);
+          float sn = (tfNoise(wp * 0.31 + 17.0) - 0.5) * 0.8 + (tfNoise(wp * 1.4 + 5.0) - 0.5) * 0.3;
+          sW = clamp(sW + sn * ${SPLAT_EDGE.warp.toFixed(2)} * 4.0 * sW * (1.0 - sW), 0.0, 1.0);
+        }
 
         float pd = 1e4;
         for (int i = 0; i < TF_PATHS; i++) pd = min(pd, tfSegDist(wp, uPath[i]));
