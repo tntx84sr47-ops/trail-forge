@@ -1931,3 +1931,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Keep the day-scan as a script** (`scripts/golden-window.mts`, prints tier + needed buildings per day) so the next lane that changes the economy can re-centre the Golden Scene in one minute instead of guessing.
 2. **The village economy needs a "pace" dial for tests**: one exported constant set for trade speed would let economy-sensitive goldens stay put while realism stages tune carts.
 3. **Next (mine, map/realism):** fords and bridges as named stops on a cart's road (the card says «at the ford»), and the HUD minimap shows the nearest cart with its ETA.
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): feedback on W141 V1-GIANT-PLAQUE (a kind-and-age plaque by each old giant)
+**What went well:** the W135 sign kit (canvas atlas, one row per board, RU/EN repaint in onBeforeRender) took a third kind of post, two legs with centred boards and no tip, in ~40 lines and no new draw calls. The pure placement sits next to the glade (v1-giant-glade.ts), so a 2-test unit file checks the side, the facing and the ages without three.js. Built, shot in EN and RU and green in under an hour.
+**What slowed us / what we learned:** (1) the atlas row is 8:1 but a board is ~4.5:1, so the letters are drawn about 1.7× taller than they are wide. It reads fine on carved wood, but a per-row aspect (the row's px width = board length / height) would make every sign crisper. (2) The plaque must stand on the side away from the log, or the W138 visitor's walk to the seat runs through it. A tiny "keep clear of the visitor's path" assert in the unit test caught that design question early.
+**Proposals to reach the goal faster:**
+1. **One shared sign atlas per world** (trail signs, fingerposts, plaques, later village names) with the row aspect taken from the board: one texture and one repaint, sharper text.
+2. **A "walk-by" e2e helper** (camera where a walker comes in along a trail, eyes at 1.5 m) shared by the v1 woods specs. W135, W136, W140 and W141 each wrote their own.
+3. **Next (mine, NPC realism):** families visit the old giants: some W138 wood visitors bring a child, who follows along the trail, stands beside the parent at the giant and sits next to them on the log.
