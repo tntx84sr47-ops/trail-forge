@@ -2,7 +2,7 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6236** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **6239** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4768** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 87
 - next (P0) 0 · open 4346 · claimed 1 · done 363 · rejected 32 · dup 2
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 12:24 | WORLD MAP-REAL-24: living map — caravans and village people (#1926) |
+| WORLD | 2026-12-16 12:48 | WORLD W134 V1-WOOD-TRAILS: trodden trails into the family woods (3D and map) (#1927) |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 06:10 | LIVEOPS: GFX-HEATHER H2 the muirburn mosaic (#1908) |

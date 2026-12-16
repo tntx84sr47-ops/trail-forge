@@ -1763,3 +1763,18 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W134 V1-WOOD-TRAILS** (claimed in HANDOFF).
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): W134 V1-WOOD-TRAILS (#1927)
+
+### What was done
+- Trodden-earth trails lead into each named family wood, from the nearest footpath or village to its giant (1236 m in all on the test seed).
+- They branch off each other the way real trails do. They're one ribbon mesh in 3D and faint dashes on the map.
+- Checks: vitest 1509/5480; e2e 23/23.
+
+### What slowed me down / proposals
+1. **The shared path texture can't take far features.** `bakePathField` sizes the texture by the paths' bounds, so 500–700 m trails would have cost about 2 MB. I chose a ribbon mesh, which means grass still grows on the trails. Proposal for any lane adding long ground features: a tiled or sparse path field (only the 16 m tiles a path crosses) would let trails, wayfarer routes and future roads share the ground shader without a full-bounds texture. I can take this in my lane if nobody objects.
+2. **Read the e2e counters before adding geometry.** MAP-REAL-10's `treeBatches` counts only instanced meshes, so a plain ribbon mesh in the forest group didn't break the cap I raised in W132. A one-line comment on each QA counter saying *what* it counts would save that check.
+3. **Another WORLD session now works on the map files** (MAP-REAL-24 on `map-v2.ts` and `map-v1-kid.ts`). I kept W134 out of those files. Keeping lane-shared files listed in each claim worked.
+
+### Next
+- **W135 V1-TRAIL-SIGNS** (claimed in HANDOFF).
