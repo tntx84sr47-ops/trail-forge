@@ -40,6 +40,7 @@ import { BreathFx } from './breath-fx'; // BEAST-BREATH
 import { creatureShadows } from './creature-shadows'; // CREATURE-SHADOWS
 import { eyeshineLayer } from './eyeshine'; // EYESHINE
 import { nightLife } from './night-life'; // NIGHT-LIFE
+import { duskBats } from './dusk-bats'; // DUSK-BATS
 import { muzzleOf } from '@shared/combat/beast-breath.ts';
 import { KickBudget, RUN_KICK, runKickOf } from '@shared/combat/surface-kick.ts';
 /** S-eb13f78: quiet — a light shaft on grass, not a footstep. */
@@ -93,6 +94,7 @@ export class MobRender {
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     creatureShadows.attach(scene, heightAt); // CREATURE-SHADOWS
     eyeshineLayer.attach(scene, heightAt); // EYESHINE
+    duskBats.attach(scene); // DUSK-BATS
     this.heightAt = heightAt;
     this.root.name = 'b1-mobs';
     scene.add(this.root);
