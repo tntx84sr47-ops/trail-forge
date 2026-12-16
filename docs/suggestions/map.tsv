@@ -1551,6 +1551,7 @@ S-110773b	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the near grass blad
 S-111e494	P3	4	work	AUDIO	open		1	2026-12-16	2026-12-16	WORLD	frogs croaking at dusk on the wet meadow (realistic recorded sound; Grok audio lane)		player recent		coord/HANDOFF.md:3620
 S-14b7f5f	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	alders/willows as real species in gfx/tree-art (ChatGPT lane) — the scrub is a stand-in		player recent		coord/HANDOFF.md:3610
 S-1757b9c	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	COMBAT	webs could also hang vertically between two bushes		player recent		coord/HANDOFF.md:3616
+S-1d59ae0	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	v1 far hills could carry a few far-tree specks on the nearest band		player recent		coord/HANDOFF.md:3639
 S-1e8859b	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	cattle / horses graze the wet meadow first (pasture AI reads valleyAt)		player recent		coord/HANDOFF.md:3620
 S-29f99d7	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	v2 map could reuse the dashed-path style for its trails		player recent		coord/HANDOFF.md:3627
 S-2a2d6de	P3	4	work	COMBAT	open		1	2026-12-16	2026-12-16	COMBAT	the Murk haze could thicken at nests in fog (mistOpacity)		player recent		coord/HANDOFF.md:3616
@@ -1566,6 +1567,7 @@ S-4ef4ad3	P3	4	work	Grok	open		1	2026-12-16	2026-12-16	LIVEOPS	Grok audio: a sof
 S-50fd42a	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: a «peat» fuel item gathered at the cuttings (burns longer than wood)		player recent		coord/HANDOFF.md:3609
 S-517f038	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «hay» gathered at the cocks to feed the horses (horse-care exists)		player recent		coord/HANDOFF.md:3615
 S-594c16c	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	cycle through worn pieces on repeated chip taps		player recent		coord/HANDOFF.md:3636
+S-5a68ca4	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS: a greener tint for the nearest band in v1 (meadow country) would tie it to the lime grass		player recent		coord/HANDOFF.md:3639
 S-5cb8df2	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the map could mark found monuments in the explorer's journal		player recent		coord/HANDOFF.md:3625
 S-64b3097	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	map lane: the brook on the map, brown in spate		player recent		coord/HANDOFF.md:3603
 S-64e2d39	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	bank birches on the v1 map's woods layer		player recent		coord/HANDOFF.md:3610
@@ -1585,6 +1587,7 @@ S-acb9cdc	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	S2/S3 next: peat 
 S-b0935f6	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v2 minimap could use the same line drawing instead of per-pixel masks for crisper trails		player recent		coord/HANDOFF.md:3632
 S-b1d50cb	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the same wet-meadow field for the v1 lake shore flats		player recent		coord/HANDOFF.md:3620
 S-b6447bb	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	H3 next: hay-drying racks at the meadow edge, a scythe and a rake left leaning		player recent		coord/HANDOFF.md:3615
+S-b6e4035	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v1 map could print «hills» toward the high side		player recent		coord/HANDOFF.md:3639
 S-bd09c20	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	ITEMS: give items-i10 a longer timeout or split it (it reddens full runs under load)		player recent		coord/HANDOFF.md:3603
 S-d9d756c	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	Undergrowth: skip tall grass tufts inside the mown swaths (a rectangle mask)		player recent		coord/HANDOFF.md:3615
 S-db911b6	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	tree-colliders for the bank birches (now walk-through like the reeds) once woodcraft can chop non-forest trees		player recent		coord/HANDOFF.md:3610
