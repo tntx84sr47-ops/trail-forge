@@ -236,6 +236,7 @@ S-c1ded7d	P2	7	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	MAP-REAL: draw v1P
 S-c71fcbc	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	v1 molehill density (≈1 run per 400 m²) could be thinned near paths if the owner finds it busy		player owner x2 recent		coord/HANDOFF.md:3654 coord/HANDOFF.md:3655
 S-cb9c204	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	LEAD: «Call horse» and other right-column buttons could share one safe-area rule cards can read (a CSS var for the right column's width)		player family x2 recent		coord/HANDOFF.md:3688 coord/HANDOFF.md:3689
 S-e6e0ef7	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	explorer: find each ruin (a «memory» page on its story — who lived there)		player phone x2 recent		coord/HANDOFF.md:3632 coord/HANDOFF.md:3633
+S-fcea447	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	wayfarers could walk to the giants on a family outing (shared would need the woods: a seed-only grove plan exists, v1WoodsPlan)		player family x2 recent		coord/HANDOFF.md:3692 coord/HANDOFF.md:3693
 S-07aed6e	P2	7	work	COMBAT	open		2	2026-12-15	2026-12-15	COMBAT	the child could get a calm sound cue (existing sounds) at the territory edge		player family x2 recent		coord/HANDOFF.md:3550 coord/HANDOFF.md:3551
 S-24b356e	P2	7	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	the kid card uses a big ✓ and an emoji instead of text		player family x2 recent		coord/HANDOFF.md:3489 coord/HANDOFF.md:3490
 S-2b4489a	P2	7	work	WORLD	open		2	2026-12-15	2026-12-15	WORLD	the v1 family map could show the walkers as tiny dots (window.__tfTravel.poses)		player family x2 recent		coord/HANDOFF.md:3575 coord/HANDOFF.md:3576
@@ -516,7 +517,6 @@ S-e206016	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	the toddler could
 S-e70498b	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the map screen could shade the burnt strips (map owner; stripsAround is pure)		player owner recent		coord/HANDOFF.md:3674
 S-f2d8739	P2	6	work	ITEMS	open		3	2026-12-16	2026-12-16	WORLD	ITEMS: the chip could turn green when you carry enough material to fix all		player x3 recent		coord/HANDOFF.md:3598 coord/HANDOFF.md:3599 coord/HANDOFF.md:3600
 S-f85d8f8	P2	6	work	COMBAT	open		3	2026-12-16	2026-12-16	COMBAT	put arena records on the wire (LEAD/COMBAT) so guests see the same card		player x3 recent		coord/HANDOFF.md:3593 coord/HANDOFF.md:3594 coord/HANDOFF.md:3595
-S-fcea447	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	wayfarers could walk to the giants on a family outing (shared would need the woods: a seed-only grove plan exists, v1WoodsPlan)		player family recent		coord/HANDOFF.md:3692
 S-ffe2a54	P2	6	work	AUDIO	open		1	2026-12-16	2026-12-16	WORLD	a real recorded brook murmur, louder in spate (owner rule: realistic new sounds only)		player owner recent		coord/HANDOFF.md:3603
 S-051a16c	P2	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: toadstools / cones as gatherables would be a natural extension (not poison: «look, don't eat» for the kids)		player family recent		coord/HANDOFF.md:3471
 S-0733e09	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	tap a glyph on the map → the place's name and purpose card (data already in world-map.json)		player phone recent		coord/HANDOFF.md:3462
@@ -1097,6 +1097,7 @@ S-2e3f823	P3	5	work	COMBAT	open		2	2026-12-16	2026-12-16	LIVEOPS	COMBAT/mobs: le
 S-2f397f2	P3	5	work	ITEMS	open		2	2026-12-16	2026-12-16	WORLD	the same chip for village storages that need repair |		player x2 recent		coord/HANDOFF.md:3636 coord/HANDOFF.md:3635
 S-32485af	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	a shepherd's hut by the fold		player x2 recent		coord/HANDOFF.md:3587 coord/HANDOFF.md:3588
 S-38e8ffc	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	a path worn from the fold's gate to the village (WORLD tracks)		player x2 recent		coord/HANDOFF.md:3587 coord/HANDOFF.md:3588
+S-38fa38d	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	grass and flowers could keep off the trails (trodden.ts reads the path texture; a trail field for the woods' few hundred metres near the trail would do)		player x2 recent		coord/HANDOFF.md:3692 coord/HANDOFF.md:3693
 S-3aa95e8	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	talk lines could depend on weather (rain: «hurry home, it is pouring»)		player x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
 S-471c3d0	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	LIVEOPS	a «ford» label on the close-up map (WORLD map lane)		player x2 recent		coord/HANDOFF.md:3601 coord/HANDOFF.md:3602
 S-47aa249	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	a fox den or an owl at night in the tower		player x2 recent		coord/HANDOFF.md:3632 coord/HANDOFF.md:3633
@@ -1119,6 +1120,7 @@ S-a2a6e19	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	LEAD: adaptive mini
 S-a5134c6	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	COMBAT	the door dressing could react to a run (lit torches while someone is inside)		player x2 recent		coord/HANDOFF.md:3590 coord/HANDOFF.md:3591
 S-aa2def7	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	LIVEOPS	a realistic new sound: water slapping the paddles near the mill (Grok audio lane)		player x2 recent		coord/HANDOFF.md:3600 coord/HANDOFF.md:3601
 S-b4456c4	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	on v1, a wayfarer could mention the nearest unexplored village or the lake swim spot as its «rumour»		player x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
+S-c497901	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	a signpost where a trail leaves the footpath («→ Дубрава») |		player x2 recent		coord/HANDOFF.md:3692 coord/HANDOFF.md:3693
 S-c6c2d29	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	COMBAT	a «resume from room N» button on the door card		player x2 recent		coord/HANDOFF.md:3590 coord/HANDOFF.md:3591
 S-cdeb879	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	LIVEOPS	WORLD/physics: let the player actually step across on the stones (colliders at their tops)		player x2 recent		coord/HANDOFF.md:3601 coord/HANDOFF.md:3602
 S-cfe9f4a	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	snow (W87) could show the same lines as packed snow		player x2 recent		coord/HANDOFF.md:3578 coord/HANDOFF.md:3579
@@ -1626,7 +1628,6 @@ S-320a074	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: W122's v1
 S-33f24cb	P3	4	work	ART	open		1	2026-12-16	2026-12-16	WORLD	caustics flicker on the bed in the shallows on sunny days (cheap: one noise in the ground shader under the bed field)		player recent		coord/HANDOFF.md:3613
 S-34fa339	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the minimap relief could pick up the macro tint so the HUD disc shows the same fields		player recent		coord/HANDOFF.md:3650
 S-370c7c2	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	other plant and tree layers could skip the brook with brookDist(brooks, x, z) (the placeholder trees still can stand in it)		player recent		coord/HANDOFF.md:3581
-S-38fa38d	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	grass and flowers could keep off the trails (trodden.ts reads the path texture; a trail field for the woods' few hundred metres near the trail would do)		player recent		coord/HANDOFF.md:3692
 S-3c89b24	P3	4	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	atmosphere: low cloud drifting over the shielings at dawn (GFX-MIST machinery)		player recent		coord/HANDOFF.md:3609
 S-3f65edb	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	Map lane: beacon icons on the map, lit ones glowing at night		player recent		coord/HANDOFF.md:3621
 S-3fce833	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a worn path up to each beacon (desire-lines)		player recent		coord/HANDOFF.md:3621
@@ -1679,7 +1680,6 @@ S-b6e4035	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the v1 map could p
 S-b7c111c	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a per-instance kind on the v1 tree colliders (LIVEOPS suggestion		player recent		coord/HANDOFF.md:3657
 S-bd09c20	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	ITEMS: give items-i10 a longer timeout or split it (it reddens full runs under load)		player recent		coord/HANDOFF.md:3603
 S-c24b3a0	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	a shared ground-object registry for all lanes (one query instead of each layer guessing)		player recent		coord/HANDOFF.md:3656
-S-c497901	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a signpost where a trail leaves the footpath («→ Дубрава») |		player recent		coord/HANDOFF.md:3692
 S-c8fddb8	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	would let every "among trees" rule skip shrubs		player recent		coord/HANDOFF.md:3657
 S-c9e6a4e	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the sound of a tarn — a curlew or a wind over the water at dawn — for the audio lane (existing sounds stay, new must be realistic)		player recent		coord/HANDOFF.md:3665
 S-ce67418	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a headwater rill from each tarn's lip (river system)		player recent		coord/HANDOFF.md:3665
