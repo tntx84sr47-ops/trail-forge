@@ -9,7 +9,7 @@ import { artTreeParts } from './gfx-trees-live'; // ==== LEAD ==== ChatGPT tree 
 import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts'; // ==== WORLD ==== T-33 T33c region trees
 import { v1ForestCount, v1WoodsDensity } from '@shared/world/region-trees.ts'; // ==== WORLD ==== MAP-REAL-9 (+10 count)
 import { treeInBrookWater } from './world2/v1-brook-keep.ts'; // ==== WORLD ==== W114 BROOK-BANKS
-import { noteV1Tree, resetV1Trees } from './world2/v1-countryside-env.ts'; // ==== WORLD ==== W122 V1-COUNTRYSIDE
+import { noteV1Colliders, noteV1Tree, resetV1Trees } from './world2/v1-countryside-env.ts'; // ==== WORLD ==== W122 V1-COUNTRYSIDE
 
 const loader = new GLTFLoader();
 const partsCache = new Map<string, MeshPart[]>();
@@ -226,6 +226,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
   colliders.frustumCulled = false;
   colliders.computeBoundingSphere();
   colliders.name = 'tree-colliders';
+  if (game.state.worldV !== 2) noteV1Colliders(colliders); // ==== WORLD ==== W123: the v1 floor keeps off LIVEOPS sites placed from these
   group.add(colliders);
 
   if (renderer && species.length) {
