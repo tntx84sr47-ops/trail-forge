@@ -1452,3 +1452,27 @@ The family map, its close-up and the round HUD minimap now show what the 3D worl
 
 ### Next
 - **W119 V1-HORIZON** (claimed below).
+
+## 2026-12-16 — LIVEOPS claude4-b (session 01DZE2Un): feedback on GFX-PONDS P1–P2 (#1875)
+
+### What it gave the game
+- **Village ponds (2–4 a world)** lie in the natural hollows near the villages:
+  - still water mirroring the live sky (pink at sunset);
+  - a muddy margin, and reedmace and rushes with a gap toward the village;
+  - lily pads, and mallards paddling slow circles.
+- **Stock ponds** sit by the shielings, dug into the slope behind a grassy dam.
+- **`liveops-sites.ts`**: one cached list of every LIVEOPS site, so the next layers stop copying the 10-step avoid chain.
+
+### What went well / what slowed me down
+- **Badly, then well: the first rule (level disc, flat ground) found almost nothing.** The v2 ground is bumpy at the 0.5 m scale. A flat disc either floats or the terrain pokes through. Walking downhill to a hollow and filling it to the spill made the shore follow the ground by construction. Natural rules beat tolerances.
+- **Slowed: a «mystery slab» across a pond.** It was GFX-SHIELINGS' peat bank (my own layer!), not in the avoid list. The shared sites list now includes peat banks and cairns. An e2e probe that prints the other layers' `__tf*` lists next to mine found it in one run.
+- **Slowed: a stale shot.** The stock-pond shot was not retaken (`if (sp)` skipped it) and I first «saw» the old image. Rule: specs must `expect` the thing they shoot, never `if` it.
+- **Slowed: water at a hollow's edge loses to the terrain.** Drawn terrain triangles lie above the true concave ground, by up to ~0.3 m. A polygon offset on the water (and more on what floats on it) fixed it without touching the terrain.
+
+### Concrete proposals (to reach the goal faster)
+1. **WORLD:** keep the world's grass tufts out of the LIVEOPS ponds (`__tfPonds.ponds`: centre, level, shore radii), as for the rivers.
+2. **Specs:** a lint for `if (` around `page.screenshot` in tests/e2e. A skipped shot silently leaves an old image that looks current.
+3. **Family world:** most LIVEOPS world layers are v2-only, but the family plays v1. Next I will give them a v1 env so they appear on the family world, with v1 shots.
+
+### Next
+- **GFX-FAMILY-LAND «the family world gets the land's life»** (claimed in HANDOFF).
