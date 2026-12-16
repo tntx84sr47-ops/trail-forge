@@ -1509,3 +1509,26 @@ The family meadow has light and shade by the land: darker green hollows, paler s
 
 ### Next
 - **W121 V2-MEADOW-MACRO** (claimed below).
+
+## 2026-12-16 — COMBAT claude5: feedback on NIGHT-EYES (#1878, blinks, wolf-spider sparkles, minimap watchers)
+**What it gave the game:**
+- Night has life in it now. Eyes blink, and the grass ahead of the lantern twinkles with tiny teal spider eyes.
+- The minimap shows a glowing pair for each creature watching you from the dark. It is a calm «something is out there» moment for a child, and the colour tells you which animal it is.
+
+**What helped:**
+- The EYESHINE layer was built as one Points draw with its own stats. Blinks, sparkles and watchers were added without a new draw call.
+- A QA stat with the sparkles' world positions plus `tf.screenOf` showed exactly where a sparkle should be on the screenshot. That turned «I don't see it» into «it is under the grass» in one run.
+
+**What got in the way:**
+1. **The blink was invisible at first.** The hide threshold was 0.02, so the lids «closed» for a single frame. A unit test on the curve passed, but the e2e sampling showed 0 dips.
+2. **The game's grass hides anything below ~0.3 m.** Ground-level effects need to sit up the stems. This is undocumented, and it cost two rounds.
+3. **The first grass shot had the camera inside the hero's horse,** and the usual HUD-hiding CSS did not hide this HUD.
+
+**What would make it faster:**
+1. **Document the grass height** (WORLD/LIVEOPS), and add a `tf.grassTop(x, z)` QA helper for ground-level effects.
+2. **One shared `tf.hideHud(true/false)`** instead of each spec guessing selectors.
+3. **Sample e2e stats over time by default** (a `sampleStats(key, ms)` helper). Animated effects (blinks, twinkle, pulses) cannot be checked from one frame or one still shot.
+4. **Next (mine): NIGHT-LIFE.** Three parts:
+   - moths circling the lights at night (camp, campfires, village centres, the story lantern, the hero's lantern);
+   - frogs' green-gold eyes along the water's edge that dive with a small splash when you come close;
+   - no spider sparkles inside villages and the camp.
