@@ -59,6 +59,35 @@ test('MAP-REAL-24: caravans on the world map, village people on the close-up', a
   const ctext = await page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.caravanCardText);
   console.log('MAP-REAL-25 card', ctext);
   expect(ctext).toMatch(/→ .+ · 🪵 \d+ 🍞 \d+ · (~\d+|<1) min/); // MAP-REAL-27: ETA by road
+  // MAP-REAL-28: the road line marks its river crossings; a cart standing on one says so on its card
+  expect(whole.stats.crossings).toBeGreaterThanOrEqual(1);
+  const cross = await page.evaluate(() => {
+    const q = (window as any).__tfMapLife.crossList.find((k: any) => k.id === 'cv-t24');
+    if (!q) return null;
+    (window as any).__pin28 = setInterval(() => {
+      const c = (window as any).__tf.state.caravans.find((k: any) => k.id === 'cv-t24');
+      if (c) Object.assign(c, { x: q.x, z: q.z });
+    }, 30);
+    return q;
+  });
+  expect(cross, 'the test cart has a crossing ahead').toBeTruthy();
+  await page.waitForTimeout(1500);
+  for (let i = 0; i < 4; i++) {
+    const cp2 = await page.evaluate(() => {
+      const c = document.getElementById('mapV2Canvas')!;
+      const r = c.getBoundingClientRect();
+      const h = (window as any).__tfMapLife.hits.find((q: any) => q.id === 'cv-t24');
+      const s = r.width / parseFloat(c.style.width);
+      return h ? { x: r.left + h.px * s, y: r.top + h.py * s } : null;
+    });
+    await tap(cdp, cp2!);
+    const ok = await page.waitForFunction(() => /on the bridge|at the ford|on the ferry/.test(document.getElementById('mapV2Canvas')!.dataset.caravanCardText ?? ''), null, { timeout: 6_000, polling: 200 }).then(() => true, () => false);
+    if (ok) break;
+  }
+  await page.screenshot({ path: 'docs/shots/world-map-real-crossing-card-956x440.png' });
+  const xtext = await page.evaluate(() => { clearInterval((window as any).__pin28); return document.getElementById('mapV2Canvas')!.dataset.caravanCardText; });
+  console.log('MAP-REAL-28 card', cross!.kind, xtext);
+  expect(xtext).toMatch(/· (on the bridge|at the ford|on the ferry)$/);
   const zb = (await page.locator('#mapZoom').boundingBox())!;
   for (const z of ['2', '4']) {
     await tap(cdp, { x: zb.x + zb.width / 2, y: zb.y + zb.height / 2 });
@@ -71,5 +100,11 @@ test('MAP-REAL-24: caravans on the world map, village people on the close-up', a
   console.log('MAP-REAL-24 close', JSON.stringify(close));
   expect(close.stats.people).toBeGreaterThanOrEqual(2);
   await page.screenshot({ path: 'docs/shots/world-map-real-life-close-956x440.png' });
+  // MAP-REAL-28: up close at the crossing — the mark on the road line where the cart road meets the river
+  await page.evaluate((q) => window.dispatchEvent(new CustomEvent('tf:map-repair', { detail: { uid: 'x28', x: q.x, z: q.z } })), cross!);
+  await page.waitForFunction(() => ((window as any).__tfMapLife.crossings ?? 0) >= 1, null, { timeout: 15_000, polling: 250 });
+  await page.waitForTimeout(800);
+  console.log('MAP-REAL-28 close crossings', await page.evaluate(() => (window as any).__tfMapLife.crossings));
+  await page.screenshot({ path: 'docs/shots/world-map-real-crossing-close-956x440.png' });
   await browser.close();
 });
