@@ -14,12 +14,56 @@ export interface MapVillagePoint { id: string; center: { x: number; z: number } 
 export interface MapPerson { id: string; x: number; z: number; yaw: number; anim: string; hostile?: boolean; cargo?: { resource: string; amount: number } | null }
 
 export interface CaravanHit { id: string; px: number; py: number; r: number }
-export const mapLifeStats = { roads: 0, caravans: 0, cargo: '', people: 0, builders: 0, workers: 0, fanned: 0, hits: [] as CaravanHit[] };
+export const mapLifeStats = { crossList: [] as { id: string; kind: string; x: number; z: number }[], crossings: 0, roads: 0, caravans: 0, cargo: '', people: 0, builders: 0, workers: 0, fanned: 0, hits: [] as CaravanHit[] };
 
 /** MAP-REAL-25: «Meadow → Lakeside · 🪵 12 🍞 6» — where a caravan comes from, where it goes, what it carries. */
 export function caravanCardText(c: MapCaravan, name: (id: string) => string): string {
   const load = Object.entries(c.cargo).filter(([, n]) => (n ?? 0) > 0).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).map(([k, n]) => `${STOCK_ICON[k] ?? k} ${Math.round(n ?? 0)}`).join(' ');
   return `${c.fromId ? `${name(c.fromId)} → ` : '→ '}${name(c.toId)}${load ? ` · ${load}` : ''}`;
+}
+
+/** MAP-REAL-28: a river crossing on a cart road. */
+export interface MapCrossing { kind: 'bridge' | 'ford' | 'ferry'; x: number; z: number }
+
+/** MAP-REAL-28: a small mark on the road line — ford: two blue ripples; bridge: two brown rails; ferry: a hull with a mast. */
+export function drawCrossing(ctx: CanvasRenderingContext2D, x: number, y: number, kind: MapCrossing['kind'], scale = 1): void {
+  const r = 4 * scale;
+  ctx.save();
+  ctx.fillStyle = 'rgba(250,244,228,.92)';
+  ctx.beginPath();
+  ctx.arc(x, y, r + 1.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 1.3;
+  ctx.lineCap = 'round';
+  if (kind === 'ford') {
+    ctx.strokeStyle = '#2f78b5';
+    for (const oy of [-1.4, 1.4]) {
+      ctx.beginPath();
+      for (let i = 0; i <= 8; i++) {
+        const px = x - r + (2 * r * i) / 8, py = y + oy * scale + Math.sin((i / 8) * Math.PI * 2) * 0.9 * scale;
+        if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+      }
+      ctx.stroke();
+    }
+  } else if (kind === 'bridge') {
+    ctx.strokeStyle = '#7a4a22';
+    for (const oy of [-1.6, 1.6]) {
+      ctx.beginPath();
+      ctx.moveTo(x - r, y + oy * scale);
+      ctx.lineTo(x + r, y + oy * scale);
+      ctx.stroke();
+    }
+  } else {
+    ctx.strokeStyle = '#5b3a1e';
+    ctx.beginPath();
+    ctx.moveTo(x - r, y + 0.5 * scale);
+    ctx.quadraticCurveTo(x, y + 3.2 * scale, x + r, y + 0.5 * scale);
+    ctx.moveTo(x, y + 1.5 * scale);
+    ctx.lineTo(x, y - 3 * scale);
+    ctx.stroke();
+  }
+  ctx.restore();
+  mapLifeStats.crossings++;
 }
 
 /** MAP-REAL-27: «~4 min» / «~4 мин» to the destination from road metres and pace (m/s); «<1 min» when nearly there. */
@@ -68,7 +112,7 @@ export function cargoIcons(cargo: Partial<Record<string, number>>): string {
 }
 
 /** Caravans on the map; `scale` grows the cart a little on the close-ups. Returns how many were drawn. */
-export function drawCaravans(ctx: CanvasRenderingContext2D, list: readonly MapCaravan[], villages: readonly MapVillagePoint[], X: (x: number) => number, Z: (z: number) => number, side: number, scale = 1, roadFor?: (c: MapCaravan) => readonly { x: number; z: number }[] | null): number {
+export function drawCaravans(ctx: CanvasRenderingContext2D, list: readonly MapCaravan[], villages: readonly MapVillagePoint[], X: (x: number) => number, Z: (z: number) => number, side: number, scale = 1, roadFor?: (c: MapCaravan) => readonly { x: number; z: number }[] | null, crossFor?: (c: MapCaravan) => readonly MapCrossing[]): number {
   let n = 0;
   const cargoSeen: string[] = [];
   const hits: CaravanHit[] = [];
@@ -76,6 +120,8 @@ export function drawCaravans(ctx: CanvasRenderingContext2D, list: readonly MapCa
   const fan = fanOffsets(vis.map((c) => ({ x: X(c.x), y: Z(c.z) })), 6 * scale, 9 * scale);
   mapLifeStats.fanned = fan.filter((f) => f.dx || f.dy).length;
   mapLifeStats.roads = 0;
+  mapLifeStats.crossings = 0;
+  mapLifeStats.crossList = [];
   ctx.save();
   for (const [ci, c] of vis.entries()) {
     const x = X(c.x) + fan[ci]!.dx, y = Z(c.z) + fan[ci]!.dy;
@@ -92,6 +138,10 @@ export function drawCaravans(ctx: CanvasRenderingContext2D, list: readonly MapCa
       ctx.stroke();
       ctx.setLineDash([]);
       if (road) mapLifeStats.roads++;
+    }
+    for (const q of crossFor?.(c) ?? []) {
+      drawCrossing(ctx, X(q.x), Z(q.z), q.kind, scale); // MAP-REAL-28
+      mapLifeStats.crossList.push({ id: c.id, kind: q.kind, x: q.x, z: q.z });
     }
     const dx = Math.sin(c.yaw), dy = Math.cos(c.yaw); // heading on the page (x right, z down)
     const L = 5 * scale, W = 3 * scale;

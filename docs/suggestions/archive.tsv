@@ -6279,3 +6279,49 @@ S-b07da11	S-b07da11	2026-12-16	WORLD	coord/HANDOFF.md:3714	carts slow on hills a
 S-51c8761	S-51c8761	2026-12-16	WORLD	coord/HANDOFF.md:3714	bridges/ferries as visible waits on the road
 S-6a4f2ae	S-6a4f2ae	2026-12-16	WORLD	coord/HANDOFF.md:3714	a cart tap card shows the ETA in road metres
 S-efb2486	S-efb2486	2026-12-16	WORLD	coord/HANDOFF.md:3714	bandit-free family mode keeps carts safe, Hardcore could add ambush risk off-road
+S-b047e49	S-b047e49	2026-12-16	WORLD	coord/HANDOFF.md:3716	the kid NPC sits on the log beside the visitor
+S-5adbe60	S-5adbe60	2026-12-16	WORLD	coord/HANDOFF.md:3716	the plaque card on tap tells one line of the wood's story (data/story)
+S-16c2895	S-16c2895	2026-12-16	WORLD	coord/HANDOFF.md:3716	a carved heart-and-initials on the log for the family's own visits
+S-be23627	S-be23627	2026-12-16	WORLD	coord/HANDOFF.md:3716	mushrooms after rain round the giant's foot
+S-0660b18	S-0660b18	2026-12-16	WORLD	coord/HANDOFF.md:3716	a trail verge band in the ground shader
+S-da3dd19	S-da3dd19	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3717	1 a __tf.passTime(seconds) QA hook (LEAD)
+S-866d754	S-866d754	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3717	2 an A/B shot helper in helpers/look.ts
+S-c82016e	S-c82016e	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3717	3 a grown-village e2e fixture (WORLD)
+S-f758130	S-f758130	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3717	4 GFX-26 the exchange hub shows what is for sale (claimed next)
+S-7ece34b	S-7ece34b	2026-12-16	WORLD	coord/HANDOFF.md:3719	fords and bridges as named stops on the cart's road (card: «at the ford»)
+S-4eab0ef	S-4eab0ef	2026-12-16	WORLD	coord/HANDOFF.md:3719	the minimap shows the cart nearest to the player with its ETA
+S-239d7b4	S-239d7b4	2026-12-16	WORLD	coord/HANDOFF.md:3719	village traders could wait out a storm in the next village
+S-47b6391	S-47b6391	2026-12-16	WORLD	coord/HANDOFF.md:3719	a tiny trade journal per village (arrived / late) for the 9-year-old
+S-655e371	S-655e371	2026-12-16	LIVEOPS	coord/HANDOFF.md:3721	Grok/Cursor audio: a faint realistic goose call (CC0 field recording) when a skein passes within 120 m — the hook is window.__tfSkylife.stats.skein/skeinS
+S-08d88c8	S-08d88c8	2026-12-16	LIVEOPS	coord/HANDOFF.md:3721	the sky turns to night right at tod 0.75 — a longer blue hour (0.75–0.78) would give dusk effects (murmuration, bats, campfire) more room
+S-6cb6469	S-6cb6469	2026-12-16	LIVEOPS	coord/HANDOFF.md:3721	map: mark migration as a seasonal 'event' in the Iva journal for the kids
+S-f6a78ac	S-f6a78ac	2026-12-16	LIVEOPS	coord/HANDOFF.md:3721	murmuration over marsh/reed cells when the v2 marsh is near
+S-2064096	S-2064096	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3724	1 a giveItem(page, id, n) e2e helper through addItem (duplicate plain rows break itemQty)
+S-e654a33	S-e654a33	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3724	2 a «village corners and sides» slot registry (LEAD / WORLD)
+S-ba10c31	S-ba10c31	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3724	3 wire or retire g6 marketPlan (LEAD)
+S-2fb316e	S-2fb316e	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3724	4 GFX-27 the hub rack: gear for sale (claimed next)
+S-f15d959	S-f15d959	2026-12-16	WORLD	coord/HANDOFF.md:3726	draw the plank bridges themselves on the v2 map close-up (roads.ts bridges list)
+S-a473e2c	S-a473e2c	2026-12-16	WORLD	coord/HANDOFF.md:3726	a ferry wait with a little raft on the map
+S-909bc9c	S-4eab0ef	2026-12-16	WORLD	coord/HANDOFF.md:3726	the minimap shows the nearest cart with its ETA
+S-55e1919	S-55e1919	2026-12-16	WORLD	coord/HANDOFF.md:3726	carts avoid a ford in a storm (take the bridge road if one exists)
+S-a2ed24a	S-a2ed24a	2026-12-16	WORLD	coord/HANDOFF.md:3723	the child runs ahead on the last stretch to the giant and waves the parent on
+S-c9966d2	S-c9966d2	2026-12-16	WORLD	coord/HANDOFF.md:3723	the child picks a flower from the glade ring on the way home
+S-1ac9a9f	S-1ac9a9f	2026-12-16	WORLD	coord/HANDOFF.md:3723	the player's own kids sitting on the log get the same lift
+S-2a07ece	S-2a07ece	2026-12-16	WORLD	coord/HANDOFF.md:3723	a visitor and child greet the player's family at the plaque
+S-5390142	S-5390142	2026-12-16	WORLD	coord/HANDOFF.md:3723	at dusk they leave earlier
+S-2064096	S-2064096	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3725	1 a giveItem(page, id, n) e2e helper through addItem (duplicate plain rows break itemQty)
+S-e654a33	S-e654a33	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3725	2 a «village corners and sides» slot registry (LEAD / WORLD)
+S-ba10c31	S-ba10c31	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3725	3 wire or retire g6 marketPlan (LEAD)
+S-2fb316e	S-2fb316e	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3725	4 GFX-27 the hub rack: gear for sale (claimed next)
+S-f15d959	S-f15d959	2026-12-16	WORLD	coord/HANDOFF.md:3727	draw the plank bridges themselves on the v2 map close-up (roads.ts bridges list)
+S-a473e2c	S-a473e2c	2026-12-16	WORLD	coord/HANDOFF.md:3727	a ferry wait with a little raft on the map
+S-909bc9c	S-4eab0ef	2026-12-16	WORLD	coord/HANDOFF.md:3727	the minimap shows the nearest cart with its ETA
+S-55e1919	S-55e1919	2026-12-16	WORLD	coord/HANDOFF.md:3727	carts avoid a ford in a storm (take the bridge road if one exists)
+S-adfb6a6	S-adfb6a6	2026-12-16	LIVEOPS	coord/HANDOFF.md:3729	Grok/Cursor audio: a soft realistic wind-rush (CC0) when a devil passes within 30 m
+S-ce44262	S-ce44262	2026-12-16	LIVEOPS	coord/HANDOFF.md:3729	a devil crossing the player could tug the hat/cloak (character lane)
+S-a7fd127	S-a7fd127	2026-12-16	LIVEOPS	coord/HANDOFF.md:3729	dry-season dust behind running horses / carts on dirt roads
+S-fe25a9c	S-fe25a9c	2026-12-16	LIVEOPS	coord/HANDOFF.md:3729	the Iva journal could count 'dust devils seen' for the kids
+S-ed1625e	S-ed1625e	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3731	1 a QA switch for quest-site markers (LEAD / quest owner)
+S-d11be58	S-d11be58	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3731	2 one shared «display a real item» helper (ITEMS)
+S-56f8757	S-56f8757	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3731	3 a RU/EN grade-look legend in the item card (ITEMS UI)
+S-ae84ca8	S-ae84ca8	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3731	4 GFX-28 your goods wait at the hub (claimed next)
