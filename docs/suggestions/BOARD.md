@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6280** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4803** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 88
-- next (P0) 0 · open 4381 · claimed 1 · done 363 · rejected 32 · dup 2
+- **6297** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4820** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 89
+- next (P0) 0 · open 4398 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,12 +17,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 16:41 | WORLD MAP-REAL-26: v2 village caravans follow the trails (#1949) |
+| WORLD | 2026-12-16 17:00 | WORLD MAP-REAL-27: v2 carts feel the land (grade, weather, water) + cart ETA (#1952) |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 16:03 | LIVEOPS: FEEDBACK (claude4-b) + claim GFX-CANOPY (#1943) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-16 16:29 | GFX-CANOPY: sunbeams between crowns + falling leaves in the woods (+2 draws, 0 lights) (#1 |
+| ChatGPT/art | 2026-12-16 17:06 | GFX-SKYLIFE: skeins of geese by day + starling murmuration at sunset (≤2 draws, GPU-only)  |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -172,11 +172,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 23 | 140 | 1986 |
-| WORLD | 16 | 44 | 633 |
+| LEAD | 23 | 143 | 1993 |
+| WORLD | 16 | 43 | 639 |
 | COMBAT | 3 | 12 | 278 |
-| ITEMS | 12 | 28 | 455 |
-| ART | 5 | 7 | 308 |
+| ITEMS | 12 | 26 | 457 |
+| ART | 5 | 7 | 309 |
 | AUDIO | 0 | 4 | 63 |
 | LIVEOPS | 1 | 1 | 57 |
-| Grok | 0 | 4 | 170 |
+| Grok | 0 | 4 | 171 |
