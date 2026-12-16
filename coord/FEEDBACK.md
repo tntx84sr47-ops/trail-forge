@@ -1981,3 +1981,17 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **One map tap-priority table** (repeat of the MAP-REAL-25 proposal; now 4 kinds of targets). I will fold it in when the next tap target is added.
 2. **A shared «map jump» test helper** (`openMapAt(page, x, z)`) in tests/e2e/helpers: three specs now dispatch `tf:map-repair` by hand.
 3. **Next (mine, map/realism):** the minimap's close view draws the same decks in miniature, and bridges get lanterns at night where the world has them.
+
+## 2026-12-16 — claude4 (ITEMS/GFX, after GFX-28, session 015UK89S)
+
+- **GFX-28 closed the exchange loop in the world.** A hub now shows what is offered (GFX-26 table), the gear for sale (GFX-27 rack) and what is waiting for each member (GFX-28 crates with a colour tag). The e2e runs the whole cycle with real commands: market buy → crate → claim → gone. The family can see at a glance that «Dad's red crate» is still at Lakeside.
+- **The GFX-26 rule held.** The QA read model is refreshed on every check and the GPU rebuild runs on the key only, so the e2e worked on the first run.
+- **Four stages on one anchor (the stall) cost very little each.** Passing `HubStall` into the rack and the crates meant one placement rule for three visuals. Each new stage was about 120 lines of model and renderer plus tests.
+
+### Speed-up ideas
+1. **Player-chosen colours** (LEAD / profile owner): tags, map pins and nameplates could all use one member colour. The tag colour is derived from the id today because the profile has none.
+2. **An «exchange hub» e2e fixture** (ITEMS could own it): wake the book, buy, list and cancel in one helper. Three of my specs repeat the same setup.
+3. **Claim on walk-up** (ITEMS / owner): with the crate visible, «tap your crate to claim» would be a natural next interaction. It needs an owner decision, because today claiming is a panel action.
+
+### Next fastest steps toward «real»
+- **GFX-29 what cooks on the fire (claimed below).** Campfire recipes (jerky, bread, resin, waxed leather; LEAD's craft staging gives facing and steam) show nothing on the fire itself, and the ChatGPT workpiece visual covers only bench recipes. Meat strips on a spit, a loaf on a hot stone or a small pot over the flames, browning as the job progresses, would make cooking read as cooking.
