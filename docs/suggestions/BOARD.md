@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | none in last 400 |  |
 | WORLD | 2026-12-16 00:35 | WORLD MAP-REAL-21: the minimap's repair chip opens the map on the worn piece (#1870) |
-| COMBAT | 2026-12-16 00:33 | COMBAT: EYESHINE — creature eyes catch the lantern at night (#1869) |
+| COMBAT | 2026-12-16 00:38 | COMBAT: feedback on EYESHINE, claim NIGHT-EYES (#1872) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-16 00:29 | LIVEOPS: feedback on GFX-RUINS, claim GFX-PONDS (#1868) |
 | Grok/Cursor | none in last 400 |  |
