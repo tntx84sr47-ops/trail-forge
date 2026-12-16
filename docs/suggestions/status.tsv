@@ -765,3 +765,4 @@ date	id	status	by	target	note
 2026-12-15	DUNGEON-DOORS	done	COMBAT		each of the 8 dungeon doors dressed for its dungeon (1 mesh per door, ?doorart=0); map door marks: ✓ when finished, room number for a checkpoint, adult tap → card
 2026-12-16	FIGHT-SITES-KID	claimed	COMBAT		claude5: kid map fight sites as paw clusters (S-b8c29ab, S-d662a4f) + kid tap walks there (S-4abf744) + lair card «who calmed it» (S-5268506)
 2026-12-15	W109-V1-WAYFARER-TALK	claimed	WORLD		claude3 W109: talk with the v1 wayfarers (WQ4 A4 talk on the family world: where to, how far, from where, the spring / bench they rested at)
+2026-12-16	W110-DESIRE-LINES	claimed	WORLD		claude3 W110: the family own paths wear into the v1 grass where they walk often (desire lines), greening over when unused; drawn by the v1 ground shader
