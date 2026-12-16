@@ -5,10 +5,10 @@
  * W128 V1-WOODS-FOUND: a name shows (with a ✓) only once the family has walked into that wood (W127); before, a «?».
  */
 import type { Game } from '@shared/index.ts';
-import { V1_WOODLAND, v1WoodKnown, v1Woodlands, v1WoodsFoundOn } from '../../render/world2/v1-woodland.ts';
+import { V1_WOODLAND, v1Hearts, v1WoodKnown, v1Woodlands, v1WoodsFoundOn } from '../../render/world2/v1-woodland.ts';
 
 /** For specs (window.__tfMapWoodland). */
-export const mapWoodland = { woods: 0, named: [] as string[], glyphs: 0, labels: 0, draws: 0, found: [] as string[], unknown: 0, shownIds: [] as string[] };
+export const mapWoodland = { woods: 0, named: [] as string[], glyphs: 0, labels: 0, draws: 0, found: [] as string[], unknown: 0, shownIds: [] as string[], giants: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfMapWoodland?: unknown }).__tfMapWoodland = mapWoodland;
 
 /** A tree symbol of about `s` px: a round crown on a short trunk. */
@@ -44,6 +44,7 @@ export function drawV1Woods(
   mapWoodland.found = [];
   mapWoodland.unknown = 0;
   mapWoodland.shownIds = [];
+  mapWoodland.giants = 0;
   if (!woods.length) return;
   const cellPx = V1_WOODLAND.gridM * k;
   // a symbol every ~16 px, never denser than one per cell; its size follows the zoom (5..11 px)
@@ -62,6 +63,14 @@ export function drawV1Woods(
       glyph(ctx, x, y, s);
       mapWoodland.glyphs++;
     }
+  }
+  // W133: a found wood's giant (W131/W132) as a bigger tree symbol where it really stands
+  for (const h of v1Hearts) {
+    if (!v1WoodKnown(st.seed, h.id)) continue;
+    const x = X(h.x), y = Z(h.z), gs = s * 1.8;
+    if (x < -gs || y < -gs || x > side + gs || y > side + gs) continue;
+    glyph(ctx, x, y, gs);
+    mapWoodland.giants++;
   }
   // the names: italic, dark green on a soft light halo, at the wood's middle
   const fs = Math.max(10, Math.round(side / 44));

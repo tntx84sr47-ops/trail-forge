@@ -146,8 +146,18 @@ export function v1WoodHere(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'vill
 /** W127: the arrival card of a named wood id, in the region card's shape. */
 export function v1WoodCard(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'villages'>, id: string): { name: { ru: string; en: string }; ru: string; en: string } | null {
   const w = v1Woodlands(st).find((q) => q.id === id);
-  return w && w.name && w.line ? { name: { ru: w.name[0], en: w.name[1] }, ru: w.line[0], en: w.line[1] } : null;
+  if (!w || !w.name || !w.line) return null;
+  // W133: and where its giant stands (W131/W132), by the giant's real kind; none before the forest stands
+  const h = v1Hearts.find((q) => q.id === id);
+  const g = h ? HEART_SAY.find(([re]) => re.test(h.kind)) : undefined;
+  return { name: { ru: w.name[0], en: w.name[1] }, ru: g ? `${w.line[0]}. ${g[1]}` : w.line[0], en: g ? `${w.line[1]}. ${g[2]}` : w.line[1] };
 }
+/** W133 V1-WOOD-HEART-SIGN: the card's sentence about the giant, per kind [pattern, ru, en] (RU without the wood's gender). */
+const HEART_SAY: readonly (readonly [RegExp, string, string])[] = [
+  [/CommonTree/i, 'Посреди стоит старый дуб', 'An old oak stands at its heart'],
+  [/BirchTree/i, 'Посреди стоит старая берёза', 'An old birch stands at its heart'],
+  [/PineTree/i, 'Посреди стоит старая сосна', 'An old pine stands at its heart'],
+];
 
 /**
  * W127: the woods this device has already arrived in, per world (localStorage `tf.v1woods.<seed>`; no save change).
