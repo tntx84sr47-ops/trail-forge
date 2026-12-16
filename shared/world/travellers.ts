@@ -10,7 +10,7 @@
 import type { GameEvent, GameState } from '../types.ts';
 import type { HeightContext } from '../terrain.ts';
 import { hash01 } from './geom.ts';
-import { roadsideSights, type RoadsideSight } from './roadside.ts';
+import { roadsideSights, sightsOf, type RoadsideSight } from './roadside.ts';
 import { v1Paths, type V1Village } from './v1-paths.ts';
 import { v1Sights } from './v1-wayside.ts'; // W108: wayfarers stop at the wayside sights
 
@@ -270,8 +270,8 @@ export interface TravellerTalk {
   passed: { id: string; kind: 'spring' | 'bench'; m: number } | null;
 }
 
-/** Talk with traveller p at world time t; (x, z) is the listener (for "the spring is N m back"). */
-export function travellerTalk(c: HeightContext, p: TravellerPlan, t: number, x: number, z: number): TravellerTalk {
+/** Talk with traveller p at world time t; (x, z) is the listener (for "the spring is N m back"). W109: pass the state on v1. */
+export function travellerTalk(c: HeightContext, p: TravellerPlan, t: number, x: number, z: number, state?: Pick<GameState, 'seed' | 'villages'>): TravellerTalk {
   const u = (((t + p.phase) % p.cycle) + p.cycle) % p.cycle;
   let i = p.segs.findIndex((s) => u >= s.t0 && u < s.t0 + s.dur);
   if (i < 0) i = p.segs.length - 1;
@@ -287,7 +287,7 @@ export function travellerTalk(c: HeightContext, p: TravellerPlan, t: number, x: 
     if (s.clip === 'walk') m += Math.hypot(s.bx - s.ax, s.bz - s.az) * part;
   }
   const from = going === p.to ? p.from : p.to;
-  const sights = new Map(roadsideSights(c).map((s) => [s.id, s]));
+  const sights = new Map(sightsOf(c, state).map((s) => [s.id, s])); // W109: v1 wayside sights with the state
   let passed: TravellerTalk['passed'] = null;
   for (let k = i; k > i - p.segs.length; k--) {
     const s = p.segs[((k % p.segs.length) + p.segs.length) % p.segs.length]!;
