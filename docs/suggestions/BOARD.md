@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5906** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4570** distinct after merging repeats (`map.tsv`)
+- **5917** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4574** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 85
-- next (P0) 0 · open 4154 · claimed 1 · done 357 · rejected 32 · dup 2
+- next (P0) 0 · open 4153 · claimed 1 · done 362 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 20:13 | WORLD: feedback on the v1 series W106-W109 (#1823) |
+| WORLD | 2026-12-15 20:25 | WORLD MAP-REAL-20: camp and 🔧 repair chip on the HUD minimap (#1835) |
 | COMBAT | 2026-12-15 19:57 | COMBAT: feedback on FIGHT-SITES-KID, claim DOOR-LIFE (#1828) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-15 19:59 | LIVEOPS: GFX-QUARRY feedback addendum, claim GFX-RIVERWORKS (#1831) |
@@ -40,7 +40,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (27)
+### LEAD (25)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6e684cf | P1 | 12 | LEAD | open | 4 | 2026-12-15 | LEAD: own lead-g3-perf-budget (red on main) |
@@ -62,16 +62,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-db59e38 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | a second, optional «⛴ by ferry» button if the owner wants boat rides for the kids |
 | S-3ae141c | P1 | 8 | LEAD | open | 1 | 2026-12-07 | Family: a one-tap 'make 5' for kids with a parent cap |
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
+| S-327fa86 | P1 | 7 | LEAD | open | 2 | 2026-12-16 | the kid lair label could show the calmer's colour dot |
 | S-4575edd | P1 | 7 | LEAD | open | 2 | 2026-12-16 | VoiceOver label for the talk line (iPhone) |
 | S-6cdcf25 | P1 | 7 | LEAD | open | 2 | 2026-12-16 | a wayfarer could greet the toddler by name (kid mode) |
 | S-aaf11b2 | P1 | 7 | LEAD | open | 2 | 2026-12-16 | share the wear grid in a room (host merges the members' grids) so every phone shows the same lines |
 | S-24b356e | P1 | 7 | LEAD | open | 2 | 2026-12-15 | the kid card uses a big ✓ and an emoji instead of text |
 | S-35de964 | P1 | 7 | LEAD | open | 1 | 2026-12-15 | The discovery markers (red flag + basket) could hide once the place has its landmark, so the place reads as itself |
-| S-5c8c9d7 | P1 | 7 | LEAD | open | 4 | 2026-12-15 | prints that also show in the 3D ground after rain |
-| S-644a9a5 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | tap a place sign → its name/purpose card |
-| S-673e281 | P1 | 7 | LEAD | open | 2 | 2026-12-15 | the toddler mode could use the bench as a «rest» spot in its routine |
 
-### WORLD (10)
+### WORLD (11)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-63454ee | P1 | 9 | WORLD | open | 4 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
@@ -83,12 +81,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
 | S-b523756 | P1 | 7 | WORLD | open | 2 | 2026-12-16 | MAP-REAL: the v1 family map could draw the family's worn lines (window.__tfDesire.view.grid) |
+| S-da9bfe9 | P1 | 7 | WORLD | open | 2 | 2026-12-16 | kid-map prints could fade with age like the 3D marks |
 | S-2b4489a | P1 | 7 | WORLD | open | 2 | 2026-12-15 | the v1 family map could show the walkers as tiny dots (window.__tfTravel.poses) |
 
-### COMBAT (3)
+### COMBAT (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
+| S-9a08a6f | P1 | 7 | COMBAT | open | 2 | 2026-12-16 | a family «calm book» page listing every boss and who calmed it |
 | S-07aed6e | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | the child could get a calm sound cue (existing sounds) at the territory edge |
 | S-4abf744 | P1 | 7 | COMBAT | open | 2 | 2026-12-15 | tap a fight site → walk there (like a lair tap) |
 
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 27 | 126 | 1903 |
-| WORLD | 10 | 55 | 539 |
-| COMBAT | 3 | 20 | 269 |
-| ITEMS | 13 | 27 | 439 |
-| ART | 4 | 6 | 295 |
+| LEAD | 25 | 130 | 1902 |
+| WORLD | 11 | 55 | 539 |
+| COMBAT | 4 | 14 | 269 |
+| ITEMS | 13 | 27 | 441 |
+| ART | 4 | 7 | 294 |
 | AUDIO | 0 | 1 | 59 |
 | LIVEOPS | 1 | 2 | 52 |
-| Grok | 2 | 3 | 167 |
+| Grok | 2 | 4 | 166 |

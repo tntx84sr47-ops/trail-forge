@@ -202,18 +202,21 @@ S-5bca1b1	ASK	8	owner-ask	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	Viktor: on ol
 S-b7e4cd5	-	8	work	LIVEOPS	done	LIVEOPS	1	2026-12-04	2026-12-04	ITEMS	run checkInvariants in the server every N minutes and log (not crash) issues for live family worlds		player family bug/save	#546 a2825bd: RoomWatch read-only invariants every 5 min, backups paused when a room gets worse	coord/HANDOFF.md:181
 S-4f65d99	-	8	work	LIVEOPS	done	LIVEOPS	1	2026-12-03	2026-12-03	Claude	a red deploy = nothing reaches the phone		player bug/save phone	red-main alarm workflow: one issue per red workflow on main, closed by itself when green (this PR)	coord/HANDOFF.md:42
 S-f0a64b6	-	8	work	WORLD	done		1	2026-12-03	2026-12-03	ChatGPT	review T-26 terrain integration, old save compatibility and phone performance before adoption		player bug/save phone	T-26 absorbed by T-36: world v2 adopted (default for new worlds, v1 saves stay v1); phone perf gated by W23 draw budget	coord/HANDOFF.md:39
+S-327fa86	P1	7	work	LEAD	open		2	2026-12-16	2026-12-16	COMBAT	the kid lair label could show the calmer's colour dot		player family x2 recent		coord/HANDOFF.md:3591 coord/HANDOFF.md:3592
 S-4575edd	P1	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	VoiceOver label for the talk line (iPhone)		player phone x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
 S-6cdcf25	P1	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	a wayfarer could greet the toddler by name (kid mode)		player family x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
+S-9a08a6f	P1	7	work	COMBAT	open		2	2026-12-16	2026-12-16	COMBAT	a family «calm book» page listing every boss and who calmed it		player family x2 recent		coord/HANDOFF.md:3591 coord/HANDOFF.md:3592
 S-aaf11b2	P1	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	share the wear grid in a room (host merges the members' grids) so every phone shows the same lines		player phone x2 recent		coord/HANDOFF.md:3578 coord/HANDOFF.md:3579
 S-b523756	P1	7	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	MAP-REAL: the v1 family map could draw the family's worn lines (window.__tfDesire.view.grid)		player family x2 recent		coord/HANDOFF.md:3578 coord/HANDOFF.md:3579
+S-da9bfe9	P1	7	work	WORLD	open		2	2026-12-16	2026-12-16	COMBAT	kid-map prints could fade with age like the 3D marks		player family x2 recent		coord/HANDOFF.md:3595 coord/HANDOFF.md:3596
 S-07aed6e	P1	7	work	COMBAT	open		2	2026-12-15	2026-12-15	COMBAT	the child could get a calm sound cue (existing sounds) at the territory edge		player family x2 recent		coord/HANDOFF.md:3550 coord/HANDOFF.md:3551
 S-24b356e	P1	7	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	the kid card uses a big ✓ and an emoji instead of text		player family x2 recent		coord/HANDOFF.md:3489 coord/HANDOFF.md:3490
 S-2b4489a	P1	7	work	WORLD	open		2	2026-12-15	2026-12-15	WORLD	the v1 family map could show the walkers as tiny dots (window.__tfTravel.poses)		player family x2 recent		coord/HANDOFF.md:3575 coord/HANDOFF.md:3576
 S-35de964	P1	7	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	The discovery markers (red flag + basket) could hide once the place has its landmark, so the place reads as itself		player bug/save recent		coord/HANDOFF.md:3448
 S-4abf744	P1	7	work	COMBAT	open		2	2026-12-15	2026-12-15	COMBAT	tap a fight site → walk there (like a lair tap)		player phone x2 recent		coord/HANDOFF.md:3467 coord/HANDOFF.md:3470
-S-5c8c9d7	P1	7	work	LEAD	open		4	2026-12-15	2026-12-15	COMBAT	prints that also show in the 3D ground after rain		player x4 recent		coord/HANDOFF.md:3572 coord/HANDOFF.md:3573 coord/HANDOFF.md:3574 coord/HANDOFF.md:3575
-S-644a9a5	P1	7	work	LEAD	open		2	2026-12-15	2026-12-15	WORLD	tap a place sign → its name/purpose card		player phone x2 recent		coord/HANDOFF.md:3483 coord/HANDOFF.md:3538
-S-673e281	P1	7	work	LEAD	open		2	2026-12-15	2026-12-15	WORLD	the toddler mode could use the bench as a «rest» spot in its routine		player family x2 recent		coord/HANDOFF.md:3576 coord/HANDOFF.md:3577
+S-5c8c9d7	P2	7	work	LEAD	open		4	2026-12-15	2026-12-15	COMBAT	prints that also show in the 3D ground after rain		player x4 recent		coord/HANDOFF.md:3572 coord/HANDOFF.md:3573 coord/HANDOFF.md:3574 coord/HANDOFF.md:3575
+S-644a9a5	P2	7	work	LEAD	open		2	2026-12-15	2026-12-15	WORLD	tap a place sign → its name/purpose card		player phone x2 recent		coord/HANDOFF.md:3483 coord/HANDOFF.md:3538
+S-673e281	P2	7	work	LEAD	open		2	2026-12-15	2026-12-15	WORLD	the toddler mode could use the bench as a «rest» spot in its routine		player family x2 recent		coord/HANDOFF.md:3576 coord/HANDOFF.md:3577
 S-68e87cd	P2	7	work	WORLD	open		2	2026-12-15	2026-12-15	COMBAT	the toddler map could show only the friendliest glyph per zone		player family x2 recent		coord/HANDOFF.md:3535 coord/HANDOFF.md:3536
 S-824925f	P2	7	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	W3: a quarry at the Ridge village (cut stone face, blocks, shear-legs crane)		player bug/save recent		coord/HANDOFF.md:3555
 S-8586c95	P2	7	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	keep the trail in the session save so a reload keeps it		player bug/save recent		coord/HANDOFF.md:3440
@@ -445,11 +448,10 @@ S-c06cb4a	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	postpone random 
 S-daddfed	P2	7	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	read eight key scenes aloud, approve RU before EN adaptation		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
 S-e5c6044	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	first validate T-18 economy using simulated novice/mid/endgame cohorts		player x6		coord/inbox-claude.md:45 coord/inbox-claude.md:48 coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:64 coord/inbox-claude.md:71
 S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
-S-327fa86	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	COMBAT	the kid lair label could show the calmer's colour dot		player family recent		coord/HANDOFF.md:3591
-S-9a08a6f	P2	6	work	COMBAT	open		1	2026-12-16	2026-12-16	COMBAT	a family «calm book» page listing every boss and who calmed it		player family recent		coord/HANDOFF.md:3591
+S-3028fcd	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	tap the 🔧 chip → open the map at ×8 on the worn piece		player phone recent		coord/HANDOFF.md:3597
 S-b1c5d1f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	COMBAT	the kid map could show ✓ doors as a sticker		player family recent		coord/HANDOFF.md:3589
 S-c1ded7d	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	MAP-REAL: draw v1Paths / v1Sights / wayfarer poses on the v1 family map		player family recent		coord/HANDOFF.md:3587
-S-da9bfe9	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	COMBAT	kid-map prints could fade with age like the 3D marks		player family recent		coord/HANDOFF.md:3595
+S-c3b206f	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	LEAD/hud owner: the minimap range could shrink to ~90 m at home so the camp reads piece by piece		player owner recent		coord/HANDOFF.md:3597
 S-051a16c	P2	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: toadstools / cones as gatherables would be a natural extension (not poison: «look, don't eat» for the kids)		player family recent		coord/HANDOFF.md:3471
 S-0733e09	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	tap a glyph on the map → the place's name and purpose card (data already in world-map.json)		player phone recent		coord/HANDOFF.md:3462
 S-0b5f48a	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	the close-up for the v1 family map (its view already is a window)		player family recent		coord/HANDOFF.md:3483
@@ -492,10 +494,10 @@ S-e1c7496	P2	6	work	Grok	open		1	2026-12-15	2026-12-15	LIVEOPS	Grok/audio: a rea
 S-e70bfe6	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	a quest «where the fire went» for the 9-year-old (find 3 burns, count the birches)		player family recent		coord/HANDOFF.md:3546
 S-e9d7917	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: make the jetty deck walkable (like the ferry piers) so a child can fish from its end		player family recent		coord/HANDOFF.md:3448
 S-eb8f7dd	P2	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	The minimap could draw the walls as thin grey lines (map owner)		player owner recent		coord/HANDOFF.md:3463
-S-12a3861	P2	6	work	COMBAT	open		3	2026-12-14	2026-12-14	COMBAT	dungeon doors could get the same per-boss dressing (8 doors)		player x3 recent		coord/HANDOFF.md:3356 coord/HANDOFF.md:3361 coord/HANDOFF.md:3363
+S-12a3861	-	6	work	COMBAT	done	COMBAT	3	2026-12-14	2026-12-14	COMBAT	dungeon doors could get the same per-boss dressing (8 doors)		player x3 recent	claude5 DUNGEON-DOORS: each of the 8 dungeon doors dressed for its dungeon	coord/HANDOFF.md:3356 coord/HANDOFF.md:3361 coord/HANDOFF.md:3363
 S-143a3ab	P2	6	work	LIVEOPS	open		1	2026-12-14	2026-12-14	WORLD	LIVEOPS/WORLD: a soft snow shading term (the snowfield reads flat white in SwiftShader: no relief) — a phone check first		player phone recent		coord/HANDOFF.md:3378
 S-1564c55	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: hide the plank and ropes on phones in Low quality if a frame budget needs it (1 call)		player phone recent		coord/HANDOFF.md:3354
-S-1903509	P2	6	work	COMBAT	open		3	2026-12-14	2026-12-14	COMBAT	the same card on a dungeon door mark (its boss's state + the dungeon checkpoint)		player x3 recent		coord/HANDOFF.md:3342 coord/HANDOFF.md:3345 coord/HANDOFF.md:3346
+S-1903509	-	6	work	COMBAT	done	COMBAT	3	2026-12-14	2026-12-14	COMBAT	the same card on a dungeon door mark (its boss's state + the dungeon checkpoint)		player x3 recent	claude5 DUNGEON-DOORS: adult tap on a door mark → card (keeper calmed ×N, checkpoint room / not explored yet)	coord/HANDOFF.md:3342 coord/HANDOFF.md:3345 coord/HANDOFF.md:3346
 S-1ce6abb	P2	6	work	COMBAT	open		1	2026-12-14	2026-12-14	WORLD	a toddler 🎯 could carry a soft ring while a sling is in the hotbar		player family recent		coord/HANDOFF.md:3334
 S-26c6caf	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	a thin pile when stock is near 0 tells the kids the village needs help (quest hook for STORY)		player family recent		coord/HANDOFF.md:3328
 S-2b31e8d	-	6	work	WORLD	done	WORLD	1	2026-12-14	2026-12-14	WORLD	the trail on the big v1 kid map too (breadcrumbs back to camp)	1fbd5482b WORLD W102 CRUMBS-V2: breadcrumbs back to camp on the v2 map too (#1689)	player family recent	claude3 W101 MAP-BREADCRUMBS: breadcrumbs every 6 m of the way walked since leaving camp on the v1 family map; cleared at camp, broken at jumps, last 500 kept	coord/HANDOFF.md:3417
@@ -517,7 +519,7 @@ S-99e5b0e	P2	6	work	ITEMS	open		1	2026-12-14	2026-12-14	LIVEOPS	ITEMS: a «mill�
 S-9f03802	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: other family members (remote players) leave prints too (stage 2: their rendered actors positions)		player family recent		coord/HANDOFF.md:3378
 S-9f1a31a	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	S-a7de8c7 storms start over the ridge first as a «storm coming» warning (weather owner)		player owner recent		coord/HANDOFF.md:3424
 S-9f2949d	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	a small legend chip (woods / trail / river) for the 9-year-old		player family recent		coord/HANDOFF.md:3367
-S-a01a72d	P2	6	work	COMBAT	open		3	2026-12-14	2026-12-14	COMBAT	Murk mist could thicken in fog weather		player x3 recent		coord/HANDOFF.md:3374 coord/HANDOFF.md:3376 coord/HANDOFF.md:3381
+S-a01a72d	-	6	work	COMBAT	done	COMBAT	3	2026-12-14	2026-12-14	COMBAT	Murk mist could thicken in fog weather		player x3 recent	claude5: already done in LAIR-ART-3 (mistOpacity: thicker in fog)	coord/HANDOFF.md:3374 coord/HANDOFF.md:3376 coord/HANDOFF.md:3381
 S-a0a8118	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	the chip could say whose horse pulls («horse on the rope») so a child knows why the cart comes		player family recent		coord/HANDOFF.md:3424
 S-ab8b786	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	WORLD: thin trunk colliders (r 0.25 m) for the mangroves via the pure placement (mangroveSpots) so kids do not walk through trunks; roots can stay soft		player family recent		coord/HANDOFF.md:3396
 S-b004755	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	two family carts (one per member) on the ferry		player family recent		coord/HANDOFF.md:3424
@@ -526,12 +528,12 @@ S-b264c20	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	WORLD	the reader card on 
 S-b8b6bf5	P2	6	work	ART	open		3	2026-12-14	2026-12-14	COMBAT	ART lane: swap primitives for CC0 GLBs per kind behind addProp()		player x3 recent		coord/HANDOFF.md:3356 coord/HANDOFF.md:3361 coord/HANDOFF.md:3363
 S-bb90c4b	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	LIVEOPS	A «rainbow» photo-album moment for the 9-year-old (first rainbow seen)		player family recent		coord/HANDOFF.md:3387
 S-c7a512d	P2	6	work	WORLD	open		3	2026-12-14	2026-12-14	COMBAT	far LOD as a single impostor card beyond 260 m so lairs read on the horizon		player x3 recent		coord/HANDOFF.md:3356 coord/HANDOFF.md:3361 coord/HANDOFF.md:3363
-S-c8e41c3	P2	6	work	COMBAT	open		3	2026-12-14	2026-12-14	COMBAT	a dungeon door mark could show its boss's ✓ too		player x3 recent		coord/HANDOFF.md:3334 coord/HANDOFF.md:3336 coord/HANDOFF.md:3337
+S-c8e41c3	-	6	work	COMBAT	done	COMBAT	3	2026-12-14	2026-12-14	COMBAT	a dungeon door mark could show its boss's ✓ too		player x3 recent	claude5 DUNGEON-DOORS: a finished dungeon door shows ✓ on the map (amber room number for a saved checkpoint)	coord/HANDOFF.md:3334 coord/HANDOFF.md:3336 coord/HANDOFF.md:3337
 S-cf742fc	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	LIVEOPS	A rowing-boat route along the mangrove channel (boats B1 already row rivers) — a quiet family trip with herons		player family recent		coord/HANDOFF.md:3396
 S-cfe37db	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: cart wheel ruts in the snow (two lines) when the family cart crosses the ridge	d6b85b360 WORLD W92 CART-RUTS: wheel ruts behind the family cart (#1647)	player family recent		coord/HANDOFF.md:3378
 S-d0be086	P2	6	work	WORLD	open		3	2026-12-14	2026-12-14	COMBAT	sound: a realistic wind-in-dead-trees loop near the Squall lair (audio lane, existing recordings only)		player x3 recent		coord/HANDOFF.md:3374 coord/HANDOFF.md:3376 coord/HANDOFF.md:3381
 S-da126e7	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	Fauna lane: herons / egrets standing in the mangrove shallows, fiddler crabs on the mud (non-violent watching for the 9-year-old; region card «Rosa watches the birds»)		player family recent		coord/HANDOFF.md:3396
-S-daeeaf9	P2	6	work	COMBAT	open		3	2026-12-14	2026-12-14	COMBAT	the lair landmark could react to an awake boss (Squall: dust swirl		player x3 recent		coord/HANDOFF.md:3356 coord/HANDOFF.md:3361 coord/HANDOFF.md:3363
+S-daeeaf9	-	6	work	COMBAT	done	COMBAT	3	2026-12-14	2026-12-14	COMBAT	the lair landmark could react to an awake boss (Squall: dust swirl		player x3 recent	claude5: already done in LAIR-ART-2 (awake fx per lair)	coord/HANDOFF.md:3356 coord/HANDOFF.md:3361 coord/HANDOFF.md:3363
 S-e768936	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: the kid could walk the plank: snap the boarding walk to the plank line so the hero steps over it instead of floating		player family recent		coord/HANDOFF.md:3354
 S-e85bfd3	P2	6	work	WORLD	open		3	2026-12-14	2026-12-14	WORLD	S-6bdb736 the led horse pulls the cart aboard the ferry	e405e622f WORLD W97 FERRY-LED-CART: a led horse brings the cart aboard (#1662)	player x3 recent		coord/HANDOFF.md:3415 coord/HANDOFF.md:3417 coord/HANDOFF.md:3419
 S-ebf5f8e	P2	6	work	LEAD	open		1	2026-12-14	2026-12-14	ITEMS/GFX	the same crate on local family members' companion rigs (Adam/Jac) when they hold a pack		player family recent		coord/HANDOFF.md:3375
@@ -542,9 +544,9 @@ S-fcfdd44	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	v1 family world wo
 S-200ca6f	P2	6	work	ITEMS	open		1	2026-12-13	2026-12-13	ITEMS	a 'bought' badge in the bag grid itself if the kids ask which hammer is which		player family recent		coord/HANDOFF.md:3283
 S-3f24309	P2	6	work	LEAD	open		1	2026-12-13	2026-12-13	LIVEOPS	LEAD: the 146/150 lite cap predates the iPhone 17 target — decide it from a real ?bench=1 run		player phone recent		coord/HANDOFF.md:3308
 S-48e57db	P2	6	work	AUDIO	open		1	2026-12-13	2026-12-13	GFX	a soft chime when a Masterwork+ pile lands (realistic, needs the audio owner)		player owner recent		coord/HANDOFF.md:3319
-S-4a430c3	P3	6	work	LEAD	open		1	2026-12-13	2026-12-13	LIVEOPS	LEAD: a ?gpu=1 lead-g3 variant (the phone path is still ungated)	651629516 LIVEOPS HERO-TRIS: the phone path (?gpu=1) is ungated — camp 923k tris at high;	player phone recent		coord/HANDOFF.md:3302
-S-4d1e538	P3	6	work	Grok	open		1	2026-12-13	2026-12-13	GFX	Cursor (atmosphere.ts owner): the overlay alpha could go up a little now that it no longer hazes		player owner recent		coord/HANDOFF.md:3312
-S-5871a3e	P3	6	work	ART	open		1	2026-12-13	2026-12-13	LIVEOPS	HERO/LEAD: hero near art only in close-ups (−~43k/frame)		player phone recent		coord/HANDOFF.md:3302
+S-4a430c3	P2	6	work	LEAD	open		1	2026-12-13	2026-12-13	LIVEOPS	LEAD: a ?gpu=1 lead-g3 variant (the phone path is still ungated)	651629516 LIVEOPS HERO-TRIS: the phone path (?gpu=1) is ungated — camp 923k tris at high;	player phone recent		coord/HANDOFF.md:3302
+S-4d1e538	P2	6	work	Grok	open		1	2026-12-13	2026-12-13	GFX	Cursor (atmosphere.ts owner): the overlay alpha could go up a little now that it no longer hazes		player owner recent		coord/HANDOFF.md:3312
+S-5871a3e	P2	6	work	ART	open		1	2026-12-13	2026-12-13	LIVEOPS	HERO/LEAD: hero near art only in close-ups (−~43k/frame)		player phone recent		coord/HANDOFF.md:3302
 S-6e593fe	P3	6	work	LEAD	open		1	2026-12-13	2026-12-13	LIVEOPS	LEAD: a ?gpu=1 variant of lead-g3-perf-budget (or the phone's default quality = medium)		player phone recent		coord/HANDOFF.md:3300
 S-a070318	P3	6	work	ITEMS	open		1	2026-12-13	2026-12-13	ITEMS	once Viktor answers, ITEMS implements its part the same day (1a/2b/4c are ITEMS or ITEMS+WORLD)		player owner recent		coord/HANDOFF.md:3296
 S-cf17b6f	P3	6	work	LEAD	open		1	2026-12-13	2026-12-13	GFX	check on a real iPhone whether contrast is right in direct sun		player phone recent		coord/HANDOFF.md:3310
@@ -1020,9 +1022,12 @@ S-ab94690	-	6	owner-ask	LEAD	decided	Viktor	2	2026-12-04	2026-12-04	WORLD	DECISI
 S-b38aec2	-	6	work	COMBAT	done	COMBAT	1	2026-12-04	2026-12-04	WORLD	COMBAT: apply ITEMS' exact b1-dungeons fix (await setTimeout every ~40 steps) — main stays red until then		player bug/save	already fixed in K7 #63 (clearDungeonAsync yields); b1-dungeons 19/19 in 15 s	coord/HANDOFF.md:192
 S-fba0f03	P3	6	work	LEAD	open		4	2026-12-04	2026-12-04	ChatGPT	G02 compare with existing 12-call rig and current A2 world, then return G04 per dependencies		player x4		coord/inbox-grok.md:91 coord/inbox-grok.md:97 coord/inbox-grok.md:96 coord/inbox-grok.md:98
 S-fa63de1	P3	6	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	keep camp at (0,0) for save compat		player bug/save		coord/HANDOFF.md:24
+S-0c23cdc	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	COMBAT	the paw clusters could match the species (hoof slots for deer / boar)		player x2 recent		coord/HANDOFF.md:3591 coord/HANDOFF.md:3592
+S-17c7aea	P3	5	work	AUDIO	open		2	2026-12-16	2026-12-16	COMBAT	the torch could also crackle with an existing fire sound when close (no new sound)		player x2 recent		coord/HANDOFF.md:3595 coord/HANDOFF.md:3596
 S-3aa95e8	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	talk lines could depend on weather (rain: «hurry home, it is pouring»)		player x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
 S-b4456c4	P3	5	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	on v1, a wayfarer could mention the nearest unexplored village or the lake swim spot as its «rumour»		player x2 recent		coord/HANDOFF.md:3577 coord/HANDOFF.md:3578
 S-cfe9f4a	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	snow (W87) could show the same lines as packed snow		player x2 recent		coord/HANDOFF.md:3578 coord/HANDOFF.md:3579
+S-f85d8f8	P3	5	work	COMBAT	open		2	2026-12-16	2026-12-16	COMBAT	put arena records on the wire (LEAD/COMBAT) so guests see the same card		player x2 recent		coord/HANDOFF.md:3591 coord/HANDOFF.md:3592
 S-f8bd847	P3	5	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	the grass blades / undergrowth could thin out on worn cells		player x2 recent		coord/HANDOFF.md:3578 coord/HANDOFF.md:3579
 S-02bfe05	P3	5	work	WORLD	open		2	2026-12-15	2026-12-15	COMBAT	the hero and horse breathe too (ART-11 / HORSE lanes, same coldness())		player x2 recent		coord/HANDOFF.md:3522 coord/HANDOFF.md:3523
 S-03e8f63	P3	5	work	ITEMS	open		2	2026-12-15	2026-12-15	WORLD	a drink at the spring could also fill the waterskin if ITEMS adds one		player x2 recent		coord/HANDOFF.md:3576 coord/HANDOFF.md:3577
@@ -1492,17 +1497,16 @@ S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap 
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
-S-0c23cdc	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	COMBAT	the paw clusters could match the species (hoof slots for deer / boar)		player recent		coord/HANDOFF.md:3591
-S-17c7aea	P3	4	work	AUDIO	open		1	2026-12-16	2026-12-16	COMBAT	the torch could also crackle with an existing fire sound when close (no new sound)		player recent		coord/HANDOFF.md:3595
 S-2e3f823	P3	4	work	COMBAT	open		1	2026-12-16	2026-12-16	LIVEOPS	COMBAT/mobs: let the village sheep graze in and round the folds		player recent		coord/HANDOFF.md:3586
 S-32485af	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	a shepherd's hut by the fold		player recent		coord/HANDOFF.md:3586
 S-38e8ffc	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	a path worn from the fold's gate to the village (WORLD tracks)		player recent		coord/HANDOFF.md:3586
 S-6e77e0b	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	ITEMS: a waterskin the W108 springs fill		player recent		coord/HANDOFF.md:3587
 S-75140b3	P3	4	work	ART	open		1	2026-12-16	2026-12-16	COMBAT	ChatGPT art lane: authored door props to replace the primitives		player recent		coord/HANDOFF.md:3589
 S-9793ed3	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	LEAD: a shared merge-queue script in the repo (check main latest runs, not the merge sha)		player recent		coord/HANDOFF.md:3587
+S-a1b607d	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	the same chip for village storage needing repair (NPC villages follow player rules) |		player recent		coord/HANDOFF.md:3597
 S-a5134c6	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	COMBAT	the door dressing could react to a run (lit torches while someone is inside)		player recent		coord/HANDOFF.md:3589
 S-c6c2d29	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	COMBAT	a «resume from room N» button on the door card		player recent		coord/HANDOFF.md:3589
-S-f85d8f8	P3	4	work	COMBAT	open		1	2026-12-16	2026-12-16	COMBAT	put arena records on the wire (LEAD/COMBAT) so guests see the same card		player recent		coord/HANDOFF.md:3591
+S-f2d8739	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	ITEMS: the chip could turn green when you carry enough material to fix all		player recent		coord/HANDOFF.md:3597
 S-00ed59f	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	a `mapSymbol` registry so other lanes add a sign + legend label without touching map-v2.ts		player recent		coord/HANDOFF.md:3462
 S-03564a9	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	Leave a real trampled trail in the crop (a small ring buffer of player positions → shader), like WORLD's footprint tracks		player recent		coord/HANDOFF.md:3435
 S-0411847	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: a grass mask so the pools and rills push the meadow grass aside		player recent		coord/HANDOFF.md:3543
@@ -3753,6 +3757,7 @@ S-43dada9	P3	2	work	LEAD	open		1	2026-12-04	2026-12-04	WORLD	v2 walking test sho
 S-44f23f9	P3	2	work	COMBAT	open		1	2026-12-04	2026-12-04	WORLD	COMBAT: b1-dungeons Hardcore test needs await-yields (it is the only >50 s synchronous test; main Tests red until then)		process bug/save		coord/HANDOFF.md:197
 S-4921a01	P3	2	work	LEAD	open		1	2026-12-04	2026-12-04	Claude	if Tests goes red again read the log for 'FAIL' lines, not the RPC line		process bug/save		coord/HANDOFF.md:195
 S-3d052d0	P3	2	work	LEAD	open		1	2026-12-03	2026-12-03	WORLD	actual corridor walk test, stable save version, align forest with harvestable positions		process bug/save		coord/HANDOFF.md:124
+S-82f7a1e	P3	1	work	LEAD	open		2	2026-12-16	2026-12-16	COMBAT	a short e2e motion check (3 frames diffed) for flames		process x2 recent		coord/HANDOFF.md:3595 coord/HANDOFF.md:3596
 S-03a031a	P3	1	work	LEAD	open		2	2026-12-14	2026-12-14	WORLD	(1) LEAD/QA: a shared e2e helper `clearStory(page)` (skip + clear scenes) so specs that teleport do not each re-learn this		process x2 recent		coord/HANDOFF.md:3347 coord/HANDOFF.md:3348
 S-9bb3c58	P3	1	work	LEAD	open		2	2026-12-14	2026-12-14	ITEMS/GFX	`__tfLoad` is the asset loader's global — new test globals should be listed somewhere (docs/TEST-API.md)		process x2 recent		coord/HANDOFF.md:3335 coord/HANDOFF.md:3336
 S-b23c2c4	P3	1	work	WORLD	open		2	2026-12-14	2026-12-14	WORLD	use ?bgfast=1 in the minimap and forest e2e too		process x2 recent		coord/HANDOFF.md:3376 coord/HANDOFF.md:3377
@@ -3808,7 +3813,6 @@ S-67e0809	P3	1	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	keep comedy in sa
 S-b22e81b	ASK	1	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Grok/Cursor	owner should copy docs/workflows/pages.yml to .github/workflows		process owner		coord/HANDOFF.md:41
 S-bf79e9b	P3	1	work	LEAD	open		1	2026-12-03	2026-12-03	patch	lead dispatch kitlab, test 956x440 and integrate visuals with existing W1 footprints		process phone		coord/HANDOFF.md:69
 S-e47a14d	P3	1	work	WORLD	open		1	2026-12-03	2026-12-03	ChatGPT	direct-render vertical slice first, measure real phone, coordinate terrain with T-26. T-20/T-25 ZIP already in replies/chatgpt		process phone		coord/HANDOFF.md:44
-S-82f7a1e	P3	0	work	LEAD	open		1	2026-12-16	2026-12-16	COMBAT	a short e2e motion check (3 frames diffed) for flames		process recent		coord/HANDOFF.md:3595
 S-1df4b28	P3	0	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	A «?story=0» e2e flag would keep cutscenes out of graphics shots		process recent		coord/HANDOFF.md:3451
 S-25768a1	P3	0	work	ART	open		1	2026-12-15	2026-12-15	ITEMS/GFX	1 a «what already exists» list of visual systems in coord/README		process recent		coord/HANDOFF.md:3502
 S-29d3f71	P3	0	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	1) a vitest per-test time budget warning (e.g. reporter flag at > 10 s) in check:fast so slow tests are caught before CI		process recent		coord/HANDOFF.md:3530
