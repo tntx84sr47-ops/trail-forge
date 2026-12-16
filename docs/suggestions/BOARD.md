@@ -2,9 +2,9 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6109** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **6114** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4689** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 159
+- possibly already done (a later commit matches; check before taking): 86
 - next (P0) 0 · open 4267 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
@@ -18,7 +18,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 |---|---|---|
 | LEAD | none in last 400 |  |
 | WORLD | 2026-12-16 02:21 | WORLD W121 V2-MEADOW-MACRO: the lie of the land paints the v2 meadows too (#1885) |
-| COMBAT | 2026-12-16 01:58 | COMBAT: feedback on NIGHT-EYES, claim NIGHT-LIFE (#1882) |
+| COMBAT | 2026-12-16 02:26 | COMBAT: NIGHT-LIFE — moths round the lights, frogs' eyes at the water edge (#1886) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-16 02:15 | LIVEOPS: GFX-FAMILY-LAND F2 hay meadows, woodcraft and sheep folds on the family v1 world  |
 | Grok/Cursor | none in last 400 |  |
@@ -40,7 +40,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (25)
+### LEAD (24)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6e684cf | P1 | 12 | LEAD | open | 4 | 2026-12-15 | LEAD: own lead-g3-perf-budget (red on main) |
@@ -48,13 +48,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-5031e4d | P1 | 11 | LEAD | open | 5 | 2026-12-10 | add «Nightly live» to red-alarm.yml after 3 green nights |
 | S-222746a | P1 | 9 | LEAD | open | 2 | 2026-12-11 | the top banner covers the Goal card at 956x440 — a shared safe band (S-9c535e8) |
 | S-80aa971 | P1 | 9 | LEAD | open | 1 | 2026-12-08 | run the 'Restore a family world' Action on a throwaway room — needs workflow dispatch, which this session cannot do (asked LEAD) |
-| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c26421)_ |
+| S-f8d1b6b | P1 | 9 | LEAD | open | 1 | 2026-12-08 | auto world snapshot before every save migration + one-tap restore _(maybe done: 40c264214)_ |
 | S-08589ca | P1 | 9 | LEAD | open | 6 | 2026-12-03 | preserve mobile readability/skip and co-op state. Queue continuation paused at owner's request to prioritize dramaturgy |
 | S-021b950 | P1 | 8 | LEAD | open | 1 | 2026-12-16 | a tap on the brook/crossing could show a short kid card («Here you can cross on the trunk») |
 | S-327fa86 | P1 | 8 | LEAD | open | 3 | 2026-12-16 | the kid lair label could show the calmer's colour dot |
 | S-c3b206f | P1 | 8 | LEAD | open | 3 | 2026-12-16 | LEAD/hud owner: the minimap range could shrink to ~90 m at home so the camp reads piece by piece |
 | S-6e7ec65 | P1 | 8 | LEAD | open | 3 | 2026-12-15 | a «🏕 back to camp» child button that walks the crumbs backwards |
-| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b279)_ |
+| S-87e3e16 | P1 | 8 | LEAD | open | 3 | 2026-12-14 | tap a lair mark → walk there like the 🐴 stables (WORLD W81 pattern) _(maybe done: 9d15b2796)_ |
 | S-e6e6f43 | P1 | 8 | LEAD | open | 1 | 2026-12-14 | a «whose tracks?» card for the 9-year-old: tap a fresh print → the animal's name and picture (journal / album hook) |
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-7eb08a0 | P1 | 8 | LEAD | open | 1 | 2026-12-11 | 1) S-e090f20: show the hint again right after the first world is saved (the moment «your worlds stay safe» means most) |
@@ -67,14 +67,13 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-eaf8025 | P1 | 8 | LEAD | open | 1 | 2026-12-07 | a Family hint line when nets bounce off (golem hide / thorn spores / guardian mist), RU/EN |
 | S-0bede76 | P1 | 7 | LEAD | open | 2 | 2026-12-16 | the kids could «tidy» a steading's yard and plant a garden (a family project) |
 | S-4575edd | P1 | 7 | LEAD | open | 2 | 2026-12-16 | VoiceOver label for the talk line (iPhone) |
-| S-6cdcf25 | P1 | 7 | LEAD | open | 2 | 2026-12-16 | a wayfarer could greet the toddler by name (kid mode) |
 
 ### WORLD (13)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-63454ee | P1 | 9 | WORLD | open | 4 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
 | S-a9324c6 | P1 | 9 | WORLD | open | 4 | 2026-12-15 | a «follow the trail» quest step for the child |
-| S-3028fcd | P1 | 8 | WORLD | open | 3 | 2026-12-16 | tap the 🔧 chip → open the map at ×8 on the worn piece _(maybe done: 1ac51cc4)_ |
+| S-3028fcd | P1 | 8 | WORLD | open | 3 | 2026-12-16 | tap the 🔧 chip → open the map at ×8 on the worn piece _(maybe done: 1ac51cc49)_ |
 | S-6dd6f20 | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a quest «the stone that hums» for the 9-year-old: touch the circle's entrance stone at dusk → a soft chime and a star-map clue |
 | S-bc69497 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | eyeshine on the night minimap as 'something watches' dots for kid mode |
 | S-d97d43e | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a tap on the brook on the big map could tell kids where to cross |
@@ -86,9 +85,10 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-1961317 | P1 | 8 | WORLD | open | 1 | 2026-12-11 | first tree takes ~28 s of holding — a progress hint («keep holding») would help the 9-year-old |
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
 
-### COMBAT (2)
+### COMBAT (3)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-7cfedee | P1 | 8 | COMBAT | open | 3 | 2026-12-16 | a kid 'night walk' card: count frogs, moths, spider sparkles (calm) |
 | S-9a08a6f | P1 | 8 | COMBAT | open | 3 | 2026-12-16 | a family «calm book» page listing every boss and who calmed it |
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 
@@ -176,11 +176,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 25 | 134 | 1939 |
-| WORLD | 13 | 47 | 588 |
-| COMBAT | 2 | 17 | 272 |
+| LEAD | 24 | 135 | 1939 |
+| WORLD | 13 | 45 | 590 |
+| COMBAT | 3 | 16 | 272 |
 | ITEMS | 13 | 29 | 448 |
-| ART | 4 | 6 | 301 |
-| AUDIO | 0 | 2 | 63 |
+| ART | 4 | 7 | 300 |
+| AUDIO | 0 | 3 | 62 |
 | LIVEOPS | 1 | 2 | 56 |
 | Grok | 2 | 3 | 169 |
