@@ -23,6 +23,7 @@ import { v1TravellerPlans } from '@shared/world/travellers.ts'; // W107 V1-WAYFA
 import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
 import type { TravellerPlan } from '@shared/world/travellers.ts';
 import { animationGround } from '../../actors/grounding';
+import { v1WoodVisitorPlans, visitorAway, visitorGiant } from './v1-wood-visitors'; // W138
 
 /** WQ4 A4: the traveller you are talking to turns to you (only while standing) until this clock (performance.now ms). */
 export const travellerFace: { id: string | null; until: number } = { id: null, until: 0 };
@@ -59,6 +60,10 @@ export class TravellerView {
     poses: TravellerPose[];
     /** W107: these are the v1 footpath wayfarers. */
     v1?: boolean;
+    /** W138: of the plans, the wood visitors (ids wv:…), and how many of them are out (not at home) / drawn. */
+    visitors?: number;
+    visitorsOut?: number;
+    visitorsShown?: number;
     /** QA / e2e: a world time when traveller i is stopped with this clip at a sight ('rs:') or a village. */
     when?: (i: number, clip: TravellerClip, at?: string) => number | null;
   } = { plans: 0, shown: 0, poses: [] };
@@ -89,8 +94,13 @@ export class TravellerView {
     const partners = travellerPartners(poses);
     const night = villagerScene().night;
     let lit = 0, passing = 0;
+    let vOut = 0, vShown = 0;
     for (const [i, pose] of poses.entries()) {
+      const visitor = pose.id.startsWith('wv:'); // W138
+      if (visitor && visitorAway(pose.at)) continue; // at home in the village: not drawn
+      if (visitor) vOut++;
       if (Math.hypot(pose.x - p.x, pose.z - p.z) > TRAVELLER_DRAW_M) continue;
+      if (visitor) vShown++;
       keep.add(pose.id);
       const plan = plans[i]!;
       let m = this.figs.get(pose.id);
@@ -115,7 +125,7 @@ export class TravellerView {
         // A9: a traveller passing another looks at them (and, standing or sitting, waves) instead of at you
         const other = partners[i];
         if (other) passing++;
-        npcLife(m, { x: pose.x, z: pose.z, yaw: pose.yaw, role: plan.elder ? 'elder' : 'adult', profession: 'villager', anim: pose.clip } as never, pose.clip, dt, other ? { x: other.x, z: other.z } : p);
+        npcLife(m, { x: pose.x, z: pose.z, yaw: pose.yaw, role: plan.elder ? 'elder' : 'adult', profession: 'villager', anim: pose.clip } as never, pose.clip, dt, other ? { x: other.x, z: other.z } : (visitorGiant(pose.at) ?? p)); // W138: a visitor looks at the old tree
       }
       const staff = m.getObjectByName('trav-staff');
       if (staff) staff.visible = pose.clip !== 'sit';
@@ -131,6 +141,8 @@ export class TravellerView {
       this.figs.delete(id);
     }
     this.stats.shown = this.figs.size;
+    this.stats.visitorsOut = vOut;
+    this.stats.visitorsShown = vShown;
     this.updatePacks(game, v1 ? [] : plans, t, dt); // W107: no pack horses on the narrow v1 footpaths
     this.stats.lit = lit;
     this.stats.passing = passing;
@@ -147,8 +159,13 @@ export class TravellerView {
       this.v1Key = key;
       this.v1Cache = v1TravellerPlans(createHeightContext(st.seed, st.mapId, 1), st.seed, (st.villages ?? []).map((v) => ({ id: v.id, x: v.center.x, z: v.center.z, r: v.radius })));
     }
-    return this.v1Cache;
+    const wv = v1WoodVisitorPlans(st); // W138: + a visitor on each wood trail (memoised; same array until the trails change)
+    this.stats.visitors = wv.length;
+    if (!wv.length) return this.v1Cache;
+    if (this.v1Join.a !== this.v1Cache || this.v1Join.b !== wv) this.v1Join = { a: this.v1Cache, b: wv, all: [...this.v1Cache, ...wv] };
+    return this.v1Join.all;
   }
+  private v1Join: { a: unknown; b: unknown; all: ReturnType<typeof travellerPlans> } = { a: null, b: null, all: [] };
 
   /** W5b: the pack horses of the drawn travellers, on the same clock; tied at the village rail during the rest. */
   private updatePacks(game: Game, plans: ReturnType<typeof travellerPlans>, t: number, dt: number): void {
