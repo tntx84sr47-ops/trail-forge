@@ -1945,3 +1945,10 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next fastest steps toward «real»
 - **GFX-27 the hub rack: gear for sale (claimed below).** Gear lots (IQ4b: one exact tool or piece of gear by UID, with grade, condition and maker) rest on the book too, but the table shows only plain goods. A wooden rack beside the table with the listed tools hanging on it as their real shaped meshes, with the GFX-15 grade and wear look, would make «a fine axe for sale» something you can see and want.
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-28 (crossings on the cart roads)
+**What went well:** reading roads.ts before shipping caught a realism error. My first version called every trail-over-river crossing a «ford», but the world builder lays a plank deck at each one. They are now bridges, and only off-trail legs ford. The map's repair-jump event (`tf:map-repair`) doubled as a free «look here up close» hook for the e2e close-up shot.
+**What slowed us / what we learned:** (1) the world facts (where bridges are built) live in the 3D road builder, not in data. A map or sim feature has to re-derive them. (2) Crossing glyphs are only readable at ×4/×8, so the whole-map screenshot alone could not show them. The e2e needs a close-up shot.
+**Proposals to reach the goal faster:**
+1. **Export the built bridges as data** (`roads.ts` already returns `bridges[]`): a shared `worldBridges()` that map, sim and minimap read, instead of each re-deriving crossings.
+2. **A `?mapAt=x,z,zoom` test hook** for the big map, so close-up shots of any spot need one line in a spec.
+3. **Next (mine, map):** draw the plank bridges and the ferry landing on the v2 map close-up from that list, so the map matches the 3D world at every crossing.
