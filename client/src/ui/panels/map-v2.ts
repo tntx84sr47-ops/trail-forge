@@ -43,6 +43,8 @@ import { v1WoodsKnownVersion } from '../../render/world2/v1-woodland.ts'; // W12
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
 import { chipTapAt } from '../minimap-relief'; // MAP-REAL-21
 import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuildingsStats, villageAtTap, villageCardText, villageStateKey, type BuildHit, type MapRepairDetail } from './map-buildings';
+import { roadAhead } from '@shared/world/caravan-route.ts'; // MAP-REAL-26
+import type { CaravanState } from '@shared/villages/types.ts';
 import { caravanAtTap, caravanCardText, drawCaravans, drawPeople, mapLifeStats } from './map-life'; // MAP-REAL-24 (-25: cart cards)
 import { kitName } from './build-ext'; // MAP-REAL-22: the village building names (read only)
 import { projectShortage } from '@shared/villages/sim.ts'; // MAP-REAL-23 // MAP-REAL-15 (-18: the family's builds)
@@ -1443,7 +1445,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   /** MAP-REAL-24: what moves — caravans on every zoom, village people (not fights) on the ×4 / ×8 close-up. */
   function drawLife(ctx: CanvasRenderingContext2D, st: Game['state'], X: (x: number) => number, Z: (z: number) => number, side: number): void {
     const close = zoom >= 4 && closeView;
-    const cars = drawCaravans(ctx, st.caravans ?? [], st.villages, X, Z, side, close ? 1.4 : 1);
+    const v2w = st.worldV === 2;
+    const cars = drawCaravans(ctx, st.caravans ?? [], st.villages, X, Z, side, close ? 1.4 : 1, (c) => roadAhead(c as CaravanState, st.villages.find((v) => v.id === (c as CaravanState).fromId), st.villages.find((v) => v.id === c.toId), v2w)); // MAP-REAL-26: the road ahead
     const people = close ? drawPeople(ctx, st.npcs ?? [], X, Z, side / (2 * closeView!.half), side, performance.now() / 1000) : 0;
     canvas.dataset.life = `${cars},${people}`;
     // MAP-REAL-25: the tapped cart's card (where from → where to · load) over everything near it

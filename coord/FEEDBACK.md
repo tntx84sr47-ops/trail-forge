@@ -1885,3 +1885,10 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 3. **A slimmer default pack, or a pack that sits higher** (LEAD / ChatGPT art): it hides the back slot for every visual drawn there.
 
 - **GFX-25 the workshop yard shows the job (claimed below).** Village workshops run real production jobs (sawmill, kiln, smelter, forge…) that are only visible in the 📋 board. The yard should show the inputs still waiting for a running job shrinking, and the finished output waiting for its owner piling up, using the same goods shapes as crates and yards.
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-26 (caravans on the roads)
+**What went well:** the trail graph from `routeLength` was ready to reuse; one Dijkstra with prev links gave the waypoints, and the cart follower plus the map's bent dotted line were ~100 lines with no new dependency. The hook in the hot village sim is 1 import + 3 lines.
+**What slowed us / what we learned:** (1) two goldens moved for a reason that is not a bug: the village economy is chaotic. Carts arriving at other times reorder Lakeside's builds, and its workshop slipped from day ≤40 to day 41. The Golden Scene had no margin; it now grows 45 days. (2) A heredoc with an unset `$S` hung the shell on `cat > /file`. Absolute paths in every scratch command avoid that.
+**Proposals to reach the goal faster:**
+1. **Goldens that depend on the village economy should test a property with margin** (e.g. "Lakeside has hall + market + workshop by day 45"), not a day count picked at the edge. Then any lane that touches trade or carts does not re-record them.
+2. **`npm run golden:export`** in package.json (today it is a `npx tsx scripts/golden-export.mts` line in the file header) and a hint in the test's failure message saying to run it.
+3. **Next (mine, realism):** the v2 carts' speed follows the land: slower uphill and in rain or mud (`caravanSpeedMul`-style), with bridges and fords as short waits on the road, so trade times feel like real distances.

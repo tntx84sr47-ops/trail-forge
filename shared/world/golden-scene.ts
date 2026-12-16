@@ -29,7 +29,7 @@ export const GOLDEN = {
   /** Half the window side, metres (window = 2·half square). */
   half: 250,
   /** Days of real village sim before the scene is cut (Lakeside reaches "village": hall + market + workshop). */
-  growDays: 40,
+  growDays: 45, // MAP-REAL-26: carts on the roads change the delivery order; the workshop now comes on day 41
   villageId: 'lakeside',
   /** The ford is this far down lake_outflow from the lake (metres): water ~0.9 m, the wade/splash test spot. */
   fordS: 12,
@@ -42,7 +42,7 @@ export const GOLDEN = {
   benchViews: {
     camp: { back: -10, turn: false },
     river: { back: 6, turn: false },
-    market: { back: -26, turn: true },
+    market: { back: -52, turn: true }, // MAP-REAL-26: the stable now stands 43 m out (was -26)
   },
   presets: {
     day: { timeOfDay: 0.45, weather: 'clear' },
