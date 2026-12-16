@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 22:45 | WORLD: feedback on W115, claim W116 BROOK-VALLEY (#1853) |
+| WORLD | 2026-12-15 23:15 | WORLD W116 BROOK-VALLEY: the v1 brook's valley floor is wet meadow (#1857) |
 | COMBAT | 2026-12-15 22:01 | COMBAT: feedback on DOOR-LIFE, claim NEST-ART (#1847) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-15 23:09 | LIVEOPS GFX-BEACONS B1–B2: hill beacons above the villages, lit at night (#1855) |
+| LIVEOPS | 2026-12-15 23:14 | LIVEOPS: feedback on GFX-BEACONS, claim GFX-ANCIENT (#1856) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
