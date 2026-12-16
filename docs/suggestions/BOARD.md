@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6022** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4632** distinct after merging repeats (`map.tsv`)
+- **6027** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4637** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 85
-- next (P0) 0 · open 4210 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4215 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 23:15 | WORLD W116 BROOK-VALLEY: the v1 brook's valley floor is wet meadow (#1857) |
+| WORLD | 2026-12-15 23:24 | WORLD: feedback on W116, claim W117 SPLAT-EDGES (#1858) |
 | COMBAT | 2026-12-15 22:01 | COMBAT: feedback on DOOR-LIFE, claim NEST-ART (#1847) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-15 23:14 | LIVEOPS: feedback on GFX-BEACONS, claim GFX-ANCIENT (#1856) |
+| LIVEOPS | 2026-12-15 23:40 | LIVEOPS: feedback on GFX-ANCIENT, claim GFX-RUINS (#1860) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
@@ -74,6 +74,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-63454ee | P1 | 9 | WORLD | open | 4 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
 | S-a9324c6 | P1 | 9 | WORLD | open | 4 | 2026-12-15 | a «follow the trail» quest step for the child |
 | S-3028fcd | P1 | 8 | WORLD | open | 3 | 2026-12-16 | tap the 🔧 chip → open the map at ×8 on the worn piece |
+| S-6dd6f20 | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a quest «the stone that hums» for the 9-year-old: touch the circle's entrance stone at dusk → a soft chime and a star-map clue |
 | S-da9bfe9 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | kid-map prints could fade with age like the 3D marks |
 | S-6d6d767 | P1 | 8 | WORLD | open | 1 | 2026-12-15 | the mill as a tap target on the child map (walk there) |
 | S-13619ae | P1 | 8 | WORLD | open | 3 | 2026-12-14 | 'awake' lairs could ping the minimap edge (W54 arrow) for the whole family in a room |
@@ -83,7 +84,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-6e54adb | P1 | 8 | WORLD | open | 1 | 2026-12-10 | a VoiceOver pass over the horse bar on the iPhone (owner) |
 | S-b1c5d1f | P1 | 7 | WORLD | open | 2 | 2026-12-16 | the kid map could show ✓ doors as a sticker |
 | S-b523756 | P1 | 7 | WORLD | open | 2 | 2026-12-16 | MAP-REAL: the v1 family map could draw the family's worn lines (window.__tfDesire.view.grid) |
-| S-c1ded7d | P1 | 7 | WORLD | open | 2 | 2026-12-16 | MAP-REAL: draw v1Paths / v1Sights / wayfarer poses on the v1 family map |
 
 ### COMBAT (2)
 | id | prio | score | to | status | ×said | last | suggestion |
@@ -176,8 +176,8 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 131 | 1915 |
-| WORLD | 13 | 52 | 563 |
+| LEAD | 24 | 132 | 1917 |
+| WORLD | 13 | 51 | 566 |
 | COMBAT | 2 | 15 | 272 |
 | ITEMS | 14 | 29 | 445 |
 | ART | 4 | 6 | 299 |

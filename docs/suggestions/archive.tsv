@@ -6021,3 +6021,8 @@ S-3fce833	S-3fce833	2026-12-16	LIVEOPS	coord/HANDOFF.md:3621	WORLD: a worn path 
 S-740cd74	S-740cd74	2026-12-16	WORLD	coord/HANDOFF.md:3623	v2's region paint (paintWorld2) could get the same band wander at region borders
 S-e464270	S-e464270	2026-12-16	WORLD	coord/HANDOFF.md:3623	a thin worn-grass rim along bare patches (grass thins, not a line)
 S-f3e811c	S-f3e811c	2026-12-16	WORLD	coord/HANDOFF.md:3623	the v1 map / minimap relief could read the same splat so the map patches match the ground
+S-6dd6f20	S-6dd6f20	2026-12-16	LIVEOPS	coord/HANDOFF.md:3625	a quest «the stone that hums» for the 9-year-old: touch the circle's entrance stone at dusk → a soft chime and a star-map clue
+S-72bc289	S-72bc289	2026-12-16	LIVEOPS	coord/HANDOFF.md:3625	at the solstice the sun rises through the entrance stone (a tiny light shaft)
+S-1f0b895	S-1f0b895	2026-12-16	LIVEOPS	coord/HANDOFF.md:3625	toddler: the barrow is a «sleeping giant's hill» with a bedtime story line
+S-5cb8df2	S-5cb8df2	2026-12-16	LIVEOPS	coord/HANDOFF.md:3625	the map could mark found monuments in the explorer's journal
+S-55607e0	S-55607e0	2026-12-16	LIVEOPS	coord/HANDOFF.md:3625	kids could find a carved spiral on one stone of each circle
