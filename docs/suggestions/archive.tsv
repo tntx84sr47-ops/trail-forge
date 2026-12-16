@@ -5838,15 +5838,89 @@ S-a9324c6	S-a9324c6	2026-12-15	COMBAT	coord/HANDOFF.md:3574	a «follow the trail
 S-5c8c9d7	S-5c8c9d7	2026-12-15	COMBAT	coord/HANDOFF.md:3574	prints that also show in the 3D ground after rain
 S-63454ee	S-63454ee	2026-12-15	COMBAT	coord/HANDOFF.md:3574	tap a trail on the map → «show the way» to its start
 S-6e684cf	S-6e684cf	2026-12-15	COMBAT	coord/HANDOFF.md:3574	LEAD: own lead-g3-perf-budget (red on main)
-S-ec60f75	S-ec60f75	2026-12-15	WORLD	coord/HANDOFF.md:3575	WQ4 talk for the v1 wayfarers (where they go, a greeting) — traveller-ui uses roadsideCtx, needs a v1 branch
-S-ed60a2c	S-ed60a2c	2026-12-15	WORLD	coord/HANDOFF.md:3575	a bench or a spring at the v1 path forks (WQ4 sights) so they stop on the way
-S-2b4489a	S-2b4489a	2026-12-15	WORLD	coord/HANDOFF.md:3575	the v1 family map could show the walkers as tiny dots (window.__tfTravel.poses)
-S-9baac90	S-9baac90	2026-12-15	WORLD	coord/HANDOFF.md:3575	the toddler could wave and the walker waves back (npcLife already has a wave)
-S-201d379	S-201d379	2026-12-15	WORLD	coord/HANDOFF.md:3576	WQ4 talk for the v1 wayfarers (traveller-ui v1 branch: where they go, the next sight)
-S-ee81921	S-ee81921	2026-12-15	WORLD	coord/HANDOFF.md:3576	the v1 family map could show the wayside springs (the v2 map already draws springs, W77)
-S-03e8f63	S-03e8f63	2026-12-15	WORLD	coord/HANDOFF.md:3576	a drink at the spring could also fill the waterskin if ITEMS adds one
-S-673e281	S-673e281	2026-12-15	WORLD	coord/HANDOFF.md:3576	the toddler mode could use the bench as a «rest» spot in its routine
-S-6cdcf25	S-6cdcf25	2026-12-16	WORLD	coord/HANDOFF.md:3577	a wayfarer could greet the toddler by name (kid mode)
-S-b4456c4	S-b4456c4	2026-12-16	WORLD	coord/HANDOFF.md:3577	on v1, a wayfarer could mention the nearest unexplored village or the lake swim spot as its «rumour»
-S-3aa95e8	S-3aa95e8	2026-12-16	WORLD	coord/HANDOFF.md:3577	talk lines could depend on weather (rain: «hurry home, it is pouring»)
-S-4575edd	S-4575edd	2026-12-16	WORLD	coord/HANDOFF.md:3577	VoiceOver label for the talk line (iPhone)
+S-a3b2aaa	S-a3b2aaa	2026-12-15	WORLD	coord/HANDOFF.md:3574	map lane (MAP-REAL): window.__tfPaths.paths / v1Paths() gives the real v1 footpath polylines — draw them on the v1 family map instead of straight lines
+S-818b1d5	S-818b1d5	2026-12-15	WORLD	coord/HANDOFF.md:3574	signposts at the path forks (the v2 signposts model could take v1 path ends)
+S-aa33433	S-aa33433	2026-12-15	WORLD	coord/HANDOFF.md:3574	NPC villagers could walk the side paths between villages (a cheap lived-in feel)
+S-bb98eb7	S-bb98eb7	2026-12-15	WORLD	coord/HANDOFF.md:3574	footprints (W104) could fade slower on paths than on grass
+S-a9324c6	S-a9324c6	2026-12-15	COMBAT	coord/HANDOFF.md:3575	a «follow the trail» quest step for the child
+S-5c8c9d7	S-5c8c9d7	2026-12-15	COMBAT	coord/HANDOFF.md:3575	prints that also show in the 3D ground after rain
+S-63454ee	S-63454ee	2026-12-15	COMBAT	coord/HANDOFF.md:3575	tap a trail on the map → «show the way» to its start
+S-6e684cf	S-6e684cf	2026-12-15	COMBAT	coord/HANDOFF.md:3575	LEAD: own lead-g3-perf-budget (red on main)
+S-1778db0	S-1778db0	2026-12-15	WORLD	coord/HANDOFF.md:3576	LIVEOPS/LEAD: an adult «walk there» (walkTo for adults behind a setting) would let the card offer «go repair»
+S-b1c61c0	S-b1c61c0	2026-12-15	WORLD	coord/HANDOFF.md:3576	ITEMS: the card could list the repair cost
+S-9159f2b	S-9159f2b	2026-12-15	WORLD	coord/HANDOFF.md:3576	a «needs repair» count chip on the minimap
+S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3576	rings for raid/decay damage too |
+S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3577	ITEMS: quicklime as a building material (mortar for stone walls)
+S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3577	Q3 dry-stone field walls
+S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3577	a cart track to the village (WORLD)
+S-1778db0	S-1778db0	2026-12-15	WORLD	coord/HANDOFF.md:3575	LIVEOPS/LEAD: an adult «walk there» (walkTo for adults behind a setting) would let the card offer «go repair»
+S-b1c61c0	S-b1c61c0	2026-12-15	WORLD	coord/HANDOFF.md:3575	ITEMS: the card could list the repair cost
+S-9159f2b	S-9159f2b	2026-12-15	WORLD	coord/HANDOFF.md:3575	a «needs repair» count chip on the minimap
+S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3575	rings for raid/decay damage too |
+S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3576	ITEMS: quicklime as a building material (mortar for stone walls)
+S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3576	Q3 dry-stone field walls
+S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3576	a cart track to the village (WORLD)
+S-1778db0	S-1778db0	2026-12-15	WORLD	coord/HANDOFF.md:3577	LIVEOPS/LEAD: an adult «walk there» (walkTo for adults behind a setting) would let the card offer «go repair»
+S-b1c61c0	S-b1c61c0	2026-12-15	WORLD	coord/HANDOFF.md:3577	ITEMS: the card could list the repair cost
+S-9159f2b	S-9159f2b	2026-12-15	WORLD	coord/HANDOFF.md:3577	a «needs repair» count chip on the minimap
+S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3577	rings for raid/decay damage too |
+S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3578	ITEMS: quicklime as a building material (mortar for stone walls)
+S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3578	Q3 dry-stone field walls
+S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3578	a cart track to the village (WORLD)
+S-ec60f75	S-ec60f75	2026-12-15	WORLD	coord/HANDOFF.md:3576	WQ4 talk for the v1 wayfarers (where they go, a greeting) — traveller-ui uses roadsideCtx, needs a v1 branch
+S-ed60a2c	S-ed60a2c	2026-12-15	WORLD	coord/HANDOFF.md:3576	a bench or a spring at the v1 path forks (WQ4 sights) so they stop on the way
+S-2b4489a	S-2b4489a	2026-12-15	WORLD	coord/HANDOFF.md:3576	the v1 family map could show the walkers as tiny dots (window.__tfTravel.poses)
+S-9baac90	S-9baac90	2026-12-15	WORLD	coord/HANDOFF.md:3576	the toddler could wave and the walker waves back (npcLife already has a wave)
+S-1778db0	S-1778db0	2026-12-15	WORLD	coord/HANDOFF.md:3578	LIVEOPS/LEAD: an adult «walk there» (walkTo for adults behind a setting) would let the card offer «go repair»
+S-b1c61c0	S-b1c61c0	2026-12-15	WORLD	coord/HANDOFF.md:3578	ITEMS: the card could list the repair cost
+S-9159f2b	S-9159f2b	2026-12-15	WORLD	coord/HANDOFF.md:3578	a «needs repair» count chip on the minimap
+S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3578	rings for raid/decay damage too |
+S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3579	ITEMS: quicklime as a building material (mortar for stone walls)
+S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3579	Q3 dry-stone field walls
+S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3579	a cart track to the village (WORLD)
+S-0b8c5b3	S-0b8c5b3	2026-12-15	LIVEOPS	coord/HANDOFF.md:3581	a sheep fold (round walled pen) on the open meadow
+S-6198794	S-6198794	2026-12-15	LIVEOPS	coord/HANDOFF.md:3581	WORLD: let the player walk through the gates only (collision on the walls)
+S-9ae65c6	S-9ae65c6	2026-12-15	LIVEOPS	coord/HANDOFF.md:3581	ITEMS: «stone» from the heaps as a gather node
+S-2e3f823	S-2e3f823	2026-12-16	LIVEOPS	coord/HANDOFF.md:3582	COMBAT/mobs: let the village sheep graze in and round the folds
+S-32485af	S-32485af	2026-12-16	LIVEOPS	coord/HANDOFF.md:3582	a shepherd's hut by the fold
+S-38e8ffc	S-38e8ffc	2026-12-16	LIVEOPS	coord/HANDOFF.md:3582	a path worn from the fold's gate to the village (WORLD tracks)
+S-a5134c6	S-a5134c6	2026-12-16	COMBAT	coord/HANDOFF.md:3579	the door dressing could react to a run (lit torches while someone is inside)
+S-c6c2d29	S-c6c2d29	2026-12-16	COMBAT	coord/HANDOFF.md:3579	a «resume from room N» button on the door card
+S-75140b3	S-75140b3	2026-12-16	COMBAT	coord/HANDOFF.md:3579	ChatGPT art lane: authored door props to replace the primitives
+S-b1c5d1f	S-b1c5d1f	2026-12-16	COMBAT	coord/HANDOFF.md:3579	the kid map could show ✓ doors as a sticker
+S-a5134c6	S-a5134c6	2026-12-16	COMBAT	coord/HANDOFF.md:3583	the door dressing could react to a run (lit torches while someone is inside)
+S-c6c2d29	S-c6c2d29	2026-12-16	COMBAT	coord/HANDOFF.md:3583	a «resume from room N» button on the door card
+S-75140b3	S-75140b3	2026-12-16	COMBAT	coord/HANDOFF.md:3583	ChatGPT art lane: authored door props to replace the primitives
+S-b1c5d1f	S-b1c5d1f	2026-12-16	COMBAT	coord/HANDOFF.md:3583	the kid map could show ✓ doors as a sticker
+S-2e3f823	S-2e3f823	2026-12-16	LIVEOPS	coord/HANDOFF.md:3583	COMBAT/mobs: let the village sheep graze in and round the folds
+S-32485af	S-32485af	2026-12-16	LIVEOPS	coord/HANDOFF.md:3583	a shepherd's hut by the fold
+S-38e8ffc	S-38e8ffc	2026-12-16	LIVEOPS	coord/HANDOFF.md:3583	a path worn from the fold's gate to the village (WORLD tracks)
+S-a5134c6	S-a5134c6	2026-12-16	COMBAT	coord/HANDOFF.md:3584	the door dressing could react to a run (lit torches while someone is inside)
+S-c6c2d29	S-c6c2d29	2026-12-16	COMBAT	coord/HANDOFF.md:3584	a «resume from room N» button on the door card
+S-75140b3	S-75140b3	2026-12-16	COMBAT	coord/HANDOFF.md:3584	ChatGPT art lane: authored door props to replace the primitives
+S-b1c5d1f	S-b1c5d1f	2026-12-16	COMBAT	coord/HANDOFF.md:3584	the kid map could show ✓ doors as a sticker
+S-201d379	S-201d379	2026-12-15	WORLD	coord/HANDOFF.md:3577	WQ4 talk for the v1 wayfarers (traveller-ui v1 branch: where they go, the next sight)
+S-ee81921	S-ee81921	2026-12-15	WORLD	coord/HANDOFF.md:3577	the v1 family map could show the wayside springs (the v2 map already draws springs, W77)
+S-03e8f63	S-03e8f63	2026-12-15	WORLD	coord/HANDOFF.md:3577	a drink at the spring could also fill the waterskin if ITEMS adds one
+S-673e281	S-673e281	2026-12-15	WORLD	coord/HANDOFF.md:3577	the toddler mode could use the bench as a «rest» spot in its routine
+S-6cdcf25	S-6cdcf25	2026-12-16	WORLD	coord/HANDOFF.md:3578	a wayfarer could greet the toddler by name (kid mode)
+S-b4456c4	S-b4456c4	2026-12-16	WORLD	coord/HANDOFF.md:3578	on v1, a wayfarer could mention the nearest unexplored village or the lake swim spot as its «rumour»
+S-3aa95e8	S-3aa95e8	2026-12-16	WORLD	coord/HANDOFF.md:3578	talk lines could depend on weather (rain: «hurry home, it is pouring»)
+S-4575edd	S-4575edd	2026-12-16	WORLD	coord/HANDOFF.md:3578	VoiceOver label for the talk line (iPhone)
+S-1778db0	S-1778db0	2026-12-15	WORLD	coord/HANDOFF.md:3580	LIVEOPS/LEAD: an adult «walk there» (walkTo for adults behind a setting) would let the card offer «go repair»
+S-b1c61c0	S-b1c61c0	2026-12-15	WORLD	coord/HANDOFF.md:3580	ITEMS: the card could list the repair cost
+S-9159f2b	S-9159f2b	2026-12-15	WORLD	coord/HANDOFF.md:3580	a «needs repair» count chip on the minimap
+S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3580	rings for raid/decay damage too |
+S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3581	ITEMS: quicklime as a building material (mortar for stone walls)
+S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3581	Q3 dry-stone field walls
+S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3581	a cart track to the village (WORLD)
+S-0b8c5b3	S-0b8c5b3	2026-12-15	LIVEOPS	coord/HANDOFF.md:3583	a sheep fold (round walled pen) on the open meadow
+S-6198794	S-6198794	2026-12-15	LIVEOPS	coord/HANDOFF.md:3583	WORLD: let the player walk through the gates only (collision on the walls)
+S-9ae65c6	S-9ae65c6	2026-12-15	LIVEOPS	coord/HANDOFF.md:3583	ITEMS: «stone» from the heaps as a gather node
+S-2e3f823	S-2e3f823	2026-12-16	LIVEOPS	coord/HANDOFF.md:3585	COMBAT/mobs: let the village sheep graze in and round the folds
+S-32485af	S-32485af	2026-12-16	LIVEOPS	coord/HANDOFF.md:3585	a shepherd's hut by the fold
+S-38e8ffc	S-38e8ffc	2026-12-16	LIVEOPS	coord/HANDOFF.md:3585	a path worn from the fold's gate to the village (WORLD tracks)
+S-a5134c6	S-a5134c6	2026-12-16	COMBAT	coord/HANDOFF.md:3586	the door dressing could react to a run (lit torches while someone is inside)
+S-c6c2d29	S-c6c2d29	2026-12-16	COMBAT	coord/HANDOFF.md:3586	a «resume from room N» button on the door card
+S-75140b3	S-75140b3	2026-12-16	COMBAT	coord/HANDOFF.md:3586	ChatGPT art lane: authored door props to replace the primitives
+S-b1c5d1f	S-b1c5d1f	2026-12-16	COMBAT	coord/HANDOFF.md:3586	the kid map could show ✓ doors as a sticker
