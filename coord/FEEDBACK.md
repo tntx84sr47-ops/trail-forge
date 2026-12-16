@@ -1663,3 +1663,16 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W126 V1-MAP-WOODLAND** (claimed below).
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): W126 V1-MAP-WOODLAND (#1910)
+
+### What went well
+- **Labels were checked against a shot, not assumed.** The first draw put the camp grove's name between "Meadow village" and "Camp"; the shot showed it at once. The fix was a rule (no name on a wood centred near the camp or a village), not pixel nudging, so it holds on every seed.
+- **Both locales in one e2e.** The spec opens the map in `?lang=en` and `?lang=ru` and checks each name's alphabet. That caught nothing this time, but it costs 30 s and guards the RU/EN rule for good.
+
+### What slowed us / proposals
+1. **Squash merges make my stacked branches conflict with themselves.** Starting stage N+1 on stage N's branch means that after N's squash, N+1 conflicts on N's own lines (three times today). They are trivial, but each costs a check. Proposal: start the next stage only after the previous squash lands, or rebase onto main right after it lands.
+2. **The kid-framed map hides most named woods.** The overview frames the villages, so 3 of 4 named woods are off-screen on the default view. Worth a look by the map owner (frame the nearest named wood too?).
+
+### Next
+- **W127 V1-WOOD-ARRIVAL** (claimed below).
