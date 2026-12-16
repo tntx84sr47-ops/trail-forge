@@ -117,3 +117,24 @@ test('GFX-MIST M2: mist pooled in a hollow at dawn, the cloud cap on the Ridge i
   expect(errors).toEqual([]);
   await browser.close();
 });
+
+test('GFX-MIST on the family (v1) world: mist on the lake at dawn', async () => {
+  test.setTimeout(400_000);
+  const { browser, page, errors } = await open('?gpu=1&world=1');
+  const all = await page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __tfMist: MI }).__tfMist.all)) as S[]);
+  expect(all.length).toBeGreaterThan(10);
+  const lake = all.filter((s) => s.r > 14);
+  expect(lake.length).toBeGreaterThan(4);
+  const lv = lake[0]!.y;
+  const cx = lake.reduce((a, s) => a + s.x, 0) / lake.length, cz = lake.reduce((a, s) => a + s.z, 0) / lake.length;
+  const far = [...lake].sort((a, b) => Math.hypot(b.x - cx, b.z - cz) - Math.hypot(a.x - cx, a.z - cz))[0]!;
+  const k = (Math.hypot(far.x - cx, far.z - cz) + 22) / Math.max(1, Math.hypot(far.x - cx, far.z - cz));
+  await look(page, [cx + (far.x - cx) * k, cz + (far.z - cz) * k], [cx, cz], lv, 0.27, 'clear');
+  await page.waitForTimeout(4000);
+  const dawn = await info(page);
+  expect(dawn.level).toBeGreaterThan(0.3);
+  expect(dawn.shown).toBeGreaterThan(3);
+  await page.screenshot({ path: 'docs/shots/liveops-mist-v1-lake-dawn-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
+});

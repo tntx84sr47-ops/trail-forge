@@ -99,4 +99,14 @@ describe('GFX-MIST M1: mist on the water', () => {
     expect(mistOn('?mist=0')).toBe(false);
     expect(mistOn('')).toBe(true);
   });
+
+  it('the family (v1) world: mist on its lake and brooks (WORLD v1MistEnv)', () => {
+    const g = createGame({ seed: 42, worldV: 1 } as never);
+    g.tick(0.25);
+    const e = mistEnv(g.state);
+    expect(e).not.toBeNull();
+    const all = waterSheets(e!);
+    expect(all.length).toBeGreaterThan(10);
+    expect(all.some((s) => s.r > 14)).toBe(true);
+  });
 });
