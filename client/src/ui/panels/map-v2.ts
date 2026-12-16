@@ -43,7 +43,7 @@ import { v1WoodsKnownVersion } from '../../render/world2/v1-woodland.ts'; // W12
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
 import { chipTapAt } from '../minimap-relief'; // MAP-REAL-21
 import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuildingsStats, villageAtTap, villageCardText, villageStateKey, type BuildHit, type MapRepairDetail } from './map-buildings';
-import { drawCaravans, drawPeople } from './map-life'; // MAP-REAL-24
+import { caravanAtTap, caravanCardText, drawCaravans, drawPeople, mapLifeStats } from './map-life'; // MAP-REAL-24 (-25: cart cards)
 import { kitName } from './build-ext'; // MAP-REAL-22: the village building names (read only)
 import { projectShortage } from '@shared/villages/sim.ts'; // MAP-REAL-23 // MAP-REAL-15 (-18: the family's builds)
 import { drawHomes, HOME_TINT, homesFor, homesKey, mapHomesStats } from './map-homesteads'; // MAP-REAL-13
@@ -1446,6 +1446,46 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const cars = drawCaravans(ctx, st.caravans ?? [], st.villages, X, Z, side, close ? 1.4 : 1);
     const people = close ? drawPeople(ctx, st.npcs ?? [], X, Z, side / (2 * closeView!.half), side, performance.now() / 1000) : 0;
     canvas.dataset.life = `${cars},${people}`;
+    // MAP-REAL-25: the tapped cart's card (where from → where to · load) over everything near it
+    const c = caravanCard && caravanCard.until > performance.now() ? (st.caravans ?? []).find((q) => q.id === caravanCard!.id) : undefined;
+    const h = c ? mapLifeStats.hits.find((q) => q.id === c.id) : undefined;
+    canvas.dataset.caravanCard = c && h ? c.id : '';
+    if (!c || !h) return;
+    const text = caravanCardText(c, (id) => { const n = VILLAGE_NAME[id]; return n ? L(n[0], n[1]) : st.villages.find((v) => v.id === id)?.name?.[getLocale() === 'ru' ? 'ru' : 'en'] ?? id; });
+    canvas.dataset.caravanCardText = text;
+    ctx.save();
+    ctx.font = `700 ${Math.max(12, Math.round(side / 34))}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const bx = textBox(ctx, text, 0, 0);
+    const hw = (bx.x1 - bx.x0) / 2;
+    const hh = (bx.y1 - bx.y0) / 2;
+    const cx = Math.max(hw + 6, Math.min(side - hw - 6, h.px));
+    const cy = Math.max(hh + 6, h.py - hh - 16);
+    ctx.fillStyle = 'rgba(246,236,210,.96)';
+    ctx.strokeStyle = '#6b4a24';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(cx - hw - 6, cy - hh - 4, hw * 2 + 12, hh * 2 + 8, 6);
+    else ctx.rect(cx - hw - 6, cy - hh - 4, hw * 2 + 12, hh * 2 + 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#3d2a14';
+    ctx.fillText(text, cx, cy);
+    ctx.restore();
+  }
+  /** MAP-REAL-25: the cart whose card shows (an adult's tap, any zoom). */
+  let caravanCard: { id: string; until: number } | null = null;
+  function caravanTapCard(e: PointerEvent): boolean {
+    const r = canvas.getBoundingClientRect();
+    const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
+    const px = ((e.clientX - r.left) * side) / Math.max(1, r.width);
+    const py = ((e.clientY - r.top) * side) / Math.max(1, r.height);
+    const hit = caravanAtTap(mapLifeStats.hits, px, py);
+    if (!hit) return false;
+    caravanCard = { id: hit.id, until: performance.now() + 4000 };
+    canvas.dataset.caravanTap = hit.id;
+    return true;
   }
   /** MAP-REAL-18: tap targets of the family's builds on the v2 close-up, and the piece whose card shows (adults). */
   let buildHits: BuildHit[] = [];
@@ -2145,6 +2185,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const g = getGame();
     if (!g.state.childMode && g.state.worldV === 2 && lairCardTap(e, canvas)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // ==== COMBAT ==== MAP-LAIRS-3 adult: lair card
     if (!g.state.childMode && zoom >= 4 && buildTapCard(e, g)) { e.preventDefault(); draw(); return; } // MAP-REAL-18: adult close-up — a piece's card
+    if (!g.state.childMode && zoom !== 2 && caravanTapCard(e)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // MAP-REAL-25: a cart's card (after houses and pieces: carts parked at a village must not hide them) (not on the CSS-scaled ×2)
     if (!g.state.childMode) return;
     // W73 (S-56477d6): a tap on a shortened dungeon name shows its full name for 2 s (no walk);
     // S-abd6077: the same for a shortened village name

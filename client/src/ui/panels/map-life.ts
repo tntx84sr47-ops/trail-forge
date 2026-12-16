@@ -9,11 +9,46 @@
  */
 import { STOCK_ICON } from './map-buildings';
 
-export interface MapCaravan { id: string; toId: string; x: number; z: number; yaw: number; horse?: boolean; cargo: Partial<Record<string, number>> }
+export interface MapCaravan { id: string; fromId?: string; toId: string; x: number; z: number; yaw: number; horse?: boolean; cargo: Partial<Record<string, number>> }
 export interface MapVillagePoint { id: string; center: { x: number; z: number } }
 export interface MapPerson { id: string; x: number; z: number; yaw: number; anim: string; hostile?: boolean; cargo?: { resource: string; amount: number } | null }
 
-export const mapLifeStats = { caravans: 0, cargo: '', people: 0, builders: 0, workers: 0 };
+export interface CaravanHit { id: string; px: number; py: number; r: number }
+export const mapLifeStats = { caravans: 0, cargo: '', people: 0, builders: 0, workers: 0, fanned: 0, hits: [] as CaravanHit[] };
+
+/** MAP-REAL-25: «Meadow → Lakeside · 🪵 12 🍞 6» — where a caravan comes from, where it goes, what it carries. */
+export function caravanCardText(c: MapCaravan, name: (id: string) => string): string {
+  const load = Object.entries(c.cargo).filter(([, n]) => (n ?? 0) > 0).sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0)).map(([k, n]) => `${STOCK_ICON[k] ?? k} ${Math.round(n ?? 0)}`).join(' ');
+  return `${c.fromId ? `${name(c.fromId)} → ` : '→ '}${name(c.toId)}${load ? ` · ${load}` : ''}`;
+}
+
+/** MAP-REAL-25: page offsets that fan carts standing on (almost) the same spot round it, instead of stacking them. */
+export function fanOffsets(pts: readonly { x: number; y: number }[], near = 6, radius = 9): { dx: number; dy: number }[] {
+  const out = pts.map(() => ({ dx: 0, dy: 0 }));
+  const done = new Set<number>();
+  for (let i = 0; i < pts.length; i++) {
+    if (done.has(i)) continue;
+    const group = [i];
+    for (let j = i + 1; j < pts.length; j++) if (!done.has(j) && Math.hypot(pts[j]!.x - pts[i]!.x, pts[j]!.y - pts[i]!.y) < near) group.push(j);
+    if (group.length > 1) group.forEach((g, n) => {
+      const a = -Math.PI / 2 + (2 * Math.PI * n) / group.length;
+      out[g] = { dx: Math.cos(a) * radius, dy: Math.sin(a) * radius };
+    });
+    group.forEach((g) => done.add(g));
+  }
+  return out;
+}
+
+/** MAP-REAL-25: the cart under a tap, or null. */
+export function caravanAtTap(hits: readonly CaravanHit[], px: number, py: number): CaravanHit | null {
+  let best: CaravanHit | null = null;
+  let bd = Infinity;
+  for (const h of hits) {
+    const d = Math.hypot(px - h.px, py - h.py);
+    if (d <= h.r && d < bd) { bd = d; best = h; }
+  }
+  return best;
+}
 
 /** The two biggest loads of a caravan as emoji («🪵🌾»), or '' when it travels empty. */
 export function cargoIcons(cargo: Partial<Record<string, number>>): string {
@@ -29,10 +64,13 @@ export function cargoIcons(cargo: Partial<Record<string, number>>): string {
 export function drawCaravans(ctx: CanvasRenderingContext2D, list: readonly MapCaravan[], villages: readonly MapVillagePoint[], X: (x: number) => number, Z: (z: number) => number, side: number, scale = 1): number {
   let n = 0;
   const cargoSeen: string[] = [];
+  const hits: CaravanHit[] = [];
+  const vis = list.filter((c) => { const x = X(c.x), y = Z(c.z); return x > -20 && y > -20 && x < side + 20 && y < side + 20; });
+  const fan = fanOffsets(vis.map((c) => ({ x: X(c.x), y: Z(c.z) })), 6 * scale, 9 * scale);
+  mapLifeStats.fanned = fan.filter((f) => f.dx || f.dy).length;
   ctx.save();
-  for (const c of list) {
-    const x = X(c.x), y = Z(c.z);
-    if (x < -20 || y < -20 || x > side + 20 || y > side + 20) continue;
+  for (const [ci, c] of vis.entries()) {
+    const x = X(c.x) + fan[ci]!.dx, y = Z(c.z) + fan[ci]!.dy;
     const to = villages.find((v) => v.id === c.toId);
     if (to) { // where it is going: a faint dotted line
       ctx.strokeStyle = 'rgba(110,70,30,.45)';
@@ -78,9 +116,11 @@ export function drawCaravans(ctx: CanvasRenderingContext2D, list: readonly MapCa
       ctx.fillText(icons, x + L + 3, y - W - 5);
       cargoSeen.push(icons);
     }
+    hits.push({ id: c.id, px: x, py: y, r: Math.max(10, 7 * scale) });
     n++;
   }
   ctx.restore();
+  mapLifeStats.hits = hits;
   mapLifeStats.caravans = n;
   mapLifeStats.cargo = cargoSeen.join(',');
   return n;
