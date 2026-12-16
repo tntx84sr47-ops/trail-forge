@@ -11,6 +11,7 @@ import { v1ForestCount, v1WoodsDensity } from '@shared/world/region-trees.ts'; /
 import { treeInBrookWater } from './world2/v1-brook-keep.ts'; // ==== WORLD ==== W114 BROOK-BANKS
 import { noteV1Colliders, noteV1Tree, resetV1Trees } from './world2/v1-countryside-env.ts'; // ==== WORLD ==== W122 V1-COUNTRYSIDE
 import { v1WoodsCount, v1WoodsPlan, v1WoodsScale } from './world2/v1-forest.ts'; // ==== WORLD ==== W124 V1-WOODS
+import { v1WoodHearts } from './world2/v1-woodland.ts'; // ==== WORLD ==== W131 V1-WOOD-HEART
 
 const loader = new GLTFLoader();
 const partsCache = new Map<string, MeshPart[]>();
@@ -186,6 +187,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
     if (game.state.worldV !== 2 && rnd() >= v1WoodsDensity(game.state.seed, sx, sz)) continue; // ==== WORLD ==== MAP-REAL-9
     tryPlace(sx, sz);
   }
+  if (!v2Specs && !florida && game.state.worldV !== 2) v1WoodHearts(game.state, buckets); // ==== WORLD ==== W131: a giant at each named wood's heart
 
   const trunkGeo = new THREE.CylinderGeometry(0.2, 0.3, 6, 5);
   const trunkMat = new THREE.MeshBasicMaterial({ visible: false });

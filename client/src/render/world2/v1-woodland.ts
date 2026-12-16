@@ -196,6 +196,8 @@ if (typeof window !== 'undefined')
       }),
     /** W129: the id of the wood the map frames (still to find), or null */
     toFind: (st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'villages'>) => v1WoodToFind(st)?.id ?? null,
+    /** W131: the giants at the woods' hearts */
+    hearts: () => v1Hearts.map((h) => ({ ...h })),
   };
 
 /**
@@ -217,4 +219,54 @@ export function v1WoodToFind(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'vi
     if (d < bd) { bd = d; best = w; }
   }
   return best ? { x: best.x, z: best.z, r: 60, id: best.id } : null; // a margin: the «?» clear of the map edge and its buttons
+}
+
+/**
+ * W131 V1-WOOD-HEART: each named wood's landmark — the tree nearest its densest cell grows `factor`× (about its own
+ * base, so it stays rooted) and the plants right round it clear, so the wood has an old giant to walk to and see from
+ * afar. Runs once in glb-forest after the v1 trees are placed and before their meshes are built (the colliders follow).
+ * Works on bare matrix elements (column-major 4×4, as three.js stores them), so it needs no three here.
+ * `?woodheart=0` = before.
+ */
+export const V1_HEART = { factor: 1.8, findM: 14, clearM: 5 } as const;
+type Mat = { elements: number[] | Float32Array };
+/** For specs (window.__tfV1Woodland.hearts): the giants planted by the last forest build. */
+export const v1Hearts: { id: string; x: number; z: number; scale: number; cleared: number }[] = [];
+
+export function v1WoodHeartsOn(): boolean {
+  try {
+    return typeof location === 'undefined' || new URLSearchParams(location.search).get('woodheart') !== '0';
+  } catch {
+    return true;
+  }
+}
+
+export function v1WoodHearts(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'villages'>, buckets: Map<string, Mat[]>): void {
+  v1Hearts.length = 0;
+  if (!v1WoodHeartsOn()) return;
+  const tree = (url: string) => !/Plant|Bush|Rock/i.test(url);
+  for (const w of v1Woodlands(st)) {
+    if (!w.id || !w.cells.length) continue;
+    const c = w.cells.reduce((a, b) => (b.v > a.v ? b : a));
+    let best: { m: Mat; d: number } | null = null;
+    for (const [url, mats] of buckets) {
+      if (!tree(url)) continue;
+      for (const m of mats) {
+        const d = Math.hypot(m.elements[12]! - c.x, m.elements[14]! - c.z);
+        if (d < V1_HEART.findM && (!best || d < best.d)) best = { m, d };
+      }
+    }
+    if (!best) continue;
+    const e = best.m.elements, hx = e[12]!, hz = e[14]!;
+    for (const i of [0, 1, 2, 4, 5, 6, 8, 9, 10]) e[i]! *= V1_HEART.factor;
+    let cleared = 0;
+    for (const mats of buckets.values()) {
+      for (let i = mats.length - 1; i >= 0; i--) {
+        const m = mats[i]!;
+        if (m === best.m) continue;
+        if (Math.hypot(m.elements[12]! - hx, m.elements[14]! - hz) < V1_HEART.clearM) { mats.splice(i, 1); cleared++; }
+      }
+    }
+    v1Hearts.push({ id: w.id, x: hx, z: hz, scale: Math.hypot(e[0]!, e[1]!, e[2]!), cleared });
+  }
 }
