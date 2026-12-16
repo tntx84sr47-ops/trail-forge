@@ -6032,3 +6032,18 @@ S-021b950	S-021b950	2026-12-16	WORLD	coord/HANDOFF.md:3627	a tap on the brook/cr
 S-9ed993f	S-9ed993f	2026-12-16	WORLD	coord/HANDOFF.md:3627	the story stream (v2-like sites) could join the same map layer
 S-29f99d7	S-29f99d7	2026-12-16	WORLD	coord/HANDOFF.md:3627	v2 map could reuse the dashed-path style for its trails
 S-e3f7cf1	S-e3f7cf1	2026-12-16	LIVEOPS	coord/HANDOFF.md:3629	1) WORLD: the v1 lake bed reads brown-muddy at dawn from the shore — a little more water depth tint would help the mist read as on water
+S-9c0a2e0	S-9c0a2e0	2026-12-16	COMBAT	coord/HANDOFF.md:3631	glints blink (a short dark gap every few s)
+S-bc69497	S-bc69497	2026-12-16	COMBAT	coord/HANDOFF.md:3631	eyeshine on the night minimap as 'something watches' dots for kid mode
+S-6401065	S-6401065	2026-12-16	COMBAT	coord/HANDOFF.md:3631	a lit torch/campfire as extra light sources (not just the camera lantern)
+S-30a311f	S-30a311f	2026-12-16	COMBAT	coord/HANDOFF.md:3631	horses' eyes shine blue-green when you call them at night
+S-0b0f078	S-0b0f078	2026-12-16	COMBAT	coord/HANDOFF.md:3631	a perf-budget hook so e2e specs read frame cost, not fixed waits
+S-e6e0ef7	S-e6e0ef7	2026-12-16	LIVEOPS	coord/HANDOFF.md:3632	explorer: find each ruin (a «memory» page on its story — who lived there)
+S-47aa249	S-47aa249	2026-12-16	LIVEOPS	coord/HANDOFF.md:3632	a fox den or an owl at night in the tower
+S-80c7fb2	S-80c7fb2	2026-12-16	LIVEOPS	coord/HANDOFF.md:3632	the ruins as a free stone source in Classic (gathering limited, never the quest sites)
+S-0bede76	S-0bede76	2026-12-16	LIVEOPS	coord/HANDOFF.md:3632	the kids could «tidy» a steading's yard and plant a garden (a family project)
+S-d96740f	S-d96740f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3632	WORLD map: a ruin glyph once found
+S-9c0a2e0	S-9c0a2e0	2026-12-16	COMBAT	coord/HANDOFF.md:3634	glints blink (a short dark gap every few s)
+S-bc69497	S-bc69497	2026-12-16	COMBAT	coord/HANDOFF.md:3634	eyeshine on the night minimap as 'something watches' dots for kid mode
+S-6401065	S-6401065	2026-12-16	COMBAT	coord/HANDOFF.md:3634	a lit torch/campfire as extra light sources (not just the camera lantern)
+S-30a311f	S-30a311f	2026-12-16	COMBAT	coord/HANDOFF.md:3634	horses' eyes shine blue-green when you call them at night
+S-0b0f078	S-0b0f078	2026-12-16	COMBAT	coord/HANDOFF.md:3634	a perf-budget hook so e2e specs read frame cost, not fixed waits

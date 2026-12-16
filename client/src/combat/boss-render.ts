@@ -76,6 +76,7 @@ import { WeaponChip } from './weapon-chip';
 import { kickFx, kickStats } from './kick-fx'; // SURFACE-KICK
 import { BreathFx } from './breath-fx'; // BEAST-BREATH
 import { creatureShadows } from './creature-shadows'; // CREATURE-SHADOWS
+import { eyeshineLayer } from './eyeshine'; // EYESHINE
 import { bossMuzzle } from '@shared/combat/beast-breath.ts';
 import type { KickKind } from '@shared/combat/surface-kick.ts';
 import { setSoloBody } from '@shared/combat/companions.ts';
@@ -175,6 +176,7 @@ export class BossRender {
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     creatureShadows.attach(scene, heightAt); // CREATURE-SHADOWS
+    eyeshineLayer.attach(scene); // EYESHINE
     this.heightAt = heightAt;
     this.root.name = 'b1-bosses';
     scene.add(this.root);
@@ -292,6 +294,7 @@ export class BossRender {
     const shook = this.shakeDust.watch(bosses); // S-d47587d
     this.breath.frame(dt); // BEAST-BREATH
     creatureShadows.frame('boss', state.timeOfDay ?? 0.5, state.weather); // CREATURE-SHADOWS
+    eyeshineLayer.frame('boss', state.timeOfDay ?? 0.5, state.weather); // EYESHINE
     for (const b of bosses) {
       alive.add(b.uid);
       let v = this.views.get(b.uid);
@@ -379,6 +382,7 @@ export class BossRender {
       if (air < 0.3) this.breath.step(state, b.uid, sp.x, sp.z, sp.yaw, bossMuzzle(size * 3), Math.min(2.4, 0.8 + size * 0.6), pose.speed, b.mode, dt, cam.position, v.sockets.mouth); // BEAST-BREATH: steam in the cold, a shake + drips after water
       applyBody(v.group, sp.yaw, pose);
       if (v.group.visible) creatureShadows.put('boss', b.id, v.sockets, size * 3, v.group.position.x, v.group.position.y, v.group.position.z, sp.yaw, cam.position); // CREATURE-SHADOWS
+      if (v.group.visible) eyeshineLayer.put('boss', b.id, v.sockets.eyes, v.group.position.y, sp.yaw, cam.position); // EYESHINE
       const fs = this.fin.step(b.uid, b.mode, b.t);
       if (fs.banner && (b.mode === 'calmed' || b.mode === 'defeated')) this.finishWait.set(b.uid, finishLine(b.id, getLocale() === 'ru', b.mode) + helpLine(state, b.uid, getLocale() === 'ru') + this.dizzyHits.line(b.uid, getLocale() === 'ru')); // SQ3 squire help count; S-13a1ddc hits while dizzy
       const wait = this.finishWait.get(b.uid);
@@ -415,6 +419,7 @@ export class BossRender {
     this.motion.tick(dt);
     this.breath.sweep(); // BEAST-BREATH
     creatureShadows.flush(); // CREATURE-SHADOWS
+    eyeshineLayer.flush(); // EYESHINE
     this.enc.keep(alive);
     this.fin.keep(alive);
     for (const uid of this.finishWait.keys()) if (!alive.has(uid)) this.finishWait.delete(uid);
