@@ -39,7 +39,8 @@ import { onReliefReady, reliefCanvas, reliefCanvasV1, reliefCanvasWindow, RES, R
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
 import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1)
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
-import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, type BuildHit } from './map-buildings'; // MAP-REAL-15 (-18: the family's builds)
+import { chipTapAt } from '../minimap-relief'; // MAP-REAL-21
+import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, type BuildHit, type MapRepairDetail } from './map-buildings'; // MAP-REAL-15 (-18: the family's builds)
 import { drawHomes, HOME_TINT, homesFor, homesKey, mapHomesStats } from './map-homesteads'; // MAP-REAL-13
 import { drawGlyph, drawLighthouse, drawMangroves, GLYPH, glyphR, lightR, mapPlacesStats, placesFor } from './map-places'; // MAP-REAL-12
 import { crumbTrail, drawCrumbs, recordCrumb } from './map-breadcrumbs'; // W101 (S-2b31e8d)
@@ -1912,6 +1913,23 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     pin = { x: d.x, z: d.z, label: typeof d.label === 'string' ? d.label.slice(0, 60) : undefined, icon: typeof d.icon === 'string' ? d.icon.slice(0, 4) : undefined };
     api.open();
   });
+  // MAP-REAL-21: the minimap's «🔧 N» chip → the map opens at the ×8 home step centred on that worn piece, its card shown
+  window.addEventListener(MAP_REPAIR_EVENT, (e) => {
+    const d = (e as CustomEvent<MapRepairDetail>).detail;
+    const g = getGame();
+    if (!d || !Number.isFinite(d.x) || !Number.isFinite(d.z) || !g) return;
+    const w = g.state.worldV === 2 ? getModel(g) : null;
+    if (g.state.worldV === 2 && !w) return;
+    cardMode = false;
+    api.open();
+    zoom = 8;
+    const half = w ? closeViewFor(w).half : closeViewV1(g).half; // the home window's size for this world (sets closeView)
+    closePan = { cx: d.x, cz: d.z, half };
+    buildCard = { uid: d.uid, until: performance.now() + 6000 };
+    canvas.dataset.repairOpen = d.uid;
+    syncZoomBtn();
+    draw();
+  });
   const api: MapV2 = {
     get isOpen() {
       return !layer.hidden;
@@ -2197,6 +2215,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   opener.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     e.stopPropagation();
+    const rep = chipTapAt(e.clientX, e.clientY); // MAP-REAL-21: on the minimap's «🔧 N» chip → open on the worn piece
+    if (rep) { window.dispatchEvent(new CustomEvent<MapRepairDetail>(MAP_REPAIR_EVENT, { detail: rep })); return; }
     api.open();
   });
   const place = () => {
