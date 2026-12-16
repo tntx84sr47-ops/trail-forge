@@ -10,6 +10,8 @@ import { darkness } from '@shared/combat/eyeshine-model.ts';
 import { FROG, MOTH, frogShine, frogSpots, moths, quietAt, type FrogSpot, type LightSpot, type Moth } from '@shared/combat/night-life-model.ts';
 import { eyeshineLayer } from './eyeshine';
 import { kickFx } from './kick-fx';
+import { duskBats } from './dusk-bats'; // DUSK-BATS
+import { BAT, type Haunt } from '@shared/combat/dusk-bats-model.ts';
 
 /** QA (`__tfB1.nightLife`): moths and frog eyes drawn last frame, dives so far, lights, frog places near. */
 export const nightLifeStats = { moths: 0, frogs: 0, dives: 0, lights: 0, spots: 0, near: [] as number[][] };
@@ -25,6 +27,7 @@ class NightLife {
   private readonly flock: Moth[] = [];
   private readonly camAt = { x: 0, y: 0, z: 0 };
   private readonly quiet = (x: number, z: number): boolean => quietAt(this.lights, x, z);
+  private readonly haunts: (Haunt & { d: number })[] = [];
 
   frame(state: GameState, cam: THREE.Camera, dt: number, heightAt: (x: number, z: number) => number): void {
     const now = performance.now() / 1000;
@@ -98,6 +101,18 @@ class NightLife {
       nf++;
     }
     for (const [k, t] of this.gone) if (now > t + 60) this.gone.delete(k);
+    // DUSK-BATS: they hunt over the water (the shore places) and round the lights (the moths), nearest first
+    const H = this.haunts;
+    H.length = 0;
+    if (dark > 0.05) {
+      for (const l of this.lights) {
+        const d = Math.hypot(l.x - p.x, l.z - p.z);
+        if (d < BAT.reach) H.push({ x: l.x, z: l.z, y: heightAt(l.x, l.z), water: false, d });
+      }
+      for (const f of this.spots) if (!H.some((h) => h.water && Math.hypot(h.x - f.x, h.z - f.z) < 10)) H.push({ x: f.x, z: f.z, y: wl, water: true, d: Math.hypot(f.x - p.x, f.z - p.z) });
+      H.sort((a, b) => a.d - b.d);
+    }
+    duskBats.frame(state.timeOfDay ?? 0.5, rain, H);
     nightLifeStats.moths = nm;
     nightLifeStats.frogs = nf;
     nightLifeStats.lights = this.lights.length;
