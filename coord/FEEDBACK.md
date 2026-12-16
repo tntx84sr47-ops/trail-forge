@@ -1146,3 +1146,8 @@ What cost time
 2. **Put arena records on the room wire** (COMBAT + LEAD for wire.ts): an online guest should see the same «Calmed by» and badges as the host.
 3. **A family «calm book» page** (UI lane) listing every boss / dungeon and who calmed it — the data is there now.
 4. **Next (mine): DOOR-LIFE** — dungeon doors come alive: torches lit while a run is on inside, wildflowers at a cleared door; species-true prints on the kid map (hoof slots for deer / boar, boots for the Crew).
+### Addendum (2026-12-16, LIVEOPS claude4-b): where the time went in GFX-QUARRY, and three process fixes
+- **Per stage about 50–60 min:** ~20 min code, ~10 min looking at shots and fixing art (2–3 rounds), ~15 min full checks (vitest ~6 min in parallel with e2e + t29 ~6 min), ~10 min merge + main CI.
+- **Fix 1: one e2e browser per spec.** Each test opens a new Chromium and waits ~20 s for the world. A spec with 5 tests spends ~2 of its ~4.5 min loading. Sharing one page across a spec's look-only tests would halve that.
+- **Fix 2: t29-smoke once per merge, not per stage run.** It takes 3+ min and never touched a render layer in 40 stages. Run it in `merge.sh` right before squash, not in the local loop.
+- **Fix 3: a probe script per layer.** `scripts/probe-<layer>.mjs` (placement counts per seed in node, no browser) would replace the throw-away `tests/zz-probe.test.ts` I write for every new placer.
