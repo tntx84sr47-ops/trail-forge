@@ -13,6 +13,7 @@ import { TreeIndex } from './windthrow-model.ts';
 import { burns } from './burns-model.ts';
 import { beeYards, cuttings, hearths, partAt, type WoodEnv } from './woodcraft-model.ts';
 import { woodEnv } from './woodcraft-env.ts';
+import { v1WoodEnv } from './v1-wood-env.ts';
 import { folds, quarries } from './quarry-model.ts';
 import { wallEnv } from './quarry-env.ts';
 import type { Field } from './fields-model.ts';
@@ -90,10 +91,10 @@ export class Haymaking {
   update(game: Game, cam: THREE.Vector3): void {
     if (!this.info.on) return;
     const st = game.state;
-    const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}|${st.villages.length}`;
+    const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}|${st.villages.length}|${st.worldV === 2 ? 0 : st.builds?.length ?? 0}`;
     if (key !== this.key) {
       this.key = key;
-      this.env = woodEnv(st);
+      this.env = woodEnv(st) ?? v1WoodEnv(st); // GFX-FAMILY-LAND: the family (v1) world too
       this.fields = wallEnv(st)?.fields ?? [];
       this.seed = st.seed;
       this.list = null;
