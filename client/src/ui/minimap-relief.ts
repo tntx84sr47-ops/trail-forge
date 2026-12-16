@@ -5,6 +5,7 @@
  * background in 3 ms slices when the player has travelled 100 m from its centre; the old tile keeps drawing meanwhile.
  * hud.ts drawMinimap calls drawMinimapRelief (WORLD hook). ?relief=0 keeps the flat disc.
  */
+import { drawBridges, type MapBridge } from './panels/map-bridges'; // MAP-REAL-30
 import type { Game } from '@shared/index.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { CARTO_BRIDGE, CARTO_RIVER, CARTO_ROAD, cartoMarkAt, createReliefJob, shadeRelief, type ReliefJob } from '@shared/world/map-relief.ts';
@@ -43,7 +44,7 @@ const START_AFTER_MS = 8000;
 const GAIN: readonly [number, number, number] = [0.32, 0.42, 0.32];
 const LIFT: readonly [number, number, number] = [8, 12, 8];
 
-export const miniReliefStats = { chip: [0, 0, 0, 0] as number[], chipTaps: 0, camp: 0, campWorn: 0, builds: 0, ready: false, cx: 0, cz: 0, slices: 0, enabled: true, tileMean: 0, tileSd: 0, roadPx: 0, riverPx: 0, north: '', woodsPx: 0 };
+export const miniReliefStats = { bridges: 0, chip: [0, 0, 0, 0] as number[], chipTaps: 0, camp: 0, campWorn: 0, builds: 0, ready: false, cx: 0, cz: 0, slices: 0, enabled: true, tileMean: 0, tileSd: 0, roadPx: 0, riverPx: 0, north: '', woodsPx: 0 };
 
 /** MAP-REAL-4: trail / river / bridge colours on the dim tile (bright enough to read, softer than the marks). */
 const CARTO_RGB: Record<number, readonly [number, number, number]> = {
@@ -222,6 +223,7 @@ export function drawMinimapRelief(ctx: CanvasRenderingContext2D, g: Game, w: num
   ctx.imageSmoothingEnabled = true;
   ctx.drawImage(tile.canvas, tile.cx - HALF - p.x, tile.cz - HALF - p.z, 2 * HALF, 2 * HALF);
   drawCamp(ctx, st, range); // MAP-REAL-20: still in the heading-up world basis (1 unit = 1 m)
+  drawMiniBridges(ctx, st, range); // MAP-REAL-30: the bridge decks, so a crossing ahead shows where to cross
   ctx.restore();
   ctx.canvas.dataset.relief = '1';
   drawNorth(ctx, w, yaw);
@@ -257,6 +259,21 @@ function drawCamp(ctx: CanvasRenderingContext2D, st: Game['state'], range: numbe
   miniReliefStats.camp = hits.length;
   miniReliefStats.campWorn = worn;
   ctx.canvas.dataset.camp = String(hits.length);
+}
+
+/**
+ * MAP-REAL-30: the v2 bridge decks (World2Model.bridges, the ones the 3D world lays) on the HUD disc — like the camp, at
+ * twice their size round their true spot so a 12 m deck reads as a small plank bar across the blue river line.
+ */
+function drawMiniBridges(ctx: CanvasRenderingContext2D, st: Game['state'], range: number): void {
+  const list = st.worldV === 2 ? (hctx?.world2?.bridges as readonly MapBridge[] | undefined) ?? [] : [];
+  const p = st.player.position;
+  const R = range * 1.2;
+  ctx.translate(-R, -R);
+  const hits = list.length ? drawBridges(ctx, list, (x) => x - p.x + R, (z) => z - p.z + R, 2, 2 * R, false) : [];
+  ctx.translate(R, R);
+  miniReliefStats.bridges = hits.length;
+  ctx.canvas.dataset.bridges = String(hits.length);
 }
 
 /** MAP-REAL-20: «🔧 N» at the foot of the disc while pieces within sight of the minimap need repair. */
