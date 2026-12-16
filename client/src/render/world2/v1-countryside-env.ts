@@ -58,6 +58,8 @@ export function noteV1Colliders(m: { count: number; instanceMatrix: { array: Arr
 /** For specs (window.__tfV1Country): the keep-out circles the v1 floor and wild signs honour now. */
 export const v1CountryQa = {
   colliders: () => trees.colliders?.size ?? 0,
+  /** W124: the placed v1 trees (colliders) within `r` m of (x, z). */
+  treesNear: (x: number, z: number, r: number) => trees.colliders?.near(x, z, r).length ?? 0,
   keepout: (st: GameState) => (trees.colliders ? v1Keepout(st, trees.colliders) : []),
 };
 if (typeof window !== 'undefined') (window as unknown as { __tfV1Country?: unknown }).__tfV1Country = v1CountryQa;
