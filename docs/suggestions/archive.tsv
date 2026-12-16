@@ -6395,3 +6395,25 @@ S-9bbb6bc	S-9bbb6bc	2026-12-16	WORLD	coord/HANDOFF.md:3747	the minimap mask mark
 S-15e4dad	S-15e4dad	2026-12-16	WORLD	coord/HANDOFF.md:3747	village roads that carts stop using fade back to trails
 S-d6aec26	S-d6aec26	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3749	a HUB layout note in docs/gfx
 S-5de9dc1	S-5de9dc1	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3749	owner phone look at the whole hub
+S-2bba2a3	S-2bba2a3	2026-12-16	WORLD	coord/HANDOFF.md:3739	carve the letters (a darker inner shadow line under each glyph)
+S-f054402	S-f054402	2026-12-16	WORLD	coord/HANDOFF.md:3739	a burnt-wood look for plaques vs painted fingerposts
+S-b256cce	S-b256cce	2026-12-16	WORLD	coord/HANDOFF.md:3739	village name boards at each village entrance with the same kit
+S-43c4ed5	S-43c4ed5	2026-12-16	WORLD	coord/HANDOFF.md:3739	the atlas could drop to 256 wide on low-end phones (half the memory, same shapes)
+S-3cad2c8	S-3cad2c8	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3741	1 player-chosen member colours (LEAD / profile)
+S-913667a	S-913667a	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3741	2 an «exchange hub» e2e fixture (ITEMS)
+S-5f9e1c6	S-5f9e1c6	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3741	3 claim on walk-up by tapping your crate (owner decision)
+S-bfb3c74	S-bfb3c74	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3741	4 GFX-29 what cooks on the fire (claimed next)
+S-36d1dd5	S-36d1dd5	2026-12-16	WORLD	coord/HANDOFF.md:3743	a bridge ahead on your way-to-goal route gets a soft glow on the minimap
+S-83bddf2	S-83bddf2	2026-12-16	WORLD	coord/HANDOFF.md:3743	the tap table could also carry each target's hit radius so the map tunes them in one place
+S-0efb468	S-0efb468	2026-12-16	WORLD	coord/HANDOFF.md:3743	the v1 family map draws its brook footbridges the same way
+S-37acb55	S-37acb55	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3745	an e2e camOnto() helper that picks an unblocked yaw
+S-b4be945	S-b4be945	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3745	owner phone look at cooking jerky
+S-4f2e0be	S-4f2e0be	2026-12-16	LIVEOPS	coord/HANDOFF.md:3747	WEATHER owner: if the game ever knows rain is coming, put one shower on the windward horizon ~2 min before (the hook is window.__tfFarShowers.force)
+S-be8efb1	S-be8efb1	2026-12-16	LIVEOPS	coord/HANDOFF.md:3747	the cartoon clouds in sky.ts have dark outlines — an art pass could give the far showers a matching faint outline if the owner prefers the style over realism
+S-e545a4f	S-e545a4f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3747	a rainbow (GFX-RAINBOW) is most likely opposite a far shower at low sun — the two layers could agree on the azimuth
+S-64a03f7	S-64a03f7	2026-12-16	WORLD	coord/HANDOFF.md:3748	roads the family drives with their own cart get the same look over time
+S-f7d116f	S-f7d116f	2026-12-16	WORLD	coord/HANDOFF.md:3748	a road in rain shows darker (mud) on the map
+S-9bbb6bc	S-9bbb6bc	2026-12-16	WORLD	coord/HANDOFF.md:3748	the minimap mask marks cart roads a pixel wider
+S-15e4dad	S-15e4dad	2026-12-16	WORLD	coord/HANDOFF.md:3748	village roads that carts stop using fade back to trails
+S-d6aec26	S-d6aec26	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3750	a HUB layout note in docs/gfx
+S-5de9dc1	S-5de9dc1	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3750	owner phone look at the whole hub
