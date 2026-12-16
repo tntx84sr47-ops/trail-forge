@@ -219,3 +219,61 @@ test('MAP-REAL-22: village buildings show their state on the close-up — damage
   expect(text).toMatch(/(level|ур\.) \d+ · 2\d% · (needs repair|нужен ремонт)/);
   await browser.close();
 });
+
+test('MAP-REAL-23: a damaged village house lights the 🔧 chip; its tap opens the map on it; a build in progress says what it waits for', async () => {
+  test.setTimeout(480_000);
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, '?world=2&bgfast=1');
+  const ids = await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    document.getElementById('tutSkip')?.click();
+    if (tf.state.story) tf.state.story.card = null;
+    document.querySelectorAll('.q1-scene,.q1-foot,#storyCard,#tf-region-card,#pwaHint').forEach((e) => e.remove());
+    const v = tf.state.villages.find((q: any) => q.id === 'meadow') ?? tf.state.villages[0];
+    const done = v.buildings.filter((b: any) => b.stage === 'done' && !b.landmark);
+    const hurt = done[0];
+    hurt.hp = Math.round(hurt.maxHp * 0.2);
+    const grow = done[1];
+    grow.stage = 'frame'; grow.progress = 0.3;
+    v.project = { type: grow.type, buildingId: grow.id, need: { wood: 40, stone: 20 }, delivered: {} };
+    v.stock.wood = 0; v.stock.stone = 0; // so the stage really waits for something
+    const p = tf.state.player.position;
+    p.x = v.center.x + 45; p.z = v.center.z + 45; p.y = tf.heightAt(p.x, p.z) + 0.1;
+    return { hurt: hurt.id, grow: grow.id };
+  });
+  await page.waitForFunction(() => Number(document.getElementById('minimap')?.dataset.repair ?? 0) >= 1, null, { timeout: 180_000, polling: 250 });
+  await page.screenshot({ path: 'docs/shots/world-map-real-village-chip-956x440.png' });
+  const at = await page.evaluate(() => {
+    const c = document.getElementById('minimap') as HTMLCanvasElement;
+    const r = c.getBoundingClientRect();
+    const [x0, y0, x1, y1] = (window as any).__tfMiniRelief.chip;
+    const s = r.width / c.width;
+    return { x: r.left + ((x0 + x1) / 2) * s, y: r.top + ((y0 + y1) / 2) * s };
+  });
+  for (let i = 0; i < 4; i++) { // a story chat may open over the HUD: close it and tap again
+    await page.evaluate(() => document.querySelectorAll('button').forEach((b) => { if (/Skip all/.test(b.textContent ?? '')) (b as HTMLButtonElement).click(); }));
+    await tap(cdp, at);
+    if (await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.zoom === '8', null, { timeout: 8_000 }).then(() => true, () => false)) break;
+  }
+  await page.waitForFunction((id: string) => document.getElementById('mapV2Canvas')!.dataset.villageCard === id, ids.hurt, { timeout: 15_000, polling: 200 });
+  const card1 = await page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.buildCardText);
+  console.log('MAP-REAL-23 chip card', card1);
+  expect(card1).toMatch(/(needs repair|нужен ремонт)/);
+  await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.reliefWin === '1', null, { timeout: 180_000, polling: 250 });
+  await page.screenshot({ path: 'docs/shots/world-map-real-village-chip-open-956x440.png' });
+  const pt = await page.evaluate((id: string) => {
+    const c = document.getElementById('mapV2Canvas')!;
+    const r = c.getBoundingClientRect();
+    const h = (window as any).__tfMapBuildings.hits.find((q: any) => q.id === id);
+    if (!h) return null;
+    const s = r.width / parseFloat(c.style.width);
+    return { x: r.left + h.px * s, y: r.top + h.py * s };
+  }, ids.grow);
+  expect(pt, 'the building in progress is on the ×8 window').toBeTruthy();
+  await tap(cdp, pt!);
+  await page.waitForFunction((id: string) => document.getElementById('mapV2Canvas')!.dataset.villageCard === id, ids.grow, { timeout: 10_000, polling: 200 });
+  await page.screenshot({ path: 'docs/shots/world-map-real-village-waits-956x440.png' });
+  const card2 = await page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.buildCardText);
+  console.log('MAP-REAL-23 waits card', card2);
+  expect(card2).toMatch(/(building|строится) \d+% · ((waits for|ждёт) .*\d|has what it needs|всё есть)/);
+  await browser.close();
+});
