@@ -29,7 +29,7 @@ export const GOLDEN = {
   /** Half the window side, metres (window = 2·half square). */
   half: 250,
   /** Days of real village sim before the scene is cut (Lakeside reaches "village": hall + market + workshop). */
-  growDays: 45, // MAP-REAL-26: carts on the roads change the delivery order; the workshop now comes on day 41
+  growDays: 36, // MAP-REAL-26/27: carts keep to the roads at a land-and-weather pace; Lakeside is a "village" with all three on days 30-41 (a town from 42): the middle
   villageId: 'lakeside',
   /** The ford is this far down lake_outflow from the lake (metres): water ~0.9 m, the wade/splash test spot. */
   fordS: 12,

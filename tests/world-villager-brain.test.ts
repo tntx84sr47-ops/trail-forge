@@ -39,8 +39,8 @@ const GOLDEN: Record<string, string> = {
   // villagers' moves are bit-identical (only the treasury in the stock JSON differs); v1 s42: a funded village now acts on its
   // money (was 9ef208871ec5f21b27dd8a1c / f209ccad81e67bb0ff87dae0 at W-C2c Rest).
   'v1 s42': '1a16e8d8c4abe4cf3a206eb5',
-  // WORLD MAP-REAL-26 (2026-12-16): v2 caravans follow the trails, so stock arrives at other times (v1 unchanged; was 33661a4c7ad8b3c1e3e7552f).
-  'v2 s7': '76cb5f3fc275d6e38a72f020',
+  // WORLD MAP-REAL-26 (2026-12-16): v2 caravans follow the trails, so stock arrives at other times at a land-and-weather pace (-27) (v1 unchanged; was 33661a4c7ad8b3c1e3e7552f, 76cb5f3fc275d6e38a72f020 at -26).
+  'v2 s7': '134c9f9da67d17850be3e5b1',
 };
 
 describe('W-C2b villager decisions on a behaviour tree', () => {

@@ -22,6 +22,13 @@ export function caravanCardText(c: MapCaravan, name: (id: string) => string): st
   return `${c.fromId ? `${name(c.fromId)} → ` : '→ '}${name(c.toId)}${load ? ` · ${load}` : ''}`;
 }
 
+/** MAP-REAL-27: «~4 min» / «~4 мин» to the destination from road metres and pace (m/s); «<1 min» when nearly there. */
+export function etaText(metres: number, mps: number, ru: boolean): string {
+  const min = metres / Math.max(0.1, mps) / 60;
+  if (min < 1) return ru ? '<1 мин' : '<1 min';
+  return `~${Math.round(min)} ${ru ? 'мин' : 'min'}`;
+}
+
 /** MAP-REAL-25: page offsets that fan carts standing on (almost) the same spot round it, instead of stacking them. */
 export function fanOffsets(pts: readonly { x: number; y: number }[], near = 6, radius = 9): { dx: number; dy: number }[] {
   const out = pts.map(() => ({ dx: 0, dy: 0 }));
