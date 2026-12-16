@@ -2,7 +2,7 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6216** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **6219** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4756** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 87
 - next (P0) 0 · open 4334 · claimed 1 · done 363 · rejected 32 · dup 2
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 09:41 | WORLD W130 MAP-LABELS-CROWD: «You» keeps off «Camp» on a crowded map; W101 spec checks rec |
+| WORLD | 2026-12-16 10:23 | WORLD W131 V1-WOOD-HEART: an old giant at the heart of each named family wood (#1919) |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-16 06:10 | LIVEOPS: GFX-HEATHER H2 the muirburn mosaic (#1908) |
