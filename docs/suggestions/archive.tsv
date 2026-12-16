@@ -6129,3 +6129,30 @@ S-320a074	S-320a074	2026-12-16	LIVEOPS	coord/HANDOFF.md:3656	WORLD: W122's v1 fl
 S-81c2f9a	S-81c2f9a	2026-12-16	LIVEOPS	coord/HANDOFF.md:3656	WORLD: tree-colliders on v1 also hold the round shrubs — a per-instance kind would help every 'among the trees' rule
 S-c24b3a0	S-c24b3a0	2026-12-16	LIVEOPS	coord/HANDOFF.md:3656	a shared ground-object registry for all lanes (one query instead of each layer guessing)
 S-ac2172c	S-ac2172c	2026-12-16	LIVEOPS	coord/HANDOFF.md:3656	GFX-FAMILY-LAND is complete — next LIVEOPS task GFX-TARNS (mountain tarns in the v2 high hollows)
+S-b90972f	S-b90972f	2026-12-16	COMBAT	coord/HANDOFF.md:3659	swallows / swifts doing the same over water by day (pale belly, longer wings)
+S-8eaa927	S-8eaa927	2026-12-16	COMBAT	coord/HANDOFF.md:3659	bats skim the water to drink (a tiny ring on the surface)
+S-f54f508	S-f54f508	2026-12-16	COMBAT	coord/HANDOFF.md:3659	a roost: bats stream out of a cave mouth / old tower (GFX-RUINS) at sunset
+S-39afefc	S-39afefc	2026-12-16	COMBAT	coord/HANDOFF.md:3659	an owl on a post at night, head turning to the hero
+S-d2ad52d	S-d2ad52d	2026-12-16	COMBAT	coord/HANDOFF.md:3659	a kid 'evening sky' card: how many bats can you count
+S-d5a6bd8	S-d5a6bd8	2026-12-16	LIVEOPS	coord/HANDOFF.md:3659	T2 moraine tarns + a boggy margin (cotton grass) on the flat side
+S-2dc2740	S-2dc2740	2026-12-16	LIVEOPS	coord/HANDOFF.md:3659	T3 ice on the tarns in the cold and mist at dawn (MIST could take the tarns as water)
+S-fc057b5	S-fc057b5	2026-12-16	LIVEOPS	coord/HANDOFF.md:3659	WORLD: a small outlet brook from each tarn's lip down the slope would be the river system's headwater (WORLD owns rivers)
+S-104ad98	S-104ad98	2026-12-16	LIVEOPS	coord/HANDOFF.md:3659	the finder runs on the main thread once per world (~0.5 s on a phone): a worker if it shows in the load profile
+S-b90972f	S-b90972f	2026-12-16	COMBAT	coord/HANDOFF.md:3660	swallows / swifts doing the same over water by day (pale belly, longer wings)
+S-8eaa927	S-8eaa927	2026-12-16	COMBAT	coord/HANDOFF.md:3660	bats skim the water to drink (a tiny ring on the surface)
+S-f54f508	S-f54f508	2026-12-16	COMBAT	coord/HANDOFF.md:3660	a roost: bats stream out of a cave mouth / old tower (GFX-RUINS) at sunset
+S-39afefc	S-39afefc	2026-12-16	COMBAT	coord/HANDOFF.md:3660	an owl on a post at night, head turning to the hero
+S-d2ad52d	S-d2ad52d	2026-12-16	COMBAT	coord/HANDOFF.md:3660	a kid 'evening sky' card: how many bats can you count
+S-b7c111c	S-b7c111c	2026-12-16	WORLD	coord/HANDOFF.md:3657	a per-instance kind on the v1 tree colliders (LIVEOPS suggestion
+S-c8fddb8	S-c8fddb8	2026-12-16	WORLD	coord/HANDOFF.md:3657	would let every "among trees" rule skip shrubs
+S-024be2d	S-024be2d	2026-12-16	WORLD	coord/HANDOFF.md:3657	WORLD's v1 lists (villages, wayside, brook banks) could join v1-keepout so LIVEOPS sites avoid them too
+S-9c0e9d1	S-9c0e9d1	2026-12-16	WORLD	coord/HANDOFF.md:3657	one shared ground-object registry for all lanes |
+S-d5a6bd8	S-d5a6bd8	2026-12-16	LIVEOPS	coord/HANDOFF.md:3660	T2 moraine tarns + a boggy margin (cotton grass) on the flat side
+S-2dc2740	S-2dc2740	2026-12-16	LIVEOPS	coord/HANDOFF.md:3660	T3 ice on the tarns in the cold and mist at dawn (MIST could take the tarns as water)
+S-fc057b5	S-fc057b5	2026-12-16	LIVEOPS	coord/HANDOFF.md:3660	WORLD: a small outlet brook from each tarn's lip down the slope would be the river system's headwater (WORLD owns rivers)
+S-104ad98	S-104ad98	2026-12-16	LIVEOPS	coord/HANDOFF.md:3660	the finder runs on the main thread once per world (~0.5 s on a phone): a worker if it shows in the load profile
+S-b90972f	S-b90972f	2026-12-16	COMBAT	coord/HANDOFF.md:3661	swallows / swifts doing the same over water by day (pale belly, longer wings)
+S-8eaa927	S-8eaa927	2026-12-16	COMBAT	coord/HANDOFF.md:3661	bats skim the water to drink (a tiny ring on the surface)
+S-f54f508	S-f54f508	2026-12-16	COMBAT	coord/HANDOFF.md:3661	a roost: bats stream out of a cave mouth / old tower (GFX-RUINS) at sunset
+S-39afefc	S-39afefc	2026-12-16	COMBAT	coord/HANDOFF.md:3661	an owl on a post at night, head turning to the hero
+S-d2ad52d	S-d2ad52d	2026-12-16	COMBAT	coord/HANDOFF.md:3661	a kid 'evening sky' card: how many bats can you count
