@@ -6296,3 +6296,11 @@ S-655e371	S-655e371	2026-12-16	LIVEOPS	coord/HANDOFF.md:3721	Grok/Cursor audio: 
 S-08d88c8	S-08d88c8	2026-12-16	LIVEOPS	coord/HANDOFF.md:3721	the sky turns to night right at tod 0.75 — a longer blue hour (0.75–0.78) would give dusk effects (murmuration, bats, campfire) more room
 S-6cb6469	S-6cb6469	2026-12-16	LIVEOPS	coord/HANDOFF.md:3721	map: mark migration as a seasonal 'event' in the Iva journal for the kids
 S-f6a78ac	S-f6a78ac	2026-12-16	LIVEOPS	coord/HANDOFF.md:3721	murmuration over marsh/reed cells when the v2 marsh is near
+S-2064096	S-2064096	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3724	1 a giveItem(page, id, n) e2e helper through addItem (duplicate plain rows break itemQty)
+S-e654a33	S-e654a33	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3724	2 a «village corners and sides» slot registry (LEAD / WORLD)
+S-ba10c31	S-ba10c31	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3724	3 wire or retire g6 marketPlan (LEAD)
+S-2fb316e	S-2fb316e	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3724	4 GFX-27 the hub rack: gear for sale (claimed next)
+S-f15d959	S-f15d959	2026-12-16	WORLD	coord/HANDOFF.md:3726	draw the plank bridges themselves on the v2 map close-up (roads.ts bridges list)
+S-a473e2c	S-a473e2c	2026-12-16	WORLD	coord/HANDOFF.md:3726	a ferry wait with a little raft on the map
+S-909bc9c	S-4eab0ef	2026-12-16	WORLD	coord/HANDOFF.md:3726	the minimap shows the nearest cart with its ETA
+S-55e1919	S-55e1919	2026-12-16	WORLD	coord/HANDOFF.md:3726	carts avoid a ford in a storm (take the bridge road if one exists)
