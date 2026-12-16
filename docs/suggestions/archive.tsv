@@ -5867,3 +5867,9 @@ S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3577	rings for raid/decay 
 S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3578	ITEMS: quicklime as a building material (mortar for stone walls)
 S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3578	Q3 dry-stone field walls
 S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3578	a cart track to the village (WORLD)
+S-0b8c5b3	S-0b8c5b3	2026-12-15	LIVEOPS	coord/HANDOFF.md:3580	a sheep fold (round walled pen) on the open meadow
+S-6198794	S-6198794	2026-12-15	LIVEOPS	coord/HANDOFF.md:3580	WORLD: let the player walk through the gates only (collision on the walls)
+S-9ae65c6	S-9ae65c6	2026-12-15	LIVEOPS	coord/HANDOFF.md:3580	ITEMS: «stone» from the heaps as a gather node
+S-2e3f823	S-2e3f823	2026-12-16	LIVEOPS	coord/HANDOFF.md:3581	COMBAT/mobs: let the village sheep graze in and round the folds
+S-32485af	S-32485af	2026-12-16	LIVEOPS	coord/HANDOFF.md:3581	a shepherd's hut by the fold
+S-38e8ffc	S-38e8ffc	2026-12-16	LIVEOPS	coord/HANDOFF.md:3581	a path worn from the fold's gate to the village (WORLD tracks)
