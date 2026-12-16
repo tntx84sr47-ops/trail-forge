@@ -19,6 +19,9 @@ import { faunaMotion } from '../../actors/animal-rig';
 import { updateFaunaClip } from '../../actors/glb-fauna';
 import { hasPackHorse, packHorseAt, type TieSpot } from '@shared/world/pack-horses.ts';
 import { HITCH, rails, railSlot } from '@shared/world/horse-hitch.ts';
+import { v1TravellerPlans } from '@shared/world/travellers.ts'; // W107 V1-WAYFARERS
+import { createHeightContext } from '@shared/terrain.ts';
+import { animationGround } from '../../actors/grounding';
 
 /** WQ4 A4: the traveller you are talking to turns to you (only while standing) until this clock (performance.now ms). */
 export const travellerFace: { id: string | null; until: number } = { id: null, until: 0 };
@@ -38,6 +41,8 @@ export class TravellerView {
     horses?: number;
     tied?: number;
     poses: TravellerPose[];
+    /** W107: these are the v1 footpath wayfarers. */
+    v1?: boolean;
     /** QA / e2e: a world time when traveller i is stopped with this clip at a sight ('rs:') or a village. */
     when?: (i: number, clip: TravellerClip, at?: string) => number | null;
   } = { plans: 0, shown: 0, poses: [] };
@@ -53,7 +58,10 @@ export class TravellerView {
 
   update(game: Game, dt: number): void {
     const c = roadsideCtx(game);
-    const plans = c ? travellerPlans(c) : [];
+    // W107: the family's v1 world — wayfarers on the W106 footpaths (?wayfarers=0 off)
+    const v1 = !c && game.state.worldV !== 2 && !this.noV1;
+    const plans = c ? travellerPlans(c) : v1 ? this.v1Plans(game) : [];
+    this.stats.v1 = v1;
     this.stats.plans = plans.length;
     this.plans = plans;
     this.stats.when ??= (i, clip, at) => (this.plans[i] ? travellerWhen(this.plans[i]!, clip, at) : null);
@@ -80,7 +88,7 @@ export class TravellerView {
         this.figs.set(pose.id, m);
         this.group.add(m);
       }
-      m.position.set(pose.x, game.heightAt(pose.x, pose.z) + pose.lift, pose.z);
+      m.position.set(pose.x, (v1 ? (animationGround()?.heightAt(pose.x, pose.z) ?? game.heightAt(pose.x, pose.z)) : game.heightAt(pose.x, pose.z)) + pose.lift, pose.z); // W107: v1 on the drawn ground
       const faceMe = travellerFace.id === pose.id && performance.now() < travellerFace.until && pose.clip === 'idle';
       const yaw = faceMe ? Math.atan2(p.x - pose.x, p.z - pose.z) : pose.yaw;
       m.rotation.y = fresh ? yaw : turnToward(m.rotation.y, yaw, dt);
@@ -107,9 +115,23 @@ export class TravellerView {
       this.figs.delete(id);
     }
     this.stats.shown = this.figs.size;
-    this.updatePacks(game, plans, t, dt);
+    this.updatePacks(game, v1 ? [] : plans, t, dt); // W107: no pack horses on the narrow v1 footpaths
     this.stats.lit = lit;
     this.stats.passing = passing;
+  }
+
+  private noV1 = /[?&]wayfarers=0/.test(globalThis.location?.search ?? '');
+  private v1Key = '';
+  private v1Cache: ReturnType<typeof travellerPlans> = [];
+  /** W107: the v1 wayfarers' plans (re-made when the seed, map or villages change). */
+  private v1Plans(game: Game): ReturnType<typeof travellerPlans> {
+    const st = game.state;
+    const key = `${st.seed}|${st.mapId}|${(st.villages ?? []).map((v) => v.id).join()}`;
+    if (key !== this.v1Key) {
+      this.v1Key = key;
+      this.v1Cache = v1TravellerPlans(createHeightContext(st.seed, st.mapId, 1), st.seed, (st.villages ?? []).map((v) => ({ id: v.id, x: v.center.x, z: v.center.z, r: v.radius })));
+    }
+    return this.v1Cache;
   }
 
   /** W5b: the pack horses of the drawn travellers, on the same clock; tied at the village rail during the rest. */
