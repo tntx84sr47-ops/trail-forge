@@ -110,6 +110,7 @@ import { createContactAO } from './render/contact-ao'; // ==== LIVEOPS ==== GFX-
 import { createCanopy } from './render/canopy'; // ==== LIVEOPS ==== GFX-CANOPY
 import { createSkyLife } from './render/skylife'; // ==== LIVEOPS ==== GFX-SKYLIFE
 import { createDryAir } from './render/dry-air'; // ==== LIVEOPS ==== GFX-DRY-AIR
+import { createMeteors } from './render/meteors'; // ==== LIVEOPS ==== GFX-METEORS
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
 import { Sfx } from './audio/sfx';
 import { ActionFx } from './fx/action-fx';
@@ -599,6 +600,7 @@ const contactAO = createContactAO(scene); // ==== LIVEOPS ==== GFX-CONTACT-AO: s
 const canopy = createCanopy(scene); // ==== LIVEOPS ==== GFX-CANOPY: sun shafts between crowns + falling leaves (2 draws)
 const skyLife = createSkyLife(scene); // ==== LIVEOPS ==== GFX-SKYLIFE: skeins of geese + dusk murmuration (≤2 draws)
 const dryAir = createDryAir(scene); // ==== LIVEOPS ==== GFX-DRY-AIR: dust devils on the steppe + thistledown (≤2 draws)
+const meteors = createMeteors(scene); // ==== LIVEOPS ==== GFX-METEORS: shooting stars on clear nights (1 draw while one flies)
 setHorseCoatSource(() => game.state); // ==== WORLD ==== WQ3 H1a: horses look like their identity
 const crocRipples = new CrocRipples(); scene.add(crocRipples.group); (window as unknown as { __tfCrocRipples?: unknown }).__tfCrocRipples = crocRipples.stats; // ==== WORLD ==== croc dives
 const stableView = new StableView(); scene.add(stableView.group); (window as unknown as { __tfStables?: unknown }).__tfStables = stableView.stats; // ==== WORLD ==== WQ3 H1b
@@ -2082,6 +2084,7 @@ function frame(now: number) {
     canopy.update(now, scene, camRig.camera.position, (x, z) => game.heightAt(x, z), game.state); // ==== LIVEOPS ==== GFX-CANOPY
     skyLife.update(now, scene, camRig.camera.position, (x, z) => game.heightAt(x, z), game.state); // ==== LIVEOPS ==== GFX-SKYLIFE
     dryAir.update(now, camRig.camera.position, (x, z) => game.heightAt(x, z), game.state, canopy.stats.woods); // ==== LIVEOPS ==== GFX-DRY-AIR
+    meteors.update(now, game.state); // ==== LIVEOPS ==== GFX-METEORS
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
       shadowsOn: renderer.shadowMap.enabled,
