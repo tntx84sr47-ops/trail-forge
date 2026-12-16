@@ -469,6 +469,7 @@ S-3722b21	P2	6	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «milk/ch
 S-55607e0	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	kids could find a carved spiral on one stone of each circle		player family recent		coord/HANDOFF.md:3625
 S-6401065	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	a lit torch/campfire as extra light sources (not just the camera lantern)		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-9c0a2e0	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	glints blink (a short dark gap every few s)		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
+S-9f7041a	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	the toddler can feed the ducks (bread crumbs → the ducks paddle over)		player family recent		coord/HANDOFF.md:3640
 S-a02776f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD/physics: give the cairns a small collider so kids can stand by them as a «checkpoint»		player family recent		coord/HANDOFF.md:3609
 S-a1b607d	P2	6	work	ITEMS	open		3	2026-12-16	2026-12-16	WORLD	the same chip for village storage needing repair (NPC villages follow player rules) |		player x3 recent		coord/HANDOFF.md:3598 coord/HANDOFF.md:3599 coord/HANDOFF.md:3600
 S-aebe1f5	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	QUESTS: «light the beacon» — the family carries a torch up at dusk and the beacon lights for that night (beaconLit + a per-world override)		player family recent		coord/HANDOFF.md:3621
@@ -543,7 +544,7 @@ S-872ed18	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	LIVEOPS	The sky dome cou
 S-877737e	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: footprints of other family members in a room (remote actors)	e6288dc0f WORLD W89 FAMILY-TRACKS: family members leave footprints too (#1636)	player family recent		coord/HANDOFF.md:3397
 S-99e5b0e	P2	6	work	ITEMS	open		1	2026-12-14	2026-12-14	LIVEOPS	ITEMS: a «mill» crafting station there (grain → flour) would turn the landmark into a place the family visits		player family recent		coord/HANDOFF.md:3412
 S-9f03802	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	WORLD: other family members (remote players) leave prints too (stage 2: their rendered actors positions)		player family recent		coord/HANDOFF.md:3378
-S-9f1a31a	P2	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	S-a7de8c7 storms start over the ridge first as a «storm coming» warning (weather owner)		player owner recent		coord/HANDOFF.md:3424
+S-9f1a31a	P3	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	S-a7de8c7 storms start over the ridge first as a «storm coming» warning (weather owner)		player owner recent		coord/HANDOFF.md:3424
 S-9f2949d	P3	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	a small legend chip (woods / trail / river) for the 9-year-old		player family recent		coord/HANDOFF.md:3367
 S-a01a72d	-	6	work	COMBAT	done	COMBAT	3	2026-12-14	2026-12-14	COMBAT	Murk mist could thicken in fog weather		player x3 recent	claude5: already done in LAIR-ART-3 (mistOpacity: thicker in fog)	coord/HANDOFF.md:3374 coord/HANDOFF.md:3376 coord/HANDOFF.md:3381
 S-a0a8118	P3	6	work	WORLD	open		1	2026-12-14	2026-12-14	WORLD	the chip could say whose horse pulls («horse on the rope») so a child knows why the cart comes		player family recent		coord/HANDOFF.md:3424
@@ -1564,6 +1565,7 @@ S-3fce833	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: a worn pa
 S-4cb8de6	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	W104 wet-feet could treat the brook and ponds as water: a step in it splashes and leaves wet prints		player recent		coord/HANDOFF.md:3581
 S-4eb29e8	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «armful of hay» for the stables		player recent		coord/HANDOFF.md:3618
 S-4ef4ad3	P3	4	work	Grok	open		1	2026-12-16	2026-12-16	LIVEOPS	Grok audio: a soft realistic scythe swish when standing at a meadow's mowing edge in daytime		player recent		coord/HANDOFF.md:3618
+S-50d350d	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: the world's grass tufts grow in pond water (a pond mask from __tfPonds would keep them out, like the river's)		player recent		coord/HANDOFF.md:3640
 S-50fd42a	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: a «peat» fuel item gathered at the cuttings (burns longer than wood)		player recent		coord/HANDOFF.md:3609
 S-517f038	P3	4	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «hay» gathered at the cocks to feed the horses (horse-care exists)		player recent		coord/HANDOFF.md:3615
 S-594c16c	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	cycle through worn pieces on repeated chip taps		player recent		coord/HANDOFF.md:3636
@@ -1571,6 +1573,7 @@ S-5a68ca4	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS: a green
 S-5cb8df2	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the map could mark found monuments in the explorer's journal		player recent		coord/HANDOFF.md:3625
 S-64b3097	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	map lane: the brook on the map, brown in spate		player recent		coord/HANDOFF.md:3603
 S-64e2d39	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	bank birches on the v1 map's woods layer		player recent		coord/HANDOFF.md:3610
+S-68a535c	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	ice on the ponds in a cold snap and rings in rain (P3)		player recent		coord/HANDOFF.md:3640
 S-6a94242	P3	4	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	the racks and haycocks could sway a hand in strong wind (wind-model's gust signal, the laundry's swing formula)		player recent		coord/HANDOFF.md:3618
 S-6bb6448	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS: the 1-line v1 mist hook above		player recent		coord/HANDOFF.md:3620
 S-6ccd3dc	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS weather: a long rain could leave the low seep end of the brook as a wet meadow for a while		player recent		coord/HANDOFF.md:3603
@@ -1580,6 +1583,7 @@ S-7b804f0	P3	4	work	Grok	open		1	2026-12-16	2026-12-16	LIVEOPS	Grok audio: a rea
 S-7d1a1b9	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS riverworks: a little mill or stepping stones on the v1 brook too		player recent		coord/HANDOFF.md:3581
 S-858262a	P3	4	work	COMBAT	open		1	2026-12-16	2026-12-16	LIVEOPS	COMBAT/mobs: a few sheep or cattle grazing round the shielings in summer		player recent		coord/HANDOFF.md:3608
 S-872e05f	P3	4	work	AUDIO	open		1	2026-12-16	2026-12-16	COMBAT	an existing crackle sound while a nest burns (no new sound)		player recent		coord/HANDOFF.md:3616
+S-8a807f3	P3	4	work	AUDIO	open		1	2026-12-16	2026-12-16	LIVEOPS	frogs croaking at dusk by the village ponds (a realistic recorded sound, AUDIO lane)		player recent		coord/HANDOFF.md:3640
 S-8a9b8fd	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the same bed/bank treatment for the v1 lake shore (shoreWet is only a height band now)		player recent		coord/HANDOFF.md:3613
 S-9ed993f	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the story stream (v2-like sites) could join the same map layer		player recent		coord/HANDOFF.md:3627
 S-a2a6e19	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	LEAD: adaptive minimap range at home (see FEEDBACK)		player recent		coord/HANDOFF.md:3636
@@ -4308,6 +4312,7 @@ S-5dbf984	P3	-3	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	tune kg values on
 S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says yes/no		player owner terse		coord/HANDOFF.md:48
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
+S-e2f02ff	P3	-4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	geese grazing by the village ponds		player terse recent		coord/HANDOFF.md:3640
 S-0fcd4b9	P3	-4	work	WORLD	open		1	2026-12-15	2026-12-15	WORLD	a «Fields» region-arrival line		player terse recent		coord/HANDOFF.md:3446
 S-29d6e21	P3	-4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	gather small stones from gully beds		player terse recent		coord/HANDOFF.md:3528
 S-3cef453	P3	-4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	clouds' shadows over the far hills		player terse recent		coord/HANDOFF.md:3541
