@@ -27,7 +27,8 @@ export const WET = {
 export interface PuddleShape { x: number; z: number; y: number; a: number; c: number; yaw: number }
 export interface Splash { x: number; y: number; z: number; drops: number }
 
-export const wetFeet: { puddles: PuddleShape[]; soaked: Map<string, number>; splashes: Splash[] } = { puddles: [], soaked: new Map(), splashes: [] };
+/** W113: `water(x, z)` — the v1 brook layer's water surface y there (brook or pond, as drawn and swollen), or null. */
+export const wetFeet: { puddles: PuddleShape[]; soaked: Map<string, number>; splashes: Splash[]; water?: ((x: number, z: number) => number | null) | null } = { puddles: [], soaked: new Map(), splashes: [], water: null };
 
 /** The puddle (x, z) stands in, or null. */
 export function puddleAt(list: readonly PuddleShape[], x: number, z: number): PuddleShape | null {

@@ -13,7 +13,9 @@
  */
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
-import { V1_BROOK, brookDist, pondAt, v1BrooksOf, type Brook } from '@shared/world/v1-brook.ts';
+import { BROOK_SWELL, V1_BROOK, brookDist, brookWaterAt, pondAt, swellHalf, v1BrooksOf, type Brook } from '@shared/world/v1-brook.ts';
+import { wetnessStep } from './puddles-model'; // W113: the rain-puddle wetness clock
+import { wetFeet } from './wet-feet'; // W113: steps in the brook splash and soak (the print layer asks wetFeet.water)
 import { fx } from '../fx';
 import { applyWind } from '../wind';
 import { groundFix } from '../mesh-ground';
@@ -28,7 +30,7 @@ export const BROOK_LOOK = {
   fastPace: 1.1,
 } as const;
 
-export interface BrookStats { brooks: number; metres: number; ponds: number; stones: number; reeds: number; crossings: number; relays: number; ms: number }
+export interface BrookStats { brooks: number; metres: number; ponds: number; stones: number; reeds: number; crossings: number; relays: number; ms: number; swell: number; weather: string }
 
 const BROOK_VERT = /* glsl */ `
   attribute float aEdge;
@@ -36,6 +38,9 @@ const BROOK_VERT = /* glsl */ `
   attribute float aFast;
   attribute float aHalf;
   attribute float aShow;
+  attribute float aWater;
+  uniform float uSwell;
+  varying float vWater;
   varying float vEdge;
   varying float vAlong;
   varying float vFast;
@@ -45,7 +50,9 @@ const BROOK_VERT = /* glsl */ `
   #include <fog_pars_vertex>
   void main() {
     vEdge = aEdge; vAlong = aAlong; vFast = aFast; vHalf = aHalf; vShow = aShow;
+    vWater = aWater * (1.0 + ${BROOK_SWELL.widthK.toFixed(3)} * uSwell); // W113: wider when swollen
     vec4 wp = modelMatrix * vec4(position, 1.0);
+    wp.y += uSwell * ${BROOK_SWELL.riseM.toFixed(3)};
     vW = wp.xyz;
     vec4 mvPosition = viewMatrix * wp;
     gl_Position = projectionMatrix * mvPosition;
@@ -61,6 +68,8 @@ const BROOK_FRAG = /* glsl */ `
   uniform vec3 uSkyLo;
   uniform vec3 uSunDir;
   uniform vec3 uSunCol;
+  uniform float uSwell;
+  varying float vWater;
   varying float vEdge;
   varying float vAlong;
   varying float vFast;
@@ -77,10 +86,11 @@ const BROOK_FRAG = /* glsl */ `
   void main() {
     if (vShow < 0.5) discard;
     float across = vEdge * vHalf;               // metres from the centre line
-    float water = vHalf - ${BROOK_LOOK.tuck.toFixed(2)};
+    float water = vWater;
+    float fastNow = clamp(vFast + 0.45 * uSwell, 0.0, 1.0); // W113: a swollen brook runs white in more places
     float centre = 1.0 - smoothstep(0.0, max(water, 0.2), abs(across));
     // the flow: two noise layers carried downstream at the reach's own pace, faster in the middle
-    float pace = ${BROOK_LOOK.calmPace.toFixed(2)} + ${BROOK_LOOK.fastPace.toFixed(2)} * vFast;
+    float pace = (${BROOK_LOOK.calmPace.toFixed(2)} + ${BROOK_LOOK.fastPace.toFixed(2)} * vFast) * (1.0 + ${BROOK_SWELL.paceK.toFixed(2)} * uSwell);
     float run = uTime * pace * (0.55 + 0.45 * centre);
     // ripple pattern, a little drawn out along the flow
     vec2 a = vec2(across * 1.5, (vAlong - run) * 1.0);
@@ -92,7 +102,7 @@ const BROOK_FRAG = /* glsl */ `
     float w1 = u * 2.3 + across * 1.4 + n * 3.0;
     float w2 = u * 3.9 - across * 2.6 + 1.3 + n * 2.2;
     float w3 = (vAlong - run * 1.3) * 6.1 + across * 4.4 + 2.1 - n * 1.6;
-    float amp = 0.012 + 0.07 * vFast;
+    float amp = 0.012 + 0.07 * fastNow;
     float gA = (cos(w1) * 2.3 * 0.5 + cos(w2) * 3.9 * 0.3 + cos(w3) * 6.1 * 0.18) * amp;
     float gX = (cos(w1) * 1.4 * 0.5 - cos(w2) * 2.6 * 0.3 + cos(w3) * 4.4 * 0.18) * amp;
     vec3 nrm = normalize(vec3(-gX, 1.0, -gA));
@@ -103,9 +113,12 @@ const BROOK_FRAG = /* glsl */ `
     vec3 sky = mix(uSkyLo, uSkyHi, clamp(r.y * 1.6, 0.0, 1.0)) * (0.3 + 0.7 * uDay);
     // clear water: the brown bed shows through at the shallow edges, dark green-brown where deeper (the middle)
     vec3 bed = mix(vec3(0.22, 0.2, 0.14), vec3(0.04, 0.07, 0.06), smoothstep(0.0, 0.6, centre));
+    // W113: in spate the water is dark brown with the mud it carries
+    float mud = smoothstep(0.1, 0.8, uSwell);
+    bed = mix(bed, mix(vec3(0.16, 0.11, 0.06), vec3(0.11, 0.075, 0.04), centre), mud * 0.92);
     vec3 body = bed * (0.3 + 0.7 * uDay);
     // the sky in it in patches (the ripples tilt it in and out), never a flat mirror
-    vec3 col = mix(body, sky, clamp(fres * (0.72 + 0.3 * n), 0.0, 0.6));
+    vec3 col = mix(body, sky, clamp(fres * (0.72 + 0.3 * n) * (1.0 - 0.45 * mud), 0.0, 0.6)); // muddy water: duller
     // the sun glitters on the moving ripples
     float glint = pow(max(dot(r, normalize(uSunDir)), 0.0), 160.0);
     #if TF_BDBG == 3
@@ -120,14 +133,17 @@ const BROOK_FRAG = /* glsl */ `
     vec2 fq = vec2(across * 4.5, (vAlong - run * 1.6) * 1.8);
     fq = mat2(0.8, -0.6, 0.6, 0.8) * fq + vec2(n * 1.7, n * 1.1);
     float fleck = bNoise(fq);
-    float white = smoothstep(0.8, 0.95, fleck * 0.6 + n * 0.4) * smoothstep(0.5, 1.0, vFast) * 0.8 * (0.4 + 0.6 * centre);
+    float white = smoothstep(0.8, 0.95, fleck * 0.6 + n * 0.4) * smoothstep(0.5, 1.0, fastNow) * 0.8 * (0.4 + 0.6 * centre);
+    // in spate: long foam streaks carried along the current (drawn out along the flow)
+    float streak = bNoise(vec2(across * 2.4 + 11.0, (vAlong - run * 1.2) * 0.35) + n * 0.6);
+    white += smoothstep(0.72, 0.97, streak) * mud * 0.42 * (0.3 + 0.7 * centre);
     float foam = clamp(white + uRain * 0.08 * smoothstep(0.7, 0.95, bNoise(vW.xz * 6.0 + uTime)), 0.0, 1.0);
     #if TF_BDBG == 2
     foam = 0.0;
     #endif
     col = mix(col, vec3(0.88, 0.92, 0.94) * (0.35 + 0.65 * uDay), foam);
     // soft water edge (the ribbon's tucked margin fades out instead of ending in a hard line)
-    float edge = 1.0 - smoothstep(water, vHalf, abs(across));
+    float edge = 1.0 - smoothstep(water, water + ${BROOK_LOOK.tuck.toFixed(2)}, abs(across));
     float alpha = mix(0.84, 0.95, centre); // nearly opaque: the bed field under it carries the footpath pattern
     alpha = max(alpha, fres * 0.8);
     alpha = max(alpha, foam * 0.92) * edge;
@@ -139,6 +155,7 @@ const BROOK_FRAG = /* glsl */ `
 `;
 
 const POND_FRAG = /* glsl */ `
+  uniform float uSwell;
   uniform float uTime;
   uniform float uDay;
   uniform float uRain;
@@ -157,7 +174,7 @@ const POND_FRAG = /* glsl */ `
     float fres = 0.03 + 0.97 * pow(1.0 - max(dot(nrm, toCam), 0.0), 5.0);
     vec3 r = reflect(-toCam, nrm);
     vec3 sky = mix(uSkyLo, uSkyHi, clamp(r.y * 1.6, 0.0, 1.0)) * (0.3 + 0.7 * uDay);
-    vec3 body = vec3(0.09, 0.14, 0.12) * (0.28 + 0.72 * uDay);
+    vec3 body = mix(vec3(0.09, 0.14, 0.12), vec3(0.18, 0.13, 0.07), smoothstep(0.1, 0.8, uSwell) * 0.85) * (0.28 + 0.72 * uDay);
     vec3 col = mix(body, sky, clamp(fres * 1.2 + 0.1, 0.0, 0.9));
     col += uSunCol * pow(max(dot(r, normalize(uSunDir)), 0.0), 300.0) * (0.15 + 0.85 * uDay) * 1.4;
     gl_FragColor = vec4(col, max(0.78, fres));
@@ -168,10 +185,12 @@ const POND_FRAG = /* glsl */ `
 `;
 
 const POND_VERT = /* glsl */ `
+  uniform float uSwell;
   varying vec3 vW;
   #include <fog_pars_vertex>
   void main() {
     vec4 wp = modelMatrix * vec4(position, 1.0);
+    wp.y += uSwell * ${BROOK_SWELL.pondRiseM.toFixed(3)};
     vW = wp.xyz;
     vec4 mvPosition = viewMatrix * wp;
     gl_Position = projectionMatrix * mvPosition;
@@ -189,7 +208,7 @@ function skyUniforms(sky: Record<string, THREE.IUniform> | undefined): Record<st
   };
 }
 
-function waterMaterial(frag: string, vert: string, sky: Record<string, THREE.IUniform> | undefined): THREE.ShaderMaterial {
+function waterMaterial(frag: string, vert: string, sky: Record<string, THREE.IUniform> | undefined, swell: THREE.IUniform<number>): THREE.ShaderMaterial {
   const dbg = /[?&]brookdbg=(\d)/.exec(globalThis.location?.search ?? '')?.[1] ?? '0';
   const mat = new THREE.ShaderMaterial({
     vertexShader: vert,
@@ -203,7 +222,7 @@ function waterMaterial(frag: string, vert: string, sky: Record<string, THREE.IUn
     polygonOffsetFactor: -2,
     polygonOffsetUnits: -2,
   });
-  Object.assign(mat.uniforms, skyUniforms(sky), { uTime: fx.time, uDay: fx.day, uRain: fx.rain });
+  Object.assign(mat.uniforms, skyUniforms(sky), { uTime: fx.time, uDay: fx.day, uRain: fx.rain, uSwell: swell });
   return mat;
 }
 
@@ -251,8 +270,11 @@ function drawnAt(game: Game, terrain: THREE.Mesh | null, x: number, z: number): 
 
 /** Build the v1 brooks (null on v2, with ?brook=0, or when the world has none). `terrainOf` gives the drawn ground mesh. */
 export function createBrooks(game: Game, sky: Record<string, THREE.IUniform> | undefined, terrainOf: () => THREE.Mesh | null): THREE.Group | null {
-  const stats: BrookStats = { brooks: 0, metres: 0, ponds: 0, stones: 0, reeds: 0, crossings: 0, relays: 0, ms: 0 };
-  const qa = { stats, brooks: [] as Brook[], at: (_x: number, _z: number): number => Infinity, water: [] as { x: number; z: number; y: number }[], paint: (_hex: number | null): void => {} };
+  const stats: BrookStats = { brooks: 0, metres: 0, ponds: 0, stones: 0, reeds: 0, crossings: 0, relays: 0, ms: 0, swell: 0, weather: '' };
+  const qa = { stats, brooks: [] as Brook[], at: (_x: number, _z: number): number => Infinity, water: [] as { x: number; z: number; y: number }[], paint: (_hex: number | null): void => {},
+    /** QA: hold the swell at v (null = follow the weather again) */ setSwell: (_v: number | null): void => {},
+    /** the water surface y at (x, z) or null (what the print layer asks) */ waterY: (_x: number, _z: number): number | null => null };
+  wetFeet.water = null;
   (globalThis as unknown as { __tfBrook?: unknown }).__tfBrook = qa;
   if (/[?&]brook=0/.test(globalThis.location?.search ?? '') || game.state.worldV === 2) return null;
   const t0 = performance.now();
@@ -262,8 +284,10 @@ export function createBrooks(game: Game, sky: Record<string, THREE.IUniform> | u
   qa.at = (x, z) => brookDist(brooks, x, z);
   const group = new THREE.Group();
   group.name = 'v1-brooks';
+  const swellU: THREE.IUniform<number> = { value: 0 };
 
   // ---- water ribbons (one mesh for every brook)
+  const water: number[] = [];
   const pos: number[] = [], edge: number[] = [], along: number[] = [], fast: number[] = [], half: number[] = [], show: number[] = [], index: number[] = [];
   /** per ribbon vertex pair: the centre and the across direction, to re-lay heights */
   const lay: { x: number; z: number; nx: number; nz: number; h: number }[] = [];
@@ -273,7 +297,7 @@ export function createBrooks(game: Game, sky: Record<string, THREE.IUniform> | u
       const p = b.pts[i]!, a = b.pts[Math.max(0, i - 1)]!, q = b.pts[Math.min(b.pts.length - 1, i + 1)]!;
       const dl = Math.hypot(q.x - a.x, q.z - a.z) || 1;
       const nx = -(q.z - a.z) / dl, nz = (q.x - a.x) / dl;
-      const h = p.w / 2 + BROOK_LOOK.tuck;
+      const h = swellHalf(p.w, 1) + BROOK_LOOK.tuck; // W113: built at flood width; the shader moves the water's edge
       pos.push(p.x + nx * h, 0, p.z + nz * h, p.x - nx * h, 0, p.z - nz * h);
       edge.push(1, -1);
       along.push(p.s, p.s);
@@ -282,7 +306,8 @@ export function createBrooks(game: Game, sky: Record<string, THREE.IUniform> | u
       half.push(h, h);
       const s = pondAt(b, p.x, p.z) ? 0 : 1; // under a pond's flat water the ribbon is not drawn
       show.push(s, s);
-      lay.push({ x: p.x, z: p.z, nx, nz, h });
+      water.push(p.w / 2, p.w / 2);
+      lay.push({ x: p.x, z: p.z, nx, nz, h: p.w / 2 });
       if (i > 0) {
         const k = base + (i - 1) * 2;
         index.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
@@ -297,8 +322,9 @@ export function createBrooks(game: Game, sky: Record<string, THREE.IUniform> | u
   rGeo.setAttribute('aFast', new THREE.Float32BufferAttribute(fast, 1));
   rGeo.setAttribute('aHalf', new THREE.Float32BufferAttribute(half, 1));
   rGeo.setAttribute('aShow', new THREE.Float32BufferAttribute(show, 1));
+  rGeo.setAttribute('aWater', new THREE.Float32BufferAttribute(water, 1));
   rGeo.setIndex(index);
-  const ribbon = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(rGeo, waterMaterial(BROOK_FRAG, BROOK_VERT, sky));
+  const ribbon = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(rGeo, waterMaterial(BROOK_FRAG, BROOK_VERT, sky, swellU));
   ribbon.name = 'brook-water';
   ribbon.renderOrder = 2;
   ribbon.frustumCulled = false;
@@ -325,7 +351,7 @@ export function createBrooks(game: Game, sky: Record<string, THREE.IUniform> | u
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pPos, 3));
     g.setIndex(pIdx);
-    ponds = new THREE.Mesh(g, waterMaterial(POND_FRAG, POND_VERT, sky));
+    ponds = new THREE.Mesh(g, waterMaterial(POND_FRAG, POND_VERT, sky, swellU));
     ponds.name = 'brook-ponds';
     ponds.renderOrder = 2;
     ponds.frustumCulled = false;
@@ -391,8 +417,8 @@ export function createBrooks(game: Game, sky: Record<string, THREE.IUniform> | u
       const L = lay[i]!;
       // flat across: the lowest of the two banks and the centre, so the water never hangs above the ground
       const yc = drawnAt(game, terrain, L.x, L.z);
-      const yl = drawnAt(game, terrain, L.x + L.nx * (L.h - BROOK_LOOK.tuck), L.z + L.nz * (L.h - BROOK_LOOK.tuck));
-      const yr = drawnAt(game, terrain, L.x - L.nx * (L.h - BROOK_LOOK.tuck), L.z - L.nz * (L.h - BROOK_LOOK.tuck));
+      const yl = drawnAt(game, terrain, L.x + L.nx * L.h, L.z + L.nz * L.h);
+      const yr = drawnAt(game, terrain, L.x - L.nx * L.h, L.z - L.nz * L.h);
       const y = Math.max(Math.min(yc, yl, yr), game.waterLevel - 0.3) + BROOK_LOOK.lift;
       P.setY(i * 2, y);
       P.setY(i * 2 + 1, y);
@@ -441,7 +467,36 @@ export function createBrooks(game: Game, sky: Record<string, THREE.IUniform> | u
     reeds.instanceMatrix.needsUpdate = true;
   };
   relay();
-  ribbon.onBeforeRender = relay;
+  // W113: the brook's own wetness clock (the rain-puddle one: fills in 90 s of rain / 40 s of storm, dries in 5 min)
+  let wet = 0, held: number | null = null, last = performance.now();
+  const pondOff = (): number[] => pondList.map((pd) => pd.cells.reduce((s2, q) => s2 + groundFix(terrainOf(), game.heightAt, q.x, q.z), 0) / pd.cells.length);
+  let offs = pondOff();
+  const tick = (): void => {
+    const now = performance.now();
+    const dt = Math.min(0.25, Math.max(0, (now - last) / 1000));
+    last = now;
+    wet = wetnessStep(wet, game.state.weather, dt);
+    const sw = held ?? wet;
+    swellU.value = sw;
+    stats.swell = +sw.toFixed(3);
+    stats.weather = game.state.weather;
+  };
+  ribbon.onBeforeRender = () => {
+    const before = stats.relays;
+    relay();
+    if (stats.relays !== before) offs = pondOff();
+    tick();
+  };
+  qa.setSwell = (v) => { held = v == null ? null : Math.max(0, Math.min(1, v)); swellU.value = held ?? wet; stats.swell = swellU.value; };
+  const waterY = (x: number, z: number): number | null => {
+    const sw = swellU.value;
+    const hit = brookWaterAt(brooks, x, z, sw);
+    if (!hit) return null;
+    if (hit.pond) return hit.pond.level + (offs[pondList.indexOf(hit.pond)] ?? 0) + 0.03 + BROOK_SWELL.pondRiseM * sw;
+    return drawnAt(game, terrainOf(), x, z) + BROOK_LOOK.lift + BROOK_SWELL.riseM * sw;
+  };
+  qa.waterY = waterY;
+  wetFeet.water = waterY;
   stats.brooks = brooks.length;
   stats.metres = Math.round(stats.metres);
   stats.ms = +(performance.now() - t0).toFixed(1);

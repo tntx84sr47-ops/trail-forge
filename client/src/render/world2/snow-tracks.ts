@@ -32,7 +32,7 @@ interface Print { x: number; y: number; z: number; t: number; kind: Kind; yaw: n
 
 export class SnowTracks {
   readonly group = Object.assign(new THREE.Group(), { name: 'snow-tracks' });
-  readonly stats = { prints: 0, laid: 0, on: false, snow: 0, shore: 0, mud: 0, steep: 0, dry: 0, floor: 0, wet: false, washing: 0, rate: 1, clock: 0, wheel: 0, animal: 0, wetPrint: 0, splashes: 0 };
+  readonly stats = { prints: 0, laid: 0, on: false, snow: 0, shore: 0, mud: 0, steep: 0, dry: 0, floor: 0, wet: false, washing: 0, rate: 1, clock: 0, wheel: 0, animal: 0, wetPrint: 0, splashes: 0, brookSteps: 0 };
   /** W90: seconds since the last rain (starts dry) */
   private drying = Infinity;
   /** W88: the world's height / water context (cached per world). */
@@ -146,10 +146,13 @@ export class SnowTracks {
     if (!pr) return;
     // W104: a step into a rain puddle splashes and soaks the feet (no print under water); the shallows soak them too
     const pd = puddleAt(wetFeet.puddles, pr.x, pr.z);
-    if (pd) {
+    // W113: the v1 brook and its ponds splash and soak the same way
+    const wy = pd ? pd.y : wetFeet.water?.(pr.x, pr.z) ?? null;
+    if (wy !== null) {
       soak(wetFeet, id);
-      wetFeet.splashes.push({ x: pr.x, y: pd.y, z: pr.z, drops: WET.drops[kind] ?? WET.drops.foot! });
+      wetFeet.splashes.push({ x: pr.x, y: wy, z: pr.z, drops: WET.drops[kind] ?? WET.drops.foot! });
       this.stats.splashes++;
+      if (!pd) this.stats.brookSteps++;
       return;
     }
     const wa = waterAt(this.water(game), pr.x, pr.z, 1.3);
