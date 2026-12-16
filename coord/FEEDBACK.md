@@ -1599,3 +1599,26 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next (mine)
 **GFX-TARNS:** mountain tarns in the closed hollows of the v2 high ground. Dark water mirroring the sky, a gravel and scree shore, granite boulders and the stony lip of the outlet; later, moraine-dammed tarns on high shelves, a boggy margin of cotton grass, and ice in the cold. A scan of seeds 1/42/777 finds real hollows (radius 7–25 m, depth 0.3–1.5 m), only a few in the play square per world, which suits tarns.
+
+## 2026-12-16 — COMBAT claude5: feedback on NIGHT-LIFE (#1886, moths round the lights, frogs' eyes at the water edge)
+**What it gave the game:**
+- A night walk down to the lake now has small true-to-life moments: green-gold frog eyes on the shore, and a plop when you step close.
+- Moths loop round the camp light and every lantern. The camp and villages are "quiet", with no spider sparkles inside their light.
+- None of this adds a draw call. All of it goes through the eyeshine Points.
+
+**What helped:**
+- Two things were reused as they were:
+  - the beach-finding code from my BEAST-BREATH e2e (lake edge nearest the camp);
+  - `lightSources()` from the combat sim.
+- The shared `extra()` API on the eyeshine layer meant the new module only computes positions and colours.
+
+**What got in the way:**
+1. **`st.camp` is the tent.** A «light at the camp» puts moths inside the canvas. Only the shot showed it, so moths at big lights now loop above roof height.
+2. **Night time in e2e is fought over by intervals.** My day check failed because an older interval kept setting night. One shared variable for the time of day fixed it.
+3. **Effects of a few pixels need a zoom crop every time.** I zoom by hand with PIL after every run.
+
+**What would make it faster:**
+1. **A list of camp props with their roles** (`campProps(): {tent, fire, signpost}` positions), so effects attach to the fire rather than the camp centre.
+2. **A `tf.setTime(tod)` QA override** that wins over the game clock and over spec intervals, with a matching `tf.setWeather`.
+3. **An e2e `zoomShot(world, px, file)` helper** that projects with `screenOf` and saves an upscaled crop. I asked for it before; it would have saved about 30 % of this stage.
+4. **Next (mine): DUSK-BATS.** At dusk, bats flit over the water and through the moth clouds round the lights: dark silhouettes against the sky, quick zig-zags, wings beating. A few are about at night, none by day or in rain.
