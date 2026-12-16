@@ -8,6 +8,7 @@
  * stacked down it, each arm its own atlas row («Lakeside 120 m»). QA: __tfTrailSigns.posts / .arms / .texts / .postAt.
  * W141: and the giants' plaques (v1-giant-glade.ts): a short board of two rows on two legs, no tip, its front turned to the
  * way in. QA: __tfTrailSigns.plaques / .plaqueAt (with the rows painted now).
+ * W144: each atlas row takes its board's own shape (v1-sign-rows.ts), so the letters are true to shape; QA .atlas / .stretch.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -16,14 +17,20 @@ import { getLocale } from '../../i18n/index.ts';
 import { v1TrailSigns } from './v1-woodland.ts';
 import { armText, v1Fingerposts } from './v1-fingerposts.ts'; // W136
 import { v1Glades } from './v1-giant-glade.ts'; // W141
+import { rowStretch, signRows, type SignRows } from './v1-sign-rows.ts'; // W144
 
 /** For specs (window.__tfTrailSigns). */
-export const trailSignsQa = { signs: 0, names: [] as string[], locale: '', paints: 0, at: [] as { id: string; x: number; z: number; y: number }[], posts: 0, arms: 0, texts: [] as string[], plaques: 0, plaqueAt: [] as { id: string; x: number; z: number; y: number; face: { x: number; z: number }; rows: string[] }[], postAt: [] as { id: string; x: number; z: number; y: number; dirs: { x: number; z: number }[] }[] };
+export const trailSignsQa = { signs: 0, names: [] as string[], locale: '', paints: 0, at: [] as { id: string; x: number; z: number; y: number }[], posts: 0, arms: 0, texts: [] as string[], atlas: { W: 0, H: 0, rows: 0 }, stretch: 0, plaques: 0, plaqueAt: [] as { id: string; x: number; z: number; y: number; face: { x: number; z: number }; rows: string[] }[], postAt: [] as { id: string; x: number; z: number; y: number; dirs: { x: number; z: number }[] }[] };
 if (typeof window !== 'undefined') (window as unknown as { __tfTrailSigns?: unknown }).__tfTrailSigns = trailSignsQa;
 
 /** W141 a plaque: its board's length, a row's height and the gap between rows, the top row's centre, the legs' height */
 const PLQ_L = 0.95, PLQ_H = 0.22, PLQ_GAP = 0.25, PLQ_TOP = 0.98, PLQ_LEG = 1.12;
-const POST_H = 1.7, BOARD_Y = 1.48, ARM_GAP = 0.44, BOARD_L = 1.5, BOARD_H = 0.36, BOARD_T = 0.05, ROW_PX = 64, ATLAS_W = 512;
+const POST_H = 1.7, BOARD_Y = 1.48, ARM_GAP = 0.44, BOARD_L = 1.5, BOARD_H = 0.36, BOARD_T = 0.05;
+
+/** A post's arm boards: the gap between them and a board's height (thinner when there are many). */
+const armBox = (n: number) => { const gap = n > 1 ? Math.min(ARM_GAP, 1.2 / (n - 1)) : 0; return { gap, bh: Math.min(BOARD_H, gap > 0 ? gap - 0.04 : BOARD_H) }; };
+/** W144: the text area of one of a post's boards (m): the arm boards' and the plaque rows'. */
+const textArea = (s: { plaque?: true; arms: unknown[] }) => (s.plaque ? { w: PLQ_L - 0.08, h: PLQ_H - 0.03 } : { w: BOARD_L - 0.2, h: armBox(s.arms.length).bh - 0.05 });
 
 function tint(g: THREE.BufferGeometry, hex: string): THREE.BufferGeometry {
   const c = new THREE.Color(hex), n = g.attributes.position!.count, a = new Float32Array(n * 3);
@@ -37,26 +44,27 @@ function tint(g: THREE.BufferGeometry, hex: string): THREE.BufferGeometry {
 interface Arm { text: (ru: boolean) => string; dir: { x: number; z: number } }
 interface Post { id: string; x: number; z: number; arms: Arm[]; plaque?: true }
 
-/** The atlas: one row per arm, its text in the current language on a weathered board colour. */
-function paintAtlas(ctx: CanvasRenderingContext2D, signs: readonly Arm[], ru: boolean): void {
-  const H = ctx.canvas.height;
+/** The atlas: one row per arm, its text in the current language on a weathered board colour; W144: rows of their board's shape. */
+function paintAtlas(ctx: CanvasRenderingContext2D, signs: readonly Arm[], ru: boolean, lay: SignRows): void {
+  const { W, H } = lay;
   ctx.fillStyle = '#b89366';
-  ctx.fillRect(0, 0, ATLAS_W, H);
+  ctx.fillRect(0, 0, W, H);
   signs.forEach((s, i) => {
-    const y0 = i * ROW_PX;
+    const { y: y0, h: rh } = lay.rows[i]!;
     // grain: a few darker streaks along the board
     for (let k = 0; k < 6; k++) {
       ctx.fillStyle = `rgba(90,62,34,${0.08 + 0.05 * ((k * 7 + i) % 3)})`;
-      ctx.fillRect(0, y0 + 6 + k * 9 + ((k * 13 + i * 5) % 5), ATLAS_W, 2);
+      ctx.fillRect(0, y0 + rh * (0.09 + k * 0.14) + ((k * 13 + i * 5) % 5) * (rh / 64), W, Math.max(1, rh / 32));
     }
     const text = s.text(ru);
-    let fs = 40;
-    ctx.font = `700 ${fs}px Georgia, "Source Serif 4", serif`;
-    while (ctx.measureText(text).width > ATLAS_W - 36 && fs > 18) ctx.font = `700 ${--fs}px Georgia, "Source Serif 4", serif`;
+    let fs = Math.round(rh * 0.62);
+    const font = (n: number) => `700 ${n}px Georgia, "Source Serif 4", serif`;
+    ctx.font = font(fs);
+    while (ctx.measureText(text).width > W * 0.93 && fs > 8) ctx.font = font(--fs);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = '#3a2412';
-    ctx.fillText(text, ATLAS_W / 2, y0 + ROW_PX / 2 + 2);
+    ctx.fillText(text, W / 2, y0 + rh / 2 + rh / 32);
   });
 }
 
@@ -78,9 +86,13 @@ export function v1TrailSignsMesh(game: Game): THREE.Group | null {
   trailSignsQa.plaqueAt = [];
   const signs = posts.flatMap((p) => p.arms);
   if (!signs.length || typeof document === 'undefined') return null;
+  const areas = posts.flatMap((p) => p.arms.map(() => textArea(p))); // W144: one row per arm, in the shape of its board
+  const lay = signRows(areas);
+  trailSignsQa.atlas = { W: lay.W, H: lay.H, rows: lay.rows.length };
+  trailSignsQa.stretch = Math.max(0, ...lay.rows.map((r, i) => rowStretch(r, lay.W, areas[i]!)));
   const cv = document.createElement('canvas');
-  cv.width = ATLAS_W;
-  cv.height = Math.max(1, signs.length) * ROW_PX;
+  cv.width = lay.W;
+  cv.height = lay.H;
   const ctx = cv.getContext('2d');
   if (!ctx) return null;
   const tex = new THREE.CanvasTexture(cv);
@@ -90,7 +102,7 @@ export function v1TrailSignsMesh(game: Game): THREE.Group | null {
   const repaint = () => {
     const loc = getLocale();
     if (loc === painted) return;
-    paintAtlas(ctx, signs, loc === 'ru');
+    paintAtlas(ctx, signs, loc === 'ru', lay);
     tex.needsUpdate = true;
     painted = loc;
     trailSignsQa.locale = loc;
@@ -100,8 +112,8 @@ export function v1TrailSignsMesh(game: Game): THREE.Group | null {
   repaint();
 
   const wood: THREE.BufferGeometry[] = [], text: THREE.BufferGeometry[] = [];
-  const rows = signs.length;
   let row = 0;
+  const rowV = (r: number) => { const q = lay.rows[r]!; return [1 - (q.y + q.h) / lay.H, 1 - q.y / lay.H] as const; }; // W144
   for (const s of posts) {
     const y = game.heightAt(s.x, s.z);
     const n = s.arms.length;
@@ -116,7 +128,7 @@ export function v1TrailSignsMesh(game: Game): THREE.Group | null {
       s.arms.forEach((_, k) => {
         const by = PLQ_TOP - k * PLQ_GAP;
         wood.push(tint(new THREE.BoxGeometry(PLQ_L, PLQ_H, BOARD_T).translate(0, by, 0), '#a8845a').applyMatrix4(m));
-        const v0 = 1 - (row + 1) / rows, v1 = 1 - row / rows;
+        const [v0, v1] = rowV(row);
         row++;
         for (const side of [1, -1]) {
           const q = new THREE.PlaneGeometry(PLQ_L - 0.08, PLQ_H - 0.03);
@@ -132,8 +144,7 @@ export function v1TrailSignsMesh(game: Game): THREE.Group | null {
       continue;
     }
     // a fingerpost: a taller post, its arms from 2 m down to no lower than 0.8 m, thinner when there are many
-    const ph = n > 1 ? POST_H + 0.5 : POST_H, top = n > 1 ? 2.0 : BOARD_Y, gap = n > 1 ? Math.min(ARM_GAP, 1.2 / (n - 1)) : 0;
-    const bh = Math.min(BOARD_H, gap > 0 ? gap - 0.04 : BOARD_H);
+    const ph = n > 1 ? POST_H + 0.5 : POST_H, top = n > 1 ? 2.0 : BOARD_Y, { gap, bh } = armBox(n);
     const post = new THREE.CylinderGeometry(0.06, 0.085, ph, 6);
     post.translate(0, ph / 2, 0);
     wood.push(tint(post, '#6f5236').applyMatrix4(new THREE.Matrix4().makeTranslation(s.x, y, s.z)));
@@ -151,7 +162,7 @@ export function v1TrailSignsMesh(game: Game): THREE.Group | null {
       tip.translate(BOARD_L - 0.12 + 0.1, by, 0);
       for (const g of [board, tip]) wood.push(tint(g, '#a8845a').applyMatrix4(m));
       // the text on both faces: the front (+z) reads toward the tip, the back (−z, the plane turned half round) away from it
-      const v0 = 1 - (row + 1) / rows, v1 = 1 - row / rows;
+      const [v0, v1] = rowV(row);
       row++;
       for (const side of [1, -1]) {
         const q = new THREE.PlaneGeometry(BOARD_L - 0.2, bh - 0.05);
