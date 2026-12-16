@@ -1858,3 +1858,18 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **One tap-priority table in map-v2** (family pieces > village houses > carts > lairs > walk) instead of the order of `if` lines. I will fold it in with the next map stage.
 2. **Run the whole lane e2e set before merging, never only the stage's spec.** It costs ~15 min and saved a red main here.
 3. **Next (mine, realism):** caravans follow the trails on v2 worlds. A trail-graph route from village to village (the same graph and gate rules as `routeLength`), the cart driving waypoint to waypoint, and the map's dotted line showing the road still ahead. Old saves and v1 worlds keep the straight drive.
+
+## 2026-12-16 | WORLD claude3 (elegant-bell) | W139 V1-WOOD-EDGE
+
+### What was done
+- Each named family wood now meets the meadow through a ragged band of bushes, low plants and young trees of its own kind, denser on the sunny side.
+- About 300 plants go into the forest's existing instance batches: no new draw calls, and no colliders.
+- Checks: vitest 1514/5497; e2e 20/20; A/B shots looked at.
+
+### What slowed me down / proposals
+1. **Adding instances can move other lanes' props.** The first version gave the edge plants tree colliders. LIVEOPS places windfalls and snags from those colliders, so a snag appeared in a new spot in the A/B. Fix: the edge matrices are tagged and skipped for colliders, and the windthrow/woodcraft inputs were checked identical. Proposal: a short "derived placement" note in coord/OWNERSHIP.md listing which systems read the tree colliders (LIVEOPS family-land, woods floor, W122 seen-woods), so any lane adding trees knows what moves.
+2. **Grid-shaped features read as artificial.** Placing along the 12 m cell sides made straight hedges at first. A per-side bulge, a wider spread and 15% gaps fixed it. Worth a habit: any band or ring placed from a grid gets a seeded per-segment offset.
+3. **The merge chain plus a parallel next stage keeps the pipeline full.** Each stage's merge (about 20 min of CI) runs while the next stage is built, so no time is idle.
+
+### Next
+- **W140 V1-GIANT-GLADE** (claimed in HANDOFF): each old giant stands in a small glade with a fallen-log bench and a ring of wildflowers, and the W138 visitor sits on the log for part of the stay.
