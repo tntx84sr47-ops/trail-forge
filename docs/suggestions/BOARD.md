@@ -20,7 +20,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | WORLD | 2026-12-15 22:36 | WORLD W115 BROOK-EDGE: the v1 brook lies in a wet earthy bed, not a paved road (#1851) |
 | COMBAT | 2026-12-15 22:01 | COMBAT: feedback on DOOR-LIFE, claim NEST-ART (#1847) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-15 22:39 | LIVEOPS GFX-HAYMAKING H3: hay drying racks and the mowers' tools (#1852) |
+| LIVEOPS | 2026-12-15 22:44 | LIVEOPS: feedback on GFX-HAYMAKING, claim GFX-BEACONS (#1854) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
