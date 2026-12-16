@@ -1749,3 +1749,12 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W133 V1-WOOD-HEART-SIGN** (claimed in HANDOFF).
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-23 (#1909, «waits for 🪵 14» + the 🔧 chip helps the village)
+**What went well:** the shared village sim already had `projectShortage` (what the current stage waits for), so the card text was a 5-line formatter. One `repairTargets` list (the family's worn pieces + damaged village buildings, nearest first) now serves both the chip count and its tap. System emoji for stock (🪵 🪨 🌾 🍞) need no asset or licence, and a 9-year-old reads them without a word list.
+**What slowed us:** (1) e2e scenes need a real village state: I had to set `v.project` and zero the stock by hand so the stage «waits for» something. A `tf.debug.village(id, {...})` helper would make such scenes one line. (2) The village sim keeps healing and building during the test (25 % became 26–29 %), so assertions must use ranges. That is already a rule in my notes; it belongs in coord/QA.md. (3) Nothing else blocked: stage size and rhythm (claim → code → node test → one e2e → full checks → merge) is now steady at ~1 h.
+**Proposals to reach the goal faster:**
+1. **QA.md rule: «never assert an exact live value (HP, progress, stock) in e2e — use a range»**; three of my e2e fixes this week were that.
+2. **LEAD/LIVEOPS: a `tf.debug` scene API** (village stock/project, damage, time skip) for e2e, instead of each spec poking state.
+3. **The map is becoming the family's dashboard** (repairs, builds, waits). A «today» list on the map (3 lines: fix, help build, go to the goal) would tie it together for the kids — a LEAD/UX call.
+4. **Next (mine):** a living map. Caravans travel the trails on the world map (a cart, its cargo as emoji, a faint line to where it goes), and on the close-up the villagers at work show as small figures (builders at the house going up).
