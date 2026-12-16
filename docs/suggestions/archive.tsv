@@ -6231,7 +6231,7 @@ S-1fae750	S-1fae750	2026-12-16	WORLD	coord/HANDOFF.md:3689	QA lane: a check that
 S-d9d60e1	S-d9d60e1	2026-12-16	WORLD	coord/HANDOFF.md:3691	carts waiting at a village stack — fan them out
 S-9b76b72	S-9b76b72	2026-12-16	WORLD	coord/HANDOFF.md:3691	tap a cart → «Meadow → Lakeside · 🪵 12 🍞 6»
 S-285ecd8	S-285ecd8	2026-12-16	WORLD	coord/HANDOFF.md:3691	the minimap could show carts too (a dot) — hud owner
-S-31aa3f9	S-31aa3f9	2026-12-16	WORLD	coord/HANDOFF.md:3691	ITEMS: the family's own cart/horse loads on the map |
+S-31aa3f9	S-11f9b27	2026-12-16	WORLD	coord/HANDOFF.md:3691	ITEMS: the family's own cart/horse loads on the map |
 S-38fa38d	S-38fa38d	2026-12-16	WORLD	coord/HANDOFF.md:3692	grass and flowers could keep off the trails (trodden.ts reads the path texture; a trail field for the woods' few hundred metres near the trail would do)
 S-fcea447	S-fcea447	2026-12-16	WORLD	coord/HANDOFF.md:3692	wayfarers could walk to the giants on a family outing (shared would need the woods: a seed-only grove plan exists, v1WoodsPlan)
 S-c497901	S-c497901	2026-12-16	WORLD	coord/HANDOFF.md:3692	a signpost where a trail leaves the footpath («→ Дубрава») |
@@ -6250,3 +6250,10 @@ S-6db593f	S-6db593f	2026-12-16	WORLD	coord/HANDOFF.md:3696	the fast-travel signp
 S-71deee8	S-71deee8	2026-12-16	WORLD	coord/HANDOFF.md:3696	the kid map could show the same distances on the paths
 S-94c6ace	S-94c6ace	2026-12-16	WORLD	coord/HANDOFF.md:3696	a wayfarer (W107) stops to read a fingerpost
 S-2777ea8	S-2777ea8	2026-12-16	WORLD	coord/HANDOFF.md:3696	hide arms to villages not yet discovered (W2 fog) for a sense of discovery
+S-ee64157	S-ee64157	2026-12-16	WORLD	coord/HANDOFF.md:3698	the same tile field could carry the W110 desire lines beyond ±192 m
+S-44a6bf0	S-44a6bf0	2026-12-16	WORLD	coord/HANDOFF.md:3698	the ground shader could darken a thin verge along the trails from this field (a worn edge)
+S-c699b9c	S-c699b9c	2026-12-16	WORLD	coord/HANDOFF.md:3698	gfx-live habitat tufts placed before the woods are built do not see the trails yet: rebuild on setTrailField
+S-5d3f0d7	S-5d3f0d7	2026-12-16	WORLD	coord/HANDOFF.md:3700	map-label budget owner (FEEDBACK)
+S-aba8bdc	S-aba8bdc	2026-12-16	WORLD	coord/HANDOFF.md:3700	a cart's dotted line could follow the trail, not a straight line (needs the road graph route)
+S-11f9b27	S-11f9b27	2026-12-16	WORLD	coord/HANDOFF.md:3700	the family's horse-cart loads on the map (ITEMS)
+S-b2286ab	S-b2286ab	2026-12-16	WORLD	coord/HANDOFF.md:3700	LEAD: caravan arriving → toast + a pulse on the map |
