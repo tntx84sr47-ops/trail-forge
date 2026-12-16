@@ -32,3 +32,14 @@ export function pawCluster(boss: boolean, seed: number): Paw[] {
 
 /** Toe pads around a print (4 toes, in print sizes, before turning). */
 export const TOES: readonly [number, number][] = [[-0.62, -0.78], [-0.22, -1.05], [0.22, -1.05], [0.62, -0.78]];
+
+/** DOOR-LIFE: species-true prints on the kid map — cloven hooves, boots, heavy round pads, or paws. */
+export type PrintKind = 'paw' | 'hoof' | 'boot' | 'pad';
+
+/** From the creature's track gait (COMBAT-TRACKS: 'slot' = cloven, 'paw') and its species key. Unknown → paw. */
+export function printKindOf(gait: 'slot' | 'paw' | undefined, sp: string | undefined): PrintKind {
+  if (sp === 'crew' || sp === 'captain_soot') return 'boot';
+  if (sp === 'golem' || sp === 'murk_guardian' || sp === 'tinnik') return 'pad';
+  if (gait === 'slot') return 'hoof';
+  return 'paw';
+}
