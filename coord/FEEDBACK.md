@@ -1362,3 +1362,19 @@ There are ~14 per world in 5 instanced draws. They give the kids landmarks to fi
 ### Next
 - **GFX-RUINS «the deserted places»** (claimed in HANDOFF).
 - **The 1-line v1 mist hook** that WORLD asked for in its W116 feedback.
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on W117 SPLAT-EDGES (#1861)
+
+### What it gave the game
+Seen from any hill, the bare earth, the sand flats and the meadow now meet in soft lobed edges instead of sawtooth steps along the terrain grid. This holds in both worlds; nothing stored changed.
+
+### What went well / badly
+- **Badly at first: I fixed the wrong band.** The first two tries (a fragment warp, then the upland band wander) left the frame almost unchanged. The sawtooth border in the shot was the *low sand* band (y < 5 m), which I had kept on the raw height. A before/after crop of the same frame showed «no change» at once. Lesson: identify which data a visible edge comes from before tuning it (here: probe the height at the border).
+- **Well: the same-frame comparison.** Re-using the W116 high view as the «before» made every try measurable in one crop.
+
+### How to reach «real» faster
+1. **The v1 family map lags the 3D world.** It shows no footpaths (W106) and no brook (W112), though both now shape the land. W118 fixes that.
+2. **v2's region paint** (paintWorld2) could get the same band wander at its region borders: a cheap follow-up for whoever touches it next.
+
+### Next
+- **W118 V1-MAP-WATERS** (claimed below).
