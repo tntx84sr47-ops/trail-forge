@@ -5974,3 +5974,6 @@ S-aa2def7	S-aa2def7	2026-12-16	LIVEOPS	coord/HANDOFF.md:3601	a realistic new sou
 S-cdeb879	S-cdeb879	2026-12-16	LIVEOPS	coord/HANDOFF.md:3602	WORLD/physics: let the player actually step across on the stones (colliders at their tops)
 S-d97fb83	S-d97fb83	2026-12-16	LIVEOPS	coord/HANDOFF.md:3602	R3 fish weir
 S-471c3d0	S-471c3d0	2026-12-16	LIVEOPS	coord/HANDOFF.md:3602	a «ford» label on the close-up map (WORLD map lane)
+S-8896c90	S-8896c90	2026-12-16	LIVEOPS	coord/HANDOFF.md:3604	ITEMS: «check the trap» at a weir for a fish once a day (a family chore for the 9-year-old)
+S-2c7d335	S-2c7d335	2026-12-16	LIVEOPS	coord/HANDOFF.md:3604	WORLD/physics: the stepping stones walkable
+S-9b8866d	S-9b8866d	2026-12-16	LIVEOPS	coord/HANDOFF.md:3604	eels/fish shadows gathering below the weir (mobs lane)
