@@ -1513,7 +1513,7 @@ S-18b3cec	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	frost rims on the
 S-19a49b2	P3	4	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	W2: ferns sway in the wind (windU), bracken turns rust in the Ridge, density per quality	270f8ccf4 GFX-WOODFLOOR W2: ferns in the wind, ridge bracken, quality share (#1714)	player recent		coord/HANDOFF.md:3471
 S-1a29b49	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	the camp's builds (tent, fire, workbench) as footprints on the v1 close-up too		player recent		coord/HANDOFF.md:3556
 S-1aca957	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	1 a freezeAt convention for timed visuals		player recent		coord/HANDOFF.md:3505
-S-1d364a7	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Q3 dry-stone field walls round the meadow fields		player recent		coord/HANDOFF.md:3572
+S-1d364a7	P3	4	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Q3 dry-stone field walls round the meadow fields	5f26b1e14 LIVEOPS GFX-QUARRY Q3: dry-stone walls round the Meadow fields (#1814)	player recent		coord/HANDOFF.md:3572
 S-1d50b8e	P3	4	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	WORLD: tint the terrain itself under the steppe stands (a grass-mask API would replace this overlay)		player recent		coord/HANDOFF.md:3537
 S-1dab705	P3	4	work	ART	open		1	2026-12-15	2026-12-15	ITEMS/GFX	4 GFX-23 the kit on the body (claimed next)		player recent		coord/HANDOFF.md:3505
 S-1f4b310	P3	4	work	ART	open		1	2026-12-15	2026-12-15	LIVEOPS	bees could visit GFX-BURNS' fireweed (a famous honey plant)		player recent		coord/HANDOFF.md:3557
