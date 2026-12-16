@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 23:24 | WORLD: feedback on W116, claim W117 SPLAT-EDGES (#1858) |
+| WORLD | 2026-12-15 23:44 | WORLD W117 SPLAT-EDGES: the ground's patches meet in natural ragged edges (#1861) |
 | COMBAT | 2026-12-15 22:01 | COMBAT: feedback on DOOR-LIFE, claim NEST-ART (#1847) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-15 23:40 | LIVEOPS: feedback on GFX-ANCIENT, claim GFX-RUINS (#1860) |
