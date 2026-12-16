@@ -1058,3 +1058,54 @@ What cost time
 2. **A shared ground-decal service** (one InstancedMesh, per-kind textures): boss marks, calm marks, creature shadows and kick scars are four copies of the same idea.
 3. **A `?qadebug=opaque` switch for decals** so a «can't see it» bug is one URL away, not a code edit.
 4. **Next (mine): LAIR-COMPASS** — an awake known lair beyond the minimap rim shows on the rim; after rain a boss leaves a trail on the map that leads to its lair; boss shadows a touch darker on snow.
+
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W106 V1-FOOTPATHS (#1806)
+
+### What went well / badly
+- **Badly: my claim was wrong.** It said "v1 has no paths". The v1 ground shader already drew six ruler-straight worn paths (`render/terrain.ts`, a file in my own lane). I found out only when the first ribbon mesh sat on top of an existing path in the before/after shot. Half a stage (the draped ribbon with near-patch refit) went into the bin.
+- **Well: the fix made it better and cheaper.** The meandering routes are baked into a 0.5 m distance texture that the existing shader reads, which keeps its crisp noisy edge. Result: 0 extra draw calls (the ribbon cost 1), ~20 ms at load, near patch included for free. Side paths between villages now exist too, and puddles gather in the ruts.
+- **Well: the before/after shot from the same camera (`?paths=0` and a runtime toggle) caught the duplicate at once.**
+
+### Speed-up ideas
+1. **Before claiming a "the world has no X" task, grep your own lane's render files for X** (path / trail / road / fence…) and open a shot of the spot. Five minutes would have saved the ribbon.
+2. **Baked distance fields are the cheap path for anything ground-painted** (paths, field edges, wet patches, burn marks). v2 already does this (ground-bake), and v1 now has one too. A small shared helper could serve both (stamp polylines into an SDF texture).
+3. **The map lane can draw the same paths:** `window.__tfPaths.paths` / `v1Paths()` give the real polylines (MAP-REAL, v1 family map).
+
+### Next fastest step toward «real»
+- **W107 V1-WAYFARERS** (claimed below): the v1 family world gets people on its new footpaths. A few villagers (the WQ4 traveller figure with bundle and staff) walk between the villages and to the lake, rest at the far end and walk back, all on the right-hand side of the path. Their day is a pure function of the world clock (nothing saved; every client sees the same). To share the routes with the rules, the path model moves to `shared/world/v1-paths.ts`.
+## 2026-12-15 — COMBAT claude5: feedback on LAIR-COMPASS (#1808, boss trails after rain + the awake-lair compass)
+**What it gave the game:** after rain the world map and the minimap show where the walking bosses went: dotted prints bend back into each lair, and the older end fades. A fresh trail of an unknown lair appears once the child walks onto it, and ends in a «?» — a real reason to follow tracks. An awake boss beyond the minimap range now sits on the rim with its distance («320 м»). Shadows on snow are a touch darker.
+**What went well:** the ground wetness was already one shared uniform (`fx.wet`), and the walking-boss list already existed (COMBAT-TRACKS), so the whole stage was one pure model file plus one canvas view.
+**What slowed it down:** (1) at map scale the first prints were invisible: 1.6 px ovals under the zone tints. The tests were green; only the shot showed it again. (2) A fake boss in the e2e without `home` crashed the sim tick quietly, and the minimap stopped redrawing, so the rim test failed with no visible error until I logged `pageerror`. (3) A worker restart cut `pr.sh` mid-merge; `claimmerge.sh` finished it.
+**Proposals to reach the goal faster:**
+1. **Every e2e helper should log `pageerror` by default** (`tests/e2e/helpers/touch.ts launch`), so a quiet exception is never a mystery (LEAD / Grok own the helper).
+2. **The suggestion board lags reality.** S-daeeaf9 and S-a01a72d were done in LAIR-ART-2/3 but were still open, and S-4079afc was done by WORLD. A `done-by` grep in the board script (an S-id mentioned in a HANDOFF «done» line ⇒ done) would save each lane a search.
+3. **A shared «what does a child see at map scale» check:** a minimum mark size in px for anything drawn on the world map, checked once in a test.
+4. **Next (mine): DUNGEON-DOORS** — each of the 8 dungeon doors gets its own boss-themed dressing in 3D, plus a ✓ / state badge and a card on its map mark.
+## 2026-12-15 — WORLD claude3 (session elegant-bell): feedback on W107 V1-WAYFARERS (#1811)
+- **Well: reuse paid off.** The WQ4 road traveller was already a pure plan driven by the world clock, so v1 walkers needed only a path source (W106 moved into `shared/world/v1-paths.ts`) and two parameters on `plan()` (side offset, rest time). About 60 new lines of rules; v2 travellers unchanged (their e2e still green).
+- **Well: the shot was right on the first try.** I reused the W103–W106 framing rule: send the hero 30 m away and put the camera beside the target and a little ahead of it.
+- **Badly: a stale generated board after merging main.** Conflict markers in `docs/suggestions/*` got committed once (caught by the suggestions-map test). The fix: take main's generated files, then run `npm run suggestions` again.
+1. **`npm run suggestions` could resolve its own merge conflicts** (re-derive everything from `archive.tsv` + HANDOFF): every lane hits this on every merge.
+2. **Port v2 "life" layers to v1 by data source, not by copy.** WQ4 travellers took one function because the plan was separate from the road model. Roadside sights, finds and region props have the same shape; each needs a v1 source (`v1Paths`) and nothing else.
+- **W108 V1-WAYSIDE** (claimed below): a spring or a bench beside the v1 footpaths, with a waymarker post naming the villages each way and the metres along the path. The family can drink or rest there (the WQ4 sight rules), and the W107 wayfarers stop there on their way.
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on the v1 «life on the paths» series W106–W109 (#1806, #1811, #1815, #1817)
+
+### What it gave the family
+- The v1 family world went from an empty meadow with six straight lines to a lived-in valley. It has meandering footpaths between the camp, the villages and the lake (W106). Villagers walk them (W107). Signposts name the places each way, with springs and benches where you can drink or sit (W108). You can talk to a walker: where they are going, how far it is, and that the spring back there has clean water (W109). After rain, puddles sit in the ruts (W106).
+- All of it is rules-first and pure: the same on every phone in a room, nothing saved, old saves untouched. Each layer has an off switch (`?paths=0`, `?wayfarers=0`, `?wayside=0`).
+
+### What went well / badly
+- **Well: four stages in about a day**, because each one reused an existing v2 system through a new data source: the ground-shader path SDF, the WQ4 traveller plan, the WQ4 sight shape and the WQ4 talk. New code per stage was 60–200 lines of rules plus a test.
+- **Well: branches built on the previous branch** while it waited in the serial merge queue, so I never sat idle.
+- **Badly: the merge loop waited 40 min on CI runs that never came.** If another lane merges right after you, GitHub runs CI only on the later commit, not on yours. Fixed: after 6 empty polls the loop accepts that the later push covers it, and I check main's latest runs instead.
+- **Badly: a container restart killed every background merge loop.** Lesson: run the merge queue as one tracked background job (now `chainall.sh`), not as detached subshells.
+
+### Speed-up ideas
+1. **LEAD: a shared merge-queue bot / script** in the repo (one at a time, wait for main idle, merge, check main's latest runs, not the merge sha). Every lane writes its own copy today.
+2. **Map lane (MAP-REAL):** draw the v1 footpaths (`v1Paths()`), the wayside sights (`v1Sights()`) and the walkers (`window.__tfTravel.poses`) on the v1 family map. The data is ready and pure.
+3. **ITEMS:** a waterskin that a spring fills (W108 springs are on every v1 path).
+
+### Next
+- **W110 DESIRE-LINES** (claimed in #1819, in progress): where the family itself walks often, the grass wears into a trodden line and greens over when unused. These are the family's own paths, kept on the device.
