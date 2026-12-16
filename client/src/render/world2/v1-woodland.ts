@@ -36,6 +36,18 @@ export const WOOD_NAMES: readonly (readonly [string, string])[] = [
   ['Мшистый лес', 'Mossy Wood'],
 ];
 
+/** W127: a short line per name for the arrival card [ru, en] (same order as WOOD_NAMES). */
+export const WOOD_LINES: readonly (readonly [string, string])[] = [
+  ['Старые деревья, мох и тишина', 'Old trees, moss and quiet'],
+  ['Белые стволы и светлая листва', 'White trunks and bright leaves'],
+  ['Широкие кроны и жёлуди под ногами', 'Wide crowns and acorns underfoot'],
+  ['Тут живёт рыжая лиса', 'A red fox lives here'],
+  ['Днём тихо, ночью ухает сова', 'Quiet by day, an owl hoots at night'],
+  ['Олени приходят сюда на рассвете', 'Deer come here at dawn'],
+  ['Кусты лещины и спелые орехи', 'Hazel bushes and ripe nuts'],
+  ['Мягкий мох и прохладная тень', 'Soft moss and cool shade'],
+];
+
 export interface V1Wood {
   /** centroid (m) */
   x: number;
@@ -44,9 +56,18 @@ export interface V1Wood {
   cells: { x: number; z: number; v: number }[];
   /** name [ru, en] for the biggest woods */
   name: readonly [string, string] | null;
+  /** W127: the arrival card's line [ru, en] (named woods) */
+  line: readonly [string, string] | null;
+  /** W127: a stable id for a named wood ('wood:<English name>'), '' otherwise */
+  id: string;
 }
 
-const memo = { key: '', woods: [] as V1Wood[] };
+const memo = { key: '', woods: [] as V1Wood[], named: new Map<number, V1Wood>() };
+const cellIdx = (x: number, z: number): number => {
+  const G = V1_WOODLAND.gridM, n = Math.floor((2 * V1_WOODLAND.half) / G);
+  const i = Math.floor((x + V1_WOODLAND.half) / G), j = Math.floor((z + V1_WOODLAND.half) / G);
+  return i < 0 || j < 0 || i >= n || j >= n ? -1 : i * n + j;
+};
 
 /** The woods of this v1 world, biggest first (empty until the forest stands). */
 export function v1Woodlands(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'villages'>): V1Wood[] {
@@ -60,7 +81,7 @@ export function v1Woodlands(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'vil
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     const p = at(i, j);
     const v = v1WoodsSeenAt(st, p.x, p.z);
-    if (v === null) { memo.key = key; memo.woods = []; return memo.woods; }
+    if (v === null) { memo.key = key; memo.woods = []; memo.named = new Map(); return memo.woods; }
     val[i * n + j] = v;
     if (v >= W.woodFrom) any = true;
   }
@@ -85,7 +106,7 @@ export function v1Woodlands(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'vil
       }
       if (cells.length < W.minCells) continue;
       const x = cells.reduce((a, c) => a + c.x, 0) / cells.length, z = cells.reduce((a, c) => a + c.z, 0) / cells.length;
-      woods.push({ x, z, cells, name: null });
+      woods.push({ x, z, cells, name: null, line: null, id: '' });
     }
   }
   woods.sort((a, b) => b.cells.length - a.cells.length || a.x - b.x);
@@ -101,8 +122,62 @@ export function v1Woodlands(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'vil
   // the camp's own rings and a village's trees are not a named wood (their labels are there): the name goes to the next
   const clearOf = (w: V1Wood) =>
     Math.hypot(w.x - st.camp.x, w.z - st.camp.z) >= W.nameCampM && st.villages.every((v) => Math.hypot(w.x - v.center.x, w.z - v.center.z) >= v.radius + W.nameVillageM);
-  for (const w of woods) if (k < W.names && w.cells.length >= W.nameCells && clearOf(w)) w.name = WOOD_NAMES[order[k++]!]!;
+  const named = new Map<number, V1Wood>();
+  for (const w of woods) {
+    if (k >= W.names || w.cells.length < W.nameCells || !clearOf(w)) continue;
+    const o = order[k++]!;
+    w.name = WOOD_NAMES[o]!;
+    w.line = WOOD_LINES[o]!;
+    w.id = `wood:${w.name[1]}`;
+    for (const c of w.cells) named.set(cellIdx(c.x, c.z), w);
+  }
   memo.key = key;
   memo.woods = woods;
+  memo.named = named;
   return woods;
 }
+
+/** W127: the named wood the point (x, z) stands in (null: open ground, a clump or an unnamed wood). */
+export function v1WoodHere(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'villages'>, x: number, z: number): V1Wood | null {
+  v1Woodlands(st);
+  return memo.named.get(cellIdx(x, z)) ?? null;
+}
+
+/** W127: the arrival card of a named wood id, in the region card's shape. */
+export function v1WoodCard(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'villages'>, id: string): { name: { ru: string; en: string }; ru: string; en: string } | null {
+  const w = v1Woodlands(st).find((q) => q.id === id);
+  return w && w.name && w.line ? { name: { ru: w.name[0], en: w.name[1] }, ru: w.line[0], en: w.line[1] } : null;
+}
+
+/**
+ * W127: the woods this device has already arrived in, per world (localStorage `tf.v1woods.<seed>`; no save change).
+ * Safe without a browser (tests): then nothing is remembered.
+ */
+const knownKey = (seed: number) => `tf.v1woods.${seed}`;
+export function v1WoodKnown(seed: number, id: string): boolean {
+  try {
+    return typeof localStorage !== 'undefined' && (JSON.parse(localStorage.getItem(knownKey(seed)) ?? '[]') as string[]).includes(id);
+  } catch {
+    return false;
+  }
+}
+export function markV1WoodKnown(seed: number, id: string): void {
+  try {
+    if (typeof localStorage === 'undefined') return;
+    const k = knownKey(seed);
+    const list = JSON.parse(localStorage.getItem(k) ?? '[]') as string[];
+    if (!list.includes(id)) localStorage.setItem(k, JSON.stringify([...list, id]));
+  } catch {
+    /* storage full or blocked: the card simply shows again next time */
+  }
+}
+
+/** For specs (window.__tfV1Woodland): the named woods, each with an inside spot (its densest cell). */
+if (typeof window !== 'undefined')
+  (window as unknown as { __tfV1Woodland?: unknown }).__tfV1Woodland = {
+    named: (st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'villages'>) =>
+      v1Woodlands(st).filter((w) => w.id).map((w) => {
+        const c = w.cells.reduce((a, b) => (b.v > a.v ? b : a));
+        return { id: w.id, name: w.name, x: c.x, z: c.z, cells: w.cells.length };
+      }),
+  };

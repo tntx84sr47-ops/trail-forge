@@ -11,6 +11,7 @@ import { regionCard, regionHere, regionKey } from '@shared/world/region-arrival.
 import { roadsideCtx } from '../../render/world2/roadside-mesh.ts';
 import { windowOpen } from './boat-ui.ts';
 import { loc } from './text.ts';
+import { markV1WoodKnown, v1WoodCard, v1WoodHere, v1WoodKnown } from '../../render/world2/v1-woodland.ts'; // W127: the family (v1) world's named woods
 
 export const REGION_CARD = {
   /** Stay inside a region this long before it counts (ms). */
@@ -68,7 +69,7 @@ export function mountRegionCard(root: HTMLElement, getGame: () => Game): { updat
   let hideAt = 0;
   let tick = 0;
   const show = (game: Game, id: string, kind: 'card' | 'chip') => {
-    const c = regionCard(id);
+    const c = id.startsWith('wood:') ? v1WoodCard(game.state, id) : regionCard(id); // W127
     if (!c) return;
     const ru = loc() === 'ru';
     title.textContent = ru ? c.name.ru : c.name.en;
@@ -94,7 +95,7 @@ export function mountRegionCard(root: HTMLElement, getGame: () => Game): { updat
       if (++tick % 10 !== 0 || now - t0 < REGION_CARD.startMs) return;
       const st = game.state;
       const p = st.player.position;
-      const here = regionHere(st, p.x, p.z);
+      const here = st.worldV === 2 ? regionHere(st, p.x, p.z) : (v1WoodHere(st, p.x, p.z)?.id ?? null); // W127: on v1 the named woods are the regions
       if (here !== cand) {
         cand = here;
         candSince = now;
@@ -105,6 +106,14 @@ export function mountRegionCard(root: HTMLElement, getGame: () => Game): { updat
       stable = here;
       stats.region = here;
       if (!here) return;
+      if (here.startsWith('wood:')) {
+        // W127: a v1 wood — first arrival on this device shows the card, later visits the chip (no save change)
+        if (!v1WoodKnown(st.seed, here)) {
+          markV1WoodKnown(st.seed, here);
+          show(game, here, 'card');
+        } else if (prev !== undefined) show(game, here, 'chip');
+        return;
+      }
       if (!(st.discovered ?? []).includes(regionKey(here))) {
         const ctx = roadsideCtx(game);
         // the arrival rides on 'regionFind': never send it while a find is at hand (that tap belongs to the find chip)
