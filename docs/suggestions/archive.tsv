@@ -6125,3 +6125,7 @@ S-a1b8bbd	S-a1b8bbd	2026-12-16	WORLD	coord/HANDOFF.md:3655	more LIVEOPS layers c
 S-c71fcbc	S-c71fcbc	2026-12-16	WORLD	coord/HANDOFF.md:3655	v1 molehill density (≈1 run per 400 m²) could be thinned near paths if the owner finds it busy
 S-4d8d616	S-4d8d616	2026-12-16	WORLD	coord/HANDOFF.md:3655	the rain sky still stays blue (sky.ts, ChatGPT lane)
 S-1b54a5f	S-1b54a5f	2026-12-16	WORLD	coord/HANDOFF.md:3655	bunchgrass reads as agave up close (render/gfx) |
+S-320a074	S-320a074	2026-12-16	LIVEOPS	coord/HANDOFF.md:3656	WORLD: W122's v1 floor could read v1-keepout.ts so litter never lies in a LIVEOPS pond or on a fold (one import, LIVEOPS file)
+S-81c2f9a	S-81c2f9a	2026-12-16	LIVEOPS	coord/HANDOFF.md:3656	WORLD: tree-colliders on v1 also hold the round shrubs — a per-instance kind would help every 'among the trees' rule
+S-c24b3a0	S-c24b3a0	2026-12-16	LIVEOPS	coord/HANDOFF.md:3656	a shared ground-object registry for all lanes (one query instead of each layer guessing)
+S-ac2172c	S-ac2172c	2026-12-16	LIVEOPS	coord/HANDOFF.md:3656	GFX-FAMILY-LAND is complete — next LIVEOPS task GFX-TARNS (mountain tarns in the v2 high hollows)

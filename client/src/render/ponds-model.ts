@@ -69,7 +69,7 @@ function strHash(s: string): number {
 }
 
 /** The water's radius at angle θ (rad, in the pond's frame, 0 = +z). */
-export function shoreR(p: Pond, theta: number): number {
+export function shoreR(p: Pick<Pond, 'radii'>, theta: number): number {
   const n = p.radii.length, u = ((((theta / (Math.PI * 2)) % 1) + 1) % 1) * n, i = Math.floor(u) % n, f = u - Math.floor(u);
   return p.radii[i]! * (1 - f) + p.radii[(i + 1) % n]! * f;
 }

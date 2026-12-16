@@ -41,7 +41,7 @@ void main() {
 }`;
 const WATER_FS = /* glsl */ `
 uniform vec3 skyTop, skyMid, sunDir, sunColor, deep, shallow;
-uniform float time;
+uniform float time, reflBase;
 varying vec3 vWorld;
 varying float vShore;
 #include <fog_pars_fragment>
@@ -50,13 +50,15 @@ void main() {
   float cosT = clamp(V.y, 0.0, 1.0);
   float fres = 0.02 + 0.98 * pow(1.0 - cosT, 5.0);
   vec3 sky = mix(skyMid, skyTop, pow(cosT, 1.2));
-  float rip = sin(vWorld.x * 3.1 + time * 0.9) * sin(vWorld.z * 2.7 - time * 0.7) * 0.5 + 0.5;
-  float refl = clamp(0.3 + fres * 1.5 + (rip - 0.5) * 0.08, 0.0, 0.92);
+  // three wave trains at odd angles (one product of two sines tiled into a visible grid on a wide water)
+  vec2 q = vWorld.xz;
+  float rip = 0.5 + 0.17 * (sin(dot(q, vec2(2.3, 1.1)) + time * 0.9) + sin(dot(q, vec2(-0.9, 2.9)) - time * 0.7) + sin(dot(q, vec2(1.7, -2.2)) * 0.73 + time * 0.5));
+  float refl = clamp(reflBase + fres * 1.5 + (rip - 0.5) * 0.05, 0.0, 0.92);
   vec3 body = mix(deep, shallow, smoothstep(0.55, 1.0, vShore));
   vec3 col = mix(body, sky * 1.05, refl);
   vec3 R = reflect(-V, vec3(0.0, 1.0, 0.0));
   col += sunColor * pow(max(dot(R, normalize(sunDir)), 0.0), 260.0) * step(0.0, sunDir.y) * 1.5;
-  float a = 0.94 - 0.35 * smoothstep(0.8, 1.0, vShore);
+  float a = 0.985 - 0.4 * smoothstep(0.8, 1.0, vShore); // the open water opaque: the ground's own pattern never shows through
   gl_FragColor = vec4(col, a);
   #include <fog_fragment>
 }`;
@@ -75,6 +77,8 @@ export function pondWaterMaterial(time: { value: number }): THREE.ShaderMaterial
         sunColor: { value: new THREE.Color(0xffe8b0) },
         deep: { value: new THREE.Color(0x0d1a12) },
         shallow: { value: new THREE.Color(0x2a2414) },
+        /** the sky's share looking straight down (a deep tarn's dark body shows more: lower) */
+        reflBase: { value: 0.3 },
       },
     ]),
     transparent: true,
@@ -92,7 +96,7 @@ export function pondWaterMaterial(time: { value: number }): THREE.ShaderMaterial
 const RINGS = 4;
 
 /** The water's fan out to the shore, at the level (world coordinates). */
-export function pondWaterGeometry(p: Pond): THREE.BufferGeometry {
+export function pondWaterGeometry(p: Pick<Pond, 'x' | 'z' | 'yaw' | 'level' | 'radii'>): THREE.BufferGeometry {
   const pos: number[] = [p.x, p.level, p.z], shore: number[] = [0], idx: number[] = [];
   const n = POND.rays * 2;
   for (let j = 1; j <= RINGS; j++) {
