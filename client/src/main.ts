@@ -191,6 +191,7 @@ import { Ancient } from './render/ancient.ts'; // ==== LIVEOPS ==== GFX-ANCIENT
 import { Ruins } from './render/ruins.ts'; // ==== LIVEOPS ==== GFX-RUINS
 import { Ponds } from './render/ponds.ts'; // ==== LIVEOPS ==== GFX-PONDS
 import { Tarns } from './render/tarns.ts'; // ==== LIVEOPS ==== GFX-TARNS
+import { Heather } from './render/heather.ts'; // ==== LIVEOPS ==== GFX-HEATHER
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
@@ -578,6 +579,7 @@ const ancient = new Ancient(scene, location.search); // ==== LIVEOPS ==== GFX-AN
 const ruinsLayer = new Ruins(scene, location.search); // ==== LIVEOPS ==== GFX-RUINS: deserted steadings, ruined towers; ?ruins=0 off
 const pondsLayer = new Ponds(scene, location.search); // ==== LIVEOPS ==== GFX-PONDS: village ponds, stock ponds; ?ponds=0 off
 const tarnsLayer = new Tarns(scene, location.search); // ==== LIVEOPS ==== GFX-TARNS: mountain tarns in the high hollows; ?tarns=0 off
+const heatherLayer = new Heather(scene, location.search); // ==== LIVEOPS ==== GFX-HEATHER: the heather moor on the high ground; ?heather=0 off
 
 let terrain = createTerrain(game, game.state.quality);
 let water = createWater(game, sky);
@@ -1848,6 +1850,7 @@ function frame(now: number) {
   ruinsLayer.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-RUINS
   pondsLayer.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-PONDS
   tarnsLayer.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-TARNS
+  heatherLayer.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-HEATHER
   fx.time.value = now / 1000;
   sky.hemi.intensity += weather.flash * 1.8;
   {

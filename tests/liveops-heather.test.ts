@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { createGame } from '../shared/index.ts';
+import { cellClumps, keptAt, MOOR, moorAt, moorCellsAround, mosaic, type MoorEnv } from '../client/src/render/heather-model.ts';
+import { moorEnv } from '../client/src/render/heather-env.ts';
+import { TARN, tarns } from '../client/src/render/tarns-model.ts';
+import { tarnEnv } from '../client/src/render/tarns-env.ts';
+
+const v2 = (seed: number) => createGame({ seed, worldV: 2, mapId: 'moontrail' } as never).state;
+
+/** A plain synthetic world: height by a function, open ground, no wood unless asked. */
+const flat = (h: (x: number, z: number) => number, density = 0): MoorEnv => ({
+  height: h, ok: () => true, density: () => density, camp: { x: 0, z: 0 }, keep: [],
+});
+
+describe('GFX-HEATHER H1: the heather moor', () => {
+  it('moor only on the open high ground: not low, not wooded, not steep', () => {
+    expect(moorAt(flat(() => 10), 200, 200)).toBe(0);
+    expect(moorAt(flat(() => 60), 200, 200)).toBe(1);
+    expect(moorAt(flat(() => MOOR.minY + MOOR.fade / 2), 200, 200)).toBeCloseTo(0.5, 5);
+    expect(moorAt(flat(() => 60, 0.6), 200, 200)).toBe(0);
+    expect(moorAt(flat((x) => 60 + x * 0.9), 200, 200)).toBe(0); // ~42°
+    expect(moorAt(flat((x) => 60 + x * 0.2), 200, 200)).toBe(1); // ~11°
+  });
+
+  it('a patchy mosaic: heather where the mosaic is high, none where it is low, bilberry only by the wood', () => {
+    const seed = 5, e = flat(() => 80), ew = flat(() => 80, 0.25);
+    const all = [], allW = [];
+    for (let cx = 10; cx < 40; cx++) for (let cz = 10; cz < 40; cz++) { all.push(...cellClumps(e, seed, cx, cz)); allW.push(...cellClumps(ew, seed, cx, cz)); }
+    expect(all.length).toBeGreaterThan(500);
+    expect(all.every((c) => c.kind === 'heather' && mosaic(seed, c.x, c.z) > MOOR.heather)).toBe(true);
+    expect(all.every((c) => c.bloom >= 0 && c.bloom <= 1 && c.s > 0.4 && c.s < 2)).toBe(true);
+    expect(allW.some((c) => c.kind === 'bilberry')).toBe(true);
+    expect(allW.filter((c) => c.kind === 'bilberry').every((c) => mosaic(seed, c.x, c.z) <= MOOR.heather)).toBe(true);
+    // patches, not an even sprinkle: a good share of the 10 m cells is bare
+    const per = new Map<string, number>();
+    for (const c of all) { const k = `${Math.floor(c.x / 10)},${Math.floor(c.z / 10)}`; per.set(k, (per.get(k) ?? 0) + 1); }
+    expect(900 - per.size).toBeGreaterThan(60);
+    expect(cellClumps(e, seed, 20, 20)).toEqual(cellClumps(e, seed, 20, 20));
+  });
+
+  it('clear of the camp, keep circles and whatever env.clear refuses', () => {
+    const seed = 9;
+    const e: MoorEnv = { ...flat(() => 80), camp: { x: 150, z: 150 }, keep: [{ x: 250, z: 250, r: 12 }], clear: (x) => x < 320 };
+    const cl = [];
+    for (let cx = 5; cx < 40; cx++) for (let cz = 5; cz < 40; cz++) cl.push(...cellClumps(e, seed, cx, cz));
+    expect(cl.length).toBeGreaterThan(100);
+    expect(cl.every((c) => Math.hypot(c.x - 150, c.z - 150) >= MOOR.campClear && Math.hypot(c.x - 250, c.z - 250) >= 12 && c.x < 320)).toBe(true);
+  });
+
+  it('a share keeps a fixed subset; the cells cover the reach disc', () => {
+    const cl = [];
+    for (let cx = 10; cx < 30; cx++) for (let cz = 10; cz < 30; cz++) cl.push(...cellClumps(flat(() => 80), 3, cx, cz));
+    const half = cl.filter((c) => keptAt(c, 0.5)), most = cl.filter((c) => keptAt(c, 0.8));
+    expect(half.length / cl.length).toBeGreaterThan(0.35);
+    expect(half.length / cl.length).toBeLessThan(0.65);
+    expect(half.every((c) => keptAt(c, 0.8))).toBe(true);
+    expect(most.length).toBeGreaterThan(half.length);
+    const cells = moorCellsAround(5, 5, 30);
+    for (let a = 0; a < 40; a++) {
+      const x = 5 + Math.cos(a) * 29, z = 5 + Math.sin(a) * 29;
+      expect(cells.some(([cx, cz]) => cx === Math.floor(x / MOOR.cell) && cz === Math.floor(z / MOOR.cell))).toBe(true);
+    }
+  });
+
+  it('null on v1; on v2 Moontrail moor on the high ground, off the tarns, on good ground', () => {
+    expect(moorEnv(createGame({ seed: 42, worldV: 1 } as never).state)).toBeNull();
+    for (const seed of [1, 42, 777]) {
+      const st = v2(seed), e = moorEnv(st)!;
+      const ts = tarns(tarnEnv(st)!, seed);
+      let n = 0, moor = 0;
+      const cl = [];
+      for (let x = -900; x <= 900; x += 30) for (let z = -900; z <= 900; z += 30) { n++; if (moorAt(e, x, z) > 0) moor++; }
+      expect(moor / n).toBeGreaterThan(0.05);
+      expect(moor / n).toBeLessThan(0.3);
+      for (let cx = -90; cx < 90; cx += 4) for (let cz = -90; cz < 90; cz += 4) cl.push(...cellClumps(e, seed, cx, cz));
+      expect(cl.length).toBeGreaterThan(300);
+      for (const c of cl) {
+        expect(e.height(c.x, c.z)).toBeGreaterThanOrEqual(MOOR.minY);
+        expect(e.ok(c.x, c.z)).toBe(true);
+        for (const t of ts) expect(Math.hypot(t.x - c.x, t.z - c.z)).toBeGreaterThan(Math.max(...t.radii) + TARN.shore);
+      }
+    }
+  });
+});
