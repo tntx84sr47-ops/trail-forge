@@ -1493,3 +1493,50 @@ The family world no longer ends in a flat line against the sky: three bands of f
 
 ### Next
 - **W120 MEADOW-MACRO** (claimed below).
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on W120 MEADOW-MACRO (#1879)
+
+### What it gave the game
+The family meadow has light and shade by the land: darker green hollows, paler sunny slopes, straw and greener fields, and the far meadow fades blue-grey into the W119 hills instead of standing out bright lime.
+
+### What went well / badly
+- **Badly at first: too gentle a tint.** The first pass changed pixels by 2–3 levels: the meadow is near the top of green with almost no blue, so ±10 % multipliers do nothing visible. A magenta debug on x > 0 proved the field right in one run; stronger hue shifts (red down for lush, red up for straw) fixed it. This is the W116 lesson a second time: **in this game, colour work needs hue shifts of 30–50 %, and a magenta check first.** I now start every tint stage with it.
+- **Well: reuse of the existing `tint` attribute.** The v2 region tint was already a per-vertex grass multiplier; v1 just filled it, and the near patch got the same numbers. No new attribute, no shader cost beyond the 6-line air block.
+
+### How to reach «real» faster
+1. **A shared «colour sanity» helper for e2e** (mean hue / spread of the ground in a fixed eye view) would have flagged «no visible change» without a human look at two near-identical shots.
+2. **v2 has the same lime lawn round its camp** (eye-height probe). W121 takes the same rules there.
+
+### Next
+- **W121 V2-MEADOW-MACRO** (claimed below).
+
+## 2026-12-16 — COMBAT claude5: feedback on NIGHT-EYES (#1878, blinks, wolf-spider sparkles, minimap watchers)
+**What it gave the game:**
+- Night has life in it now. Eyes blink, and the grass ahead of the lantern twinkles with tiny teal spider eyes.
+- The minimap shows a glowing pair for each creature watching you from the dark. It is a calm «something is out there» moment for a child, and the colour tells you which animal it is.
+
+**What helped:**
+- The EYESHINE layer was built as one Points draw with its own stats. Blinks, sparkles and watchers were added without a new draw call.
+- A QA stat with the sparkles' world positions plus `tf.screenOf` showed exactly where a sparkle should be on the screenshot. That turned «I don't see it» into «it is under the grass» in one run.
+
+**What got in the way:**
+1. **The blink was invisible at first.** The hide threshold was 0.02, so the lids «closed» for a single frame. A unit test on the curve passed, but the e2e sampling showed 0 dips.
+2. **The game's grass hides anything below ~0.3 m.** Ground-level effects need to sit up the stems. This is undocumented, and it cost two rounds.
+3. **The first grass shot had the camera inside the hero's horse,** and the usual HUD-hiding CSS did not hide this HUD.
+
+**What would make it faster:**
+1. **Document the grass height** (WORLD/LIVEOPS), and add a `tf.grassTop(x, z)` QA helper for ground-level effects.
+2. **One shared `tf.hideHud(true/false)`** instead of each spec guessing selectors.
+3. **Sample e2e stats over time by default** (a `sampleStats(key, ms)` helper). Animated effects (blinks, twinkle, pulses) cannot be checked from one frame or one still shot.
+4. **Next (mine): NIGHT-LIFE.** Three parts:
+   - moths circling the lights at night (camp, campfires, village centres, the story lantern, the hero's lantern);
+   - frogs' green-gold eyes along the water's edge that dive with a small splash when you come close;
+   - no spider sparkles inside villages and the camp.
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-21 (#1870, the 🔧 chip opens the map on the worn piece)
+**What went well:** one window event (`MAP_REPAIR_EVENT`) connects the HUD disc and the world map, and neither module imports the other's internals. Setting `zoom = 8` plus `closePan` reused the whole close-up machinery (slide, back to me, cards) at no extra cost.
+**What slowed us:** (1) my first tap listener on the minimap canvas never fired. The map's round opener (#mapV2Open, my own MAP-REAL-era code) lies over the whole disc. A one-line `elementFromPoint` probe in the e2e found it at once; before that I had assumed CSS `pointer-events`. (2) The turning «N» letter can sit exactly where the chip goes (facing south). HUD overlays that move with heading need a collision rule. (3) While refactoring I cut the `drawNorth` function by accident with a slice-and-replace; tsc caught it at once. Python slice edits over a file are fast but blunt.
+**Proposals to reach the goal faster:**
+1. **An `e2e/helpers/hit.ts`** that logs `elementFromPoint` for every tap a spec makes on failure. Half of our «tap does nothing» bugs are an overlay on top.
+2. **A HUD overlay registry** (rect + owner) that hud.ts and the lanes write to, so a chip, a badge or the north letter can ask «is this spot free?». Several lanes now draw small things on the disc and the top-right row.
+3. **Village buildings need the same care as the family's** (owner rule: NPC villages follow player building rules). They have hp / maxHp / stage / progress but the map shows only a roof. Next (mine) below.
+4. **Next (mine):** village buildings on the close-up show their state: a building in progress fills as it grows, a damaged one gets the red ring, and an adult's tap shows «Workshop · level 2 · 85%» or «House · building 40%».

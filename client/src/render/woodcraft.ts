@@ -19,6 +19,7 @@ import { TreeIndex } from './windthrow-model.ts';
 import { burns } from './burns-model.ts';
 import { BEES, CUT, FISH, LAYOUT, WASH, WOOD, beeYards, cuttings, fishShores, hearths, partAt, washPlaces, woodcraftOn, type BeeYard, type Cutting, type FishShore, type Hearth, type WashPlace, type WoodEnv } from './woodcraft-model.ts';
 import { washEnv, woodEnv } from './woodcraft-env.ts';
+import { v1WoodEnv } from './v1-wood-env.ts';
 import { boatGeometry, fishRackGeometry, netRackGeometry, blockGeometry, clothGeometry, freshStumpGeometry, hutGeometry, kilnGeometry, landingGeometry, lineGeometry, lineY, logHiveGeometry, logPileGeometry, sawbuckGeometry, shelterGeometry, stackGeometry, windbreakGeometry } from './woodcraft-art.ts';
 import { windU } from './wind.ts';
 import { fx } from './fx.ts';
@@ -248,10 +249,10 @@ export class Woodcraft {
   update(game: Game, cam: THREE.Vector3): void {
     if (!this.info.on) return;
     const st = game.state;
-    const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}|${st.villages.length}`;
+    const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}|${st.villages.length}|${st.worldV === 2 ? 0 : st.builds?.length ?? 0}`;
     if (key !== this.key) {
       this.key = key;
-      this.env = woodEnv(st);
+      this.env = woodEnv(st) ?? v1WoodEnv(st); // GFX-FAMILY-LAND: the family (v1) world too
       this.seed = st.seed;
       this.list = null;
       this.last.reach = -1;
