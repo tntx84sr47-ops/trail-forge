@@ -1532,3 +1532,11 @@ The family meadow has light and shade by the land: darker green hollows, paler s
    - moths circling the lights at night (camp, campfires, village centres, the story lantern, the hero's lantern);
    - frogs' green-gold eyes along the water's edge that dive with a small splash when you come close;
    - no spider sparkles inside villages and the camp.
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-21 (#1870, the 🔧 chip opens the map on the worn piece)
+**What went well:** one window event (`MAP_REPAIR_EVENT`) connects the HUD disc and the world map, and neither module imports the other's internals. Setting `zoom = 8` plus `closePan` reused the whole close-up machinery (slide, back to me, cards) at no extra cost.
+**What slowed us:** (1) my first tap listener on the minimap canvas never fired. The map's round opener (#mapV2Open, my own MAP-REAL-era code) lies over the whole disc. A one-line `elementFromPoint` probe in the e2e found it at once; before that I had assumed CSS `pointer-events`. (2) The turning «N» letter can sit exactly where the chip goes (facing south). HUD overlays that move with heading need a collision rule. (3) While refactoring I cut the `drawNorth` function by accident with a slice-and-replace; tsc caught it at once. Python slice edits over a file are fast but blunt.
+**Proposals to reach the goal faster:**
+1. **An `e2e/helpers/hit.ts`** that logs `elementFromPoint` for every tap a spec makes on failure. Half of our «tap does nothing» bugs are an overlay on top.
+2. **A HUD overlay registry** (rect + owner) that hud.ts and the lanes write to, so a chip, a badge or the north letter can ask «is this spot free?». Several lanes now draw small things on the disc and the top-right row.
+3. **Village buildings need the same care as the family's** (owner rule: NPC villages follow player building rules). They have hp / maxHp / stage / progress but the map shows only a roof. Next (mine) below.
+4. **Next (mine):** village buildings on the close-up show their state: a building in progress fills as it grows, a damaged one gets the red ring, and an adult's tap shows «Workshop · level 2 · 85%» or «House · building 40%».
