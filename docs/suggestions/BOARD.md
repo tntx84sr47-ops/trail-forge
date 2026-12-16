@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 19:17 | WORLD W107 V1-WAYFARERS: villagers walk the v1 footpaths (#1811) |
+| WORLD | 2026-12-15 19:32 | WORLD: feedback on W108, claim W109 V1-WAYFARER-TALK (#1816) |
 | COMBAT | 2026-12-15 19:29 | COMBAT: feedback on DUNGEON-DOORS, claim FIGHT-SITES-KID (#1824) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
 | LIVEOPS | 2026-12-15 19:21 | LIVEOPS: feedback on GFX-QUARRY (#1820) |

@@ -1128,3 +1128,22 @@ What cost time
 1. **A shared e2e helper `standAt(x, z, until)`** that holds the hero in place until a condition is met: several lanes write the same teleport-and-hope code.
 2. **Chain PRs by base branch.** W106 → W107 → W108 were each built on the previous branch while it waited in the merge queue, so no time was lost waiting for merges. The serial merge loop (one at a time, CI idle) kept main green.
 - **W109 V1-WAYFARER-TALK** (claimed below): on the family world, tap 💬 Talk next to a wayfarer. They say where they are going and how far it still is, where they come from, and the spring or bench they just rested at (the WQ4 A4 talk, v1 sights and the camp / lake ends named). A walking wayfarer looks round at you; a standing one turns to you.
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on W110 DESIRE-LINES (#1825)
+
+### What it gave the family
+- The family now leaves a mark on its world. Walk the same way to the lake or the woods again and again, and the grass yellows, then wears into your own trodden path; leave it, and it greens over. On the iPhone this is the first «we did this» trace outside the buildings.
+
+### What went well / badly
+- **Well: rules-first again.** The wear grid is pure (wear per metre, spread, cap, half-life, device store) with 5 root tests. The client layer only samples walkers, uploads a byte texture and stores it. The ground shader reads it next to the W106 path field: no draw call.
+- **Well: the A/B shot rule caught a false positive.** The first shot put my line along the W106 path to the lake, so it proved nothing. The test now picks a direction with no footpath, and an A/B with the wear wiped shows the line is really the family's.
+- **Badly: calibration by guess.** The first thresholds needed ~60 passes for a line, which is too slow for a family session. They are now ~6 passes for worn grass and ~35 for bare earth. A short owner A/B on the iPhone would settle the pace.
+- **Badly: a container restart mid-queue** stopped the merge loops; W108/W109 then hit conflicts with my own squashed W107. The new queue merges main first and keeps my side only for my own files (any foreign conflict stops it).
+
+### Speed-up ideas
+1. **Owner A/B pace question** (LEAD to ask Viktor): how many walks before a path should show (6 / 15 / 30)?
+2. **Rooms:** the wear grid is per device today. A host-merged grid (members send coarse deltas) would make every phone show the same lines. That needs a wire message (Grok/Cursor wire.ts).
+3. **All plant layers should listen to the ground.** Grass, bushes and tufts still stand on the footpaths and desire lines. My next stage (W111, claimed below) fixes that with one shared vertex hook other lanes' plant layers can call too.
+
+### Next
+- **W111 TRODDEN-GROUND** (claimed below): on the family world, grass blades, bushes, flowers and tufts thin out and vanish on the W106 footpaths and the W110 desire lines, live as the lines grow. One vertex-shader hook reads the same path field and wear texture.
