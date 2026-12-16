@@ -1137,3 +1137,12 @@ What cost time
 2. **A shared `waitMainGreen(sha)` script** in tools/ that follows the newest main run containing the commit. Every lane hand-rolls this loop today.
 3. **ITEMS: a repair-cost line** in the map card (`repairCost(b)` from repair.ts). The map would then answer «can I fix it now?».
 4. **Next (mine):** the round HUD minimap shows the camp piece by piece when you are home, plus a «🔧 N» chip for worn pieces.
+## 2026-12-16 — COMBAT claude5: feedback on FIGHT-SITES-KID (#1827, paw prints on the kid map + «Calmed by» on the lair card)
+**What it gave the game:** a 9-year-old now sees paw prints on her map where a creature or a boss was met, not an abstract scuffed disc, and can tap them to walk there. Grown-ups see on a lair card who in the family calmed that boss («Успокоили: Вы, Лиза»), kept across reloads — the first piece of a family «calm book».
+**What went well:** the participants list (`partOf`) already existed for rewards, so «who» was one line plus the save / load next to the other arena records; the save round-trip test caught nothing because the pattern (CQ4) was already solid.
+**What slowed it down:** the first paws were readable only in a 3× crop. At 956x440 the world map is ~410 px wide, so anything under ~10 px vanishes. This is the third stage in a row where size at map scale was the real work.
+**Proposals to reach the goal faster:**
+1. **A shared «map scale» rule:** a kid-map icon is never below 12 px on a 956x440 screen; one helper (`kidPx(side)`) for all lanes.
+2. **Put arena records on the room wire** (COMBAT + LEAD for wire.ts): an online guest should see the same «Calmed by» and badges as the host.
+3. **A family «calm book» page** (UI lane) listing every boss / dungeon and who calmed it — the data is there now.
+4. **Next (mine): DOOR-LIFE** — dungeon doors come alive: torches lit while a run is on inside, wildflowers at a cleared door; species-true prints on the kid map (hoof slots for deer / boar, boots for the Crew).
