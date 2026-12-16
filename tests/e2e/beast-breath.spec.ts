@@ -81,7 +81,8 @@ test('no breath in the warm; one shake and drips after the lake; steam puffs in 
     w.__bbLook();
     w.__bbHide();
     const p0 = B.puffs;
-    await new Promise((res) => setTimeout(res, 9000)); // at rest a breath every ~3.4 s; SwiftShader frames are slow
+    // at rest a breath every ~3.4 s of game time; SwiftShader frames are slow (and clamped), so poll up to 20 s for the first
+    for (let i = 0; i < 200 && B.puffs === p0; i++) await new Promise((res) => setTimeout(res, 100));
     return { puffs: B.puffs - p0, cold: B.cold, last: B.last, from: B.from };
   });
   // shoot just after a breath: wait for the next puff
