@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createGame } from '../shared/index.ts';
-import { buildAtTap, buildCardText, buildsKey, drawPlayerBuilds, mapBuilds } from '../client/src/ui/panels/map-buildings.ts';
+import { buildAtTap, buildCardText, buildsKey, drawPlayerBuilds, mapArrow, mapBuilds, wornBuilds } from '../client/src/ui/panels/map-buildings.ts';
 import type { PlacedBuild } from '../shared/types.ts';
 
 /** A canvas stand-in that records the fill colour of every filled shape, in order. */
@@ -57,5 +57,13 @@ describe('MAP-REAL-18 player builds on the close-up map', () => {
     st.builds.at(-1)!.hp = 10;
     expect(buildsKey(st.builds)).not.toBe(k1);
     console.log('builds in a new game', mapBuilds(st.builds).length);
+  });
+
+  it('MAP-REAL-19: the card says how far and which way; worn pieces are listed for the red rings', () => {
+    expect([mapArrow(0, -5), mapArrow(5, -5), mapArrow(5, 0), mapArrow(0, 5), mapArrow(-5, 0), mapArrow(-4, -4)]).toEqual(['↑', '↗', '→', '↓', '←', '↖']);
+    const tr = (k: string) => ({ 'bld.wall': 'Wall', 'mat.wood': 'Wood' })[k] ?? k;
+    expect(buildCardText(list[2]!, tr, 'needs repair', { x: 10, z: -1 })).toBe('Wall · Wood · 20% · needs repair · 10 m ←');
+    expect(buildCardText(list[2]!, tr, 'needs repair', { x: 0.5, z: -1 })).toBe('Wall · Wood · 20% · needs repair'); // right beside it
+    expect(wornBuilds(list).map((b) => b.uid)).toEqual(['w']);
   });
 });
