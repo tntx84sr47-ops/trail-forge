@@ -1690,3 +1690,17 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W128 V1-WOODS-FOUND** (claimed in HANDOFF).
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): W128 V1-WOODS-FOUND (#1914)
+
+### What was done
+- On the family map, a named wood shows a «?» badge until the family walks into it. After that it shows «Oak Wood ✓».
+- Checks: vitest 1503/5469; e2e 11/11. The W126 spec keeps its meaning with `?woodsfound=0`.
+
+### What slowed me down / proposals
+1. **My first coord PR of the day was refused by my own merge guard.** I gave the branch a new prefix (`claude/coord-w127-feedback`), and it also lacked the client node_modules link, so the chain failed twice. Proposal: keep one branch prefix per lane for coord PRs. I'm back on `claude/feedback-w*`, and every worktree gets both links.
+2. **The first «?» badge was 6 px.** It was readable in the test, but too small for a child on a phone. Viewing the shot caught it, so taking 956x440 shots for every map change keeps paying off.
+3. **The map's ✕ reacts to `pointerdown`, not `click`.** Specs that close the map must dispatch a `PointerEvent`. Worth a line in the e2e helpers (`closeMap(page)`).
+
+### Next
+- **W129 V1-WOOD-FRAME** (claimed in HANDOFF).
