@@ -165,3 +165,57 @@ test('MAP-REAL-20/21: the HUD minimap shows the camp and a «🔧 N» chip; a ta
   await page.screenshot({ path: 'docs/shots/world-map-real-builds-chip-open-956x440.png' });
   await browser.close();
 });
+
+test('MAP-REAL-22: village buildings show their state on the close-up — damage ring, growing build — and a tap card', async () => {
+  test.setTimeout(480_000);
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, '?world=2&bgfast=1');
+  const ids = await page.evaluate(() => {
+    const tf = (window as any).__tf;
+    document.getElementById('tutSkip')?.click();
+    if (tf.state.story) tf.state.story.card = null;
+    document.querySelectorAll('.q1-scene,.q1-foot,#storyCard,#tf-region-card,#pwaHint').forEach((e) => e.remove());
+    const v = tf.state.villages.find((q: any) => q.id === 'meadow') ?? tf.state.villages[0];
+    const done = v.buildings.filter((b: any) => b.stage === 'done' && !b.landmark && b.type === 'house');
+    const hurt = done[0] ?? v.buildings.find((b: any) => b.stage === 'done' && !b.landmark);
+    hurt.hp = Math.round(hurt.maxHp * 0.25);
+    const grow = done[1] ?? v.buildings.find((b: any) => b !== hurt);
+    grow.stage = 'walls'; grow.progress = 0.5;
+    const p = tf.state.player.position;
+    p.x = v.center.x + 20; p.z = v.center.z + 20; p.y = tf.heightAt(p.x, p.z) + 0.1;
+    return { hurt: hurt.id, grow: grow.id, type: hurt.type };
+  });
+  await page.waitForFunction(() => ((window as any).__tfRelief?.readyMs ?? -1) >= 0, null, { timeout: 180_000, polling: 250 });
+  await page.waitForFunction(() => getComputedStyle(document.getElementById('mapV2Open')!).display !== 'none', null, { timeout: 30_000 });
+  for (let i = 0; i < 6; i++) {
+    await page.evaluate(() => document.querySelectorAll('button').forEach((b) => { if (/Skip all/.test(b.textContent ?? '')) (b as HTMLButtonElement).click(); }));
+    const ob = (await page.locator('#mapV2Open').boundingBox())!;
+    await tap(cdp, { x: ob.x + ob.width / 2, y: ob.y + ob.height / 2 });
+    if (await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 8_000 }).then(() => true, () => false)) break;
+  }
+  const zb = (await page.locator('#mapZoom').boundingBox())!;
+  for (const z of ['2', '4']) {
+    await tap(cdp, { x: zb.x + zb.width / 2, y: zb.y + zb.height / 2 });
+    await page.waitForFunction((zz) => document.getElementById('mapV2Canvas')!.dataset.zoom === zz, z, { timeout: 5_000 });
+  }
+  await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.reliefWin === '1', null, { timeout: 180_000, polling: 250 });
+  await page.waitForTimeout(800);
+  const st = await page.evaluate(() => { const s = (window as any).__tfMapBuildings; return { drawn: s.drawn, building: s.building, damaged: s.damaged, hits: s.hits.length }; });
+  console.log('MAP-REAL-22', JSON.stringify(st), JSON.stringify(ids));
+  expect(st.damaged).toBeGreaterThanOrEqual(1);
+  expect(st.building).toBeGreaterThanOrEqual(1);
+  await page.screenshot({ path: 'docs/shots/world-map-real-village-state-956x440.png' });
+  const pt = await page.evaluate((id: string) => {
+    const c = document.getElementById('mapV2Canvas')!;
+    const r = c.getBoundingClientRect();
+    const h = (window as any).__tfMapBuildings.hits.find((q: any) => q.id === id);
+    const s = r.width / parseFloat(c.style.width);
+    return { x: r.left + h.px * s, y: r.top + h.py * s };
+  }, ids.hurt);
+  await tap(cdp, pt);
+  await page.waitForFunction((id: string) => document.getElementById('mapV2Canvas')!.dataset.villageCard === id, ids.hurt, { timeout: 10_000, polling: 200 });
+  await page.screenshot({ path: 'docs/shots/world-map-real-village-state-card-956x440.png' });
+  const text = await page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.buildCardText);
+  console.log('MAP-REAL-22 card', text);
+  expect(text).toMatch(/(level|ур\.) \d+ · 2\d% · (needs repair|нужен ремонт)/);
+  await browser.close();
+});
