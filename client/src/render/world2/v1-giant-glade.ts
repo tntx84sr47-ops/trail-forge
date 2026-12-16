@@ -4,6 +4,9 @@
  * bench, its long side square to the view of the giant, so whoever sits there looks at the old tree; and a loose ring of
  * wildflower clumps grows round the giant's foot, leaving the way in from the trail open. The W138 visitor sits on the log
  * for part of the stay. ?glade=0 off.
+ * W141 V1-GIANT-PLAQUE: across the trail's end from the log stands a small carved board on two short legs, turned to whoever
+ * walks in along the trail: the giant's kind and its age («Старый дуб · ему около 300 лет» / «Old oak · about 300 years
+ * old»), drawn with the W135 sign kit (v1-trail-signs.ts). The age is a round ten from the world seed, so it never changes.
  */
 import type { GameState } from '@shared/types.ts';
 import { v1Hearts, v1WoodTrails } from './v1-woodland.ts';
@@ -20,7 +23,19 @@ export const V1_GLADE = {
   flowerIn: 2.0,
   flowerOut: 3.4,
   openRad: 0.55,
+  /** W141 the plaque: across the trail's end from the log (m to the side, m on toward the giant), turned to a point this far back along the trail */
+  plaqueSide: 1.4,
+  plaqueOn: 0.3,
+  plaqueLook: 3,
 } as const;
+
+/** W141: the giant's kind by its template url → [RU name, RU pronoun, EN name, youngest, oldest age]. */
+const PLAQUE_KIND: readonly (readonly [RegExp, string, string, string, number, number])[] = [
+  [/CommonTree/i, 'Старый дуб', 'ему', 'Old oak', 250, 400],
+  [/Birch/i, 'Старая берёза', 'ей', 'Old birch', 80, 120],
+  [/Pine/i, 'Старая сосна', 'ей', 'Old pine', 150, 300],
+];
+const PLAQUE_ANY = ['Старое дерево', 'ему', 'Old tree', 100, 200] as const;
 
 export interface P2 { x: number; z: number }
 export interface V1Glade {
@@ -34,6 +49,22 @@ export interface V1Glade {
   seat: P2;
   seatYaw: number;
   flowers: { x: number; z: number; s: number; hue: number }[];
+  /** W141 the plaque: where it stands, the way its board runs (unit) and the way its front faces (unit); the giant's age */
+  plaque: { x: number; z: number; dir: P2; face: P2; age: number; rows: { ru: [string, string]; en: [string, string] } };
+}
+
+/** W141: the plaque's two rows for a giant of this kind and age (an age in round tens always takes «лет»). */
+export function plaqueRows(kind: string, age: number): V1Glade['plaque']['rows'] {
+  const k = PLAQUE_KIND.find(([re]) => re.test(kind));
+  const [ru, pr, en] = k ? [k[1], k[2], k[3]] : PLAQUE_ANY;
+  return { ru: [ru, `${pr} около ${age} лет`], en: [en, `about ${age} years old`] };
+}
+
+/** W141: the giant's age, a round ten between its kind's youngest and oldest, the same for a seed and a wood. */
+export function plaqueAge(seed: number, id: string, kind: string): number {
+  const k = PLAQUE_KIND.find(([re]) => re.test(kind));
+  const [lo, hi] = k ? [k[4], k[5]] : [PLAQUE_ANY[3], PLAQUE_ANY[4]];
+  return Math.round((lo + rng(seed, `age:${id}`)() * (hi - lo)) / 10) * 10;
 }
 
 export function v1GladeOn(): boolean {
@@ -82,7 +113,13 @@ export function v1Glades(st: Pick<GameState, 'seed' | 'mapId' | 'camp' | 'villag
       if (off(inAng) < G.openRad || off(logAng) < G.openRad * 0.7) continue;
       flowers.push({ x: h.x + Math.cos(a) * d, z: h.z + Math.sin(a) * d, s, hue });
     }
-    out.push({ id: h.id, giant: { x: h.x, z: h.z }, stand: { x: stand.x, z: stand.z }, log, axis, seat, seatYaw: Math.atan2(face.x, face.z), flowers });
+    // W141 the plaque: on the other side of the trail's end from the log, a little on, turned to the way in along the trail
+    const pq = { x: stand.x - n.x * G.plaqueSide + f.x * G.plaqueOn, z: stand.z - n.z * G.plaqueSide + f.z * G.plaqueOn };
+    const look = { x: stand.x - f.x * G.plaqueLook - pq.x, z: stand.z - f.z * G.plaqueLook - pq.z }, ll = Math.hypot(look.x, look.z) || 1;
+    const pf = { x: look.x / ll, z: look.z / ll };
+    const age = plaqueAge(st.seed, h.id, h.kind);
+    const plaque = { x: pq.x, z: pq.z, dir: { x: pf.z, z: -pf.x }, face: pf, age, rows: plaqueRows(h.kind, age) };
+    out.push({ id: h.id, giant: { x: h.x, z: h.z }, stand: { x: stand.x, z: stand.z }, log, axis, seat, seatYaw: Math.atan2(face.x, face.z), flowers, plaque });
   }
   memo.trails = trails;
   memo.glades = out;
