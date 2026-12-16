@@ -203,7 +203,7 @@ function chunkTris(pos: number[], col: number[], c: number[], r: number, colour:
 }
 
 /** A rough chunk of stone (a squashed, jittered octahedron-ish blob) at c, radius r. */
-function chunk(b: Buf, c: number[], r: number, colour: number[], k: number): void {
+export function chunk(b: Buf, c: number[], r: number, colour: number[], k: number): void {
   const base = b.pos.length / 3;
   const dirs = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -0.4, 0], [0, 0, 1], [0, 0, -1], [0.7, 0.6, 0.7], [-0.7, 0.5, -0.7]];
   for (let i = 0; i < dirs.length; i++) {
