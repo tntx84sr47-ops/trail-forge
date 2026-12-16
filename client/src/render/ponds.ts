@@ -13,6 +13,7 @@ import type { Game } from '@shared/types.ts';
 import { TreeIndex } from './windthrow-model.ts';
 import { partAt, type WoodEnv } from './woodcraft-model.ts';
 import { woodEnv } from './woodcraft-env.ts';
+import { v1WoodEnv } from './v1-wood-env.ts';
 import { wallEnv } from './quarry-env.ts';
 import { liveopsSites } from './liveops-sites.ts';
 import { ducksOf, padsOf, POND, ponds, pondsOn, reedsOf, type Pond } from './ponds-model.ts';
@@ -87,10 +88,10 @@ export class Ponds {
   update(game: Game, cam: THREE.Vector3): void {
     if (!this.info.on) return;
     const st = game.state;
-    const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}|${st.villages.length}`;
+    const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}|${st.villages.length}|${st.worldV === 2 ? 0 : st.builds?.length ?? 0}`;
     if (key !== this.key) {
       this.key = key;
-      this.env = woodEnv(st);
+      this.env = woodEnv(st) ?? v1WoodEnv(st); // GFX-FAMILY-LAND: the family (v1) world too
       this.seed = st.seed;
       this.list = null;
       this.last.reach = -1;
