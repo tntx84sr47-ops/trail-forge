@@ -5,7 +5,8 @@ import { APP, SWIFT } from './helpers/touch';
  * GFX-TARNS at 956x440 on the iPhone path (iPhone UA = composer off, ?gpu=1, v2 Moontrail world, High graphics):
  * T1 the biggest mountain tarn (dark water mirroring the sky, gravel and scree shore, boulders, the outlet's lip) from
  * its outlet, from above and at evening; T2 the boggiest tarn's margin (sedge tussocks, cotton grass) and the ducks out
- * on a big one; ?tarns=0 adds nothing. SwiftShader: colours and shapes.
+ * on a big one; T3 the biggest tarn at sunrise with GFX-MIST's sheet lying on it; ?tarns=0 adds nothing. SwiftShader:
+ * colours and shapes.
  */
 const VP = { width: 956, height: 440 };
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -91,6 +92,23 @@ test('GFX-TARNS T2: the boggy margin and the ducks', async () => {
     i = await view(page, big, 0.8, big.r * 0.7, 3.2, 'ducks');
     expect(i.shown.ducks).toBe(2);
   }
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-TARNS T3: mist on a tarn at sunrise', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  await look(page, [0, 0], 2, [10, 0, 10]);
+  await page.waitForFunction(() => ((window as unknown as { __tfTarns?: SI }).__tfTarns?.tarns.length ?? 0) > 0, null, { timeout: 120_000 });
+  const t = [...(await info(page)).tarns].sort((a, b) => b.r - a.r)[0]!;
+  type MI = { level: number; shown: number; all: { x: number; z: number; y: number }[] };
+  const sheets = await page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __tfMist: MI }).__tfMist.all)) as MI['all']);
+  expect(sheets.some((q) => Math.hypot(q.x - t.x, q.z - t.z) < 0.01 && Math.abs(q.y - t.level) < 0.01)).toBe(true);
+  await view(page, t, 0.6, t.r + 14, 2.6, 'dawn-mist', 0.27);
+  const m = await page.evaluate(() => JSON.parse(JSON.stringify((window as unknown as { __tfMist: MI }).__tfMist)) as MI);
+  console.log(`mist level ${m.level.toFixed(2)} shown ${m.shown}`);
+  expect(m.shown).toBeGreaterThan(0);
   expect(errors).toEqual([]);
   await browser.close();
 });

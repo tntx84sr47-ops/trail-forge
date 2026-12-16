@@ -187,8 +187,23 @@ function mayHold(env: TarnEnv, x: number, z: number): boolean {
   return true;
 }
 
-/** T1: the tarns of a world (computed once per world): the deepest and widest first, at most TARN.cap. */
+const memo = new Map<string, Tarn[]>();
+
+/**
+ * T1: the tarns of a world (computed once per world: the tarn layer and GFX-MIST share one search through a memo keyed
+ * by the seed, the camp and the villages and keep circles): the deepest and widest first, at most TARN.cap.
+ */
 export function tarns(env: TarnEnv, seed: number): Tarn[] {
+  const key = `${seed}|${env.camp.x.toFixed(1)},${env.camp.z.toFixed(1)}|${env.villages.map((v) => `${v.x.toFixed(0)},${v.z.toFixed(0)},${v.r}`).join(';')}|${env.keep.length}`;
+  const hit = memo.get(key);
+  if (hit) return hit;
+  const out = findTarns(env, seed);
+  if (memo.size > 6) memo.clear();
+  memo.set(key, out);
+  return out;
+}
+
+function findTarns(env: TarnEnv, seed: number): Tarn[] {
   const cand: Tarn[] = [];
   const seen = new Set<string>();
   for (const c of hollowFloors(env)) {

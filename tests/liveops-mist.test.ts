@@ -43,7 +43,8 @@ describe('GFX-MIST M1: mist on the water', () => {
       const e = mistEnv(g.state)!;
       const all = waterSheets(e);
       const lake = all.filter((s) => s.y === e.lake!.level && s.r === MIST.lakeStep * 0.8);
-      const rivers = all.filter((s) => !lake.includes(s));
+      const pools = all.filter((s) => (e.pools ?? []).some((p) => p.x === s.x && p.z === s.z)); // GFX-TARNS T3
+      const rivers = all.filter((s) => !lake.includes(s) && !pools.includes(s));
       expect(lake.length).toBeGreaterThan(8);
       expect(rivers.length).toBeGreaterThan(80);
       for (const s of lake) expect(e.lake!.inLake(s.x, s.z)).toBe(true);
@@ -108,5 +109,26 @@ describe('GFX-MIST M1: mist on the water', () => {
     const all = waterSheets(e!);
     expect(all.length).toBeGreaterThan(10);
     expect(all.some((s) => s.r > 14)).toBe(true);
+  });
+});
+
+describe('GFX-TARNS T3: mist on the tarns', () => {
+  it('the v2 env carries the tarns as pools; each gets a water sheet at its level, and no hollow sheet doubles it', () => {
+    const g = createGame({ seed: 42, worldV: 2, mapId: 'moontrail' } as never);
+    g.tick(0.25);
+    const e = mistEnv(g.state)!;
+    expect(e.pools!.length).toBeGreaterThan(0);
+    const water = waterSheets(e);
+    for (const p of e.pools!) {
+      const s = water.find((q) => q.x === p.x && q.z === p.z)!;
+      expect(s).toBeTruthy();
+      expect(s.y).toBe(p.level);
+      expect(s.r).toBeGreaterThanOrEqual(MIST.rMin);
+    }
+    for (const s of lowSheets(e)) for (const p of e.pools!) expect(Math.hypot(s.x - p.x, s.z - p.z)).toBeGreaterThanOrEqual(p.r + LOW.rMin);
+    // the family (v1) world has no tarns
+    const g1 = createGame({ seed: 42, worldV: 1 } as never);
+    g1.tick(0.25);
+    expect(mistEnv(g1.state)?.pools ?? []).toEqual([]);
   });
 });
