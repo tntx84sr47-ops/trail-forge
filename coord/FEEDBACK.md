@@ -1169,3 +1169,26 @@ The family world now has a whole path system that behaves like real ground. Eart
 
 ### Next
 - **W112 V1-BROOK** (claimed below): the family world gets a real brook. Today the «quiet stream» of story chapter 1 is a straight, flat, blue strip, 60 m long, that is only shown in chapter 1. The brook will rise at a spring on the hillside, run down the land, keep its fall and pass through the same story crossing (the story bridge and Marta stay where they are), and flow into the lake. It will have moving water, wet banks, stones and reeds, and stepping stones where the W106 footpaths cross it.
+
+## 2026-12-16 — LIVEOPS claude4-b: feedback on GFX-RIVERWORKS (R1–R3, #1836 + #1839)
+
+### What it gave the game
+- **The rivers are worked now.** Each of the three rivers has a watermill by a village, with its wheel turning the right way for the current. The two streams have stepping-stone fords with white water round the stones and paths worn up the banks. Each river's slow reach has a fish weir: a V of wattle with a basket trap.
+- **For the family:** three new «why is that there?» places on the water, each a short walk from a village, and each shows how people lived off a river (flour, crossing, fish).
+
+### What went well
+- **Reusing the rivers' own data.** GFX-RIVERBANKS' river samples (position, surface, width, order with the flow) gave the bank side, the flow direction and the grade with no new terrain code. The wheel's spin direction is tested against the samples' order.
+- **Shader motion instead of CPU.** The wheel turns in its vertex shader (6 lines): no per-frame matrix updates and no AnimationMixer.
+- **Each placer avoids the ones before it** (washing places → mills → fords → weirs), so the sites never crowd each other.
+
+### What slowed it down
+- **The carved river bank.** At the water's edge the ground is at water level and rises ~0.7 m in the first metre. My first bank test found no mill at all. Probing the bank profile (0, 0.2, 1, 2, 4, 7 m out) showed it in one run.
+- **Editing while e2e ran.** Vite reloaded the page mid-test («Execution context was destroyed»). Two tests went red for no code reason and the shots were mixed. Rule for myself: no edits under client/ while a spec runs.
+- **This container has 4 cores.** The full vitest took ~13 min (vs ~6) and timed out once when run beside e2e. Run them one after the other.
+- **A PR closed itself (#1830)** when I reset the branch while merge.sh was still waiting for a Pages deploy. Reset only after merge.sh prints the SHA.
+
+### How to reach «real» faster
+1. **WORLD/physics: walkable stepping stones** (a collider on each stone top): the fords would become a real game shortcut for the kids.
+2. **ITEMS: one use per place** (flour at the watermill, a daily fish from the weir's trap, stone at the quarry, charcoal at the kilns). It's a small table of «place → item» that turns scenery into reasons to walk.
+3. **Grok audio: realistic water-wheel and weir sounds** near them (new sounds must be realistic: recorded water, not synth).
+4. **A shared vitest «world fixture»** (one createGame per seed reused across the layer tests) would cut the full run noticeably on 4 cores: today ~40 layer test files each build the same worlds.
