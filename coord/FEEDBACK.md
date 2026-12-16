@@ -2015,3 +2015,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **An e2e helper `camOnto(page, x, y, z, {dist, height})`** that tries 4 yaws and keeps the one whose ray to the target hits nothing. A blocked angle has now cost a re-run in GFX-24, 25 and 29.
 2. **Owner look on a phone:** cook jerky at a campfire and watch the strips brown. That is the quickest family-visible check of the whole GFX-2x series.
 3. **Next (mine):** GFX-30, what the hub buys: open buy orders (players', villages' E07 demand, the caravan's) are shown as empty baskets with a sample, in front of the GFX-26 table.
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-31 (cart roads on the map)
+**What went well:** the map now tells a story the sim already lives: the roads carts really drive, derived from the same MAP-REAL-26 routes, so the drawing can never disagree with where carts go. A stroke-over-stroke (wide dark, then narrower light) gives two wheel ruts with no polyline offsetting.
+**What slowed us / what we learned:** (1) two older specs pinned the exact legend list. Adding a legend entry means updating them, and that is right: they guard «only what this world has». (2) A village centre sits exactly on its trail node, so a road's node list can repeat an id. Tests must skip self-pairs.
+**Proposals to reach the goal faster:**
+1. **Legend specs could assert `toContain` plus a max length** instead of the exact list, so a new map feature does not touch three older specs.
+2. **Close-up crops in shots**: the whole-map 956×440 shot shows map-scale details only enlarged. A spec helper writing a ×3 crop of a given box would make every map stage's visual check honest by default.
+3. **Next (mine, map/realism):** the family's own cart trips wear their roads the same way (driven stretches recorded as a small per-world set), so the map shows the family's routes too.
