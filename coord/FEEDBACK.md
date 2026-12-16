@@ -1128,3 +1128,12 @@ What cost time
 1. **A shared e2e helper `standAt(x, z, until)`** that holds the hero in place until a condition is met: several lanes write the same teleport-and-hope code.
 2. **Chain PRs by base branch.** W106 → W107 → W108 were each built on the previous branch while it waited in the merge queue, so no time was lost waiting for merges. The serial merge loop (one at a time, CI idle) kept main green.
 - **W109 V1-WAYFARER-TALK** (claimed below): on the family world, tap 💬 Talk next to a wayfarer. They say where they are going and how far it still is, where they come from, and the spring or bench they just rested at (the WQ4 A4 talk, v1 sights and the camp / lake ends named). A walking wayfarer looks round at you; a standing one turns to you.
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-19 (#1809, ×8 home step + repair rings)
+**What went well:** the close-up was already window-parametric, so ×8 was one divisor (`closeDiv`) plus turning 14 `zoom === 4` checks into `zoom >= 4`. The worn-piece rings and the «17 m ↘» card reuse MAP-REAL-18's pieces list, so the stage was ~80 lines of code and mostly tests.
+**What slowed us:** (1) the e2e looked for the worn wall by an exact HP of 20. It had healed to 25 by the time it ran, so tests must look for state ranges, never exact HP. (2) «Show the way» for adults is blocked: `walkTo` is child-only inside create-game (a hot file). One owner decision would unlock several map features. (3) My Tests run on main was cancelled by the next merge (concurrency). Watching «my» run gives a false alarm, so watch the newest main run that contains your commit.
+**Proposals to reach the goal faster:**
+1. **Owner/LEAD decision: an adult «walk there» from the map** (walkTo for adults behind a setting). The map then becomes a real tool for parents: go to a worn wall, a quest pin or a lair edge.
+2. **A shared `waitMainGreen(sha)` script** in tools/ that follows the newest main run containing the commit. Every lane hand-rolls this loop today.
+3. **ITEMS: a repair-cost line** in the map card (`repairCost(b)` from repair.ts). The map would then answer «can I fix it now?».
+4. **Next (mine):** the round HUD minimap shows the camp piece by piece when you are home, plus a «🔧 N» chip for worn pieces.
