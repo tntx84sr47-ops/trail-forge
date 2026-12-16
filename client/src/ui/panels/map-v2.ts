@@ -37,8 +37,8 @@ import { drawMapStraw, strawHits } from './map-straw'; // S-fbcf548 + W81
 import { drawLairCard, drawMapLairs, lairCardTap, lairTapTo } from '../../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS (+ MAP-LAIRS-2 tap, -3 card)
 import { onReliefReady, reliefCanvas, reliefCanvasV1, reliefCanvasWindow, RES, RES_ZOOM } from './map-relief'; // MAP-REAL (+ MAP-REAL-2 v1, -7 zoom)
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
-import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1)
-import { v1TreesVersion, v1WoodsSeenAt } from '../../render/world2/v1-countryside-env.ts'; // W125 V1-MAP-WOODS
+import { coarseWoods, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1; W126: v1 through v1MapWoodsAt)
+import { v1MapWoodsAt, v1TreesVersion } from '../../render/world2/v1-countryside-env.ts'; // W125 V1-MAP-WOODS
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
 import { chipTapAt } from '../minimap-relief'; // MAP-REAL-21
 import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuildingsStats, villageAtTap, villageCardText, villageStateKey, type BuildHit, type MapRepairDetail } from './map-buildings';
@@ -1373,7 +1373,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const c = v1Ctx.c;
     const key = `${ck}|${Math.round(vw.cx)}|${Math.round(vw.cz)}|${Math.round(vw.half)}`;
     const st1 = g.state;
-    const woods1 = coarseWoods((x, z) => v1WoodsSeenAt(st1, x, z) ?? v1WoodsCoverAt(st1.seed, (hx, hz) => g.heightAt(hx, hz), st1.camp, st1.lake, x, z), ((2 * vw.half) / RES) * 2); // MAP-REAL-9; W125: the woods that stand
+    const woods1 = coarseWoods(v1MapWoodsAt(st1, (hx, hz) => g.heightAt(hx, hz)), ((2 * vw.half) / RES) * 2); // MAP-REAL-9; W125/W126: the woods that stand
     return reliefCanvasV1(`${key}|t${v1TreesVersion()}`, (x, z) => g.heightAt(x, z), vw, c.waterLevel, { x: c.lake.x, z: c.lake.z, r: c.lakeRadius }, woods1);
   }
   function drawV1(g: Game): void {
@@ -1381,7 +1381,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
     const st = g.state;
     const cu = zoom >= 4 ? closeViewV1(g) : null; // MAP-REAL-17: the family map's close-up window
-    const key = `v1|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}|${st.childMode ? 1 : 0}${cu ? `|cu${cu.cx},${cu.cz},${cu.half}|b${villageStateKey(st.villages.flatMap((v) => v.buildings))}|pb${buildsKey(st.builds ?? [])}` : ''}`; // MAP-REAL-6: the scale bar moves above a child's goal button
+    const key = `v1|t${v1TreesVersion()}|${st.seed}|${st.mapId}|${side}|${dpr}|${getLocale()}|${st.villages.map((v) => v.id).join()}|${st.childMode ? 1 : 0}${cu ? `|cu${cu.cx},${cu.cz},${cu.half}|b${villageStateKey(st.villages.flatMap((v) => v.buildings))}|pb${buildsKey(st.builds ?? [])}` : ''}`; // MAP-REAL-6: the scale bar moves above a child's goal button W126: + the v1 trees version (the woods layer)
     if (key !== v1Key || !v1View) v1View = cu ?? kidV1View(g);
     const vw = v1View;
     canvas.dataset.close = cu ? `${cu.cx},${cu.cz},${cu.half}` : ''; // MAP-REAL-17 e2e
@@ -1398,7 +1398,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (key !== v1Key || (relief && !v1Relief)) {
       v1Relief = !!relief;
       base.width = base.height = Math.round(side * dpr);
-      drawKidV1Base(base.getContext('2d')!, g, vw, side, dpr, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp'), relief, !!cu, L('Ручей', 'Brook'));
+      drawKidV1Base(base.getContext('2d')!, g, vw, side, dpr, (id) => L(...(VILLAGE_NAME[id] ?? [id, id])), L('Лагерь', 'Camp'), relief, !!cu, L('Ручей', 'Brook'), L); // W126: + the woods layer
       const sbc = base.getContext('2d')!; // MAP-REAL-6: the same printed scale bar on the v1 map
       sbc.setTransform(dpr, 0, 0, dpr, 0, 0);
       drawScaleBar(sbc, side, side / (2 * vw.half), !!g.state.childMode);
