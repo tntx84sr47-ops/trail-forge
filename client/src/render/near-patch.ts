@@ -17,7 +17,7 @@ export function attachNearPatch(
   seg: number,
   mat: THREE.Material,
   hole: THREE.Vector4,
-  paint: (x: number, z: number, y: number, n: number, out: Float32Array, i: number) => void,
+  paint: (x: number, z: number, y: number, n: number, out: Float32Array, i: number, tintOut?: Float32Array) => void,
 ): THREE.Mesh {
   const g: CoarseGrid = { size, seg };
   const first = patchLayout(g, game.state.player.position.x, game.state.player.position.z);
@@ -46,10 +46,11 @@ export function attachNearPatch(
         const wx = p.x0 + i * p.cell;
         const wz = p.z0 + j * p.cell;
         pos.setXYZ(k, wx, hs[k]!, wz);
-        paint(wx, wz, hs[k]!, game.heightAt(wx + 1.5, wz) - game.heightAt(wx - 1.5, wz), splat, k);
+        paint(wx, wz, hs[k]!, game.heightAt(wx + 1.5, wz) - game.heightAt(wx - 1.5, wz), splat, k, tint); // W120: the meadow tint too
       }
     pos.needsUpdate = true;
     (geo.attributes.splat as THREE.BufferAttribute).needsUpdate = true;
+    (geo.attributes.tint as THREE.BufferAttribute).needsUpdate = true;
     geo.computeVertexNormals();
     geo.computeBoundingBox();
     geo.computeBoundingSphere();

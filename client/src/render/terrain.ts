@@ -22,6 +22,7 @@ import { v1PathField } from './world2/v1-paths-field'; // W106 V1-FOOTPATHS
 import { PATH_FIELD } from './world2/v1-paths-bake'; // W115 the brook bed's edge
 import { applyWetMeadow } from './world2/v1-brook-valley'; // W116
 import { SPLAT_EDGE, splatBandNoise } from './world2/splat-edge'; // W117
+import { bakeLie, meadowTint, V1_LIE } from '@shared/world/v1-meadow-lie.ts'; // W120 MEADOW-MACRO
 import { desireTexture } from './world2/desire-lines'; // W110 DESIRE-LINES
 import { DESIRE } from '@shared/world/desire-lines.ts';
 import { applyTrodden } from './world2/trodden'; // W111 TRODDEN-GROUND
@@ -29,6 +30,8 @@ import { createBrooks } from './world2/v1-brook'; // W112 V1-BROOK
 
 const SIZE = 1600;
 const SIZE_V2 = 2200;
+/** W120: ?meadow=0 turns the v1 meadow macro tint and aerial perspective off (before/after shots). */
+const meadowMacroOn = (): boolean => !/[?&]meadow=0/.test(globalThis.location?.search ?? '');
 const PATHS = 6;
 
 function loadRepeat(url: string, rep = 48): THREE.Texture {
@@ -64,7 +67,10 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
   const tints = new Float32Array(pos.count * 3).fill(1);
   if (w2 && !graded) paintWorld2(game, w2, pos, seg, colors, tints);
   /** v1 splat weights at (x, z) with ground y and the 3 m height difference n across x (W17: shared with the near patch). */
-  const paintV1 = (x: number, z: number, y: number, n: number, out: Float32Array, i: number): void => {
+  // W120 MEADOW-MACRO: the lie of the land (hollows lush, crests and sunny slopes dry) + field patches tint the v1 grass
+  const lie = !v2 && meadowMacroOn() ? bakeLie((x, z) => game.heightAt(x, z), game.state.seed, game.state.mapId) : null;
+  const paintV1 = (x: number, z: number, y: number, n: number, out: Float32Array, i: number, tintOut?: Float32Array): void => {
+    if (lie && tintOut) meadowTint(lie, x, z, tintOut, i);
     const slope = Math.min(1, Math.abs(n) * 0.18);
     const lakeD = Math.hypot(x - lake.x, z - lake.z);
     // Grass-first meadow; sand only on lake shore / beach fringe (not whole map).
@@ -107,7 +113,12 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
     const z = pos.getZ(i);
     const y = game.heightAt(x, z);
     pos.setY(i, y);
-    paintV1(x, z, y, game.heightAt(x + 1.5, z) - game.heightAt(x - 1.5, z), colors, i);
+    paintV1(x, z, y, game.heightAt(x + 1.5, z) - game.heightAt(x - 1.5, z), colors, i, tints);
+  }
+  if (lie) { // W120 QA: the spread of the grass tint (red channel: lush < 1 < dry)
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < pos.count; i++) { lo = Math.min(lo, tints[i * 3]!); hi = Math.max(hi, tints[i * 3]!); }
+    (globalThis as unknown as { __tfMeadow?: unknown }).__tfMeadow = { on: true, redMin: lo, redMax: hi, verts: pos.count };
   }
   // Custom splat weights — NOT vertexColors (Three would multiply albedo by weights and crush brightness).
   if (!graded) {
@@ -226,6 +237,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         `#include <common>
         #define TF_PATHS ${PATHS}
         ${groundTex ? '#define TF_W2 1' : ''}
+        ${!w2 && meadowMacroOn() ? `#define TF_V1AIR 1\n        const vec3 TF_AIR = vec3(${V1_LIE.airBlue.join(', ')});\n` : ''}
         ${!w2 ? `#define TF_WEAR 1\n        uniform sampler2D uWearTex;\n        uniform vec4 uWearRect;` : ''}
         ${pathField ? `#define TF_V1P 1\n        uniform sampler2D uPathTex;\n        uniform vec4 uPathRect;\n        float tfPathD(vec2 p) { return texture2D(uPathTex, (p - uPathRect.xy) * uPathRect.zw).r * ${pathField.span.toFixed(3)} - ${pathField.lo.toFixed(3)}; }` : ''}
         ${pathField?.valley ? `#define TF_V1V 1\n        uniform sampler2D uValleyTex;\n        uniform vec4 uValleyRect;` : ''}
@@ -432,6 +444,14 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         float lumC = tfLum(col);
         col = mix(col, mix(vec3(lumC), col, 0.8), far * 0.7);
         col = mix(col, fogColor * 0.85, smoothstep(220.0, 800.0, vFogDepth) * 0.35);
+        #ifdef TF_V1AIR
+        // W120: aerial perspective — the far meadow keeps its brightness but takes the blue-grey hue of the air (the
+        // same haze as the W119 hill bands), so the land meets the hills instead of standing out bright lime
+        float air = smoothstep(${V1_LIE.airNear.toFixed(1)}, ${V1_LIE.airFar.toFixed(1)}, vFogDepth) * ${V1_LIE.airK.toFixed(2)};
+        vec3 airC = mix(fogColor, TF_AIR, 0.5);
+        airC *= tfLum(col) / max(tfLum(airC), 1e-3);
+        col = mix(col, airC, air);
+        #endif
         float lumF = tfLum(col);
         if (lumF < 0.006) col = vec3(0.42, 0.55, 0.28);
         vec4 diffuseColor0 = vec4(col, opacity);
