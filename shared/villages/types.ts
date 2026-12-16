@@ -119,6 +119,8 @@ export interface CaravanState {
   progress: number;
   members: string[];
   horse: boolean;
+  /** WORLD MAP-REAL-26: index of the trail waypoint the cart drives to (v2; the road itself is derived from the ids). */
+  leg?: number;
 }
 
 export interface RaidState {

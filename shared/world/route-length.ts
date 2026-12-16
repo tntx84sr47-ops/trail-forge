@@ -92,3 +92,51 @@ export function villageRouteLength(from: string, to: string): number | null {
   if (!a || !b) return null;
   return routeLength({ x: a.centre[0], z: a.centre[1] }, { x: b.centre[0], z: b.centre[1] });
 }
+
+/** MAP-REAL-26: the trail-graph nodes of the shortest path s → t (story-gated edges only when nothing else connects). */
+function pathNodes(G: Graph, s: number, t: number, gates: boolean): number[] | null {
+  const n = G.ids.length;
+  const dist = new Float64Array(n).fill(Infinity);
+  const prev = new Int32Array(n).fill(-1);
+  const done = new Uint8Array(n);
+  dist[s] = 0;
+  for (;;) {
+    let u = -1;
+    let bd = Infinity;
+    for (let i = 0; i < n; i++) if (!done[i] && dist[i]! < bd) [u, bd] = [i, dist[i]!];
+    if (u < 0) return null;
+    if (u === t) break;
+    done[u] = 1;
+    for (const e of G.adj[u]!) {
+      if (e.gate && !gates) continue;
+      const nd = bd + e.len;
+      if (nd < dist[e.to]!) { dist[e.to] = nd; prev[e.to] = u; }
+    }
+  }
+  const out: number[] = [];
+  for (let v = t; v >= 0; v = prev[v]!) out.unshift(v);
+  return out[0] === s ? out : null;
+}
+
+/**
+ * MAP-REAL-26: the road from `a` to `b` as points over the v2 trail graph — start, the trail nodes, end — for carts that
+ * keep to the trails. Null when the graph is no use here: unconnected, the start or end far from any trail (another map,
+ * e.g. a world whose villages the shipped graph does not cover), or the road over 3× the straight line.
+ */
+export function routePath(a: P2, b: P2, maxLeg = 160): P2[] | null {
+  const G = g();
+  if (!G.ids.length) return null;
+  const na = nearest(G, a);
+  const nb = nearest(G, b);
+  const legA = Math.hypot(G.xs[na]! - a.x, G.zs[na]! - a.z);
+  const legB = Math.hypot(G.xs[nb]! - b.x, G.zs[nb]! - b.z);
+  if (legA > maxLeg || legB > maxLeg) return null;
+  const direct = Math.hypot(b.x - a.x, b.z - a.z);
+  if (na === nb) return [{ x: a.x, z: a.z }, { x: b.x, z: b.z }];
+  const nodes = pathNodes(G, na, nb, false) ?? pathNodes(G, na, nb, true);
+  if (!nodes) return null;
+  const pts: P2[] = [{ x: a.x, z: a.z }, ...nodes.map((i) => ({ x: G.xs[i]!, z: G.zs[i]! })), { x: b.x, z: b.z }];
+  let len = 0;
+  for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z);
+  return len > Math.max(3 * direct, direct + 200) ? null : pts;
+}
