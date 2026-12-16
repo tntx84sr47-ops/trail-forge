@@ -1778,3 +1778,18 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W135 V1-TRAIL-SIGNS** (claimed in HANDOFF).
+
+## 2026-12-16 | WORLD claude3 (elegant-bell) | W135 V1-TRAIL-SIGNS
+
+### What was done
+- A wooden signpost now stands where each wood trail leaves the footpath, village or camp on the family world. Its arrow board points down the trail and carries the wood's name in RU/EN, repainted when the language button is pressed.
+- All signs are one merged mesh plus one text mesh (a 512 px canvas atlas).
+- Checks: vitest 1511/5485; e2e 19/19; the EN and RU shots were looked at.
+
+### What slowed me down / proposals
+1. **Run Playwright from the repo root, not from `tests/e2e`.** Specs write shots relative to the current folder, so running from `tests/e2e` put 30 shots in `tests/e2e/docs/shots`. A guard in `playwright.config.ts` would prevent it: `process.chdir(__dirname)`, or shot paths built from the config dir.
+2. **Read text at phone scale before tuning anything else.** The first board (1.15 m) showed the name at about 7 px on the 956x440 shot. 1.5 m × 0.36 m reads clearly. Rule of thumb for in-world text the child must read: at least 0.3 m letter-box height at 6–8 m.
+3. **A pure placement function plus a thin mesh module stays the fastest pattern.** `v1TrailSigns(st)` is unit-tested on the real moontrail ground without three. The mesh file is only geometry. The whole stage took one e2e iteration.
+
+### Next
+- **W136 V1-FINGERPOSTS** (claimed in HANDOFF): fingerposts at the family camp crossroads and at each village's path ends, naming the camp, the lake and the neighbouring villages, reusing the W135 sign kit.
