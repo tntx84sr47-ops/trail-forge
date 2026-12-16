@@ -3,6 +3,7 @@ import type { Game } from '@shared/index.ts';
 import type { World2Model } from '@shared/world/index.ts';
 import type { TerrainDelta } from '@shared/world/terrain-delta.ts';
 import { buildGraded, GRADED_BANDS, gradedIndex, SampleCache, snapCentre, snapOf, type GradedMesh, type Tier } from './terrain-graded';
+import { V1_LIE, bakeLie, meadowOn } from '@shared/world/v1-meadow-lie.ts'; // W121
 
 /**
  * T-36 W6 — the v2 terrain as one graded mesh that follows the camera (./terrain-graded.ts).
@@ -53,7 +54,9 @@ export function createGradedTerrainGeometry(
   const bands = GRADED_BANDS[quality];
   const snap = snapOf(bands);
   const t0 = performance.now();
-  const sampler = { heightAt: game.heightAt, regionAt: (x: number, z: number) => w2.regionAt(x, z), waterLevel: game.waterLevel, lake: game.state.lake, riverAt: (x: number, z: number) => w2.riverAt(x, z) };
+  const meadow = meadowOn(globalThis.location?.search ?? ''); // W121 V2-MEADOW-MACRO
+  const lie = meadow ? bakeLie((x, z) => game.heightAt(x, z), game.state.seed, game.state.mapId, half, V1_LIE.texelV2) : null;
+  const sampler = { heightAt: game.heightAt, regionAt: (x: number, z: number) => w2.regionAt(x, z), waterLevel: game.waterLevel, lake: game.state.lake, riverAt: (x: number, z: number) => w2.riverAt(x, z), lie };
   const pp = game.state.player.position;
   let cx = snapCentre(pp.x, bands);
   let cz = snapCentre(pp.z, bands);
@@ -75,11 +78,16 @@ export function createGradedTerrainGeometry(
   geo.computeBoundingSphere();
   Object.assign(terrainLodStats, { tier: quality, verts: n * n, cx, cz, builds: 1, loadMs: Math.round(performance.now() - t0), maxApplyMs: 0, pending: false, morphing: false });
   (globalThis as unknown as { __tfTerrain?: typeof terrainLodStats }).__tfTerrain = terrainLodStats;
+  if (lie) { // W121 QA: the spread of the macro-tinted grass (red channel) on the first grid
+    let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < first.tint.length; i += 3) { lo = Math.min(lo, first.tint[i]!); hi = Math.max(hi, first.tint[i]!); }
+    (globalThis as unknown as { __tfMeadow?: unknown }).__tfMeadow = { on: true, v2: true, redMin: lo, redMax: hi, verts: first.tint.length / 3 };
+  }
 
   let worker: Worker | null = null;
   try {
     worker = new Worker(new URL('./terrain-worker.ts', import.meta.url), { type: 'module' });
-    worker.postMessage({ type: 'init', seed: game.state.seed, mapId: game.state.mapId, tier: quality, half, last: { ...first, nor: undefined, uv: undefined, splat: undefined, tint: undefined } });
+    worker.postMessage({ type: 'init', seed: game.state.seed, mapId: game.state.mapId, tier: quality, half, last: { ...first, nor: undefined, uv: undefined, splat: undefined, tint: undefined }, meadow });
     terrainLodStats.worker = true;
   } catch {
     worker = null; // no worker: the first grid stays (it still covers the whole world, coarser far from the start)

@@ -9,6 +9,7 @@ import type { HeightContext } from '@shared/terrain.ts';
 import { createLiveTerrain, tileRect } from '@shared/world/terrain-live.ts';
 import type { TerrainDelta } from '@shared/world/terrain-delta.ts';
 import { buildGraded, GRADED_BANDS, morphFrom, SampleCache, type GradedMesh, type Sampler, type Tier } from './terrain-graded';
+import type { LieField } from '@shared/world/v1-meadow-lie.ts'; // W121
 
 export interface GradedBuilder {
   build(cx: number, cz: number): { mesh: GradedMesh; from: Float32Array | null; hits: number; misses: number };
@@ -17,10 +18,10 @@ export interface GradedBuilder {
   centre(): { cx: number; cz: number } | null;
 }
 
-export function createGradedBuilder(base: HeightContext, tier: Tier, half: number, last: GradedMesh | null = null, delta: TerrainDelta | null = null): GradedBuilder {
+export function createGradedBuilder(base: HeightContext, tier: Tier, half: number, last: GradedMesh | null = null, delta: TerrainDelta | null = null, lie: LieField | null = null): GradedBuilder {
   const live = createLiveTerrain(base, delta);
   // heightAt goes through live.ctx on every call, so an applied delta is seen without rebuilding the sampler
-  const sampler: Sampler = { heightAt: (x, z) => live.ctx.heightAt(x, z), regionAt: (x, z) => base.world2!.regionAt(x, z), waterLevel: base.waterLevel, lake: base.lake, riverAt: (x, z) => base.world2!.riverAt(x, z) };
+  const sampler: Sampler = { heightAt: (x, z) => live.ctx.heightAt(x, z), regionAt: (x, z) => base.world2!.regionAt(x, z), waterLevel: base.waterLevel, lake: base.lake, riverAt: (x, z) => base.world2!.riverAt(x, z), lie };
   const cache = new SampleCache(sampler);
   let prev = last;
   return {

@@ -13,6 +13,8 @@
 export const V1_LIE = {
   /** Grid spacing (m) and half extent (m) of the baked field (the v1 ground mesh is 1600 m square). */
   texelM: 8,
+  /** W121: v2 bakes its ±1100 m square on a coarser grid (half the samples: ~0.15 s once at load). */
+  texelV2: 12,
   half: 800,
   /** Box blur radius (texels), applied twice (~ a 30 m Gaussian): the «surroundings» of a point. */
   blurR: 3,
@@ -46,6 +48,9 @@ export const V1_LIE = {
   airBlue: [0.36, 0.5, 0.72],
 } as const;
 
+/** `?meadow=0` turns the macro tint and the aerial perspective off (before / after shots). */
+export const meadowOn = (search: string): boolean => !/[?&]meadow=0/.test(search);
+
 export interface LieField { lie: Float32Array; sun: Float32Array; n: number; min: number; texelM: number; seed: number }
 
 const memo = new Map<string, LieField>();
@@ -71,11 +76,13 @@ function blur(src: Float32Array, n: number, r: number): Float32Array {
 }
 
 /** The lie field of a v1 world (memoised per seed / map: the ground of a family world does not change shape). */
-export function bakeLie(heightAt: (x: number, z: number) => number, seed: number, mapId = ''): LieField {
-  const key = `${seed}|${mapId}`;
+export function bakeLie(heightAt: (x: number, z: number) => number, seed: number, mapId = '', halfM: number = V1_LIE.half, texel: number = V1_LIE.texelM): LieField {
+  const key = `${seed}|${mapId}|${halfM}|${texel}`;
   const hit = memo.get(key);
   if (hit) return hit;
-  const { texelM, half, blurR, lieM, sunSlope, sunDir } = V1_LIE;
+  const { blurR, lieM, sunSlope, sunDir } = V1_LIE;
+  const texelM = texel;
+  const half = halfM; // W121: v2 bakes its whole ±1100 m square
   const n = Math.round((2 * half) / texelM) + 1;
   const min = -half;
   const h = new Float32Array(n * n);
@@ -152,3 +159,18 @@ export function meadowTint(f: LieField, x: number, z: number, out: Float32Array,
   out[i * 3 + 1] = t[1]!;
   out[i * 3 + 2] = t[2]!;
 }
+
+/**
+ * W121 V2-MEADOW-MACRO: the same macro tint on a v2 region tint (r, g, b): scaled by how grassy the spot is (rock and
+ * sand regions — the Ridge, the lighthouse dunes — keep their own colour). Writes into out[o .. o+2].
+ */
+export function macroOnRegion(f: LieField, x: number, z: number, rock: number, sand: number, out: Float32Array, o: number): void {
+  const k = Math.max(0, Math.min(1, 1 - (rock + sand) * 1.6));
+  if (k <= 0) return;
+  const m = scratch;
+  meadowTint(f, x, z, m, 0);
+  out[o] = out[o]! * (1 + (m[0]! - 1) * k);
+  out[o + 1] = out[o + 1]! * (1 + (m[1]! - 1) * k);
+  out[o + 2] = out[o + 2]! * (1 + (m[2]! - 1) * k);
+}
+const scratch = new Float32Array(3);
