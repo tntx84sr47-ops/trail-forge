@@ -13,6 +13,8 @@ import { bankClear, pathEdgeDist, treeInBrook, type BankWorld } from '@shared/wo
 import { v1Paths } from '@shared/world/v1-paths.ts';
 import type { FloorEnv } from '../woodfloor-model.ts';
 import type { WildEnv } from '../wildsigns-model.ts';
+import { TreeIndex } from '../windthrow-model.ts';
+import { inKeepout, v1Keepout } from '../v1-keepout.ts';
 
 export const V1_COUNTRY = {
   /** Half side of the v1 play square kept for scenery (m; the ground mesh is ±800). */
@@ -29,7 +31,7 @@ export const V1_COUNTRY = {
  * most 600 trees), so the field alone does not say a tree stands here: a «dense» spot can be an empty glade. The forest
  * notes each tree it places (one WORLD hook line there), and the floor follows the real canopy.
  */
-const trees = { key: '', grid: new Map<number, number[]>(), n: 0, builds: 0 };
+const trees = { key: '', grid: new Map<number, number[]>(), n: 0, builds: 0, colliders: null as TreeIndex | null };
 const cellKey = (i: number, j: number): number => (i + 4096) * 8192 + (j + 4096);
 
 /** glb-forest: a new forest is being placed for this world (forget the old one). */
@@ -37,8 +39,28 @@ export function resetV1Trees(st: { seed: number; mapId: string; worldV?: 1 | 2 }
   trees.key = `${st.seed}|${st.mapId}`;
   trees.grid.clear();
   trees.n = 0;
+  trees.colliders = null;
   trees.builds++;
 }
+
+/**
+ * glb-forest: the v1 forest's tree colliders are built (every placed tree, shrub and rock, as the LIVEOPS layers read
+ * them). Their index lets the v1 floor and wild signs keep off the LIVEOPS sites and ponds (v1-keepout.ts) placed from
+ * the very same points. Structural type: no three.js here.
+ */
+export function noteV1Colliders(m: { count: number; instanceMatrix: { array: ArrayLike<number> } }): void {
+  const e = m.instanceMatrix.array, pts: { x: number; z: number }[] = [];
+  for (let i = 0; i < m.count; i++) pts.push({ x: e[i * 16 + 12]!, z: e[i * 16 + 14]! });
+  trees.colliders = new TreeIndex(pts);
+  trees.builds++;
+}
+
+/** For specs (window.__tfV1Country): the keep-out circles the v1 floor and wild signs honour now. */
+export const v1CountryQa = {
+  colliders: () => trees.colliders?.size ?? 0,
+  keepout: (st: GameState) => (trees.colliders ? v1Keepout(st, trees.colliders) : []),
+};
+if (typeof window !== 'undefined') (window as unknown as { __tfV1Country?: unknown }).__tfV1Country = v1CountryQa;
 
 /** glb-forest: a v1 tree (not a bush) stands at (x, z). */
 export function noteV1Tree(x: number, z: number): void {
@@ -81,7 +103,7 @@ const memo = new Map<string, V1Ground>();
 /** The shared v1 ground rules of a world (cached per seed / map / villages / builds). */
 export function v1Ground(st: GameState): V1Ground {
   const builds = [...(st.builds ?? []), ...(st.farms ?? [])];
-  const key = `${st.seed}|${st.mapId}|${st.villages.map((v) => v.id).join()}|${builds.length}`;
+  const key = `${st.seed}|${st.mapId}|${st.villages.map((v) => v.id).join()}|${builds.length}|${trees.builds}`;
   const hit = memo.get(key);
   if (hit) return hit;
   const c = createHeightContext(st.seed, st.mapId, 1);
@@ -90,7 +112,10 @@ export function v1Ground(st: GameState): V1Ground {
   const brooks = v1BrooksOf(st);
   const half = V1_COUNTRY.half;
   const g: V1Ground = {
-    ok: (x, z) => Math.abs(x) < half && Math.abs(z) < half && bankClear(w, brooks, x, z, c.heightAt, c.waterLevel) && !treeInBrook(brooks, x, z),
+    ok: (x, z) =>
+      Math.abs(x) < half && Math.abs(z) < half && bankClear(w, brooks, x, z, c.heightAt, c.waterLevel) && !treeInBrook(brooks, x, z) &&
+      // W123: off the LIVEOPS sites (hearths, folds, bee yards, ruins…) and ponds on v1, once the forest is placed
+      !(trees.colliders && inKeepout(v1Keepout(st, trees.colliders), x, z)),
     // under the real canopy, and a little more where the MAP-REAL-9 woods field is dense (a wood's floor, not a lone tree's)
     density: (x, z) => v1CanopyAt(x, z) * (0.75 + 0.25 * v1WoodsDensity(st.seed, x, z)),
     // the v1 woods are mostly broadleaf (the v2 «forest» region is pine country: needles and cones), so a v1 wood is «wild»
