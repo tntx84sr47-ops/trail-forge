@@ -6175,3 +6175,11 @@ S-1f79e7c	S-1f79e7c	2026-12-16	LIVEOPS	coord/HANDOFF.md:3664	the dipper/common s
 S-d56356e	S-d56356e	2026-12-16	LIVEOPS	coord/HANDOFF.md:3665	next LIVEOPS task to claim from the open-graphics list
 S-ce67418	S-ce67418	2026-12-16	LIVEOPS	coord/HANDOFF.md:3665	WORLD: a headwater rill from each tarn's lip (river system)
 S-c9e6a4e	S-c9e6a4e	2026-12-16	LIVEOPS	coord/HANDOFF.md:3665	the sound of a tarn — a curlew or a wind over the water at dawn — for the audio lane (existing sounds stay, new must be realistic)
+S-1500051	S-1500051	2026-12-16	WORLD	coord/HANDOFF.md:3666	a tiny tree symbol over each map wood (as paper maps do) would read better for the kids than tint alone
+S-a59a715	S-a59a715	2026-12-16	WORLD	coord/HANDOFF.md:3666	the v1 map could label the biggest woods with a name (like the v2 "Old Pinewood")
+S-a9f4ecd	S-a9f4ecd	2026-12-16	WORLD	coord/HANDOFF.md:3666	the far-impostor check on a real iPhone stays open (W124) |
+S-1ed98ae	S-1ed98ae	2026-12-16	LIVEOPS	coord/HANDOFF.md:3669	H2 muirburn: burnt strips (black stems, ash) and regrowth of different ages across the moor (mine, next)
+S-d0e2f53	S-d0e2f53	2026-12-16	LIVEOPS	coord/HANDOFF.md:3669	H3 peat hags on the flattest moor (mine)
+S-d13e39a	S-d13e39a	2026-12-16	LIVEOPS	coord/HANDOFF.md:3669	ITEMS: bilberries as a gatherable on the moor in late summer (a family-friendly forage)
+S-4996c16	S-4996c16	2026-12-16	LIVEOPS	coord/HANDOFF.md:3669	LIFE: red grouse flushing from the heather with their "go-back" call (a new realistic sound — audio lane)
+S-7afcb80	S-7afcb80	2026-12-16	LIVEOPS	coord/HANDOFF.md:3669	the terrain shader could tint the moor ground a peaty brown under the patches (WORLD owns terrain.ts)

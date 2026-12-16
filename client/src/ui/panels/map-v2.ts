@@ -38,6 +38,7 @@ import { drawLairCard, drawMapLairs, lairCardTap, lairTapTo } from '../../combat
 import { onReliefReady, reliefCanvas, reliefCanvasV1, reliefCanvasWindow, RES, RES_ZOOM } from './map-relief'; // MAP-REAL (+ MAP-REAL-2 v1, -7 zoom)
 import { treeCtx } from '@shared/world/region-trees.ts'; // MAP-REAL-5
 import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woods.ts'; // MAP-REAL-5 (+9 v1)
+import { v1TreesVersion, v1WoodsSeenAt } from '../../render/world2/v1-countryside-env.ts'; // W125 V1-MAP-WOODS
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
 import { chipTapAt } from '../minimap-relief'; // MAP-REAL-21
 import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuildingsStats, villageAtTap, villageCardText, villageStateKey, type BuildHit, type MapRepairDetail } from './map-buildings';
@@ -1371,8 +1372,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const c = v1Ctx.c;
     const key = `${ck}|${Math.round(vw.cx)}|${Math.round(vw.cz)}|${Math.round(vw.half)}`;
     const st1 = g.state;
-    const woods1 = coarseWoods((x, z) => v1WoodsCoverAt(st1.seed, (hx, hz) => g.heightAt(hx, hz), st1.camp, st1.lake, x, z), ((2 * vw.half) / RES) * 2); // MAP-REAL-9
-    return reliefCanvasV1(key, (x, z) => g.heightAt(x, z), vw, c.waterLevel, { x: c.lake.x, z: c.lake.z, r: c.lakeRadius }, woods1);
+    const woods1 = coarseWoods((x, z) => v1WoodsSeenAt(st1, x, z) ?? v1WoodsCoverAt(st1.seed, (hx, hz) => g.heightAt(hx, hz), st1.camp, st1.lake, x, z), ((2 * vw.half) / RES) * 2); // MAP-REAL-9; W125: the woods that stand
+    return reliefCanvasV1(`${key}|t${v1TreesVersion()}`, (x, z) => g.heightAt(x, z), vw, c.waterLevel, { x: c.lake.x, z: c.lake.z, r: c.lakeRadius }, woods1);
   }
   function drawV1(g: Game): void {
     const dpr = Math.min(2, window.devicePixelRatio || 1) * (zoom === 2 ? 2 : 1); // W40: zoomed = drawn at 2× resolution (crisp text); MAP-REAL-17: the close-up is true scale

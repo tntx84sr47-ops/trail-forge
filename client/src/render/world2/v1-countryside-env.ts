@@ -24,6 +24,9 @@ export const V1_COUNTRY = {
   /** The canopy of one tree: a Gaussian of this radius (m) round its trunk, and the spatial grid cell (m). */
   canopyR: 5.5,
   gridM: 12,
+  /** W125: the family map's woods: the planted trees within mapR m, a full wood at mapFull. */
+  mapR: 22,
+  mapFull: 6,
 } as const;
 
 /**
@@ -72,6 +75,27 @@ export function noteV1Tree(x: number, z: number): void {
   if (!c) trees.grid.set(k, (c = []));
   c.push(x, z);
   trees.n++;
+}
+
+/**
+ * W125: how wooded (x, z) looks from above on the family map: the planted trees within V1_COUNTRY.mapR m, a wood at
+ * mapFull. A lone tree is not a wood (0). null = the forest is not placed yet (the map then shows the woods field).
+ */
+let seenFlag: boolean | null = null;
+/** `?seenwoods=0` = the map shows the woods field as before (shots). */
+const seenOn = (): boolean => (seenFlag ??= typeof location === 'undefined' || new URLSearchParams(location.search).get('seenwoods') !== '0');
+
+export function v1WoodsSeenAt(st: { seed: number; mapId: string }, x: number, z: number): number | null {
+  if (!trees.n || trees.key !== `${st.seed}|${st.mapId}` || !seenOn()) return null;
+  const g = V1_COUNTRY.gridM, R = V1_COUNTRY.mapR, r2 = R * R;
+  const n0 = Math.ceil(R / g), i0 = Math.floor(x / g), j0 = Math.floor(z / g);
+  let n = 0;
+  for (let i = i0 - n0; i <= i0 + n0; i++) for (let j = j0 - n0; j <= j0 + n0; j++) {
+    const c = trees.grid.get(cellKey(i, j));
+    if (!c) continue;
+    for (let q = 0; q < c.length; q += 2) if ((c[q]! - x) ** 2 + (c[q + 1]! - z) ** 2 < r2) n++;
+  }
+  return Math.max(0, Math.min(1, (n - 1) / (V1_COUNTRY.mapFull - 1)));
 }
 
 /** Changes whenever the noted forest changes (for the woodfloor cache key). */
