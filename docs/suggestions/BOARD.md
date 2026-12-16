@@ -2,7 +2,7 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6157** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **6162** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4714** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 87
 - next (P0) 0 · open 4292 · claimed 1 · done 363 · rejected 32 · dup 2
@@ -70,12 +70,12 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 ### WORLD (14)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-d2ad52d | P1 | 9 | WORLD | open | 4 | 2026-12-16 | a kid 'evening sky' card: how many bats can you count |
 | S-63454ee | P1 | 9 | WORLD | open | 4 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
 | S-a9324c6 | P1 | 9 | WORLD | open | 4 | 2026-12-15 | a «follow the trail» quest step for the child |
 | S-3028fcd | P1 | 8 | WORLD | open | 3 | 2026-12-16 | tap the 🔧 chip → open the map at ×8 on the worn piece _(maybe done: 1ac51cc49)_ |
 | S-6dd6f20 | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a quest «the stone that hums» for the 9-year-old: touch the circle's entrance stone at dusk → a soft chime and a star-map clue |
 | S-bc69497 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | eyeshine on the night minimap as 'something watches' dots for kid mode |
-| S-d2ad52d | P1 | 8 | WORLD | open | 3 | 2026-12-16 | a kid 'evening sky' card: how many bats can you count |
 | S-d97d43e | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a tap on the brook on the big map could tell kids where to cross |
 | S-da9bfe9 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | kid-map prints could fade with age like the 3D marks |
 | S-6d6d767 | P1 | 8 | WORLD | open | 1 | 2026-12-15 | the mill as a tap target on the child map (walk there) |
