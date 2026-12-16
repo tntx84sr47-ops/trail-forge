@@ -4,18 +4,21 @@
  * (each face reads left to right from its own side). All signs are two meshes: the wood (vertex colours) and the names
  * (one canvas atlas, a row per sign). The atlas repaints itself when the player switches RU/EN (checked as it draws).
  * None with ?woodtrails=0 or no named wood. QA: window.__tfTrailSigns { signs, names, locale, paints }.
+ * W136: the same two meshes also carry the footpath fingerposts (v1-fingerposts.ts): a post with one or more arms
+ * stacked down it, each arm its own atlas row («Lakeside 120 m»). QA: __tfTrailSigns.posts / .arms / .texts / .postAt.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { Game } from '@shared/index.ts';
 import { getLocale } from '../../i18n/index.ts';
-import { v1TrailSigns, type V1TrailSign } from './v1-woodland.ts';
+import { v1TrailSigns } from './v1-woodland.ts';
+import { armText, v1Fingerposts } from './v1-fingerposts.ts'; // W136
 
 /** For specs (window.__tfTrailSigns). */
-export const trailSignsQa = { signs: 0, names: [] as string[], locale: '', paints: 0, at: [] as { id: string; x: number; z: number; y: number }[] };
+export const trailSignsQa = { signs: 0, names: [] as string[], locale: '', paints: 0, at: [] as { id: string; x: number; z: number; y: number }[], posts: 0, arms: 0, texts: [] as string[], postAt: [] as { id: string; x: number; z: number; y: number; dirs: { x: number; z: number }[] }[] };
 if (typeof window !== 'undefined') (window as unknown as { __tfTrailSigns?: unknown }).__tfTrailSigns = trailSignsQa;
 
-const POST_H = 1.7, BOARD_Y = 1.48, BOARD_L = 1.5, BOARD_H = 0.36, BOARD_T = 0.05, ROW_PX = 64, ATLAS_W = 512;
+const POST_H = 1.7, BOARD_Y = 1.48, ARM_GAP = 0.44, BOARD_L = 1.5, BOARD_H = 0.36, BOARD_T = 0.05, ROW_PX = 64, ATLAS_W = 512;
 
 function tint(g: THREE.BufferGeometry, hex: string): THREE.BufferGeometry {
   const c = new THREE.Color(hex), n = g.attributes.position!.count, a = new Float32Array(n * 3);
@@ -25,8 +28,12 @@ function tint(g: THREE.BufferGeometry, hex: string): THREE.BufferGeometry {
   return g.index ? g.toNonIndexed() : g;
 }
 
-/** The atlas: one row per sign, the name in the current language on a weathered board colour. */
-function paintAtlas(ctx: CanvasRenderingContext2D, signs: readonly V1TrailSign[], ru: boolean): void {
+/** W136: a post (a trail sign or a fingerpost) and its arms, top first; each arm's text by language. */
+interface Arm { text: (ru: boolean) => string; dir: { x: number; z: number } }
+interface Post { id: string; x: number; z: number; arms: Arm[] }
+
+/** The atlas: one row per arm, its text in the current language on a weathered board colour. */
+function paintAtlas(ctx: CanvasRenderingContext2D, signs: readonly Arm[], ru: boolean): void {
   const H = ctx.canvas.height;
   ctx.fillStyle = '#b89366';
   ctx.fillRect(0, 0, ATLAS_W, H);
@@ -37,7 +44,7 @@ function paintAtlas(ctx: CanvasRenderingContext2D, signs: readonly V1TrailSign[]
       ctx.fillStyle = `rgba(90,62,34,${0.08 + 0.05 * ((k * 7 + i) % 3)})`;
       ctx.fillRect(0, y0 + 6 + k * 9 + ((k * 13 + i * 5) % 5), ATLAS_W, 2);
     }
-    const text = ru ? s.name[0] : s.name[1];
+    const text = s.text(ru);
     let fs = 40;
     ctx.font = `700 ${fs}px Georgia, "Source Serif 4", serif`;
     while (ctx.measureText(text).width > ATLAS_W - 36 && fs > 18) ctx.font = `700 ${--fs}px Georgia, "Source Serif 4", serif`;
@@ -49,10 +56,18 @@ function paintAtlas(ctx: CanvasRenderingContext2D, signs: readonly V1TrailSign[]
 }
 
 export function v1TrailSignsMesh(game: Game): THREE.Group | null {
-  const signs = v1TrailSigns(game.state);
-  trailSignsQa.signs = signs.length;
-  trailSignsQa.names = signs.map((s) => s.name[1]);
+  const trail = v1TrailSigns(game.state);
+  trailSignsQa.signs = trail.length;
+  trailSignsQa.names = trail.map((s) => s.name[1]);
   trailSignsQa.at = [];
+  trailSignsQa.postAt = [];
+  const posts: Post[] = trail.map((s) => ({ id: s.id, x: s.x, z: s.z, arms: [{ text: (ru: boolean) => (ru ? s.name[0] : s.name[1]), dir: s.dir }] }));
+  const fps = game.state.worldV === 2 ? [] : v1Fingerposts(game.state); // W136
+  for (const f of fps) posts.push({ id: f.id, x: f.x, z: f.z, arms: f.arms.map((a) => ({ text: (ru: boolean) => armText(a, ru), dir: a.dir })) });
+  trailSignsQa.posts = fps.length;
+  trailSignsQa.arms = fps.reduce((n, f) => n + f.arms.length, 0);
+  trailSignsQa.texts = fps.flatMap((f) => f.arms.map((a) => armText(a, false)));
+  const signs = posts.flatMap((p) => p.arms);
   if (!signs.length || typeof document === 'undefined') return null;
   const cv = document.createElement('canvas');
   cv.width = ATLAS_W;
@@ -76,36 +91,44 @@ export function v1TrailSignsMesh(game: Game): THREE.Group | null {
 
   const wood: THREE.BufferGeometry[] = [], text: THREE.BufferGeometry[] = [];
   const rows = signs.length;
-  signs.forEach((s, i) => {
+  let row = 0;
+  for (const s of posts) {
     const y = game.heightAt(s.x, s.z);
-    // local frame: the board along +x (its tip on +x), faces ±z; turned so +x runs along the trail
-    const yaw = Math.atan2(-s.dir.z, s.dir.x);
-    const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(s.x, y, s.z);
-    const post = new THREE.CylinderGeometry(0.06, 0.085, POST_H, 6);
-    post.translate(0, POST_H / 2, 0);
-    const board = new THREE.BoxGeometry(BOARD_L, BOARD_H, BOARD_T);
-    board.translate(BOARD_L / 2 - 0.12, BOARD_Y, 0);
-    const tip = new THREE.CylinderGeometry(0, BOARD_H * 0.62, 0.22, 3, 1);
-    tip.rotateZ(-Math.PI / 2);
-    tip.rotateX(Math.PI / 6);
-    tip.scale(1, 1, BOARD_T / (BOARD_H * 0.62));
-    tip.translate(BOARD_L - 0.12 + 0.1, BOARD_Y, 0);
-    for (const [g, c] of [[post, '#6f5236'], [board, '#a8845a'], [tip, '#a8845a']] as const) wood.push(tint(g, c).applyMatrix4(m));
-    // the name on both faces: the front (+z) reads toward the tip, the back (−z, the plane turned half round) away from it
-    const v0 = 1 - (i + 1) / rows, v1 = 1 - i / rows;
-    for (const side of [1, -1]) {
-      const q = new THREE.PlaneGeometry(BOARD_L - 0.2, BOARD_H - 0.05);
-      const uv = q.attributes.uv!;
-      for (let k = 0; k < uv.count; k++) {
-        const u = uv.getX(k), v = uv.getY(k);
-        uv.setXY(k, u, v0 + v * (v1 - v0)); // the back plane turned half round reads left to right from behind as it is
+    const n = s.arms.length;
+    // a fingerpost: a taller post, its arms from 2 m down to no lower than 0.8 m, thinner when there are many
+    const ph = n > 1 ? POST_H + 0.5 : POST_H, top = n > 1 ? 2.0 : BOARD_Y, gap = n > 1 ? Math.min(ARM_GAP, 1.2 / (n - 1)) : 0;
+    const bh = Math.min(BOARD_H, gap > 0 ? gap - 0.04 : BOARD_H);
+    const post = new THREE.CylinderGeometry(0.06, 0.085, ph, 6);
+    post.translate(0, ph / 2, 0);
+    wood.push(tint(post, '#6f5236').applyMatrix4(new THREE.Matrix4().makeTranslation(s.x, y, s.z)));
+    s.arms.forEach((arm, k) => {
+      const by = top - k * gap; // a fingerpost's arms stacked down its taller post, top first
+      // local frame: the board along +x (its tip on +x), faces ±z; turned so +x runs the way the arm points
+      const yaw = Math.atan2(-arm.dir.z, arm.dir.x);
+      const m = new THREE.Matrix4().makeRotationY(yaw).setPosition(s.x, y, s.z);
+      const board = new THREE.BoxGeometry(BOARD_L, bh, BOARD_T);
+      board.translate(BOARD_L / 2 - 0.12, by, 0);
+      const tip = new THREE.CylinderGeometry(0, bh * 0.62, 0.22, 3, 1);
+      tip.rotateZ(-Math.PI / 2);
+      tip.rotateX(Math.PI / 6);
+      tip.scale(1, 1, BOARD_T / (bh * 0.62));
+      tip.translate(BOARD_L - 0.12 + 0.1, by, 0);
+      for (const g of [board, tip]) wood.push(tint(g, '#a8845a').applyMatrix4(m));
+      // the text on both faces: the front (+z) reads toward the tip, the back (−z, the plane turned half round) away from it
+      const v0 = 1 - (row + 1) / rows, v1 = 1 - row / rows;
+      row++;
+      for (const side of [1, -1]) {
+        const q = new THREE.PlaneGeometry(BOARD_L - 0.2, bh - 0.05);
+        const uv = q.attributes.uv!;
+        for (let h = 0; h < uv.count; h++) uv.setXY(h, uv.getX(h), v0 + uv.getY(h) * (v1 - v0)); // the back reads left to right from behind as it is
+        if (side < 0) q.rotateY(Math.PI);
+        q.translate(BOARD_L / 2 - 0.12 - 0.02, by, side * (BOARD_T / 2 + 0.004));
+        text.push(q.applyMatrix4(m));
       }
-      if (side < 0) q.rotateY(Math.PI);
-      q.translate(BOARD_L / 2 - 0.12 - 0.02, BOARD_Y, side * (BOARD_T / 2 + 0.004));
-      text.push(q.applyMatrix4(m));
-    }
-    trailSignsQa.at.push({ id: s.id, x: s.x, z: s.z, y });
-  });
+    });
+    if (s.id.startsWith('post:')) trailSignsQa.postAt.push({ id: s.id, x: s.x, z: s.z, y, dirs: s.arms.map((a) => a.dir) }); // W136
+    else trailSignsQa.at.push({ id: s.id, x: s.x, z: s.z, y });
+  }
   const group = new THREE.Group();
   group.name = 'tf-trail-signs';
   const wg = mergeGeometries(wood, false);
