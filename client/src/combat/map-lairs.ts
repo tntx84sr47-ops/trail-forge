@@ -18,6 +18,7 @@ import { BOSS_TITLES } from './boss-encounter';
 import { getLocale } from '../i18n';
 import { memberName } from '../ui/panels/text'; // FIGHT-OUTCOME
 import { drawMapTrails, drawMiniTrails } from './lair-trails-view'; // LAIR-COMPASS
+import { drawMiniEyes } from './mini-eyes'; // NIGHT-EYES
 import { TOES, pawCluster, printKindOf, type PrintKind } from '@shared/combat/kid-paws.ts'; // FIGHT-SITES-KID
 import { BOSS_TRACKS, MOB_TRACKS } from './combat-tracks'; // DOOR-LIFE: species-true prints
 import { closeDoorCard, doorProjection, doorTap, drawDoors } from './map-doors'; // DUNGEON-DOORS
@@ -376,6 +377,7 @@ export function drawMinimapLairs(ctx: CanvasRenderingContext2D, g: Game, w: numb
   mapLairStats.miniSites = ns;
   drawMiniWild(ctx, st, w); // MAP-WILD-2: inside a territory → a tinted rim + its creatures
   drawMiniTrails(ctx, st, w, range, LAIR_ICON); // LAIR-COMPASS: trails after rain + awake lairs beyond the rim
+  drawMiniEyes(ctx, st, w, range); // NIGHT-EYES: watching eyes in the dark
   for (const m of lairMarks(st)) {
     const dx = m.x - p.x;
     const dz = m.z - p.z;

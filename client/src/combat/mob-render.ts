@@ -91,7 +91,7 @@ export class MobRender {
 
   constructor(scene: THREE.Scene, heightAt: (x: number, z: number) => number) {
     creatureShadows.attach(scene, heightAt); // CREATURE-SHADOWS
-    eyeshineLayer.attach(scene); // EYESHINE
+    eyeshineLayer.attach(scene, heightAt); // EYESHINE
     this.heightAt = heightAt;
     this.root.name = 'b1-mobs';
     scene.add(this.root);
@@ -160,7 +160,7 @@ export class MobRender {
     this.kicks.tick(dt); // SURFACE-KICK
     this.breath.frame(dt); // BEAST-BREATH
     creatureShadows.frame('mob', state.timeOfDay ?? 0.5, state.weather); // CREATURE-SHADOWS
-    eyeshineLayer.frame('mob', state.timeOfDay ?? 0.5, state.weather); // EYESHINE
+    eyeshineLayer.frame('mob', state.timeOfDay ?? 0.5, state.weather, cam, state.player.position); // EYESHINE + NIGHT-EYES spiders
     for (const m of mobs) {
       alive.add(m.uid);
       let v = this.views.get(m.uid);
@@ -203,7 +203,7 @@ export class MobRender {
       }
       v.group.visible = fsc > 0.01;
       if (v.group.visible) creatureShadows.put('mob', m.id, v.sockets, 1, v.group.position.x, v.group.position.y, v.group.position.z, sp.yaw, cam.position); // CREATURE-SHADOWS
-      if (v.group.visible) eyeshineLayer.put('mob', m.id, v.sockets.eyes, v.group.position.y, sp.yaw, cam.position); // EYESHINE
+      if (v.group.visible) eyeshineLayer.put('mob', m.id, m.uid, v.sockets.eyes, v.group.position.y, sp.yaw, cam.position); // EYESHINE
       v.setState(body.clip ?? CLIP[m.mode] ?? 'idle', { speed: body.clip ? body.clipSpeed : 1 });
       v.setMode(gentle(state) ? 'family' : 'hardcore');
       if (sources) v.setLight(lightAt(state, m.x, m.z, sources));

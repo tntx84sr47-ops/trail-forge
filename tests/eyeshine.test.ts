@@ -38,3 +38,59 @@ describe('EYESHINE', () => {
     expect(eyeHalfGap(5)).toBe(0.16);
   });
 });
+
+describe('NIGHT-EYES', async () => {
+  const { BLINK, SPIDER, blinkOpen, hash01, seedOf, spiderSparkles } = await import('../shared/combat/eyeshine-model.ts');
+
+  it('a creature blinks briefly every few seconds, each on its own rhythm', () => {
+    const s1 = seedOf('m12');
+    const s2 = seedOf('m13');
+    expect(s1).not.toBe(s2);
+    let shut = 0;
+    let blinks = 0;
+    let prev = 1;
+    let same = 0;
+    const N = 60000;
+    for (let k = 0; k < N; k++) {
+      const t = k * 0.01; // 600 s
+      const o = blinkOpen(s1, t);
+      expect(o).toBeGreaterThanOrEqual(0);
+      expect(o).toBeLessThanOrEqual(1);
+      if (o < 0.5) shut++;
+      if (o < 0.5 && prev >= 0.5) blinks++;
+      if ((o < 0.5) === (blinkOpen(s2, t) < 0.5)) same++;
+      prev = o;
+    }
+    expect(blinks).toBeGreaterThan(600 / BLINK.max - 5);
+    expect(blinks).toBeLessThan(600 / BLINK.min + 5);
+    expect(shut / N).toBeLessThan(0.05); // eyes open > 95 % of the time
+    expect(same / N).toBeLessThan(1); // not in step
+    expect(blinkOpen(s1, 123.45)).toBe(blinkOpen(s1, 123.45));
+    expect(shut / N).toBeGreaterThan(0.015); // but long enough to see
+  });
+
+  it('wolf-spider sparkles: only at night, in front of the camera, near the hero, capped, stable per place', () => {
+    const out: { x: number; z: number; a: number }[] = [];
+    expect(spiderSparkles(10, 10, 10, 15, 0, -1, 0, false, 3, out)).toHaveLength(0);
+    let total = 0;
+    for (let t = 0; t < 10; t += 0.5) {
+      const s = spiderSparkles(10, 10, 10, 15, 0, -1, 1, false, t, out);
+      expect(s.length).toBeLessThanOrEqual(SPIDER.max);
+      for (const p of s) {
+        expect(p.z).toBeLessThan(15); // ahead of the camera (it looks toward -z)
+        expect(Math.hypot(p.x - 10, p.z - 10)).toBeLessThanOrEqual(SPIDER.reach);
+        expect(p.a).toBeGreaterThan(0);
+        expect(p.a).toBeLessThanOrEqual(1);
+      }
+      total += s.length;
+    }
+    expect(total / 20).toBeGreaterThan(3); // a handful glint at any moment
+    const a = spiderSparkles(10, 10, 10, 15, 0, -1, 1, false, 4.2, []).map((p) => `${p.x.toFixed(3)},${p.z.toFixed(3)}`);
+    const b = spiderSparkles(10.3, 10, 10.3, 15, 0, -1, 1, false, 4.2, []).map((p) => `${p.x.toFixed(3)},${p.z.toFixed(3)}`);
+    expect(a.filter((k) => b.includes(k)).length).toBeGreaterThan(0); // spiders sit still as you step
+    const rain = spiderSparkles(10, 10, 10, 15, 0, -1, 1, true, 4.2, []);
+    const dry = spiderSparkles(10, 10, 10, 15, 0, -1, 1, false, 4.2, []);
+    expect(rain.reduce((s, p) => s + p.a, 0)).toBeLessThan(dry.reduce((s, p) => s + p.a, 0));
+    expect(hash01(3, 4)).toBe(hash01(3, 4));
+  });
+});
