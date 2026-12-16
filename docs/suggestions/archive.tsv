@@ -6183,3 +6183,14 @@ S-d0e2f53	S-d0e2f53	2026-12-16	LIVEOPS	coord/HANDOFF.md:3669	H3 peat hags on the
 S-d13e39a	S-d13e39a	2026-12-16	LIVEOPS	coord/HANDOFF.md:3669	ITEMS: bilberries as a gatherable on the moor in late summer (a family-friendly forage)
 S-4996c16	S-4996c16	2026-12-16	LIVEOPS	coord/HANDOFF.md:3669	LIFE: red grouse flushing from the heather with their "go-back" call (a new realistic sound — audio lane)
 S-7afcb80	S-7afcb80	2026-12-16	LIVEOPS	coord/HANDOFF.md:3669	the terrain shader could tint the moor ground a peaty brown under the patches (WORLD owns terrain.ts)
+S-c54195a	S-c54195a	2026-12-16	WORLD	coord/HANDOFF.md:3670	a wood's name could pop up in the HUD the first time the family walks into it ("You enter the Oak Wood")
+S-2e7bb2b	S-2e7bb2b	2026-12-16	WORLD	coord/HANDOFF.md:3670	the courier explorer list (LEAD G-8c) could count named woods as places
+S-5098f2c	S-5098f2c	2026-12-16	WORLD	coord/HANDOFF.md:3670	the minimap could show the same tree symbols when zoomed in |
+S-2f67b82	S-2f67b82	2026-12-16	LIVEOPS	coord/HANDOFF.md:3674	H3 peat hags (mine, next)
+S-82aad7b	S-82aad7b	2026-12-16	LIVEOPS	coord/HANDOFF.md:3674	a thin smoke plume over one fresh strip in spring (FX, small)
+S-27d2fd2	S-27d2fd2	2026-12-16	LIVEOPS	coord/HANDOFF.md:3674	LIFE: grouse feeding on the young strips at dawn
+S-e70498b	S-e70498b	2026-12-16	LIVEOPS	coord/HANDOFF.md:3674	the map screen could shade the burnt strips (map owner; stripsAround is pure)
+S-303b211	S-303b211	2026-12-16	WORLD	coord/HANDOFF.md:3675	LEAD: FEEDBACK.md merge=union in .gitattributes
+S-749affc	S-749affc	2026-12-16	WORLD	coord/HANDOFF.md:3675	ITEMS/LEAD: «bring 🪵 14» delivery errand from the card
+S-05efadd	S-05efadd	2026-12-16	WORLD	coord/HANDOFF.md:3675	a shared villages/names.ts
+S-4c0fb44	S-4c0fb44	2026-12-16	WORLD	coord/HANDOFF.md:3675	COMBAT: raid damage now shows on the map and the chip with no extra work |
