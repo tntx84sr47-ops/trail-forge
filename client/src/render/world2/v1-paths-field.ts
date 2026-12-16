@@ -8,6 +8,7 @@ import type { Game } from '@shared/index.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { v1Paths, type V1Path } from './v1-paths-model';
 import { PATH_FIELD, bakePathField, sampleField, type PathField } from './v1-paths-bake';
+import { brookBeds, v1BrooksOf } from '@shared/world/v1-brook.ts'; // W112: the brook beds are bare wet earth too
 
 export interface V1PathFieldGpu { tex: THREE.DataTexture; rect: THREE.Vector4; span: number; lo: number; field: PathField; paths: V1Path[] }
 
@@ -24,7 +25,9 @@ export function v1PathField(game: Game): V1PathFieldGpu | null {
   const t0 = performance.now();
   const c = createHeightContext(st.seed, st.mapId, 1);
   const paths = v1Paths(c, st.seed, (st.villages ?? []).map((v) => ({ id: v.id, x: v.center.x, z: v.center.z, r: v.radius })));
-  const field = bakePathField(paths);
+  // W112: the brook beds go in the same field (bare earth under the water, no grass or tufts in it); ?brook=0 leaves them out
+  const beds = /[?&]brook=0/.test(globalThis.location?.search ?? '') ? [] : brookBeds(v1BrooksOf(st));
+  const field = bakePathField([...paths, ...beds]);
   if (!field) return null;
   const tex = new THREE.DataTexture(field.data, field.w, field.h, THREE.RedFormat, THREE.UnsignedByteType);
   tex.magFilter = tex.minFilter = THREE.LinearFilter;

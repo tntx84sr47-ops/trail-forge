@@ -11,7 +11,8 @@ const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleW
 type TF = { state: any; heightAt(x: number, z: number): number; command(c: unknown): void; camAt(eye: number[], at: number[]): void }; // eslint-disable-line @typescript-eslint/no-explicit-any
 type MI = { river: string; village: string; x: number; z: number; yaw: number; flow: number; surface: number; ground: number };
 type FO = { river: string; village: string; x: number; z: number; yaw: number; surface: number; width: number; stones: unknown[] };
-type SI = { on: boolean; reach: number; mills: MI[]; fords: FO[]; shown: { mills: number; fords: number; stones: number } };
+type WE = { river: string; x: number; z: number; yaw: number; surface: number; width: number; panels: unknown[] };
+type SI = { on: boolean; reach: number; mills: MI[]; fords: FO[]; weirs: WE[]; shown: { mills: number; fords: number; stones: number; weirs: number; panels: number } };
 
 async function open(query: string) {
   const browser = await chromium.launch({ headless: true, args: SWIFT });
@@ -85,6 +86,26 @@ test('GFX-RIVERWORKS R2: a stepping-stone ford across a narrow river', async () 
   expect(i.shown.fords).toBeGreaterThan(0);
   expect(i.shown.stones).toBeGreaterThan(4);
   await page.screenshot({ path: 'docs/shots/liveops-riverworks-ford-956x440.png' });
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test('GFX-RIVERWORKS R3: a fish weir across a slow river', async () => {
+  test.setTimeout(600_000);
+  const { browser, page, errors } = await open('?gpu=1&world=2');
+  await look(page, [0, 0], 2, [10, 0, 10]);
+  await page.waitForFunction(() => (window as unknown as { __tfRiverworks: SI }).__tfRiverworks.weirs.length > 0, null, { timeout: 60_000 });
+  const i0 = await info(page);
+  const w = i0.weirs.find((o) => o.river === 'lake_outflow') ?? i0.weirs[0]!;
+  // from downstream, high over the water, looking up the river at the V and its trap
+  const dx = Math.cos(w.yaw), dz = -Math.sin(w.yaw), cx = Math.sin(w.yaw), cz = Math.cos(w.yaw);
+  const ax = w.x + dx * w.width * 0.7, az = w.z + dz * w.width * 0.7;
+  await look(page, [ax + dx * 11 + cx * 1.5, az + dz * 11 + cz * 1.5], 6, [ax - dx * 2.5, w.surface, az - dz * 2.5]);
+  await page.waitForTimeout(4500);
+  const i = await info(page);
+  expect(i.shown.weirs).toBeGreaterThan(0);
+  expect(i.shown.panels).toBeGreaterThan(4);
+  await page.screenshot({ path: 'docs/shots/liveops-riverworks-weir-956x440.png' });
   expect(errors).toEqual([]);
   await browser.close();
 });

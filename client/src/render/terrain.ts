@@ -22,6 +22,7 @@ import { v1PathField } from './world2/v1-paths-field'; // W106 V1-FOOTPATHS
 import { desireTexture } from './world2/desire-lines'; // W110 DESIRE-LINES
 import { DESIRE } from '@shared/world/desire-lines.ts';
 import { applyTrodden } from './world2/trodden'; // W111 TRODDEN-GROUND
+import { createBrooks } from './world2/v1-brook'; // W112 V1-BROOK
 
 const SIZE = 1600;
 const SIZE_V2 = 2200;
@@ -34,6 +35,9 @@ function loadRepeat(url: string, rep = 48): THREE.Texture {
 function loadNor(url: string, rep = 48): THREE.Texture {
   return texture(url, { normal: true, wrap: true, repeat: rep, anisotropy: 4, priority: 'near' });
 }
+
+/** W112: the last drawn ground built (the v1 brook lays its water on it). */
+let lastTerrain: THREE.Mesh | null = null;
 
 /** 4-layer splat (grass/dirt/rock/sand) on Poly Haven 1k maps + trail darkening. */
 export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | 'ultra'): THREE.Mesh {
@@ -434,6 +438,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
     mesh.add(water);
   }
   setDrawnTerrain(mesh); // W17: foot IK plants on the drawn triangles (actors/grounding.ts)
+  lastTerrain = mesh; // W112: the brook lies on the drawn ground
   return mesh;
 }
 
@@ -757,6 +762,9 @@ export function createWater(game: Game, sky?: SkyRig): THREE.Group {
   lilies.frustumCulled = false;
 
   group.add(mesh, lilies);
+  // W112 V1-BROOK: the family world's brook (and its ponds) run into this lake
+  const brooks = game.state.worldV === 2 ? null : createBrooks(game, uniforms, () => lastTerrain);
+  if (brooks) group.add(brooks);
   return group;
 }
 

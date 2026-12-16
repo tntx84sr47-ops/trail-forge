@@ -5932,3 +5932,48 @@ S-aa2def7	S-aa2def7	2026-12-16	LIVEOPS	coord/HANDOFF.md:3600	a realistic new sou
 S-cdeb879	S-cdeb879	2026-12-16	LIVEOPS	coord/HANDOFF.md:3601	WORLD/physics: let the player actually step across on the stones (colliders at their tops)
 S-d97fb83	S-d97fb83	2026-12-16	LIVEOPS	coord/HANDOFF.md:3601	R3 fish weir
 S-471c3d0	S-471c3d0	2026-12-16	LIVEOPS	coord/HANDOFF.md:3601	a «ford» label on the close-up map (WORLD map lane)
+S-b6fa93c	S-b6fa93c	2026-12-16	WORLD	coord/HANDOFF.md:3581	MAP-REAL (map lane): draw the brook and its ponds on the family map (v1BrooksOf(state) is pure and shared)
+S-4cb8de6	S-4cb8de6	2026-12-16	WORLD	coord/HANDOFF.md:3581	W104 wet-feet could treat the brook and ponds as water: a step in it splashes and leaves wet prints
+S-7d1a1b9	S-7d1a1b9	2026-12-16	WORLD	coord/HANDOFF.md:3581	LIVEOPS riverworks: a little mill or stepping stones on the v1 brook too
+S-d206ebd	S-d206ebd	2026-12-16	WORLD	coord/HANDOFF.md:3581	a soft brook murmur near it (a real recording, owner rule)
+S-370c7c2	S-370c7c2	2026-12-16	WORLD	coord/HANDOFF.md:3581	other plant and tree layers could skip the brook with brookDist(brooks, x, z) (the placeholder trees still can stand in it)
+S-1778db0	S-1778db0	2026-12-15	WORLD	coord/HANDOFF.md:3583	LIVEOPS/LEAD: an adult «walk there» (walkTo for adults behind a setting) would let the card offer «go repair»
+S-b1c61c0	S-b1c61c0	2026-12-15	WORLD	coord/HANDOFF.md:3583	ITEMS: the card could list the repair cost
+S-9159f2b	S-9159f2b	2026-12-15	WORLD	coord/HANDOFF.md:3583	a «needs repair» count chip on the minimap
+S-1af7e18	S-1af7e18	2026-12-15	WORLD	coord/HANDOFF.md:3583	rings for raid/decay damage too |
+S-31a435d	S-31a435d	2026-12-15	LIVEOPS	coord/HANDOFF.md:3584	ITEMS: quicklime as a building material (mortar for stone walls)
+S-0b29348	S-0b29348	2026-12-15	LIVEOPS	coord/HANDOFF.md:3584	Q3 dry-stone field walls
+S-9b6ebed	S-0c6fda8	2026-12-15	LIVEOPS	coord/HANDOFF.md:3584	a cart track to the village (WORLD)
+S-0b8c5b3	S-0b8c5b3	2026-12-15	LIVEOPS	coord/HANDOFF.md:3586	a sheep fold (round walled pen) on the open meadow
+S-6198794	S-6198794	2026-12-15	LIVEOPS	coord/HANDOFF.md:3586	WORLD: let the player walk through the gates only (collision on the walls)
+S-9ae65c6	S-9ae65c6	2026-12-15	LIVEOPS	coord/HANDOFF.md:3586	ITEMS: «stone» from the heaps as a gather node
+S-2e3f823	S-2e3f823	2026-12-16	LIVEOPS	coord/HANDOFF.md:3588	COMBAT/mobs: let the village sheep graze in and round the folds
+S-32485af	S-32485af	2026-12-16	LIVEOPS	coord/HANDOFF.md:3588	a shepherd's hut by the fold
+S-38e8ffc	S-38e8ffc	2026-12-16	LIVEOPS	coord/HANDOFF.md:3588	a path worn from the fold's gate to the village (WORLD tracks)
+S-9793ed3	S-9793ed3	2026-12-16	WORLD	coord/HANDOFF.md:3589	LEAD: a shared merge-queue script in the repo (check main latest runs, not the merge sha)
+S-c1ded7d	S-c1ded7d	2026-12-16	WORLD	coord/HANDOFF.md:3589	MAP-REAL: draw v1Paths / v1Sights / wayfarer poses on the v1 family map
+S-6e77e0b	S-6e77e0b	2026-12-16	WORLD	coord/HANDOFF.md:3589	ITEMS: a waterskin the W108 springs fill
+S-a5134c6	S-a5134c6	2026-12-16	COMBAT	coord/HANDOFF.md:3591	the door dressing could react to a run (lit torches while someone is inside)
+S-c6c2d29	S-c6c2d29	2026-12-16	COMBAT	coord/HANDOFF.md:3591	a «resume from room N» button on the door card
+S-75140b3	S-75140b3	2026-12-16	COMBAT	coord/HANDOFF.md:3591	ChatGPT art lane: authored door props to replace the primitives
+S-b1c5d1f	S-b1c5d1f	2026-12-16	COMBAT	coord/HANDOFF.md:3591	the kid map could show ✓ doors as a sticker
+S-327fa86	S-327fa86	2026-12-16	COMBAT	coord/HANDOFF.md:3595	the kid lair label could show the calmer's colour dot
+S-9a08a6f	S-9a08a6f	2026-12-16	COMBAT	coord/HANDOFF.md:3595	a family «calm book» page listing every boss and who calmed it
+S-0c23cdc	S-0c23cdc	2026-12-16	COMBAT	coord/HANDOFF.md:3595	the paw clusters could match the species (hoof slots for deer / boar)
+S-f85d8f8	S-f85d8f8	2026-12-16	COMBAT	coord/HANDOFF.md:3595	put arena records on the wire (LEAD/COMBAT) so guests see the same card
+S-82f7a1e	S-82f7a1e	2026-12-16	COMBAT	coord/HANDOFF.md:3599	a short e2e motion check (3 frames diffed) for flames
+S-17c7aea	S-17c7aea	2026-12-16	COMBAT	coord/HANDOFF.md:3599	the torch could also crackle with an existing fire sound when close (no new sound)
+S-da9bfe9	S-da9bfe9	2026-12-16	COMBAT	coord/HANDOFF.md:3599	kid-map prints could fade with age like the 3D marks
+S-3028fcd	S-3028fcd	2026-12-16	WORLD	coord/HANDOFF.md:3600	tap the 🔧 chip → open the map at ×8 on the worn piece
+S-c3b206f	S-c3b206f	2026-12-16	WORLD	coord/HANDOFF.md:3600	LEAD/hud owner: the minimap range could shrink to ~90 m at home so the camp reads piece by piece
+S-f2d8739	S-f2d8739	2026-12-16	WORLD	coord/HANDOFF.md:3600	ITEMS: the chip could turn green when you carry enough material to fix all
+S-a1b607d	S-a1b607d	2026-12-16	WORLD	coord/HANDOFF.md:3600	the same chip for village storage needing repair (NPC villages follow player rules) |
+S-957a77f	S-957a77f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3601	ITEMS: grind grain at the watermill (flour), like the windmill
+S-840ff0f	S-840ff0f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3601	R2 stepping-stone fords
+S-aa2def7	S-aa2def7	2026-12-16	LIVEOPS	coord/HANDOFF.md:3601	a realistic new sound: water slapping the paddles near the mill (Grok audio lane)
+S-cdeb879	S-cdeb879	2026-12-16	LIVEOPS	coord/HANDOFF.md:3602	WORLD/physics: let the player actually step across on the stones (colliders at their tops)
+S-d97fb83	S-d97fb83	2026-12-16	LIVEOPS	coord/HANDOFF.md:3602	R3 fish weir
+S-471c3d0	S-471c3d0	2026-12-16	LIVEOPS	coord/HANDOFF.md:3602	a «ford» label on the close-up map (WORLD map lane)
+S-8896c90	S-8896c90	2026-12-16	LIVEOPS	coord/HANDOFF.md:3604	ITEMS: «check the trap» at a weir for a fish once a day (a family chore for the 9-year-old)
+S-2c7d335	S-2c7d335	2026-12-16	LIVEOPS	coord/HANDOFF.md:3604	WORLD/physics: the stepping stones walkable
+S-9b8866d	S-9b8866d	2026-12-16	LIVEOPS	coord/HANDOFF.md:3604	eels/fish shadows gathering below the weir (mobs lane)
