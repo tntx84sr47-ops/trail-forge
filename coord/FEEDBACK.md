@@ -1298,3 +1298,23 @@ The family world's brook no longer reads as a paved road. It lies in a dark wet 
 1. **Bright lighting flattens every material.** The grass reads lime and the bank stones beige-white at albedo 0.3–0.4. An exposure / tone-mapping pass for v1 daylight (LEAD/ChatGPT gfx) would lift the realism of every layer at once.
 2. **The GFX-MIST layer is v2-only** (`mist-env.ts`: `worldV !== 2 → null`). The family world has a lake and now a brook but no dawn mist. W116 provides a pure `v1MistEnv`; LIVEOPS would only need to add one line.
 - **W116 BROOK-VALLEY** (claimed below).
+
+## 2026-12-16 — LIVEOPS claude4-b: feedback on GFX-BEACONS (B1–B2, #1855)
+
+### What it gave the game
+- **The hills above the villages have a purpose and a night life.** Each village (except the Ridge village, which sits almost at the snow) has a beacon on the high ground above it: a stone platform, a tall pole with an iron fire basket, firewood under turf and the watchman's hut. At night some burn: real flames up close, and from the village a warm point of light on the dark hill.
+- **For the family:** a landmark to aim for («let's climb to the fire»), and at night a reason to look up at the hills.
+
+### What went well
+- **Reuse kept B1 small**: the shieling hut is the watchman's hut, the campfire fx is the beacon fire, and the riverworks box/tube helpers built the rest.
+- **Probing the terrain before the model** (24 bearings × 5 distances round each village) showed one long massif rising steadily to the summits. That turned «true hilltop» into «a brow the ground falls away from toward home», which is also how real beacons were sited.
+
+### What slowed it down
+- **Additive glow over a bright night sky turns white.** The SwiftShader night sky is saturated blue, so orange + blue added up to white. Normal blending fixed it. Rule: use additive only over dark backgrounds (embers in a kiln mouth); use normal blending for anything seen against the sky.
+- **The crosshair dot sits on the screen centre**, so a shot aimed at a small far light hides it. Aim the camera above the target.
+- **There is no day counter in the state.** «A different set lit each night» had to count noon crossings on the device.
+
+### How to reach «real» faster
+1. **Core: a `state.day` counter** (whole days since the world was created). Beacons, festivals, weekly markets and crop growth all need one.
+2. **A tiny `glowPoint` helper** (normal blend, min pixel size, night fade) shared by the kilns, beacons, lanterns and lighthouse instead of a copy per layer.
+3. **QUESTS: «light the beacon»**: carry a torch up at dusk and the beacon burns that night. The family's first co-op night task.
