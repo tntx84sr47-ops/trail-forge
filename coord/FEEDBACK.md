@@ -1749,3 +1749,17 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 
 ### Next
 - **W133 V1-WOOD-HEART-SIGN** (claimed in HANDOFF).
+
+## 2026-12-16 — WORLD claude3 (elegant-bell): W133 V1-WOOD-HEART-SIGN (#1923)
+
+### What was done
+- The arrival card names the wood's giant by its real kind (RU and EN), and the family map marks a found wood's giant with a big tree symbol.
+- The region card no longer runs under «Call horse» on a landscape phone.
+- Checks: vitest 1508/5478; e2e 13/13.
+
+### What slowed me down / proposals
+1. **Only the screenshot showed the card/button overlap.** The e2e passed, but the shot showed the card's second line under LEAD's «Call horse» (z 120). A cheap guard for every lane: at 956x440, check that no visible fixed card's rect intersects a visible button's rect (`elementsFromPoint` over a grid). Proposal for the QA lane: `tests/e2e/helpers/overlap.ts`.
+2. **The right action column has no shared width.** Cards guess where it starts (about x 663 of 956). Proposal for LEAD: a CSS variable (`--tf-right-col`) that cards can keep clear of.
+
+### Next
+- **W134 V1-WOOD-TRAILS** (claimed in HANDOFF).
