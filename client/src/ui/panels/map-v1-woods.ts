@@ -2,12 +2,13 @@
  * WORLD W126 V1-MAP-WOODLAND — the family (v1) map's woods made readable: small tree symbols over each real wood (as on
  * a paper map) and a name for the biggest woods (render/world2/v1-woodland.ts). Drawn on the map base after the
  * brook and before the village labels, so the villages stay on top. RU/EN through the caller's L().
+ * W128 V1-WOODS-FOUND: a name shows (with a ✓) only once the family has walked into that wood (W127); before, a «?».
  */
 import type { Game } from '@shared/index.ts';
-import { V1_WOODLAND, v1Woodlands } from '../../render/world2/v1-woodland.ts';
+import { V1_WOODLAND, v1WoodKnown, v1Woodlands, v1WoodsFoundOn } from '../../render/world2/v1-woodland.ts';
 
 /** For specs (window.__tfMapWoodland). */
-export const mapWoodland = { woods: 0, named: [] as string[], glyphs: 0, labels: 0, draws: 0 };
+export const mapWoodland = { woods: 0, named: [] as string[], glyphs: 0, labels: 0, draws: 0, found: [] as string[], unknown: 0, shownIds: [] as string[] };
 if (typeof window !== 'undefined') (window as unknown as { __tfMapWoodland?: unknown }).__tfMapWoodland = mapWoodland;
 
 /** A tree symbol of about `s` px: a round crown on a short trunk. */
@@ -40,6 +41,9 @@ export function drawV1Woods(
   mapWoodland.named = woods.filter((w) => w.name).map((w) => L(w.name![0], w.name![1]));
   mapWoodland.glyphs = 0;
   mapWoodland.labels = 0;
+  mapWoodland.found = [];
+  mapWoodland.unknown = 0;
+  mapWoodland.shownIds = [];
   if (!woods.length) return;
   const cellPx = V1_WOODLAND.gridM * k;
   // a symbol every ~16 px, never denser than one per cell; its size follows the zoom (5..11 px)
@@ -65,17 +69,38 @@ export function drawV1Woods(
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.lineJoin = 'round';
+  // W128: a wood the family has walked into shows its name and a ✓; one not reached yet shows a quiet «?» badge
+  const hide = v1WoodsFoundOn();
   for (const w of woods) {
     if (!w.name) continue;
     const x = X(w.x), y = Z(w.z);
     if (x < 0 || y < 0 || x > side || y > side) continue;
-    const t = L(w.name[0], w.name[1]);
+    mapWoodland.shownIds.push(w.id);
+    const known = !hide || v1WoodKnown(st.seed, w.id);
+    if (!known) {
+      const r = Math.max(9, fs * 0.95); // big enough for a child to spot on a phone map
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(244,240,214,0.78)';
+      ctx.fill();
+      ctx.lineWidth = Math.max(1, fs * 0.1);
+      ctx.strokeStyle = 'rgba(37,80,42,0.55)';
+      ctx.stroke();
+      ctx.font = `800 ${Math.round(r * 1.3)}px system-ui, sans-serif`;
+      ctx.fillStyle = 'rgba(37,80,42,0.8)';
+      ctx.fillText('?', x, y + r * 0.06);
+      ctx.font = `italic 600 ${fs}px system-ui, sans-serif`;
+      mapWoodland.unknown++;
+      continue;
+    }
+    const t = L(w.name[0], w.name[1]) + (hide ? ' ✓' : '');
     ctx.lineWidth = Math.max(3, fs * 0.32);
     ctx.strokeStyle = 'rgba(244,240,214,0.85)';
     ctx.strokeText(t, x, y);
     ctx.fillStyle = '#25502a';
     ctx.fillText(t, x, y);
     mapWoodland.labels++;
+    if (hide) mapWoodland.found.push(L(w.name[0], w.name[1]));
   }
   ctx.restore();
 }

@@ -35,7 +35,7 @@ async function openMap(q: string) {
 
 test('W126: the family map names its woods and draws tree symbols over them', async () => {
   test.setTimeout(420_000);
-  const en = await openMap('&lang=en');
+  const en = await openMap("&lang=en&woodsfound=0"); // W128: every name shown (before the found-woods view)
   console.log('W126 EN', JSON.stringify(en.wl));
   expect(en.wl.woods).toBeGreaterThan(0);
   expect(en.wl.glyphs).toBeGreaterThan(10);
@@ -44,7 +44,7 @@ test('W126: the family map names its woods and draws tree symbols over them', as
   for (const n of en.wl.named) expect(n).toMatch(/^[A-Za-z ]+$/);
   await en.page.screenshot({ path: 'docs/shots/world-w126-v1-map-woodland-956x440.png' });
   await en.browser.close();
-  const ru = await openMap('&lang=ru');
+  const ru = await openMap("&lang=ru&woodsfound=0");
   console.log('W126 RU', JSON.stringify(ru.wl));
   expect(ru.wl.named.length).toBe(en.wl.named.length);
   for (const n of ru.wl.named) expect(n).toMatch(/^[А-Яа-яЁё ]+$/);
