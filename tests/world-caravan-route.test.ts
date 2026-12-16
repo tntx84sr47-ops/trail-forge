@@ -5,7 +5,9 @@
 import { describe, it, expect } from 'vitest';
 import { createGame } from '../shared/create-game.ts';
 import { routePath, routeLength } from '../shared/world/route-length.ts';
-import { followRoad, roadAhead, villageRoad } from '../shared/world/caravan-route.ts';
+import { CART_WEATHER, CLIMB_MIN, DESCENT_MAX, followRoad, paceAt, ROAD_PACE, roadAhead, roadLeft, villageRoad, WADE } from '../shared/world/caravan-route.ts';
+import { CARAVAN_WEATHER } from '../shared/caravan.ts';
+import { etaText } from '../client/src/ui/panels/map-life.ts';
 
 const len = (pts: { x: number; z: number }[]) => pts.slice(1).reduce((s, p, i) => s + Math.hypot(p.x - pts[i]!.x, p.z - pts[i]!.z), 0);
 
@@ -75,5 +77,34 @@ describe('MAP-REAL-26 caravans on the roads', () => {
     expect(followRoad(c1, a, b, 1, false)).toBe(false);
     expect(c1).toEqual({ fromId: a.id, toId: b.id, x: 0, z: 0, yaw: 0 });
     expect(roadAhead(c1, a, b, false)).toBeNull();
+  });
+
+  it('MAP-REAL-27: the pace follows the grade, the weather and shallow water', () => {
+    const { a, b, r } = v2Pair();
+    expect(CART_WEATHER).toEqual(CARAVAN_WEATHER);
+    const k = r.findIndex((p, i) => i > 0 && Math.hypot(p.x - r[i - 1]!.x, p.z - r[i - 1]!.z) > 8); // a leg longer than the grade look
+    const c = { fromId: a.id, toId: b.id, x: r[k - 1]!.x, z: r[k - 1]!.z, yaw: 0, leg: k };
+    const t = r[k]!;
+    const ux = (t.x - c.x) / Math.hypot(t.x - c.x, t.z - c.z), uz = (t.z - c.z) / Math.hypot(t.x - c.x, t.z - c.z);
+    const slope = (g: number) => (x: number, z: number) => g * ((x - c.x) * ux + (z - c.z) * uz); // height rises g per metre along the leg
+    expect(paceAt(c, a, b, { heightAt: slope(0) })).toBeCloseTo(ROAD_PACE, 6);
+    expect(paceAt(c, a, b, { heightAt: slope(0.1) })).toBeCloseTo(ROAD_PACE * 0.6, 3);
+    expect(paceAt(c, a, b, { heightAt: slope(0.5) })).toBeCloseTo(ROAD_PACE * CLIMB_MIN, 6);
+    expect(paceAt(c, a, b, { heightAt: slope(-0.05) })).toBeCloseTo(ROAD_PACE * 1.075, 3);
+    expect(paceAt(c, a, b, { heightAt: slope(-0.5) })).toBeCloseTo(ROAD_PACE * DESCENT_MAX, 6);
+    expect(paceAt(c, a, b, { weather: 'rain' })).toBeCloseTo(ROAD_PACE * 0.88, 6);
+    expect(paceAt(c, a, b, { weather: 'storm', wet: () => true })).toBeCloseTo(ROAD_PACE * 0.75 * WADE, 6);
+  });
+  it('MAP-REAL-27: road metres left shrink as the cart rolls; the card ETA reads in minutes', () => {
+    const { a, b, r } = v2Pair();
+    const c = { fromId: a.id, toId: b.id, x: a.center.x, z: a.center.z, yaw: 0 } as { fromId: string; toId: string; x: number; z: number; yaw: number; leg?: number };
+    const full = roadLeft(c, a, b, true)!;
+    expect(full).toBeCloseTo(len(r), 3);
+    followRoad(c, a, b, 50, true);
+    expect(roadLeft(c, a, b, true)!).toBeCloseTo(full - 50, 3);
+    expect(roadLeft(c, a, b, false)).toBeNull();
+    expect(etaText(600, 4.8, false)).toBe('~2 min');
+    expect(etaText(600, 4.8, true)).toBe('~2 мин');
+    expect(etaText(30, 4.8, false)).toBe('<1 min');
   });
 });

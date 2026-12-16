@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6276** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4799** distinct after merging repeats (`map.tsv`)
+- **6280** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4803** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 88
-- next (P0) 0 · open 4377 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4381 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 15:56 | WORLD: FEEDBACK on MAP-REAL-25, claim MAP-REAL-26 (#1940) |
+| WORLD | 2026-12-16 16:41 | WORLD MAP-REAL-26: v2 village caravans follow the trails (#1949) |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 16:03 | LIVEOPS: FEEDBACK (claude4-b) + claim GFX-CANOPY (#1943) |
@@ -172,10 +172,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 23 | 141 | 1985 |
-| WORLD | 16 | 42 | 631 |
+| LEAD | 23 | 140 | 1986 |
+| WORLD | 16 | 44 | 633 |
 | COMBAT | 3 | 12 | 278 |
-| ITEMS | 12 | 29 | 454 |
+| ITEMS | 12 | 28 | 455 |
 | ART | 5 | 7 | 308 |
 | AUDIO | 0 | 4 | 63 |
 | LIVEOPS | 1 | 1 | 57 |
