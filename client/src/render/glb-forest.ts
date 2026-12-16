@@ -11,7 +11,7 @@ import { v1ForestCount, v1WoodsDensity } from '@shared/world/region-trees.ts'; /
 import { treeInBrookWater } from './world2/v1-brook-keep.ts'; // ==== WORLD ==== W114 BROOK-BANKS
 import { noteV1Colliders, noteV1Tree, resetV1Trees } from './world2/v1-countryside-env.ts'; // ==== WORLD ==== W122 V1-COUNTRYSIDE
 import { v1WoodsCount, v1WoodsPlan, v1WoodsScale } from './world2/v1-forest.ts'; // ==== WORLD ==== W124 V1-WOODS
-import { v1WoodHearts } from './world2/v1-woodland.ts'; // ==== WORLD ==== W131 V1-WOOD-HEART
+import { V1_HEART_OAK, v1WoodHearts, v1WoodKindOn } from './world2/v1-woodland.ts'; // ==== WORLD ==== W131 V1-WOOD-HEART (W132: + the oak giants' template)
 
 const loader = new GLTFLoader();
 const partsCache = new Map<string, MeshPart[]>();
@@ -90,6 +90,7 @@ function moontrailSpecs(): Spec[] {
     { url: n('Rock_1.glb'), weight: 1, scale: [0.8, 1.3] },
     { url: n('Plant_2.glb'), weight: 2, scale: [0.7, 1.15] },
     { url: n('Bush_1.glb'), weight: 2, scale: [0.85, 1.25] },
+    ...(v1WoodKindOn() ? [{ url: n(V1_HEART_OAK), weight: 0, scale: [1.2, 1.7] as [number, number] }] : []), // ==== WORLD ==== W132: only the named woods' oak giants (weight 0: never scattered; last, so pickSpec never lands on it)
   ];
 }
 
