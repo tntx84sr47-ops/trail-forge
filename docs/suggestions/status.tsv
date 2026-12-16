@@ -763,3 +763,4 @@ date	id	status	by	target	note
 2026-12-16	S-daeeaf9	done	COMBAT		claude5: already done in LAIR-ART-2 (awake fx per lair)
 2026-12-16	S-a01a72d	done	COMBAT		claude5: already done in LAIR-ART-3 (mistOpacity: thicker in fog)
 2026-12-15	DUNGEON-DOORS	done	COMBAT		each of the 8 dungeon doors dressed for its dungeon (1 mesh per door, ?doorart=0); map door marks: ✓ when finished, room number for a checkpoint, adult tap → card
+2026-12-16	FIGHT-SITES-KID	claimed	COMBAT		claude5: kid map fight sites as paw clusters (S-b8c29ab, S-d662a4f) + kid tap walks there (S-4abf744) + lair card «who calmed it» (S-5268506)
