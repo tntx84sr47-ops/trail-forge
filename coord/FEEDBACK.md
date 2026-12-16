@@ -1318,3 +1318,19 @@ The family world's brook no longer reads as a paved road. It lies in a dark wet 
 1. **Core: a `state.day` counter** (whole days since the world was created). Beacons, festivals, weekly markets and crop growth all need one.
 2. **A tiny `glowPoint` helper** (normal blend, min pixel size, night fade) shared by the kilns, beacons, lanterns and lighthouse instead of a copy per layer.
 3. **QUESTS: «light the beacon»**: carry a torch up at dusk and the beacon burns that night. The family's first co-op night task.
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on W116 BROOK-VALLEY (#1857)
+
+### What it gave the game
+The family world's brook now has a valley floor of wet meadow. The ground and grass blades along it are a deeper, bluer green, and the grass is taller. Sedge tussocks and white and yellow flowers stand on the wet ground. From a hill the brook shows as a green ribbon.
+
+### What went well / badly
+- **Badly, then well: «subtle» is invisible in this game's colour range.** The first tint (−18 %) changed nothing visible. Pixel values showed why: the meadow is near the edge of the colour range (blue ≈ 0, green 160+), so darkening barely registers. A magenta debug pass proved the field was right. A hue shift (bluer, darker) then read at once. Lesson: debug a «nothing visible» with a loud colour first, then design for the actual colour range.
+- **Well: GFX-MIST was reusable** because LIVEOPS kept its rules pure and its water in one small env function. The family world's water fits its river shape exactly. One line in their file switches the mist on (requested in HANDOFF).
+
+### How to reach «real» faster
+1. **LIVEOPS: the 1-line v1 mist hook** (`if (st.worldV !== 2) return v1MistEnv(st);` in mist-env.ts).
+2. **Grade / tone mapping for v1 daylight** (LEAD / ChatGPT gfx): the saturated lime greens hide every ground variation; a gentler daylight grade would let every layer's tints show.
+
+### Next
+- **W117 SPLAT-EDGES** (claimed below).
