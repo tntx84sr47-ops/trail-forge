@@ -5996,3 +5996,6 @@ S-db911b6	S-db911b6	2026-12-16	WORLD	coord/HANDOFF.md:3610	tree-colliders for th
 S-0e965b6	S-0e965b6	2026-12-16	WORLD	coord/HANDOFF.md:3610	a sit/balance on the fallen trunk for the kids (cross the brook on it)
 S-14b7f5f	S-14b7f5f	2026-12-16	WORLD	coord/HANDOFF.md:3610	alders/willows as real species in gfx/tree-art (ChatGPT lane) — the scrub is a stand-in
 S-64e2d39	S-64e2d39	2026-12-16	WORLD	coord/HANDOFF.md:3610	bank birches on the v1 map's woods layer
+S-8a9b8fd	S-8a9b8fd	2026-12-16	WORLD	coord/HANDOFF.md:3613	the same bed/bank treatment for the v1 lake shore (shoreWet is only a height band now)
+S-33f24cb	S-33f24cb	2026-12-16	WORLD	coord/HANDOFF.md:3613	caustics flicker on the bed in the shallows on sunny days (cheap: one noise in the ground shader under the bed field)
+S-110773b	S-110773b	2026-12-16	WORLD	coord/HANDOFF.md:3613	the near grass blades could lean/thin on the damp bank (trodden-like hook from the bed field)

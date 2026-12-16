@@ -19,6 +19,7 @@ import { createDivingStoneMesh } from './world2/diving-stone-mesh'; // W63
 import { LAKE_LEAVES, lakeDriftDir } from '@shared/world/lake-leaves.ts'; // W51
 import { wantExtraTerrainNormals } from './terrain-normals.ts';
 import { v1PathField } from './world2/v1-paths-field'; // W106 V1-FOOTPATHS
+import { PATH_FIELD } from './world2/v1-paths-bake'; // W115 the brook bed's edge
 import { desireTexture } from './world2/desire-lines'; // W110 DESIRE-LINES
 import { DESIRE } from '@shared/world/desire-lines.ts';
 import { applyTrodden } from './world2/trodden'; // W111 TRODDEN-GROUND
@@ -176,6 +177,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
     if (pathField) {
       shader.uniforms.uPathTex = { value: pathField.tex };
       shader.uniforms.uPathRect = { value: pathField.rect };
+      if (pathField.bed) { shader.uniforms.uBedTex = { value: pathField.bed.tex }; shader.uniforms.uBedRect = { value: pathField.bed.rect }; } // W115
     }
     if (!w2) {
       const wear = desireTexture(); // W110: filled live by render/world2/desire-lines.ts
@@ -217,6 +219,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         ${groundTex ? '#define TF_W2 1' : ''}
         ${!w2 ? `#define TF_WEAR 1\n        uniform sampler2D uWearTex;\n        uniform vec4 uWearRect;` : ''}
         ${pathField ? `#define TF_V1P 1\n        uniform sampler2D uPathTex;\n        uniform vec4 uPathRect;\n        float tfPathD(vec2 p) { return texture2D(uPathTex, (p - uPathRect.xy) * uPathRect.zw).r * ${pathField.span.toFixed(3)} - ${pathField.lo.toFixed(3)}; }` : ''}
+        ${pathField?.bed ? `#define TF_V1B 1\n        uniform sampler2D uBedTex;\n        uniform vec4 uBedRect;\n        float tfBedD(vec2 p) { return texture2D(uBedTex, (p - uBedRect.xy) * uBedRect.zw).r * ${pathField.span.toFixed(3)} - ${(pathField.lo + PATH_FIELD.shaderHalfM).toFixed(3)}; }` : ''}
         varying vec3 vTint;
         varying float vTfPatch;
         uniform vec4 uTfHole;
@@ -237,7 +240,7 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
         varying vec3 vSplat;
         varying vec3 vTfPos;
         varying vec3 vTfN;
-        float tfWetK;
+        float tfWetK = 0.0;
         // G186: splat blend weights for normal_fragment_maps (set in map_fragment)
         float tfNwG = 1.0;
         float tfNwD = 0.0;
@@ -375,7 +378,22 @@ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | '
 
         // Wet dark sand at the waterline (darkens and gets glossy), plus rain wetness everywhere.
         float shoreWet = (1.0 - smoothstep(uWaterY + 0.05, uWaterY + 0.9 + nMid * 0.35, vTfPos.y)) * (1.0 - steep);
-        tfWetK = clamp(max(shoreWet * (0.4 + 0.6 * b4.w + 0.3 * b4.y), uWet * (0.55 + 0.45 * (b4.y + b4.w))), 0.0, 1.0);
+        tfWetK = clamp(max(tfWetK, max(shoreWet * (0.4 + 0.6 * b4.w + 0.3 * b4.y), uWet * (0.55 + 0.45 * (b4.y + b4.w)))), 0.0, 1.0); // W115: keeps the v2 wet banks (was overwritten)
+        #ifdef TF_V1B
+        {
+          // W115 BROOK-EDGE: the brook's bed is dark wet silt with gravel (seen through the clear shallows), its banks damp,
+          // darker and glossy for ~1.6 m; the edge wanders (noise) instead of running as two parallel lines
+          float be = tfBedD(wp) + (tfNoise(wp * 1.7) - 0.5) * 0.5 + (nMid - 0.5) * 0.3;
+          float bedK = 1.0 - smoothstep(-0.3, 0.12, be);
+          float bankK = (1.0 - smoothstep(0.0, 1.6, be)) * (1.0 - bedK) * (1.0 - steep * 0.5);
+          vec3 silt = tfAntiTile(uDirt, wp, 2.5, far) * vec3(0.62, 0.56, 0.46);
+          float grav = smoothstep(0.58, 0.82, tfNoise(wp * 4.3 + 7.1));
+          silt = mix(silt, vec3(0.34, 0.33, 0.3) * (0.8 + 0.4 * fleck), grav * 0.45);
+          col = mix(col, col * vec3(0.66, 0.74, 0.58), bankK * 0.8);
+          col = mix(col, silt, bedK);
+          tfWetK = max(tfWetK, max(bankK * 0.55, bedK * 0.45));
+        }
+        #endif
         // G167: stronger rain soak darken (wetness-model groundDarken ~0.55)
         col *= 1.0 - 0.55 * tfWetK;
 

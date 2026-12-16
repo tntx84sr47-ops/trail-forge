@@ -26,6 +26,8 @@ export const BROOK_LOOK = {
   /** Water a little above the drawn ground (m), and the ribbon this much wider than the water (tucks under the banks). */
   lift: 0.05,
   tuck: 0.3,
+  /** W115: the water's opacity at its very edge (the bed shows through the shallows). */
+  shallowAlpha: 0.32,
   /** Flow pace (m/s): calm + fast × steepness (0..1). */
   calmPace: 0.25,
   fastPace: 1.1,
@@ -87,7 +89,9 @@ const BROOK_FRAG = /* glsl */ `
   void main() {
     if (vShow < 0.5) discard;
     float across = vEdge * vHalf;               // metres from the centre line
-    float water = vWater;
+    // W115: the water's edge wanders (each bank on its own), never wider than the ribbon was built
+    float wob = (bNoise(vec2(vAlong * 0.42, across > 0.0 ? 3.0 : 9.0)) - 0.5) * 0.5 + (bNoise(vec2(vAlong * 1.7, across > 0.0 ? 5.0 : 13.0)) - 0.5) * 0.14;
+    float water = min(vWater * (1.0 + wob), vHalf - ${BROOK_LOOK.tuck.toFixed(2)});
     float fastNow = clamp(vFast + 0.45 * uSwell, 0.0, 1.0); // W113: a swollen brook runs white in more places
     float centre = 1.0 - smoothstep(0.0, max(water, 0.2), abs(across));
     // the flow: two noise layers carried downstream at the reach's own pace, faster in the middle
@@ -145,7 +149,8 @@ const BROOK_FRAG = /* glsl */ `
     col = mix(col, vec3(0.88, 0.92, 0.94) * (0.35 + 0.65 * uDay), foam);
     // soft water edge (the ribbon's tucked margin fades out instead of ending in a hard line)
     float edge = 1.0 - smoothstep(water, water + ${BROOK_LOOK.tuck.toFixed(2)}, abs(across));
-    float alpha = mix(0.84, 0.95, centre); // nearly opaque: the bed field under it carries the footpath pattern
+    // W115: clear in the shallows (the wet bed shows through), deeper and darker toward the middle; muddy water hides the bed
+    float alpha = mix(mix(${BROOK_LOOK.shallowAlpha.toFixed(2)}, 0.9, smoothstep(0.0, 0.8, centre)), 0.93, mud);
     alpha = max(alpha, fres * 0.8);
     alpha = max(alpha, foam * 0.92) * edge;
     gl_FragColor = vec4(col, alpha);
@@ -375,8 +380,8 @@ export function createBrooks(game: Game, sky: Record<string, THREE.IUniform> | u
   const col = new THREE.Color();
   stoneList.forEach((s, i) => {
     const k = (Math.sin(s.x * 3.1 + s.z * 1.7) * 0.5 + 0.5) * 0.25;
-    // wet stones: dark and mossy-green tinted; dry bank stones: pale grey-brown
-    col.setRGB(s.wet ? 0.3 + k * 0.3 : 0.55 + k, s.wet ? 0.31 + k * 0.32 : 0.52 + k, s.wet ? 0.27 + k * 0.25 : 0.46 + k);
+    // wet stones: dark and mossy-green tinted; dry bank stones: grey-brown (W115: darker, they read as white bread in the sun)
+    col.setRGB(s.wet ? 0.3 + k * 0.3 : 0.27 + k * 0.6, s.wet ? 0.31 + k * 0.32 : 0.27 + k * 0.6, s.wet ? 0.27 + k * 0.25 : 0.25 + k * 0.5);
     stones.setColorAt(i, col);
   });
   if (stones.instanceColor) stones.instanceColor.needsUpdate = true;
