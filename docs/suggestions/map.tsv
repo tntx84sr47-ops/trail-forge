@@ -231,6 +231,7 @@ S-b1c5d1f	P2	7	work	WORLD	open		2	2026-12-16	2026-12-16	COMBAT	the kid map could
 S-b523756	P2	7	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	MAP-REAL: the v1 family map could draw the family's worn lines (window.__tfDesire.view.grid)		player family x2 recent		coord/HANDOFF.md:3578 coord/HANDOFF.md:3579
 S-c1ded7d	P2	7	work	WORLD	open		2	2026-12-16	2026-12-16	WORLD	MAP-REAL: draw v1Paths / v1Sights / wayfarer poses on the v1 family map		player family x2 recent		coord/HANDOFF.md:3588 coord/HANDOFF.md:3589
 S-c71fcbc	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	WORLD	v1 molehill density (≈1 run per 400 m²) could be thinned near paths if the owner finds it busy		player owner x2 recent		coord/HANDOFF.md:3654 coord/HANDOFF.md:3655
+S-d6fd8ce	P2	7	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	LEAD/owners of W23: the draw budget is red on main (characters 34/30, "other" up to 78/2 at v1/medium/camp) — worth a pass		player bug/save recent		coord/HANDOFF.md:3686
 S-e6e0ef7	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	explorer: find each ruin (a «memory» page on its story — who lived there)		player phone x2 recent		coord/HANDOFF.md:3632 coord/HANDOFF.md:3633
 S-07aed6e	P2	7	work	COMBAT	open		2	2026-12-15	2026-12-15	COMBAT	the child could get a calm sound cue (existing sounds) at the territory edge		player family x2 recent		coord/HANDOFF.md:3550 coord/HANDOFF.md:3551
 S-24b356e	P2	7	work	LEAD	open		2	2026-12-15	2026-12-15	COMBAT	the kid card uses a big ✓ and an emoji instead of text		player family x2 recent		coord/HANDOFF.md:3489 coord/HANDOFF.md:3490
@@ -540,7 +541,7 @@ S-87811c2	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	tap a place glyph �
 S-8ab1a79	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	give child rigs a named hand socket so Jacqueline-type avatars can show tools too		player family recent		coord/HANDOFF.md:3473
 S-8b640b9	P2	6	work	ITEMS	open		1	2026-12-15	2026-12-15	WORLD	tap a house footprint → its name, level and repair state		player phone recent		coord/HANDOFF.md:3556
 S-8fcd351	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Marta's table is the natural spot for the family picnic scene (story lane)		player family recent		coord/HANDOFF.md:3448
-S-9320720	P2	6	work	COMBAT	open		1	2026-12-15	2026-12-15	LIVEOPS	QUEST/story lane: «find the beavers' house» as a calm Family discovery		player family recent		coord/HANDOFF.md:3504
+S-9320720	P3	6	work	COMBAT	open		1	2026-12-15	2026-12-15	LIVEOPS	QUEST/story lane: «find the beavers' house» as a calm Family discovery		player family recent		coord/HANDOFF.md:3504
 S-958e74c	P3	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: honey and wax from the bee yard (a sweet first trade for the 9-year-old)		player family recent		coord/HANDOFF.md:3557
 S-98e94df	P3	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	The map screen could draw a tiny icon per landmark (map owner; placeSpots() is pure)		player owner recent		coord/HANDOFF.md:3448
 S-9a4763e	P3	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	the scrub islands as natural hide-and-seek spots for the child mode		player family recent		coord/HANDOFF.md:3535
@@ -1648,6 +1649,7 @@ S-7afcb80	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the terrain shad
 S-7b804f0	P3	4	work	Grok	open		1	2026-12-16	2026-12-16	LIVEOPS	Grok audio: a realistic crackle near a lit basket		player recent		coord/HANDOFF.md:3621
 S-7d1a1b9	P3	4	work	LIVEOPS	open		1	2026-12-16	2026-12-16	WORLD	LIVEOPS riverworks: a little mill or stepping stones on the v1 brook too		player recent		coord/HANDOFF.md:3581
 S-80b632d	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	bigger templates (an oak or a beech at 15–20 m) would let woods read as woods with fewer trees |		player recent		coord/HANDOFF.md:3661
+S-810a360	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	an 'old' age in tree-art for giants (thicker trunk, gnarled) would read even more as ancient |		player recent		coord/HANDOFF.md:3686
 S-81c2f9a	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: tree-colliders on v1 also hold the round shrubs — a per-instance kind would help every 'among the trees' rule		player recent		coord/HANDOFF.md:3656
 S-82aad7b	P3	4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	a thin smoke plume over one fresh strip in spring (FX, small)		player recent		coord/HANDOFF.md:3674
 S-858262a	P3	4	work	COMBAT	open		1	2026-12-16	2026-12-16	LIVEOPS	COMBAT/mobs: a few sheep or cattle grazing round the shielings in summer		player recent		coord/HANDOFF.md:3608
@@ -4157,7 +4159,7 @@ S-86d76d9	P3	0	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	a tiny `waitGameTime
 S-8b8ecc7	P3	0	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	fail the spec when a control is under 44 px, as g38 does for the kit bar		process recent		coord/HANDOFF.md:2367
 S-938b0fd	P3	0	work	ITEMS	open		1	2026-12-07	2026-12-07	COMBAT	ITEMS: rename the items-id3b-bow test title (sling holdable now)		process recent		coord/HANDOFF.md:2355
 S-960634f	P3	0	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	g41 takes 17 min for 3 sizes — run each size as its own CI job		process recent		coord/HANDOFF.md:2368
-S-96f1fb6	P3	0	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	W8b next: every world e2e + t29 once on main, list in docs/qa/	f81cd0292 WORLD W8b: world e2e audit on main (63 pass, 2 flaky, 3 fail); fix we10c /@fs pa	process recent		coord/HANDOFF.md:2348
+S-96f1fb6	P3	0	work	LEAD	open		1	2026-12-07	2026-12-07	WORLD	W8b next: every world e2e + t29 once on main, list in docs/qa/	6a6ed1b3b WORLD W132: keep docs/world/draw-census.json as on main (rewritten by the W23 e2	process recent		coord/HANDOFF.md:2348
 S-9c169c6	P3	0	work	WORLD	open		1	2026-12-07	2026-12-07	?	WORLD: provide biome/canopy/water mask contract. No independent tests or device captures completed in this batch		process recent		coord/visual-01-production.md:69
 S-a06f73b	P3	0	work	LEAD	open		1	2026-12-07	2026-12-07	LEAD	a solo helper (Trailhand) could carry the station instead		process recent		coord/HANDOFF.md:2245
 S-a21cda1	P3	0	work	LEAD	open		1	2026-12-07	2026-12-07	ITEMS	room e2e with two real clients picking up		process recent		coord/HANDOFF.md:2194
