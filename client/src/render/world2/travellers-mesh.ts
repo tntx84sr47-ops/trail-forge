@@ -23,7 +23,7 @@ import { v1TravellerPlans } from '@shared/world/travellers.ts'; // W107 V1-WAYFA
 import { createHeightContext, type HeightContext } from '@shared/terrain.ts';
 import type { TravellerPlan } from '@shared/world/travellers.ts';
 import { animationGround } from '../../actors/grounding';
-import { v1WoodVisitorPlans, visitorAway, visitorGiant } from './v1-wood-visitors'; // W138
+import { v1WoodVisitorPlans, visitorAway, visitorGiant, visitorHasKid, visitorKidAt } from './v1-wood-visitors'; // W138 (W142: their children)
 
 /** WQ4 A4: the traveller you are talking to turns to you (only while standing) until this clock (performance.now ms). */
 export const travellerFace: { id: string | null; until: number } = { id: null, until: 0 };
@@ -64,6 +64,11 @@ export class TravellerView {
     visitors?: number;
     visitorsOut?: number;
     visitorsShown?: number;
+    /** W142: the visitors' children (how many visitors bring one, how many are drawn now) and their poses. */
+    kids?: number;
+    kidsShown?: number;
+    kidPoses?: TravellerPose[];
+    kidOf?: string[];
     /** QA / e2e: a world time when traveller i is stopped with this clip at a sight ('rs:') or a village. */
     when?: (i: number, clip: TravellerClip, at?: string) => number | null;
   } = { plans: 0, shown: 0, poses: [] };
@@ -135,6 +140,7 @@ export class TravellerView {
         if (lamp.visible) lit++;
       }
     }
+    if (v1) this.drawKids(game, plans, t, dt, keep); // W142
     for (const [id, m] of this.figs) {
       if (keep.has(id)) continue;
       this.group.remove(m);
@@ -146,6 +152,46 @@ export class TravellerView {
     this.updatePacks(game, v1 ? [] : plans, t, dt); // W107: no pack horses on the narrow v1 footpaths
     this.stats.lit = lit;
     this.stats.passing = passing;
+  }
+
+  /** W142: the wood visitors' children — the child villager figure (no bundle or staff), a step behind the parent. */
+  private drawKids(game: Game, plans: readonly TravellerPlan[], t: number, dt: number, keep: Set<string>): void {
+    const p = game.state.player.position;
+    let kids = 0, shown = 0;
+    const poses: TravellerPose[] = [], kidOf: string[] = [];
+    for (const plan of plans) {
+      if (!visitorHasKid(plan)) continue;
+      kids++;
+      kidOf.push(plan.id);
+      const k = visitorKidAt(plan, t);
+      if (!k) continue;
+      poses.push(k);
+      if (Math.hypot(k.x - p.x, k.z - p.z) > TRAVELLER_DRAW_M) continue;
+      shown++;
+      keep.add(k.id);
+      let m = this.figs.get(k.id);
+      const fresh = !m;
+      if (!m) {
+        const r = (plan.palette * 7 + 3) % 64;
+        m = createVillager({ id: k.id, palette: r, gender: plan.palette % 2 ? 'f' : 'm', role: 'child', profession: 'child', x: k.x, y: 0, z: k.z } as unknown as NpcState);
+        batchRig(m);
+        m.name = k.id;
+        this.figs.set(k.id, m);
+        this.group.add(m);
+      }
+      m.position.set(k.x, (animationGround()?.heightAt(k.x, k.z) ?? game.heightAt(k.x, k.z)) + k.lift, k.z);
+      m.rotation.y = fresh ? k.yaw : turnToward(m.rotation.y, k.yaw, dt);
+      const poser = m.userData.poser as Poser | undefined;
+      if (poser) {
+        poser.setAnim(k.clip);
+        poser.update(Math.min(dt, 0.1));
+        npcLife(m, { x: k.x, z: k.z, yaw: k.yaw, role: 'child', profession: 'child', anim: k.clip } as never, k.clip, dt, visitorGiant(k.at) ?? p);
+      }
+    }
+    this.stats.kids = kids;
+    this.stats.kidsShown = shown;
+    this.stats.kidPoses = poses;
+    this.stats.kidOf = kidOf;
   }
 
   private noV1 = /[?&]wayfarers=0/.test(globalThis.location?.search ?? '');

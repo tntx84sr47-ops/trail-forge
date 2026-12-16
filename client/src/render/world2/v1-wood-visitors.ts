@@ -8,11 +8,15 @@
  * The plans have the W107 wayfarer shape (shared/world/travellers.ts TravellerPlan, the same clock: travellerAt), so the
  * wayfarer view draws them (travellers-mesh.ts); ids `wv:<wood id>`. Client-side only: the trails exist only where the
  * trees are drawn. No gameplay effect. ?woodvisitors=0 off.
+ * W142 V1-WOOD-FAMILIES: about half of the visitors bring a child (visitorHasKid). The child keeps the parent's plan a
+ * little earlier on the clock (so walks the same footpath and trail a step behind), stands beside the parent under the
+ * giant and sits next to them on the log; it eases into and out of those spots instead of jumping (visitorKidAt, ids
+ * `wvk:<wood id>`). ?woodkids=0 off.
  */
 import type { GameState } from '@shared/types.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { v1Paths, type P2 } from '@shared/world/v1-paths.ts';
-import type { TravellerPlan } from '@shared/world/travellers.ts';
+import { travellerAt, type TravellerPlan, type TravellerPose } from '@shared/world/travellers.ts';
 import { v1Hearts, v1WoodTrails } from './v1-woodland.ts';
 import { v1Glades } from './v1-giant-glade.ts'; // W140: the log to sit on
 
@@ -166,4 +170,75 @@ export function visitorGiant(at: string | null): P2 | null {
   if (!m) return null;
   const h = v1Hearts.find((q) => q.id === m[1]);
   return h ? { x: h.x, z: h.z } : null;
+}
+
+/** W142: the visitor's child — the share of visitors who bring one, how far behind on the clock it walks (s), how far
+ * beside the standing parent (m, to the parent's right), how far along the log from the parent's seat (m), how high its
+ * smaller figure sits above the villager seat height to reach the log's top (m). */
+export const V1_KIDS = { share: 0.5, lagS: 1.3, besideM: 0.8, logM: 0.62, sitLift: 0.2 } as const;
+
+export function v1WoodKidsOn(): boolean {
+  return !(typeof location !== 'undefined' && /[?&]woodkids=0/.test(location.search));
+}
+
+/** W142: does this visitor bring a child (stable per seed and wood: the plan id carries the wood, the phase the seed). */
+export function visitorHasKid(plan: TravellerPlan): boolean {
+  return v1WoodKidsOn() && plan.id.startsWith('wv:') && hash01(`${plan.id}|${plan.phase.toFixed(3)}|kid`) < V1_KIDS.share;
+}
+
+/** The segment the plan is in at t, and how far into it (s). */
+function segAt(p: TravellerPlan, t: number): { i: number; into: number } {
+  const u = (((t + p.phase) % p.cycle) + p.cycle) % p.cycle;
+  let lo = 0, hi = p.segs.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (p.segs[mid]!.t0 <= u) lo = mid;
+    else hi = mid - 1;
+  }
+  return { i: lo, into: u - p.segs[lo]!.t0 };
+}
+
+/** Where the child is while the parent is stopped like this: beside them under the giant, next to them on the log. */
+function kidSpot(pose: TravellerPose): { x: number; z: number; yaw: number; lift: number } {
+  const K = V1_KIDS, fx = Math.sin(pose.yaw), fz = Math.cos(pose.yaw);
+  if (pose.clip === 'sit' && pose.at?.startsWith('glade:')) {
+    // the log runs square to the way the sitter faces; the child sits along it to the parent's right
+    return { x: pose.x + fz * K.logM, z: pose.z - fx * K.logM, yaw: pose.yaw, lift: K.sitLift };
+  }
+  if (pose.clip !== 'walk' && pose.at?.startsWith('giant:')) return { x: pose.x + fz * K.besideM, z: pose.z - fx * K.besideM, yaw: pose.yaw, lift: 0 };
+  return { x: pose.x, z: pose.z, yaw: pose.yaw, lift: 0 };
+}
+
+/**
+ * W142: the child of a visitor at world time t, or null while at home (or with no child). The child is the plan at
+ * t − lagS; at a stop it takes its own spot (kidSpot), easing over lagS from where it walked in, and out to the way on.
+ */
+export function visitorKidAt(plan: TravellerPlan, t: number): TravellerPose | null {
+  if (!visitorHasKid(plan)) return null;
+  const K = V1_KIDS;
+  const then = travellerAt(plan, t - K.lagS);
+  if (visitorAway(then.at)) return null;
+  const id = `wvk:${plan.id.slice(3)}`;
+  const mix = (a: { x: number; z: number }, b: { x: number; z: number }, f: number) => {
+    const s = f * f * (3 - 2 * f);
+    return { x: a.x + (b.x - a.x) * s, z: a.z + (b.z - a.z) * s };
+  };
+  if (then.clip === 'walk') {
+    // on the way: the plan lagS earlier, easing out of the spot it had at the stop just left
+    let walk: { x: number; z: number; yaw: number } = then;
+    const { i, into } = segAt(plan, t - K.lagS), prev = plan.segs[(i - 1 + plan.segs.length) % plan.segs.length]!;
+    if (prev.clip !== 'walk' && prev.at && !visitorAway(prev.at) && into < K.lagS) {
+      const sp = kidSpot({ id, x: prev.bx, z: prev.bz, yaw: prev.yaw ?? 0, clip: prev.clip, at: prev.at, lift: 0 });
+      walk = { ...mix(sp, then, into / K.lagS), yaw: then.yaw };
+    }
+    const now = travellerAt(plan, t);
+    if (now.clip !== 'walk' && !visitorAway(now.at)) {
+      // the parent has stopped: the child comes up to its spot over the last lagS
+      const sp = kidSpot(now), f = Math.min(1, segAt(plan, t).into / K.lagS), p = mix(walk, sp, f);
+      return { id, x: p.x, z: p.z, yaw: f > 0.5 ? sp.yaw : walk.yaw, clip: 'walk', at: null, lift: 0 };
+    }
+    return { id, x: walk.x, z: walk.z, yaw: walk.yaw, clip: 'walk', at: null, lift: 0 };
+  }
+  const sp = kidSpot(then);
+  return { id, x: sp.x, z: sp.z, yaw: sp.yaw, clip: then.clip, at: then.at, lift: sp.lift };
 }
