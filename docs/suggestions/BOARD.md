@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **5985** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4595** distinct after merging repeats (`map.tsv`)
+- **5989** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4599** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 85
-- next (P0) 0 · open 4174 · claimed 1 · done 362 · rejected 32 · dup 2
+- next (P0) 0 · open 4178 · claimed 1 · done 362 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,10 +17,10 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-15 21:13 | WORLD: feedback on W112, claim W113 BROOK-WEATHER (#1838) |
+| WORLD | 2026-12-15 21:27 | WORLD W113 BROOK-WEATHER: the v1 brook swells in rain and splashes underfoot (#1841) |
 | COMBAT | 2026-12-15 19:57 | COMBAT: feedback on FIGHT-SITES-KID, claim DOOR-LIFE (#1828) |
 | ITEMS | 2026-12-13 08:07 | ITEMS I-H16: owner brief — 4 economy decisions (RU) (#1480) |
-| LIVEOPS | 2026-12-15 21:11 | LIVEOPS: feedback on GFX-RIVERWORKS, claim GFX-SHIELINGS (#1840) |
+| LIVEOPS | 2026-12-15 21:32 | LIVEOPS GFX-SHIELINGS S1: summer huts on the high pastures (#1843) |
 | Grok/Cursor | none in last 400 |  |
 | ChatGPT/art | 2026-12-15 15:55 | GFX-WOODCRAFT W6: charcoal kilns glow at night (#1794) |
 
@@ -176,10 +176,10 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 24 | 129 | 1908 |
-| WORLD | 13 | 54 | 547 |
-| COMBAT | 2 | 16 | 270 |
-| ITEMS | 14 | 28 | 442 |
+| LEAD | 24 | 129 | 1909 |
+| WORLD | 13 | 53 | 549 |
+| COMBAT | 2 | 16 | 271 |
+| ITEMS | 14 | 29 | 442 |
 | ART | 4 | 6 | 296 |
 | AUDIO | 0 | 2 | 59 |
 | LIVEOPS | 1 | 2 | 54 |
