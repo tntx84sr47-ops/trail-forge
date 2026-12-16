@@ -14,7 +14,7 @@ import { coarseWoods, v1WoodsCoverAt, woodsCoverAt } from '@shared/world/map-woo
 import { drawFarm, farmFor, mapFieldsStats } from './panels/map-fields'; // MAP-REAL-11
 import { drawHomes, homesFor, mapHomesStats } from './panels/map-homesteads'; // MAP-REAL-13
 import { drawLightStar, drawMangroves, mapPlacesStats, placesFor } from './panels/map-places'; // MAP-REAL-12
-import { drawPlayerBuilds, drawWornRings, mapBuilds, wornBuilds } from './panels/map-buildings'; // MAP-REAL-20
+import { drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuilds, nearestWorn, wornBuilds, type MapRepairDetail } from './panels/map-buildings'; // MAP-REAL-20 (-21: chip tap)
 import { drawV1WatersMini } from './panels/map-v1-waters'; // W118b
 
 const HALF = 320; // m: minimap range (180) + rebuild drift (100) + margin
@@ -42,7 +42,7 @@ const START_AFTER_MS = 8000;
 const GAIN: readonly [number, number, number] = [0.32, 0.42, 0.32];
 const LIFT: readonly [number, number, number] = [8, 12, 8];
 
-export const miniReliefStats = { camp: 0, campWorn: 0, builds: 0, ready: false, cx: 0, cz: 0, slices: 0, enabled: true, tileMean: 0, tileSd: 0, roadPx: 0, riverPx: 0, north: '', woodsPx: 0 };
+export const miniReliefStats = { chip: [0, 0, 0, 0] as number[], chipTaps: 0, camp: 0, campWorn: 0, builds: 0, ready: false, cx: 0, cz: 0, slices: 0, enabled: true, tileMean: 0, tileSd: 0, roadPx: 0, riverPx: 0, north: '', woodsPx: 0 };
 
 /** MAP-REAL-4: trail / river / bridge colours on the dim tile (bright enough to read, softer than the marks). */
 const CARTO_RGB: Record<number, readonly [number, number, number]> = {
@@ -259,7 +259,10 @@ function drawRepairChip(ctx: CanvasRenderingContext2D, st: Game['state'], w: num
   const p = st.player.position;
   const n = wornBuilds(st.builds ?? []).filter((b) => Math.hypot(b.x - p.x, b.z - p.z) <= range).length;
   ctx.canvas.dataset.repair = String(n);
+  miniReliefStats.chip = [0, 0, 0, 0];
   if (!n) return;
+  chipState = st;
+  hookChipTap(ctx.canvas, range);
   const text = `🔧 ${n}`;
   ctx.save();
   ctx.font = `800 ${Math.round(w * 0.075)}px system-ui`;
@@ -267,7 +270,9 @@ function drawRepairChip(ctx: CanvasRenderingContext2D, st: Game['state'], w: num
   ctx.textBaseline = 'middle';
   const tw = ctx.measureText(text).width;
   const x = w / 2;
-  const y = w * 0.78;
+  // the chip sits at the foot of the disc, or at its head when the turning «N» comes round to the foot (facing south)
+  const ny = w / 2 + Math.cos(st.player.yaw) * w * 0.315;
+  const y = Math.abs(ny - w * 0.78) < w * 0.12 ? w * 0.27 : w * 0.78; // 0.27: clear of the rim's top plate
   const h = w * 0.1;
   ctx.fillStyle = 'rgba(150,40,30,.88)';
   ctx.beginPath();
@@ -277,6 +282,47 @@ function drawRepairChip(ctx: CanvasRenderingContext2D, st: Game['state'], w: num
   ctx.fillStyle = '#fff3e0';
   ctx.fillText(text, x, y + 0.5);
   ctx.restore();
+  miniReliefStats.chip = [x - tw / 2 - 6, y - h / 2, x + tw / 2 + 6, y + h / 2].map(Math.round);
+}
+
+/**
+ * MAP-REAL-21: a tap on the «🔧 N» chip opens the world map at the ×8 home step on the nearest worn piece (its card shown).
+ * The world map's round opener (#mapV2Open, map-v2.ts) lies over the disc and asks `chipTapAt` first; where there is no
+ * opener (a v1 adult at the selected village) our capture listener on the disc's wrapper runs before the HUD's own tap.
+ * A tap anywhere else on the disc works as before.
+ */
+let chipHooked: HTMLCanvasElement | null = null;
+let chipRange = 180;
+let chipState: Game['state'] | null = null;
+/** The worn piece the chip points at when (clientX, clientY) is on the chip (a finger-sized margin round it), else null. */
+export function chipTapAt(clientX: number, clientY: number): MapRepairDetail | null {
+  const cv = chipHooked;
+  const [x0, y0, x1, y1] = miniReliefStats.chip as [number, number, number, number];
+  if (!cv || x1 <= x0 || !cv.isConnected) return null;
+  const r = cv.getBoundingClientRect();
+  const sx = cv.width / Math.max(1, r.width);
+  const px = (clientX - r.left) * sx;
+  const py = (clientY - r.top) * sx;
+  const pad = 8 * sx; // CSS px of slack round a small chip
+  if (px < x0 - pad || px > x1 + pad || py < y0 - pad || py > y1 + pad) return null;
+  const st = chipState;
+  const b = st ? nearestWorn(st.builds ?? [], st.player.position, chipRange) : null;
+  if (!b) return null;
+  miniReliefStats.chipTaps++;
+  return { uid: b.uid, x: b.x, z: b.z };
+}
+function hookChipTap(cv: HTMLCanvasElement, range: number): void {
+  chipRange = range;
+  if (chipHooked === cv) return;
+  chipHooked = cv;
+  const host = (cv.closest('.minimap-wrap') as HTMLElement | null) ?? cv;
+  host.addEventListener('pointerdown', (e) => {
+    const d = chipTapAt(e.clientX, e.clientY);
+    if (!d) return;
+    e.preventDefault();
+    e.stopImmediatePropagation(); // not the HUD's collapse tap
+    window.dispatchEvent(new CustomEvent<MapRepairDetail>(MAP_REPAIR_EVENT, { detail: d }));
+  }, { capture: true });
 }
 
 /**

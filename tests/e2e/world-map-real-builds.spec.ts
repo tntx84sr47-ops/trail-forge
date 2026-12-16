@@ -127,9 +127,9 @@ test('MAP-REAL-19: the ×8 home step — pieces at a readable size, a red ring o
   await browser.close();
 });
 
-test('MAP-REAL-20: the HUD minimap shows the camp and a «🔧 N» chip for worn pieces', async () => {
+test('MAP-REAL-20/21: the HUD minimap shows the camp and a «🔧 N» chip; a tap on it opens the map on the worn piece', async () => {
   test.setTimeout(300_000);
-  const { browser, page } = await launch({ width: 956, height: 440 }, '?world=1&bgfast=1');
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, '?world=1&bgfast=1');
   await page.evaluate(seedHomestead);
   await page.evaluate(() => { // step 35 m west of the camp so it shows off the centre of the disc, clear of the «you» arrow
     const tf = (window as any).__tf;
@@ -142,5 +142,26 @@ test('MAP-REAL-20: the HUD minimap shows the camp and a «🔧 N» chip for worn
   expect(Number(info.repair)).toBeGreaterThanOrEqual(1);
   expect(info.mini.campWorn).toBeGreaterThanOrEqual(1);
   await page.screenshot({ path: 'docs/shots/world-map-real-builds-minimap-956x440.png' });
+  // MAP-REAL-21: a tap on the chip opens the map at the ×8 home step on the worn wall, its card shown
+  const at = await page.evaluate(() => {
+    const c = document.getElementById('minimap') as HTMLCanvasElement;
+    const r = c.getBoundingClientRect();
+    const [x0, y0, x1, y1] = (window as any).__tfMiniRelief.chip;
+    const s = r.width / c.width;
+    return { x: r.left + ((x0 + x1) / 2) * s, y: r.top + ((y0 + y1) / 2) * s };
+  });
+  await tap(cdp, at);
+  await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden && document.getElementById('mapV2Canvas')!.dataset.zoom === '8', null, { timeout: 15_000, polling: 200 });
+  const open = await page.evaluate(() => {
+    const c = document.getElementById('mapV2Canvas')!;
+    return { uid: c.dataset.repairOpen, card: c.dataset.buildCard, close: c.dataset.close, collapsed: document.getElementById('minimapWrap')!.classList.contains('collapsed'), worn: (window as any).__tf.state.builds.find((b: any) => b.uid.startsWith('t18-') && b.id === 'wall' && (b.hp ?? 100) < 40) };
+  });
+  console.log('MAP-REAL-21', JSON.stringify(open));
+  expect(open.uid).toBe(open.worn.uid);
+  expect(open.card).toBe(open.worn.uid);
+  expect(open.collapsed).toBe(false); // the chip tap does not fold the minimap
+  const [cx, cz] = open.close!.split(',').map(Number);
+  expect(Math.hypot(cx! - open.worn.x, cz! - open.worn.z)).toBeLessThan(1);
+  await page.screenshot({ path: 'docs/shots/world-map-real-builds-chip-open-956x440.png' });
   await browser.close();
 });
