@@ -13,6 +13,7 @@ import { floorEnv } from './woodfloor-env.ts';
 import { floorGeometry, floorTint } from './woodfloor-art.ts';
 import { fx } from './fx.ts';
 import { windU } from './wind.ts';
+import { v1TreesVersion } from './world2/v1-countryside-env.ts'; // ==== WORLD ==== W122 V1-COUNTRYSIDE
 
 /** Instances per kind at most (the reach disc at Ultra holds ~1 600 items in all, litter the most). */
 const CAP: Record<FloorKind, number> = { litter: 900, fern: 600, stump: 260, branch: 300, toadstool: 220, cones: 300, stone: 300 };
@@ -98,7 +99,7 @@ export class WoodFloor {
   update(game: Game, cam: THREE.Vector3): void {
     if (!this.info.on) return;
     const st = game.state;
-    const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}|${(st.builds ?? []).length}`;
+    const key = `${st.seed}|${st.mapId}|${st.worldV ?? 1}|${(st.builds ?? []).length}|${st.worldV === 2 ? '' : v1TreesVersion()}`; // ==== WORLD ==== W122: + the v1 trees once placed
     if (key !== this.key) {
       this.key = key;
       this.env = floorEnv(st);

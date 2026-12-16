@@ -79,9 +79,9 @@ describe('GFX-WOODFLOOR W1–W2: the forest floor under the v2 woods', () => {
     for (let t = 0; t < 30; t += 0.4) { const l = fernLean(1, 1, t, 2); expect(l).toBeGreaterThan(0); expect(l).toBeLessThan(0.3); }
   });
 
-  it('no forest floor on Florida or family v1 worlds', () => {
+  it('no forest floor on Florida; the family v1 world has one (W122)', () => {
     expect(floorEnv(world(1, 'florida').state)).toBeNull();
-    expect(floorEnv(world(1, 'moontrail', 1).state)).toBeNull();
+    expect(floorEnv(world(1, 'moontrail', 1).state)).not.toBeNull(); // ==== WORLD ==== W122: the v1 woods have their floor now
   });
 
   it('cellsAround covers the reach disc and nothing far outside it', () => {

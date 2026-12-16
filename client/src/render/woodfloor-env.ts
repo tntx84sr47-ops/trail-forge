@@ -12,11 +12,13 @@ import { okGround, regionAt } from '@shared/world2-spawn.ts';
 import { homeEnv } from './homesteads-env.ts';
 import { lotRing } from './homesteads-model.ts';
 import type { FloorEnv } from './woodfloor-model.ts';
+import { v1FloorEnv } from './world2/v1-countryside-env.ts'; // ==== WORLD ==== W122 V1-COUNTRYSIDE
 
 /** Beyond the homestead ring's outer edge the walls run on this far (homesteads-model WALLS.beyond) plus a margin. */
 const VILLAGE_OPEN = 24;
 
 export function floorEnv(st: GameState): FloorEnv | null {
+  if (st.worldV !== 2 && st.mapId === 'moontrail') return v1FloorEnv(st); // ==== WORLD ==== W122: the family (v1) woods get their floor too
   if (st.worldV !== 2 || st.mapId !== 'moontrail') return null;
   const c = createHeightContext(st.seed, 'moontrail', 2);
   if (!c.world2) return null;

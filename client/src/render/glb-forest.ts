@@ -9,6 +9,7 @@ import { artTreeParts } from './gfx-trees-live'; // ==== LEAD ==== ChatGPT tree 
 import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts'; // ==== WORLD ==== T-33 T33c region trees
 import { v1ForestCount, v1WoodsDensity } from '@shared/world/region-trees.ts'; // ==== WORLD ==== MAP-REAL-9 (+10 count)
 import { treeInBrookWater } from './world2/v1-brook-keep.ts'; // ==== WORLD ==== W114 BROOK-BANKS
+import { noteV1Tree, resetV1Trees } from './world2/v1-countryside-env.ts'; // ==== WORLD ==== W122 V1-COUNTRYSIDE
 
 const loader = new GLTFLoader();
 const partsCache = new Map<string, MeshPart[]>();
@@ -138,6 +139,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
   const dummy = new THREE.Object3D();
   let n = 0;
   const rnd = seededRng(mapSeed(game, 31));
+  if (game.state.worldV !== 2) resetV1Trees(game.state); // ==== WORLD ==== W122: the v1 woods floor follows the real trees
   if (v2Specs) n = Math.max(count, fillWorld2Forest(game, count, rnd, templates, buckets, dummy)); // ==== WORLD ==== T-33 T33c (the v1 placement below then adds nothing)
 
   const ringCount = count; if (!v2Specs) count = v1ForestCount(count); // ==== WORLD ==== MAP-REAL-10: room for the v1 groves; camp rings keep the quality count
@@ -156,6 +158,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
     dummy.updateMatrix();
     if (treeInBrookWater(game, x, z)) return false; // ==== WORLD ==== W114: no tree in the brook (after the draws: the other trees keep their places)
     buckets.get(spec.url)!.push(dummy.matrix.clone());
+    if (game.state.worldV !== 2 && !/Plant|Bush|Rock/i.test(spec.url)) noteV1Tree(x, z); // ==== WORLD ==== W122
     n++;
     return true;
   };
