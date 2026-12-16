@@ -479,6 +479,7 @@ S-17c7aea	P2	6	work	AUDIO	open		3	2026-12-16	2026-12-16	COMBAT	the torch could a
 S-1815db2	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	WORLD	LEAD/Courier: count "woods found 1/4" as explorer places		player x3 recent		coord/HANDOFF.md:3677 coord/HANDOFF.md:3678 coord/HANDOFF.md:3679
 S-1a25a66	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	COMBAT	kid map: a burnt nest as a little sprout icon		player family recent		coord/HANDOFF.md:3616
 S-1f0b895	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	toddler: the barrow is a «sleeping giant's hill» with a bedtime story line		player family recent		coord/HANDOFF.md:3625
+S-1fae750	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	QA lane: a check that no fixed card overlaps a visible button at 956x440 |		player phone recent		coord/HANDOFF.md:3688
 S-29ad5c5	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	far impostors read as thin sticks on SwiftShader (v1 and v2); worth a check on a real iPhone (render/impostors.ts)		player phone recent		coord/HANDOFF.md:3661
 S-30a311f	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	horses' eyes shine blue-green when you call them at night		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-3722b21	P2	6	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «milk/cheese at the shieling» as a family daily		player family recent		coord/HANDOFF.md:3608
@@ -500,9 +501,11 @@ S-a1b607d	P2	6	work	ITEMS	open		3	2026-12-16	2026-12-16	WORLD	the same chip for 
 S-a9f4ecd	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the far-impostor check on a real iPhone stays open (W124) |		player phone recent		coord/HANDOFF.md:3666
 S-ac2172c	P2	6	work	ART	open		1	2026-12-16	2026-12-16	LIVEOPS	GFX-FAMILY-LAND is complete — next LIVEOPS task GFX-TARNS (mountain tarns in the v2 high hollows)	d6bc14717 LIVEOPS: GFX-TARNS T1 mountain tarns in the high hollows of the v2 world (#1894)	player family recent		coord/HANDOFF.md:3656
 S-aebe1f5	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	QUESTS: «light the beacon» — the family carries a torch up at dusk and the beacon lights for that night (beaconLit + a per-world override)		player family recent		coord/HANDOFF.md:3621
+S-b472937	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a tap on the map's giant symbol could walk there (map tap already walks)		player phone recent		coord/HANDOFF.md:3688
 S-b6fa93c	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	MAP-REAL (map lane): draw the brook and its ponds on the family map (v1BrooksOf(state) is pure and shared)		player family recent		coord/HANDOFF.md:3581
 S-bd603a3	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	moths bump the hero's lantern glass (a tiny tick, same rule)		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
 S-c54195a	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a wood's name could pop up in the HUD the first time the family walks into it ("You enter the Oak Wood")		player family recent		coord/HANDOFF.md:3670
+S-cb9c204	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	LEAD: «Call horse» and other right-column buttons could share one safe-area rule cards can read (a CSS var for the right column's width)		player family recent		coord/HANDOFF.md:3688
 S-d13e39a	P2	6	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: bilberries as a gatherable on the moor in late summer (a family-friendly forage)		player family recent		coord/HANDOFF.md:3669
 S-d206ebd	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a soft brook murmur near it (a real recording, owner rule)		player owner recent		coord/HANDOFF.md:3581
 S-dc9ba54	P2	6	work	ART	open		1	2026-12-16	2026-12-16	WORLD	ChatGPT ART: softer, paler, finer bunchgrass tufts in the family meadow		player family recent		coord/HANDOFF.md:3644
@@ -538,9 +541,9 @@ S-7e9ab57	P2	6	work	ART	open		1	2026-12-15	2026-12-15	ITEMS/GFX	the adult idle p
 S-8231aba	ASK	6	owner-ask	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	GX-LIFE: frogs calling at dusk by the pools (a real recording, owner rule)		player owner recent		coord/HANDOFF.md:3522
 S-855b05d	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	a gully as a natural path to the valley for the child mode		player family recent		coord/HANDOFF.md:3528
 S-87811c2	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	tap a place glyph → its name and purpose card		player phone recent		coord/HANDOFF.md:3465
-S-8ab1a79	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	give child rigs a named hand socket so Jacqueline-type avatars can show tools too		player family recent		coord/HANDOFF.md:3473
-S-8b640b9	P2	6	work	ITEMS	open		1	2026-12-15	2026-12-15	WORLD	tap a house footprint → its name, level and repair state		player phone recent		coord/HANDOFF.md:3556
-S-8fcd351	P2	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Marta's table is the natural spot for the family picnic scene (story lane)		player family recent		coord/HANDOFF.md:3448
+S-8ab1a79	P3	6	work	LEAD	open		1	2026-12-15	2026-12-15	ITEMS/GFX	give child rigs a named hand socket so Jacqueline-type avatars can show tools too		player family recent		coord/HANDOFF.md:3473
+S-8b640b9	P3	6	work	ITEMS	open		1	2026-12-15	2026-12-15	WORLD	tap a house footprint → its name, level and repair state		player phone recent		coord/HANDOFF.md:3556
+S-8fcd351	P3	6	work	LEAD	open		1	2026-12-15	2026-12-15	LIVEOPS	Marta's table is the natural spot for the family picnic scene (story lane)		player family recent		coord/HANDOFF.md:3448
 S-9320720	P3	6	work	COMBAT	open		1	2026-12-15	2026-12-15	LIVEOPS	QUEST/story lane: «find the beavers' house» as a calm Family discovery		player family recent		coord/HANDOFF.md:3504
 S-958e74c	P3	6	work	ITEMS	open		1	2026-12-15	2026-12-15	LIVEOPS	ITEMS: honey and wax from the bee yard (a sweet first trade for the 9-year-old)		player family recent		coord/HANDOFF.md:3557
 S-98e94df	P3	6	work	WORLD	open		1	2026-12-15	2026-12-15	LIVEOPS	The map screen could draw a tiny icon per landmark (map owner; placeSpots() is pure)		player owner recent		coord/HANDOFF.md:3448
