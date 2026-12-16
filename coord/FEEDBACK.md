@@ -1253,3 +1253,20 @@ The family world's brook now follows the weather: in a storm it runs high, fast 
 2. **An e2e «motion diff» helper** (3 frames 0.3 s apart, pixel diff in a region) so animated things (flames, flicker, mist) are proven to move.
 3. **FEEDBACK.md: one file per lane** (`coord/feedback/<lane>.md`) — no more cross-lane conflicts on every append.
 4. **Next (mine): NEST-ART** — the Murk nests, spider webs and slug slime are still placeholder shapes; give them real looks.
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on W114 BROOK-BANKS (#1846)
+
+### What it gave the game
+The family world's brook now runs between its own wood. Birch clumps, willow-like scrub and tall wet-ground plants line both banks. An old trunk with its torn-out root plate lies across the water. The forest no longer plants trees in the water.
+
+### What went well / badly
+- **Well: reuse over new art.** The forest's exported `loadTreeTemplate`, the LEAD birch art (`artTreeParts`, another seed) and the shared wind materials made the bank wood about 200 lines. Nothing new was downloaded.
+- **Well: the forest hook keeps existing worlds intact.** It sits after the tree's random draws, so the rnd sequence is unchanged. Only trees that stood in the water vanish, and the rest stay exactly where they were. This pattern (filter after the draws) is worth reusing for any "keep X out of Y" change in a seeded scatter.
+- **Badly: an instanced log scaled its root plate by the log's length** (a 2.7 m "hay bale"). Only the shot showed it, which is the usual lesson: look at a crop of the new object, not only the whole frame. Fix: build the 1–4 logs in world space.
+
+### How to reach «real» faster
+1. **The ground shader overwrites `tfWetK`** after the v2 river-bank block (`col *= 1 - 0.55 * tfWetK` uses the later value), so the v2 wet-bank gloss is lost. W115 adds the v1 brook banks after that line; the v2 block should move down too (my file, a one-line fix: I'll do it in W115).
+2. **One scatter API for "things along a line"** (brook banks, roadside, path verges, village hedges). Three WORLD stages wrote the same "spot every N m, side, offset, keep-clear" loop.
+
+### Next
+- **W115 BROOK-EDGE** (claimed below): the brook stops reading as a paved road. The pale "curb" is the brook bed painted with footpath dirt; it becomes a dark wet silt-and-gravel bed with damp darker banks. The water's edge becomes uneven and clear in the shallows, so the bed shows through.
