@@ -203,6 +203,7 @@ import { WorkTrace } from './world/work-trace.ts'; // ==== ITEMS ==== GFX-21 wor
 import { ItemMoment } from './fx/item-moment.ts'; // ==== ITEMS ==== GFX-22 item moments in the world
 import { StowedKit } from './actors/stowed-kit.ts'; // ==== ITEMS ==== GFX-23 the kit on the body
 import { QuiverLook } from './actors/quiver-look.ts'; // ==== ITEMS ==== GFX-24 a quiver that shows your arrows
+import { WorkYard } from './world/work-yard.ts'; // ==== ITEMS ==== GFX-25 the workshop yard shows the job
 import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 import { GearWear } from './actors/gear-wear.ts'; // ==== ITEMS ==== GFX-16 worn gear shows its wear
 import { RemoteHeld } from './net/remote-held.ts'; // ==== ITEMS ==== GFX-17 other members' tools and wear
@@ -655,6 +656,7 @@ const builds = new BuildView();
 const resources = new ResourceView();
 scene.add(fauna.group, builds.group, resources.group);
 const storeGoods = new StoreGoods(scene); // ==== ITEMS ==== GFX-7: a crate shows what it holds (4 instanced draws, ?goods=0 off)
+const workYard = new WorkYard(scene); // ==== ITEMS ==== GFX-25: inputs held by village jobs and output waiting to be claimed, piled by the workshop (4 instanced draws, ?workyard=0 off)
 const carryLoad = new CarryLoad(); // ==== ITEMS ==== GFX-9: what the player carries shows on the back (1 merged mesh, ?load=0 off)
 const remotePacks = new RemotePacks(); // ==== ITEMS ==== GFX-11: other players' trade packs show on their avatars
 const caravanView = new CaravanView(scene); // ==== ITEMS ==== GFX-13: village caravans walk the world (?caravans=0 off)
@@ -1818,6 +1820,7 @@ function frame(now: number) {
   );
   builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position, game.state, game.heightAt, renderer.info.render.calls);
   storeGoods.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-7/8
+  workYard.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-25
 
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
   updateCloudShadows(dt, game.state.weather, game.state.timeOfDay, game.state.wind); // ==== ITEMS ==== GFX-5
