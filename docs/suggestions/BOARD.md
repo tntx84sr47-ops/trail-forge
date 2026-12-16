@@ -2,7 +2,7 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6226** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **6229** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
 - **4761** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 87
 - next (P0) 0 · open 4339 · claimed 1 · done 363 · rejected 32 · dup 2
@@ -17,7 +17,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 11:10 | WORLD W132 V1-WOOD-KIND: an old oak in Oak Wood — each named wood's giant is of its own ki |
+| WORLD | 2026-12-16 11:57 | WORLD: FEEDBACK on MAP-REAL-23, claim MAP-REAL-24 (#1925) |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 06:10 | LIVEOPS: GFX-HEATHER H2 the muirburn mosaic (#1908) |
