@@ -14,6 +14,51 @@ interface Cart { fromId: string; toId: string; x: number; z: number; yaw: number
 /** A cart on a beaten trail rolls this much faster than across rough ground (the old straight drive), so the longer road costs little time. */
 export const ROAD_PACE = 1.5;
 
+/** MAP-REAL-27: what the land and the sky do to a cart on the road. */
+export interface PaceEnv {
+  heightAt?: ((x: number, z: number) => number) | null;
+  wet?: ((x: number, z: number) => boolean) | null;
+  weather?: string;
+}
+/** The same numbers as G-8a CARAVAN_WEATHER (shared/caravan.ts; a unit test keeps them equal) without pulling the market graph into the village sim. */
+export const CART_WEATHER: Readonly<Record<string, number>> = { clear: 1, fog: 0.95, rain: 0.88, storm: 0.75 };
+/** Metres ahead over which the grade is read; uphill and downhill limits; wading pace. */
+export const GRADE_LOOK = 4;
+export const CLIMB_MIN = 0.45;
+export const DESCENT_MAX = 1.15;
+export const WADE = 0.5;
+
+/**
+ * MAP-REAL-27: the cart's pace on its road (ROAD_PACE × grade × weather × wading). Up a 10 % grade a horse cart drops to
+ * 60 %, never under 45 %; downhill it rolls up to 15 % faster (brakes hold it there); fog / rain / storm slow it; shallow
+ * water halves it. Without a road the caller ignores this (straight drive, as on v1).
+ */
+export function paceAt(c: Cart, from: Ends, to: Ends, env: PaceEnv): number {
+  const road = villageRoad(from, to);
+  let mul = ROAD_PACE * (CART_WEATHER[env.weather ?? 'clear'] ?? 1);
+  if (!road || road.length < 2) return mul;
+  const leg = c.leg !== undefined && c.leg >= 1 && c.leg < road.length ? c.leg : pickUp(road, c);
+  const t = road[leg]!;
+  const d = Math.hypot(t.x - c.x, t.z - c.z);
+  if (env.heightAt && d > 0.5) {
+    const k = Math.min(GRADE_LOOK, d) / d;
+    const ax = c.x + (t.x - c.x) * k, az = c.z + (t.z - c.z) * k;
+    const grade = (env.heightAt(ax, az) - env.heightAt(c.x, c.z)) / Math.min(GRADE_LOOK, d);
+    mul *= grade > 0 ? Math.max(CLIMB_MIN, 1 - 4 * grade) : Math.min(DESCENT_MAX, 1 - 1.5 * grade);
+  }
+  if (env.wet?.(c.x, c.z)) mul *= WADE;
+  return mul;
+}
+
+/** MAP-REAL-27: road metres still ahead of the cart (null: no road). */
+export function roadLeft(c: Cart, from: Ends | undefined, to: Ends | undefined, v2: boolean): number | null {
+  const pts = roadAhead(c, from, to, v2);
+  if (!pts) return null;
+  let m = 0;
+  for (let i = 1; i < pts.length; i++) m += Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z);
+  return m;
+}
+
 const cache = new Map<string, P2[] | null>();
 
 /** The road between two village centres (null: no usable road — drive straight). */

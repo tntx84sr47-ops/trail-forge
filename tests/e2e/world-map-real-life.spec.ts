@@ -58,7 +58,7 @@ test('MAP-REAL-24: caravans on the world map, village people on the close-up', a
   await page.screenshot({ path: 'docs/shots/world-map-real-life-card-956x440.png' });
   const ctext = await page.evaluate(() => document.getElementById('mapV2Canvas')!.dataset.caravanCardText);
   console.log('MAP-REAL-25 card', ctext);
-  expect(ctext).toMatch(/→ .+ · 🪵 \d+ 🍞 \d+/);
+  expect(ctext).toMatch(/→ .+ · 🪵 \d+ 🍞 \d+ · (~\d+|<1) min/); // MAP-REAL-27: ETA by road
   const zb = (await page.locator('#mapZoom').boundingBox())!;
   for (const z of ['2', '4']) {
     await tap(cdp, { x: zb.x + zb.width / 2, y: zb.y + zb.height / 2 });

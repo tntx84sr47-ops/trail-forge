@@ -43,8 +43,9 @@ import { v1WoodsKnownVersion } from '../../render/world2/v1-woodland.ts'; // W12
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
 import { chipTapAt } from '../minimap-relief'; // MAP-REAL-21
 import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuildingsStats, villageAtTap, villageCardText, villageStateKey, type BuildHit, type MapRepairDetail } from './map-buildings';
-import { roadAhead } from '@shared/world/caravan-route.ts'; // MAP-REAL-26
+import { CART_WEATHER, ROAD_PACE, roadAhead, roadLeft } from '@shared/world/caravan-route.ts'; // MAP-REAL-26 (-27: ETA)
 import type { CaravanState } from '@shared/villages/types.ts';
+import { etaText } from './map-life'; // MAP-REAL-27
 import { caravanAtTap, caravanCardText, drawCaravans, drawPeople, mapLifeStats } from './map-life'; // MAP-REAL-24 (-25: cart cards)
 import { kitName } from './build-ext'; // MAP-REAL-22: the village building names (read only)
 import { projectShortage } from '@shared/villages/sim.ts'; // MAP-REAL-23 // MAP-REAL-15 (-18: the family's builds)
@@ -1454,7 +1455,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const h = c ? mapLifeStats.hits.find((q) => q.id === c.id) : undefined;
     canvas.dataset.caravanCard = c && h ? c.id : '';
     if (!c || !h) return;
-    const text = caravanCardText(c, (id) => { const n = VILLAGE_NAME[id]; return n ? L(n[0], n[1]) : st.villages.find((v) => v.id === id)?.name?.[getLocale() === 'ru' ? 'ru' : 'en'] ?? id; });
+    let text = caravanCardText(c, (id) => { const n = VILLAGE_NAME[id]; return n ? L(n[0], n[1]) : st.villages.find((v) => v.id === id)?.name?.[getLocale() === 'ru' ? 'ru' : 'en'] ?? id; });
+    const cs = c as CaravanState;
+    const left = roadLeft(cs, st.villages.find((v) => v.id === cs.fromId), st.villages.find((v) => v.id === cs.toId), st.worldV === 2); // MAP-REAL-27: ETA by road
+    if (left !== null) text += ` · ${etaText(left, (cs.horse ? 3.2 : 2.2) * ROAD_PACE * (CART_WEATHER[st.weather] ?? 1), getLocale() === 'ru')}`;
     canvas.dataset.caravanCardText = text;
     ctx.save();
     ctx.font = `700 ${Math.max(12, Math.round(side / 34))}px system-ui`;
