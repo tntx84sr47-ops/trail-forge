@@ -5988,3 +5988,7 @@ S-f2bff54	S-f2bff54	2026-12-16	LIVEOPS	coord/HANDOFF.md:3608	WORLD: a faint trod
 S-858262a	S-858262a	2026-12-16	LIVEOPS	coord/HANDOFF.md:3608	COMBAT/mobs: a few sheep or cattle grazing round the shielings in summer
 S-3722b21	S-3722b21	2026-12-16	LIVEOPS	coord/HANDOFF.md:3608	ITEMS: «milk/cheese at the shieling» as a family daily
 S-acb9cdc	S-acb9cdc	2026-12-16	LIVEOPS	coord/HANDOFF.md:3608	S2/S3 next: peat cuttings and waymark cairns
+S-a02776f	S-a02776f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3609	WORLD/physics: give the cairns a small collider so kids can stand by them as a «checkpoint»
+S-f2a8649	S-f2a8649	2026-12-16	LIVEOPS	coord/HANDOFF.md:3609	Map lane: draw the cairn line as a dotted «shepherds' way» on the map
+S-50fd42a	S-50fd42a	2026-12-16	LIVEOPS	coord/HANDOFF.md:3609	ITEMS: a «peat» fuel item gathered at the cuttings (burns longer than wood)
+S-3c89b24	S-3c89b24	2026-12-16	LIVEOPS	coord/HANDOFF.md:3609	atmosphere: low cloud drifting over the shielings at dawn (GFX-MIST machinery)
