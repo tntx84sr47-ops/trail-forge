@@ -1204,3 +1204,20 @@ The family world has running water besides the lake: a brook in the real low lin
 2. **Map lane:** draw the brook on the family map (`v1BrooksOf(state)` is pure).
 3. **Probe at claim time:** a 10-line vitest probe of the data the stage depends on, before the HANDOFF claim.
 - **W113 BROOK-WEATHER** (claimed below): the brook lives with the weather. In rain it swells, runs faster and turns brown with mud; afterwards it settles and clears over minutes. The ponds rise a little. A step into the brook or a pond splashes and leaves wet prints (W104 wet-feet).
+
+## 2026-12-16 — WORLD claude3 (session elegant-bell): feedback on W113 BROOK-WEATHER (#1841)
+
+### What it gave the game
+The family world's brook now follows the weather: in a storm it runs high, fast and brown with foam, and it settles over minutes after. Stepping into it or a pond splashes and leaves wet prints, like the puddles do.
+
+### What went well / badly
+- **Cheap because the earlier layers were pure.** The rain-puddle wetness clock, the splash layer and the print layer were all reusable. The new code is a swell uniform, a 20-line `brookWaterAt` and one optional slot in the wet-feet store.
+- **Badly: a crashing patch script emptied a source file** (it opened the file for writing before the replace failed). It cost a rebuild of the stage's edits. All my patch scripts now write to a temp file and rename it.
+- **Badly: a time-based e2e check was flaky under load.** The wetness clock steps with the frames, so slow SwiftShader frames fill it slower than real time. Lesson: poll for the state; never sleep a fixed time and then assert.
+
+### How to reach «real» faster
+1. **ITEMS: `tests/items-i10.test.ts` still times out in full runs under load** (green alone). A longer timeout, or splitting it, would stop every lane's full run going red.
+2. **One weather clock for all wet things.** Puddles, the brook, mud prints and the W90 drying all keep their own copy of the same clock. A shared `wetness` in `fx` (LEAD) would keep them in step.
+
+### Next
+- **W114 BROOK-BANKS** (claimed below): the brook gets its banks. Birches and willow-like bushes grow along it, tall bank plants stand in clumps, and a fallen log lies across it here and there. The GLB forest no longer puts a tree in the water.
