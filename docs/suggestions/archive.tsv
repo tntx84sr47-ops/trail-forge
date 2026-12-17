@@ -6430,3 +6430,38 @@ S-ef6bbab	S-ef6bbab	2026-12-16	WORLD	coord/HANDOFF.md:3753	footprints/wheel trac
 S-4abe36c	S-4abe36c	2026-12-16	WORLD	coord/HANDOFF.md:3753	the family's own cart slows on muddy cart roads like village carts (caravanSpeedMul already has mud off-road — on-road mud after storms would match the map)
 S-da82443	S-da82443	2026-12-16	WORLD	coord/HANDOFF.md:3753	a «roads are muddy» hint in the weather chip
 S-4cc5367	S-4cc5367	2026-12-16	WORLD	coord/HANDOFF.md:3753	snow on the roads in winter worlds
+S-5cdfadc	S-5cdfadc	2026-12-16	WORLD	coord/HANDOFF.md:3740	the post's own place name on a small cross-plank under the cap
+S-e013842	S-e013842	2026-12-16	WORLD	coord/HANDOFF.md:3740	the travel window lists the same distances
+S-4dc01d5	S-4dc01d5	2026-12-16	WORLD	coord/HANDOFF.md:3740	boards point along the roads instead of straight lines on v2
+S-e4b74b0	S-e4b74b0	2026-12-16	WORLD	coord/HANDOFF.md:3740	a lantern on village posts at night
+S-77b1b99	S-77b1b99	2026-12-16	WORLD	coord/HANDOFF.md:3740	the toddler mode reads the board aloud on tap (existing voice only)
+S-3cad2c8	S-3cad2c8	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3742	1 player-chosen member colours (LEAD / profile)
+S-913667a	S-913667a	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3742	2 an «exchange hub» e2e fixture (ITEMS)
+S-5f9e1c6	S-5f9e1c6	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3742	3 claim on walk-up by tapping your crate (owner decision)
+S-bfb3c74	S-bfb3c74	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3742	4 GFX-29 what cooks on the fire (claimed next)
+S-36d1dd5	S-36d1dd5	2026-12-16	WORLD	coord/HANDOFF.md:3744	a bridge ahead on your way-to-goal route gets a soft glow on the minimap
+S-83bddf2	S-83bddf2	2026-12-16	WORLD	coord/HANDOFF.md:3744	the tap table could also carry each target's hit radius so the map tunes them in one place
+S-0efb468	S-0efb468	2026-12-16	WORLD	coord/HANDOFF.md:3744	the v1 family map draws its brook footbridges the same way
+S-37acb55	S-37acb55	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3746	an e2e camOnto() helper that picks an unblocked yaw
+S-b4be945	S-b4be945	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3746	owner phone look at cooking jerky
+S-4f2e0be	S-4f2e0be	2026-12-16	LIVEOPS	coord/HANDOFF.md:3749	WEATHER owner: if the game ever knows rain is coming, put one shower on the windward horizon ~2 min before (the hook is window.__tfFarShowers.force)
+S-be8efb1	S-be8efb1	2026-12-16	LIVEOPS	coord/HANDOFF.md:3749	the cartoon clouds in sky.ts have dark outlines — an art pass could give the far showers a matching faint outline if the owner prefers the style over realism
+S-e545a4f	S-e545a4f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3749	a rainbow (GFX-RAINBOW) is most likely opposite a far shower at low sun — the two layers could agree on the azimuth
+S-64a03f7	S-64a03f7	2026-12-16	WORLD	coord/HANDOFF.md:3750	roads the family drives with their own cart get the same look over time
+S-f7d116f	S-f7d116f	2026-12-16	WORLD	coord/HANDOFF.md:3750	a road in rain shows darker (mud) on the map
+S-9bbb6bc	S-9bbb6bc	2026-12-16	WORLD	coord/HANDOFF.md:3750	the minimap mask marks cart roads a pixel wider
+S-15e4dad	S-15e4dad	2026-12-16	WORLD	coord/HANDOFF.md:3750	village roads that carts stop using fade back to trails
+S-d6aec26	S-d6aec26	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3752	a HUB layout note in docs/gfx
+S-5de9dc1	S-5de9dc1	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3752	owner phone look at the whole hub
+S-ef6bbab	S-ef6bbab	2026-12-16	WORLD	coord/HANDOFF.md:3754	footprints/wheel tracks in the 3D mud of cart roads (GFX)
+S-4abe36c	S-4abe36c	2026-12-16	WORLD	coord/HANDOFF.md:3754	the family's own cart slows on muddy cart roads like village carts (caravanSpeedMul already has mud off-road — on-road mud after storms would match the map)
+S-da82443	S-da82443	2026-12-16	WORLD	coord/HANDOFF.md:3754	a «roads are muddy» hint in the weather chip
+S-4cc5367	S-4cc5367	2026-12-16	WORLD	coord/HANDOFF.md:3754	snow on the roads in winter worlds
+S-0f4b5e6	S-0f4b5e6	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3756	__tf.clearAround() QA helper for shots
+S-5a2f465	S-5a2f465	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3756	kids open a stall and see their colour
+S-0f4b5e6	S-0f4b5e6	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3757	__tf.clearAround() QA helper for shots
+S-5a2f465	S-5a2f465	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3757	kids open a stall and see their colour
+S-6fc2e09	S-6fc2e09	2026-12-17	WORLD	coord/HANDOFF.md:3759	a «go to the cart» tap on its card walks/rides you there (W4c route)
+S-3cf30ab	S-3cf30ab	2026-12-17	WORLD	coord/HANDOFF.md:3759	the cart's load card lists everything on a long press
+S-39f31ee	S-39f31ee	2026-12-17	WORLD	coord/HANDOFF.md:3759	the horse's own mark merges with the cart's when hitched
+S-79a3db9	S-79a3db9	2026-12-17	WORLD	coord/HANDOFF.md:3759	kids get a 🛒 sticker on the map instead of the card

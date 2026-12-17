@@ -44,3 +44,40 @@ export function signRows(areas: readonly { w: number; h: number }[]): SignRows {
 export function rowStretch(row: { h: number }, W: number, area: { w: number; h: number }): number {
   return Math.abs((W / row.h) / (area.w / area.h) - 1);
 }
+
+/**
+ * W145: paint the rows: each row's text centred, sized to fill its row (shrunk to fit the width), on a weathered board
+ * colour with a little grain, or (bg null) on nothing, for letters painted straight onto a board that is drawn already
+ * (then `edge` gives them a thin dark outline).
+ */
+export function paintSignAtlas(ctx: CanvasRenderingContext2D, texts: readonly string[], lay: SignRows, look: { bg: string | null; ink: string; edge?: string } = { bg: '#b89366', ink: '#3a2412' }): void {
+  const { W, H } = lay;
+  ctx.clearRect(0, 0, W, H);
+  if (look.bg) {
+    ctx.fillStyle = look.bg;
+    ctx.fillRect(0, 0, W, H);
+  }
+  texts.forEach((text, i) => {
+    const { y: y0, h: rh } = lay.rows[i]!;
+    if (look.bg) { // grain: a few darker streaks along the board
+      for (let k = 0; k < 6; k++) {
+        ctx.fillStyle = `rgba(90,62,34,${0.08 + 0.05 * ((k * 7 + i) % 3)})`;
+        ctx.fillRect(0, y0 + rh * (0.09 + k * 0.14) + ((k * 13 + i * 5) % 5) * (rh / 64), W, Math.max(1, rh / 32));
+      }
+    }
+    let fs = Math.round(rh * 0.62);
+    const font = (n: number) => `700 ${n}px Georgia, "Source Serif 4", serif`;
+    ctx.font = font(fs);
+    while (ctx.measureText(text).width > W * 0.93 && fs > 8) ctx.font = font(--fs);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    if (look.edge) { // painted letters: a thin dark edge keeps them readable on any wood
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = Math.max(1, rh * 0.06);
+      ctx.strokeStyle = look.edge;
+      ctx.strokeText(text, W / 2, y0 + rh / 2 + rh / 32);
+    }
+    ctx.fillStyle = look.ink;
+    ctx.fillText(text, W / 2, y0 + rh / 2 + rh / 32);
+  });
+}
