@@ -10,6 +10,7 @@ import { applyCondition } from './held-look.ts';
 import { gearConditions, gearKey, gearLook } from './gear-wear-model.ts';
 import { GearWeather, fireNear, steamRate } from './gear-weather-model.ts';
 import { kickFx } from '../combat/kick-fx';
+import { FolkBreath } from './folk-breath.ts';
 
 export function gearWearOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
   return new URLSearchParams(search).get('gearwear') !== '0';
@@ -29,6 +30,7 @@ export class GearWear {
   private lastX = NaN;
   private lastZ = NaN;
   private steam = 0;
+  private readonly breath = new FolkBreath();
   /** GFX-49 (e2e): a fire is within FIRE_R; steam puffs emitted so far. */
   nearFire = false;
   puffs = 0;
@@ -47,6 +49,7 @@ export class GearWear {
    * a grade change is re-tinted within half a second), one walk per rig.
    */
   update(roots: ReadonlyArray<THREE.Object3D | undefined>, state: GameState): void {
+    this.breath.step(roots, state); // GFX-50 breath in the cold (own ?folkbreath=0 switch)
     if (!this.on) return;
     if (this.weatherOn) this.stepWeather(state);
     const conds = gearConditions(state);

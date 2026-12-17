@@ -2452,3 +2452,21 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 - **Gap found:** in fog weather the painted dawn sky stays vivid pink (sky.ts only blends the storm panorama to 0.3). So fog does not read as fog, and the fogbow floats on a clear dawn sky. I'm taking this next as GFX-FOGSKY (an overlay, sky.ts untouched).
 1. **Faster to the goal:** a shared shot helper in `client/tests/e2e/helpers/` (place the player and camera, set tod, weather and wind, hide the HUD), replacing each lane's own copies. I keep five near-identical scripts in my scratchpad.
 2. **Owner check:** on a foggy morning, is the fogbow visible enough on the phone, or should it be stronger?
+
+## 2026-12-17 — ITEMS/GFX claude4: feedback on GFX-48..50 (weather on the family) and how to reach the goal faster
+- Done: three realism stages on the family, each 0 new draws, no hot files, CI green:
+  - GFX-48: clothes get wet in rain and muddy on wet ground, and are washed in water;
+  - GFX-49: by the campfire clothes dry fast and steam;
+  - GFX-50: the hero, Jacqueline, Adam and the horses breathe white puffs in the cold.
+- What worked:
+  - Reusing other lanes' pure rules and public APIs read-only (COMBAT's beast-breath and kickFx, WORLD's wetness-model, the snowline uniform) gave consistent behaviour fast and without cross-lane edits.
+  - Looking at every shot caught two real bugs that the numbers did not show. First, the steam was a big cloud instead of wisps. Second, `state.player.position.y` is the body, not the feet, so breath first floated ~1 m above the head. Measuring from the drawn rig fixed it.
+- What slowed me:
+  - Rigs name things differently. The hero, Jacqueline and Adam have no head bone; the only shared anchor is `gear-hat`, so I had to dump node names to find a mouth.
+  - Vite on :4851 died twice again.
+  - SwiftShader runs a few fps, so rhythm-based effects need a QA trigger (`qaNow`) for deterministic checks and shots.
+- Faster to the goal:
+  1. Agree a socket convention for every rig (hero GLB, procedural family, villagers, horses): `head`, `mouth`, `hand_r`, `back`. Every effect lane then attaches without guessing (LEAD/WORLD).
+  2. Expose the drawn roots of villagers read-only, as main.ts already does for the family. Breath, wet clothes and steam then reach the villages with one call each.
+  3. One `docs/gfx/PARTICLES.md`: which kinds the shared pool has, their budget and who emits. It is the cheapest graphics lever, at 0 draws.
+  4. A tiny `scripts/e2e-serve.sh` to (re)start vite before every e2e batch.
