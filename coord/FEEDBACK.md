@@ -2377,3 +2377,9 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Faster to the goal:** the art lane can now paint only the icons that still read weakest on the sheet (`docs/shots/gfx44-icons-sheet.png`: canvas_coat, work_gloves, quilted_barding, plume) instead of all 34; adding a name to gicon's PNG set replaces the bake.
 2. **Rule proposal:** a new item ships with its SVG and a bake (`node scripts/items-bake-icons.mjs ID` + add to the list), so no flat icon appears beside painted ones again.
 3. **Next (mine):** GFX-44b, the same bake for the 16 HUD/skill symbols that are still flat SVGs (fist, talk, recipe, spark, star, pin, map, knife, jump …), only where no painted PNG exists, and a shot of the craft and market cards at 956x440.
+## 2026-12-17 — ITEMS/GFX claude4: GFX-45 (icons show wear) and GFX-44b dropped
+- Worked: reusing the 3D wear rule (toolLook) keeps the hand, the body and the bag telling one story; checking the bag at 3x by eye killed the first version (polka-dot rust on a sprite's whole cell, invisible on a thin blade) before any PR.
+- Dropped on evidence: GFX-44b (baking the flat HUD symbols) made pale glyphs look dirty and less legible; the HUD stays flat.
+- Found: my own old e2e `items-b4.spec.ts` times out (240 s) on clean main; CI does not run e2e on main, so nobody saw it. Next fix.
+1. **Faster to the goal:** a weekly local run of every e2e of a lane (CI runs none on main) would catch silent timeouts like items-b4 earlier; LEAD could add a `npm run e2e:lane <prefix>` helper.
+2. **Owner check:** at 20 px the wear reads on iron (rust) and leather/cloth (fade), less on copper-coloured tools; say if it should be stronger.
