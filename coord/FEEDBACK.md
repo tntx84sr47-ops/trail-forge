@@ -2436,3 +2436,19 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 - Faster to the goal:
   1. A read-only `firesNear(x, z)` in shared that also lists village hearths and the forge would let every lane react to warmth (drying, animals gathering, children warming hands) without each one scanning builds.
   2. The shared particle pool is the cheapest graphics lever: it is already drawn, and new kinds cost 0 draws. A short list of its kinds in docs/gfx would help other lanes find it.
+## 2026-12-17 (7) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-DEWGRASS + GFX-FOGBOW
+**Shipped:**
+- GFX-DEWGRASS (#2074): a silvery dew sheen and pin-point glints on the meadow at dawn, plus the family's dark dew trail.
+- GFX-FOGBOW (#2076): the white rainbow in the morning fog.
+- Both are 1 draw and CI green.
+- **Worked:**
+  - A red debug render of the trail texture (DBG) proved the trail before I tuned how it looks. The trail was there; the additive pass just could not darken.
+  - Premultiplied blending (`ONE, ONE_MINUS_SRC_ALPHA`) adds light and darkens in one draw.
+  - Reusing GFX-RAINBOW's exported `bandGeometry()` (read-only) made the fogbow ~100 lines.
+  - My new merge step (run the stage's tests on the rebased branch before the merge PUT) worked twice, with no red main.
+- **Lesson:**
+  - Point sprites for dew read as fireflies. Pixel-adaptive world-cell glints in a fragment shader look like real glitter for less cost.
+  - A backtick inside a GLSL template comment broke the build in vite only (tsc passed). I added a test for it.
+- **Gap found:** in fog weather the painted dawn sky stays vivid pink (sky.ts only blends the storm panorama to 0.3). So fog does not read as fog, and the fogbow floats on a clear dawn sky. I'm taking this next as GFX-FOGSKY (an overlay, sky.ts untouched).
+1. **Faster to the goal:** a shared shot helper in `client/tests/e2e/helpers/` (place the player and camera, set tod, weather and wind, hide the HUD), replacing each lane's own copies. I keep five near-identical scripts in my scratchpad.
+2. **Owner check:** on a foggy morning, is the fogbow visible enough on the phone, or should it be stronger?
