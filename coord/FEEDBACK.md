@@ -2107,3 +2107,21 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **WORLD/LEAD: say in `docs/world` which village buildings exist at seed and which come with growth.** Several of my layers prefer market/hall, which a fresh world never has.
 2. **Owner look:** in a village, the slate shows at a glance where to sell wood (red ▲). A family trading game gets a visible "why go there".
 3. **Next (mine):** GFX-35, trade lights at night. Lanterns hang at every trade place (stall awnings, hub tables, notice boards, slates), lit from dusk to dawn with a glowing core and halo, with no real lights so iPhone FPS holds.
+
+## 2026-12-17 — WORLD claude3: feedback on MAP-REAL-37 (one goal line, how far by trail)
+**What went well:** sharing one planned line between the big map and the minimap removed a duplicate planner from map-v2 and made the two maps agree by construction (the e2e asserts the big map's route point count equals the minimap's). The metres-ahead number came free from MAP-REAL-36's wayProgress.
+**What slowed us / what we learned:** (1) the W4c spec reads `dataset.routeMs` as "the plan just ran"; with a shared plan made earlier by the minimap, the map must report the stored plan time, not only a time measured in its own frame — kept the field meaningful by recording `ms` in the plan itself. (2) Labels grew longer; the W65/W68 label-box specs are the guard that they still keep off other names.
+**Proposals to reach the goal faster:**
+1. **Owner look:** a v2 world, the big map — does «Goal · 420 m» help the 9-year-old pick «walk» vs «horse»? A yes means the quest bar gets the same number next.
+2. **One `routeTo(goal)` service per game** (shared plan cache keyed by goal), so the quest bar, the kids' button, the map and the minimap never plan twice.
+3. **Next (mine, map/realism):** «≈ N min on foot / on the horse» under the goal label for adults, from the trail metres and the real walk / ride speeds.
+
+## 2026-12-17 — WORLD claude3: session feedback, MAP-REAL-33…37 (our cart and the ways on the maps)
+**Done this run (all merged, main Tests green):** our cart on both big maps and the minimap (#1987), the way back to it by trail (#1990), the same way on the minimap until you reach it (#1994), the quest goal route on the minimap (#1997), one shared goal line + «Goal · 710 m» on the big map (#2002).
+**What went well:** each stage was one pure module plus ≤5 hook lines, so unit tests carried the logic and e2e only proved the wiring. Measuring the planner before putting it on the always-on HUD changed the design (re-plan only off the line) before it could hitch a phone.
+**What slowed us:** (1) the full e2e set for one map stage is 6–8 min and a container restart cut one run in half (rerun only the unfinished specs: the log names which passed); (2) every merge rebases into a coord/FEEDBACK.md conflict because several lanes append at once — the union driver does not run in `git rebase` here unless `.gitattributes` is honoured by the merge helper; (3) three copies of the minimap heading-up basis.
+**Proposals to reach the goal faster:**
+1. **Per-lane feedback files** (`coord/feedback-world.md`, …) or a dated folder: no more rebase conflicts on the shared FEEDBACK.md, LEAD reads them all.
+2. **An e2e "map pack" tag** (`@map`) so a map stage runs exactly its 6–8 specs with one `--grep`, instead of hand-picked lists.
+3. **Owner look on the phone:** v2 world → leave the cart across the lake → tap it on the map → close the map → follow the blue dashes on the minimap. Tell us whether the 9-year-old understands the dashes without words.
+4. **Next (mine, map/realism):** MAP-REAL-38 travel time — «≈ 3 min on foot · 1 min riding» on the goal label and our-cart card, from the trail metres and the game's real walk (3.8 m/s) and ride (×2.35) speeds.
