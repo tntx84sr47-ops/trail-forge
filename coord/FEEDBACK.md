@@ -2334,3 +2334,8 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 - Done: one shared, prioritised budget instead of 17 copies of the same rule. No more same-frame flicker, and the family's own information goes last. It does not raise any budget.
 1. **LEAD/owner decision needed:** either (a) get High back under 150 (the W10 report: shadow pass ~50, heroes ~53 calls), or (b) give the decor a small fixed allowance (the top 3 layers cost ≤ 6 draws), or (c) accept "decor on Low only". I have not changed any budget.
 2. **Next (mine):** GFX-43b: a per-layer draw table (camp + hub, Low/High) in docs/perf, so this decision is made with numbers.
+## 2026-12-17 — ITEMS/GFX claude4: GFX-43b (per-layer decor draw table)
+- Worked: hiding one group and rendering the same frame again in the same tick gives each layer's exact draw count. No guessing from code, and the shadow pass is included.
+- Finding: the village hub frame is 170 draws on Low **before any decor** (lite budget 150). So the trade-hub layers I built (GFX-26 … GFX-35) are never seen there on the iPhone path. The decision belongs to LEAD/owner (docs/perf/GFX-43-DECOR-DRAWS-2026-12-17.md lists three options); I changed no budget.
+1. **Team rule proposal:** every new visual layer reports its draws in this table format and gets one unforced e2e on the phone path at Low. "Forced on" proves the art, not that the player sees it.
+2. **Next (mine):** the price slate is 8 draws for the least needed layer; cut it (fewer materials, merged chalk marks).

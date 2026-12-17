@@ -1,0 +1,310 @@
+{
+ "date": "2026-12-17",
+ "path": "?gpu=1 956x440, iPhone UA, sceneInfo = main + shadow pass",
+ "rows": [
+  {
+   "scene": "camp",
+   "q": "low",
+   "total": 151,
+   "decor": 26,
+   "layers": {
+    "station-broken": {
+     "now": 2,
+     "max": 2
+    },
+    "crate-lock": {
+     "now": 3,
+     "max": 3
+    },
+    "stall-till": {
+     "now": 3,
+     "max": 3
+    },
+    "freight-wait": {
+     "now": 0,
+     "max": 7
+    },
+    "order-board": {
+     "now": 0,
+     "max": 8
+    },
+    "home-rack": {
+     "now": 0,
+     "max": 2
+    },
+    "gear-stand": {
+     "now": 0,
+     "max": 2
+    },
+    "crate-full": {
+     "now": 4,
+     "max": 4
+    },
+    "repair-fresh": {
+     "now": 0,
+     "max": 1
+    },
+    "work-yard": {
+     "now": 0,
+     "max": 4
+    },
+    "store-goods": {
+     "now": 4,
+     "max": 4
+    },
+    "hub-stall": {
+     "now": 0,
+     "max": 5
+    },
+    "hub-crates": {
+     "now": 0,
+     "max": 6
+    },
+    "hub-wanted": {
+     "now": 0,
+     "max": 5
+    },
+    "hub-rack": {
+     "now": 0,
+     "max": 1
+    },
+    "shop-awning": {
+     "now": 2,
+     "max": 4
+    },
+    "price-slate": {
+     "now": 8,
+     "max": 8
+    }
+   }
+  },
+  {
+   "scene": "camp",
+   "q": "high",
+   "total": 209,
+   "decor": 26,
+   "layers": {
+    "station-broken": {
+     "now": 2,
+     "max": 2
+    },
+    "crate-lock": {
+     "now": 3,
+     "max": 3
+    },
+    "stall-till": {
+     "now": 3,
+     "max": 3
+    },
+    "freight-wait": {
+     "now": 0,
+     "max": 7
+    },
+    "order-board": {
+     "now": 0,
+     "max": 8
+    },
+    "home-rack": {
+     "now": 0,
+     "max": 2
+    },
+    "gear-stand": {
+     "now": 0,
+     "max": 2
+    },
+    "crate-full": {
+     "now": 4,
+     "max": 4
+    },
+    "repair-fresh": {
+     "now": 0,
+     "max": 1
+    },
+    "work-yard": {
+     "now": 0,
+     "max": 4
+    },
+    "store-goods": {
+     "now": 4,
+     "max": 4
+    },
+    "hub-stall": {
+     "now": 0,
+     "max": 5
+    },
+    "hub-crates": {
+     "now": 0,
+     "max": 6
+    },
+    "hub-wanted": {
+     "now": 0,
+     "max": 5
+    },
+    "hub-rack": {
+     "now": 0,
+     "max": 1
+    },
+    "shop-awning": {
+     "now": 2,
+     "max": 4
+    },
+    "price-slate": {
+     "now": 8,
+     "max": 8
+    }
+   }
+  },
+  {
+   "scene": "hub",
+   "q": "low",
+   "total": 192,
+   "decor": 22,
+   "layers": {
+    "station-broken": {
+     "now": 0,
+     "max": 2
+    },
+    "crate-lock": {
+     "now": 0,
+     "max": 3
+    },
+    "stall-till": {
+     "now": 0,
+     "max": 3
+    },
+    "freight-wait": {
+     "now": 0,
+     "max": 7
+    },
+    "order-board": {
+     "now": 0,
+     "max": 8
+    },
+    "home-rack": {
+     "now": 0,
+     "max": 2
+    },
+    "gear-stand": {
+     "now": 0,
+     "max": 2
+    },
+    "crate-full": {
+     "now": 0,
+     "max": 4
+    },
+    "repair-fresh": {
+     "now": 0,
+     "max": 1
+    },
+    "work-yard": {
+     "now": 0,
+     "max": 4
+    },
+    "store-goods": {
+     "now": 4,
+     "max": 4
+    },
+    "hub-stall": {
+     "now": 5,
+     "max": 5
+    },
+    "hub-crates": {
+     "now": 0,
+     "max": 6
+    },
+    "hub-wanted": {
+     "now": 4,
+     "max": 5
+    },
+    "hub-rack": {
+     "now": 1,
+     "max": 1
+    },
+    "shop-awning": {
+     "now": 0,
+     "max": 4
+    },
+    "price-slate": {
+     "now": 8,
+     "max": 8
+    }
+   }
+  },
+  {
+   "scene": "hub",
+   "q": "high",
+   "total": 233,
+   "decor": 22,
+   "layers": {
+    "station-broken": {
+     "now": 0,
+     "max": 2
+    },
+    "crate-lock": {
+     "now": 0,
+     "max": 3
+    },
+    "stall-till": {
+     "now": 0,
+     "max": 3
+    },
+    "freight-wait": {
+     "now": 0,
+     "max": 7
+    },
+    "order-board": {
+     "now": 0,
+     "max": 8
+    },
+    "home-rack": {
+     "now": 0,
+     "max": 2
+    },
+    "gear-stand": {
+     "now": 0,
+     "max": 2
+    },
+    "crate-full": {
+     "now": 0,
+     "max": 4
+    },
+    "repair-fresh": {
+     "now": 0,
+     "max": 1
+    },
+    "work-yard": {
+     "now": 0,
+     "max": 4
+    },
+    "store-goods": {
+     "now": 4,
+     "max": 4
+    },
+    "hub-stall": {
+     "now": 5,
+     "max": 5
+    },
+    "hub-crates": {
+     "now": 0,
+     "max": 6
+    },
+    "hub-wanted": {
+     "now": 4,
+     "max": 5
+    },
+    "hub-rack": {
+     "now": 1,
+     "max": 1
+    },
+    "shop-awning": {
+     "now": 0,
+     "max": 4
+    },
+    "price-slate": {
+     "now": 8,
+     "max": 8
+    }
+   }
+  }
+ ]
+}
