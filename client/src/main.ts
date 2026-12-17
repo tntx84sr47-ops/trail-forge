@@ -118,6 +118,7 @@ import { createRainwater } from './render/rainwater'; // ==== LIVEOPS ==== GFX-R
 import { createHalos } from './render/halos'; // ==== LIVEOPS ==== GFX-HALOS
 import { createNightsky } from './render/nightsky'; // ==== LIVEOPS ==== GFX-NIGHTSKY
 import { createMoon } from './render/moon'; // ==== LIVEOPS ==== GFX-MOON
+import { createGlitter } from './render/glitter'; // ==== LIVEOPS ==== GFX-GLITTER
 import { createFarShowers } from './render/far-showers'; // ==== LIVEOPS ==== GFX-FAR-SHOWERS
 import { createTwilight } from './render/twilight'; // ==== LIVEOPS ==== GFX-TWILIGHT
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
@@ -632,6 +633,7 @@ const rainwater = createRainwater(scene); // ==== LIVEOPS ==== GFX-RAINWATER: ra
 const halos = createHalos(scene); // ==== LIVEOPS ==== GFX-HALOS: 22° halo, sun dogs, the moon's corona on thin-cloud days/nights (1 draw)
 const nightsky = createNightsky(scene); // ==== LIVEOPS ==== GFX-NIGHTSKY: crisp real-colour stars, the Milky Way, the sky turning (2 draws at night)
 const moon = createMoon(scene); // ==== LIVEOPS ==== GFX-MOON: phases, the real maria and ray craters, earthshine (1 draw at night)
+const glitter = createGlitter(scene); // ==== LIVEOPS ==== GFX-GLITTER: the sun road / moon road on open water (Cox–Munk glints, 1 draw)
 setHorseCoatSource(() => game.state); // ==== WORLD ==== WQ3 H1a: horses look like their identity
 const crocRipples = new CrocRipples(); scene.add(crocRipples.group); (window as unknown as { __tfCrocRipples?: unknown }).__tfCrocRipples = crocRipples.stats; // ==== WORLD ==== croc dives
 const stableView = new StableView(); scene.add(stableView.group); (window as unknown as { __tfStables?: unknown }).__tfStables = stableView.stats; // ==== WORLD ==== WQ3 H1b
@@ -2151,6 +2153,7 @@ function frame(now: number) {
     halos.update(game.state, character.root.position); // ==== LIVEOPS ==== GFX-HALOS
     nightsky.update(game.state); // ==== LIVEOPS ==== GFX-NIGHTSKY
     moon.update(game.state); // ==== LIVEOPS ==== GFX-MOON
+    glitter.update(game.state); // ==== LIVEOPS ==== GFX-GLITTER
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
       shadowsOn: renderer.shadowMap.enabled,
