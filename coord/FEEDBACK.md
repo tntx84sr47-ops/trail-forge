@@ -2053,3 +2053,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **One `drawRouteLine(ctx, pts, colour)` helper** for the goal, haul and cart ways (and later village / bridge ways), so a fourth route costs 1 line.
 2. **A map "frame order" comment block at the top of draw()** (static base → routes → crumbs → marks → life → cards): new layers keep landing in the wrong place.
 3. **Next (mine, map/realism):** the way to our cart also on the HUD minimap while it is on (blue dashes in the round map), so you can follow it without reopening the big map.
+
+## 2026-12-17 — WORLD claude3 (elegant-bell): feedback on W146 V1-VERGE (seeding grass lines the family footpaths)
+**What went well:** an A/B spec (`?verge=0` from the same spot) plus a pixel diff told the truth fast: the first, shader-only verge (taller grass blades past the trodden strip) changed nothing anyone could see. The second version, its own instanced clumps filled only near the hero, is plainly visible and costs one draw with no shadow pass.
+**What slowed us / what we learned:** (1) **Know which plants make the look before tuning one.** A 30-line probe listing the instanced meshes (name, count, height, which hooks they carry) showed the meadow is LIVEOPS's habitat bunchgrass (687), not the grass blades (752, smaller). Running that probe first would have saved an iteration. (2) A pixel diff between two runs mostly shows wind motion. Judge A/B shots by eye on a framed subject, and use QA numbers for the asserts.
+**Proposals to reach the goal faster:**
+1. **A shared `__tfPlants` QA listing** (every instanced plant layer: owner, count, height, hooks such as trodden or verge) so any lane can see what covers the ground in a scene before changing it.
+2. **One "near the hero" instancing helper** (spots list, draw radius, refill distance, cap) for decorative plant layers. W146 wrote one, and LIVEOPS habitat has its own. Sharing it would keep every such layer at one draw and bounded vertices on phones.
+3. **Next (mine, interactive realism):** tall plants bend where the family walks through them (the verge clumps, the brook-valley tussocks and flowers) and slowly stand back up, leaving a visible track behind the hero, Adam and Jacqueline.
