@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
 import { getLocale } from '../i18n';
 import { NIGHT, PLANETS, type V3, apply, skyMatrix } from './nightsky-model';
-import { SF, allLabels, atlasK, figureSegments, labels, pickLabels, pointerSegments, starfinderOff } from './starfinder-model';
+import { SF, allLabels, atlasK, figureSegments, hiddenByTerrain, labels, pickLabels, pointerSegments, starfinderOff } from './starfinder-model';
 
 const VERT = /* glsl */ `
 attribute float aA;
@@ -27,13 +27,13 @@ void main(){
   gl_FragColor = vec4(vec3(.72, .82, 1.)*vA, 1.);
 }`;
 
-type Stats = { off: boolean; k: number; labels: number; segments: number; draws: number };
+type Stats = { off: boolean; k: number; labels: number; segments: number; draws: number; behindHills: number };
 
-export type Starfinder = { stats: Stats; update(st: GameState, cam: THREE.Camera, canvas: HTMLElement): void };
+export type Starfinder = { stats: Stats; update(st: GameState, cam: THREE.Camera, canvas: HTMLElement, heightAt?: (x: number, z: number) => number): void };
 
 export function createStarfinder(scene: THREE.Scene): Starfinder {
   const off = typeof location !== 'undefined' && starfinderOff(location.search);
-  const stats: Stats = { off, k: 0, labels: 0, segments: 0, draws: 0 };
+  const stats: Stats = { off, k: 0, labels: 0, segments: 0, draws: 0, behindHills: 0 };
   let forced: number | null = null;
   if (typeof window !== 'undefined') (window as unknown as { __tfStarfinder: unknown }).__tfStarfinder = { stats, force: (k: number | null) => (forced = k) };
   if (off) return { stats, update() {} };
@@ -67,6 +67,7 @@ export function createStarfinder(scene: THREE.Scene): Starfinder {
   const els = new Map<string, HTMLSpanElement>();
   const v = new THREE.Vector3(), fwd = new THREE.Vector3();
   let lastLocale = '';
+  const hid = new Map<string, { t: number; h: boolean }>(); // GFX-STARFINDER-3: terrain check per label, refreshed every 0.4 s
   const hideAll = () => {
     if (!layer || layer.style.display === 'none') return;
     layer.style.display = 'none';
@@ -74,7 +75,7 @@ export function createStarfinder(scene: THREE.Scene): Starfinder {
   let broken = false;
   return {
     stats,
-    update(st, cam, canvas) {
+    update(st, cam, canvas, heightAt) {
       if (broken) return;
       try {
         cam.getWorldDirection(fwd);
@@ -107,12 +108,23 @@ export function createStarfinder(scene: THREE.Scene): Starfinder {
         }
         const W = canvas.clientWidth || 1, H = canvas.clientHeight || 1;
         const all = allLabels(fixed, st.timeOfDay ?? 0.5, st.simTime ?? 0, m); // GFX-STARFINDER-2: + the planets
+        const now = performance.now();
+        const eye: V3 = [cam.position.x, cam.position.y, cam.position.z];
+        let behind = 0;
+        const byKey = new Map<V3, string>(all.map((l) => [l.d, l.key]));
         const shown = pickLabels(all, (d: V3) => {
           const w = apply(m, d);
           v.set(w[0], w[1], w[2]).multiplyScalar(1000).add(cam.position).project(cam);
           if (v.z > 1 || Math.abs(v.x) > 0.96 || Math.abs(v.y) > 0.94) return null;
+          if (heightAt) {
+            const key = byKey.get(d)!;
+            let c = hid.get(key);
+            if (!c || now - c.t > 400) hid.set(key, (c = { t: now, h: hiddenByTerrain(eye, w, heightAt) }));
+            if (c.h) { behind++; return null; }
+          }
           return { x: (v.x + 1) * 0.5 * W, y: (1 - v.y) * 0.5 * H, wy: w[1] };
         });
+        stats.behindHills = behind;
         const keep = new Set<string>();
         for (const s of shown) {
           keep.add(s.key);

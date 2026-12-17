@@ -2159,7 +2159,7 @@ function frame(now: number) {
     nightsky.update(game.state); // ==== LIVEOPS ==== GFX-NIGHTSKY
     moon.update(game.state); // ==== LIVEOPS ==== GFX-MOON
     glitter.update(game.state); // ==== LIVEOPS ==== GFX-GLITTER
-    starfinder.update(game.state, camRig.camera, renderer.domElement); // ==== LIVEOPS ==== GFX-STARFINDER
+    starfinder.update(game.state, camRig.camera, renderer.domElement, game.heightAt); // ==== LIVEOPS ==== GFX-STARFINDER
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
       shadowsOn: renderer.shadowMap.enabled,

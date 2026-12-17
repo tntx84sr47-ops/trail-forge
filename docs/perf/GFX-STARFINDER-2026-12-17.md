@@ -28,3 +28,8 @@
   - Jupiter, Saturn and Mars (Юпитер, Сатурн, Марс).
 - The four entries are rebuilt each frame the atlas shows (the planets wander). There are no new draws or hooks.
 - Shots: `docs/shots/liveops-starfinder-jupiter.png` (Jupiter in Scorpius over the Milky Way) and `docs/shots/liveops-starfinder-mars.png` (Mars in Cancer by Pollux).
+
+## GFX-STARFINDER-3 — names hide behind hills (2026-12-17)
+- Each on-screen label checks the terrain along its view ray: 7 `heightAt` samples from 25 to 600 m, cached per label for 0.4 s. A name behind a hill is dropped, and the next one in rank takes its place. Steep-up directions (> 30°) are never tested.
+- The only hook change is that the existing STARFINDER line now passes `game.heightAt`.
+- `stats.behindHills` counts the labels hidden this frame. In the Mars shot it is 4: «GEMINI» no longer floats over the hill.
