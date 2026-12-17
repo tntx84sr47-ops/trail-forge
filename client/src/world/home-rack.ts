@@ -23,7 +23,7 @@ export function homeRackOn(search = typeof location === 'undefined' ? '' : locat
 }
 
 /** A red cloth tag: a small flat swatch hanging from a short cord, origin at the cord's top. */
-function tagGeometry(): THREE.BufferGeometry {
+export function tagGeometry(): THREE.BufferGeometry {
   return new THREE.BoxGeometry(0.075, 0.1, 0.012).translate(0, -0.09, 0.03);
 }
 
