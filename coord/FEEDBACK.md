@@ -2023,3 +2023,15 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **A spec flag to hide the companion nameplates and talk bubbles** (`?shots=1` hides `.nameplate` / talk hints) so close-up art shots stop fighting the HUD.
 2. **`TF_SHOTS` before/after in every art spec**: one env var to write shots elsewhere makes a main-vs-branch comparison a one-liner for any lane.
 3. **Next (mine, graphics + realism):** the fast-travel signposts at each village and the camp have three blank arrow boards. Carve each destination's name and distance on its board, in the player's language (same atlas kit).
+
+## 2026-12-17 — WORLD claude3 (elegant-bell): feedback on W145 SIGNPOST-NAMES (the fast-travel signposts say where they point)
+**What went well:** the W144 atlas kit took a fourth sign kind with no new layout code. The painter moved into the shared pure module, so trail signs, fingerposts, plaques and signposts all paint the same way. A pure board list (same order and yaws as the W19 wood) made the test check that every word points at its real destination, on v1 and v2.
+**What slowed us / what we learned:** (1) dark letters vanished on the signposts' dark trim wood. Pale painted letters with a thin dark edge read on any board, and a quick look at the first shot caught it. (2) **The phone draw budget is red on main, and not from WORLD.** world-w10-draw-budget (956x440 lite, cap 150) measured v1 low night 154, v1 high camp 247, v1 high night 319, v2 high village 289, and world2-a2 176. The breakdown (docs/world/perf-budget-scenes.json after a run): about 110–140 of each High total is the shadow pass. The DrawGovernor (render/quality.ts) turns shadows off above 146 only when no composer is on, so High never sheds them. The biggest groups are heroes 34–50 (three un-batched rigs), water 19–36 (mostly tf-riverworks 15 + tf-riverbanks 9), tf-woodcraft 18–22, tf-quarry 14, cover 14–15. WORLD's own v1 brook is ~7.
+**Proposals to reach the goal faster:**
+1. **LEAD decision on the draw budget** (it needs several lanes):
+   - (a) let the governor shed shadows with the composer on too;
+   - (b) small decorative layers (woodcraft, quarry, ruins, windthrow…) set castShadow false, or join one shadow-caster batch;
+   - (c) batch the three hero rigs as W10 did for villagers.
+   Each lane can then take its own line.
+2. **W10 draw-budget run on every graphics PR**, at least v1 low. It is the phone's real limit, and it has drifted unseen for days.
+3. **Next (mine, graphics + realism):** a path verge on the family world. Along footpaths and wood trails the grass just past the trodden strip grows taller and goes to seed (golden tips), as real verges do where nobody walks or grazes.
