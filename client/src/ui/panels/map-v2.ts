@@ -47,6 +47,7 @@ import { cartRoadKeys, CART_WEATHER, cartCrossings, ROAD_PACE, roadAhead, roadLe
 import { crossingText } from '@shared/world/cart-crossings.ts'; // MAP-REAL-28
 import type { CaravanState } from '@shared/villages/types.ts';
 import { etaText } from './map-life'; // MAP-REAL-27
+import { drawOurCart, ourCartAtTap, ourCartStats, ourCartText } from './map-our-cart'; // MAP-REAL-33
 import { mudColours, puddleSpots, roadWet, wetLevel } from './map-road-wet'; // MAP-REAL-32
 import { firstMapTap } from './map-taps'; // MAP-REAL-30
 import { bridgeAtTap, bridgeCardText, drawBridges, noteBridges, type BridgeHit, type MapBridge } from './map-bridges'; // MAP-REAL-29
@@ -58,6 +59,7 @@ import { drawGlyph, drawLighthouse, drawMangroves, GLYPH, glyphR, lightR, mapPla
 import { crumbTrail, drawCrumbs, recordCrumb } from './map-breadcrumbs'; // W101 (S-2b31e8d)
 
 const L = (ru: string, en: string): string => (getLocale() === 'ru' ? ru : en);
+const OUR_CART = 'our-cart'; // MAP-REAL-33: the card id of the family's own cart
 
 /** MAP-REAL-5: a printed-map scale bar in the bottom-right corner (a round length near a fifth of the map); MAP-REAL-6:
  *  `raised` above a child's «Go to the goal» button, which sits in that corner. */
@@ -1500,6 +1502,15 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const cars = drawCaravans(ctx, st.caravans ?? [], st.villages, X, Z, side, close ? 1.4 : 1, (c) => roadAhead(c as CaravanState, st.villages.find((v) => v.id === (c as CaravanState).fromId), st.villages.find((v) => v.id === c.toId), v2w), (c) => cartCrossings(c as CaravanState, st.villages.find((v) => v.id === (c as CaravanState).fromId), st.villages.find((v) => v.id === c.toId), v2w).ahead); // MAP-REAL-26: the road ahead (-28: its crossings)
     const people = close ? drawPeople(ctx, st.npcs ?? [], X, Z, side / (2 * closeView!.half), side, performance.now() / 1000) : 0;
     canvas.dataset.life = `${cars},${people}`;
+    const ours = drawOurCart(ctx, st.cart, X, Z, side, close ? 1.4 : 1); // MAP-REAL-33: the family's own cart, where it was left
+    canvas.dataset.ourCart = ours ? '1' : '0';
+    if (ours && caravanCard?.id === OUR_CART && caravanCard.until > performance.now() && st.cart) {
+      const text = ourCartText(st.cart, st.player.position, getLocale() === 'ru');
+      canvas.dataset.caravanCard = OUR_CART;
+      canvas.dataset.caravanCardText = text;
+      paperCard(ctx, text, ourCartStats.px, ourCartStats.py, side);
+      return;
+    }
     // MAP-REAL-25: the tapped cart's card (where from → where to · load) over everything near it
     const c = caravanCard && caravanCard.until > performance.now() ? (st.caravans ?? []).find((q) => q.id === caravanCard!.id) : undefined;
     const h = c ? mapLifeStats.hits.find((q) => q.id === c.id) : undefined;
@@ -1513,6 +1524,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (at) text += ` · ${crossingText(at.kind, getLocale() === 'ru')}`;
     else if (left !== null && wetLevel(roadWet.w) >= 2) text += ` · ${L('грязь на дороге', 'muddy road')}`; // MAP-REAL-32
     canvas.dataset.caravanCardText = text;
+    paperCard(ctx, text, h.px, h.py, side);
+  }
+  /** MAP-REAL-25/33: a paper card with one line of text just above a spot on the map. */
+  function paperCard(ctx: CanvasRenderingContext2D, text: string, px: number, py: number, side: number): void {
     ctx.save();
     ctx.font = `700 ${Math.max(12, Math.round(side / 34))}px system-ui`;
     ctx.textAlign = 'center';
@@ -1520,8 +1535,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const bx = textBox(ctx, text, 0, 0);
     const hw = (bx.x1 - bx.x0) / 2;
     const hh = (bx.y1 - bx.y0) / 2;
-    const cx = Math.max(hw + 6, Math.min(side - hw - 6, h.px));
-    const cy = Math.max(hh + 6, h.py - hh - 16);
+    const cx = Math.max(hw + 6, Math.min(side - hw - 6, px));
+    const cy = Math.max(hh + 6, py - hh - 16);
     ctx.fillStyle = 'rgba(246,236,210,.96)';
     ctx.strokeStyle = '#6b4a24';
     ctx.lineWidth = 1.5;
@@ -1541,6 +1556,11 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28));
     const px = ((e.clientX - r.left) * side) / Math.max(1, r.width);
     const py = ((e.clientY - r.top) * side) / Math.max(1, r.height);
+    if (ourCartAtTap(px, py)) { // MAP-REAL-33: our own cart first
+      caravanCard = { id: OUR_CART, until: performance.now() + 4000 };
+      canvas.dataset.caravanTap = OUR_CART;
+      return true;
+    }
     const hit = caravanAtTap(mapLifeStats.hits, px, py);
     if (!hit) return false;
     caravanCard = { id: hit.id, until: performance.now() + 4000 };
