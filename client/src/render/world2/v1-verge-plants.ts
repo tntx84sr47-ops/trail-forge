@@ -14,6 +14,7 @@ import { animationGround } from '../../actors/grounding';
 import { troddenAt } from './trodden';
 import { v1WoodTrails } from './v1-woodland';
 import { V1_VERGE_PLANTS, vergeNear, vergeOn, vergeSpots, type VergeSpot } from './v1-verge';
+import { trampleLayer, type TrampleBase } from './v1-trample';
 
 export const vergeQa = { spots: 0, shown: 0, fills: 0, ms: 0 };
 if (typeof window !== 'undefined') (window as unknown as { __tfVerge?: unknown }).__tfVerge = vergeQa;
@@ -97,22 +98,21 @@ export function v1VergePlants(game: Game): THREE.InstancedMesh | null {
   mesh.receiveShadow = true;
   mesh.frustumCulled = false; // its own near-the-hero fill does the culling
   mesh.count = 0;
-  const dummy = new THREE.Object3D(), tint = new THREE.Color();
+  const tint = new THREE.Color();
+  const trample = trampleLayer(mesh, game); // W147: bent where the family walks through
   let at: { x: number; z: number } | null = null;
   const fill = (x: number, z: number) => {
     const near = vergeNear(spots, x, z);
     const ground = animationGround();
+    const bases: TrampleBase[] = [];
     near.forEach((s, i) => {
-      dummy.position.set(s.x, (ground?.heightAt(s.x, s.z) ?? game.heightAt(s.x, s.z)) - 0.02, s.z);
-      dummy.rotation.set(0, s.yaw, 0);
-      dummy.scale.set(s.s, s.s * (0.9 + 0.25 * s.tone), s.s);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
+      const sy = s.s * (0.9 + 0.25 * s.tone);
+      bases.push({ x: s.x, y: (ground?.heightAt(s.x, s.z) ?? game.heightAt(s.x, s.z)) - 0.02, z: s.z, yaw: s.yaw, sx: s.s, sy, sz: s.s });
       const j = 0.88 + 0.22 * s.tone;
       mesh.setColorAt(i, tint.setRGB(j, j * (0.97 + 0.05 * s.tone), j * 0.92));
     });
+    trample.relay(bases);
     mesh.count = near.length;
-    mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     at = { x, z };
     vergeQa.shown = near.length;
@@ -121,6 +121,7 @@ export function v1VergePlants(game: Game): THREE.InstancedMesh | null {
   mesh.onBeforeRender = () => {
     const p = game.state.player.position;
     if (!at || Math.hypot(p.x - at.x, p.z - at.z) > V1_VERGE_PLANTS.refreshM) fill(p.x, p.z);
+    trample.tick();
   };
   const p = game.state.player.position;
   fill(p.x, p.z);

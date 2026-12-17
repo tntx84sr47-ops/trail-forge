@@ -6486,3 +6486,16 @@ S-c87ee21	S-c87ee21	2026-12-17	WORLD	coord/HANDOFF.md:3767	the same follow-the-d
 S-1aa128a	S-1aa128a	2026-12-17	WORLD	coord/HANDOFF.md:3767	a 🛒 «way on» chip by the minimap to turn it off without opening the map
 S-1b5189c	S-1b5189c	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3769	__tf.as(pid) QA helper for two-sided e2e
 S-0449689	S-0449689	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3769	move the village layers onto one corner allocator
+S-7ffa7aa	S-7ffa7aa	2026-12-17	WORLD	coord/HANDOFF.md:3771	the big map's own goal route could use the same off-the-line rule (it still re-plans every 15 m while open)
+S-c19833a	S-c19833a	2026-12-17	WORLD	coord/HANDOFF.md:3771	a tiny gold «N m» by the minimap for readers
+S-4abe73d	S-4abe73d	2026-12-17	WORLD	coord/HANDOFF.md:3771	the kids' «Go to the goal» button could follow exactly this line
+S-4d5e472	S-4d5e472	2026-12-17	WORLD	coord/HANDOFF.md:3771	toddler: big glowing footprints instead of dashes
+S-0a24f91	S-0a24f91	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3774	document which village buildings exist at seed
+S-debc1a6	S-debc1a6	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3774	owner look at the slate
+S-59bef6a	S-59bef6a	2026-12-17	WORLD	coord/HANDOFF.md:3776	feed LIVEOPS habitat bunchgrass (the main meadow) into the same trample memory, as one trampleLayer call in their fill
+S-76a323a	S-76a323a	2026-12-17	WORLD	coord/HANDOFF.md:3776	horses and mobs trample too (a walker list hook)
+S-4b369cf	S-4b369cf	2026-12-17	WORLD	coord/HANDOFF.md:3776	a faint flattened-grass decal for long tracks
+S-3465f71	S-3465f71	2026-12-17	WORLD	coord/HANDOFF.md:3776	the shared __tfPlants listing from the W146 feedback
+S-fe20d88	S-fe20d88	2026-12-17	WORLD	coord/HANDOFF.md:3777	the quest bar could show the same «420 m by trail»
+S-76794b6	S-76794b6	2026-12-17	WORLD	coord/HANDOFF.md:3777	the kid «Go to the goal» button could say «⭐ 420 m»
+S-435c6ab	S-435c6ab	2026-12-17	WORLD	coord/HANDOFF.md:3777	a short «≈ 3 min on foot / 1 min on the horse» for adults

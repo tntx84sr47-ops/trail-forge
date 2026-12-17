@@ -14,6 +14,7 @@ import { valleyPlants, type ValleyPlant } from '@shared/world/v1-brook-valley.ts
 import { v1Paths } from '@shared/world/v1-paths.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { applyWind } from '../wind';
+import { trampleLayer, type TrampleLayer } from './v1-trample';
 import { currentPathField } from './v1-paths-field';
 
 export interface ValleyStats { tussocks: number; flowers: number; ms: number }
@@ -116,8 +117,7 @@ export function addBrookValley(group: THREE.Group, game: Game, brooks: readonly 
   const t0 = performance.now();
   const plants = valleyOf(game, brooks);
   qa.plants = plants;
-  const dummy = new THREE.Object3D();
-  const sets: { mesh: THREE.InstancedMesh; list: ValleyPlant[] }[] = [];
+  const sets: { mesh: THREE.InstancedMesh; list: ValleyPlant[]; trample: TrampleLayer }[] = [];
   const tint = new THREE.Color();
   for (const kind of ['tussock', 'flower'] as const) {
     const list = plants.filter((p) => p.kind === kind);
@@ -140,20 +140,17 @@ export function addBrookValley(group: THREE.Group, game: Game, brooks: readonly 
       mesh.setColorAt(i, tint);
     });
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    sets.push({ mesh, list });
+    const trample = trampleLayer(mesh, game); // W147: bent where the family walks through
+    mesh.onBeforeRender = () => trample.tick();
+    sets.push({ mesh, list, trample });
     group.add(mesh);
   }
   const lay = (): void => {
-    for (const { mesh, list } of sets) {
-      list.forEach((p, i) => {
-        dummy.position.set(p.x, drawnAt(p.x, p.z) - 0.03, p.z);
-        dummy.rotation.set(0, p.yaw, 0);
+    for (const { list, trample } of sets) {
+      trample.relay(list.map((p) => {
         const s = p.kind === 'flower' && p.hue === 1 ? p.s * 0.55 : p.s; // marsh marigold stays low
-        dummy.scale.set(s, s, s);
-        dummy.updateMatrix();
-        mesh.setMatrixAt(i, dummy.matrix);
-      });
-      mesh.instanceMatrix.needsUpdate = true;
+        return { x: p.x, y: drawnAt(p.x, p.z) - 0.03, z: p.z, yaw: p.yaw, sx: s, sy: s, sz: s };
+      }));
     }
   };
   let laid = relaid();
