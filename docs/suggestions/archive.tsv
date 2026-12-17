@@ -6465,3 +6465,19 @@ S-6fc2e09	S-6fc2e09	2026-12-17	WORLD	coord/HANDOFF.md:3759	a «go to the cart» 
 S-3cf30ab	S-3cf30ab	2026-12-17	WORLD	coord/HANDOFF.md:3759	the cart's load card lists everything on a long press
 S-39f31ee	S-39f31ee	2026-12-17	WORLD	coord/HANDOFF.md:3759	the horse's own mark merges with the cart's when hitched
 S-79a3db9	S-79a3db9	2026-12-17	WORLD	coord/HANDOFF.md:3759	kids get a 🛒 sticker on the map instead of the card
+S-f3bc2f8	S-f3bc2f8	2026-12-17	WORLD	coord/HANDOFF.md:3756	verge flowers by season (cow parsley in spring, knapweed in summer)
+S-8caef2f	S-8caef2f	2026-12-17	WORLD	coord/HANDOFF.md:3756	the verge flattens for a day where the family steps off the path
+S-90d3927	S-90d3927	2026-12-17	WORLD	coord/HANDOFF.md:3756	seed heads glow at sunset (rim tint)
+S-2cf3883	S-2cf3883	2026-12-17	WORLD	coord/HANDOFF.md:3756	the toddler can pick a seed stalk (no item, just a wave)
+S-0f4b5e6	S-0f4b5e6	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3758	__tf.clearAround() QA helper for shots
+S-5a2f465	S-5a2f465	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3758	kids open a stall and see their colour
+S-6fc2e09	S-6fc2e09	2026-12-17	WORLD	coord/HANDOFF.md:3760	a «go to the cart» tap on its card walks/rides you there (W4c route)
+S-3cf30ab	S-3cf30ab	2026-12-17	WORLD	coord/HANDOFF.md:3760	the cart's load card lists everything on a long press
+S-39f31ee	S-39f31ee	2026-12-17	WORLD	coord/HANDOFF.md:3760	the horse's own mark merges with the cart's when hitched
+S-79a3db9	S-79a3db9	2026-12-17	WORLD	coord/HANDOFF.md:3760	kids get a 🛒 sticker on the map instead of the card
+S-9dbf9ab	S-9dbf9ab	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3762	a shared villageSlots() allocator for village decor layers
+S-cc3dbd6	S-cc3dbd6	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3762	WORLD dryFlatSpot() helper
+S-99aac66	S-99aac66	2026-12-17	WORLD	coord/HANDOFF.md:3764	the same blue way on the HUD minimap while it is on
+S-5dc752e	S-5dc752e	2026-12-17	WORLD	coord/HANDOFF.md:3764	«hitch here» hint when you reach the cart with your horse
+S-b5ffbcc	S-b5ffbcc	2026-12-17	WORLD	coord/HANDOFF.md:3764	the way for village houses / bridges from their cards
+S-316bfe1	S-316bfe1	2026-12-17	WORLD	coord/HANDOFF.md:3764	kids: a 🛒 button on the child map like «To my horse»
