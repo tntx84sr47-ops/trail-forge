@@ -1,0 +1,23 @@
+# GFX-STARFINDER — a kids' star atlas (LIVEOPS, 2026-12-17)
+
+## What it does
+- **S1 figures.** On a clear dark night, when the camera looks up (forward.y 0.1 → 0.3), the real constellation figures fade in as faint blue lines between the real GFX-REALSKY stars: the 22 major constellations and 24 well-known ones (IAU figures from d3-celestial, BSD-3). Each line stops 0.9° short of its stars, so the stars stay sharp points. In the normal play view (looking ahead) nothing shows.
+- **S2 names in RU/EN** (the game's locale). Constellations are centred, in small capitals. The 24 brightest named stars and Polaris sit beside their star. Only labels on screen and above the horizon are drawn, at most 18, famous first, never overlapping. Near the right edge a name moves to the star's left.
+- **S3 the pointer.** A dashed line runs from the Big Dipper's Dubhe to Polaris (about 5 Merak–Dubhe gaps, checked in tests), with «Polaris · North / Полярная · Север» in gold. This is the oldest way-finding trick: it shows kids where north is in the game world.
+- **The sky turns** exactly as in nightsky.ts (skyMatrix and the season's sky), so the lines stay on their stars all night and all year.
+
+## Cost
+- 1 LineSegments draw (469 segments), only while the atlas shows. No lights.
+- At most 18 DOM spans (pointer-events none, transform only, widths measured once).
+- Data: 17.5 KB TS (6.6 KB gzip).
+- Hooks: 3 marked `LIVEOPS` lines in main.ts.
+- Turn it off with `?starfinder=0`. `window.__tfStarfinder` = `{ stats, force(k) }`.
+
+## Shots (956×440, midnight, new moon)
+- `docs/shots/liveops-starfinder-north.png` — Ursa Minor, Polaris · North, the pointer, Cepheus, Draco, Cygnus with Deneb, Vega.
+- `docs/shots/liveops-starfinder-north-ru.png` — the same in Russian.
+- `docs/shots/liveops-starfinder-south.png` — Scorpius with Antares, Libra, Virgo with Spica, Centaurus, Hydra over the Milky Way.
+- `docs/shots/liveops-starfinder-level.png` — the normal view: no atlas (k = 0).
+
+## Data
+`node scripts/gen-constellations.mjs <d3-celestial/data> [maxRank=2] [maxStarMag=1.6]` → `client/src/render/data/constellations.ts`, with the BSD-3 notice. The d3 names contain thin and zero-width spaces; the generator normalises them.
