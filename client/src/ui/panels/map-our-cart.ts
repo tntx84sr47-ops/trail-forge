@@ -105,7 +105,8 @@ export function ourCartText(cart: OurCart, from: { x: number; z: number }, ru: b
 /* ==== MAP-REAL-34 «the way back to our cart» ====
  * An adult's tap on our cart on the v2 map turns its way on: a dashed blue line from you to the cart along trails and
  * over bridges (the W4c trailRoute, passed in as `route` so this file stays free of the world code). The way is
- * re-planned when you walked 15 m or the cart moved 3 m; a second tap (or closing the map) turns it off. */
+ * re-planned when you walked 15 m or the cart moved 3 m; a second tap turns it off. MAP-REAL-35: it stays on after the
+ * map closes and the HUD minimap draws it too, until you reach the cart (WAY_ARRIVED). */
 type P = { x: number; z: number };
 export interface CartWay { on: boolean; pts: P[] | null; m: number; px: number; pz: number; cx: number; cz: number }
 export const cartWay: CartWay = { on: false, pts: null, m: 0, px: 0, pz: 0, cx: 0, cz: 0 };
@@ -126,6 +127,12 @@ export function updateCartWay(way: CartWay, me: P, cart: P | null | undefined, r
     if (!cart) way.on = false;
     return false;
   }
+  if (Math.hypot(cart.x - me.x, cart.z - me.z) <= WAY_ARRIVED) { // MAP-REAL-35: at the cart, the way has done its job
+    way.on = false;
+    way.pts = null;
+    way.m = 0;
+    return false;
+  }
   const stale = !way.pts || Math.hypot(me.x - way.px, me.z - way.pz) > 15 || Math.hypot(cart.x - way.cx, cart.z - way.cz) > 3;
   if (!stale) return false;
   const pts = route({ x: me.x, z: me.z }, { x: cart.x, z: cart.z }) ?? [{ x: me.x, z: me.z }, { x: cart.x, z: cart.z }];
@@ -136,6 +143,44 @@ export function updateCartWay(way: CartWay, me: P, cart: P | null | undefined, r
   way.cx = cart.x;
   way.cz = cart.z;
   return true;
+}
+
+/** MAP-REAL-35: within this many metres of the cart the way turns itself off. */
+export const WAY_ARRIVED = 6;
+
+/** MAP-REAL-35: the way in the HUD minimap's heading-up frame (hud.ts basis:
+ *  screen = centre + scale · (−dx·cos + dz·sin, −(dx·sin + dz·cos)), scale = 0.46·w / range). */
+export function minimapWayPts(pts: readonly P[] | null, px: number, pz: number, yaw: number, range: number, w: number): { x: number; y: number }[] {
+  if (!pts || pts.length < 2) return [];
+  const sc = (w * 0.46) / range, cos = Math.cos(yaw), sin = Math.sin(yaw);
+  return pts.map((q) => {
+    const dx = q.x - px, dz = q.z - pz;
+    return { x: w / 2 + sc * (-dx * cos + dz * sin), y: w / 2 - sc * (dx * sin + dz * cos) };
+  });
+}
+
+/** MAP-REAL-35: draw the way on the minimap disc (clipped to it); returns how many of its points fall inside. */
+export function drawMinimapWay(ctx: CanvasRenderingContext2D, sp: readonly { x: number; y: number }[], w: number): number {
+  if (sp.length < 2) return 0;
+  const R = w * 0.46;
+  const inside = sp.filter((q) => Math.hypot(q.x - w / 2, q.y - w / 2) <= R).length;
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(w / 2, w / 2, R, 0, Math.PI * 2);
+  ctx.clip();
+  ctx.setLineDash([4, 3]);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  sp.forEach((q, i) => (i ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)));
+  ctx.strokeStyle = 'rgba(235,244,255,0.85)';
+  ctx.lineWidth = 3.5;
+  ctx.stroke();
+  ctx.strokeStyle = '#2f6fd0';
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+  ctx.restore();
+  return inside;
 }
 
 /** The tap on our cart: first tap shows the way, the next one hides it. */

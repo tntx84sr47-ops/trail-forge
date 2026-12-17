@@ -2143,7 +2143,6 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       syncZoomBtn();
       cardMode = false; // W31
       pin = null; // WQ4 A7: a "Show on map" pin lasts until the map is closed
-      cartWay.on = false; // MAP-REAL-34: so does the way to our cart
       layer.hidden = true;
       layer.style.display = 'none';
       window.clearInterval(timer);
