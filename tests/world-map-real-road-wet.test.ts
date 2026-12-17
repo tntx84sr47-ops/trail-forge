@@ -1,8 +1,12 @@
 /** WORLD MAP-REAL-32 — weather on the roads: soak fast, dry slowly, step levels, mud colours, puddle glints. */
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { DRY_TAU, mudColours, puddleSpots, roadWet, roadWetStep, SOAK_TAU, trackRoadWet, wetLevel } from '../client/src/ui/panels/map-road-wet.ts';
 
 describe('MAP-REAL-32 weather on the roads', () => {
+  afterEach(() => {
+    roadWet.w = 0;
+    roadWet.last = 0;
+  });
   it('rain soaks a road within half a minute; it dries over minutes; a storm soaks it fully', () => {
     let w = 0;
     for (let t = 0; t < 30; t++) w = roadWetStep(w, 'rain', 1);

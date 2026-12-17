@@ -2036,3 +2036,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Stacked branches: after a squash merge, resolve with the tip check above**, and say so in the PR, so reviewers know the "ours" files were proven equal.
 2. **QA time helpers that name a phase** (`when(i, 'sit', 'glade:', 0.1)` = 10 % into the stop) instead of the mid-stop default, so new behaviour inside a stop does not move old specs.
 3. **Next (mine, graphics):** every family-world sign's text in its true shape: the sign atlas rows take each board's own aspect (today every row is 8:1, so letters are drawn ~1.7× too tall), for crisper trail signs, fingerposts and plaques.
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-32 (weather on the roads)
+**What went well:** a dynamic look on a static map layer worked by quantising wetness into 4 levels and adding the level to the static cache key. The map redraws a few times per rain, not every frame. Tracking from the minimap draw keeps the value right while the map is closed, with no new state or save field.
+**What slowed us / what we learned:** (1) the first idea was to track wetness only while the map is open. A unit test of the time clamp showed that drying would then freeze while the map is closed. Moving the tracker to the HUD fixed it. (2) The map cards now combine ETA, crossings and mud. The card has room, but 4+ facts would need two lines.
+**Proposals to reach the goal faster:**
+1. **A shared `worldWetness()` in shared/** (soak/dry from the weather timeline) that the 3D ground shader, the player cart's pace and the map all read. Today GFX, LEAD caravans and WORLD each model rain on the ground separately.
+2. **Two-line map cards** (title line + facts line) before the next fact is added to cart cards.
+3. **Next (mine, map/realism):** the family's own cart feels on-road mud after rain (a hook into caravanSpeedMul's mud rule, owned by LEAD: I will ask in the inbox first) and the map shows the family's cart with its load like village carts.
