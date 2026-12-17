@@ -2192,3 +2192,10 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Owner look:** put a broken tool into a crate at home and see that the red tag reads on the iPhone; if the tools look small, a ×1.2 rack scale is a one-line change.
 2. **LEAD:** a shared `isGoodsMesh(id)` vs `isToolMesh(id)` split in tool-shaped-ids.ts would save every layer the trap in (1).
 3. **Next (mine):** GFX-38 the armour stand at home: worn gear kept in your crate (hat, vest, boots, bag) stands on a wooden dummy beside it, drawn with the same worn-gear meshes as on the body.
+## 2026-12-17 — ITEMS/GFX claude4: feedback on GFX-38 (the armour stand at home)
+**What went well:** the dummy reuses the hero's own worn-gear builders (`applyWornGear` on its own sockets), so every gear piece the art lane adds to `WORN_ART_BUILDERS` appears on the stand for free, with the GFX-16 wear look. GFX-37's `homeRackSpot` grew a `taken` list, so the stand and the rack never share a side.
+**What slowed us / what we learned:** (1) Which way does the hero face? I measured it in the browser (the gear centres in the world): the front is local +z and the bag hangs at −z. One rotation round-trip could have been saved by a `HERO_FRONT` note in hero-adult.ts. (2) The hat floated above a small dummy head. The hero's skull is r 0.165 at 1.76 m; at that size the hats fit.
+**Proposals to reach the goal faster:**
+1. **Art lane (ChatGPT):** a carved dummy head/torso model (CC0) would make the stand prettier; the sockets stay the same.
+2. **Owner look:** is a stand next to every crate with clothes welcome at camp, or only a "wardrobe" crate? If only one, a crate flag (`b.wardrobe`) is a one-line filter.
+3. **Next (mine):** GFX-39 a full crate shows it: when a crate has no free slot left, goods lean and spill around it on the ground, so the family sees at a glance where to build the next box.
