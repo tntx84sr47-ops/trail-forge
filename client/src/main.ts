@@ -187,6 +187,7 @@ import { Rainbow } from './render/rainbow.ts'; // ==== LIVEOPS ==== GFX-RAINBOW
 import { createFogBow } from './render/fogbow'; // ==== LIVEOPS ==== GFX-FOGBOW
 import { createFogSky } from './render/fogsky'; // ==== LIVEOPS ==== GFX-FOGSKY
 import { createFogWalk } from './render/fogwalk'; // ==== LIVEOPS ==== GFX-FOGWALK
+import { createCatspaws } from './render/catspaws'; // ==== LIVEOPS ==== GFX-CATSPAWS
 import { createZodiacal } from './render/zodiacal'; // ==== LIVEOPS ==== GFX-ZODIACAL
 import { Mangroves } from './render/mangroves.ts'; // ==== LIVEOPS ==== GFX-MANGROVES
 import { Windmill } from './render/windmill.ts'; // ==== LIVEOPS ==== GFX-WINDMILL
@@ -598,6 +599,7 @@ const rainbow = new Rainbow(scene, location.search, weather.rainbow); // ==== LI
 const fogBow = createFogBow(scene); // ==== LIVEOPS ==== GFX-FOGBOW: the white bow in the morning fog / dawn mist (1 draw while it shows)
 const fogSky = createFogSky(scene); // ==== LIVEOPS ==== GFX-FOGSKY: in fog the sky is the fog (veil + pale sun), dawn mist on the horizon (1 draw while shown)
 const fogWalk = createFogWalk(scene); // ==== LIVEOPS ==== GFX-FOGWALK: fog billows drifting past across the ground in fog / dawn mist (1 draw while shown)
+const catspaws = createCatspaws(); // ==== LIVEOPS ==== GFX-CATSPAWS: wind on the lake (gust patches, whitecaps, glassy dawn calm; 1 overlay draw)
 const zodiacal = createZodiacal(scene); // ==== LIVEOPS ==== GFX-ZODIACAL: the zodiacal light on dark moonless nights (1 draw while shown)
 const peakClouds = new PeakClouds(scene, location.search); // ==== LIVEOPS ==== GFX-PEAK-CLOUDS: cap/banner clouds on the mountain tops (1 instanced draw, none without high land); ?peakclouds=0 off
 const lighthouse = new Lighthouse(scene, location.search); // ==== LIVEOPS ==== GFX-LIGHTHOUSE: Warm Coast lighthouse + rotating beams at night/in bad weather (Florida only); ?lighthouse=0 off
@@ -2195,6 +2197,7 @@ function frame(now: number) {
     zodiacal.update(game.state, moon.stats.illum); // ==== LIVEOPS ==== GFX-ZODIACAL
     fogSky.update(game.state, camRig.camera, scene); // ==== LIVEOPS ==== GFX-FOGSKY (after sky / moon: pales the sun disc, dims the moon)
     fogWalk.update(game.state, camRig.camera, scene, (x, z) => game.heightAt(x, z)); // ==== LIVEOPS ==== GFX-FOGWALK
+    catspaws.update(game.state, scene); // ==== LIVEOPS ==== GFX-CATSPAWS
     starfinder.update(game.state, camRig.camera, renderer.domElement, game.heightAt); // ==== LIVEOPS ==== GFX-STARFINDER
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
