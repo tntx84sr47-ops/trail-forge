@@ -52,14 +52,16 @@ describe('MAP-REAL-33 our cart on the map', () => {
     expect(updateCartWay(way, { x: 0, z: 0 }, c, route)).toBe(true);
     expect(way.m).toBe(70);
     expect(wayMetres(way.pts)).toBe(70);
-    expect(updateCartWay(way, { x: 10, z: 0 }, c, route)).toBe(false); // 10 m: keep
-    expect(updateCartWay(way, { x: 20, z: 0 }, c, route)).toBe(true); // 20 m: re-plan
-    expect(updateCartWay(way, { x: 20, z: 0 }, { x: 30, z: 45 }, route)).toBe(true); // the cart was moved
+    expect(updateCartWay(way, { x: 0, z: 20 }, c, route)).toBe(false); // walking along the way: keep it
+    expect(way.m).toBe(50); // … and count only the metres still ahead
+    expect(updateCartWay(way, { x: 15, z: 0 }, c, route)).toBe(false); // 15 m off the way: keep
+    expect(updateCartWay(way, { x: 25, z: 0 }, c, route)).toBe(true); // 25 m off: re-plan (MAP-REAL-36)
+    expect(updateCartWay(way, { x: 25, z: 0 }, { x: 30, z: 45 }, route)).toBe(true); // the cart was moved
     expect(calls).toBe(3);
-    expect(updateCartWay(way, { x: 20, z: 0 }, { x: 30, z: 45 }, () => null)).toBe(false);
+    expect(updateCartWay(way, { x: 25, z: 0 }, { x: 30, z: 45 }, () => null)).toBe(false);
     way.pts = null;
-    expect(updateCartWay(way, { x: 20, z: 0 }, { x: 30, z: 45 }, () => null)).toBe(true); // no route: a straight line
-    expect(way.pts).toEqual([{ x: 20, z: 0 }, { x: 30, z: 45 }]);
+    expect(updateCartWay(way, { x: 25, z: 0 }, { x: 30, z: 45 }, () => null)).toBe(true); // no route: a straight line
+    expect(way.pts).toEqual([{ x: 25, z: 0 }, { x: 30, z: 45 }]);
     expect(toggleCartWay(way)).toBe(false);
     expect(way.pts).toBeNull();
     toggleCartWay(way);
@@ -74,7 +76,8 @@ describe('MAP-REAL-33 our cart on the map', () => {
     const way: CartWay = { on: true, pts: null, m: 0, px: 0, pz: 0, cx: 0, cz: 0 };
     const route = (a: { x: number; z: number }, b: { x: number; z: number }) => [a, b];
     expect(updateCartWay(way, { x: 0, z: 0 }, { x: 100, z: 0 }, route)).toBe(true);
-    expect(updateCartWay(way, { x: 100 - WAY_ARRIVED - 1, z: 0 }, { x: 100, z: 0 }, route)).toBe(true); // still on, walked on
+    expect(updateCartWay(way, { x: 100 - WAY_ARRIVED - 1, z: 0 }, { x: 100, z: 0 }, route)).toBe(false); // still on, walked along it
+    expect(way.m).toBeCloseTo(WAY_ARRIVED + 1);
     expect(way.on).toBe(true);
     expect(updateCartWay(way, { x: 100 - WAY_ARRIVED + 1, z: 0 }, { x: 100, z: 0 }, route)).toBe(false);
     expect(way.on).toBe(false);

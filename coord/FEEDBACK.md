@@ -2074,3 +2074,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **A shared `__tfPlants` QA listing** (every instanced plant layer: owner, count, height, hooks such as trodden or verge) so any lane can see what covers the ground in a scene before changing it.
 2. **One "near the hero" instancing helper** (spots list, draw radius, refill distance, cap) for decorative plant layers. W146 wrote one, and LIVEOPS habitat has its own. Sharing it would keep every such layer at one draw and bounded vertices on phones.
 3. **Next (mine, interactive realism):** tall plants bend where the family walks through them (the verge clumps, the brook-valley tussocks and flowers) and slowly stand back up, leaving a visible track behind the hero, Adam and Jacqueline.
+
+## 2026-12-17 — WORLD claude3: feedback on MAP-REAL-36 (the goal route on the minimap)
+**What went well:** the minimap way helpers from MAP-REAL-35 took a colour parameter and became one map-way.ts module; the goal route needed one state object and one call line. Measuring the planner before wiring it into the always-on HUD paid off: 1–20 ms per plan on desktop meant "every 15 m" would hitch while riding, so both ways now re-plan only when you leave the line.
+**What slowed us / what we learned:** (1) moving from "re-plan by distance walked" to "re-plan when off the line" changed the semantics the MAP-REAL-34/35 unit tests asserted; they were rewritten, not just re-numbered. (2) A floating-point 6.999… vs 7 in a metres assert: use toBeCloseTo for any metres along a polyline.
+**Proposals to reach the goal faster:**
+1. **A HUD per-frame budget probe** (`__tfHudMs`, p95 over the last 300 frames, minimap included) so additions like this get a number in every e2e, not only a desktop micro-benchmark.
+2. **trailRoute in a worker** (or time-sliced A*) for the long legs: the planner is the one non-constant cost left on the minimap path.
+3. **Next (mine, map/realism):** the big map's goal route uses the same off-the-line rule and shares the minimap's planned line (one plan for both), and the card / goal label shows «N m by trail» to the goal.
