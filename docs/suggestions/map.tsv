@@ -510,6 +510,7 @@ S-4abe73d	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the kids' «Go to t
 S-4d5e472	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	toddler: big glowing footprints instead of dashes		player family recent		coord/HANDOFF.md:3771
 S-59bef6a	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	feed LIVEOPS habitat bunchgrass (the main meadow) into the same trample memory, as one trampleLayer call in their fill		player phone recent		coord/HANDOFF.md:3776
 S-5dc752e	P2	6	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	«hitch here» hint when you reach the cart with your horse		player ux recent		coord/HANDOFF.md:3764
+S-76794b6	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the kid «Go to the goal» button could say «⭐ 420 m»		player family recent		coord/HANDOFF.md:3777
 S-8caef2f	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the verge flattens for a day where the family steps off the path		player family recent		coord/HANDOFF.md:3756
 S-0c23cdc	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	the paw clusters could match the species (hoof slots for deer / boar)		player x3 recent		coord/HANDOFF.md:3593 coord/HANDOFF.md:3594 coord/HANDOFF.md:3595
 S-0e965b6	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a sit/balance on the fallen trunk for the kids (cross the brook on it)		player family recent		coord/HANDOFF.md:3610
@@ -540,7 +541,7 @@ S-6401065	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	a lit torch/campfi
 S-642f529	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the kid map frames the nearest «?» wood so 3 of 4 are not off-screen		player family recent		coord/HANDOFF.md:3679
 S-652356f	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	WORLD: v1 paths could lead past the stone circle (a «walk to the old stones» for the kids)		player family recent		coord/HANDOFF.md:3645
 S-6a4f2ae	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a cart tap card shows the ETA in road metres		player phone recent		coord/HANDOFF.md:3714
-S-6cb6469	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	map: mark migration as a seasonal 'event' in the Iva journal for the kids		player family recent		coord/HANDOFF.md:3721
+S-6cb6469	P3	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	map: mark migration as a seasonal 'event' in the Iva journal for the kids		player family recent		coord/HANDOFF.md:3721
 S-6ef1df3	P3	6	work	ITEMS	open		1	2026-12-16	2026-12-16	WORLD	berry bushes (BushBerries_1) on the sunny edge as a gathering spot for the kid, if ITEMS wants a berry node		player family recent		coord/HANDOFF.md:3703
 S-7155363	P3	6	work	ART	open		3	2026-12-16	2026-12-16	COMBAT	frogs on lily pads in GFX-PONDS ponds (LIVEOPS hook)		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
 S-71deee8	P3	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	the kid map could show the same distances on the paths		player family recent		coord/HANDOFF.md:3696
@@ -1689,6 +1690,7 @@ S-0a24f91	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	document which 
 S-1aa128a	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	a 🛒 «way on» chip by the minimap to turn it off without opening the map		player recent		coord/HANDOFF.md:3767
 S-29be3d3	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	a soft chime-free «you are at the cart» toast (hitch / load hints)		player recent		coord/HANDOFF.md:3767
 S-3465f71	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the shared __tfPlants listing from the W146 feedback		player recent		coord/HANDOFF.md:3776
+S-435c6ab	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	a short «≈ 3 min on foot / 1 min on the horse» for adults		player recent		coord/HANDOFF.md:3777
 S-4b369cf	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	a faint flattened-grass decal for long tracks		player recent		coord/HANDOFF.md:3776
 S-76a323a	P3	4	work	COMBAT	open		1	2026-12-17	2026-12-17	WORLD	horses and mobs trample too (a walker list hook)		player recent		coord/HANDOFF.md:3776
 S-7ffa7aa	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the big map's own goal route could use the same off-the-line rule (it still re-plans every 15 m while open)		player recent		coord/HANDOFF.md:3771
@@ -1699,6 +1701,7 @@ S-b5ffbcc	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the way for village
 S-c19833a	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	a tiny gold «N m» by the minimap for readers		player recent		coord/HANDOFF.md:3771
 S-c87ee21	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the same follow-the-dashes for the quest goal on the minimap (today only on the big map)		player recent		coord/HANDOFF.md:3767
 S-f3bc2f8	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	verge flowers by season (cow parsley in spring, knapweed in summer)		player recent		coord/HANDOFF.md:3756
+S-fe20d88	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the quest bar could show the same «420 m by trail»		player recent		coord/HANDOFF.md:3777
 S-024be2d	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	WORLD's v1 lists (villages, wayside, brook banks) could join v1-keepout so LIVEOPS sites avoid them too		player recent		coord/HANDOFF.md:3657
 S-0660b18	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a trail verge band in the ground shader		player recent		coord/HANDOFF.md:3716
 S-08d88c8	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the sky turns to night right at tod 0.75 — a longer blue hour (0.75–0.78) would give dusk effects (murmuration, bats, campfire) more room		player recent		coord/HANDOFF.md:3721
