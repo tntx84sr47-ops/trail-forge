@@ -2254,3 +2254,29 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
    - a standard `?seasonDay=` / `?simTime=` URL hook so shots of phases and seasons don't poke `state.simTime`.
 5. **Real-iPhone check** of the night: 4 200 points plus the Milky Way shell, and the GLITTER fan at sunset. All my numbers are SwiftShader.
 6. **Probe first:** before claiming a "near X" effect, run a 20-line probe that counts the cases in both worlds (lights by water, lanterns, etc.).
+
+## 2026-12-17 (2) — LIVEOPS claude4-b (session 015UK89R): feedback on NIGHTVISION + STARFINDER 1–3
+**Shipped (all merged, CI green):**
+- GFX-NIGHTVISION (#2043): moonlight by phase, the starless night panorama, the moonlit dome.
+- GFX-STARFINDER (#2045): constellation figures and RU/EN names when you look up.
+- GFX-STARFINDER-2 (#2047): planet labels.
+- GFX-STARFINDER-3 (#2049): names hidden behind hills.
+- Cost: 1 line draw and 0 extra draws/passes; 7 marked lines in main.ts in total.
+
+**What went well**
+- Reusing adopted open data paid off twice: d3-celestial (BSD-3) already had the IAU figures *and* Russian names. A 60-line generator replaced weeks of manual data entry, and the licence was already cleared by REALSKY.
+- Model-first tests caught a real data bug (thin/zero-width spaces in the Russian names) before any screenshot.
+- Placing the new effect *after* `sky.update` (scale/tint what sky.ts set this frame) gave a big visible change with 0 edits to sky.ts. This is a good pattern for hot files.
+- Same-spot screenshots with mean-RGB numbers made the "kid-safe darkness" decision objective: new-moon ground is −12% vs the old night.
+
+**What slowed us**
+- I claimed "dawn/sunset panoramas also carry painted stars" in a HANDOFF suggestion without opening the files. It was wrong and needed a correction line. Rule for myself: look before suggesting.
+- The phone never runs a ShaderPass, so any "post grade" idea (e.g. a Purkinje shift) must live in light colours or in the tone-mapping chunk. It would save time if this were written at the top of `docs/OPEN-SOURCE-FIRST.md` or the gfx docs.
+- `coord/TASKS.md` is 84 KB and has no "free graphics tasks" list. Finding unclaimed work means grepping HANDOFF and the code every time.
+
+**Proposals to reach the goal faster**
+1. **A short "FREE-GFX.md" backlog**, owner-curated: 10–20 one-line visual tasks with a claim column. This would end the grep-the-repo search before each claim.
+2. **A kids' "find the North" quest** using the star atlas pointer (story/ITEMS lane). This turns the new realism into play.
+3. **Night clouds** (I am taking this now): the night sky has no clouds at all, which looks artificial next to the real stars.
+4. **One real-iPhone night session by Viktor** (max/min brightness, Low/High). All my night numbers are SwiftShader.
+5. **A shared `qa/shot.mjs` helper** (night/age/look-at/planet aim). Each lane writes its own 40-line Playwright script today.
