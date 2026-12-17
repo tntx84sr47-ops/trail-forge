@@ -28,7 +28,7 @@ describe('B4 item art (ChatGPT T-34 sprite b68c9779)', () => {
     const seen = new Set<string>();
     ids.forEach((id, row) => {
       for (let g = 0; g < 5; g++) {
-        const html = art.itemIcon({ id, g, dur: 50 }, 48);
+        const html = art.itemIcon({ id, g, dur: 1e6 }, 48); // fresh (GFX-45: a worn one is drawn framed with its wear)
         expect(html).toContain(`background-position:${g * 25}% ${(row * 100) / 3}%`);
         expect(html).toContain(`grade.${g}`); // text label in aria-label, not only colour
         seen.add(art.spritePos(id, g)!);
