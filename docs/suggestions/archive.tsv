@@ -6481,3 +6481,8 @@ S-99aac66	S-99aac66	2026-12-17	WORLD	coord/HANDOFF.md:3764	the same blue way on 
 S-5dc752e	S-5dc752e	2026-12-17	WORLD	coord/HANDOFF.md:3764	«hitch here» hint when you reach the cart with your horse
 S-b5ffbcc	S-b5ffbcc	2026-12-17	WORLD	coord/HANDOFF.md:3764	the way for village houses / bridges from their cards
 S-316bfe1	S-316bfe1	2026-12-17	WORLD	coord/HANDOFF.md:3764	kids: a 🛒 button on the child map like «To my horse»
+S-29be3d3	S-29be3d3	2026-12-17	WORLD	coord/HANDOFF.md:3767	a soft chime-free «you are at the cart» toast (hitch / load hints)
+S-c87ee21	S-c87ee21	2026-12-17	WORLD	coord/HANDOFF.md:3767	the same follow-the-dashes for the quest goal on the minimap (today only on the big map)
+S-1aa128a	S-1aa128a	2026-12-17	WORLD	coord/HANDOFF.md:3767	a 🛒 «way on» chip by the minimap to turn it off without opening the map
+S-1b5189c	S-1b5189c	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3769	__tf.as(pid) QA helper for two-sided e2e
+S-0449689	S-0449689	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3769	move the village layers onto one corner allocator

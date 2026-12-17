@@ -1681,10 +1681,14 @@ S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap 
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
+S-0449689	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	move the village layers onto one corner allocator		player recent		coord/HANDOFF.md:3769
+S-1aa128a	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	a 🛒 «way on» chip by the minimap to turn it off without opening the map		player recent		coord/HANDOFF.md:3767
+S-29be3d3	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	a soft chime-free «you are at the cart» toast (hitch / load hints)		player recent		coord/HANDOFF.md:3767
 S-90d3927	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	seed heads glow at sunset (rim tint)		player recent		coord/HANDOFF.md:3756
 S-99aac66	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the same blue way on the HUD minimap while it is on		player recent		coord/HANDOFF.md:3764
 S-9dbf9ab	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	a shared villageSlots() allocator for village decor layers		player recent		coord/HANDOFF.md:3762
 S-b5ffbcc	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the way for village houses / bridges from their cards		player recent		coord/HANDOFF.md:3764
+S-c87ee21	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the same follow-the-dashes for the quest goal on the minimap (today only on the big map)		player recent		coord/HANDOFF.md:3767
 S-f3bc2f8	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	verge flowers by season (cow parsley in spring, knapweed in summer)		player recent		coord/HANDOFF.md:3756
 S-024be2d	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	WORLD's v1 lists (villages, wayside, brook banks) could join v1-keepout so LIVEOPS sites avoid them too		player recent		coord/HANDOFF.md:3657
 S-0660b18	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a trail verge band in the ground shader		player recent		coord/HANDOFF.md:3716
@@ -4117,6 +4121,7 @@ S-67e0809	P3	1	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	keep comedy in sa
 S-b22e81b	ASK	1	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Grok/Cursor	owner should copy docs/workflows/pages.yml to .github/workflows		process owner		coord/HANDOFF.md:41
 S-bf79e9b	P3	1	work	LEAD	open		1	2026-12-03	2026-12-03	patch	lead dispatch kitlab, test 956x440 and integrate visuals with existing W1 footprints		process phone		coord/HANDOFF.md:69
 S-e47a14d	P3	1	work	WORLD	open		1	2026-12-03	2026-12-03	ChatGPT	direct-render vertical slice first, measure real phone, coordinate terrain with T-26. T-20/T-25 ZIP already in replies/chatgpt		process phone		coord/HANDOFF.md:44
+S-1b5189c	P3	0	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	__tf.as(pid) QA helper for two-sided e2e		process recent		coord/HANDOFF.md:3769
 S-866d754	P3	0	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	2 an A/B shot helper in helpers/look.ts		process recent		coord/HANDOFF.md:3717
 S-c10f1e7	P3	0	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	1 a probe spec helper (bbox dump + N camera angles) in tests/e2e/helpers		process recent		coord/HANDOFF.md:3709
 S-c82016e	P3	0	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	3 a grown-village e2e fixture (WORLD)		process recent		coord/HANDOFF.md:3717
