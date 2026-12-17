@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6536** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4954** distinct after merging repeats (`map.tsv`)
+- **6539** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4957** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 97
-- next (P0) 0 · open 4532 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4535 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 16:03 | LIVEOPS: FEEDBACK (claude4-b) + claim GFX-CANOPY (#1943) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-16 22:50 | GFX-38 the armour stand at home (#2023) |
+| ChatGPT/art | 2026-12-16 23:02 | GFX-RAINWATER: raindrop rings on rivers and tarns, ground splashes, storm spray (#2025) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -168,9 +168,9 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 22 | 144 | 2059 |
-| WORLD | 22 | 40 | 679 |
-| COMBAT | 3 | 11 | 280 |
+| LEAD | 22 | 144 | 2060 |
+| WORLD | 22 | 40 | 680 |
+| COMBAT | 3 | 11 | 281 |
 | ITEMS | 8 | 28 | 465 |
 | ART | 5 | 7 | 317 |
 | AUDIO | 0 | 4 | 65 |
