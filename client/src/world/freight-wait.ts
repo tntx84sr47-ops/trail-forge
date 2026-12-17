@@ -11,7 +11,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { GameState } from '@shared/index.ts';
 import { goodsLayout, type GoodsShape } from './store-goods-model.ts';
 import { geometry } from './store-goods.ts';
-import { CORNERS } from './hub-stall-model.ts';
+import { pickCorner } from './village-corner.ts';
 import type { HubStall } from './hub-stall.ts';
 import { bundleX, freightKey, freightSpots, BUNDLES_MAX, FREIGHT_OUT, type FreightSpot } from './freight-wait-model.ts';
 
@@ -174,29 +174,12 @@ export class FreightWait {
     }
   }
 
-  /** The corner whose ground is flattest and free of other buildings and of the GFX-26 table (kept once chosen). */
+  /** The flattest dry free corner, not the GFX-26 table's (shared rule: village-corner.ts; kept once chosen). */
   private corner(state: GameState, s: FreightSpot, heightAt: (x: number, z: number) => number, waterLevel: number): number {
-    const table = this.stall.stalls.find((t) => t.id === s.id && t.v === s.v);
-    const k = `${s.id}@${s.x.toFixed(1)},${s.z.toFixed(1)},${s.rot.toFixed(2)}:${table ? table.a.toFixed(2) : '-'}`;
+    const taken = this.stall.stalls.filter((t) => t.id === s.id && t.v === s.v).map((t) => t.a);
+    const k = `${s.id}@${s.x.toFixed(1)},${s.z.toFixed(1)},${s.rot.toFixed(2)}:${taken.map((a) => a.toFixed(2)).join(',')}`;
     let t = this.corners.get(k);
-    if (t !== undefined) return t;
-    let best = Infinity;
-    t = CORNERS[0];
-    for (const c of CORNERS) {
-      const a = s.rot + c;
-      if (table && Math.abs(Math.atan2(Math.sin(a - table.a), Math.cos(a - table.a))) < 0.3) continue;
-      const x = s.x + FREIGHT_OUT * Math.cos(a);
-      const z = s.z - FREIGHT_OUT * Math.sin(a);
-      const hs = [heightAt(x - 1.4, z), heightAt(x + 1.4, z), heightAt(x, z - 1.4), heightAt(x, z + 1.4), heightAt(x, z)];
-      let cost = Math.max(...hs) - Math.min(...hs);
-      if (state.builds.some((o) => o.uid !== s.id && Math.hypot(o.x - x, o.z - z) < (o.native ? 2.6 : 0.8) + 1.4)) cost += 1000;
-      if (Math.min(...hs) < waterLevel + 0.35) cost += 2000; // never in the water or on the wet shore line (water is flat, so it would win)
-      if (cost < best - 0.02) {
-        best = cost;
-        t = c;
-      }
-    }
-    this.corners.set(k, t);
+    if (t === undefined) this.corners.set(k, (t = pickCorner(state, s, FREIGHT_OUT, taken, heightAt, waterLevel, 1.4)));
     return t;
   }
 
