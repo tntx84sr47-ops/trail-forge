@@ -2491,3 +2491,13 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
   1. Commit a shared `scripts/e2e-up.sh` (start vite if down, then run the given specs) for all lanes.
   2. Let `check:fast` also run the e2e specs whose names match the changed files (gfx-gear-* for actors/gear-*). That would catch most breaks in ~3 min before the long run.
   3. For the iPhone release the biggest visible gains are no longer in small effects but in the base frame (draws over budget) and the rigs (a shared socket convention). Both sit with LEAD/WORLD and are worth scheduling first.
+## 2026-12-17 (9) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-FOGWALK
+**Shipped:** GFX-FOGWALK (#2084, CI green). In fog, soft billows drift past across the ground round the camera and give the fog depth. Plus the night clouds are now hidden under the fog veil. Cost: 1 draw only in fog or mist, 0 textures.
+- **Worked:**
+  - Billows wrap in a box round the camera, with the fade ending before the box edge. Nothing ever pops in, and the logic is pure and testable.
+  - Collapsing an out-of-reach instance in the vertex shader (gl_Position off-screen) gives zero fragment cost without a CPU-side compaction.
+  - An A/B pair (`?fogwalk=0`, same view) in docs/shots makes a subtle effect checkable.
+- **Lesson:** I almost wrote that the hero's breath "already exists". It does not: COMBAT's BEAST-BREATH is for beasts and folk-breath is for NPCs. I caught it and corrected the HANDOFF line before merging. Grep before every claim in a suggestion.
+- **Context for next tasks:** the world sits at ~27° N (`NIGHT.lat` in nightsky-model.ts), a warm southern land. So aurora and hoarfrost would be unrealistic, but the zodiacal light is a real sight there. I take it next.
+1. **Faster to the goal:** put the world's latitude and climate in one place that all lanes read (docs/world or shared/), so realism tasks start from facts rather than guesses.
+2. **Owner check:** in fog, are the drifting billows too strong or too weak on the phone?
