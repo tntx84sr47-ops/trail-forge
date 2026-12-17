@@ -171,21 +171,22 @@ export function weatherK(w: Weather): number {
 
 /**
  * The faintest star you can see right now (magnitude). Bright ones come out first at dusk: −1.5 (nothing) in daylight to
- * NIGHT.limit in a dark sky; the moon costs NIGHT.moonLoss, fog NIGHT.fogLoss.
+ * NIGHT.limit in a dark sky; a full moon costs NIGHT.moonLoss (less as it wanes: `moonLight` = its lit fraction),
+ * fog NIGHT.fogLoss.
  */
-export function limitMag(tod: number, weather: Weather, moonUp: boolean): number {
+export function limitMag(tod: number, weather: Weather, moonUp: boolean, moonLight = 1): number {
   if (weatherK(weather) === 0) return -9;
   const k = darkK(tod);
   let m = -1.5 + (NIGHT.limit + 1.5) * Math.pow(k, 0.7);
-  if (moonUp) m -= NIGHT.moonLoss * k;
+  if (moonUp) m -= NIGHT.moonLoss * k * moonLight;
   if (weather === 'fog') m -= NIGHT.fogLoss;
   return m;
 }
 
-/** The Milky Way's strength: dark sky, clear, half with the moon up. */
-export function milkyK(tod: number, weather: Weather, moonUp: boolean): number {
+/** The Milky Way's strength: dark sky, clear, fainter with the moon up (by its lit fraction, GFX-MOON). */
+export function milkyK(tod: number, weather: Weather, moonUp: boolean, moonLight = 1): number {
   const k = smooth(0.55, 1, darkK(tod)) * weatherK(weather);
-  return k * (moonUp ? 0.7 : 1);
+  return k * (moonUp ? 1 - 0.3 * moonLight : 1);
 }
 
 /** A star's brightness (0..1) at limiting magnitude `lim`: fades in over the last 1.2 magnitudes. */

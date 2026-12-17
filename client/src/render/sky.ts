@@ -210,6 +210,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
     new THREE.SphereGeometry(9, 16, 16),
     new THREE.MeshBasicMaterial({ color: 0xffe8a0 }),
   );
+  sunMesh.name = 'sky-disc'; // ==== LIVEOPS ==== GFX-MOON: at night render/moon.ts draws the moon in its place
   group.add(sunMesh);
 
   // Soft cloud billboards (cheap, readable silhouettes)
