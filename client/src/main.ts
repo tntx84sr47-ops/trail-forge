@@ -120,6 +120,7 @@ import { createNightsky } from './render/nightsky'; // ==== LIVEOPS ==== GFX-NIG
 import { createMoon } from './render/moon'; // ==== LIVEOPS ==== GFX-MOON
 import { createNightVision } from './render/nightvision'; // ==== LIVEOPS ==== GFX-NIGHTVISION
 import { createStarfinder } from './render/starfinder'; // ==== LIVEOPS ==== GFX-STARFINDER
+import { createNightclouds } from './render/nightclouds'; // ==== LIVEOPS ==== GFX-NIGHTCLOUDS
 import { createGlitter } from './render/glitter'; // ==== LIVEOPS ==== GFX-GLITTER
 import { createFarShowers } from './render/far-showers'; // ==== LIVEOPS ==== GFX-FAR-SHOWERS
 import { createTwilight } from './render/twilight'; // ==== LIVEOPS ==== GFX-TWILIGHT
@@ -637,6 +638,7 @@ const halos = createHalos(scene); // ==== LIVEOPS ==== GFX-HALOS: 22° halo, sun
 const nightsky = createNightsky(scene); // ==== LIVEOPS ==== GFX-NIGHTSKY: crisp real-colour stars, the Milky Way, the sky turning (2 draws at night)
 const moon = createMoon(scene); // ==== LIVEOPS ==== GFX-MOON: phases, the real maria and ray craters, earthshine (1 draw at night)
 const starfinder = createStarfinder(scene); // ==== LIVEOPS ==== GFX-STARFINDER: constellation figures + RU/EN names when you look up at a clear night (1 draw)
+const nightclouds = createNightclouds(scene); // ==== LIVEOPS ==== GFX-NIGHTCLOUDS: moonlit / silhouette clouds at night, passing over the moon (1 draw at night)
 const glitter = createGlitter(scene); // ==== LIVEOPS ==== GFX-GLITTER: the sun road / moon road on open water (Cox–Munk glints, 1 draw)
 setHorseCoatSource(() => game.state); // ==== WORLD ==== WQ3 H1a: horses look like their identity
 const crocRipples = new CrocRipples(); scene.add(crocRipples.group); (window as unknown as { __tfCrocRipples?: unknown }).__tfCrocRipples = crocRipples.stats; // ==== WORLD ==== croc dives
@@ -2159,6 +2161,7 @@ function frame(now: number) {
     nightsky.update(game.state); // ==== LIVEOPS ==== GFX-NIGHTSKY
     moon.update(game.state); // ==== LIVEOPS ==== GFX-MOON
     glitter.update(game.state); // ==== LIVEOPS ==== GFX-GLITTER
+    nightclouds.update(game.state, camRig.camera, moon.stats.illum); // ==== LIVEOPS ==== GFX-NIGHTCLOUDS (after moon.update: dims its disc)
     starfinder.update(game.state, camRig.camera, renderer.domElement, game.heightAt); // ==== LIVEOPS ==== GFX-STARFINDER
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
