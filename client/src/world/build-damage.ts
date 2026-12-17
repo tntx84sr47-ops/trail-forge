@@ -155,11 +155,12 @@ export class BuildDamage {
       if (!m) continue;
       const i = n[q.stage]!++;
       dummy.position.set(q.x, q.y, q.z);
-      dummy.rotation.set(0, q.yaw, 0);
+      if (q.up) dummy.rotation.set(-Math.PI / 2, q.yaw, 0, 'YXZ'); // GFX-42a: a level bench top
+      else dummy.rotation.set(0, q.yaw, 0, 'XYZ');
       dummy.scale.set(q.flip ? -q.w : q.w, q.h, 1);
       dummy.updateMatrix();
       m.setMatrixAt(i, dummy.matrix);
-      col.setHex(TINT[q.mat] ?? TINT.wood!).multiplyScalar(STAGE_DARK[q.stage]!);
+      col.setHex(TINT[q.mat] ?? TINT.wood!).multiplyScalar(STAGE_DARK[q.stage]! * (q.up ? 0.6 : 1)); // a lit bench top needs a darker grime to read
       m.setColorAt(i, col);
     }
     this.meshes.forEach((m, k) => {
