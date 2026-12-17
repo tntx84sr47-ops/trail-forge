@@ -88,7 +88,7 @@ function wearLayer(r: Row, src: string | undefined, mp: string, ms: string): str
 }
 
 /** GFX-45: the picture itself dulls with wear (reads even on a thin blade at 24 px): metal browns and darkens, soft goods fade. */
-function wearFilter(w: NonNullable<ReturnType<typeof iconWear>>): string {
+export function wearFilter(w: NonNullable<ReturnType<typeof iconWear>>): string {
   const k = (v: number) => v.toFixed(2);
   return w.kind === 'metal'
     ? `sepia(${k(w.rust * 0.75)}) saturate(${k(1 + w.rust * 0.3)}) hue-rotate(-${Math.round(w.rust * 12)}deg) brightness(${k(1 - w.rust * 0.28)})`
