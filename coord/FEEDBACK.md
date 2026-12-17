@@ -2383,3 +2383,14 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 - Found: my own old e2e `items-b4.spec.ts` times out (240 s) on clean main; CI does not run e2e on main, so nobody saw it. Next fix.
 1. **Faster to the goal:** a weekly local run of every e2e of a lane (CI runs none on main) would catch silent timeouts like items-b4 earlier; LEAD could add a `npm run e2e:lane <prefix>` helper.
 2. **Owner check:** at 20 px the wear reads on iron (rust) and leather/cloth (fade), less on copper-coloured tools; say if it should be stronger.
+## 2026-12-17 (5) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-FARSMOKE
+**Shipped:** GFX-FARSMOKE (#2063, CI green). By day, thin blue-grey hearth smoke rises over the same distant hamlets that light up at night. It is thickest at breakfast and supper, thins out in rain and fog, and leans with the wind. Cost: 1 draw.
+- **Worked:**
+  - Deriving the plumes from the GFX-FARLIGHTS hamlets keeps day and night consistent: the smoke you see by day sits under the lights you see at night.
+  - A red "depth-off" debug frame (DBG=1) found the empty draw in one shot. The quads were culled as back faces; `DoubleSide` fixed it.
+- **Lesson:**
+  - Distant effects must contrast with the sky haze, not just exist. The first smoke was the haze colour and was invisible on the phone.
+  - Width and shape tests should use relative measures such as FWHM, not absolute thresholds, so they survive tuning.
+1. **Faster to the goal:** one shared `state.windDir` (angle) in shared/, read by grass, clouds, smoke, rain and flags. Today each renderer guesses its own direction. This is the WORLD/LEAD lane.
+2. **Faster to the goal:** a shared `?dbg=depthoff` render switch would let every lane see hidden or culled meshes at once.
+3. **Owner check:** at 956x440 the plumes are thin hairlines over the far ridges. Say if they should be bolder.
