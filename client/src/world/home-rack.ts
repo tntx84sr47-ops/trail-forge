@@ -14,6 +14,7 @@ import { applyCondition } from '../actors/held-look.ts';
 import { toolLook } from '../actors/held-look-model.ts';
 import { rackGeometry } from './hub-rack.ts';
 import { HOME_RACK, homeHookX, homeRackItems, homeRackKey, homeRackSpot, type HomeRackItem } from './home-rack-model.ts';
+import { decorAllow } from './decor-budget.ts';
 
 export const HOME_RACK_NEAR = 20;
 const SHAPED: ReadonlySet<string> = new Set(SHAPED_TOOLS);
@@ -35,7 +36,6 @@ export class HomeRack {
   private key = '';
   private at = -1;
   private budgetOk = true;
-  private budgetAt = 0;
   private on = homeRackOn();
   private m = new THREE.Matrix4();
   /** e2e A/B: false = hidden, true = shown regardless of the budget, null = normal (as GFX-7). */
@@ -68,10 +68,7 @@ export class HomeRack {
   /** Once a frame after the buildings sync. `calls` = draw calls of the previous frame. */
   sync(state: GameState, focus: { x: number; z: number }, calls: number, heightAt: (x: number, z: number) => number, now = performance.now() / 1000): void {
     if (!this.on) return void (this.group.visible = false);
-    if (calls >= 145) {
-      this.budgetOk = false;
-      this.budgetAt = now + 3;
-    } else if (calls <= 125 && now >= this.budgetAt) this.budgetOk = true;
+    this.budgetOk = decorAllow('home-rack', calls, now); // GFX-43a one shared budget: shed one at a time, least useful first
     const show = this.forced ?? this.budgetOk;
     this.group.visible = show;
     if (!show || now - this.at < 0.25) return;

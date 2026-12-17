@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import type { GameState } from '@shared/index.ts';
 import { BOARDS_MAX, FRESH_MAX, FreshTracker, freshBoards, freshRgb } from './repair-fresh-model.ts';
+import { decorAllow } from './decor-budget.ts';
 
 export function repairFreshOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
   return new URLSearchParams(search).get('freshwood') !== '0';
@@ -19,7 +20,6 @@ export class RepairFresh {
   private boards: THREE.InstancedMesh;
   private at = -1;
   private budgetOk = true;
-  private budgetAt = 0;
   private on = repairFreshOn();
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
@@ -52,10 +52,7 @@ export class RepairFresh {
   /** Once a frame after the buildings sync. `calls` = draw calls of the previous frame. */
   sync(state: GameState, calls: number, now = performance.now() / 1000): void {
     if (!this.on) return void (this.group.visible = false);
-    if (calls >= 145) {
-      this.budgetOk = false;
-      this.budgetAt = now + 3;
-    } else if (calls <= 125 && now >= this.budgetAt) this.budgetOk = true;
+    this.budgetOk = decorAllow('repair-fresh', calls, now); // GFX-43a one shared budget: shed one at a time, least useful first
     if (now - this.at < 0.25) return void (this.group.visible = (this.forced ?? this.budgetOk) && this.boards.count > 0);
     this.at = now;
     // The tracker runs even when hidden, so a repair made under draw pressure still shows once there is room.

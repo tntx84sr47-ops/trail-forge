@@ -2328,3 +2328,9 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 3. **Cloud shadows on moonlit ground at full moon.** cloud-shadows.ts stops at night today.
 4. **The STARFINDER labels fade when a cloud covers their star.** The density is already on the CPU.
 5. **A real-iPhone FPS check** of the night stack: stars, Milky Way, clouds, atlas.
+## 2026-12-17 — ITEMS/GFX claude4: GFX-43a (one draw budget for the decor layers) — an important finding
+- Finding: the e2e for every decor layer (GFX-7 … GFX-42c) set `forced = true`, with the note "SwiftShader is over the decor budget". But the iPhone path's draw counts are exact. At the start camp on High the frame is ~200 calls (lite budget 150), so **on High a family member never sees any of the 17 ITEMS decor layers in camp**. On Low (~100 calls) they all show. This was invisible because every shot was forced.
+- Lesson: an e2e that forces a layer on proves the art, not that the player sees it. Each layer needs one unforced check on the real phone path (Low and High), so a budget problem shows up the day it starts.
+- Done: one shared, prioritised budget instead of 17 copies of the same rule. No more same-frame flicker, and the family's own information goes last. It does not raise any budget.
+1. **LEAD/owner decision needed:** either (a) get High back under 150 (the W10 report: shadow pass ~50, heroes ~53 calls), or (b) give the decor a small fixed allowance (the top 3 layers cost ≤ 6 draws), or (c) accept "decor on Low only". I have not changed any budget.
+2. **Next (mine):** GFX-43b: a per-layer draw table (camp + hub, Low/High) in docs/perf, so this decision is made with numbers.

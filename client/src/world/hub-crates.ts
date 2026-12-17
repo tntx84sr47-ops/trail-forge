@@ -14,6 +14,7 @@ import { geometry } from './store-goods.ts';
 import { TABLE } from './hub-stall-model.ts';
 import type { HubStall } from './hub-stall.ts';
 import { crateX, cratesKey, waitingAt, CRATES_MAX, type Waiting } from './hub-crates-model.ts';
+import { decorAllow } from './decor-budget.ts';
 
 const SHAPES: GoodsShape[] = ['log', 'block', 'sack', 'stone'];
 const PER_SHAPE = 96;
@@ -46,7 +47,6 @@ export class HubCrates {
   private key = '';
   private at = -1;
   private budgetOk = true;
-  private budgetAt = 0;
   private on = hubCratesOn();
   /** e2e A/B: false = hidden, true = shown regardless of the budget, null = normal (as GFX-7). */
   forced: boolean | null = null;
@@ -89,10 +89,7 @@ export class HubCrates {
   /** Once a frame, after HubStall.sync. `calls` = draw calls of the previous frame. */
   sync(state: GameState, calls: number, heightAt: (x: number, z: number) => number, now = performance.now() / 1000): void {
     if (!this.on) return void (this.group.visible = false);
-    if (calls >= 145) {
-      this.budgetOk = false;
-      this.budgetAt = now + 3;
-    } else if (calls <= 125 && now >= this.budgetAt) this.budgetOk = true;
+    this.budgetOk = decorAllow('hub-crates', calls, now); // GFX-43a one shared budget: shed one at a time, least useful first
     const show = this.forced ?? this.budgetOk;
     this.group.visible = show;
     if (!show || now - this.at < 0.25) return;

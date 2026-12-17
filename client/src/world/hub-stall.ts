@@ -11,6 +11,7 @@ import type { GameState } from '@shared/index.ts';
 import type { GoodsShape } from './store-goods-model.ts';
 import { geometry } from './store-goods.ts';
 import { CORNERS, hubStalls, stallKey, stallPieces, STALL_OUT, TABLE, type Stall } from './hub-stall-model.ts';
+import { decorAllow } from './decor-budget.ts';
 
 export const STALL_NEAR = 50;
 const PER_SHAPE = 64;
@@ -45,7 +46,6 @@ export class HubStall {
   private key = '';
   private at = -1;
   private budgetOk = true;
-  private budgetAt = 0;
   private on = hubStallOn();
   /** e2e A/B: false = hidden, true = shown regardless of the budget, null = normal (as GFX-7). */
   forced: boolean | null = null;
@@ -88,10 +88,7 @@ export class HubStall {
   /** Once a frame. `calls` = draw calls of the previous frame. */
   sync(state: GameState, focus: { x: number; z: number }, calls: number, heightAt: (x: number, z: number) => number, now = performance.now() / 1000): void {
     if (!this.on) return void (this.group.visible = false);
-    if (calls >= 145) {
-      this.budgetOk = false;
-      this.budgetAt = now + 3;
-    } else if (calls <= 125 && now >= this.budgetAt) this.budgetOk = true;
+    this.budgetOk = decorAllow('hub-stall', calls, now); // GFX-43a one shared budget: shed one at a time, least useful first
     const show = this.forced ?? this.budgetOk;
     this.group.visible = show;
     if (!show || now - this.at < 0.25) return;
