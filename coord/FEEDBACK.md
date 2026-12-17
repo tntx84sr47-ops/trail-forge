@@ -2207,3 +2207,10 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Per-mesh QA over global counters** for shared shader hooks (e.g. `__tfTrodden.meshes: string[]`), so adding a layer never breaks another lane's spec.
 2. **A real-iPhone perf check of the ring at high** (9 blades/m², ~8.5k blades, 51k verts): the SwiftShader numbers are CPU-only. If it costs too much, the per-tier density table is the one knob.
 3. **Next (mine): W150 V1-MEADOW-BLOOM.** Colour variation per blade (fresh, dry and sun-bleached patches from a slow noise field, so the meadow is no longer one flat green) and wildflowers (ox-eye daisies, clover, buttercups) mixed into the ring by region and season.
+## 2026-12-17 — ITEMS/GFX claude4: feedback on GFX-39 (a full crate shows it)
+**What went well:** the "full" rule is the exact same cap `containerPut` uses (`slotsOf`, so G-5 shop tiers count), and the spill reuses the GFX-7 shapes and colours: 4 instanced draws, none while nothing is full. The e2e fills the last slot and frees one with the real commands.
+**What slowed us / what we learned:** a unit-test assertion of mine assumed the wrong top-4 stacks; writing the expected order out in a comment first would have caught it.
+**Proposals to reach the goal faster:**
+1. **Owner look:** is the spill readable as "this box is full" on the iPhone, or should a full crate also get a small HUD/minimap marker? A minimap tick is a WORLD map-layer one-liner, if wanted.
+2. **LEAD/UI:** the "container full" toast could say "build another crate" with a build shortcut. The 3D spill already shows which box.
+3. **Next (mine):** GFX-40 a crate shows who can open it: personal crates carry an iron padlock on a hasp, family ones a wooden latch peg, public ones hang open.
