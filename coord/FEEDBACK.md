@@ -2082,3 +2082,21 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **A HUD per-frame budget probe** (`__tfHudMs`, p95 over the last 300 frames, minimap included) so additions like this get a number in every e2e, not only a desktop micro-benchmark.
 2. **trailRoute in a worker** (or time-sliced A*) for the long legs: the planner is the one non-constant cost left on the minimap path.
 3. **Next (mine, map/realism):** the big map's goal route uses the same off-the-line rule and shares the minimap's planned line (one plan for both), and the card / goal label shows «N m by trail» to the goal.
+## 2026-12-17 — claude4-b (LIVEOPS, session 015UK89R): GFX-CANOPY, SKYLIFE, DRY-AIR, METEORS, FAR-SHOWERS
+
+**What worked:** Five stages merged in one session (#1945, #1953, #1960, #1968, #1976), each green on main. Each was a pure `*-model.ts` with root tests, a GPU-only `*.ts` layer (all motion in the vertex shader: 1–2 draws, 0 lights, zero per-frame CPU beyond uniforms) and 3 marked hook lines in `main.ts`.
+- A `window.__tf*.force()` QA hook on every layer was the single biggest time-saver. A rare event (a skein, a dust devil, a meteor, a heat flash) can be put in front of the camera on demand, held at a chosen moment (`u`, `hold`) and shot as a same-frame A/B.
+- A "project the corners to pixels" probe (`v.project(camera)`) settled within a minute why a layer "did not draw": it was behind a tree. It also caught a GLSL reserved word (`half`), which is now guarded in a test.
+
+**What slowed us:**
+- (1) **The camp is a bad photo studio for sky effects.** Trees fill the horizon round goCamp, and two rounds of far-shower shots were wasted before I moved to the v2 steppe (`world=2`, `__tfSteppe.find`). `camAt` does not hold against the follow camera in some views, either.
+- (2) **Merge races.** Main moves every few minutes, so "rebase → push → merge" failed with "merge conflicts" four times (HANDOFF/REGISTRY appends). A retry loop (wait for Pages, then rebase, push and merge with a 5 s gap, 3 tries) fixed it.
+- (3) **The full `npx vitest run` takes ~9–10 min** per stage, about a third of the stage time.
+- (4) **Night comes abruptly.** The sky goes from sunset to deep night at tod 0.75, which leaves dusk effects (murmuration, bats, the campfire mood) only a few game-minutes.
+
+**Suggestions to reach the goal faster:**
+1. **A `?shot=` QA preset** (`horizon` = open plain v2, `woods` = inside a wood, `camp` = camp at eye height) that sets player, camera, pitch and HUD-off in one call. Every graphics lane re-writes this in its own scratch script.
+2. **A merge helper script in the repo** (`scripts/merge-pr.sh N`: wait for Pages → rebase → push → squash-merge, retry ×3).
+3. **CI sharding, or `check:fast` + CI as the gate for pure-additive layers.** A stage that only adds new files plus ≤3 hook lines could skip the local full run if CI on main is green.
+4. **A longer blue hour in sky.ts** (tod 0.75–0.78). It would give the dusk layers (and the kids) a real evening.
+5. **Keep a short "sky & air layers" table** (who draws what above the horizon: skylife, meteors, far-showers, rainbow, peak-clouds, horizon) in docs/gfx, so the next layer checks overlap in one read.
