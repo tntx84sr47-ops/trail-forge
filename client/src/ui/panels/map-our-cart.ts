@@ -92,13 +92,14 @@ export function ourCartAtTap(px: number, py: number): boolean {
 }
 
 /** «Our cart · 🪵 40 · 120 m ↗ · parked» / «Наша телега · … · запряжена».
- *  MAP-REAL-34: with `byTrail` (metres of the drawn way) the distance is the walk: «310 m by trail ↗». */
-export function ourCartText(cart: OurCart, from: { x: number; z: number }, ru: boolean, byTrail?: number): string {
+ *  MAP-REAL-34: with `byTrail` (metres of the drawn way) the distance is the walk: «310 m by trail ↗».
+ *  MAP-REAL-38: `travel` («≈ 3 min 🚶 / ≈ 1 min 🐴») follows the distance. */
+export function ourCartText(cart: OurCart, from: { x: number; z: number }, ru: boolean, byTrail?: number, travel?: string): string {
   const load = ourCargoText(cart.cargo);
   const d = Math.hypot(cart.x - from.x, cart.z - from.z);
   const m = byTrail !== undefined && byTrail >= d ? byTrail : d;
   const trail = byTrail !== undefined ? (ru ? ' по тропе' : ' by trail') : '';
-  const way = d >= 3 ? ` · ${Math.round(m)} ${ru ? 'м' : 'm'}${trail} ${mapArrow(cart.x - from.x, cart.z - from.z)}` : '';
+  const way = d >= 3 ? ` · ${Math.round(m)} ${ru ? 'м' : 'm'}${trail} ${mapArrow(cart.x - from.x, cart.z - from.z)}${travel ? ` · ${travel}` : ''}` : ''; // MAP-REAL-38: + travel time
   const state = cart.hitchedHorseId ? (ru ? 'запряжена' : 'hitched') : ru ? 'стоит' : 'parked';
   return `${ru ? 'Наша телега' : 'Our cart'}${load ? ` · ${load}` : ` · ${ru ? 'пустая' : 'empty'}`}${way} · ${state}`;
 }

@@ -3,6 +3,8 @@
  * W4c trail route (gold, MAP-REAL-36) drawn in the round minimap's heading-up frame, so the family can follow them
  * without opening the big map. Pure: the route planner is passed in; no three.js, so root tests can import it.
  */
+import { AA_HORSE } from '@shared/horse-aa.ts'; // MAP-REAL-38: the ride multiplier
+
 type P = { x: number; z: number };
 export interface WayInk { under: string; over: string }
 export const CART_INK: WayInk = { under: 'rgba(235,244,255,0.85)', over: '#2f6fd0' };
@@ -88,12 +90,68 @@ export function updateGoalWay(way: GoalWay, me: P, goal: P | null | undefined, r
   return true;
 }
 
-/** MAP-REAL-37: the goal label on the big map — «📜 Goal · 420 m» (metres still ahead by trail, from 20 m, rounded to 10);
+/** MAP-REAL-37: the goal label on the big map — «📜 Goal · 420 m» (metres still ahead by trail, from 20 m, rounded to 10;
+ *  MAP-REAL-38: an adult's label adds the travel time);
  *  a toddler keeps the icon and the word alone. */
-export function goalLabel(icon: string, ru: boolean, left?: number, toddler = false): string {
+export function goalLabel(icon: string, ru: boolean, left?: number, toddler = false, travel?: string): string {
   const base = `${icon} ${ru ? 'Цель' : 'Goal'}`;
   if (toddler || left === undefined || !(left >= 20)) return base;
-  return `${base} · ${Math.round(left / 10) * 10} ${ru ? 'м' : 'm'}`;
+  return `${base} · ${Math.round(left / 10) * 10} ${ru ? 'м' : 'm'}${travel ? ` · ${travel}` : ''}`; // MAP-REAL-38: + «≈ 3 min 🚶»
+}
+
+/* ==== MAP-REAL-38 «how long by trail» ====
+ * Travel time along the rest of a way at the game's own speeds: an adult walks 3.8 m/s (shared/create-game.ts,
+ * kept equal by a test) and rides × AA_HORSE.rideMul; a climb slows you (×(1 − 4·grade), never under 45 %), a gentle
+ * descent helps a little (up to +15 %), like the carts' MAP-REAL-27 grade rule. */
+export const WALK_SPEED = 3.8;
+export const RIDE_SPEED = WALK_SPEED * AA_HORSE.rideMul;
+export const CLIMB_MIN = 0.45;
+export const DESCENT_MAX = 1.15;
+
+/** The part of a way still ahead of you: from the nearest point on its line to its end. */
+export function wayAhead(pts: readonly P[], me: P): P[] {
+  if (pts.length < 2) return pts.slice();
+  let best = Infinity, bi = 1, bt = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1]!, b = pts[i]!;
+    const vx = b.x - a.x, vz = b.z - a.z, L2 = vx * vx + vz * vz;
+    const t = L2 > 0 ? Math.max(0, Math.min(1, ((me.x - a.x) * vx + (me.z - a.z) * vz) / L2)) : 0;
+    const d = Math.hypot(a.x + vx * t - me.x, a.z + vz * t - me.z);
+    if (d < best) { best = d; bi = i; bt = t; }
+  }
+  const a = pts[bi - 1]!, b = pts[bi]!;
+  return [{ x: a.x + (b.x - a.x) * bt, z: a.z + (b.z - a.z) * bt }, ...pts.slice(bi)];
+}
+
+/** Grade factor for one leg: rise / run (positive = uphill). */
+export function gradeMul(grade: number): number {
+  return grade >= 0 ? Math.max(CLIMB_MIN, 1 - 4 * grade) : Math.min(DESCENT_MAX, 1 - 1.5 * grade);
+}
+
+/** Seconds to cover a polyline at `speed` m/s, slowed on climbs when heights are known. */
+export function wayTime(pts: readonly P[], speed: number, heightAt?: (x: number, z: number) => number): number {
+  let sec = 0;
+  let h0 = heightAt && pts.length ? heightAt(pts[0]!.x, pts[0]!.z) : 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1]!, b = pts[i]!;
+    const run = Math.hypot(b.x - a.x, b.z - a.z);
+    if (run <= 0) continue;
+    const h1 = heightAt ? heightAt(b.x, b.z) : 0;
+    sec += run / (speed * gradeMul(heightAt ? (h1 - h0) / run : 0));
+    h0 = h1;
+  }
+  return sec;
+}
+
+/** «≈ 3 min» / «≈ 3 мин»; under a minute «< 1 min». */
+export function minutesText(sec: number, ru: boolean): string {
+  if (sec < 60) return ru ? '< 1 мин' : '< 1 min';
+  return `≈ ${Math.round(sec / 60)} ${ru ? 'мин' : 'min'}`;
+}
+
+/** The travel part of a card: «≈ 3 min 🚶» or, with a horse, «≈ 3 min 🚶 / ≈ 1 min 🐴». */
+export function travelText(foot: number, ride: number | null, ru: boolean): string {
+  return `${minutesText(foot, ru)} 🚶${ride !== null ? ` / ${minutesText(ride, ru)} 🐴` : ''}`;
 }
 
 if (typeof window !== 'undefined') (window as unknown as { __tfGoalWay?: unknown }).__tfGoalWay = goalWay;

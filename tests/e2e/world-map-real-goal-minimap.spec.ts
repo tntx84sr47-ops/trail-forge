@@ -52,7 +52,11 @@ test('MAP-REAL-36/37: the goal route on the minimap, the same line on the big ma
   });
   console.log('MAP-REAL-37 big map', JSON.stringify(same));
   expect(same.route).toBe(same.pts);
-  expect(same.label).toMatch(/^\S+ Goal · \d+0 m$/);
+  expect(same.label).toMatch(/^\S+ Goal · \d+0 m · (≈ \d+ min|< 1 min) (🚶|🐴)$/); // MAP-REAL-38: adults get the travel time
+  const box = await page.evaluate(() => { const c = document.getElementById('mapV2Canvas')!; return { b: JSON.parse(c.dataset.goalBox || '[]') as number[], w: parseFloat(c.style.width) || c.width }; });
+  console.log('MAP-REAL-38 goal box', JSON.stringify(box));
+  expect(box.b[0]!).toBeGreaterThanOrEqual(0); // the whole label is inside the map (no clipped 🚶)
+  expect(box.b[2]!).toBeLessThanOrEqual(box.w);
   await page.screenshot({ path: 'docs/shots/world-map-real-goal-label-956x440.png' });
   await browser.close();
 });

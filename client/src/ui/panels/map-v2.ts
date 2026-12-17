@@ -47,7 +47,7 @@ import { cartRoadKeys, CART_WEATHER, cartCrossings, ROAD_PACE, roadAhead, roadLe
 import { crossingText } from '@shared/world/cart-crossings.ts'; // MAP-REAL-28
 import type { CaravanState } from '@shared/villages/types.ts';
 import { etaText } from './map-life'; // MAP-REAL-27
-import { goalLabel, goalWay, updateGoalWay, wayProgress } from './map-way'; // MAP-REAL-37
+import { goalLabel, goalWay, updateGoalWay, wayProgress, wayAhead, wayTime, minutesText, travelText, WALK_SPEED, RIDE_SPEED } from './map-way'; // MAP-REAL-37 (-38: travel time)
 import { drawOurCart, ourCartAtTap, ourCartStats, ourCartText, cartWay, updateCartWay, toggleCartWay, drawCartWay } from './map-our-cart'; // MAP-REAL-33 (-34: the way to it)
 import { mudColours, puddleSpots, roadWet, wetLevel } from './map-road-wet'; // MAP-REAL-32
 import { firstMapTap } from './map-taps'; // MAP-REAL-30
@@ -1165,7 +1165,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes], zoom >= 4 ? 0.65 : 1)); // S-fbcf548: 🎯 straw targets (MAP-REAL-16: smaller on the close-up)
     frameAvoid.push(...drawMapLairs(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // ==== COMBAT ==== MAP-LAIRS boss lairs
     drawRegionPop(ctx); // W76 (S-9d9f295)
-    if (goal) drawGoal(ctx, goal, X, Z, side, t, route ? wayProgress(route.pts, mePos).left : undefined); // MAP-REAL-37: + metres by trail
+    const goalTrip = route && !st.childMode ? `${minutesText(wayTime(wayAhead(route.pts, mePos), st.player.mounted ? RIDE_SPEED : WALK_SPEED, (hx, hz) => g.heightAt(hx, hz)), getLocale() === 'ru')} ${st.player.mounted ? '🐴' : '🚶'}` : undefined; // MAP-REAL-38: adults, at the pace you go now
+    if (goal) drawGoal(ctx, goal, X, Z, side, t, route ? wayProgress(route.pts, mePos).left : undefined, goalTrip); // MAP-REAL-37: + metres by trail
     syncGoBtn(st, goal); // W27
     syncHorse(ctx, st, X, Z); // S-f1ed640
     syncSwim(st, w, side); // W64 (+ W65 placement)
@@ -1507,7 +1508,9 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const ours = drawOurCart(ctx, st.cart, X, Z, side, close ? 1.4 : 1); // MAP-REAL-33: the family's own cart, where it was left
     canvas.dataset.ourCart = ours ? '1' : '0';
     if (ours && caravanCard?.id === OUR_CART && caravanCard.until > performance.now() && st.cart) {
-      const text = ourCartText(st.cart, st.player.position, getLocale() === 'ru', v2w && cartWay.pts ? cartWay.m : undefined); // MAP-REAL-34: by trail
+      const ahead = v2w && cartWay.pts ? wayAhead(cartWay.pts, st.player.position) : null; // MAP-REAL-38: on foot, and riding when you have a horse
+      const trip = ahead ? travelText(wayTime(ahead, WALK_SPEED, (hx, hz) => getGame().heightAt(hx, hz)), st.player.mounted || st.horses.some((h) => h.tamed) ? wayTime(ahead, RIDE_SPEED, (hx, hz) => getGame().heightAt(hx, hz)) : null, getLocale() === 'ru') : undefined;
+      const text = ourCartText(st.cart, st.player.position, getLocale() === 'ru', v2w && cartWay.pts ? cartWay.m : undefined, trip); // MAP-REAL-34: by trail
       canvas.dataset.caravanCard = OUR_CART;
       canvas.dataset.caravanCardText = text;
       paperCard(ctx, text, ourCartStats.px, ourCartStats.py, side);
@@ -1897,7 +1900,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
   }
   /** Quest goal: a pulsing gold ring and "<icon> Goal" (v2 since W4c; the v1 child map since W27). */
-  function drawGoal(ctx: CanvasRenderingContext2D, goal: { x: number; z: number; icon: string }, X: (x: number) => number, Z: (z: number) => number, side: number, t: number, left?: number): void {
+  function drawGoal(ctx: CanvasRenderingContext2D, goal: { x: number; z: number; icon: string }, X: (x: number) => number, Z: (z: number) => number, side: number, t: number, left?: number, trip?: string): void {
     const x = X(goal.x);
     const z = Z(goal.z);
     ctx.strokeStyle = '#d9a400';
@@ -1911,11 +1914,14 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.textBaseline = 'middle';
     ctx.font = `700 ${Math.round(side / 40)}px system-ui`;
     // W68 (S-c05744c): above the ring unless that covers a village / finds / other name, then the W34 tries
-    const txt = goalLabel(goal.icon, getLocale() === 'ru', left, !!opts.toddler?.()); // MAP-REAL-37: «📜 Goal · 420 m»
+    const txt = goalLabel(goal.icon, getLocale() === 'ru', left, !!opts.toddler?.(), trip); // MAP-REAL-37: «📜 Goal · 420 m» (-38: · ≈ 3 min 🚶)
     canvas.dataset.goalLabel = txt;
     frameAvoid.push({ x0: x - 12, y0: z - 12, x1: x + 12, y1: z + 12 });
     const lb = textBox(ctx, txt, 0, 0);
     const at = placeLabelAt(x, z - 18, lb.x1 - lb.x0, lb.y1 - lb.y0, frameAvoid, Math.round((lb.y1 - lb.y0) * 1.2));
+    const lw = (lb.x1 - lb.x0) / 2 + 4; // MAP-REAL-38: the longer «Goal · 710 m · ≈ 3 min 🚶» stays inside the map
+    at.x = Math.max(lw, Math.min(side - lw, at.x));
+    at.y = Math.max(lb.y1 - lb.y0, Math.min(side - (lb.y1 - lb.y0), at.y));
     ctx.fillText(txt, at.x, at.y);
     const gb = textBox(ctx, txt, at.x, at.y);
     frameAvoid.push(gb);
