@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6378** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4860** distinct after merging repeats (`map.tsv`)
-- possibly already done (a later commit matches; check before taking): 93
-- next (P0) 0 · open 4438 · claimed 1 · done 363 · rejected 32 · dup 2
+- **6431** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4879** distinct after merging repeats (`map.tsv`)
+- possibly already done (a later commit matches; check before taking): 94
+- next (P0) 0 · open 4457 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,12 +17,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 18:13 | WORLD MAP-REAL-30: bridges on the minimap + one map tap-order table (#1973) |
+| WORLD | 2026-12-16 19:02 | WORLD MAP-REAL-32: muddy cart roads after rain on the v2 map + wider minimap cart roads (# |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 16:03 | LIVEOPS: FEEDBACK (claude4-b) + claim GFX-CANOPY (#1943) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-16 18:05 | GFX-28: your goods wait at the hub (#1970) |
+| ChatGPT/art | 2026-12-16 18:44 | GFX-30 what the hub buys (#1981) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -40,7 +40,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 
 ## P1 by lane
 
-### LEAD (23)
+### LEAD (22)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-6e684cf | P1 | 12 | LEAD | open | 4 | 2026-12-15 | LEAD: own lead-g3-perf-budget (red on main) |
@@ -65,20 +65,24 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
 | S-3ef6fdf | P1 | 8 | LEAD | open | 3 | 2026-12-08 | hint-scope could export a tiny registerHint(key) for other lanes |
 | S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
-| S-6cc958a | P1 | 8 | LEAD | open | 3 | 2026-12-08 | Family: Adam hands the kit if one is in the family store |
 
-### WORLD (17)
+### WORLD (22)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-d2ad52d | P1 | 10 | WORLD | open | 5 | 2026-12-16 | a kid 'evening sky' card: how many bats can you count |
 | S-63454ee | P1 | 9 | WORLD | open | 4 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
 | S-a9324c6 | P1 | 9 | WORLD | open | 4 | 2026-12-15 | a «follow the trail» quest step for the child |
+| S-0efb468 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | the v1 family map draws its brook footbridges the same way |
 | S-3028fcd | P1 | 8 | WORLD | open | 3 | 2026-12-16 | tap the 🔧 chip → open the map at ×8 on the worn piece _(maybe done: 1ac51cc49)_ |
+| S-4f2e0be | P1 | 8 | WORLD | open | 3 | 2026-12-16 | WEATHER owner: if the game ever knows rain is coming, put one shower on the windward horizon ~2 min before (the hook is window.__tfFarShowers.force) |
+| S-64a03f7 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | roads the family drives with their own cart get the same look over time |
 | S-6aeba5a | P1 | 8 | WORLD | open | 2 | 2026-12-16 | a bridge under a storm or damaged by a flood (Hardcore) shows a red ring like worn pieces |
 | S-6dd6f20 | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a quest «the stone that hums» for the 9-year-old: touch the circle's entrance stone at dusk → a soft chime and a star-map clue |
+| S-83bddf2 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | the tap table could also carry each target's hit radius so the map tunes them in one place |
 | S-8eaa927 | P1 | 8 | WORLD | open | 5 | 2026-12-16 | bats skim the water to drink (a tiny ring on the surface) |
 | S-b90972f | P1 | 8 | WORLD | open | 5 | 2026-12-16 | swallows / swifts doing the same over water by day (pale belly, longer wings) |
 | S-bc69497 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | eyeshine on the night minimap as 'something watches' dots for kid mode |
+| S-be8efb1 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | the cartoon clouds in sky.ts have dark outlines — an art pass could give the far showers a matching faint outline if the owner prefers the style over realism |
 | S-d97d43e | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a tap on the brook on the big map could tell kids where to cross |
 | S-da9bfe9 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | kid-map prints could fade with age like the 3D marks |
 | S-6d6d767 | P1 | 8 | WORLD | open | 1 | 2026-12-15 | the mill as a tap target on the child map (walk there) |
@@ -95,7 +99,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9a08a6f | P1 | 8 | COMBAT | open | 3 | 2026-12-16 | a family «calm book» page listing every boss and who calmed it |
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 
-### ITEMS (11)
+### ITEMS (8)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5a46753 | P1 | 9 | ITEMS | open | 1 | 2026-12-15 | ITEMS: let the quarry sell stone blocks / the family gather stone there |
@@ -106,31 +110,29 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-47d16ba | P1 | 9 | ITEMS | open | 4 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
 | S-ec28bc4 | P1 | 8 | ITEMS | open | 3 | 2026-12-11 | tap-and-hold the badge to craft more arrows |
 | S-57e0122 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | WIRE THE LABS INTO THE GAME in this order of value for the family: (a) NPC faces + regional village buildings (755/756) into villages, (b) interiors (761) into houses, (c |
-| S-7506f03 | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | one left-rail layout owner (vitals, coins, rank, gather, chat, dock) instead of per-chip pixel offsets — this is the 4th overlap fix on that column |
-| S-9554508 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | price hint chip: "other stalls here ask N" so a child learns to compare |
-| S-9aa9bff | P1 | 8 | ITEMS | open | 3 | 2026-12-08 | tap a row to open that item's chain |
 
-### ART (5)
+### ART (4)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-281373f | P1 | 9 | ART | open | 1 | 2026-12-13 | fx/world-emitters (LEAD/Grok): with GFX-CAMPFIRE-FX on, its flipbook fire/smoke at campfires is redundant (same-frame A/B: almost no visual difference) — could be skipped |
 | S-54a036b | P1 | 9 | ART | open | 1 | 2026-12-08 | freeze a shared Golden Scene camera/action replay contract for matched visual and frame-time comparison |
 | S-07c7e30 | P1 | 9 | ART | open | 6 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 | S-f54f508 | P1 | 8 | ART | open | 5 | 2026-12-16 | a roost: bats stream out of a cave mouth / old tower (GFX-RUINS) at sunset |
-| S-cbc4ab3 | P1 | 8 | ART | open | 3 | 2026-12-08 | the toddler profile: an icon-only legend (👣 out of the circle) |
 
 ### LIVEOPS (1)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-bc1e64f | P1 | 8 | LIVEOPS | open | 1 | 2026-12-10 | 1) S-80aa971 (try 'Restore a family world' on a throwaway room) waits for the owner's OK: it restarts the live server |
 
-## Waiting for the owner (Viktor) — top 40 of 132
+## Waiting for the owner (Viktor) — top 40 of 134
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-d12e368 | ASK | 11 | ITEMS | open | 1 | 2026-12-08 | standing per FAMILY member is one shared number today (relations.player): a child's own friendships need a per-member relation (ITEMS / WORLD save change, ask the owner) |
 | S-66360f3 | ASK | 11 | LEAD | open | 1 | 2026-12-06 | Viktor: tap QA → «Застрял» when it happens — the report carries the position, I add it as a regression |
+| S-5de9dc1 | ASK | 10 | LEAD | open | 3 | 2026-12-16 | owner phone look at the whole hub |
 | S-a07fb34 | ASK | 10 | LEAD | open | 1 | 2026-12-06 | ask Viktor for a new iPhone screenshot to confirm no overlap with real safe-area insets |
+| S-5f9e1c6 | ASK | 9 | LEAD | open | 4 | 2026-12-16 | 3 claim on walk-up by tapping your crate (owner decision) |
 | S-424a992 | ASK | 9 | COMBAT | open | 1 | 2026-12-14 | create-game's rainbowT is 12–18 s; a real bow lasts minutes while the shower moves off (I linger 40 s visually; a longer timer is the owner of create-game's weather block |
 | S-a447dd3 | ASK | 9 | LEAD | open | 1 | 2026-12-11 | owner: the festival could favour the unskilled more (it now gives them +8 % / −10 %), a design choice, not a bug |
 | S-12f0b19 | ASK | 9 | ITEMS | open | 1 | 2026-12-09 | crafting journal (first craft of each recipe, date, maker) needs a GameState field + save slice: an ITEMS/save-owner call |
@@ -157,7 +159,6 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-6591c58 | ASK | 8 | LEAD | open | 1 | 2026-12-05 | Lead/owner: L12 (minimap opener, copy-save button, build tabs) and L16 remain unclaimed |
 | S-2383702 | ASK | 8 | LEAD | open | 1 | 2026-12-04 | equipment/equipQ are world-shared, not in SLICE_KEYS (pre-existing MP bug, hot-file owner should move them per player) |
 | S-5bca1b1 | ASK | 8 | LEAD | open | 1 | 2026-12-04 | Viktor: on old rooms the shared worn set goes to whoever was on top at save — OK, or should it go to the host? (decision needed, nothing is lost either way) |
-| S-5f9e1c6 | ASK | 7 | LEAD | open | 2 | 2026-12-16 | 3 claim on walk-up by tapping your crate (owner decision) |
 | S-f843b5b | ASK | 7 | LEAD | open | 2 | 2026-12-10 | owner brief on village income (a)/(b) |
 | S-ee9e839 | ASK | 7 | LEAD | open | 2 | 2026-12-09 | Viktor: run WD-2-3-HOWTO A (Mac, 30 min) first — it needs no signing |
 | S-11b121a | ASK | 7 | LEAD | open | 1 | 2026-12-05 | owner: is 300 xp for rank 5 the right pace for the family (≈ 300 logs or 300 crafted tools) |
@@ -167,16 +168,15 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
 | S-38f03f5 | ASK | 6 | ITEMS | open | 1 | 2026-12-15 | a horse carrying a trade pack (G185 forbids stashing, but a pack saddle could show the crate) — owner decision |
-| S-8231aba | ASK | 6 | LEAD | open | 1 | 2026-12-15 | GX-LIFE: frogs calling at dusk by the pools (a real recording, owner rule) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 23 | 145 | 2012 |
-| WORLD | 17 | 43 | 649 |
+| LEAD | 22 | 145 | 2020 |
+| WORLD | 22 | 41 | 654 |
 | COMBAT | 3 | 11 | 279 |
-| ITEMS | 11 | 26 | 462 |
-| ART | 5 | 7 | 311 |
+| ITEMS | 8 | 28 | 463 |
+| ART | 4 | 7 | 314 |
 | AUDIO | 0 | 3 | 64 |
 | LIVEOPS | 1 | 1 | 57 |
 | Grok | 0 | 4 | 172 |

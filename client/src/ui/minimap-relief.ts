@@ -6,6 +6,8 @@
  * hud.ts drawMinimap calls drawMinimapRelief (WORLD hook). ?relief=0 keeps the flat disc.
  */
 import { drawBridges, type MapBridge } from './panels/map-bridges'; // MAP-REAL-30
+import { trackRoadWet } from './panels/map-road-wet'; // MAP-REAL-32
+import { cartRoadKeys } from '@shared/world/caravan-route.ts'; // MAP-REAL-32
 import type { Game } from '@shared/index.ts';
 import { createHeightContext } from '@shared/terrain.ts';
 import { CARTO_BRIDGE, CARTO_RIVER, CARTO_ROAD, cartoMarkAt, createReliefJob, shadeRelief, type ReliefJob } from '@shared/world/map-relief.ts';
@@ -122,12 +124,18 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
     if (!b.mask) b.mask = new Uint8Array(RES * RES);
     const s0 = performance.now();
     const cell = j.grid.cell;
+    // MAP-REAL-32: cart roads (MAP-REAL-31) a pixel wider than foot trails on the disc
+    const carts = w2 ? cartRoadKeys(st.villages) : null;
+    const cartRoadAt = (x: number, zz: number) => {
+      const r = w2!.roadAt(x, zz);
+      return r && carts?.has(r.road.id) ? { d: r.d, road: { halfWidth: r.road.halfWidth + cell * 0.5, surface: r.road.surface } } : r;
+    };
     while (b.row < RES && performance.now() - s0 < sliceMs()) {
       shadeRelief(j.grid, opts, b.px, b.row, b.row + 8);
       if (w2) {
         for (let jj = b.row; jj < Math.min(RES, b.row + 8); jj++) {
           const z = j.grid.minZ + (jj + 0.5) * cell;
-          for (let i = 0; i < RES; i++) b.mask[jj * RES + i] = cartoMarkAt((x, zz) => w2.roadAt(x, zz), (x, zz) => w2.riverAt(x, zz), j.grid.minX + (i + 0.5) * cell, z, cell);
+          for (let i = 0; i < RES; i++) b.mask[jj * RES + i] = cartoMarkAt(cartRoadAt, (x, zz) => w2.riverAt(x, zz), j.grid.minX + (i + 0.5) * cell, z, cell);
         }
       }
       b.row += 8;
@@ -201,8 +209,9 @@ function startBuild(g: Game, cx: number, cz: number, world: string): void {
  * `range` = metres from the centre to the rim scale (the same `scale` as hud.ts: w·0.46 / range).
  */
 export function drawMinimapRelief(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {
-  if (!on()) return;
   const st = g.state;
+  trackRoadWet(st.weather, performance.now() / 1000); // MAP-REAL-32: the roads soak and dry with the weather, map open or not
+  if (!on()) return;
   const p = st.player.position;
   const world = `${st.seed}|${st.mapId}|${st.worldV ?? 1}`;
   const tv = st.worldV === 2 ? '' : v1TreesVersion(); // ==== WORLD ==== W125: a newly placed v1 forest redraws the tile (the old one stays shown meanwhile)

@@ -6,6 +6,7 @@
  * the nearest point ahead. Where the graph is no use (v1 worlds, another map) the caller keeps the straight drive.
  */
 import { routePath } from './route-length.ts';
+import { WORLD_MAP } from './map-data.ts'; // MAP-REAL-31
 import type { P2 } from './path.ts';
 import { crossingAt, crossingsOn, CROSS_PACE, type Crossing } from './cart-crossings.ts'; // MAP-REAL-28
 
@@ -143,4 +144,35 @@ export function roadAhead(c: Cart, from: Ends | undefined, to: Ends | undefined,
   if (!road) return null;
   const leg = c.leg !== undefined && c.leg >= 1 && c.leg < road.length ? c.leg : pickUp(road, c);
   return [{ x: c.x, z: c.z }, ...road.slice(leg)];
+}
+
+let nodeAt: Map<string, string> | null = null;
+const cartKeyCache = new Map<string, Set<string>>();
+/**
+ * MAP-REAL-31: the trail edges village carts drive — every edge any road between two of these villages uses — as road ids
+ * in both directions (`a~b` and `b~a`, as roads.ts names a road after its edge). The map draws them as cart roads.
+ */
+export function cartRoadKeys(villages: readonly Ends[]): Set<string> {
+  const key = villages.map((v) => `${v.id}@${Math.round(v.center.x)},${Math.round(v.center.z)}`).join('|');
+  const hit = cartKeyCache.get(key);
+  if (hit) return hit;
+  if (!nodeAt) nodeAt = new Map(WORLD_MAP.trailGraph.nodes.map((n) => [`${n.x},${n.z}`, n.id]));
+  const out = new Set<string>();
+  for (const a of villages) for (const b of villages) {
+    if (a === b) continue;
+    const road = villageRoad(a, b);
+    if (!road) continue;
+    let prev: string | undefined;
+    for (const q of road) {
+      const id = nodeAt.get(`${q.x},${q.z}`);
+      if (id && prev && id !== prev) {
+        out.add(`${prev}~${id}`);
+        out.add(`${id}~${prev}`);
+      }
+      prev = id;
+    }
+  }
+  cartKeyCache.clear(); // one world at a time
+  cartKeyCache.set(key, out);
+  return out;
 }
