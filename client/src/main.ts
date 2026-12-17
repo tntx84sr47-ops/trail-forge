@@ -184,6 +184,7 @@ import { Snowfall } from './render/snowfall.ts'; // ==== LIVEOPS ==== GFX-SNOWFA
 import { PeakClouds } from './render/peak-clouds.ts'; // ==== LIVEOPS ==== GFX-PEAK-CLOUDS
 import { Lighthouse } from './render/lighthouse.ts'; // ==== LIVEOPS ==== GFX-LIGHTHOUSE
 import { Rainbow } from './render/rainbow.ts'; // ==== LIVEOPS ==== GFX-RAINBOW
+import { createFogBow } from './render/fogbow'; // ==== LIVEOPS ==== GFX-FOGBOW
 import { Mangroves } from './render/mangroves.ts'; // ==== LIVEOPS ==== GFX-MANGROVES
 import { Windmill } from './render/windmill.ts'; // ==== LIVEOPS ==== GFX-WINDMILL
 import { Fields } from './render/fields.ts'; // ==== LIVEOPS ==== GFX-FIELDS
@@ -591,6 +592,7 @@ const weather = new WeatherFx();
 scene.add(weather.group);
 const snowfall = new Snowfall(scene, location.search); // ==== LIVEOPS ==== GFX-SNOWFALL: rain falls as snow above the snowline (1 instanced draw while it does); ?snowfall=0 off
 const rainbow = new Rainbow(scene, location.search, weather.rainbow); // ==== LIVEOPS ==== GFX-RAINBOW: optical bow round the anti-solar point after rain (replaces the torus look); ?rainbow=0 = old torus
+const fogBow = createFogBow(scene); // ==== LIVEOPS ==== GFX-FOGBOW: the white bow in the morning fog / dawn mist (1 draw while it shows)
 const peakClouds = new PeakClouds(scene, location.search); // ==== LIVEOPS ==== GFX-PEAK-CLOUDS: cap/banner clouds on the mountain tops (1 instanced draw, none without high land); ?peakclouds=0 off
 const lighthouse = new Lighthouse(scene, location.search); // ==== LIVEOPS ==== GFX-LIGHTHOUSE: Warm Coast lighthouse + rotating beams at night/in bad weather (Florida only); ?lighthouse=0 off
 const mangroves = new Mangroves(scene, location.search); // ==== LIVEOPS ==== GFX-MANGROVES: mangroves on the Warm Coast river banks + sea end (Florida v2, 1 instanced draw); ?mangroves=0 off
@@ -1923,6 +1925,7 @@ function frame(now: number) {
   weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks);
   snowfall.update(weather.rain, game.state.weather, character.root.position, camRig.camera.position, game.state.wind, gfx.p.rainStreaks); // ==== LIVEOPS ==== GFX-SNOWFALL
   rainbow.update(dt, game.state.timeOfDay, game.state.weather, game.state.rainbowT, camRig.camera.position); // ==== LIVEOPS ==== GFX-RAINBOW
+  fogBow.update(game.state, camRig.camera.position); // ==== LIVEOPS ==== GFX-FOGBOW
   peakClouds.update(dt, game.state.weather, game.state.quality, `${game.state.seed}|${game.state.mapId}|${game.state.worldV ?? 1}`, (x, z) => game.heightAt(x, z)); // ==== LIVEOPS ==== GFX-PEAK-CLOUDS
   lighthouse.update(dt, game, camRig.camera.position); // ==== LIVEOPS ==== GFX-LIGHTHOUSE
   mangroves.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-MANGROVES
