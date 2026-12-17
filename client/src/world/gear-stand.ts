@@ -16,6 +16,7 @@ import { gearLook } from '../actors/gear-wear-model.ts';
 import { homeRackSpot } from './home-rack-model.ts';
 import type { HomeRack } from './home-rack.ts';
 import { STAND, standKey, standPieces, type StandPiece } from './gear-stand-model.ts';
+import { decorAllow } from './decor-budget.ts';
 
 export const GEAR_STAND_NEAR = 20;
 const WORN: ReadonlySet<string> = new Set(WORN_GEAR_IDS);
@@ -51,7 +52,6 @@ export class GearStand {
   private key = '';
   private at = -1;
   private budgetOk = true;
-  private budgetAt = 0;
   private on = gearStandOn();
   private readonly rack: HomeRack | null;
   /** e2e A/B: false = hidden, true = shown regardless of the budget, null = normal (as GFX-7). */
@@ -99,10 +99,7 @@ export class GearStand {
   /** Once a frame, after HomeRack.sync. `calls` = draw calls of the previous frame. */
   sync(state: GameState, focus: { x: number; z: number }, calls: number, heightAt: (x: number, z: number) => number, now = performance.now() / 1000): void {
     if (!this.on) return void (this.group.visible = false);
-    if (calls >= 145) {
-      this.budgetOk = false;
-      this.budgetAt = now + 3;
-    } else if (calls <= 125 && now >= this.budgetAt) this.budgetOk = true;
+    this.budgetOk = decorAllow('gear-stand', calls, now); // GFX-43a one shared budget: shed one at a time, least useful first
     const show = this.forced ?? this.budgetOk;
     this.group.visible = show;
     if (!show || now - this.at < 0.25) return;

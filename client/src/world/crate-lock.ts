@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GameState } from '@shared/index.ts';
 import { HASP, LOCK, LOCKS_MAX, lockedNear, lockKey, OPEN_SWING, type LockLook } from './crate-lock-model.ts';
+import { decorAllow } from './decor-budget.ts';
 
 export const CRATE_LOCK_NEAR = 20;
 
@@ -36,7 +37,6 @@ export class CrateLock {
   private key = '';
   private at = -1;
   private budgetOk = true;
-  private budgetAt = 0;
   private on = crateLockOn();
   private m = new THREE.Matrix4();
   private q = new THREE.Quaternion();
@@ -73,10 +73,7 @@ export class CrateLock {
   /** Once a frame after the buildings sync. `calls` = draw calls of the previous frame. */
   sync(state: GameState, focus: { x: number; z: number }, calls: number, now = performance.now() / 1000): void {
     if (!this.on) return void (this.group.visible = false);
-    if (calls >= 145) {
-      this.budgetOk = false;
-      this.budgetAt = now + 3;
-    } else if (calls <= 125 && now >= this.budgetAt) this.budgetOk = true;
+    this.budgetOk = decorAllow('crate-lock', calls, now); // GFX-43a one shared budget: shed one at a time, least useful first
     const show = this.forced ?? this.budgetOk;
     this.group.visible = show;
     if (!show || now - this.at < 0.25) return;

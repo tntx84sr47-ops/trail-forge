@@ -14,6 +14,7 @@ import { geometry } from './store-goods.ts';
 import { pickCorner } from './village-corner.ts';
 import type { HubStall } from './hub-stall.ts';
 import { bundleX, freightKey, freightSpots, BUNDLES_MAX, FREIGHT_OUT, type FreightSpot } from './freight-wait-model.ts';
+import { decorAllow } from './decor-budget.ts';
 
 const SHAPES: GoodsShape[] = ['log', 'block', 'sack', 'stone'];
 const NEAR = 60;
@@ -61,7 +62,6 @@ export class FreightWait {
   private key = '';
   private at = -1;
   private budgetOk = true;
-  private budgetAt = 0;
   private on = freightWaitOn();
   private corners = new Map<string, number>();
   /** e2e A/B: false = hidden, true = shown regardless of the budget, null = normal (as GFX-7). */
@@ -105,10 +105,7 @@ export class FreightWait {
   /** Once a frame, after HubStall.sync. `calls` = draw calls of the previous frame. */
   sync(state: GameState, focus: { x: number; z: number }, calls: number, heightAt: (x: number, z: number) => number, waterLevel = -Infinity, now = performance.now() / 1000): void {
     if (!this.on) return void (this.group.visible = false);
-    if (calls >= 145) {
-      this.budgetOk = false;
-      this.budgetAt = now + 3;
-    } else if (calls <= 125 && now >= this.budgetAt) this.budgetOk = true;
+    this.budgetOk = decorAllow('freight-wait', calls, now); // GFX-43a one shared budget: shed one at a time, least useful first
     const show = this.forced ?? this.budgetOk;
     this.group.visible = show;
     if (!show || now - this.at < 0.25) return;

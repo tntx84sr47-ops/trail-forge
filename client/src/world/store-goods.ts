@@ -9,6 +9,7 @@ import type { GameState, PlacedBuild } from '@shared/index.ts';
 import { contentsOf, isContainer } from '@shared/container.ts';
 import { villageBuildingOf } from '@shared/npc-storage.ts';
 import { goodsLayout, layoutKey, yardLayout, yardSlots, yardTurn, YARD_SIDE, type GoodsShape, type Piece } from './store-goods-model.ts';
+import { decorAllow } from './decor-budget.ts';
 
 export const GOODS_NEAR = 24;
 const PER_SHAPE = 96;
@@ -31,7 +32,6 @@ export class StoreGoods {
   private meshes = new Map<GoodsShape, THREE.InstancedMesh>();
   private key = '';
   private budgetOk = true;
-  private budgetAt = 0;
   private on = goodsOn();
   /** e2e A/B: false = hidden, true = shown regardless of the budget, null = normal. */
   forced: boolean | null = null;
@@ -64,10 +64,7 @@ export class StoreGoods {
   /** Once a frame after the buildings sync. `calls` = draw calls of the previous frame. */
   sync(state: GameState, focus: { x: number; z: number }, calls: number, heightAt?: (x: number, z: number) => number, now = performance.now() / 1000): void {
     if (!this.on) return void (this.group.visible = false);
-    if (calls >= 145) {
-      this.budgetOk = false;
-      this.budgetAt = now + 3;
-    } else if (calls <= 125 && now >= this.budgetAt) this.budgetOk = true;
+    this.budgetOk = decorAllow('store-goods', calls, now); // GFX-43a one shared budget: shed one at a time, least useful first
     this.group.visible = this.forced ?? this.budgetOk;
     if (!this.group.visible) return;
     // GFX-8: village warehouses / markets are native crates (y = 0, drawn as the village barn): their goods lie in a yard

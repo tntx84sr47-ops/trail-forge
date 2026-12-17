@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import type { GameState } from '@shared/index.ts';
 import { tagGeometry } from './home-rack.ts';
 import { BROKEN_MAX, brokenKey, brokenLook, brokenNear, SPLINTERS } from './station-broken-model.ts';
+import { decorAllow } from './decor-budget.ts';
 
 export const STATION_BROKEN_NEAR = 20;
 const TAG_SCALE = 1.8;
@@ -24,7 +25,6 @@ export class StationBroken {
   private key = '';
   private at = -1;
   private budgetOk = true;
-  private budgetAt = 0;
   private on = stationBrokenOn();
   private m = new THREE.Matrix4();
   private m2 = new THREE.Matrix4();
@@ -60,10 +60,7 @@ export class StationBroken {
   /** Once a frame after the buildings sync. `calls` = draw calls of the previous frame. */
   sync(state: GameState, focus: { x: number; z: number }, calls: number, now = performance.now() / 1000): void {
     if (!this.on) return void (this.group.visible = false);
-    if (calls >= 145) {
-      this.budgetOk = false;
-      this.budgetAt = now + 3;
-    } else if (calls <= 125 && now >= this.budgetAt) this.budgetOk = true;
+    this.budgetOk = decorAllow('station-broken', calls, now); // GFX-43a one shared budget: shed one at a time, least useful first
     const show = this.forced ?? this.budgetOk;
     this.group.visible = show;
     if (!show || now - this.at < 0.25) return;
