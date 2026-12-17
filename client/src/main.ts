@@ -235,6 +235,7 @@ import { CrateFull } from './world/crate-full.ts'; // ==== ITEMS ==== GFX-39 a f
 import { CrateLock } from './world/crate-lock.ts'; // ==== ITEMS ==== GFX-40 a crate shows who can open it
 import { StallTill } from './world/stall-till.ts'; // ==== ITEMS ==== GFX-41 the stall till shows its takings
 import { StationBroken } from './world/station-broken.ts'; // ==== ITEMS ==== GFX-42b a broken workbench says so
+import { RepairFresh } from './world/repair-fresh.ts'; // ==== ITEMS ==== GFX-42c a fresh repair shows, then weathers in
 import { HubWanted } from './world/hub-wanted.ts'; // ==== ITEMS ==== GFX-30 what the hub buys
 import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 import { GearWear } from './actors/gear-wear.ts'; // ==== ITEMS ==== GFX-16 worn gear shows its wear
@@ -714,6 +715,7 @@ const crateFull = new CrateFull(scene); // ==== ITEMS ==== GFX-39: goods lean an
 const crateLock = new CrateLock(scene); // ==== ITEMS ==== GFX-40: padlock (personal), wooden peg (family) or an open hasp (public) on each crate front (3 instanced draws, ?cratelock=0 off)
 const stallTill = new StallTill(scene); // ==== ITEMS ==== GFX-41: a cash box before each open stall, shut when empty, open with coins by the till (3 instanced draws, ?till=0 off)
 const stationBroken = new StationBroken(scene); // ==== ITEMS ==== GFX-42b: red repair tag, a split-off board and splinters at each broken bench (2 instanced draws, ?brokenbench=0 off)
+const repairFresh = new RepairFresh(scene); // ==== ITEMS ==== GFX-42c: pale new boards on a just-mended bench / wooden wall, darkening over 4 min (1 instanced draw, ?freshwood=0 off)
 const hubCrates = new HubCrates(scene, hubStall); // ==== ITEMS ==== GFX-28: a crate per member with goods / gear waiting at the hub, tagged in their colour (6 instanced draws, ?hubcrates=0 off)
 const freightWait = new FreightWait(scene, hubStall); // ==== ITEMS ==== GFX-32: open freight offers wait by the hearth as pallets with a signpost to the destination (7 instanced draws, ?freight3d=0 off)
 const orderBoard = new OrderBoard(scene, hubStall, freightWait); // ==== ITEMS ==== GFX-33: a roofed notice board with a sheet per open work order, seal in the poster's colour, delivery strip, sample (8 instanced draws, ?orderboard=0 off)
@@ -1895,6 +1897,7 @@ function frame(now: number) {
   crateLock.sync(game.state, p.position, renderer.info.render.calls); // ==== ITEMS ==== GFX-40
   stallTill.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-41
   stationBroken.sync(game.state, p.position, renderer.info.render.calls); // ==== ITEMS ==== GFX-42b
+  repairFresh.sync(game.state, renderer.info.render.calls); // ==== ITEMS ==== GFX-42c
   hubCrates.sync(game.state, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-28
   freightWait.sync(game.state, p.position, renderer.info.render.calls, game.heightAt, game.waterLevel); // ==== ITEMS ==== GFX-32
   orderBoard.sync(game.state, p.position, renderer.info.render.calls, game.heightAt, game.waterLevel); // ==== ITEMS ==== GFX-33
