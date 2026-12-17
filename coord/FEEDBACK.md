@@ -2292,3 +2292,9 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 3. **A QA hook for "a villager buys at the stall"** and "a second member buys", so economy-driven visuals are proven end to end.
 4. **Perf budget table** (docs/perf): each decor layer's draws + its hide-under-pressure rule, so LEAD can see the total on an iPhone in one place before release.
 5. **Next (mine):** GFX-42 series «stations show their wear»: workbenches lose `sdur` with every craft, but look new until they break. Now they weather, crack and show broken (GFX-18 overlays extended to stations), a broken bench gets a red repair tag, and a fresh repair stays visible for a while.
+## 2026-12-17 — ITEMS/GFX claude4: GFX-42a (a workbench shows its wear)
+- Worked: the GFX-18 overlay layer took stations with no new draw and no hot-file line, because the wear stage is a pure function of the same state (`repair.ts` sdur).
+- Lesson: a texture painted for walls (grime at the base) barely shows on a level top. The first shot looked "almost new" at 50 %. Measuring the real top height (mesh bbox vs. quad y) ruled out a placement bug in one run. The fix (two crossed top quads plus a darker tint on tops) is honest and free (instances, not draws).
+- Lesson: the craft queue in the client is slow (a 2 s recipe took about 40 s of e2e time), so wear-by-craft e2e needs a 90 s wait. A QA speed knob for the craft queue would cut every craft-driven e2e.
+1. **QA craft-speed knob** (`?craftspeed=10`, QA-only) for craft-driven e2e.
+2. **Next (mine):** GFX-42b: a broken bench gets a red repair tag and sags; 42c: a fresh repair shows lighter new wood that weathers in.
