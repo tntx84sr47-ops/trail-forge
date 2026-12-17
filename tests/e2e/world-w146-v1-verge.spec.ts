@@ -56,7 +56,7 @@ test('W146: a taller, seeding verge along the family footpaths (A/B with ?verge=
   const page = await (await browser.newContext({ viewport: { width: 956, height: 440 }, hasTouch: true, isMobile: true })).newPage();
   const on = await frame(page, '', 'docs/shots/world-w146-v1-verge-956x440.png');
   console.log('W146 on', JSON.stringify(on));
-  expect(on.verge).toBe(1); // the grass blades' material
+  expect(on.verge).toBeGreaterThanOrEqual(1); // the grass blades' material (and the W149 meadow ring's)
   expect(on.mid).toBe(0);
   expect(on.trodMid).toBeGreaterThan(0.5);
   const peak = Math.max(...on.across), at = on.across.indexOf(peak) * 0.1;

@@ -80,7 +80,7 @@ test('W148: meadow grass lies flattened along the track the hero walked (before/
   const walked = await walk(page);
   await page.screenshot({ path: 'docs/shots/world-w148-v1-trample-meadow-after-956x440.png' });
   console.log('W148 on', JSON.stringify({ ...on, walked }));
-  expect(on.trampleMats).toBe(1); // the grass blades' material
+  expect(on.trampleMats).toBeGreaterThanOrEqual(1); // the grass blades' material (and the W149 meadow ring's)
   expect(walked.pts).toBeGreaterThan(30);
   expect(walked.field!.cells).toBeGreaterThan(150); // a 14 m track about 1.3 m wide, in 25 cm cells
   expect(walked.field!.ms).toBeLessThan(8);
