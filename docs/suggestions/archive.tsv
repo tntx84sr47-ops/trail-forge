@@ -6417,3 +6417,16 @@ S-9bbb6bc	S-9bbb6bc	2026-12-16	WORLD	coord/HANDOFF.md:3748	the minimap mask mark
 S-15e4dad	S-15e4dad	2026-12-16	WORLD	coord/HANDOFF.md:3748	village roads that carts stop using fade back to trails
 S-d6aec26	S-d6aec26	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3750	a HUB layout note in docs/gfx
 S-5de9dc1	S-5de9dc1	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3750	owner phone look at the whole hub
+S-4f2e0be	S-4f2e0be	2026-12-16	LIVEOPS	coord/HANDOFF.md:3748	WEATHER owner: if the game ever knows rain is coming, put one shower on the windward horizon ~2 min before (the hook is window.__tfFarShowers.force)
+S-be8efb1	S-be8efb1	2026-12-16	LIVEOPS	coord/HANDOFF.md:3748	the cartoon clouds in sky.ts have dark outlines — an art pass could give the far showers a matching faint outline if the owner prefers the style over realism
+S-e545a4f	S-e545a4f	2026-12-16	LIVEOPS	coord/HANDOFF.md:3748	a rainbow (GFX-RAINBOW) is most likely opposite a far shower at low sun — the two layers could agree on the azimuth
+S-64a03f7	S-64a03f7	2026-12-16	WORLD	coord/HANDOFF.md:3749	roads the family drives with their own cart get the same look over time
+S-f7d116f	S-f7d116f	2026-12-16	WORLD	coord/HANDOFF.md:3749	a road in rain shows darker (mud) on the map
+S-9bbb6bc	S-9bbb6bc	2026-12-16	WORLD	coord/HANDOFF.md:3749	the minimap mask marks cart roads a pixel wider
+S-15e4dad	S-15e4dad	2026-12-16	WORLD	coord/HANDOFF.md:3749	village roads that carts stop using fade back to trails
+S-d6aec26	S-d6aec26	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3751	a HUB layout note in docs/gfx
+S-5de9dc1	S-5de9dc1	2026-12-16	ITEMS/GFX	coord/HANDOFF.md:3751	owner phone look at the whole hub
+S-ef6bbab	S-ef6bbab	2026-12-16	WORLD	coord/HANDOFF.md:3753	footprints/wheel tracks in the 3D mud of cart roads (GFX)
+S-4abe36c	S-4abe36c	2026-12-16	WORLD	coord/HANDOFF.md:3753	the family's own cart slows on muddy cart roads like village carts (caravanSpeedMul already has mud off-road — on-road mud after storms would match the map)
+S-da82443	S-da82443	2026-12-16	WORLD	coord/HANDOFF.md:3753	a «roads are muddy» hint in the weather chip
+S-4cc5367	S-4cc5367	2026-12-16	WORLD	coord/HANDOFF.md:3753	snow on the roads in winter worlds
