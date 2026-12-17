@@ -13,20 +13,15 @@ import type { GameState } from '@shared/types.ts';
 import { heldCondition } from '../../actors/held-look-model.ts';
 import { iconWear, type IconWear } from './items-icon-wear.ts';
 import { ensureItemsCss, wearFilter } from './items-art.ts';
+import { STRIP, hotbarWearOn, slotBand } from './items-hotbar-wear-model.ts';
 
-/** 0 fresh (≥ 50 %), 1 below half, 2 ≤ 25 %, 3 ≤ 10 %, 4 broken. */
-export function slotBand(cond: number | null | undefined): 0 | 1 | 2 | 3 | 4 {
-  if (cond === null || cond === undefined || cond >= 0.5) return 0;
-  if (cond <= 0) return 4;
-  return cond <= 0.1 ? 3 : cond <= 0.25 ? 2 : 1;
-}
+export { STRIP, hotbarWearOn, slotBand };
 
 /** Per hotbar slot: the condition (0..1) of the tool the hero would hold, or null (empty slot / no durability). */
 export function slotConditions(state: GameState): (number | null)[] {
   return state.hotbar.map((id) => (id ? (heldCondition(state, id)?.cond ?? null) : null));
 }
 
-export const STRIP = ['', '#d8b24a', '#e08a3a', '#d9544d', '#d9544d'] as const;
 
 const CSS = `
 .hb .hbw-strip { position: absolute; left: 6px; right: 6px; bottom: 3px; height: 3px; border-radius: 2px; background: rgba(0,0,0,.55);
@@ -35,9 +30,6 @@ const CSS = `
 .hb .it-wear.hbw { position: absolute; inset: auto; }
 `;
 
-export function hotbarWearOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
-  return new URLSearchParams(search).get('hotbarwear') !== '0';
-}
 
 export class HotbarWear {
   private on = hotbarWearOn();
