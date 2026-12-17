@@ -10,8 +10,9 @@ import { drawMinimapLairs } from '../combat/map-lairs'; // ==== COMBAT ==== MAP-
 import { cartWay, drawMinimapWay, minimapWayPts, updateCartWay } from './panels/map-our-cart.ts'; // MAP-REAL-35
 import { trailRoute } from '@shared/world/path.ts';
 import { createHeightContext } from '@shared/terrain.ts';
-import { GOAL_INK, goalWay, updateGoalWay } from './panels/map-way.ts'; // MAP-REAL-36
+import { GOAL_INK, goalWay, updateGoalWay, wayProgress, wayAhead, wayTime, wayReadout, wayView, drawMinimapReadout, WALK_SPEED, RIDE_SPEED } from './panels/map-way.ts'; // MAP-REAL-36 (-39: readout)
 import { mainTarget } from './panels/q1-data';
+import { getLocale } from '../i18n'; // MAP-REAL-39
 
 /** W95 MINIMAP-TRAIL (S-0606372): the family's fresh prints as a faint cream dotted trail, under every mark. */
 function drawMinimapTrail(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {
@@ -117,6 +118,22 @@ export function drawMinimapGoalWay(ctx: CanvasRenderingContext2D, g: Game, w: nu
   ctx.canvas.dataset.goalWay = goalWay.pts ? String(n) : '';
 }
 
+/** MAP-REAL-39: how far along the way that is on — the cart way wins over the goal route; kids read metres, adults minutes. */
+export function drawMinimapWayReadout(ctx: CanvasRenderingContext2D, g: Game, w: number): void {
+  const st = g.state;
+  const p = st.player.position;
+  const kind = cartWay.pts ? 'cart' : goalWay.pts ? 'goal' : null;
+  const pts = kind === 'cart' ? cartWay.pts : goalWay.pts;
+  let text = '';
+  if (kind && pts) {
+    const left = wayProgress(pts, p).left;
+    const sec = st.childMode ? 0 : wayTime(wayAhead(pts, p), st.player.mounted ? RIDE_SPEED : WALK_SPEED, (x, z) => g.heightAt(x, z));
+    text = wayReadout(kind, left, sec, !!st.childMode, wayView.toddler(), getLocale() === 'ru');
+  }
+  drawMinimapReadout(ctx, text, w);
+  ctx.canvas.dataset.wayReadout = text;
+}
+
 export function drawMinimapHorse(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {
   drawMinimapTrail(ctx, g, w, range); // W95: under the straw / lair / horse marks
   drawMinimapStraw(ctx, g, w, range); // S-fbcf548: 🎯 straw targets inside the minimap range (under the horse / Adam marks)
@@ -124,6 +141,7 @@ export function drawMinimapHorse(ctx: CanvasRenderingContext2D, g: Game, w: numb
   drawMinimapGoalWay(ctx, g, w, range); // MAP-REAL-36: the quest goal's route (under the cart way)
   drawMinimapCartWay(ctx, g, w, range); // MAP-REAL-35: the way back to our cart (under its mark)
   drawMinimapCart(ctx, g, w, range); // MAP-REAL-33: our cart (under the horse mark)
+  drawMinimapWayReadout(ctx, g, w); // MAP-REAL-39: «🛒 ≈ 2 min» / «📜 350 m» at the bottom of the disc
   const st = g.state;
   const h = st.player.mounted ? undefined : st.horses.find((x) => x.tamed && !x.mounted);
   const p = st.player.position;

@@ -75,9 +75,12 @@ test('MAP-REAL-33/34/35: our cart on the v2 map, its way by trail (big map + min
   await page.waitForFunction(() => (document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 10_000 });
   const mini = await page.waitForFunction(() => { const v = document.getElementById('minimap')?.dataset.cartWay ?? ''; return +(v.split(',')[0] || 0) >= 1 ? v : ''; }, null, { timeout: 10_000, polling: 200 }).then((h) => h.jsonValue() as Promise<string>);
   console.log('MAP-REAL-35 minimap way', mini);
+  const ro = await page.evaluate(() => document.getElementById('minimap')?.dataset.wayReadout ?? '');
+  console.log('MAP-REAL-39 readout', ro);
+  expect(ro).toMatch(/^🛒 (≈ \d+ min|< 1 min)$/); // MAP-REAL-39: the cart way wins over the goal route
   await page.screenshot({ path: 'docs/shots/world-map-real-our-cart-way-minimap-956x440.png' });
   await page.evaluate(() => { const s = (window as any).__tf.state; s.player.position.x = s.cart.x + 3; s.player.position.z = s.cart.z; });
-  await page.waitForFunction(() => (document.getElementById('minimap')?.dataset.cartWay ?? 'x') === '' && !(window as any).__tfCartWay.on, null, { timeout: 10_000, polling: 200 });
+  await page.waitForFunction(() => (document.getElementById('minimap')?.dataset.cartWay ?? 'x') === '' && !(window as any).__tfCartWay.on && !(document.getElementById('minimap')?.dataset.wayReadout ?? '').startsWith('🛒'), null, { timeout: 10_000, polling: 200 });
   await browser.close();
 });
 

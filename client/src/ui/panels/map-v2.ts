@@ -47,7 +47,7 @@ import { cartRoadKeys, CART_WEATHER, cartCrossings, ROAD_PACE, roadAhead, roadLe
 import { crossingText } from '@shared/world/cart-crossings.ts'; // MAP-REAL-28
 import type { CaravanState } from '@shared/villages/types.ts';
 import { etaText } from './map-life'; // MAP-REAL-27
-import { goalLabel, goalWay, updateGoalWay, wayProgress, wayAhead, wayTime, minutesText, travelText, WALK_SPEED, RIDE_SPEED } from './map-way'; // MAP-REAL-37 (-38: travel time)
+import { goalLabel, goalWay, updateGoalWay, wayProgress, wayView, wayAhead, wayTime, minutesText, travelText, WALK_SPEED, RIDE_SPEED } from './map-way'; // MAP-REAL-37 (-38: travel time)
 import { drawOurCart, ourCartAtTap, ourCartStats, ourCartText, cartWay, updateCartWay, toggleCartWay, drawCartWay } from './map-our-cart'; // MAP-REAL-33 (-34: the way to it)
 import { mudColours, puddleSpots, roadWet, wetLevel } from './map-road-wet'; // MAP-REAL-32
 import { firstMapTap } from './map-taps'; // MAP-REAL-30
@@ -334,6 +334,7 @@ export interface MapV2Opts {
 
 export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2Opts = {}): MapV2 {
   const canSwitch = opts.canSwitchWorld ?? (() => false);
+  wayView.toddler = opts.toddler ?? (() => false); // MAP-REAL-39: the minimap readout shows no text to a toddler
   const goWorld =
     opts.goWorld ??
     ((v: 1 | 2) => {

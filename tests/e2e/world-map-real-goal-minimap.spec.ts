@@ -21,6 +21,9 @@ test('MAP-REAL-36/37: the goal route on the minimap, the same line on the big ma
   const gw = await page.evaluate(() => { const w = (window as any).__tfGoalWay; return { pts: w.pts.length, gx: w.gx, gz: w.gz }; });
   console.log('MAP-REAL-36 minimap goal way', n, JSON.stringify(gw));
   expect(gw.pts).toBeGreaterThan(2);
+  const ro = await page.waitForFunction(() => document.getElementById('minimap')?.dataset.wayReadout || '', null, { timeout: 5_000, polling: 200 }).then((h) => h.jsonValue() as Promise<string>);
+  console.log('MAP-REAL-39 readout', ro);
+  expect(ro).toMatch(/^📜 (≈ \d+ min|< 1 min)$/); // MAP-REAL-39: adults read minutes
   await page.waitForTimeout(800);
   await page.screenshot({ path: 'docs/shots/world-map-real-goal-minimap-956x440.png' });
   // walking along the way keeps it (no re-plan): step onto its 3rd point

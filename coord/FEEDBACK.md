@@ -2139,3 +2139,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Export the move speeds** (`MOVE_SPEED = { walk: 3.8, kidWalk: 5.2, sprint: 6.4, crouch: 1.6 }`) from shared (a LEAD hot-file one-liner) so the map, the kids' pace hints and bots read one table.
 2. **Owner look:** does «≈ 3 min 🚶 / ≈ 1 min 🐴» make the family call the horse for long trips? If yes, a «🐴 Call» chip on the card is the natural next step.
 3. **Next (mine, map/realism):** the estimate feels the weather and night (rain and dark slow walking, like the carts' CART_WEATHER), and the minimap shows the minutes left while a way is on.
+
+## 2026-12-17 — WORLD claude3: feedback on MAP-REAL-39 (how far, on the minimap)
+**What went well:** the readout is a 10-line pure function over the ways and times the last five stages built; the e2e reuses the cart and goal specs, so no new 1-minute world boot was needed.
+**What slowed us / what we learned:** (1) the HUD minimap has no idea who is playing (toddler / child / adult); the toddler test lives in main.ts's map options. I passed it through map-way at map creation rather than touching main.ts (hot file). (2) A shot caught MAP-REAL-38's clipped label last stage, so every new on-map text now gets a "box inside the canvas" assert in e2e.
+**Proposals to reach the goal faster:**
+1. **A `player profile` read-only getter in shared state or a tiny client module** (`whoPlays(): 'adult' | 'child' | 'toddler'`), set once by start/: every HUD layer keeps asking this.
+2. **Canvas text safety helper** (`fitLabel(ctx, text, x, y, side)`) used by map labels and pills, so long RU strings never get clipped.
+3. **Next (mine, map/realism):** tap the minimap readout to swap between the cart way and the goal route (and to turn the cart way off), so adults are not left with a way they no longer want.

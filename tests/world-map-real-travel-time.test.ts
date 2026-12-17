@@ -1,7 +1,7 @@
 /** WORLD MAP-REAL-38 — how long by trail: the rest of a way, grade, travel time and its text (RU/EN). */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CLIMB_MIN, DESCENT_MAX, goalLabel, gradeMul, minutesText, RIDE_SPEED, travelText, WALK_SPEED, wayAhead, wayTime } from '../client/src/ui/panels/map-way.ts';
+import { CLIMB_MIN, DESCENT_MAX, drawMinimapReadout, goalLabel, wayReadout, gradeMul, minutesText, RIDE_SPEED, travelText, WALK_SPEED, wayAhead, wayTime } from '../client/src/ui/panels/map-way.ts';
 import { ourCartText } from '../client/src/ui/panels/map-our-cart.ts';
 import { AA_HORSE } from '../shared/horse-aa.ts';
 
@@ -41,5 +41,22 @@ describe('MAP-REAL-38 travel time by trail', () => {
     const cart = { x: 100, z: -50, yaw: 0, hitchedHorseId: null, cargo: { wood: 40 } };
     expect(ourCartText(cart, { x: 0, z: -50 }, false, 150, '≈ 1 min 🚶')).toBe('Our cart · 🪵 40 · 150 m by trail → · ≈ 1 min 🚶 · parked');
     expect(ourCartText(cart, { x: 99, z: -50 }, false, 150, '≈ 1 min 🚶')).toBe('Our cart · 🪵 40 · parked'); // right by it
+  });
+  it('MAP-REAL-39: minimap readout — adults minutes, kids metres, toddler and arrival nothing (RU/EN)', () => {
+    expect(wayReadout('cart', 183, 130, false, false, false)).toBe('🛒 ≈ 2 min');
+    expect(wayReadout('cart', 183, 0, true, false, true)).toBe('🛒 180 м');
+    expect(wayReadout('goal', 352, 40, false, false, true)).toBe('📜 < 1 мин');
+    expect(wayReadout('goal', 352, 0, true, false, false)).toBe('📜 350 m');
+    expect(wayReadout('goal', 352, 90, true, true, false)).toBe(''); // toddler
+    expect(wayReadout('cart', 6, 2, false, false, false)).toBe(''); // there
+    const calls: string[] = [];
+    const ctx: Record<string, unknown> = { measureText: () => ({ width: 40 }) };
+    for (const m of ['save', 'restore', 'beginPath', 'roundRect', 'fill', 'stroke']) ctx[m] = () => calls.push(m);
+    ctx.fillText = (t: string) => calls.push(`text:${t}`);
+    drawMinimapReadout(ctx as unknown as CanvasRenderingContext2D, '🛒 ≈ 2 min', 160);
+    expect(calls).toContain('text:🛒 ≈ 2 min');
+    calls.length = 0;
+    drawMinimapReadout(ctx as unknown as CanvasRenderingContext2D, '', 160);
+    expect(calls).toEqual([]);
   });
 });
