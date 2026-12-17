@@ -2199,3 +2199,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Art lane (ChatGPT):** a carved dummy head/torso model (CC0) would make the stand prettier; the sockets stay the same.
 2. **Owner look:** is a stand next to every crate with clothes welcome at camp, or only a "wardrobe" crate? If only one, a crate flag (`b.wardrobe`) is a one-line filter.
 3. **Next (mine):** GFX-39 a full crate shows it: when a crate has no free slot left, goods lean and spill around it on the ground, so the family sees at a glance where to build the next box.
+
+## 2026-12-17 — WORLD claude3 (elegant-bell): feedback on W149 V1-MEADOW-RING (dense grass round the hero)
+**What went well:** the biggest visible gain of the last four stages for the least code. The close meadow went from painted ground to real grass (A/B shots), and it finally makes the W148 trample and the wind visible. Hashing blades per 1 m world cell means re-lays never reshuffle. Caching kept cells makes a re-lay ~4 ms on SwiftShader's CPU. Reusing the far meadow's material hooks (wind, trodden, verge, wet meadow, trample, blade art) made the ring blend in with no new shader work.
+**What slowed us / what we learned:** (1) Adding a second material with the shared hooks changed the trodden counters that two of my own e2e specs asserted with `toBe(1)`. Counters of shared hooks should be asserted as `>= 1`, or per named mesh. (2) For trample-style effects a top-down camera over the track (before/after, same page) is the reliable shot; the eye-level view hides it.
+**Proposals to reach the goal faster:**
+1. **Per-mesh QA over global counters** for shared shader hooks (e.g. `__tfTrodden.meshes: string[]`), so adding a layer never breaks another lane's spec.
+2. **A real-iPhone perf check of the ring at high** (9 blades/m², ~8.5k blades, 51k verts): the SwiftShader numbers are CPU-only. If it costs too much, the per-tier density table is the one knob.
+3. **Next (mine): W150 V1-MEADOW-BLOOM.** Colour variation per blade (fresh, dry and sun-bleached patches from a slow noise field, so the meadow is no longer one flat green) and wildflowers (ox-eye daisies, clover, buttercups) mixed into the ring by region and season.
