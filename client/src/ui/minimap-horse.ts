@@ -10,7 +10,7 @@ import { drawMinimapLairs } from '../combat/map-lairs'; // ==== COMBAT ==== MAP-
 import { cartWay, drawMinimapWay, minimapWayPts, updateCartWay } from './panels/map-our-cart.ts'; // MAP-REAL-35
 import { trailRoute } from '@shared/world/path.ts';
 import { createHeightContext } from '@shared/terrain.ts';
-import { GOAL_INK, goalWay, updateGoalWay, wayProgress, wayAhead, wayTime, wayReadout, wayView, drawMinimapReadout, WALK_SPEED, RIDE_SPEED } from './panels/map-way.ts'; // MAP-REAL-36 (-39: readout)
+import { GOAL_INK, goalWay, updateGoalWay, wayProgress, wayAhead, wayTime, wayReadout, wayView, drawMinimapReadout, readoutHit, readoutBox, WALK_SPEED, RIDE_SPEED } from './panels/map-way.ts'; // MAP-REAL-36 (-39: readout, -40: its tap)
 import { mainTarget } from './panels/q1-data';
 import { getLocale } from '../i18n'; // MAP-REAL-39
 
@@ -132,6 +132,29 @@ export function drawMinimapWayReadout(ctx: CanvasRenderingContext2D, g: Game, w:
   }
   drawMinimapReadout(ctx, text, w);
   ctx.canvas.dataset.wayReadout = text;
+  readoutCanvas = ctx.canvas; // MAP-REAL-40
+  ctx.canvas.dataset.readoutBox = text ? [readoutBox.x0, readoutBox.y0, readoutBox.x1, readoutBox.y1].map(Math.round).join(',') : '';
+  readoutKind = text ? kind : null;
+}
+
+/* MAP-REAL-40: a tap on the «🛒» pill stops the cart way (the minimap's map opener asks first, like the 🔧 chip). */
+let readoutCanvas: HTMLCanvasElement | null = null;
+let readoutKind: 'cart' | 'goal' | null = null;
+export const readoutTaps = { stops: 0 };
+/** Returns true when the tap hit the «🛒» pill and the cart way was stopped (the opener then does not open the map). */
+export function stopWayTapAt(clientX: number, clientY: number): boolean {
+  const cv = readoutCanvas;
+  if (!cv || !cv.isConnected || readoutKind !== 'cart') return false;
+  const r = cv.getBoundingClientRect();
+  const sx = cv.width / Math.max(1, r.width);
+  if (!readoutHit((clientX - r.left) * sx, (clientY - r.top) * sx, 8 * sx)) return false;
+  cartWay.on = false;
+  cartWay.pts = null;
+  cartWay.m = 0;
+  readoutKind = null;
+  readoutTaps.stops++;
+  cv.dataset.wayStops = String(readoutTaps.stops);
+  return true;
 }
 
 export function drawMinimapHorse(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {

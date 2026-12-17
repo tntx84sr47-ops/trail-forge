@@ -42,6 +42,7 @@ import { v1MapWoodsAt, v1TreesVersion } from '../../render/world2/v1-countryside
 import { v1WoodsKnownVersion } from '../../render/world2/v1-woodland.ts'; // W128 V1-WOODS-FOUND
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
 import { chipTapAt } from '../minimap-relief'; // MAP-REAL-21
+import { stopWayTapAt } from '../minimap-horse'; // MAP-REAL-40
 import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuildingsStats, villageAtTap, villageCardText, villageStateKey, type BuildHit, type MapRepairDetail } from './map-buildings';
 import { cartRoadKeys, CART_WEATHER, cartCrossings, ROAD_PACE, roadAhead, roadLeft } from '@shared/world/caravan-route.ts'; // MAP-REAL-26 (-27: ETA, -28: crossings)
 import { crossingText } from '@shared/world/cart-crossings.ts'; // MAP-REAL-28
@@ -2405,6 +2406,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     e.stopPropagation();
     const rep = chipTapAt(e.clientX, e.clientY); // MAP-REAL-21: on the minimap's «🔧 N» chip → open on the worn piece
     if (rep) { window.dispatchEvent(new CustomEvent<MapRepairDetail>(MAP_REPAIR_EVENT, { detail: rep })); return; }
+    if (stopWayTapAt(e.clientX, e.clientY)) return; // MAP-REAL-40: the «🛒 ≈ N min» pill stops the cart way
     api.open();
   });
   const place = () => {
