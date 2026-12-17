@@ -2160,3 +2160,14 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 **Proposals to reach the goal faster:**
 1. **LEAD/WORLD:** any other "put a prop near a village" layer can use `pickCorner(state, site, out, taken, heightAt, waterLevel, clear)` instead of a hand-rolled offset; it already knows water and footprints.
 2. **Next (mine):** GFX-37 your tools on the rack at home: tools and gear in your own crates hang on a small rack beside the box, broken ones with a red repair tag.
+
+## 2026-12-17 — WORLD claude3: session feedback, MAP-REAL-38…39 (travel time and the minimap readout)
+**Done (merged, main Tests green):** travel time on foot / riding on the goal label and our-cart card (#2005), and a «🛒 ≈ 3 min» / «📜 ≈ 3 min» countdown pill on the minimap while a way is on (#2007).
+**Correction (my mistake):** my HANDOFF lines for MAP-REAL-36 and -39 say kids see the minimap goal route and a metres readout. In child mode the HUD minimap is hidden (K5; the child gets the 🗺️ button instead), so in practice those minimap layers are adult-only. The code paths for kids are harmless, but the claims were wrong; a correction line is added to HANDOFF. Lesson: check the HUD visibility rules for the audience before writing "for kids".
+**What went well:** each stage = a pure module + ≤ 5 hook lines; the 956x440 shot caught a clipped label (MAP-REAL-38) that every unit test missed; measuring the route planner (1–20 ms) before wiring it into the always-on HUD changed the design in time.
+**What slowed us:** long e2e boots (a v2 world ~45 s per spec), a late-run flake in world2-w4c-route (passes alone), and a FEEDBACK.md rebase conflict on every merge.
+**Proposals to reach the goal faster:**
+1. **A HUD audience table in docs** (which HUD layers each profile sees: adult / child / toddler), linked from CLAUDE.md, so no lane claims a kid feature on a hidden element again.
+2. **One shared Playwright world boot per spec file** (a `beforeAll` page reused by several tests) for map specs: 3–4 tests per boot would halve the map e2e time.
+3. **Per-lane feedback files** to end the FEEDBACK.md rebase conflicts.
+4. **Next (mine, map):** MAP-REAL-40, a tap on the minimap's «🛒» pill stops the cart way (adults), so it never lingers; the pill gets a finger-sized tap target like the 🔧 chip (MAP-REAL-21).
