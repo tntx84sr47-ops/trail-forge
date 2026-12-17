@@ -7,6 +7,9 @@ import { minimapEdgeMark } from '@shared/world/minimap-edge.ts';
 import { drawMinimapStraw } from './panels/map-straw.ts';
 import { minimapDots, trail, TRAIL } from '../render/world2/tracks-store.ts';
 import { drawMinimapLairs } from '../combat/map-lairs'; // ==== COMBAT ==== MAP-LAIRS-2
+import { cartWay, drawMinimapWay, minimapWayPts, updateCartWay } from './panels/map-our-cart.ts'; // MAP-REAL-35
+import { trailRoute } from '@shared/world/path.ts';
+import { createHeightContext } from '@shared/terrain.ts';
 
 /** W95 MINIMAP-TRAIL (S-0606372): the family's fresh prints as a faint cream dotted trail, under every mark. */
 function drawMinimapTrail(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {
@@ -92,10 +95,21 @@ export function drawMinimapCart(ctx: CanvasRenderingContext2D, g: Game, w: numbe
   ctx.restore();
 }
 
+/** MAP-REAL-35: the way back to our cart (switched on by a tap on it on the big map) in the round minimap, until you get there. */
+export function drawMinimapCartWay(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {
+  const st = g.state;
+  if (st.worldV !== 2 || st.childMode) cartWay.on = false;
+  const p = st.player.position;
+  updateCartWay(cartWay, p, st.cart, (a, b) => trailRoute(createHeightContext(st.seed, st.mapId, 2), a, b));
+  const n = cartWay.pts ? drawMinimapWay(ctx, minimapWayPts(cartWay.pts, p.x, p.z, st.player.yaw, range, w), w) : 0;
+  ctx.canvas.dataset.cartWay = cartWay.pts ? `${n},${Math.round(cartWay.m)}` : '';
+}
+
 export function drawMinimapHorse(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {
   drawMinimapTrail(ctx, g, w, range); // W95: under the straw / lair / horse marks
   drawMinimapStraw(ctx, g, w, range); // S-fbcf548: 🎯 straw targets inside the minimap range (under the horse / Adam marks)
   drawMinimapLairs(ctx, g, w, range); // ==== COMBAT ==== MAP-LAIRS-2 known boss lairs inside the minimap range
+  drawMinimapCartWay(ctx, g, w, range); // MAP-REAL-35: the way back to our cart (under its mark)
   drawMinimapCart(ctx, g, w, range); // MAP-REAL-33: our cart (under the horse mark)
   const st = g.state;
   const h = st.player.mounted ? undefined : st.horses.find((x) => x.tamed && !x.mounted);
