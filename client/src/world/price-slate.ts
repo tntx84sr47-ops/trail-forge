@@ -2,7 +2,8 @@
  * GFX-34 (ITEMS/GFX): the market price slate (price-slate-model.ts). By every village market (else its warehouse / hall / hearth) within 60 m an A-frame chalk
  * slate: per trade good a sample of it on a peg and a chalk mark — red arrow up (dear here), green arrow down (cheap here),
  * white dash (usual price). It stands off the market's flattest dry free corner, not the one the GFX-26 table / GFX-32 /
- * GFX-33 layers took. Cost: 7 instanced draws (frame, 4 sample shapes, arrows, dashes); rebuilt only when a direction
+ * GFX-33 layers took. Cost: at most 6 instanced draws + 1 shadow (GFX-43c: the frame and its slate panels are one
+ * vertex-coloured mesh, the arrows and dashes one mesh of chalk marks; 4 sample shapes); rebuilt only when a direction
  * changes (checked twice a second). Hides under draw-call pressure like GFX-7. Off with ?slate=0.
  * QA readout: window.__tfPriceSlate.
  */
@@ -24,13 +25,19 @@ const MAX_SLATES = 3;
 const MAX_ROWS = MAX_SLATES * 7;
 const UP = 0xd4503c;
 const DOWN = 0x5cb04a;
+const CHALK = 0xe8e6df;
+const WOOD = 0x7a5636;
+const SLATE_DARK = 0x2f3433;
+/** The dash: the arrow's triangle made thin and laid on its side, a ~0.09 m chalk stroke tapering at one end (the old bar was 0.08 × 0.016). */
+const DASH_SCALE = new THREE.Vector3(0.4, 1.15, 1);
 
 export function slateOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
   return new URLSearchParams(search).get('slate') !== '0';
 }
 
-/** The A-frame: two dark slate panels in wooden frames leaning together, a hinge bar on top; origin on the ground. */
-function frameGeometry(): { wood: THREE.BufferGeometry; slate: THREE.BufferGeometry } {
+/** The A-frame: two dark slate panels in wooden frames leaning together, a hinge bar on top; origin on the ground. One
+ * geometry, the wood and the slate told apart by vertex colour (GFX-43c: one draw instead of two). */
+function frameGeometry(): THREE.BufferGeometry {
   const { w, h, foot, top } = SLATE;
   const tilt = Math.atan2(foot - top, h);
   const wood: THREE.BufferGeometry[] = [];
@@ -45,20 +52,30 @@ function frameGeometry(): { wood: THREE.BufferGeometry; slate: THREE.BufferGeome
     slate.push(mk(new THREE.BoxGeometry(w - 0.04, h - 0.2, 0.02), (h + 0.07) / 2));
   }
   wood.push(new THREE.CylinderGeometry(0.02, 0.02, w + 0.06, 6).rotateZ(Math.PI / 2).translate(0, h + 0.01, 0));
-  const merge = (ps: THREE.BufferGeometry[]) => {
-    const g = mergeGeometries(ps.map((p) => p.toNonIndexed()));
-    for (const p of ps) p.dispose();
-    return g;
+  const tint = (ps: THREE.BufferGeometry[], hex: number) => {
+    const c = new THREE.Color(hex); // linear, as vertex colours are read
+    return ps.map((p) => {
+      const g = p.toNonIndexed();
+      p.dispose();
+      const n = g.getAttribute('position').count;
+      const a = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3);
+      g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+      return g;
+    });
   };
-  return { wood: merge(wood), slate: merge(slate) };
+  const parts = [...tint(wood, WOOD), ...tint(slate, SLATE_DARK)];
+  const g = mergeGeometries(parts);
+  for (const p of parts) p.dispose();
+  return g;
 }
+/** A chalk arrow: a flat triangle pointing +y (turned over for "down"); squashed flat it is the "usual price" dash. */
+const markGeometry = () => new THREE.ConeGeometry(0.045, 0.08, 3).scale(1, 1, 0.12);
 
 export class PriceSlate {
   readonly group = new THREE.Group();
   private frames: THREE.InstancedMesh;
-  private panels: THREE.InstancedMesh;
-  private arrows: THREE.InstancedMesh;
-  private dashes: THREE.InstancedMesh;
+  private marks: THREE.InstancedMesh;
   private meshes = new Map<GoodsShape, THREE.InstancedMesh>();
   private readonly others: { stall: HubStall; freight: FreightWait; board: OrderBoard };
   private key = '';
@@ -95,12 +112,8 @@ export class PriceSlate {
       this.group.add(mesh);
       return mesh;
     };
-    const f = frameGeometry();
-    this.frames = inst(f.wood, new THREE.MeshStandardMaterial({ color: 0x7a5636, roughness: 0.9, metalness: 0 }), MAX_SLATES, 'price-slate-frame', true);
-    this.panels = inst(f.slate, new THREE.MeshStandardMaterial({ color: 0x2f3433, roughness: 0.97, metalness: 0 }), MAX_SLATES, 'price-slate-panel', false);
-    // A chalk arrow: a flat triangle pointing +y (turned over for "down").
-    this.arrows = inst(new THREE.ConeGeometry(0.045, 0.08, 3).scale(1, 1, 0.12), new THREE.MeshBasicMaterial({ color: 0xffffff }), MAX_ROWS, 'price-slate-arrow', false);
-    this.dashes = inst(new THREE.BoxGeometry(0.08, 0.016, 0.004), new THREE.MeshBasicMaterial({ color: 0xe8e6df }), MAX_ROWS, 'price-slate-dash', false);
+    this.frames = inst(frameGeometry(), new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.93, metalness: 0 }), MAX_SLATES, 'price-slate-frame', true);
+    this.marks = inst(markGeometry(), new THREE.MeshBasicMaterial({ color: 0xffffff }), MAX_ROWS, 'price-slate-mark', false);
     for (const s of SHAPES) {
       this.meshes.set(s, inst(geometry(s), new THREE.MeshStandardMaterial({ roughness: s === 'block' ? 0.6 : 0.85, metalness: 0 }), MAX_ROWS, 'price-slate-' + s, false));
     }
@@ -125,8 +138,7 @@ export class PriceSlate {
     if (key === this.key) return;
     this.key = key;
     let nf = 0;
-    let na = 0;
-    let nd = 0;
+    let nm = 0;
     const n = new Map<GoodsShape, number>(SHAPES.map((s) => [s, 0]));
     for (const sp of this.spots) {
       const ry = sp.a + Math.PI / 2; // the front panel faces out of the corner (+z local)
@@ -135,9 +147,7 @@ export class PriceSlate {
       const y0 = heightAt(sp.sx, sp.sz);
       const at = (lx: number, y: number, lz: number) => this.v.set(sp.sx + lx * cos + lz * sin, y0 + y, sp.sz - lx * sin + lz * cos);
       this.q.setFromEuler(this.e.set(0, ry, 0));
-      this.frames.setMatrixAt(nf, this.m.compose(at(0, 0, 0), this.q, this.one));
-      this.panels.setMatrixAt(nf, this.m);
-      nf++;
+      this.frames.setMatrixAt(nf++, this.m.compose(at(0, 0, 0), this.q, this.one));
       const tilt = Math.atan2(SLATE.foot - SLATE.top, SLATE.h);
       sp.rows.forEach((r, k) => {
         const y = rowY(k, sp.rows.length);
@@ -153,13 +163,9 @@ export class PriceSlate {
           n.set(shape, j + 1);
         }
         // The chalk mark on the slate, flat on its leaning face.
-        this.q2.copy(this.q).multiply(new THREE.Quaternion().setFromEuler(this.e.set(-tilt, 0, r.dir < 0 ? Math.PI : 0)));
-        if (r.dir === 0) this.dashes.setMatrixAt(nd++, this.m.compose(at(0.17, y, z), this.q2, this.one));
-        else {
-          this.arrows.setMatrixAt(na, this.m.compose(at(0.17, y, z), this.q2, this.one));
-          this.arrows.setColorAt(na, this.c.setHex(r.dir > 0 ? UP : DOWN));
-          na++;
-        }
+        this.q2.copy(this.q).multiply(new THREE.Quaternion().setFromEuler(this.e.set(-tilt, 0, r.dir < 0 ? Math.PI : r.dir === 0 ? Math.PI / 2 : 0)));
+        this.marks.setMatrixAt(nm, this.m.compose(at(0.17, y, z), this.q2, r.dir === 0 ? DASH_SCALE : this.one));
+        this.marks.setColorAt(nm++, this.c.setHex(r.dir > 0 ? UP : r.dir < 0 ? DOWN : CHALK));
       });
     }
     const fin = (mesh: THREE.InstancedMesh, count: number) => {
@@ -169,9 +175,7 @@ export class PriceSlate {
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     };
     fin(this.frames, nf);
-    fin(this.panels, nf);
-    fin(this.arrows, na);
-    fin(this.dashes, nd);
+    fin(this.marks, nm);
     for (const [s, mesh] of this.meshes) fin(mesh, n.get(s)!);
   }
 
@@ -190,6 +194,6 @@ export class PriceSlate {
 
   /** Rows chalked now (e2e and tests). */
   count(): number {
-    return this.group.visible ? this.arrows.count + this.dashes.count : 0;
+    return this.group.visible ? this.marks.count : 0;
   }
 }
