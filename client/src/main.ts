@@ -118,6 +118,7 @@ import { createRainwater } from './render/rainwater'; // ==== LIVEOPS ==== GFX-R
 import { createHalos } from './render/halos'; // ==== LIVEOPS ==== GFX-HALOS
 import { createNightsky } from './render/nightsky'; // ==== LIVEOPS ==== GFX-NIGHTSKY
 import { createMoon } from './render/moon'; // ==== LIVEOPS ==== GFX-MOON
+import { createNightVision } from './render/nightvision'; // ==== LIVEOPS ==== GFX-NIGHTVISION
 import { createGlitter } from './render/glitter'; // ==== LIVEOPS ==== GFX-GLITTER
 import { createFarShowers } from './render/far-showers'; // ==== LIVEOPS ==== GFX-FAR-SHOWERS
 import { createTwilight } from './render/twilight'; // ==== LIVEOPS ==== GFX-TWILIGHT
@@ -576,6 +577,7 @@ const scene = new THREE.Scene();
 const questSiteMarkers = new QuestSiteMarkers();
 scene.add(questSiteMarkers.group);
 const sky = createSky(scene);
+const nightVision = createNightVision(sky); // ==== LIVEOPS ==== GFX-NIGHTVISION: moonlight by phase, the starless night panorama
 const weather = new WeatherFx();
 scene.add(weather.group);
 const snowfall = new Snowfall(scene, location.search); // ==== LIVEOPS ==== GFX-SNOWFALL: rain falls as snow above the snowline (1 instanced draw while it does); ?snowfall=0 off
@@ -1894,6 +1896,7 @@ function frame(now: number) {
   hubWanted.sync(game.state, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-30
 
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
+  nightVision.update(game.state); // ==== LIVEOPS ==== GFX-NIGHTVISION
   updateCloudShadows(dt, game.state.weather, game.state.timeOfDay, game.state.wind); // ==== ITEMS ==== GFX-5
   updateSnowline(dt, game.state.weather, game.state.timeOfDay); // ==== LIVEOPS ==== GFX-SNOWLINE
   weather.update(dt, game.state.weather, character.root.position, game.state.wind, game.state.rainbowT, gfx.p.rainStreaks);
