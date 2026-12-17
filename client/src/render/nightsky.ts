@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
+import { illum, moonAge } from './moon-model';
 import { GAL_CENTRE, GAL_POLE, NIGHT, type Weather, catalogue, limitMag, milkyK, nightskyOff, skyMatrix, sunSin } from './nightsky-model';
 
 /**
@@ -16,12 +17,12 @@ attribute float aSeed;
 attribute vec3 aCol;
 uniform mat3 uSky;
 uniform vec3 uMoon;
-uniform float uR, uLim, uPx, uT, uK;
+uniform float uR, uLim, uPx, uT, uK, uGlare;
 varying vec3 vCol;
 varying float vA;
 void main(){
   vec3 d = normalize(uSky*position);
-  float lim = uLim - 1.6*smoothstep(.86, .995, dot(d, uMoon)); // the moon's glare hides the faint ones near it
+  float lim = uLim - uGlare*smoothstep(.86, .995, dot(d, uMoon)); // the moon's glare hides the faint ones near it
   float vis = clamp((lim - aMag)/1.2, 0., 1.);
   float ext = smoothstep(-.01, .16, d.y); // thick air near the horizon
   float tw = .06 + .5*(1. - smoothstep(.05, .6, d.y)); // twinkle: steady overhead, strong low down
@@ -125,7 +126,7 @@ export function createNightsky(scene: THREE.Scene): Nightsky {
   g.setAttribute('aMag', new THREE.BufferAttribute(mag, 1));
   g.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
   const sky = new THREE.Matrix3(), skyT = new THREE.Matrix3();
-  const SU = { uSky: { value: sky }, uMoon: { value: new THREE.Vector3(0, 1, 0) }, uR: { value: 1500 }, uLim: { value: -9 }, uPx: { value: 1 }, uT: { value: 0 }, uK: { value: 1 } };
+  const SU = { uSky: { value: sky }, uMoon: { value: new THREE.Vector3(0, 1, 0) }, uR: { value: 1500 }, uLim: { value: -9 }, uPx: { value: 1 }, uT: { value: 0 }, uK: { value: 1 }, uGlare: { value: 1.6 } };
   const starMat = new THREE.ShaderMaterial({ uniforms: SU, vertexShader: STAR_VERT, fragmentShader: STAR_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
   const stars = new THREE.Points(g, starMat);
   const MU = { uR: { value: 1520 }, uSkyT: { value: skyT }, uMilky: { value: 0 } };
@@ -158,8 +159,9 @@ export function createNightsky(scene: THREE.Scene): Nightsky {
         const tod = st.timeOfDay ?? 0.5;
         const weather = (st.weather ?? 'clear') as Weather;
         const moonUp = sunSin(tod) < 0; // the game's moon is up all night
-        let lim = limitMag(tod, weather, moonUp);
-        let mk = milkyK(tod, weather, moonUp);
+        const ml = illum(moonAge(st.simTime ?? 0)); // GFX-MOON: dark new-moon nights show the most stars
+        let lim = limitMag(tod, weather, moonUp, ml);
+        let mk = milkyK(tod, weather, moonUp, ml);
         if (forced) {
           lim = forced.lim ?? lim;
           mk = forced.milky ?? mk;
@@ -173,6 +175,7 @@ export function createNightsky(scene: THREE.Scene): Nightsky {
         SU.uMoon.value.set(-Math.cos(a) * 180, Math.max(40, -Math.sin(a) * 162 + 30), -Math.sin(a * 0.35) * 40).normalize();
         if (!moonUp) SU.uMoon.value.set(0, -1, 0);
         SU.uLim.value = lim;
+        SU.uGlare.value = 0.4 + 1.2 * ml;
         SU.uT.value = (performance.now() - t0) / 1000;
         MU.uMilky.value = low ? 0 : mk;
         const n = low ? Math.round(NIGHT.starsLow) : cat.length;
