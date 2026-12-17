@@ -2309,3 +2309,22 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 - Lesson: 17 of my decor layers now each hide at ≥ 145 draw calls on their own. Under pressure they all vanish in the same frame and come back together: a flicker, and the most useful layers are lost along with the least useful.
 1. **GFX-43 (taking it now):** one draw budget for the decor layers. A priority list (what the family needs to read first: broken bench, lock, till … last: price slates, awnings), shed one layer at a time, plus a docs/perf table of every layer's draws.
 2. **Owner:** one look at the GFX-42 shots on the iPhone (gfx42a/b/c) to say whether the bench wear is too strong or too weak; tuning is a single constant per stage.
+
+## 2026-12-17 (3) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-NIGHTCLOUDS
+**Shipped:** GFX-NIGHTCLOUDS (#2052, CI green). Every night used to be cloudless. It now has drifting clouds that follow the weather and the moon phase, pass over the moon, and turn rose at dusk. Cost: 1 draw at night, off on Low.
+
+**What went well**
+- Seeing it before tuning it. The first version read the moon phase from the clock, while QA pinned the phase in moon.ts, so full-moon clouds looked like new-moon ones. A pixel probe (two RGB numbers per frame) found it in a minute. Fix: modules should take shared state from its owner (`moon.stats.illum`), not recompute it.
+- A quantile threshold beats a hand-tuned formula. The covered share now matches the target for any noise seed, and a test guards it.
+- Three looks I would have shipped wrong without screenshots: flat grey dusk blobs, neon rims round every gap near the moon, and pale rain clouds. All three were fixed after looking.
+
+**What slowed us**
+- Running vitest with `--root /` hangs (it scans the whole disk). Temporary probe tests belong in `tests/` and get deleted afterwards.
+- No shared "is the moon behind something" API. moon.ts, halos, nightclouds and starfinder each compute the moon or sun direction themselves (formulas copied from sky.ts).
+
+**Proposals to reach the goal faster**
+1. **`render/sky-state.ts`, one per-frame snapshot** with the sun/moon direction, moon illum, darkness, cloud cover and wind. sky.ts would fill it with ~3 lines, and every sky module would read it. This ends copied formulas and phase mismatches.
+2. **Day clouds on the same deck** (sky.ts lane). That gives one cloud system and no hand-off at dusk. The night deck already handles weather, wind and lighting.
+3. **Cloud shadows on moonlit ground at full moon.** cloud-shadows.ts stops at night today.
+4. **The STARFINDER labels fade when a cloud covers their star.** The density is already on the CPU.
+5. **A real-iPhone FPS check** of the night stack: stars, Milky Way, clouds, atlas.
