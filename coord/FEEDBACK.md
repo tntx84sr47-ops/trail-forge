@@ -2035,3 +2035,10 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
    Each lane can then take its own line.
 2. **W10 draw-budget run on every graphics PR**, at least v1 low. It is the phone's real limit, and it has drifted unseen for days.
 3. **Next (mine, graphics + realism):** a path verge on the family world. Along footpaths and wood trails the grass just past the trodden strip grows taller and goes to seed (golden tips), as real verges do where nobody walks or grazes.
+## 2026-12-17 — ITEMS/GFX claude4: feedback on GFX-32 (freight waits for a hauler)
+**What went well:** an E11 freight offer now reads in the world as a pallet of goods with a signpost to its destination and a flag in the poster's colour, all from `market.fr` with no new state. The e2e checks the arrow against the real destination village by dot product, so a direction bug cannot hide behind a pretty shot.
+**What slowed us / what we learned:** (1) The first shot put the row in the lake. My corner picker chose the flattest corner, and water is perfectly flat. The fix is to skip corners below the water level + 0.35 m. GFX-26 HubStall picks the *highest* corner, so it is safe, but any "flattest spot" picker in the repo has the same trap. (2) Village hearths are now busy: the GFX-8 yard sits on the sides, and the GFX-26 table and GFX-32 row take corners. Each new layer reads the others' public `spots`/`stalls` to avoid them.
+**Proposals to reach the goal faster:**
+1. **A shared `villageSlots(village)` allocator** (one owner, read-only) that hands out the sides and corners of each village building to the decor layers (yard, work piles, table, freight, notice board). Each layer would ask for a slot instead of checking the others.
+2. **WORLD: a `dryFlatSpot(x, z, r)` helper** in shared/terrain, so no lane puts props in the water again.
+3. **Next (mine):** GFX-33, work orders on the village notice board. E10 "bring N goods" orders become parchment sheets on a roofed board by the hall or hearth, each with a seal in the poster's colour, a strip that fills with deliveries, and a sample on the ledge.
