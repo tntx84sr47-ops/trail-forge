@@ -1,7 +1,7 @@
 /** WORLD MAP-REAL-38 — how long by trail: the rest of a way, grade, travel time and its text (RU/EN). */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CLIMB_MIN, DESCENT_MAX, drawMinimapReadout, goalLabel, wayReadout, gradeMul, minutesText, RIDE_SPEED, travelText, WALK_SPEED, wayAhead, wayTime } from '../client/src/ui/panels/map-way.ts';
+import { CLIMB_MIN, DESCENT_MAX, drawMinimapReadout, readoutBox, readoutHit, goalLabel, wayReadout, gradeMul, minutesText, RIDE_SPEED, travelText, WALK_SPEED, wayAhead, wayTime } from '../client/src/ui/panels/map-way.ts';
 import { ourCartText } from '../client/src/ui/panels/map-our-cart.ts';
 import { AA_HORSE } from '../shared/horse-aa.ts';
 
@@ -58,5 +58,18 @@ describe('MAP-REAL-38 travel time by trail', () => {
     calls.length = 0;
     drawMinimapReadout(ctx as unknown as CanvasRenderingContext2D, '', 160);
     expect(calls).toEqual([]);
+  });
+  it('MAP-REAL-40: the pill remembers where it was drawn; taps hit it with slack; a hidden pill takes no taps', () => {
+    const ctx: Record<string, unknown> = { measureText: () => ({ width: 40 }) };
+    for (const m of ['save', 'restore', 'beginPath', 'roundRect', 'fill', 'stroke', 'fillText']) ctx[m] = () => {};
+    drawMinimapReadout(ctx as unknown as CanvasRenderingContext2D, '🛒 ≈ 2 min', 200);
+    expect(readoutBox.x0).toBe(75);
+    expect(readoutBox.x1).toBe(125);
+    expect(readoutHit(100, 158, 0)).toBe(true);
+    expect(readoutHit(70, 158, 0)).toBe(false);
+    expect(readoutHit(70, 158, 8)).toBe(true);
+    expect(readoutHit(100, 100, 8)).toBe(false); // the middle of the disc still opens the map
+    drawMinimapReadout(ctx as unknown as CanvasRenderingContext2D, '', 200);
+    expect(readoutHit(100, 158, 8)).toBe(false);
   });
 });

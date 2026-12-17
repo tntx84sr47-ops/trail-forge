@@ -166,7 +166,11 @@ export function wayReadout(kind: 'cart' | 'goal', left: number, sec: number, chi
 }
 
 /** Draw the readout as a small cream pill near the bottom of the disc (inside the bronze frame). */
+/** MAP-REAL-40: the pill as last drawn, in minimap canvas pixels (all zero when hidden). */
+export const readoutBox = { x0: 0, y0: 0, x1: 0, y1: 0 };
+
 export function drawMinimapReadout(ctx: CanvasRenderingContext2D, text: string, w: number): void {
+  readoutBox.x0 = readoutBox.y0 = readoutBox.x1 = readoutBox.y1 = 0;
   if (!text) return;
   ctx.save();
   ctx.font = `700 ${Math.max(9, Math.round(w * 0.075))}px system-ui`;
@@ -179,6 +183,7 @@ export function drawMinimapReadout(ctx: CanvasRenderingContext2D, text: string, 
   ctx.strokeStyle = '#6b4a24';
   ctx.lineWidth = 1;
   ctx.beginPath();
+  Object.assign(readoutBox, { x0: w / 2 - tw / 2 - 5, y0: y - h / 2, x1: w / 2 + tw / 2 + 5, y1: y + h / 2 }); // MAP-REAL-40
   if (ctx.roundRect) ctx.roundRect(w / 2 - tw / 2 - 5, y - h / 2, tw + 10, h, h / 2);
   else ctx.rect(w / 2 - tw / 2 - 5, y - h / 2, tw + 10, h);
   ctx.fill();
@@ -186,6 +191,12 @@ export function drawMinimapReadout(ctx: CanvasRenderingContext2D, text: string, 
   ctx.fillStyle = '#3d2a14';
   ctx.fillText(text, w / 2, y + 0.5);
   ctx.restore();
+}
+
+/** MAP-REAL-40: is a tap (in minimap canvas pixels, `pad` = slack round the small pill) on the readout pill? */
+export function readoutHit(px: number, py: number, pad: number): boolean {
+  const b = readoutBox;
+  return b.x1 > b.x0 && px >= b.x0 - pad && px <= b.x1 + pad && py >= b.y0 - pad && py <= b.y1 + pad;
 }
 
 if (typeof window !== 'undefined') (window as unknown as { __tfGoalWay?: unknown }).__tfGoalWay = goalWay;

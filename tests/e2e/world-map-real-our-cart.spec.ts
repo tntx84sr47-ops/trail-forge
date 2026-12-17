@@ -79,6 +79,27 @@ test('MAP-REAL-33/34/35: our cart on the v2 map, its way by trail (big map + min
   console.log('MAP-REAL-39 readout', ro);
   expect(ro).toMatch(/^🛒 (≈ \d+ min|< 1 min)$/); // MAP-REAL-39: the cart way wins over the goal route
   await page.screenshot({ path: 'docs/shots/world-map-real-our-cart-way-minimap-956x440.png' });
+  // MAP-REAL-40: a tap on the «🛒» pill stops the cart way without opening the big map
+  const pill = await page.evaluate(() => {
+    const c = document.getElementById('minimap') as HTMLCanvasElement;
+    const [x0, y0, x1, y1] = (c.dataset.readoutBox ?? '').split(',').map(Number);
+    const r = c.getBoundingClientRect();
+    const k = r.width / c.width;
+    return { x: r.left + ((x0! + x1!) / 2) * k, y: r.top + ((y0! + y1!) / 2) * k };
+  });
+  await tap(cdp, pill);
+  await page.waitForFunction(() => (document.getElementById('minimap') as HTMLCanvasElement).dataset.wayStops === '1' && !(window as any).__tfCartWay.on, null, { timeout: 5_000, polling: 200 });
+  await page.waitForTimeout(500);
+  expect(await page.evaluate(() => (document.getElementById('mapV2') as HTMLElement).hidden)).toBe(true);
+  await page.waitForFunction(() => !((document.getElementById('minimap') as HTMLCanvasElement).dataset.wayReadout ?? '').startsWith('🛒'), null, { timeout: 5_000, polling: 200 });
+  await page.screenshot({ path: 'docs/shots/world-map-real-way-stopped-956x440.png' });
+  // on again (the big map), so the walk-to-the-cart check below still has a way to end
+  await openMap(page, cdp);
+  await tap(cdp, await page.evaluate(() => { const c = document.getElementById('mapV2Canvas')!; const r = c.getBoundingClientRect(); const s = r.width / parseFloat(c.style.width); const o = (window as any).__tfOurCart; return { x: r.left + o.px * s, y: r.top + o.py * s }; }));
+  await page.waitForFunction(() => (window as any).__tfCartWay.on, null, { timeout: 5_000, polling: 200 });
+  const xb2 = (await page.locator('#mapV2Close').boundingBox())!;
+  await tap(cdp, { x: xb2.x + xb2.width / 2, y: xb2.y + xb2.height / 2 });
+  await page.waitForFunction(() => (document.getElementById('mapV2') as HTMLElement).hidden, null, { timeout: 10_000 });
   await page.evaluate(() => { const s = (window as any).__tf.state; s.player.position.x = s.cart.x + 3; s.player.position.z = s.cart.z; });
   await page.waitForFunction(() => (document.getElementById('minimap')?.dataset.cartWay ?? 'x') === '' && !(window as any).__tfCartWay.on && !(document.getElementById('minimap')?.dataset.wayReadout ?? '').startsWith('🛒'), null, { timeout: 10_000, polling: 200 });
   await browser.close();

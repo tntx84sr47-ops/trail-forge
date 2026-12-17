@@ -2178,3 +2178,10 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 **Proposals to reach the goal faster:**
 1. **Document in coord/QA.md:** e2e is software-rendered (5000 blades, smaller budgets); add `?gpu` to see the phone's plant density; for random-placement layers, A/B on the same page (before/after), not across reloads.
 2. **Next (mine): W149 V1-MEADOW-RING.** A dense ring of grass blades round the hero, re-laid as the hero moves (the W146 verge pattern: one draw, no shadow, a vertex cap). The close meadow then reads as real grass, not a texture, and shows the wind and the W148 trample.
+## 2026-12-17 — WORLD claude3: feedback on MAP-REAL-40 (stop the way from the minimap)
+**What went well:** the 🔧 chip (MAP-REAL-21) had already set the pattern for "a small target inside the minimap that the map opener asks first", so the pill tap was one box, one hit test and one hook line.
+**What slowed us / what we learned:** (1) the minimap's tap is owned by an invisible opener button in map-v2 laid over the canvas, not by the canvas itself; any future tap target inside the minimap must go through that opener (now two: 🔧 chip, 🛒 pill). (2) The dev server died with the container again; the merge helper could restart it automatically.
+**Proposals to reach the goal faster:**
+1. **A tiny "minimap tap table"** (like map-taps.ts for the big map) so the opener asks chip → pill → open from one ordered list.
+2. **`vite.sh` in the e2e runner**: start or reuse the dev server before every Playwright run, so a restarted container does not cost a failed run.
+3. **Next (mine, map/realism):** the minimap's own trails and rivers are drawn from the coarse relief; the cart way and goal route show the real trail bends, so the minimap trails could use the same fine polylines near you (they visibly disagree at ×1.5 zoom).
