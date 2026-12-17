@@ -6535,3 +6535,6 @@ S-e23f0c4	S-e23f0c4	2026-12-17	WORLD	coord/HANDOFF.md:3804	a second, sparser rin
 S-6076a28	S-6076a28	2026-12-17	WORLD	coord/HANDOFF.md:3804	the habitat tufts on the same per-cell ring pattern
 S-d16b63a	S-d16b63a	2026-12-17	WORLD	coord/HANDOFF.md:3804	colour variation per blade (an instance colour: dry, fresh, sun-bleached tips) to break the flat green
 S-aa2a55e	S-aa2a55e	2026-12-17	WORLD	coord/HANDOFF.md:3804	a perf check on a real iPhone at high (12k blades)
+S-1f02d4c	S-1f02d4c	2026-12-17	LIVEOPS	coord/HANDOFF.md:3805	WORLD: the v1 brooks and v2 rivers could take the same hash-cell rings into their own water shader (then R1 can step aside for them, as for the lake)
+S-ed5a745	S-ed5a745	2026-12-17	LIVEOPS	coord/HANDOFF.md:3805	splashes on roofs and on the player's hat/shoulders would sell the rain close up (a hook on actors — COMBAT/Grok lane)
+S-cc2e7fe	S-cc2e7fe	2026-12-17	LIVEOPS	coord/HANDOFF.md:3805	R2 could darken a few cm around each crown on dry dust (first drops on the steppe)

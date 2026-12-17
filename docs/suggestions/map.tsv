@@ -1702,6 +1702,7 @@ S-0449689	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	move the villag
 S-099e839	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	night / storm could slow the estimate like the carts' weather factor		player recent		coord/HANDOFF.md:3780
 S-0a24f91	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	document which village buildings exist at seed		player recent		coord/HANDOFF.md:3774
 S-1aa128a	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	a 🛒 «way on» chip by the minimap to turn it off without opening the map		player recent		coord/HANDOFF.md:3767
+S-1f02d4c	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	LIVEOPS	WORLD: the v1 brooks and v2 rivers could take the same hash-cell rings into their own water shader (then R1 can step aside for them, as for the lake)		player recent		coord/HANDOFF.md:3805
 S-2267b20	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	a long press on the pill could re-route to the nearest village instead		player recent		coord/HANDOFF.md:3795
 S-22a86a9	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	LIVEOPS	fireflies/bats/the first star could be keyed to washK so they appear together		player recent		coord/HANDOFF.md:3783
 S-243f16b	P3	4	work	ART	open		1	2026-12-17	2026-12-17	LIVEOPS	GFX-PEAK-CLOUDS could light the nearest storm cap from inside on a spider strike		player recent		coord/HANDOFF.md:3800
@@ -1728,11 +1729,13 @@ S-b5ffbcc	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the way for village
 S-c19833a	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	a tiny gold «N m» by the minimap for readers		player recent		coord/HANDOFF.md:3771
 S-c87ee21	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the same follow-the-dashes for the quest goal on the minimap (today only on the big map)		player recent		coord/HANDOFF.md:3767
 S-ca3e15f	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	LIVEOPS	raindrop rings on water in rain (the same ring shader, many small ones) would be a cheap GFX-RAIN add-on		player recent		coord/HANDOFF.md:3792
+S-cc2e7fe	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	LIVEOPS	R2 could darken a few cm around each crown on dry dust (first drops on the steppe)		player recent		coord/HANDOFF.md:3805
 S-d16b63a	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	colour variation per blade (an instance colour: dry, fresh, sun-bleached tips) to break the flat green		player recent		coord/HANDOFF.md:3804
 S-e23f0c4	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	a second, sparser ring of taller wild grass and meadow flowers (ox-eye daisy, clover) mixed in by region		player recent		coord/HANDOFF.md:3804
 S-e4ede77	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	LEAD a goods-vs-tool mesh split in tool-shaped-ids.ts		player recent		coord/HANDOFF.md:3797
 S-e5dbe62	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the time could tick down on the minimap while the way is on		player recent		coord/HANDOFF.md:3780
 S-e7c773c	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	LIVEOPS	the game twilight lasts ~0.03 of a day: a slower clock rate around tod 0.75 (blue hour time dilation) would let families notice it		player recent		coord/HANDOFF.md:3783
+S-ed5a745	P3	4	work	COMBAT	open		1	2026-12-17	2026-12-17	LIVEOPS	splashes on roofs and on the player's hat/shoulders would sell the rain close up (a hook on actors — COMBAT/Grok lane)		player recent		coord/HANDOFF.md:3805
 S-f3bc2f8	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	verge flowers by season (cow parsley in spring, knapweed in summer)		player recent		coord/HANDOFF.md:3756
 S-fc0d4a8	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	a soft pulse on the pill when you arrive		player recent		coord/HANDOFF.md:3782
 S-fe20d88	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the quest bar could show the same «420 m by trail»		player recent		coord/HANDOFF.md:3777
