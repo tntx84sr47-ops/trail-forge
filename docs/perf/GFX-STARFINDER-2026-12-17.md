@@ -21,3 +21,10 @@
 
 ## Data
 `node scripts/gen-constellations.mjs <d3-celestial/data> [maxRank=2] [maxStarMag=1.6]` → `client/src/render/data/constellations.ts`, with the BSD-3 notice. The d3 names contain thin and zero-width spaces; the generator normalises them.
+
+## GFX-STARFINDER-2 — the planets (2026-12-17)
+- Planet labels sit at the exact GFX-REALSKY positions, in a warm gold:
+  - Venus as «evening star / вечерняя звезда» east of the sun, «morning star / утренняя звезда» west of it, with no label while lost in the sun's glare;
+  - Jupiter, Saturn and Mars (Юпитер, Сатурн, Марс).
+- The four entries are rebuilt each frame the atlas shows (the planets wander). There are no new draws or hooks.
+- Shots: `docs/shots/liveops-starfinder-jupiter.png` (Jupiter in Scorpius over the Milky Way) and `docs/shots/liveops-starfinder-mars.png` (Mars in Cancer by Pollux).

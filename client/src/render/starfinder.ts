@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
 import { getLocale } from '../i18n';
 import { NIGHT, PLANETS, type V3, apply, skyMatrix } from './nightsky-model';
-import { SF, atlasK, figureSegments, labels, pickLabels, pointerSegments, starfinderOff } from './starfinder-model';
+import { SF, allLabels, atlasK, figureSegments, labels, pickLabels, pointerSegments, starfinderOff } from './starfinder-model';
 
 const VERT = /* glsl */ `
 attribute float aA;
@@ -62,7 +62,7 @@ export function createStarfinder(scene: THREE.Scene): Starfinder {
   };
   stats.segments = (nFig + nPtr) / 2;
 
-  const all = labels();
+  const fixed = labels();
   let layer: HTMLDivElement | null = null;
   const els = new Map<string, HTMLSpanElement>();
   const v = new THREE.Vector3(), fwd = new THREE.Vector3();
@@ -106,6 +106,7 @@ export function createStarfinder(scene: THREE.Scene): Starfinder {
           els.clear();
         }
         const W = canvas.clientWidth || 1, H = canvas.clientHeight || 1;
+        const all = allLabels(fixed, st.timeOfDay ?? 0.5, st.simTime ?? 0, m); // GFX-STARFINDER-2: + the planets
         const shown = pickLabels(all, (d: V3) => {
           const w = apply(m, d);
           v.set(w[0], w[1], w[2]).multiplyScalar(1000).add(cam.position).project(cam);
@@ -122,7 +123,7 @@ export function createStarfinder(scene: THREE.Scene): Starfinder {
             el.textContent = loc === 'ru' ? l.ru : l.en;
             const fig = l.kind === 'figure';
             el.style.cssText = `position:absolute;left:0;top:0;white-space:nowrap;text-shadow:0 0 3px #000,0 0 6px #001;color:${
-              fig ? '#a9c4ff' : l.kind === 'north' ? '#ffe9a8' : '#e8eeff'
+              fig ? '#a9c4ff' : l.kind === 'north' ? '#ffe9a8' : l.kind === 'planet' ? '#ffd2a0' : '#e8eeff'
             };${fig ? 'font-size:12px;text-transform:uppercase;letter-spacing:.12em;font-weight:500;' : ''}`;
             el.dataset.kind = l.kind;
             layer.appendChild(el);
