@@ -22,7 +22,7 @@ export const V1_MEADOW_RING = {
   h: [0.8, 1.45] as const,
 } as const;
 
-export interface RingBlade { x: number; z: number; yaw: number; s: number; h: number; /** ground height, set by the keep test */ y?: number }
+export interface RingBlade { x: number; z: number; yaw: number; s: number; h: number; /** ground height, set by the keep test */ y?: number; /** W150: colour multiplier, set by the keep test */ c?: [number, number, number] }
 
 /** 32-bit integer hash → 0..1. */
 export function hash3(a: number, b: number, c: number): number {
@@ -62,31 +62,36 @@ export function ringFade(d: number): number {
 }
 
 /** Cached per-cell blades and the ring round a point. */
-export class MeadowCells {
-  private cells = new Map<number, RingBlade[]>();
+export class MeadowCells<T extends RingBlade = RingBlade> {
+  private cells = new Map<number, T[]>();
   /** cells worked out so far (QA) */
   built = 0;
   readonly seed: number;
   readonly perM2: number;
-  readonly keep: (b: RingBlade) => boolean;
-  constructor(seed: number, perM2: number, keep: (b: RingBlade) => boolean) {
+  readonly keep: (b: T) => boolean;
+  /** W150: what a cell holds (default: the W149 blades) */
+  readonly gen: (cx: number, cz: number) => T[];
+  constructor(seed: number, perM2: number, keep: (b: T) => boolean, gen?: (cx: number, cz: number) => T[]) {
     this.seed = seed;
     this.perM2 = perM2;
     this.keep = keep;
+    this.gen = gen ?? ((cx, cz) => cellBlades(cx, cz, seed, perM2) as T[]);
   }
+  /** Forget every cell (W150: the season changed, so blade colours and flowers are worked out again). */
+  clear(): void { this.cells.clear(); }
   static key(cx: number, cz: number): number { return (cx + 32768) * 65536 + (cz + 32768); }
-  private cell(cx: number, cz: number): RingBlade[] {
+  private cell(cx: number, cz: number): T[] {
     const k = MeadowCells.key(cx, cz);
     let c = this.cells.get(k);
     if (!c) {
-      c = cellBlades(cx, cz, this.seed, this.perM2).filter((b) => this.keep(b));
+      c = this.gen(cx, cz).filter((b) => this.keep(b));
       this.cells.set(k, c);
       this.built++;
     }
     return c;
   }
   /** Call `put(blade, fade)` for every kept blade within the ring round (x, z), nearest cells first; at most `max`. */
-  ring(x: number, z: number, max: number, put: (b: RingBlade, fade: number) => void): number {
+  ring(x: number, z: number, max: number, put: (b: T, fade: number) => void): number {
     const R = V1_MEADOW_RING.r;
     const x0 = Math.floor(x - R), x1 = Math.floor(x + R), z0 = Math.floor(z - R), z1 = Math.floor(z + R);
     const order: [number, number, number][] = [];
