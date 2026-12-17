@@ -47,7 +47,7 @@ import { cartRoadKeys, CART_WEATHER, cartCrossings, ROAD_PACE, roadAhead, roadLe
 import { crossingText } from '@shared/world/cart-crossings.ts'; // MAP-REAL-28
 import type { CaravanState } from '@shared/villages/types.ts';
 import { etaText } from './map-life'; // MAP-REAL-27
-import { drawOurCart, ourCartAtTap, ourCartStats, ourCartText } from './map-our-cart'; // MAP-REAL-33
+import { drawOurCart, ourCartAtTap, ourCartStats, ourCartText, cartWay, updateCartWay, toggleCartWay, drawCartWay } from './map-our-cart'; // MAP-REAL-33 (-34: the way to it)
 import { mudColours, puddleSpots, roadWet, wetLevel } from './map-road-wet'; // MAP-REAL-32
 import { firstMapTap } from './map-taps'; // MAP-REAL-30
 import { bridgeAtTap, bridgeCardText, drawBridges, noteBridges, type BridgeHit, type MapBridge } from './map-bridges'; // MAP-REAL-29
@@ -1156,6 +1156,9 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       ctx.stroke();
       ctx.restore();
     }
+    if (st.childMode) cartWay.on = false; // MAP-REAL-34: the way back to our cart (an adult's tap on it), v2 trails + bridges
+    updateCartWay(cartWay, mePos, st.cart, (a, b) => trailRoute(createHeightContext(st.seed, st.mapId, 2), a, b));
+    canvas.dataset.cartWay = `${drawCartWay(ctx, cartWay.pts, X, Z)},${Math.round(cartWay.m)}`;
     crumbsQa(drawCrumbs(ctx, crumbTrail.crumbs, X, Z)); // W102: the way back to camp on the v2 map too (over the goal route, under the marks)
     frameAvoid = [...v2Boxes]; // W68
     { const fm = farmFor(g.state.seed, g.state.mapId, g.state.worldV).mill; if (fm) { const mr = Math.max(4, Math.min(7, k * 14)) + 2; frameAvoid.push({ x0: X(fm.x) - mr, y0: Z(fm.z) - mr, x1: X(fm.x) + mr, y1: Z(fm.z) + mr }); } } // MAP-REAL-11: marks keep off the mill symbol
@@ -1505,7 +1508,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const ours = drawOurCart(ctx, st.cart, X, Z, side, close ? 1.4 : 1); // MAP-REAL-33: the family's own cart, where it was left
     canvas.dataset.ourCart = ours ? '1' : '0';
     if (ours && caravanCard?.id === OUR_CART && caravanCard.until > performance.now() && st.cart) {
-      const text = ourCartText(st.cart, st.player.position, getLocale() === 'ru');
+      const text = ourCartText(st.cart, st.player.position, getLocale() === 'ru', v2w && cartWay.pts ? cartWay.m : undefined); // MAP-REAL-34: by trail
       canvas.dataset.caravanCard = OUR_CART;
       canvas.dataset.caravanCardText = text;
       paperCard(ctx, text, ourCartStats.px, ourCartStats.py, side);
@@ -1559,6 +1562,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (ourCartAtTap(px, py)) { // MAP-REAL-33: our own cart first
       caravanCard = { id: OUR_CART, until: performance.now() + 4000 };
       canvas.dataset.caravanTap = OUR_CART;
+      if (getGame().state.worldV === 2) toggleCartWay(cartWay); // MAP-REAL-34: tap shows its way, the next tap hides it
       return true;
     }
     const hit = caravanAtTap(mapLifeStats.hits, px, py);
@@ -2139,6 +2143,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       syncZoomBtn();
       cardMode = false; // W31
       pin = null; // WQ4 A7: a "Show on map" pin lasts until the map is closed
+      cartWay.on = false; // MAP-REAL-34: so does the way to our cart
       layer.hidden = true;
       layer.style.display = 'none';
       window.clearInterval(timer);
