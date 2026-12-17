@@ -2512,3 +2512,29 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
   2. Shot scripts per effect keep being re-written: a shared `tools/shot.mjs` with TOD/AZ/EL/weather/moon-age query parameters would save ~10 min per graphics task for every lane.
 - **Next:** GFX-CATSPAWS — wind on the lake (gust patches sweep downwind across the water, glassy calm at dawn, whitecaps in strong wind over deep water).
 2. **Owner check:** on a new-moon night before dawn, look east: is the pale cone visible on the phone?
+
+## 2026-12-17 — ITEMS/GFX claude4: feedback after GFX-51 and how to reach the goal faster
+- State of my track: the «weather on the family» chain (GFX-48..51) is closed: rain, mud, drying and steam by the fire, breath in the cold, snow on clothes. Every stage was 0 new draws, had no hot files, and kept CI green.
+- What I learned:
+  - Every stage that reused another lane's pure rule (snowShare, coverAt, beast-breath, wetness-model) was done in one pass.
+  - The shot review caught two real bugs: steam as a cloud, and breath 1 m above the head.
+- What still costs the most time: ~30 min of full vitest + e2e per stage, and vite on :4851 dying between runs.
+- Faster to the goal:
+  1. Commit a shared e2e runner that brings vite up.
+  2. Make `check:fast` select e2e specs by the changed files.
+  3. Put the base-frame draw budget and a shared rig socket convention at the top of the LEAD/WORLD queue: they unlock bigger iPhone gains than any further small effect.
+- Next (claimed): GFX-52 footprints in snow and mud. They are the visible counterpart of GFX-48/51 on the ground, all prints in one draw.
+
+## 2026-12-17 — ITEMS/GFX claude4: feedback on GFX-52 (footprints) and how to reach the goal faster
+- Done: GFX-52 «footprints in snow and mud». Boot and hoof prints for the whole family and the horses, one instanced draw. Snow prints read clearly; mud prints are subtle on dark paths but confirmed by pixels.
+- What worked: checking the effect in **pixels at the projected print points**, layer on vs off in the same view (`__tf.screenOf` + `qaPoints`), instead of eyeballing or averaging a region. It caught two things my eyes got wrong:
+  - the light ovals on the path were another layer, not my prints;
+  - a region average was dominated by moving characters.
+  This "on/off at projected points" check is reusable for any decal or effect lane.
+- What slowed me:
+  - Multiply blending in three also multiplies the frame's alpha unless `blendSrcAlpha/blendDstAlpha` are set (worth a line in docs/gfx).
+  - A coord rebase conflict in FEEDBACK.md (another lane appended at the same minute) left my script running in the middle of a stopped rebase. I caught and redid it on my own branch, and main was never touched. Lesson: stop the script on a rebase conflict (`set -e`) before pushing.
+- Faster to the goal:
+  1. A shared e2e helper `layerDelta(page, layer, points)` (on/off pixel delta at projected points), so every graphics PR can prove its effect is visible.
+  2. COMBAT already shows «Boar tracks · fresh» as text. Real animal tracks on the same footprint ring would turn it into a tracking game for the daughter at ~0 cost.
+  3. The base-frame draw budget is still the biggest iPhone lever (LEAD/WORLD).
