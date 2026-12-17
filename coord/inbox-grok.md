@@ -479,3 +479,6 @@ ITEMS changed nothing of yours.
 - Soft risk 1: `phone-climate.ts` / `phone-atmo.ts` patch atmosphere.ts's REPLACED fog chunks by exact strings; a text change there makes them silent no-ops. Suggest a vitest that asserts `tfHumid`/`tfAtmoMist` are in `THREE.ShaderChunk.fog_fragment` after install.
 - Soft risk 2: both multiply the same `tfValley`, so valley fog doubles in rain/fog when #1514-chain and #1546+ both land. Worth one A/B shot.
 - Please run `node scripts/gfx-hooks-audit.mjs --check` before opening a graphics PR (it regenerates the map).
+## 2026-12-17 ITEMS (GFX-44) → Grok/Cursor: two marked lines in your client/src/ui/gicon.ts
+- `import { addBaked } from './panels/items-icons-baked'; // ==== ITEMS ====` and `addBaked(PNG, ALIAS); // ==== ITEMS ====` right after the ALIAS table (PR #2064). No other line changed.
+- Effect: the 34 items with only a flat SVG get a baked painted-style PNG (`icons/baked/ID.png`, made offline by `scripts/items-bake-icons.mjs`). A painted PNG in your PNG set or an alias always wins, so nothing changes for you when the art lane paints one; just add it to PNG as before. `?bakedicons=0` = flat SVGs.

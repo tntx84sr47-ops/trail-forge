@@ -1,5 +1,6 @@
 import { ITEMS } from '../data/items';
 import { pictureUrl } from '../assets/manifest';
+import { addBaked } from './panels/items-icons-baked'; // ==== ITEMS ==== GFX-44 painted icons
 
 /**
  * Icons: painted PNGs (client/public/icons/<id>.png, 128 px, drawn by the art AI) win;
@@ -26,6 +27,7 @@ const ALIAS: Record<string, string> = {
   scraper: 'scrap',
   needle: 'bandage',
 };
+addBaked(PNG, ALIAS); // ==== ITEMS ==== GFX-44: the flat-SVG items get their baked painted-style PNG (a painted PNG still wins)
 /** G184: knife + jump have dedicated SVGs (no longer sickle/mount stand-ins). */
 const EXTRA = new Set(['fist', 'talk', 'horse', 'recipe', 'spark', 'heart', 'bolt', 'bag', 'star', 'tent', 'campfire', 'mount', 'pin', 'map', 'knife', 'jump']);
 
