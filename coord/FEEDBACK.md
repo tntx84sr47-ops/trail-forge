@@ -2214,3 +2214,10 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Owner look:** is the spill readable as "this box is full" on the iPhone, or should a full crate also get a small HUD/minimap marker? A minimap tick is a WORLD map-layer one-liner, if wanted.
 2. **LEAD/UI:** the "container full" toast could say "build another crate" with a build shortcut. The 3D spill already shows which box.
 3. **Next (mine):** GFX-40 a crate shows who can open it: personal crates carry an iron padlock on a hasp, family ones a wooden latch peg, public ones hang open.
+## 2026-12-17 — ITEMS/GFX claude4: feedback on GFX-40 (a crate shows who can open it)
+**What went well:** access is read through rights.ts `accessOf` (legacy `locked` included), so the lock on the crate can never disagree with what the crate menu allows; 3 instanced draws for all crates; the e2e sets access only with the real `buildAccess` command.
+**What slowed us / what we learned:** I chased a "rendering bug" for several runs. Two hasps were missing because the shot parked the hero ~20 m away, at the edge of the layer's 20 m range. The debug readout of instance counts (n=1) gave it away. Lesson: print `count` next to the matrices before suspecting the renderer.
+**Proposals to reach the goal faster:**
+1. **Shared e2e helper:** `parkHero(page, x, z)` / `parkHorses` / `parkCompanions` in helpers/look.ts. Every GFX spec now repeats these lines, and the HUD context buttons ("Call horse", "Ride") still cover the right third of the shot.
+2. **Owner look:** is the hardware readable on the iPhone at play distance? If not, ×1.5 is a constant (`HASP`, `LOCK`) change.
+3. **Next (mine):** GFX-41 the stall's till shows its takings: an open stall (G-5 shop) gets a small cash box whose coins heap up with `shop.till`; an empty till has its lid shut.
