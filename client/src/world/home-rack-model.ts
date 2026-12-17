@@ -47,15 +47,20 @@ export function homeHookX(i: number, n: number): number {
 
 /**
  * Which side of the crate the rack stands on: crate-local turn 0 (+x), π (−x), −π/2, +π/2, the first whose rack spot is
- * clear of other buildings. Returns the world spot and the rack's yaw (its bar runs along the crate side).
+ * clear of other buildings and of `taken` spots. Returns the world spot and the rack's yaw (its bar runs along the crate side).
  */
-export function homeRackSpot(b: Pick<PlacedBuild, 'uid' | 'x' | 'z' | 'rot'>, others: ReadonlyArray<Pick<PlacedBuild, 'uid' | 'x' | 'z' | 'native'>>): { x: number; z: number; ry: number } {
+export function homeRackSpot(
+  b: Pick<PlacedBuild, 'uid' | 'x' | 'z' | 'rot'>,
+  others: ReadonlyArray<Pick<PlacedBuild, 'uid' | 'x' | 'z' | 'native'>>,
+  taken: ReadonlyArray<{ x: number; z: number }> = [],
+): { x: number; z: number; ry: number } {
   for (const t of [0, Math.PI, -Math.PI / 2, Math.PI / 2]) {
     const a = b.rot + t;
     const x = b.x + HOME_RACK_OUT * Math.cos(a);
     const z = b.z - HOME_RACK_OUT * Math.sin(a);
     const busy = others.some((o) => o.uid !== b.uid && Math.hypot(o.x - x, o.z - z) < (o.native ? 2.6 : 0.4) + HOME_RACK_CLEAR);
-    if (!busy) return { x, z, ry: a + Math.PI / 2 };
+    // GFX-38: a spot another home prop already stands on (the tool rack) is busy too.
+    if (!busy && !taken.some((t) => Math.hypot(t.x - x, t.z - z) < HOME_RACK_CLEAR)) return { x, z, ry: a + Math.PI / 2 };
   }
   const a = b.rot;
   return { x: b.x + HOME_RACK_OUT * Math.cos(a), z: b.z - HOME_RACK_OUT * Math.sin(a), ry: a + Math.PI / 2 };
