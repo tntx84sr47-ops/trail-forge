@@ -214,6 +214,7 @@ import { HubStall } from './world/hub-stall.ts'; // ==== ITEMS ==== GFX-26 the e
 import { HubRack } from './world/hub-rack.ts'; // ==== ITEMS ==== GFX-27 the hub rack: gear for sale
 import { HubCrates } from './world/hub-crates.ts'; // ==== ITEMS ==== GFX-28 your goods wait at the hub
 import { FreightWait } from './world/freight-wait.ts'; // ==== ITEMS ==== GFX-32 freight waits for a hauler
+import { OrderBoard } from './world/order-board.ts'; // ==== ITEMS ==== GFX-33 work orders on the village notice board
 import { HubWanted } from './world/hub-wanted.ts'; // ==== ITEMS ==== GFX-30 what the hub buys
 import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 import { GearWear } from './actors/gear-wear.ts'; // ==== ITEMS ==== GFX-16 worn gear shows its wear
@@ -677,6 +678,7 @@ const hubStall = new HubStall(scene); // ==== ITEMS ==== GFX-26: a trestle table
 const hubRack = new HubRack(scene, hubStall); // ==== ITEMS ==== GFX-27: gear lots for sale hang on a rack by the hub table, real tool meshes with their grade / wear (?hubrack=0 off)
 const hubCrates = new HubCrates(scene, hubStall); // ==== ITEMS ==== GFX-28: a crate per member with goods / gear waiting at the hub, tagged in their colour (6 instanced draws, ?hubcrates=0 off)
 const freightWait = new FreightWait(scene, hubStall); // ==== ITEMS ==== GFX-32: open freight offers wait by the hearth as pallets with a signpost to the destination (7 instanced draws, ?freight3d=0 off)
+const orderBoard = new OrderBoard(scene, hubStall, freightWait); // ==== ITEMS ==== GFX-33: a roofed notice board with a sheet per open work order, seal in the poster's colour, delivery strip, sample (8 instanced draws, ?orderboard=0 off)
 const hubWanted = new HubWanted(scene, hubStall); // ==== ITEMS ==== GFX-30: empty wicker baskets with a sample of each good wanted by the hub's resting buy orders, in front of the table (5 instanced draws, ?hubwanted=0 off)
 const carryLoad = new CarryLoad(); // ==== ITEMS ==== GFX-9: what the player carries shows on the back (1 merged mesh, ?load=0 off)
 const remotePacks = new RemotePacks(); // ==== ITEMS ==== GFX-11: other players' trade packs show on their avatars
@@ -1848,6 +1850,7 @@ function frame(now: number) {
   hubRack.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-27
   hubCrates.sync(game.state, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-28
   freightWait.sync(game.state, p.position, renderer.info.render.calls, game.heightAt, game.waterLevel); // ==== ITEMS ==== GFX-32
+  orderBoard.sync(game.state, p.position, renderer.info.render.calls, game.heightAt, game.waterLevel); // ==== ITEMS ==== GFX-33
   hubWanted.sync(game.state, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-30
 
   sky.update(game.state.timeOfDay, character.root.position, atmosphereOn() ? game.state.quality : 'low', game.state.weather);
