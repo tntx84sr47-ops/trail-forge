@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6500** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4918** distinct after merging repeats (`map.tsv`)
+- **6514** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4932** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 97
-- next (P0) 0 · open 4496 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4510 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,12 +17,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 20:29 | WORLD: session feedback + MAP-REAL-38 claim (#2003) |
+| WORLD | 2026-12-16 21:06 | WORLD MAP-REAL-39: minimap readout of how far along the way (minutes / metres) (#2007) |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 16:03 | LIVEOPS: FEEDBACK (claude4-b) + claim GFX-CANOPY (#1943) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-16 20:23 | GFX-34 the market price slate (#2000) |
+| ChatGPT/art | 2026-12-16 21:28 | GFX-35 trade lights at night (#2010) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -124,7 +124,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 |---|---|---|---|---|---|---|---|
 | S-bc1e64f | P1 | 8 | LIVEOPS | open | 1 | 2026-12-10 | 1) S-80aa971 (try 'Restore a family world' on a throwaway room) waits for the owner's OK: it restarts the live server |
 
-## Waiting for the owner (Viktor) — top 40 of 135
+## Waiting for the owner (Viktor) — top 40 of 136
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
@@ -137,6 +137,7 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-a447dd3 | ASK | 9 | LEAD | open | 1 | 2026-12-11 | owner: the festival could favour the unskilled more (it now gives them +8 % / −10 %), a design choice, not a bug |
 | S-12f0b19 | ASK | 9 | ITEMS | open | 1 | 2026-12-09 | crafting journal (first craft of each recipe, date, maker) needs a GameState field + save slice: an ITEMS/save-owner call |
 | S-9b3fb75 | ASK | 9 | LEAD | open | 2 | 2026-12-07 | mirror P0 + ASK to GitHub Issues so Viktor sees them on the phone |
+| S-a10eede | ASK | 8 | LEAD | open | 1 | 2026-12-17 | owner night look on the iPhone (store shot) |
 | S-10df78a | ASK | 8 | LEAD | open | 1 | 2026-12-13 | Viktor: check on the iPhone at sunset that the colours feel right and FPS holds |
 | S-88ee3d7 | ASK | 8 | LEAD | open | 1 | 2026-12-13 | Viktor: check FPS on the iPhone on a big meadow (if it drops, ?clouds=0 and tell me — I can make it High/Ultra only) |
 | S-3ece726 | ASK | 8 | LEAD | open | 1 | 2026-12-12 | owner: pick the face A/B/C and report phone speed |
@@ -167,16 +168,15 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
 | S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
-| S-38f03f5 | ASK | 6 | ITEMS | open | 1 | 2026-12-15 | a horse carrying a trade pack (G185 forbids stashing, but a pack saddle could show the crate) — owner decision |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 22 | 146 | 2040 |
-| WORLD | 22 | 41 | 669 |
+| LEAD | 22 | 147 | 2046 |
+| WORLD | 22 | 39 | 675 |
 | COMBAT | 3 | 11 | 280 |
 | ITEMS | 7 | 29 | 464 |
-| ART | 5 | 6 | 314 |
+| ART | 5 | 7 | 315 |
 | AUDIO | 0 | 2 | 65 |
 | LIVEOPS | 1 | 1 | 57 |
 | Grok | 0 | 4 | 172 |

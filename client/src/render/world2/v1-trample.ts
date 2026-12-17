@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import type { Game } from '@shared/index.ts';
 import { mapCompanions } from '@shared/world/map-companions.ts';
-import { V1_TRAMPLE, TrampleMemory, PlantGrid, bendAt } from './v1-trample-core';
+import { V1_TRAMPLE, TRAMPLE_WALKERS, TrampleMemory, PlantGrid, bendAt, splatTrample } from './v1-trample-core';
 
 export function trampleOn(): boolean {
   return !(typeof location !== 'undefined' && /[?&]trample=0/.test(location.search));
@@ -48,9 +48,97 @@ function feed(game: Game, now: number): void {
   const st = game.state;
   const p = st.player.position;
   memory.walk('hero', p.x, p.z, now);
-  for (const c of mapCompanions(st as unknown as Parameters<typeof mapCompanions>[0])) memory.walk(c.id, c.x, c.z, now);
+  for (const c of mapCompanions(st as unknown as Parameters<typeof mapCompanions>[0])) memory.walk(c.id, c.x, c.z, now, TRAMPLE_WALKERS[c.id] ?? 1);
+  // W148: horses (ridden, led or wild) and the large animals, near the hero (where the trampled plants are drawn)
+  const near = (x: number, z: number): boolean => Math.abs(x - p.x) < WALK_NEAR_M && Math.abs(z - p.z) < WALK_NEAR_M;
+  for (const h of st.horses ?? []) if (near(h.x, h.z)) memory.walk('h:' + h.id, h.x, h.z, now, TRAMPLE_WALKERS.horse);
+  for (const a of st.animals ?? []) {
+    const w = TRAMPLE_WALKERS[a.kind];
+    if (w && !a.dead && near(a.x, a.z)) memory.walk('a:' + a.id, a.x, a.z, now, w);
+  }
   memory.prune(now);
 }
+
+/** W148: walkers farther than this from the hero (along x or z) are not followed. */
+const WALK_NEAR_M = 60;
+
+/** W148: the meadow-grass trample texture (RGBA: bend, lean x, lean z) round the hero, and its rect (x0, z0, 1/size, 1/size). */
+const F = V1_TRAMPLE.field;
+const fieldBytes = new Uint8Array(F.n * F.n * 4);
+const fieldTex = new THREE.DataTexture(fieldBytes, F.n, F.n, THREE.RGBAFormat, THREE.UnsignedByteType);
+fieldTex.magFilter = THREE.LinearFilter;
+fieldTex.minFilter = THREE.LinearFilter;
+fieldTex.wrapS = fieldTex.wrapT = THREE.ClampToEdgeWrapping;
+fieldTex.needsUpdate = true;
+const fieldRect = new THREE.Vector4(-1e6, -1e6, 1 / (F.n * F.cellM), 1 / (F.n * F.cellM));
+let fieldAt = -1, fieldHot = false;
+const fieldQa = { cells: 0, ticks: 0, ms: 0 };
+(qa as unknown as { field: typeof fieldQa }).field = fieldQa;
+
+/** The trample texture uniforms for a material (shared objects, updated in place). */
+export function trampleField(): { tex: THREE.DataTexture; rect: THREE.Vector4 } {
+  return { tex: fieldTex, rect: fieldRect };
+}
+
+/** Re-paint the trample texture (at most every tickS; re-centred on the hero). Call every frame from the grass mesh. */
+function fieldTick(game: Game): void {
+  const now = clock();
+  feed(game, now);
+  if (fieldAt >= 0 && now - fieldAt < V1_TRAMPLE.tickS) return;
+  fieldAt = now;
+  if (!memory.pts.length && !fieldHot) return; // nothing bent and nothing to clear
+  const t0 = performance.now();
+  const p = game.state.player.position, size = F.n * F.cellM;
+  const cx = fieldRect.x + size / 2, cz = fieldRect.y + size / 2;
+  if (Math.abs(p.x - cx) > F.recentreM || Math.abs(p.z - cz) > F.recentreM) {
+    fieldRect.x = Math.round((p.x - size / 2) / F.cellM) * F.cellM;
+    fieldRect.y = Math.round((p.z - size / 2) / F.cellM) * F.cellM;
+  }
+  const set = splatTrample(memory.pts, now, fieldRect.x, fieldRect.y, F.n, F.cellM, fieldBytes);
+  fieldHot = set > 0;
+  fieldTex.needsUpdate = true;
+  fieldQa.cells = set;
+  fieldQa.ticks++;
+  fieldQa.ms = +(performance.now() - t0).toFixed(2);
+}
+
+/** W148: hook the meadow grass mesh: its blades lie flattened along fresh tracks (the shader side is trodden.ts). */
+export function trampleMeadow(mesh: THREE.Object3D, game: Game): void {
+  if (!trampleOn()) return;
+  const prev = mesh.onBeforeRender;
+  mesh.onBeforeRender = function (...args) {
+    prev.apply(this, args);
+    fieldTick(game);
+  };
+}
+
+/** W148: the GLSL for a blade: `tfTrample(org)` gives (bend, lean x, lean z) at a world xz. */
+export const TRAMPLE_GLSL = `
+      uniform sampler2D uTpTex;
+      uniform vec4 uTpRect;
+      vec3 tfTrample(vec2 p) {
+        vec2 uv = (p - uTpRect.xy) * uTpRect.zw;
+        if (uv.x <= 0.0 || uv.y <= 0.0 || uv.x >= 1.0 || uv.y >= 1.0) return vec3(0.0);
+        vec4 t = texture2D(uTpTex, uv);
+        return vec3(t.r, t.g * 2.0 - 1.0, t.b * 2.0 - 1.0);
+      }`;
+
+/** W148: GLSL (inside the trodden vertex block; tdOrg = instance root xz): flatten and lean the blade. */
+export const TRAMPLE_BEND_GLSL = `
+        {
+          vec3 tp = tfTrample(tdOrg);
+          if (tp.x > 0.004) {
+            #ifdef USE_INSTANCING
+            vec3 ld = transpose(mat3(modelMatrix * instanceMatrix)) * vec3(tp.y, 0.0, tp.z); // the world lean in the blade's own frame
+            #else
+            vec3 ld = transpose(mat3(modelMatrix)) * vec3(tp.y, 0.0, tp.z);
+            #endif
+            vec2 l = normalize(ld.xz + vec2(1e-5));
+            float h = transformed.y;
+            transformed.xz += l * h * ${V1_TRAMPLE.meadowLean.toFixed(2)} * tp.x;
+            transformed.y *= 1.0 - ${(1 - V1_TRAMPLE.flatY).toFixed(2)} * tp.x;
+          }
+        }`;
 
 const tilt = new THREE.Quaternion(), yawQ = new THREE.Quaternion(), axis = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
 const pos = new THREE.Vector3(), scl = new THREE.Vector3(), quat = new THREE.Quaternion(), mtx = new THREE.Matrix4();

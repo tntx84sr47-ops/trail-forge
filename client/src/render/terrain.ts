@@ -26,6 +26,7 @@ import { bakeLie, meadowTint, V1_LIE } from '@shared/world/v1-meadow-lie.ts'; //
 import { desireTexture } from './world2/desire-lines'; // W110 DESIRE-LINES
 import { DESIRE } from '@shared/world/desire-lines.ts';
 import { applyTrodden } from './world2/trodden'; // W111 TRODDEN-GROUND
+import { trampleMeadow } from './world2/v1-trample'; // W148
 import { createBrooks } from './world2/v1-brook'; // W112 V1-BROOK
 
 const SIZE = 1600;
@@ -846,7 +847,7 @@ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
     roughness: 1,
   });
   applyWind(mat, { height: 0.55, amp: 0.4, grass: true });
-  if (game.state.worldV !== 2) applyTrodden(mat, { verge: true }); // W111: no blades on the footpaths and desire lines (v1); W146: a taller, seeding verge past them
+  if (game.state.worldV !== 2) applyTrodden(mat, { verge: true, trample: true }); // W111: no blades on the footpaths and desire lines (v1); W146: a taller, seeding verge past them; W148: flattened along fresh tracks
   if (game.state.worldV !== 2) applyWetMeadow(mat); // W116: taller, deeper green blades on the brook's wet meadow (v1)
   const mesh = new THREE.InstancedMesh(blade, mat, count);
   const dummy = new THREE.Object3D();
@@ -884,6 +885,7 @@ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
   mesh.computeBoundingSphere();
   mesh.frustumCulled = false;
   mesh.name = 'grass';
+  if (game.state.worldV !== 2) trampleMeadow(mesh, game); // W148: keep the trample texture fresh while the meadow draws
   return mesh;
 }
 

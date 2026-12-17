@@ -6499,3 +6499,17 @@ S-3465f71	S-3465f71	2026-12-17	WORLD	coord/HANDOFF.md:3776	the shared __tfPlants
 S-fe20d88	S-fe20d88	2026-12-17	WORLD	coord/HANDOFF.md:3777	the quest bar could show the same «420 m by trail»
 S-76794b6	S-76794b6	2026-12-17	WORLD	coord/HANDOFF.md:3777	the kid «Go to the goal» button could say «⭐ 420 m»
 S-435c6ab	S-435c6ab	2026-12-17	WORLD	coord/HANDOFF.md:3777	a short «≈ 3 min on foot / 1 min on the horse» for adults
+S-3c0e7e3	S-3c0e7e3	2026-12-17	WORLD	coord/HANDOFF.md:3780	a sprint-pace variant for adults («≈ 2 min 🏃»)
+S-e5dbe62	S-e5dbe62	2026-12-17	WORLD	coord/HANDOFF.md:3780	the time could tick down on the minimap while the way is on
+S-099e839	S-099e839	2026-12-17	WORLD	coord/HANDOFF.md:3780	night / storm could slow the estimate like the carts' weather factor
+S-e117015	S-e117015	2026-12-17	WORLD	coord/HANDOFF.md:3782	tap the readout to switch cart ↔ goal
+S-fc0d4a8	S-fc0d4a8	2026-12-17	WORLD	coord/HANDOFF.md:3782	a soft pulse on the pill when you arrive
+S-c37cfad	S-c37cfad	2026-12-17	WORLD	coord/HANDOFF.md:3782	kid metres could become «🐾 N steps» for the youngest readers
+S-ba0367a	S-ba0367a	2026-12-17	LIVEOPS	coord/HANDOFF.md:3783	the far hills turn cream from the golden fog at dusk — if the owner finds it bright, lower TWI.duskAtSet (0.55) in twilight-model.ts
+S-e7c773c	S-e7c773c	2026-12-17	LIVEOPS	coord/HANDOFF.md:3783	the game twilight lasts ~0.03 of a day: a slower clock rate around tod 0.75 (blue hour time dilation) would let families notice it
+S-22a86a9	S-22a86a9	2026-12-17	LIVEOPS	coord/HANDOFF.md:3783	fireflies/bats/the first star could be keyed to washK so they appear together
+S-2c190c3	S-2c190c3	2026-12-17	LIVEOPS	coord/HANDOFF.md:3783	the sky panoramas could gain a real «twilight» panorama later and the wash become its blend weight
+S-a10eede	S-a10eede	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3785	owner night look on the iPhone (store shot)
+S-ae1f727	S-ae1f727	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3785	LEAD lamp-light pool could take trade lanterns as candidates
+S-5aacbfa	S-5aacbfa	2026-12-17	WORLD	coord/HANDOFF.md:3787	the habitat tufts (ChatGPT art wired by LEAD, gfx-live.ts) carry the meadow look: one trampleLayer(mesh, game) call in their fill would make the meadow track plain to see
+S-b319346	S-b319346	2026-12-17	WORLD	coord/HANDOFF.md:3787	denser blades near the hero (a ring re-laid as the hero moves, like the W146 verge) would show both the trample and the wind

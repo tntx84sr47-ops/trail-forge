@@ -10,6 +10,8 @@
  * W137: the W134 wood trails too, from their sparse tile field (v1-trail-field.ts), filled in once the woods are built.
  * W146: `applyTrodden(mat, { verge: true })` (the grass blades): just past the trodden strip of a footpath or a wood trail
  * the blades grow taller and go to seed (v1-verge.ts); `vergeAt(x, z)` is the same on the CPU (QA).
+ * W148: `applyTrodden(mat, { trample: true })` (the grass blades): blades lie flattened along fresh tracks of the family,
+ * horses and large animals (the moving trample texture of v1-trample.ts).
  */
 import * as THREE from 'three';
 import { DESIRE } from '@shared/world/desire-lines.ts';
@@ -18,6 +20,7 @@ import { currentPathField } from './v1-paths-field';
 import { desireTexture, desireGrid } from './desire-lines';
 import { TRAIL_GLSL, trailDistance, trailGroundOn, trailUniforms } from './v1-trail-field'; // W137
 import { V1_VERGE, VERGE_GLSL, vergeK, vergeOn } from './v1-verge'; // W146
+import { TRAMPLE_BEND_GLSL, TRAMPLE_GLSL, trampleField, trampleOn } from './v1-trample'; // W148
 
 export const TRODDEN = {
   /** Path field (shader distance, ≈ half-width + 0.35 on the path middle): plants gone below `in`, full height past `out`. */
@@ -32,7 +35,7 @@ export const TRODDEN = {
 } as const;
 
 const off = (): boolean => typeof location !== 'undefined' && /[?&]trodden=0/.test(location.search);
-const stats = { materials: 0, cpuAsks: 0, cpuHidden: 0, verge: 0 };
+const stats = { materials: 0, cpuAsks: 0, cpuHidden: 0, verge: 0, trample: 0 };
 
 const smooth = (a: number, b: number, x: number): number => {
   const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
@@ -70,12 +73,14 @@ export function vergeAt(x: number, z: number): number {
 const done = new WeakSet<THREE.Material>();
 
 /** Shrink each plant instance on trodden ground (install after applyWind / applyCoverFade). */
-export function applyTrodden(mat: THREE.Material, o: { verge?: boolean } = {}): void {
+export function applyTrodden(mat: THREE.Material, o: { verge?: boolean; trample?: boolean } = {}): void {
   if (off() || done.has(mat)) return;
   done.add(mat);
   stats.materials++;
   const verge = !!o.verge && vergeOn(); // W146
   if (verge) stats.verge++;
+  const trample = !!o.trample && trampleOn(); // W148
+  if (trample) stats.trample++;
   const prev = mat.onBeforeCompile;
   const key = mat.customProgramCacheKey();
   mat.onBeforeCompile = function (shader, renderer) {
@@ -86,6 +91,11 @@ export function applyTrodden(mat: THREE.Material, o: { verge?: boolean } = {}): 
     shader.uniforms.uTdWearRect = { value: wear.rect };
     const tr = trailGroundOn(); // W137: the shared trail-field uniforms (filled in when the woods are built)
     if (tr) Object.assign(shader.uniforms, trailUniforms);
+    if (trample) {
+      const f = trampleField();
+      shader.uniforms.uTpTex = { value: f.tex };
+      shader.uniforms.uTpRect = { value: f.rect };
+    }
     if (pf) {
       shader.uniforms.uTdPathTex = { value: pf.tex };
       shader.uniforms.uTdPathRect = { value: pf.rect };
@@ -96,6 +106,7 @@ export function applyTrodden(mat: THREE.Material, o: { verge?: boolean } = {}): 
       ${pf ? '#define TF_TD_PATH 1\n      uniform sampler2D uTdPathTex;\n      uniform vec4 uTdPathRect;' : ''}
       ${tr ? `#define TF_TD_TRAIL 1\n${TRAIL_GLSL}` : ''}
       ${verge ? `#define TF_TD_VERGE 1\n${VERGE_GLSL}\n      varying float vTdV;\n      varying float vTdTip;` : ''}
+      ${trample ? `#define TF_TD_TRAMPLE 1\n${TRAMPLE_GLSL}` : ''}
       float tfTrodden(vec2 p) {
         float w = texture2D(uTdWearTex, (p - uTdWearRect.xy) * uTdWearRect.zw).r * ${DESIRE.cap.toFixed(1)};
         float k = smoothstep(${TRODDEN.wearIn.toFixed(2)}, ${TRODDEN.wearOut.toFixed(2)}, w);
@@ -135,6 +146,9 @@ export function applyTrodden(mat: THREE.Material, o: { verge?: boolean } = {}): 
         vTdV = tfVerge(tdOrg) * (1.0 - tdK);
         transformed.y *= 1.0 + ${V1_VERGE.taller.toFixed(2)} * vTdV; // the verge: taller, unmown grass
         #endif
+        #ifdef TF_TD_TRAMPLE
+        ${TRAMPLE_BEND_GLSL}
+        #endif
       }`;
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${pars}`);
     if (shader.vertexShader.includes('#include <project_vertex>')) shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `${shrink}\n#include <project_vertex>`);
@@ -147,7 +161,7 @@ export function applyTrodden(mat: THREE.Material, o: { verge?: boolean } = {}): 
       diffuseColor.rgb *= mix(vec3(1.0), vec3(${c[0].toFixed(2)}, ${c[1].toFixed(2)}, ${c[2].toFixed(2)}), vTdV * smoothstep(${V1_VERGE.tipFrom.toFixed(2)}, 1.0, vTdTip));`);
     }
   };
-  mat.customProgramCacheKey = () => `${key}:tf-trodden${trailGroundOn() ? ':trail' : ''}${verge ? ':verge' : ''}`;
+  mat.customProgramCacheKey = () => `${key}:tf-trodden${trailGroundOn() ? ':trail' : ''}${verge ? ':verge' : ''}${trample ? ':trample' : ''}`;
   mat.needsUpdate = true;
 }
 
