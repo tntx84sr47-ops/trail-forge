@@ -24,10 +24,79 @@ function drawMinimapTrail(ctx: CanvasRenderingContext2D, g: Game, w: number, ran
   ctx.restore();
 }
 
+/**
+ * MAP-REAL-33: the family's own cart on the disc — a small blue cart with its red pennant where it stands, or, beyond the
+ * minimap range, a 🛒 on the rim with an arrow (like the horse), so «where did we leave the cart?» is one glance.
+ * Hidden when it is right next to you (it would sit under your arrow).
+ */
+export function drawMinimapCart(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {
+  const st = g.state;
+  const c = st.cart;
+  const p = st.player.position;
+  const d = c ? Math.hypot(c.x - p.x, c.z - p.z) : 0;
+  ctx.canvas.dataset.cart = '';
+  if (!c || d < 8) return;
+  const m = minimapEdgeMark(c.x, c.z, p.x, p.z, st.player.yaw, range, w / 2, w / 2, w * 0.31);
+  ctx.save();
+  if (m) {
+    const r = Math.max(7, w * 0.055);
+    ctx.fillStyle = '#2f6f8f';
+    ctx.beginPath();
+    ctx.moveTo(m.x + Math.cos(m.ang) * (r + 5), m.y + Math.sin(m.ang) * (r + 5));
+    ctx.lineTo(m.x + Math.cos(m.ang + 0.7) * r, m.y + Math.sin(m.ang + 0.7) * r);
+    ctx.lineTo(m.x + Math.cos(m.ang - 0.7) * r, m.y + Math.sin(m.ang - 0.7) * r);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,248,225,.95)';
+    ctx.strokeStyle = '#2f6f8f';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = `${Math.round(r * 1.2)}px system-ui`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🛒', m.x, m.y + 1);
+    ctx.canvas.dataset.cart = `edge:${Math.round(m.x)},${Math.round(m.y)}`;
+  } else {
+    // the hud.ts heading-up basis: screen = centre + scale · (−dx·cos + dz·sin, −(dx·sin + dz·cos))
+    const sc = (w * 0.46) / range, cos = Math.cos(st.player.yaw), sin = Math.sin(st.player.yaw);
+    const dx = c.x - p.x, dz = c.z - p.z;
+    const x = w / 2 + sc * (-dx * cos + dz * sin), y = w / 2 - sc * (dx * sin + dz * cos);
+    ctx.fillStyle = 'rgba(255,248,225,.9)';
+    ctx.beginPath();
+    ctx.arc(x, y, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#2f6f8f';
+    ctx.strokeStyle = '#d8a93a';
+    ctx.lineWidth = 1;
+    ctx.fillRect(x - 4, y - 2.5, 8, 5);
+    ctx.strokeRect(x - 4, y - 2.5, 8, 5);
+    ctx.fillStyle = '#1f150a';
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(x + s * 2.5, y + 3.2, 1.3, 0, Math.PI * 2); ctx.fill(); }
+    ctx.strokeStyle = '#3b2a14';
+    ctx.beginPath();
+    ctx.moveTo(x, y - 2.5);
+    ctx.lineTo(x, y - 8);
+    ctx.stroke();
+    ctx.fillStyle = '#d8423a';
+    ctx.beginPath();
+    ctx.moveTo(x, y - 8);
+    ctx.lineTo(x + 4, y - 6.8);
+    ctx.lineTo(x, y - 5.6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.canvas.dataset.cart = `in:${Math.round(x)},${Math.round(y)}`;
+  }
+  ctx.restore();
+}
+
 export function drawMinimapHorse(ctx: CanvasRenderingContext2D, g: Game, w: number, range: number): void {
   drawMinimapTrail(ctx, g, w, range); // W95: under the straw / lair / horse marks
   drawMinimapStraw(ctx, g, w, range); // S-fbcf548: 🎯 straw targets inside the minimap range (under the horse / Adam marks)
   drawMinimapLairs(ctx, g, w, range); // ==== COMBAT ==== MAP-LAIRS-2 known boss lairs inside the minimap range
+  drawMinimapCart(ctx, g, w, range); // MAP-REAL-33: our cart (under the horse mark)
   const st = g.state;
   const h = st.player.mounted ? undefined : st.horses.find((x) => x.tamed && !x.mounted);
   const p = st.player.position;

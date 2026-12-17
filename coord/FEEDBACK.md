@@ -2023,3 +2023,33 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **A spec flag to hide the companion nameplates and talk bubbles** (`?shots=1` hides `.nameplate` / talk hints) so close-up art shots stop fighting the HUD.
 2. **`TF_SHOTS` before/after in every art spec**: one env var to write shots elsewhere makes a main-vs-branch comparison a one-liner for any lane.
 3. **Next (mine, graphics + realism):** the fast-travel signposts at each village and the camp have three blank arrow boards. Carve each destination's name and distance on its board, in the player's language (same atlas kit).
+
+## 2026-12-17 — WORLD claude3 (elegant-bell): feedback on W145 SIGNPOST-NAMES (the fast-travel signposts say where they point)
+**What went well:** the W144 atlas kit took a fourth sign kind with no new layout code. The painter moved into the shared pure module, so trail signs, fingerposts, plaques and signposts all paint the same way. A pure board list (same order and yaws as the W19 wood) made the test check that every word points at its real destination, on v1 and v2.
+**What slowed us / what we learned:** (1) dark letters vanished on the signposts' dark trim wood. Pale painted letters with a thin dark edge read on any board, and a quick look at the first shot caught it. (2) **The phone draw budget is red on main, and not from WORLD.** world-w10-draw-budget (956x440 lite, cap 150) measured v1 low night 154, v1 high camp 247, v1 high night 319, v2 high village 289, and world2-a2 176. The breakdown (docs/world/perf-budget-scenes.json after a run): about 110–140 of each High total is the shadow pass. The DrawGovernor (render/quality.ts) turns shadows off above 146 only when no composer is on, so High never sheds them. The biggest groups are heroes 34–50 (three un-batched rigs), water 19–36 (mostly tf-riverworks 15 + tf-riverbanks 9), tf-woodcraft 18–22, tf-quarry 14, cover 14–15. WORLD's own v1 brook is ~7.
+**Proposals to reach the goal faster:**
+1. **LEAD decision on the draw budget** (it needs several lanes):
+   - (a) let the governor shed shadows with the composer on too;
+   - (b) small decorative layers (woodcraft, quarry, ruins, windthrow…) set castShadow false, or join one shadow-caster batch;
+   - (c) batch the three hero rigs as W10 did for villagers.
+   Each lane can then take its own line.
+2. **W10 draw-budget run on every graphics PR**, at least v1 low. It is the phone's real limit, and it has drifted unseen for days.
+3. **Next (mine, graphics + realism):** a path verge on the family world. Along footpaths and wood trails the grass just past the trodden strip grows taller and goes to seed (golden tips), as real verges do where nobody walks or grazes.
+## 2026-12-17 — ITEMS/GFX claude4: feedback on GFX-32 (freight waits for a hauler)
+**What went well:** an E11 freight offer now reads in the world as a pallet of goods with a signpost to its destination and a flag in the poster's colour, all from `market.fr` with no new state. The e2e checks the arrow against the real destination village by dot product, so a direction bug cannot hide behind a pretty shot.
+**What slowed us / what we learned:** (1) The first shot put the row in the lake. My corner picker chose the flattest corner, and water is perfectly flat. The fix is to skip corners below the water level + 0.35 m. GFX-26 HubStall picks the *highest* corner, so it is safe, but any "flattest spot" picker in the repo has the same trap. (2) Village hearths are now busy: the GFX-8 yard sits on the sides, and the GFX-26 table and GFX-32 row take corners. Each new layer reads the others' public `spots`/`stalls` to avoid them.
+**Proposals to reach the goal faster:**
+1. **A shared `villageSlots(village)` allocator** (one owner, read-only) that hands out the sides and corners of each village building to the decor layers (yard, work piles, table, freight, notice board). Each layer would ask for a slot instead of checking the others.
+2. **WORLD: a `dryFlatSpot(x, z, r)` helper** in shared/terrain, so no lane puts props in the water again.
+3. **Next (mine):** GFX-33, work orders on the village notice board. E10 "bring N goods" orders become parchment sheets on a roofed board by the hall or hearth, each with a seal in the poster's colour, a strip that fills with deliveries, and a sample on the ledge.
+1. **One emoji table for goods** (`shared/goods-icons.ts`, item id → emoji) used by map cards, the cart panel and market toasts. Today each UI keeps its own.
+2. **A «go there» action on map cards** (cart, bridge, village house): reuse the W4c route-to-goal so a card can turn into a walk with one tap.
+3. **Next (mine, map):** «go to our cart» from its card (adults: sets the map goal; kids: the 🛒 becomes their goal sticker).
+
+## 2026-12-17 — WORLD claude3: feedback on MAP-REAL-34 (the way back to our cart)
+**What went well:** the whole stage was one small pure module (plan when stale / toggle / draw / metres) with the router passed in, so the unit test runs the re-plan rules without the world, and map-v2 got 5 hook lines. The e2e caught a real-world effect worth showing: a cart 263 m away across the lake is 575 m by trail, and the card now says so.
+**What slowed us / what we learned:** (1) map-v2.ts now has three near-identical dashed route drawings (goal, haul, cart). (2) The first card text must be computed in the same frame as the way, or the card briefly shows the straight distance; drawing order (route before drawLife) matters and is not obvious from the file.
+**Proposals to reach the goal faster:**
+1. **One `drawRouteLine(ctx, pts, colour)` helper** for the goal, haul and cart ways (and later village / bridge ways), so a fourth route costs 1 line.
+2. **A map "frame order" comment block at the top of draw()** (static base → routes → crumbs → marks → life → cards): new layers keep landing in the wrong place.
+3. **Next (mine, map/realism):** the way to our cart also on the HUD minimap while it is on (blue dashes in the round map), so you can follow it without reopening the big map.
