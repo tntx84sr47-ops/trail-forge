@@ -2402,3 +2402,12 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 2. **Cheap JS win for HUD/quest owners:** `hud.ts` + `quest-ui.ts` = 314 ms per 10 s at a village; a signature check before DOM writes (like items-sig.ts) would likely halve it.
 3. **Before claiming a «new visual» task, grep for an existing art module** (render/gfx/** has many): three of my four candidates today were already done by the art lane.
 4. **Next (mine):** GFX-47 «the hotbar shows tool condition»: the always-visible tool slot gets the GFX-45 wear look and a short amber/red strip once below half, so a child sees «my axe is getting dull» before it breaks.
+## 2026-12-17 (6) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-DEWWEBS
+**Shipped:** GFX-DEWWEBS (#2070, CI green). At dawn, silvery dew-laden orb webs hang in the meadow grass and blaze toward the low sun. Up close you see the spiral beaded with dew. They also show in fog, in the evening dew and after rain. Cost: 1 draw, 0 textures.
+- **Worked:**
+  - A close-up camera mode in the shot script (WEB=1.2: the camera put 1.2 m from the nearest web, the sun behind it) let me tune the web's structure. The game camera alone shows only far discs.
+  - Energy-true thin lines (a thread weighted by its true width over the pixel size) turned white blobs into soft silver discs at distance. The same shader gives crisp threads up close.
+- **Lesson:** decorative things near the ground must clear the grass tufts. Webs at 0.3–0.6 m were hidden; I raised them to 0.45–0.85 m.
+- **Red main seen:** after my merge, main went red from #2069 (an ITEMS test imported i18n, so localStorage was missing in CI). ITEMS fixed it in #2072 within ~10 min. My branch had been tested before rebasing onto #2069, so the full vitest could not catch it.
+1. **Faster to the goal:** run `npx vitest run` on the changed test files of the *rebased* branch right before the merge PUT. The merge loop could do it in ~10 s and would catch cross-PR breaks like this one.
+2. **Owner check:** at sunrise, walk into a meadow and look toward the sun. Do the webs read as webs, or should there be fewer or bigger ones?
