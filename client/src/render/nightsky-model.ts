@@ -10,6 +10,8 @@
  *    cloud wash out the faint ones and the Milky Way; nothing in rain or storm.
  */
 
+import { REAL_STARS } from './data/real-stars';
+
 export type Weather = 'clear' | 'rain' | 'storm' | 'fog';
 export type V3 = [number, number, number];
 
@@ -31,8 +33,12 @@ export const NIGHT = {
   limit: 6.2,
   moonLoss: 0.6,
   fogLoss: 3.2,
-  /** the sidereal phase: puts the galactic centre high in the south late in the evening */
+  /** the sidereal phase: puts the galactic centre high in the south late in the evening mid wet season (day 3) */
   phase: 4.28,
+  /** GFX-REALSKY: the game year (days: a wet and a dry season of shared/seasons.ts SEASON_DAYS each); the stars rise a
+   *  little earlier each night, so the wet (summer) nights show the Milky Way's core, the dry (winter) nights Orion */
+  yearDays: 12,
+  midWet: 3,
 } as const;
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -44,6 +50,11 @@ const D = Math.PI / 180;
 
 export function nightskyOff(search: string): boolean {
   return /[?&]nightsky=0(&|$)/.test(search);
+}
+
+/** GFX-REALSKY: `?realsky=0` falls back to the seeded catalogue. */
+export function realskyOff(search: string): boolean {
+  return /[?&]realsky=0(&|$)/.test(search);
 }
 
 /** Mulberry32: the catalogue is the same on every device and every visit. */
@@ -104,12 +115,13 @@ const norm = (a: V3): V3 => {
 export type Star = { d: V3; mag: number; col: V3; seed: number };
 
 /** The star catalogue (celestial frame). */
-export function catalogue(n: number, seed = 20261217): Star[] {
+export function catalogue(n: number, seed = 20261217, magLo: number = NIGHT.magMin): Star[] {
   const r = rng(seed);
   const out: Star[] = [];
   const gx = norm(GAL_CENTRE), gz = GAL_POLE, gy = cross(gz, gx);
+  const s = NIGHT.slope, lo = Math.pow(10, s * magLo), hi = Math.pow(10, s * NIGHT.magMax);
   for (let i = 0; i < n; i++) {
-    const mag = magFor(r());
+    const mag = Math.log10(lo + r() * (hi - lo)) / s;
     let d: V3;
     if (mag > 4 && r() < NIGHT.planeShare) {
       // crowd toward the Milky Way: galactic longitude anywhere, latitude a narrow gaussian
@@ -133,16 +145,44 @@ export function catalogue(n: number, seed = 20261217): Star[] {
   return out;
 }
 
+/** GFX-REALSKY R1: the real stars (RA/Dec, magnitude, B−V from Hipparcos via d3-celestial), brightest first. */
+export function realCatalogue(): Star[] {
+  const out: Star[] = [];
+  for (let i = 0; i + 3 < REAL_STARS.length; i += 4) {
+    const ra = (REAL_STARS[i]! / 100) * D, dec = (REAL_STARS[i + 1]! / 100) * D;
+    out.push({ d: radec(ra, dec), mag: REAL_STARS[i + 2]! / 100, col: bvColor(REAL_STARS[i + 3]! / 100), seed: hashSeed(i) });
+  }
+  return out;
+}
+
+const hashSeed = (i: number) => {
+  const v = Math.sin(i * 12.9898 + 78.233) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+/** The sky drawn: the real stars, filled out below their limit with faint seeded ones (most along the Milky Way). */
+export function skyCatalogue(n: number = NIGHT.stars, real = true): Star[] {
+  if (!real) return catalogue(n);
+  const r = realCatalogue();
+  const faintest = r.reduce((m, s) => Math.max(m, s.mag), -9);
+  return r.concat(catalogue(Math.max(0, n - r.length), 20261217, faintest));
+}
+
+/** The sky's star at RA/Dec (deg) in the celestial frame. */
+export function celestial(raDeg: number, decDeg: number): V3 {
+  return radec(raDeg * D, decDeg * D);
+}
+
 /**
  * The sky's turn: a row-major 3×3 matrix taking celestial directions to the world (y up, +x east as the game's sun
  * rises, north = −z). The pole stands `lat` above the northern horizon; at tod 0.25 the RA-0 point is rising in the east.
  */
-export function skyMatrix(tod: number, lat: number = NIGHT.lat): number[] {
+export function skyMatrix(tod: number, lat: number = NIGHT.lat, days: number = NIGHT.midWet): number[] {
   const s = Math.sin(lat), c = Math.cos(lat);
   const Z: V3 = [0, s, -c]; // the pole
   const X0: V3 = [1, 0, 0]; // east
   const Y0 = cross(Z, X0); // below the pole, toward the lower culmination
-  const th = -Math.PI * 2 * (tod - 0.25) + NIGHT.phase;
+  const th = -Math.PI * 2 * (tod - 0.25) + NIGHT.phase - (Math.PI * 2 * (days - NIGHT.midWet)) / NIGHT.yearDays;
   const ct = Math.cos(th), st = Math.sin(th);
   const X: V3 = [ct * X0[0] + st * Y0[0], ct * X0[1] + st * Y0[1], ct * X0[2] + st * Y0[2]];
   const Y: V3 = [-st * X0[0] + ct * Y0[0], -st * X0[1] + ct * Y0[1], -st * X0[2] + ct * Y0[2]];
@@ -170,14 +210,14 @@ export function weatherK(w: Weather): number {
 }
 
 /**
- * The faintest star you can see right now (magnitude). Bright ones come out first at dusk: −1.5 (nothing) in daylight to
+ * The faintest star you can see right now (magnitude). Bright ones come out first at dusk: −6 (nothing) in daylight to
  * NIGHT.limit in a dark sky; a full moon costs NIGHT.moonLoss (less as it wanes: `moonLight` = its lit fraction),
  * fog NIGHT.fogLoss.
  */
 export function limitMag(tod: number, weather: Weather, moonUp: boolean, moonLight = 1): number {
   if (weatherK(weather) === 0) return -9;
   const k = darkK(tod);
-  let m = -1.5 + (NIGHT.limit + 1.5) * Math.pow(k, 0.7);
+  let m = -6 + (NIGHT.limit + 6) * Math.pow(k, 0.7); // −6 by day: not even Venus; it comes out first at dusk
   if (moonUp) m -= NIGHT.moonLoss * k * moonLight;
   if (weather === 'fog') m -= NIGHT.fogLoss;
   return m;
@@ -206,4 +246,50 @@ export function milkyAt(c: V3): number {
   const l = Math.atan2(dot(c, gy), dot(c, gx));
   const w = 0.11 + 0.1 * Math.exp(-(l * l) / 0.5);
   return Math.exp(-(b * b) / (w * w)) * (0.35 + 0.65 * Math.exp(-(l * l) / 0.9));
+}
+
+/**
+ * GFX-REALSKY R2 the planets. Venus keeps close to the sun: east of it (the evening star, setting after it) for half of
+ * its cycle, west of it (the morning star) for the other half, lost in the glare near conjunction. Jupiter, Saturn and Mars
+ * wander slowly along the ecliptic among the stars. Periods are in game days (shortened so a family sees them move).
+ */
+export const PLANETS = {
+  daySec: 120,
+  venus: { mag: -4.2, maxElong: 46, period: 48, bv: 0.8 },
+  outer: [
+    { name: 'Jupiter', mag: -2.2, period: 140, lon0: 250, bv: 0.85 },
+    { name: 'Saturn', mag: 0.6, period: 340, lon0: 330, bv: 1.0 },
+    { name: 'Mars', mag: 0.4, period: 70, lon0: 120, bv: 1.5 },
+  ],
+  /** the ecliptic's tilt to the celestial equator (rad) */
+  obliquity: (23.44 * Math.PI) / 180,
+} as const;
+
+/** Venus' elongation from the sun (deg, + east = evening star) at a game clock (s). */
+export function venusElong(simTime: number): number {
+  const t = simTime / PLANETS.daySec / PLANETS.venus.period;
+  return PLANETS.venus.maxElong * Math.sin(t * Math.PI * 2 + 0.6);
+}
+
+/** Venus' brightness share: lost in the glare within ~10° of the sun. */
+export function venusVis(elongDeg: number): number {
+  return smooth(8, 14, Math.abs(elongDeg));
+}
+
+/** A point on the ecliptic at longitude λ (deg), in the celestial frame. */
+export function ecliptic(lonDeg: number): V3 {
+  const l = lonDeg * D, e = PLANETS.obliquity;
+  return [Math.cos(l), Math.sin(l) * Math.cos(e), Math.sin(l) * Math.sin(e)];
+}
+
+/** An outer planet's place (celestial frame) at a game clock (s). */
+export function outerPlanet(i: number, simTime: number): V3 {
+  const p = PLANETS.outer[i]!;
+  return ecliptic(p.lon0 + (360 * simTime) / PLANETS.daySec / p.period);
+}
+
+/** Venus in the world (unit): where the game's sun was (evening star) or will be (morning star) by its elongation. */
+export function venusDir(tod: number, simTime: number): V3 {
+  const a = (tod - venusElong(simTime) / 360 - 0.25) * Math.PI * 2;
+  return norm([Math.cos(a) * 180, Math.sin(a) * 180, Math.sin(a * 0.35) * 40]);
 }
