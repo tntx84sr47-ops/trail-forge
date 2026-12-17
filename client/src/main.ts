@@ -113,6 +113,7 @@ import { createDryAir } from './render/dry-air'; // ==== LIVEOPS ==== GFX-DRY-AI
 import { createMeteors } from './render/meteors'; // ==== LIVEOPS ==== GFX-METEORS
 import { createWaterLife } from './render/waterlife'; // ==== LIVEOPS ==== GFX-WATERLIFE
 import { createSunrays } from './render/sunrays'; // ==== LIVEOPS ==== GFX-SUNRAYS
+import { createStormBolts } from './render/stormbolts'; // ==== LIVEOPS ==== GFX-STORMBOLTS
 import { createFarShowers } from './render/far-showers'; // ==== LIVEOPS ==== GFX-FAR-SHOWERS
 import { createTwilight } from './render/twilight'; // ==== LIVEOPS ==== GFX-TWILIGHT
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
@@ -618,6 +619,7 @@ const farShowers = createFarShowers(scene); // ==== LIVEOPS ==== GFX-FAR-SHOWERS
 const twilight = createTwilight(scene); // ==== LIVEOPS ==== GFX-TWILIGHT: Earth's shadow, Belt of Venus, afterglow (1 draw at dusk/dawn)
 const waterLife = createWaterLife(scene); // ==== LIVEOPS ==== GFX-WATERLIFE: rise rings, a leaping fish, dragonflies by the shore (1 draw while alive)
 const sunrays = createSunrays(scene); // ==== LIVEOPS ==== GFX-SUNRAYS: crepuscular / antisolar rays at low sun, the mirage on hot afternoons (≤2 draws)
+const stormBolts = createStormBolts(scene); // ==== LIVEOPS ==== GFX-STORMBOLTS: the forked channel for each lightning strike (1 draw while lit)
 setHorseCoatSource(() => game.state); // ==== WORLD ==== WQ3 H1a: horses look like their identity
 const crocRipples = new CrocRipples(); scene.add(crocRipples.group); (window as unknown as { __tfCrocRipples?: unknown }).__tfCrocRipples = crocRipples.stats; // ==== WORLD ==== croc dives
 const stableView = new StableView(); scene.add(stableView.group); (window as unknown as { __tfStables?: unknown }).__tfStables = stableView.stats; // ==== WORLD ==== WQ3 H1b
@@ -1595,6 +1597,7 @@ function frame(now: number) {
     { const wt = wire.toastFor(ev); if (wt) hud.toast(wt.key, wt.args); }
     bossRender.handle(ev, game.state);
     strips.handle(ev, game.state.player.position);
+    stormBolts.handle(ev, game.state, (x, z) => game.heightAt(x, z)); // ==== LIVEOPS ==== GFX-STORMBOLTS
     if (ev.type === 'fx' && ev.name === 'lightning') {
       weather.strike();
       ambience.thunder(Math.hypot(ev.x - game.state.player.position.x, ev.z - game.state.player.position.z));
