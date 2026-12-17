@@ -125,6 +125,7 @@ import { createFarLights } from './render/farlights'; // ==== LIVEOPS ==== GFX-F
 import { createFarSmoke } from './render/farsmoke'; // ==== LIVEOPS ==== GFX-FARSMOKE
 import { createGlitter } from './render/glitter'; // ==== LIVEOPS ==== GFX-GLITTER
 import { createDewWebs } from './render/dewwebs'; // ==== LIVEOPS ==== GFX-DEWWEBS
+import { createDewGrass } from './render/dewgrass'; // ==== LIVEOPS ==== GFX-DEWGRASS
 import { createFarShowers } from './render/far-showers'; // ==== LIVEOPS ==== GFX-FAR-SHOWERS
 import { createTwilight } from './render/twilight'; // ==== LIVEOPS ==== GFX-TWILIGHT
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
@@ -649,6 +650,7 @@ const starfinder = createStarfinder(scene); // ==== LIVEOPS ==== GFX-STARFINDER:
 const nightclouds = createNightclouds(scene); // ==== LIVEOPS ==== GFX-NIGHTCLOUDS: moonlit / silhouette clouds at night, passing over the moon (1 draw at night)
 const glitter = createGlitter(scene); // ==== LIVEOPS ==== GFX-GLITTER: the sun road / moon road on open water (Cox–Munk glints, 1 draw)
 const dewWebs = createDewWebs(scene); // ==== LIVEOPS ==== GFX-DEWWEBS: dew-covered orb webs in the grass at dawn (1 draw)
+const dewGrass = createDewGrass(scene); // ==== LIVEOPS ==== GFX-DEWGRASS: dew sheen on the meadow at dawn + the walkers' dark dew trail (1 draw)
 setHorseCoatSource(() => game.state); // ==== WORLD ==== WQ3 H1a: horses look like their identity
 const crocRipples = new CrocRipples(); scene.add(crocRipples.group); (window as unknown as { __tfCrocRipples?: unknown }).__tfCrocRipples = crocRipples.stats; // ==== WORLD ==== croc dives
 const stableView = new StableView(); scene.add(stableView.group); (window as unknown as { __tfStables?: unknown }).__tfStables = stableView.stats; // ==== WORLD ==== WQ3 H1b
@@ -2179,6 +2181,7 @@ function frame(now: number) {
     moon.update(game.state); // ==== LIVEOPS ==== GFX-MOON
     glitter.update(game.state); // ==== LIVEOPS ==== GFX-GLITTER
     dewWebs.update(game.state, camRig.camera.position, now); // ==== LIVEOPS ==== GFX-DEWWEBS
+    dewGrass.update(game.state, camRig.camera, scene, now); // ==== LIVEOPS ==== GFX-DEWGRASS
     nightclouds.update(game.state, camRig.camera, moon.stats.illum); // ==== LIVEOPS ==== GFX-NIGHTCLOUDS (after moon.update: dims its disc)
     starfinder.update(game.state, camRig.camera, renderer.domElement, game.heightAt); // ==== LIVEOPS ==== GFX-STARFINDER
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
