@@ -43,7 +43,7 @@ async function tapCartCard(page: Page, cdp: any): Promise<string> {
   return '';
 }
 
-test('MAP-REAL-33: our cart on the v2 map and the minimap rim', async () => {
+test('MAP-REAL-33/34: our cart on the v2 map, its way by trail, and the minimap rim', async () => {
   test.setTimeout(300_000);
   const { browser, page, cdp } = await launch({ width: 956, height: 440 }, '?world=2&bgfast=1');
   await placeCart(page, 260, -40); // beyond the minimap range
@@ -54,8 +54,19 @@ test('MAP-REAL-33: our cart on the v2 map and the minimap rim', async () => {
   await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.ourCart === '1', null, { timeout: 20_000, polling: 250 });
   const text = await tapCartCard(page, cdp);
   console.log('MAP-REAL-33 v2 card', text);
-  expect(text).toMatch(/^Our cart · 🪵 40 🪨 12 · \d+ m . · parked$/);
+  // MAP-REAL-34: the tap also draws the way back to the cart along trails; the card gives the walk «by trail»
+  expect(text).toMatch(/^Our cart · 🪵 40 🪨 12 · \d+ m by trail . · parked$/);
+  const way = await page.waitForFunction(() => { const w = document.getElementById('mapV2Canvas')!.dataset.cartWay ?? '0,0'; return +w.split(',')[0]! >= 2 ? w : ''; }, null, { timeout: 10_000, polling: 200 }).then((h) => h.jsonValue() as Promise<string>);
+  console.log('MAP-REAL-34 way', way);
+  const [, metres] = way.split(',').map(Number);
+  const straight = Number(/ (\d+) m by trail/.exec(text)![1]);
+  expect(metres!).toBeGreaterThanOrEqual(260); // the cart is ~263 m away; the way is never shorter
+  expect(Math.abs(straight - metres!)).toBeLessThanOrEqual(15); // the card shows the way's metres (re-planned within 15 m)
   await page.screenshot({ path: 'docs/shots/world-map-real-our-cart-card-956x440.png' });
+  // a second tap hides the way
+  const cp = await page.evaluate(() => { const c = document.getElementById('mapV2Canvas')!; const r = c.getBoundingClientRect(); const s = r.width / parseFloat(c.style.width); const o = (window as any).__tfOurCart; return { x: r.left + o.px * s, y: r.top + o.py * s }; });
+  await tap(cdp, cp);
+  await page.waitForFunction(() => document.getElementById('mapV2Canvas')!.dataset.cartWay === '0,0', null, { timeout: 5_000, polling: 200 });
   await browser.close();
 });
 

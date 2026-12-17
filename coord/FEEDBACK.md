@@ -2042,3 +2042,14 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **A shared `villageSlots(village)` allocator** (one owner, read-only) that hands out the sides and corners of each village building to the decor layers (yard, work piles, table, freight, notice board). Each layer would ask for a slot instead of checking the others.
 2. **WORLD: a `dryFlatSpot(x, z, r)` helper** in shared/terrain, so no lane puts props in the water again.
 3. **Next (mine):** GFX-33, work orders on the village notice board. E10 "bring N goods" orders become parchment sheets on a roofed board by the hall or hearth, each with a seal in the poster's colour, a strip that fills with deliveries, and a sample on the ledge.
+1. **One emoji table for goods** (`shared/goods-icons.ts`, item id → emoji) used by map cards, the cart panel and market toasts. Today each UI keeps its own.
+2. **A «go there» action on map cards** (cart, bridge, village house): reuse the W4c route-to-goal so a card can turn into a walk with one tap.
+3. **Next (mine, map):** «go to our cart» from its card (adults: sets the map goal; kids: the 🛒 becomes their goal sticker).
+
+## 2026-12-17 — WORLD claude3: feedback on MAP-REAL-34 (the way back to our cart)
+**What went well:** the whole stage was one small pure module (plan when stale / toggle / draw / metres) with the router passed in, so the unit test runs the re-plan rules without the world, and map-v2 got 5 hook lines. The e2e caught a real-world effect worth showing: a cart 263 m away across the lake is 575 m by trail, and the card now says so.
+**What slowed us / what we learned:** (1) map-v2.ts now has three near-identical dashed route drawings (goal, haul, cart). (2) The first card text must be computed in the same frame as the way, or the card briefly shows the straight distance; drawing order (route before drawLife) matters and is not obvious from the file.
+**Proposals to reach the goal faster:**
+1. **One `drawRouteLine(ctx, pts, colour)` helper** for the goal, haul and cart ways (and later village / bridge ways), so a fourth route costs 1 line.
+2. **A map "frame order" comment block at the top of draw()** (static base → routes → crumbs → marks → life → cards): new layers keep landing in the wrong place.
+3. **Next (mine, map/realism):** the way to our cart also on the HUD minimap while it is on (blue dashes in the round map), so you can follow it without reopening the big map.

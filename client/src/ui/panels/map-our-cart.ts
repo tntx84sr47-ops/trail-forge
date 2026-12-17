@@ -90,13 +90,82 @@ export function ourCartAtTap(px: number, py: number): boolean {
   return ourCartStats.drawn > 0 && Math.hypot(ourCartStats.px - px, ourCartStats.py - py) <= ourCartStats.r;
 }
 
-/** «Our cart · 🪵 40 · 120 m ↗ · parked» / «Наша телега · … · запряжена». */
-export function ourCartText(cart: OurCart, from: { x: number; z: number }, ru: boolean): string {
+/** «Our cart · 🪵 40 · 120 m ↗ · parked» / «Наша телега · … · запряжена».
+ *  MAP-REAL-34: with `byTrail` (metres of the drawn way) the distance is the walk: «310 m by trail ↗». */
+export function ourCartText(cart: OurCart, from: { x: number; z: number }, ru: boolean, byTrail?: number): string {
   const load = ourCargoText(cart.cargo);
   const d = Math.hypot(cart.x - from.x, cart.z - from.z);
-  const way = d >= 3 ? ` · ${Math.round(d)} ${ru ? 'м' : 'm'} ${mapArrow(cart.x - from.x, cart.z - from.z)}` : '';
+  const m = byTrail !== undefined && byTrail >= d ? byTrail : d;
+  const trail = byTrail !== undefined ? (ru ? ' по тропе' : ' by trail') : '';
+  const way = d >= 3 ? ` · ${Math.round(m)} ${ru ? 'м' : 'm'}${trail} ${mapArrow(cart.x - from.x, cart.z - from.z)}` : '';
   const state = cart.hitchedHorseId ? (ru ? 'запряжена' : 'hitched') : ru ? 'стоит' : 'parked';
   return `${ru ? 'Наша телега' : 'Our cart'}${load ? ` · ${load}` : ` · ${ru ? 'пустая' : 'empty'}`}${way} · ${state}`;
 }
 
+/* ==== MAP-REAL-34 «the way back to our cart» ====
+ * An adult's tap on our cart on the v2 map turns its way on: a dashed blue line from you to the cart along trails and
+ * over bridges (the W4c trailRoute, passed in as `route` so this file stays free of the world code). The way is
+ * re-planned when you walked 15 m or the cart moved 3 m; a second tap (or closing the map) turns it off. */
+type P = { x: number; z: number };
+export interface CartWay { on: boolean; pts: P[] | null; m: number; px: number; pz: number; cx: number; cz: number }
+export const cartWay: CartWay = { on: false, pts: null, m: 0, px: 0, pz: 0, cx: 0, cz: 0 };
+
+/** Length of a polyline in metres. */
+export function wayMetres(pts: readonly P[] | null | undefined): number {
+  let m = 0;
+  if (pts) for (let i = 1; i < pts.length; i++) m += Math.hypot(pts[i]!.x - pts[i - 1]!.x, pts[i]!.z - pts[i - 1]!.z);
+  return m;
+}
+
+/** Keep the way to the cart current: plans it when on and stale, drops it when off or there is no cart.
+ *  Returns true when it was (re)planned this call. */
+export function updateCartWay(way: CartWay, me: P, cart: P | null | undefined, route: (a: P, b: P) => P[] | null): boolean {
+  if (!way.on || !cart) {
+    way.pts = null;
+    way.m = 0;
+    if (!cart) way.on = false;
+    return false;
+  }
+  const stale = !way.pts || Math.hypot(me.x - way.px, me.z - way.pz) > 15 || Math.hypot(cart.x - way.cx, cart.z - way.cz) > 3;
+  if (!stale) return false;
+  const pts = route({ x: me.x, z: me.z }, { x: cart.x, z: cart.z }) ?? [{ x: me.x, z: me.z }, { x: cart.x, z: cart.z }];
+  way.pts = pts;
+  way.m = wayMetres(pts);
+  way.px = me.x;
+  way.pz = me.z;
+  way.cx = cart.x;
+  way.cz = cart.z;
+  return true;
+}
+
+/** The tap on our cart: first tap shows the way, the next one hides it. */
+export function toggleCartWay(way: CartWay): boolean {
+  way.on = !way.on;
+  if (!way.on) {
+    way.pts = null;
+    way.m = 0;
+  }
+  return way.on;
+}
+
+/** Draw the way: a pale wide dash under a blue one (the family's colour), like the goal route but blue. */
+export function drawCartWay(ctx: CanvasRenderingContext2D, pts: readonly P[] | null, X: (x: number) => number, Z: (z: number) => number): number {
+  if (!pts || pts.length < 2) return 0;
+  ctx.save();
+  ctx.setLineDash([7, 5]);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  pts.forEach((q, i) => (i ? ctx.lineTo(X(q.x), Z(q.z)) : ctx.moveTo(X(q.x), Z(q.z))));
+  ctx.strokeStyle = 'rgba(235,244,255,0.9)';
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.strokeStyle = '#2f6fd0';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.restore();
+  return pts.length;
+}
+
 if (typeof window !== 'undefined') (window as unknown as { __tfOurCart?: unknown }).__tfOurCart = ourCartStats;
+if (typeof window !== 'undefined') (window as unknown as { __tfCartWay?: unknown }).__tfCartWay = cartWay;
