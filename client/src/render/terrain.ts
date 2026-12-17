@@ -846,7 +846,7 @@ export function createGrass(game: Game, count: number): THREE.InstancedMesh {
     roughness: 1,
   });
   applyWind(mat, { height: 0.55, amp: 0.4, grass: true });
-  if (game.state.worldV !== 2) applyTrodden(mat); // W111: no blades on the footpaths and desire lines (v1)
+  if (game.state.worldV !== 2) applyTrodden(mat, { verge: true }); // W111: no blades on the footpaths and desire lines (v1); W146: a taller, seeding verge past them
   if (game.state.worldV !== 2) applyWetMeadow(mat); // W116: taller, deeper green blades on the brook's wet meadow (v1)
   const mesh = new THREE.InstancedMesh(blade, mat, count);
   const dummy = new THREE.Object3D();
