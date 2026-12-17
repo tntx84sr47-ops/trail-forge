@@ -1,0 +1,66 @@
+/**
+ * GFX-48 (ITEMS/GFX) «weather on what you wear». The ground soaks in rain (render/wetness-model.ts) and the horse gets a wet
+ * coat, but the hero's worn gear stayed dry and clean in a storm and after a muddy walk. Pure model (no three): how wet the
+ * outfit is and how muddy the boots are, stepped once a frame from the weather and the hero's own movement.
+ *  - wet: rain / storm soak the outfit in ~40 s; it dries in ~5 min after the rain (cloth holds water longer than the
+ *    ground). Fog only dampens. Swimming soaks everything at once; wading soaks the boots and trousers (`low`).
+ *  - mud: walking on foot over wet ground puts mud on the boots (~1 min of walking on soaked ground = fully muddy),
+ *    half as much on the trousers. It dries and flakes off slowly (~10 min) on dry ground and washes off in water in ~3 s.
+ *    Riding keeps the boots clean.
+ * The tint (gear-wear.ts → held-look applyCondition) reads `look(slot)`: { wet, mud } in 0..1.
+ */
+import { rainWetTarget, wetApproach } from '../render/wetness-model.ts';
+
+export type WeatherInput = {
+  weather: string;
+  /** Metres moved this step on foot (0 when riding). */
+  walked: number;
+  inWater: boolean;
+  swimming: boolean;
+};
+
+const SOAK_S = 40;
+const DRY_S = 300;
+const MUD_PER_M = 1 / 80; // ~80 m of walking on soaked ground (about a minute) = fully muddy
+const MUD_DRY_S = 600;
+const WASH_S = 3;
+const clamp = (v: number) => Math.max(0, Math.min(1, v));
+
+export class GearWeather {
+  /** Outfit wetness (head, chest, hands, bag). */
+  wet = 0;
+  /** Boots and trousers wetness (wading counts too). */
+  low = 0;
+  /** Mud on the boots (trousers get half). */
+  mud = 0;
+  /** The ground's own wetness, the same curve the terrain uses. */
+  ground = 0;
+
+  step(dt: number, i: WeatherInput): void {
+    if (!(dt > 0)) return;
+    const d = Math.min(dt, 1);
+    const target = Math.min(1, rainWetTarget(i.weather) * (i.weather === 'fog' ? 0.6 : 1.1));
+    this.ground = wetApproach(this.ground, rainWetTarget(i.weather), d);
+    const toward = (v: number, t: number) => (t > v ? Math.min(t, v + d / SOAK_S) : Math.max(t, v - d / DRY_S));
+    this.wet = i.swimming ? 1 : toward(this.wet, target);
+    this.low = i.swimming || i.inWater ? 1 : toward(this.low, Math.max(target, 0));
+    if (i.inWater || i.swimming) this.mud = Math.max(0, this.mud - d / WASH_S);
+    else {
+      const add = i.walked * MUD_PER_M * clamp((this.ground - 0.25) / 0.6);
+      this.mud = clamp(this.mud + add - (this.ground < 0.25 ? d / MUD_DRY_S : 0));
+    }
+  }
+
+  /** The weather look of one worn slot. */
+  look(slot: string): { wet: number; mud: number } {
+    if (slot === 'feet') return { wet: this.low, mud: this.mud };
+    if (slot === 'legs') return { wet: this.low, mud: this.mud * 0.5 };
+    return { wet: this.wet, mud: 0 };
+  }
+
+  /** Quantised (5 steps each) so materials are re-tinted only when the look really changes. */
+  key(slot: string): string {
+    const l = this.look(slot);
+    return `${Math.round(l.wet * 4)}${Math.round(l.mud * 4)}`;
+  }
+}

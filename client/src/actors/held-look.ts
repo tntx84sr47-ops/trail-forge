@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
-import { DUST, heldCondition, lookKey, RUST, tintHex, toolLook, type ToolLook } from './held-look-model.ts';
+import { DUST, heldCondition, lookKey, MUD, RUST, tintHex, toolLook, type ToolLook } from './held-look-model.ts';
 
 type Base = { color: number; rough: number; metal: number; metalPart: boolean };
 
@@ -75,11 +75,17 @@ export function applyCondition(obj: THREE.Object3D, look: ToolLook): number {
       mat.metalness = base.metal * (1 - look.rust * 0.6);
       mat.emissive.setHex(look.glow);
       mat.emissiveIntensity = look.glowI;
+      if (look.wet) mat.roughness = Math.max(0.12, mat.roughness - look.wet * 0.3); // GFX-48 wet metal shines
       if (firstMetal < 0) firstMetal = mat.color.getHex();
     } else {
       const faded = tintHex(base.color, [1, 1, 1], DUST, look.fade);
-      mat.color.setHex(tintHex(faded, [1, 1, 1], 0x2a1c12, look.grime));
-      mat.roughness = Math.min(1, base.rough + look.fade * 0.3);
+      const grimy = tintHex(faded, [1, 1, 1], 0x2a1c12, look.grime);
+      // GFX-48: mud (wet brown, toward the hem) and soaked cloth / leather: darker and glossier
+      const muddy = look.mud ? tintHex(grimy, [1, 1, 1], MUD, look.mud * 0.7) : grimy;
+      const w = look.wet ?? 0;
+      mat.color.setHex(w ? tintHex(muddy, [1 - w * 0.38, 1 - w * 0.36, 1 - w * 0.32], muddy, 0) : muddy);
+      const rough = Math.min(1, base.rough + look.fade * 0.3);
+      mat.roughness = w ? Math.max(0.3, rough - w * 0.4) : rough;
     }
   });
   return firstMetal;
