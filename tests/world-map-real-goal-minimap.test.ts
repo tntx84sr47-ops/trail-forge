@@ -1,6 +1,6 @@
 /** WORLD MAP-REAL-36 — the quest goal's trail route on the HUD minimap: progress along a way, re-plan rules, ink. */
 import { describe, expect, it } from 'vitest';
-import { CART_INK, drawMinimapWay, GOAL_INK, GOAL_NEAR, OFF_WAY, updateGoalWay, wayProgress, type GoalWay } from '../client/src/ui/panels/map-way.ts';
+import { CART_INK, drawMinimapWay, goalLabel, GOAL_INK, GOAL_NEAR, OFF_WAY, updateGoalWay, wayProgress, type GoalWay } from '../client/src/ui/panels/map-way.ts';
 
 const L = [{ x: 0, z: 0 }, { x: 0, z: 100 }, { x: 50, z: 100 }];
 
@@ -37,5 +37,17 @@ describe('MAP-REAL-36 goal route on the minimap', () => {
     expect(drawMinimapWay(ctx as unknown as CanvasRenderingContext2D, sp, 200, GOAL_INK)).toBe(2);
     expect(drawMinimapWay(ctx as unknown as CanvasRenderingContext2D, sp, 200)).toBe(2);
     expect(strokes).toEqual([GOAL_INK.under, GOAL_INK.over, CART_INK.under, CART_INK.over]);
+  });
+  it('MAP-REAL-37: the big map goal label gives the metres still ahead by trail (toddler: icon + word)', () => {
+    expect(goalLabel('📜', false, 418)).toBe('📜 Goal · 420 m');
+    expect(goalLabel('📜', true, 1234)).toBe('📜 Цель · 1230 м');
+    expect(goalLabel('⭐', false, 12)).toBe('⭐ Goal'); // nearly there
+    expect(goalLabel('⭐', false, undefined)).toBe('⭐ Goal'); // no route (v1 map)
+    expect(goalLabel('⭐', true, 500, true)).toBe('⭐ Цель'); // toddler
+  });
+  it('MAP-REAL-37: the plan records how long it took (the big map shows it)', () => {
+    const way: GoalWay = { pts: null, gx: 0, gz: 0, px: 0, pz: 0 };
+    updateGoalWay(way, { x: 0, z: 0 }, { x: 100, z: 0 }, (a, b) => [a, b]);
+    expect(way.ms).toBeGreaterThanOrEqual(0);
   });
 });

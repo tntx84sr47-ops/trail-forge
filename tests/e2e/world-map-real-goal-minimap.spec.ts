@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test';
-import { launch } from './helpers/touch';
+import { launch, tap } from './helpers/touch';
 
 /**
  * WORLD MAP-REAL-36: the quest goal's trail route (the big map's gold dashes, W4c) is drawn on the HUD minimap too,
  * so the family can follow it without opening the big map. It is planned once and kept while you follow it;
  * it is re-planned only when you leave it.
  */
-test('MAP-REAL-36: the goal route on the minimap', async () => {
+test('MAP-REAL-36/37: the goal route on the minimap, the same line on the big map with metres by trail', async () => {
   test.setTimeout(240_000);
-  const { browser, page } = await launch({ width: 956, height: 440 }, '?world=2&bgfast=1');
+  const { browser, page, cdp } = await launch({ width: 956, height: 440 }, '?world=2&bgfast=1');
   await page.waitForFunction(() => !!(window as any).__tf?.goCamp, null, { timeout: 90_000 });
   await page.evaluate(() => {
     document.getElementById('tutSkip')?.click();
@@ -42,5 +42,17 @@ test('MAP-REAL-36: the goal route on the minimap', async () => {
     return w.pts !== before && !!w.pts;
   });
   expect(replanned).toBe(true);
+  // MAP-REAL-37: the big map draws the same planned line and its goal label says how far by trail
+  const ob = (await page.locator('#mapV2Open').boundingBox())!;
+  await tap(cdp, { x: ob.x + ob.width / 2, y: ob.y + ob.height / 2 });
+  await page.waitForFunction(() => !(document.getElementById('mapV2') as HTMLElement).hidden && !!document.getElementById('mapV2Canvas')!.dataset.goalLabel, null, { timeout: 15_000, polling: 200 });
+  const same = await page.evaluate(() => {
+    const c = document.getElementById('mapV2Canvas')!.dataset;
+    return { route: +(c.route ?? 0), pts: (window as any).__tfGoalWay.pts.length, label: c.goalLabel };
+  });
+  console.log('MAP-REAL-37 big map', JSON.stringify(same));
+  expect(same.route).toBe(same.pts);
+  expect(same.label).toMatch(/^\S+ Goal · \d+0 m$/);
+  await page.screenshot({ path: 'docs/shots/world-map-real-goal-label-956x440.png' });
   await browser.close();
 });
