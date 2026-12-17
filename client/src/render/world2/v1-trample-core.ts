@@ -25,9 +25,20 @@ export const V1_TRAMPLE = {
   cellM: 2,
   /** bends are re-written at most this often (s) */
   tickS: 0.1,
+  /** W148: the meadow-grass trample texture round the hero: n x n cells of cellM, re-centred when the hero is recentreM off */
+  field: { n: 96, cellM: 0.25, recentreM: 4 },
+  /** W148: how far a flattened meadow blade leans (its tip moves this × its height along the lean) */
+  meadowLean: 0.9,
 } as const;
 
-export interface Footfall { x: number; z: number; t: number; hx: number; hz: number }
+/** W148: footprint width of the walkers that trample (× radius); kinds not listed (rabbits, foxes, birds …) do not. */
+export const TRAMPLE_WALKERS: Readonly<Record<string, number>> = {
+  hero: 1, adam: 0.8, jacqueline: 0.9, horse: 1.5, elk: 1.4, moose: 1.4, bison: 1.5, cow: 1.4, bear: 1.3, deer: 1.1, boar: 1.1, wolf: 1,
+};
+/** The widest footprint (for grid searches). */
+export const TRAMPLE_MAX_W = Math.max(...Object.values(TRAMPLE_WALKERS));
+
+export interface Footfall { x: number; z: number; t: number; hx: number; hz: number; /** W148: footprint width (× radius), 1 if absent */ w?: number }
 export interface Bend { k: number; dx: number; dz: number }
 
 /** Smooth 0..1 between a and b. */
@@ -53,13 +64,13 @@ export class TrampleMemory {
   private last = new Map<string, { x: number; z: number }>();
 
   /** Feed a walker's position at time t (s); records a footfall each `stepM` moved. Returns true if one was added. */
-  walk(id: string, x: number, z: number, t: number): boolean {
+  walk(id: string, x: number, z: number, t: number, w = 1): boolean {
     const l = this.last.get(id);
     if (!l) { this.last.set(id, { x, z }); return false; }
     const d = Math.hypot(x - l.x, z - l.z);
     if (d > V1_TRAMPLE.jumpM) { this.last.set(id, { x, z }); return false; }
     if (d < V1_TRAMPLE.stepM) return false;
-    this.add({ x, z, t, hx: (x - l.x) / d, hz: (z - l.z) / d });
+    this.add({ x, z, t, hx: (x - l.x) / d, hz: (z - l.z) / d, ...(w !== 1 ? { w } : {}) });
     this.last.set(id, { x, z });
     return true;
   }
@@ -80,25 +91,64 @@ export class TrampleMemory {
   clear(): void { this.pts.length = 0; this.last.clear(); }
 }
 
+/** The lean of a plant at offset (ox, oz) from footfall p: along the walk on the track, out of it beside it (unit vector). */
+function leanDir(p: Footfall, ox: number, oz: number, r: number): [number, number] {
+  const side = ox * -p.hz + oz * p.hx; // signed distance left of the walk line
+  const f = Math.min(1, Math.abs(side) / r), sg = Math.sign(side);
+  const lx = p.hx * (1 - f) - p.hz * sg * f;
+  const lz = p.hz * (1 - f) + p.hx * sg * f;
+  const n = Math.hypot(lx, lz) || 1;
+  return [lx / n, lz / n];
+}
+
 /** The bend of a plant at (x, z) from these footfalls at time now: the strongest one wins; direction out of the track. */
 export function bendAt(pts: readonly Footfall[], x: number, z: number, now: number): Bend {
   let best = 0, bx = 0, bz = 0;
   for (const p of pts) {
+    const w = p.w ?? 1, r = V1_TRAMPLE.radius * w;
     const ox = x - p.x, oz = z - p.z;
     const d = Math.hypot(ox, oz);
-    if (d >= V1_TRAMPLE.radius) continue;
-    const k = trampleDistK(d) * trampleAgeK(now - p.t);
+    if (d >= r) continue;
+    const k = trampleDistK(d / w) * trampleAgeK(now - p.t);
     if (k <= best) continue;
     best = k;
-    // sideways offset from the walk line pushes the plant out of the track; along the walk, it falls forward
-    const side = ox * -p.hz + oz * p.hx; // signed distance left of the walk line
-    const f = Math.min(1, Math.abs(side) / V1_TRAMPLE.radius), sg = Math.sign(side);
-    const lx = p.hx * (1 - f) - p.hz * sg * f;
-    const lz = p.hz * (1 - f) + p.hx * sg * f;
-    const n = Math.hypot(lx, lz) || 1;
-    bx = lx / n; bz = lz / n;
+    [bx, bz] = leanDir(p, ox, oz, r);
   }
   return { k: best, dx: bx, dz: bz };
+}
+
+/**
+ * W148: paint the footfalls into an n x n RGBA texture whose cell (i, j) centre is (x0 + (i + .5) cellM, z0 + (j + .5) cellM):
+ * R = bend 0..255, G/B = lean direction x/z mapped from -1..1 to 0..255. The strongest bend wins per cell. Returns cells set.
+ */
+export function splatTrample(pts: readonly Footfall[], now: number, x0: number, z0: number, n: number, cellM: number, out: Uint8Array): number {
+  out.fill(0);
+  for (let o = 0; o < n * n * 4; o += 4) { out[o + 1] = 128; out[o + 2] = 128; } // no lean where nothing is bent
+  let set = 0;
+  for (const p of pts) {
+    const age = trampleAgeK(now - p.t);
+    if (age <= 0) continue;
+    const w = p.w ?? 1, r = V1_TRAMPLE.radius * w;
+    const i0 = Math.max(0, Math.floor((p.x - r - x0) / cellM)), i1 = Math.min(n - 1, Math.floor((p.x + r - x0) / cellM));
+    const j0 = Math.max(0, Math.floor((p.z - r - z0) / cellM)), j1 = Math.min(n - 1, Math.floor((p.z + r - z0) / cellM));
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        const ox = x0 + (i + 0.5) * cellM - p.x, oz = z0 + (j + 0.5) * cellM - p.z;
+        const d = Math.hypot(ox, oz);
+        if (d >= r) continue;
+        const k = Math.round(255 * trampleDistK(d / w) * age);
+        const o = (j * n + i) * 4;
+        if (k <= out[o]) continue;
+        if (!out[o]) set++;
+        const [lx, lz] = leanDir(p, ox, oz, r);
+        out[o] = k;
+        out[o + 1] = Math.round((lx * 0.5 + 0.5) * 255);
+        out[o + 2] = Math.round((lz * 0.5 + 0.5) * 255);
+        out[o + 3] = 255;
+      }
+    }
+  }
+  return set;
 }
 
 /** A grid of instance indices by position, for finding the plants near a footfall. */
@@ -118,13 +168,13 @@ export class PlantGrid {
   static key(cx: number, cz: number): number { return (cx + 32768) * 65536 + (cz + 32768); }
   /** Add to `out` every instance within `radius` of any of these footfalls. */
   near(pts: readonly Footfall[], out: Set<number>): void {
-    const r = V1_TRAMPLE.radius, cm = V1_TRAMPLE.cellM;
+    const r = V1_TRAMPLE.radius * TRAMPLE_MAX_W, cm = V1_TRAMPLE.cellM;
     for (const p of pts) {
       for (let cx = Math.floor((p.x - r) / cm); cx <= Math.floor((p.x + r) / cm); cx++) {
         for (let cz = Math.floor((p.z - r) / cm); cz <= Math.floor((p.z + r) / cm); cz++) {
           const c = this.cells.get(PlantGrid.key(cx, cz));
           if (!c) continue;
-          for (const i of c) if (Math.hypot(this.xs[i] - p.x, this.zs[i] - p.z) < r) out.add(i);
+          for (const i of c) if (Math.hypot(this.xs[i] - p.x, this.zs[i] - p.z) < V1_TRAMPLE.radius * (p.w ?? 1)) out.add(i);
         }
       }
     }
