@@ -1,11 +1,11 @@
 /** WORLD MAP-REAL-33 — our cart on the map: load icons, card text (RU/EN), drawing and tap target. */
 import { describe, expect, it } from 'vitest';
-import { cartWay, drawCartWay, drawOurCart, ourCargoText, ourCartAtTap, ourCartStats, ourCartText, toggleCartWay, updateCartWay, wayMetres, type CartWay, type OurCart } from '../client/src/ui/panels/map-our-cart.ts';
+import { cartWay, drawCartWay, drawOurCart, ourCargoText, ourCartAtTap, ourCartStats, ourCartText, toggleCartWay, updateCartWay, wayMetres, minimapWayPts, drawMinimapWay, WAY_ARRIVED, type CartWay, type OurCart } from '../client/src/ui/panels/map-our-cart.ts';
 
 function fakeCtx() {
   const texts: string[] = [];
   const ctx: Record<string, unknown> = { texts, fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: '', textBaseline: '' };
-  for (const m of ['save', 'restore', 'beginPath', 'moveTo', 'lineTo', 'closePath', 'arc', 'ellipse', 'stroke', 'fill', 'translate', 'rotate', 'rect', 'roundRect', 'setLineDash']) ctx[m] = () => {};
+  for (const m of ['save', 'restore', 'beginPath', 'moveTo', 'lineTo', 'closePath', 'arc', 'ellipse', 'stroke', 'fill', 'translate', 'rotate', 'rect', 'roundRect', 'setLineDash', 'clip']) ctx[m] = () => {};
   ctx.fillText = (t: string) => texts.push(t);
   return ctx as unknown as CanvasRenderingContext2D & { texts: string[] };
 }
@@ -68,5 +68,28 @@ describe('MAP-REAL-33 our cart on the map', () => {
     expect(drawCartWay(fakeCtx(), [{ x: 0, z: 0 }, { x: 1, z: 1 }], (x) => x, (z) => z)).toBe(2);
     expect(drawCartWay(fakeCtx(), null, (x) => x, (z) => z)).toBe(0);
     expect(cartWay.on).toBe(false); // the shared one starts off
+  });
+
+  it('MAP-REAL-35: the way stays on until you reach the cart, then turns itself off', () => {
+    const way: CartWay = { on: true, pts: null, m: 0, px: 0, pz: 0, cx: 0, cz: 0 };
+    const route = (a: { x: number; z: number }, b: { x: number; z: number }) => [a, b];
+    expect(updateCartWay(way, { x: 0, z: 0 }, { x: 100, z: 0 }, route)).toBe(true);
+    expect(updateCartWay(way, { x: 100 - WAY_ARRIVED - 1, z: 0 }, { x: 100, z: 0 }, route)).toBe(true); // still on, walked on
+    expect(way.on).toBe(true);
+    expect(updateCartWay(way, { x: 100 - WAY_ARRIVED + 1, z: 0 }, { x: 100, z: 0 }, route)).toBe(false);
+    expect(way.on).toBe(false);
+    expect(way.pts).toBeNull();
+  });
+  it('MAP-REAL-35: minimap frame is heading-up (ahead = up) and the drawing counts points inside the disc', () => {
+    // yaw 0 in the hud basis: a point 50 m at +z is straight up; +x is to the left on screen
+    const sp = minimapWayPts([{ x: 0, z: 0 }, { x: 0, z: 50 }, { x: 50, z: 0 }, { x: 0, z: 500 }], 0, 0, 0, 100, 200);
+    expect(sp[0]).toEqual({ x: 100, y: 100 });
+    expect(sp[1]!.x).toBeCloseTo(100);
+    expect(sp[1]!.y).toBeCloseTo(100 - 46);
+    expect(sp[2]!.x).toBeCloseTo(100 - 46);
+    expect(sp[2]!.y).toBeCloseTo(100);
+    expect(drawMinimapWay(fakeCtx(), sp, 200)).toBe(3); // the 500 m point is off the disc
+    expect(minimapWayPts(null, 0, 0, 0, 100, 200)).toEqual([]);
+    expect(drawMinimapWay(fakeCtx(), [], 200)).toBe(0);
   });
 });

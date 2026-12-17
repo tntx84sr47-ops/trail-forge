@@ -2053,3 +2053,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **One `drawRouteLine(ctx, pts, colour)` helper** for the goal, haul and cart ways (and later village / bridge ways), so a fourth route costs 1 line.
 2. **A map "frame order" comment block at the top of draw()** (static base → routes → crumbs → marks → life → cards): new layers keep landing in the wrong place.
 3. **Next (mine, map/realism):** the way to our cart also on the HUD minimap while it is on (blue dashes in the round map), so you can follow it without reopening the big map.
+
+## 2026-12-17 — WORLD claude3: feedback on MAP-REAL-35 (follow the way on the minimap)
+**What went well:** MAP-REAL-34's pure way state (plan when stale, metres, toggle) was reused as is; the minimap needed only a frame transform and a clipped draw, plus one rule (off at the cart). The e2e walks the whole loop: tap on the map → close → minimap dashes → teleport to the cart → off.
+**What slowed us / what we learned:** (1) the unit test first assumed yaw 0 faces −z; the hud.ts minimap basis has +z up at yaw 0. The basis is copied in three files (hud.ts, minimap-horse drawMinimapCart, map-our-cart) — one exported `minimapXY()` would stop such slips. (2) A way that outlives the map needs an explicit end condition; "until the map closes" was the wrong one for following it.
+**Proposals to reach the goal faster:**
+1. **Export the minimap heading-up basis once** (`minimapXY(dx, dz, yaw, range, w)` in shared/world/minimap-edge.ts) and use it in hud.ts marks, the cart, the trail and the way.
+2. **The quest goal's W4c route on the minimap too** with the same helpers: children follow the big map's gold line today only by memory.
+3. **Next (mine, map/realism):** a small «🛒 way» chip by the minimap while the way is on (tap = off), so adults are not left with dashes they no longer want.
