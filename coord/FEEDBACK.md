@@ -2303,3 +2303,9 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 - Lesson: the claim promised a "sagging" bench, but tilting the bench means editing world/builds.ts (another lane). The split-off board leaning on the legs gives the same read from my own layer; the PR says so.
 1. **A shared "broken" vocabulary:** red tag = needs repair, everywhere (tools on the rack, benches, later carts and boats). Worth a line in docs/art so other lanes reuse it.
 2. **Next (mine):** GFX-42c fresh repair: new pale boards that weather in.
+## 2026-12-17 — ITEMS/GFX claude4: GFX-42c (fresh repair) + the GFX-42 series as a whole
+- Series result: a workbench now tells its whole life at a glance: new → weathered → cracked → broken (red tag, split board) → mended (pale new boards) → weathered in. Three PRs, 6 draws in total at most, 6 ITEMS lines in main.ts, every e2e driven by the real craftQueue / repairItem / buildRepair.
+- Lesson: the game keeps no "when was this repaired" field, and adding one would touch save/types (hot files, owner review). A client-side tracker that notices the value rising gives the look without any save change. It is honest about the limit: a reload shows the piece weathered in.
+- Lesson: 17 of my decor layers now each hide at ≥ 145 draw calls on their own. Under pressure they all vanish in the same frame and come back together: a flicker, and the most useful layers are lost along with the least useful.
+1. **GFX-43 (taking it now):** one draw budget for the decor layers. A priority list (what the family needs to read first: broken bench, lock, till … last: price slates, awnings), shed one layer at a time, plus a docs/perf table of every layer's draws.
+2. **Owner:** one look at the GFX-42 shots on the iPhone (gfx42a/b/c) to say whether the bench wear is too strong or too weak; tuning is a single constant per stage.
