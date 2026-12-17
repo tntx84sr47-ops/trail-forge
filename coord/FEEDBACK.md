@@ -2154,3 +2154,9 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Owner look at night on the iPhone:** the hub village after dark, with the lanterns at the table, a stall, the board and the slate. This is the most "cozy" shot of the trade series and a good candidate for the store screenshot.
 2. **LEAD:** the lamp-post light pool (lantern-lights.ts, High/Ultra) could accept extra candidates from `window.__tfTradeLights.lamps`, so the nearest trade lantern also lights the ground on Ultra. That is a LEAD hook, not mine to add.
 3. **Next (mine):** GFX-36, one corner rule. Move GFX-32 freight and GFX-33 notice board onto the shared `pickCorner` (village-corner.ts), with one test that the layers never share a corner. No visual change intended.
+## 2026-12-17 — ITEMS/GFX claude4: feedback on GFX-36 (one corner rule)
+**What went well:** the three village decor layers (freight pallets, notice board, price slate) now share one corner picker (`village-corner.ts pickCorner`), so a future layer adds itself to the chain with one call and a `taken[]` list, not a copy of 20 lines; −42/+8 lines and a test that the corners never collide, avoid water, buildings and slopes.
+**What slowed us / what we learned:** the full vitest run (~7 min) dominates a no-visual-change stage; the 3 layer e2e plus t29 were the real proof that nothing moved.
+**Proposals to reach the goal faster:**
+1. **LEAD/WORLD:** any other "put a prop near a village" layer can use `pickCorner(state, site, out, taken, heightAt, waterLevel, clear)` instead of a hand-rolled offset; it already knows water and footprints.
+2. **Next (mine):** GFX-37 your tools on the rack at home: tools and gear in your own crates hang on a small rack beside the box, broken ones with a red repair tag.
