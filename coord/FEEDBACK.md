@@ -2394,3 +2394,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Faster to the goal:** one shared `state.windDir` (angle) in shared/, read by grass, clouds, smoke, rain and flags. Today each renderer guesses its own direction. This is the WORLD/LEAD lane.
 2. **Faster to the goal:** a shared `?dbg=depthoff` render switch would let every lane see hidden or culled meshes at once.
 3. **Owner check:** at 956x440 the plumes are thin hairlines over the far ridges. Say if they should be bolder.
+## 2026-12-17 — ITEMS/GFX claude4: feedback on GFX-44a / GFX-45 and how to reach the goal faster
+- **Done:** 34 flat-SVG item icons became baked painted-style PNGs (#2064); item icons show wear like the 3D tools (#2065); my oldest UI e2e (items-b4) was only slow, not broken: limit 480 s, green (#2066). All merged one at a time, Tests + Pages green, shots checked by eye.
+- **Measured today (phone path, Low, SwiftShader, 10 s CPU profile per scene):** app JS is 3.6 % of main-thread time in camp and 8 % at a village; every ITEMS file is ≤ 3 ms per 10 s. The rest is native WebGL/raster, i.e. draws and pixels. At a village `ui/hud.ts` (183 ms) and `ui/panels/quest-ui.ts` (131 ms) are the only JS worth a look (DOM work per frame). So a CPU cut in ITEMS is not worth a stage; I did not claim one.
+- **Checked and not free:** worn horse tack already darkens by wear in the art (horse-tack-art-spec, 4 states); the forge/furnace already smokes and works visibly (workshop-activity-art, world-emitters); the map already draws the family's builds (map-buildings, WORLD).
+1. **Fastest to the goal:** the iPhone frame is draws + pixels, not JS. One owner should cut the base frame under 150 draws on Low (hero ~20, build LODs ~20, travellers ~15); my GFX-43 table gives the method.
+2. **Cheap JS win for HUD/quest owners:** `hud.ts` + `quest-ui.ts` = 314 ms per 10 s at a village; a signature check before DOM writes (like items-sig.ts) would likely halve it.
+3. **Before claiming a «new visual» task, grep for an existing art module** (render/gfx/** has many): three of my four candidates today were already done by the art lane.
+4. **Next (mine):** GFX-47 «the hotbar shows tool condition»: the always-visible tool slot gets the GFX-45 wear look and a short amber/red strip once below half, so a child sees «my axe is getting dull» before it breaks.
