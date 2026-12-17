@@ -115,6 +115,7 @@ import { createWaterLife } from './render/waterlife'; // ==== LIVEOPS ==== GFX-W
 import { createSunrays } from './render/sunrays'; // ==== LIVEOPS ==== GFX-SUNRAYS
 import { createStormBolts } from './render/stormbolts'; // ==== LIVEOPS ==== GFX-STORMBOLTS
 import { createRainwater } from './render/rainwater'; // ==== LIVEOPS ==== GFX-RAINWATER
+import { createHalos } from './render/halos'; // ==== LIVEOPS ==== GFX-HALOS
 import { createFarShowers } from './render/far-showers'; // ==== LIVEOPS ==== GFX-FAR-SHOWERS
 import { createTwilight } from './render/twilight'; // ==== LIVEOPS ==== GFX-TWILIGHT
 import { surfaceAt, stepInterval } from '@shared/audio-plan.ts';
@@ -624,6 +625,7 @@ const waterLife = createWaterLife(scene); // ==== LIVEOPS ==== GFX-WATERLIFE: ri
 const sunrays = createSunrays(scene); // ==== LIVEOPS ==== GFX-SUNRAYS: crepuscular / antisolar rays at low sun, the mirage on hot afternoons (≤2 draws)
 const stormBolts = createStormBolts(scene); // ==== LIVEOPS ==== GFX-STORMBOLTS: the forked channel for each lightning strike (1 draw while lit)
 const rainwater = createRainwater(scene); // ==== LIVEOPS ==== GFX-RAINWATER: raindrop rings on water, ground splashes, storm spray (≤2 draws while it rains)
+const halos = createHalos(scene); // ==== LIVEOPS ==== GFX-HALOS: 22° halo, sun dogs, the moon's corona on thin-cloud days/nights (1 draw)
 setHorseCoatSource(() => game.state); // ==== WORLD ==== WQ3 H1a: horses look like their identity
 const crocRipples = new CrocRipples(); scene.add(crocRipples.group); (window as unknown as { __tfCrocRipples?: unknown }).__tfCrocRipples = crocRipples.stats; // ==== WORLD ==== croc dives
 const stableView = new StableView(); scene.add(stableView.group); (window as unknown as { __tfStables?: unknown }).__tfStables = stableView.stats; // ==== WORLD ==== WQ3 H1b
@@ -2136,6 +2138,7 @@ function frame(now: number) {
     waterLife.update(now, camRig.camera, game.state); // ==== LIVEOPS ==== GFX-WATERLIFE
     sunrays.update(now, camRig.camera, (x, z) => game.heightAt(x, z), game.state); // ==== LIVEOPS ==== GFX-SUNRAYS
     rainwater.update(now, camRig.camera, (x, z) => game.heightAt(x, z), game.state); // ==== LIVEOPS ==== GFX-RAINWATER
+    halos.update(game.state, character.root.position); // ==== LIVEOPS ==== GFX-HALOS
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
       shadowsOn: renderer.shadowMap.enabled,
