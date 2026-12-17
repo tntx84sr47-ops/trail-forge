@@ -89,14 +89,14 @@ describe('LIVEOPS GFX-NIGHTSKY', () => {
     expect(twinkleAmp(0.05)).toBeGreaterThan(twinkleAmp(0.9) * 4);
   });
 
-  it('?nightsky=0, budget and wiring: 2 draws, 0 lights, fewer stars on Low, 3 marked hooks', () => {
+  it('?nightsky=0, budget and wiring: 3 draws (stars, Milky Way, GFX-REALSKY planets), 0 lights, fewer stars on Low, 3 marked hooks', () => {
     expect(nightskyOff('?nightsky=0')).toBe(true);
     expect(nightskyOff('?a=1&nightsky=0')).toBe(true);
     expect(nightskyOff('?nightsky=1')).toBe(false);
     expect(NIGHT.starsLow * 3).toBeLessThanOrEqual(NIGHT.stars);
     const src = read('render/nightsky.ts');
     expect(src).not.toMatch(/new THREE\.\w*Light\(/);
-    expect((src.match(/new THREE\.(Mesh|Points|InstancedMesh)\(/g) ?? []).length).toBe(2);
+    expect((src.match(/new THREE\.(Mesh|Points|InstancedMesh)\(/g) ?? []).length).toBe(3);
     expect(src).not.toMatch(/\b(half|input|output|filter|sample)\b\s*=/);
     expect(src).toContain("st.quality === 'low'");
     const hooks = read('main.ts').split('\n').filter((l) => /GFX-NIGHTSKY/.test(l));
