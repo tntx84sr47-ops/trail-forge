@@ -511,6 +511,7 @@ S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soo
 S-24d5ce9	ASK	6	owner-ask	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	owner: stand by every clothes crate or a wardrobe flag		player owner recent		coord/HANDOFF.md:3802
 S-2cf3883	P2	6	work	ITEMS	open		1	2026-12-17	2026-12-17	WORLD	the toddler can pick a seed stalk (no item, just a wave)		player family recent		coord/HANDOFF.md:3756
 S-316bfe1	P2	6	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	kids: a 🛒 button on the child map like «To my horse»		player family recent		coord/HANDOFF.md:3764
+S-319e371	P2	6	work	WORLD	open		1	2026-12-17	2026-12-17	LIVEOPS	dim the painted sky_night.jpg stars now that real ones exist (sky.ts owner)		player owner recent		coord/HANDOFF.md:3812
 S-4abe73d	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the kids' «Go to the goal» button could follow exactly this line		player family recent		coord/HANDOFF.md:3771
 S-4d5e472	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	toddler: big glowing footprints instead of dashes		player family recent		coord/HANDOFF.md:3771
 S-517c7bc	P2	6	work	AUDIO	open		1	2026-12-17	2026-12-17	LIVEOPS	thunder could be delayed by distance/343 m/s now that the bolt sits 150–320 m out (0.4–0.9 s: a lesson for the 9-year-old: count the seconds) — audio lane		player family recent		coord/HANDOFF.md:3800
@@ -518,11 +519,15 @@ S-59bef6a	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	feed LIVEOPS habita
 S-5dc752e	P2	6	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	«hitch here» hint when you reach the cart with your horse		player ux recent		coord/HANDOFF.md:3764
 S-76794b6	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the kid «Go to the goal» button could say «⭐ 420 m»		player family recent		coord/HANDOFF.md:3777
 S-8caef2f	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the verge flattens for a day where the family steps off the path		player family recent		coord/HANDOFF.md:3756
+S-9a86c26	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	a real temperate season for the family world (spring flowers, summer straw, autumn), one shared rule other lanes can read		player family recent		coord/HANDOFF.md:3815
 S-9e9ebcf	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	LIVEOPS	the dragonfly is tiny from the default camera: if the owner wants it seen, scale WL.flySize to 0.5 or let it come to the player when they stand still on the shore		player owner recent		coord/HANDOFF.md:3792
 S-aa2a55e	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	a perf check on a real iPhone at high (12k blades)		player phone recent		coord/HANDOFF.md:3804
 S-ba0367a	P2	6	work	ART	open		1	2026-12-17	2026-12-17	LIVEOPS	the far hills turn cream from the golden fog at dusk — if the owner finds it bright, lower TWI.duskAtSet (0.55) in twilight-model.ts		player owner recent		coord/HANDOFF.md:3783
 S-c37cfad	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	kid metres could become «🐾 N steps» for the youngest readers		player family recent		coord/HANDOFF.md:3782
+S-c8ddef1	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	Jacqueline picking a daisy (a family moment)		player family recent		coord/HANDOFF.md:3815
+S-cb26684	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	LIVEOPS	real constellations from BSC5 (Big Dipper, Orion) for a kids star-finder in the journal		player family recent		coord/HANDOFF.md:3812
 S-cda3048	P2	6	work	AUDIO	open		1	2026-12-17	2026-12-17	LIVEOPS	a sound of the leap splash (realistic, from a CC0 recording) would make W2 noticed — the owner's rule allows new realistic sounds		player owner recent		coord/HANDOFF.md:3792
+S-d64614f	P2	6	work	WORLD	open		1	2026-12-17	2026-12-17	LIVEOPS	a rare full parhelic circle as a family "sky event" in the journal		player family recent		coord/HANDOFF.md:3810
 S-e117015	P2	6	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	tap the readout to switch cart ↔ goal		player phone recent		coord/HANDOFF.md:3782
 S-ec13aa0	P2	6	work	WORLD	open		1	2026-12-17	2026-12-17	LIVEOPS	a «look at the sky» family quest (sunset rays, the Belt of Venus, a shooting star, a fish rise) would turn these LIVEOPS sky layers into something the 9-year-old hunts for		player family recent		coord/HANDOFF.md:3796
 S-0c23cdc	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	the paw clusters could match the species (hoof slots for deer / boar)		player x3 recent		coord/HANDOFF.md:3593 coord/HANDOFF.md:3594 coord/HANDOFF.md:3595
@@ -539,11 +544,11 @@ S-29ad5c5	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	far impostors read 
 S-2a07ece	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a visitor and child greet the player's family at the plaque		player family recent		coord/HANDOFF.md:3723
 S-2fb316e	P2	6	work	ITEMS	open		3	2026-12-16	2026-12-16	ITEMS/GFX	4 GFX-27 the hub rack: gear for sale (claimed next)	7e941e82e GFX-27: the hub rack: gear for sale (#1965)	player x3 recent		coord/HANDOFF.md:3724 coord/HANDOFF.md:3725 coord/HANDOFF.md:3726
 S-30a311f	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	horses' eyes shine blue-green when you call them at night		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
-S-3722b21	P2	6	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «milk/cheese at the shieling» as a family daily		player family recent		coord/HANDOFF.md:3608
-S-3c59b75	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	bats swoop through the moth cloud at dusk		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
-S-3dcae21	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the kid can sit on the log too (an Action "sit" on the glade's seat)		player family recent		coord/HANDOFF.md:3706
-S-4044737	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a «?» tap could set a waypoint to that wood |		player phone recent		coord/HANDOFF.md:3679
-S-43c4ed5	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the atlas could drop to 256 wide on low-end phones (half the memory, same shapes)		player phone recent		coord/HANDOFF.md:3739
+S-3722b21	P3	6	work	ITEMS	open		1	2026-12-16	2026-12-16	LIVEOPS	ITEMS: «milk/cheese at the shieling» as a family daily		player family recent		coord/HANDOFF.md:3608
+S-3c59b75	P3	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	bats swoop through the moth cloud at dusk		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
+S-3dcae21	P3	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the kid can sit on the log too (an Action "sit" on the glade's seat)		player family recent		coord/HANDOFF.md:3706
+S-4044737	P3	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a «?» tap could set a waypoint to that wood |		player phone recent		coord/HANDOFF.md:3679
+S-43c4ed5	P3	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the atlas could drop to 256 wide on low-end phones (half the memory, same shapes)		player phone recent		coord/HANDOFF.md:3739
 S-47b6391	P3	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a tiny trade journal per village (arrived / late) for the 9-year-old		player family recent		coord/HANDOFF.md:3719
 S-4d089e5	P3	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the child hides behind the trunk when the player comes close (peek-a-boo for the toddler)		player family recent		coord/HANDOFF.md:3724
 S-55607e0	P3	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	kids could find a carved spiral on one stone of each circle		player family recent		coord/HANDOFF.md:3625
@@ -1712,14 +1717,20 @@ S-2d30fae	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the pill could blin
 S-3465f71	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the shared __tfPlants listing from the W146 feedback		player recent		coord/HANDOFF.md:3776
 S-3c0e7e3	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	a sprint-pace variant for adults («≈ 2 min 🏃»)		player recent		coord/HANDOFF.md:3780
 S-435c6ab	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	a short «≈ 3 min on foot / 1 min on the horse» for adults		player recent		coord/HANDOFF.md:3777
+S-487a064	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	LIVEOPS	moon phases so new-moon nights are darkest and the Milky Way brightest		player recent		coord/HANDOFF.md:3812
 S-4b369cf	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	a faint flattened-grass decal for long tracks		player recent		coord/HANDOFF.md:3776
+S-5101d6e	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	LIVEOPS	a light-pillar above the sun at sunrise in cold weather		player recent		coord/HANDOFF.md:3810
 S-5aacbfa	P3	4	work	ART	open		1	2026-12-17	2026-12-17	WORLD	the habitat tufts (ChatGPT art wired by LEAD, gfx-live.ts) carry the meadow look: one trampleLayer(mesh, game) call in their fill would make the meadow track plain to see		player recent		coord/HANDOFF.md:3787
+S-5b623ba	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	LIVEOPS	the planets (Venus as the evening star near sunset)		player recent		coord/HANDOFF.md:3812
 S-6076a28	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the habitat tufts on the same per-cell ring pattern		player recent		coord/HANDOFF.md:3804
 S-64566f8	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	other village prop layers can chain pickCorner		player recent		coord/HANDOFF.md:3788
+S-6c62a3e	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	LIVEOPS	a circumzenithal arc above a low sun on the same days		player recent		coord/HANDOFF.md:3810
 S-76a323a	P3	4	work	COMBAT	open		1	2026-12-17	2026-12-17	WORLD	horses and mobs trample too (a walker list hook)		player recent		coord/HANDOFF.md:3776
+S-7de9a9a	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	LIVEOPS	a long-exposure "star trails" photo mode		player recent		coord/HANDOFF.md:3812
 S-7ffa7aa	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the big map's own goal route could use the same off-the-line rule (it still re-plans every 15 m while open)		player recent		coord/HANDOFF.md:3771
 S-8316452	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	LIVEOPS	the mirage could swallow the feet of far herds and trees — WORLD could lift the band over far fauna (it already hides them by depth)		player recent		coord/HANDOFF.md:3796
 S-90d3927	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	seed heads glow at sunset (rim tint)		player recent		coord/HANDOFF.md:3756
+S-9127e17	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	bees and butterflies over the flower drifts (they exist as ambient life elsewhere?)		player recent		coord/HANDOFF.md:3815
 S-99aac66	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the same blue way on the HUD minimap while it is on		player recent		coord/HANDOFF.md:3764
 S-9dbf9ab	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	a shared villageSlots() allocator for village decor layers		player recent		coord/HANDOFF.md:3762
 S-a6ce4d7	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	LIVEOPS	the game only strikes on mapId 'florida' (create-game.ts) — if other maps get storms, the bolts follow automatically		player recent		coord/HANDOFF.md:3800
@@ -1727,6 +1738,7 @@ S-ae1f727	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	LEAD lamp-light
 S-b319346	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	denser blades near the hero (a ring re-laid as the hero moves, like the W146 verge) would show both the trample and the wind		player recent		coord/HANDOFF.md:3787
 S-b5ffbcc	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	the way for village houses / bridges from their cards		player recent		coord/HANDOFF.md:3764
 S-c19833a	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	a tiny gold «N m» by the minimap for readers		player recent		coord/HANDOFF.md:3771
+S-c42b3b3	P3	4	work	ART	open		1	2026-12-17	2026-12-17	WORLD	the far meadow taking the same colour patches through a shader noise, so the ring edge matches		player recent		coord/HANDOFF.md:3815
 S-c87ee21	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the same follow-the-dashes for the quest goal on the minimap (today only on the big map)		player recent		coord/HANDOFF.md:3767
 S-ca3e15f	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	LIVEOPS	raindrop rings on water in rain (the same ring shader, many small ones) would be a cheap GFX-RAIN add-on		player recent		coord/HANDOFF.md:3792
 S-cc2e7fe	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	LIVEOPS	R2 could darken a few cm around each crown on dry dust (first drops on the steppe)		player recent		coord/HANDOFF.md:3805
@@ -1734,6 +1746,7 @@ S-d16b63a	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	colour variation pe
 S-e23f0c4	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	a second, sparser ring of taller wild grass and meadow flowers (ox-eye daisy, clover) mixed in by region		player recent		coord/HANDOFF.md:3804
 S-e4ede77	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	LEAD a goods-vs-tool mesh split in tool-shaped-ids.ts		player recent		coord/HANDOFF.md:3797
 S-e5dbe62	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the time could tick down on the minimap while the way is on		player recent		coord/HANDOFF.md:3780
+S-e6a99cf	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	LIVEOPS	the moon halo stronger on winter nights		player recent		coord/HANDOFF.md:3810
 S-e7c773c	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	LIVEOPS	the game twilight lasts ~0.03 of a day: a slower clock rate around tod 0.75 (blue hour time dilation) would let families notice it		player recent		coord/HANDOFF.md:3783
 S-ed5a745	P3	4	work	COMBAT	open		1	2026-12-17	2026-12-17	LIVEOPS	splashes on roofs and on the player's hat/shoulders would sell the rain close up (a hook on actors — COMBAT/Grok lane)		player recent		coord/HANDOFF.md:3805
 S-f3bc2f8	P3	4	work	LEAD	open		1	2026-12-17	2026-12-17	WORLD	verge flowers by season (cow parsley in spring, knapweed in summer)		player recent		coord/HANDOFF.md:3756
@@ -4172,6 +4185,7 @@ S-b22e81b	ASK	1	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Grok/Cursor	owner s
 S-bf79e9b	P3	1	work	LEAD	open		1	2026-12-03	2026-12-03	patch	lead dispatch kitlab, test 956x440 and integrate visuals with existing W1 footprints		process phone		coord/HANDOFF.md:69
 S-e47a14d	P3	1	work	WORLD	open		1	2026-12-03	2026-12-03	ChatGPT	direct-render vertical slice first, measure real phone, coordinate terrain with T-26. T-20/T-25 ZIP already in replies/chatgpt		process phone		coord/HANDOFF.md:44
 S-1b5189c	P3	0	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	__tf.as(pid) QA helper for two-sided e2e		process recent		coord/HANDOFF.md:3769
+S-91f2185	ASK	0	owner-ask	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	owner look on the iPhone		player phone owner terse recent		coord/HANDOFF.md:3808
 S-866d754	P3	0	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	2 an A/B shot helper in helpers/look.ts		process recent		coord/HANDOFF.md:3717
 S-c10f1e7	P3	0	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	1 a probe spec helper (bbox dump + N camera angles) in tests/e2e/helpers		process recent		coord/HANDOFF.md:3709
 S-c82016e	P3	0	work	LEAD	open		1	2026-12-16	2026-12-16	ITEMS/GFX	3 a grown-village e2e fixture (WORLD)		process recent		coord/HANDOFF.md:3717
@@ -4498,6 +4512,7 @@ S-bd8c6ff	P3	-1	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	accessible star/
 S-c4e41cc	P3	-1	work	ART	open		1	2026-12-03	2026-12-03	Claude	ChatGPT sends the dramaturgy as a diff to docs/story/ and RU/EN text fixes as a patch to data/story/*.json		process		coord/HANDOFF.md:19
 S-d15eb95	P3	-1	work	LEAD	open		1	2026-12-03	2026-12-03	ChatGPT	run both tsc/Vitest and labs, leave opt-in until QA		process		coord/HANDOFF.md:67
 S-d1a0820	P3	-1	work	ITEMS	open		1	?	?	?	Shader compile smoke test across quality tiers		process		coord/visual-01-production.md:23
+S-6caa3f5	ASK	-2	owner-ask	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	owner look at hardware size		player owner terse recent		coord/HANDOFF.md:3813
 S-debc1a6	ASK	-2	owner-ask	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	owner look at the slate		player owner terse recent		coord/HANDOFF.md:3774
 S-4fbf45f	P3	-2	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	visitors sometimes bring a child figure		player family terse recent		coord/HANDOFF.md:3701
 S-5d3f0d7	P3	-2	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	map-label budget owner (FEEDBACK)		player owner terse recent		coord/HANDOFF.md:3700
@@ -4596,6 +4611,7 @@ S-6c1ea81	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor says
 S-7c67f33	P3	-3	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	playtest aim on the phone		player phone terse		coord/HANDOFF.md:27
 S-b7bcd11	ASK	-3	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor listens		player owner terse		coord/HANDOFF.md:36
 S-39b40b7	P3	-4	work	ART	open		1	2026-12-17	2026-12-17	ITEMS/GFX	art lane carved dummy		player terse recent		coord/HANDOFF.md:3802
+S-6b40525	P3	-4	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	LEAD toast "build another crate"		player terse recent		coord/HANDOFF.md:3808
 S-05efadd	P3	-4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a shared villages/names.ts		player terse recent		coord/HANDOFF.md:3675
 S-2d19346	P3	-4	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	rain sends them home early		player terse recent		coord/HANDOFF.md:3724
 S-2f67b82	P3	-4	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	H3 peat hags (mine, next)		player terse recent		coord/HANDOFF.md:3674
@@ -4934,6 +4950,7 @@ S-a3b0b5d	P3	-7	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	map before every 
 S-ebd9b6e	P3	-7	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	map test)		process terse x2 recent		coord/HANDOFF.md:2510 coord/HANDOFF.md:2511
 S-150fdeb	P3	-7	work	LEAD	open		1	2026-12-04	2026-12-04	COMBAT	measure on the phone		process phone terse		coord/HANDOFF.md:168
 S-c07e5e9	P3	-7	work	LEAD	open		1	2026-12-03	2026-12-03	Grok	add a kid-profile gather e2e		process family terse		coord/HANDOFF.md:111
+S-91f68c0	P3	-8	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	shared e2e park helpers		process terse recent		coord/HANDOFF.md:3813
 S-cc3dbd6	P3	-8	work	WORLD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	WORLD dryFlatSpot() helper		process terse recent		coord/HANDOFF.md:3762
 S-fd74556	P3	-8	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	`?nostory=1` test flag (see FEEDBACK)		process terse recent		coord/HANDOFF.md:3538
 S-992fbfd	P3	-8	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	local regen can disagree with CI		process terse recent		coord/HANDOFF.md:3121
