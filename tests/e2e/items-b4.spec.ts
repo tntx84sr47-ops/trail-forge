@@ -28,7 +28,7 @@ async function inViewport(page: Page, sel: string) {
 }
 
 test('ITEMS-B4: craft → wear → break → repair in the UI (same uid + grade); compare; odds & level; frames; RU/EN', async () => {
-  test.setTimeout(240_000);
+  test.setTimeout(480_000); // ~5.5 min on SwiftShader (craft, wear out, repair, compare, odds, frames RU+EN): 240 s timed out on main
   const { browser, page, cdp } = await launch(VP);
   await page.evaluate(() => {
     document.getElementById('tutSkip')?.click();
