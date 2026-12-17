@@ -81,6 +81,7 @@ export function createFogSky(scene: THREE.Scene): FogSky {
   let moonMat: THREE.ShaderMaterial | null | undefined;
   const pale = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1), grey = new THREE.Color();
   let sky: THREE.Object3D | null | undefined;
+  let nightClouds: THREE.Object3D | null | undefined;
 
   return {
     stats,
@@ -131,6 +132,9 @@ export function createFogSky(scene: THREE.Scene): FogSky {
         pale.copy(U.uCol.value).lerp(WHITE, 0.8);
         dm.color.lerp(pale, FS2.discPale * fog);
       }
+      // GFX-NIGHTCLOUDS' shell lies beyond the veil and showed through it faintly at night: in fog there is no cloud deck to see
+      if (nightClouds === undefined) nightClouds = sc.getObjectByName('nightclouds') ?? null;
+      if (nightClouds && fog > FS2.discFog) nightClouds.visible = false;
       if (moonMat === undefined) moonMat = ((sc.getObjectByName('moon') as THREE.Mesh | undefined)?.material as THREE.ShaderMaterial | undefined) ?? null;
       const fade = moonMat?.uniforms?.uFade as { value: number } | undefined;
       if (fade) fade.value *= 1 - FS2.nightDim * fog;
