@@ -17,7 +17,7 @@ import { getLocale } from '../../i18n/index.ts';
 import { v1TrailSigns } from './v1-woodland.ts';
 import { armText, v1Fingerposts } from './v1-fingerposts.ts'; // W136
 import { v1Glades } from './v1-giant-glade.ts'; // W141
-import { rowStretch, signRows, type SignRows } from './v1-sign-rows.ts'; // W144
+import { paintSignAtlas, rowStretch, signRows } from './v1-sign-rows.ts'; // W144 (W145: the shared painter)
 
 /** For specs (window.__tfTrailSigns). */
 export const trailSignsQa = { signs: 0, names: [] as string[], locale: '', paints: 0, at: [] as { id: string; x: number; z: number; y: number }[], posts: 0, arms: 0, texts: [] as string[], atlas: { W: 0, H: 0, rows: 0 }, stretch: 0, plaques: 0, plaqueAt: [] as { id: string; x: number; z: number; y: number; face: { x: number; z: number }; rows: string[] }[], postAt: [] as { id: string; x: number; z: number; y: number; dirs: { x: number; z: number }[] }[] };
@@ -43,30 +43,6 @@ function tint(g: THREE.BufferGeometry, hex: string): THREE.BufferGeometry {
 /** W136: a post (a trail sign or a fingerpost) and its arms, top first; each arm's text by language. */
 interface Arm { text: (ru: boolean) => string; dir: { x: number; z: number } }
 interface Post { id: string; x: number; z: number; arms: Arm[]; plaque?: true }
-
-/** The atlas: one row per arm, its text in the current language on a weathered board colour; W144: rows of their board's shape. */
-function paintAtlas(ctx: CanvasRenderingContext2D, signs: readonly Arm[], ru: boolean, lay: SignRows): void {
-  const { W, H } = lay;
-  ctx.fillStyle = '#b89366';
-  ctx.fillRect(0, 0, W, H);
-  signs.forEach((s, i) => {
-    const { y: y0, h: rh } = lay.rows[i]!;
-    // grain: a few darker streaks along the board
-    for (let k = 0; k < 6; k++) {
-      ctx.fillStyle = `rgba(90,62,34,${0.08 + 0.05 * ((k * 7 + i) % 3)})`;
-      ctx.fillRect(0, y0 + rh * (0.09 + k * 0.14) + ((k * 13 + i * 5) % 5) * (rh / 64), W, Math.max(1, rh / 32));
-    }
-    const text = s.text(ru);
-    let fs = Math.round(rh * 0.62);
-    const font = (n: number) => `700 ${n}px Georgia, "Source Serif 4", serif`;
-    ctx.font = font(fs);
-    while (ctx.measureText(text).width > W * 0.93 && fs > 8) ctx.font = font(--fs);
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#3a2412';
-    ctx.fillText(text, W / 2, y0 + rh / 2 + rh / 32);
-  });
-}
 
 export function v1TrailSignsMesh(game: Game): THREE.Group | null {
   const trail = v1TrailSigns(game.state);
@@ -102,7 +78,7 @@ export function v1TrailSignsMesh(game: Game): THREE.Group | null {
   const repaint = () => {
     const loc = getLocale();
     if (loc === painted) return;
-    paintAtlas(ctx, signs, loc === 'ru', lay);
+    paintSignAtlas(ctx, signs.map((a) => a.text(loc === 'ru')), lay);
     tex.needsUpdate = true;
     painted = loc;
     trailSignsQa.locale = loc;
