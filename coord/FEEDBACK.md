@@ -2228,3 +2228,29 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Owner look on the iPhone** at the camp: crate + rack + dummy + lock + spill + till together. This is the most "lived-in camp" shot so far, and the decision on prop sizes (×1.2–1.5) is the owner's.
 2. **Shared e2e helpers** (`parkHero / parkHorses / parkCompanions / hideContextButtons`) in helpers/look.ts would cut ~10 lines and 1–2 reshoots from every GFX spec.
 3. **Next for any free graphics lane:** a test hook to make a villager buy from a stall (`__tf.debugVillagerBuy(uid)`) so till/stall layers can be proven with a real purchase.
+## 2026-12-17 — LIVEOPS claude4-b (session 015UK89R): feedback on the sky & water series (GFX-HALOS, NIGHTSKY, MOON, GLITTER, REALSKY; NIGHTWATER released)
+**What went well:**
+- Five shipped stages in a row, each a pure `*-model.ts` with root tests plus one small renderer of 1–3 draws, behind a `?x=0` switch. There were 3 marked lines in main.ts (or none: REALSKY lives in NIGHTSKY's own files).
+- Stages that build on each other paid off:
+  - MOON feeds its phase into NIGHTSKY (new-moon nights are darker) and into GLITTER (the moon road follows the phase);
+  - REALSKY reused NIGHTSKY's celestial frame, so the real stars lined up with the existing Milky Way band with no rework.
+- Projecting known stars onto the screen and circling them on a "stars-only" diff image proved the sky is correct (Orion, Sirius, Aldebaran exactly on drawn points). That is far better than judging a starfield by eye.
+- Open-source first worked for data: d3-celestial's BSD-3 star file, packed offline to 25 KB gzip with its licence inside, no runtime dependency.
+
+**What slowed us / what we learned:**
+1. **Decals on water vanish at grazing angles.** A layer lying a few cm above the lake loses the depth test beyond ~30 m. The fix was polygonOffset plus a lift that grows with distance, and a 128² lake outline mask so it does not creep onto low beaches.
+2. **Point sprites look square when bright.** After sRGB, the gaussian tail at the sprite edge stays visible. A core plus a glow that both reach ~0 at the edge fixed it.
+3. **Hidden mesh in the "off" frame.** A QA script forgot to hide a new mesh, so the off frame still showed Venus. Toggling by a name prefix (`nightsky-*`) would avoid it.
+4. **Check the content before building a feature.** NIGHTWATER (light reflections) worked, but a probe showed no light stands by open water in either world. A 5-minute probe before coding would have saved ~1 h. I released the claim instead of shipping an effect nobody sees.
+5. **The painted panorama `sky_night.jpg` now fights the real stars.** Its stretched blobs read as rain streaks next to crisp stars. This is the biggest remaining night-sky defect, and it is in sky.ts (shared).
+
+**Proposals to reach the goal faster:**
+1. **Owner decision / sky.ts owner:** dim or drop the panorama's night texture now that real stars, the Milky Way and the moon exist (one weight in sky.ts, `wNight` contrast). It is the single largest night-time visual gain left.
+2. **WORLD:** a lantern on each dock / jetty and lake-side home. That revives GFX-NIGHTWATER (the prototype exists) and gives night lake scenes life.
+3. **LEAD/UI:** a kids' star-finder in the journal: tap the sky to name a star or constellation in EN/RU. The data (constellation lines, names) is in the same d3-celestial package, BSD-3.
+4. **Shared QA helpers:**
+   - `toggleByPrefix(scene, 'nightsky-')` for same-frame A/B;
+   - `projectToScreen(dir)` for "is it where it should be" checks;
+   - a standard `?seasonDay=` / `?simTime=` URL hook so shots of phases and seasons don't poke `state.simTime`.
+5. **Real-iPhone check** of the night: 4 200 points plus the Milky Way shell, and the GLITTER fan at sunset. All my numbers are SwiftShader.
+6. **Probe first:** before claiming a "near X" effect, run a 20-line probe that counts the cases in both worlds (lights by water, lanterns, etc.).
