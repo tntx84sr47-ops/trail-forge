@@ -154,4 +154,38 @@ export function travelText(foot: number, ride: number | null, ru: boolean): stri
   return `${minutesText(foot, ru)} 🚶${ride !== null ? ` / ${minutesText(ride, ru)} 🐴` : ''}`;
 }
 
+/* ==== MAP-REAL-39 «how far, on the minimap» ==== */
+/** Who is looking: the map hands over its toddler test at start (the HUD has no profile of its own). */
+export const wayView: { toddler: () => boolean } = { toddler: () => false };
+
+/** The minimap readout: «🛒 ≈ 2 min» (adults) / «🛒 180 m» (kids, rounded to 10); a toddler, or under 10 m left: ''. */
+export function wayReadout(kind: 'cart' | 'goal', left: number, sec: number, child: boolean, toddler: boolean, ru: boolean): string {
+  if (toddler || !(left >= 10)) return '';
+  const icon = kind === 'cart' ? '🛒' : '📜';
+  return child ? `${icon} ${Math.round(left / 10) * 10} ${ru ? 'м' : 'm'}` : `${icon} ${minutesText(sec, ru)}`;
+}
+
+/** Draw the readout as a small cream pill near the bottom of the disc (inside the bronze frame). */
+export function drawMinimapReadout(ctx: CanvasRenderingContext2D, text: string, w: number): void {
+  if (!text) return;
+  ctx.save();
+  ctx.font = `700 ${Math.max(9, Math.round(w * 0.075))}px system-ui`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const tw = ctx.measureText(text).width;
+  const h = Math.max(12, Math.round(w * 0.1));
+  const y = w * 0.79;
+  ctx.fillStyle = 'rgba(255,248,225,.92)';
+  ctx.strokeStyle = '#6b4a24';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(w / 2 - tw / 2 - 5, y - h / 2, tw + 10, h, h / 2);
+  else ctx.rect(w / 2 - tw / 2 - 5, y - h / 2, tw + 10, h);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#3d2a14';
+  ctx.fillText(text, w / 2, y + 0.5);
+  ctx.restore();
+}
+
 if (typeof window !== 'undefined') (window as unknown as { __tfGoalWay?: unknown }).__tfGoalWay = goalWay;
