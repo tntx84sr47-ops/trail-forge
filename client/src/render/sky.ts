@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { assetUrl } from '../ui/art';
 import { texture, loadTexture } from '../assets/loader';
+import { skyTwilightDusk } from './twilight'; // ==== LIVEOPS ==== GFX-TWILIGHT
 
 export interface SkyRig {
   group: THREE.Group;
@@ -300,6 +301,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
         dusk = day > 0.15 ? 1 : 0;
         noonK = day > 0.15 && !sunset ? 1 : 0;
       }
+      const duskSky0 = dusk; dusk = skyTwilightDusk(dusk, timeOfDay, fancy); // ==== LIVEOPS ==== GFX-TWILIGHT: blue hour, the gold palette eases into night below the horizon
       const gold = morning ? GOLD_MORNING : GOLD_EVENING;
       const mixPal = (key: keyof Palette, out: THREE.Color) => out.copy(NIGHT[key]).lerp(gold[key], dusk).lerp(DAY[key], noonK);
       const top = skyMat.uniforms.topColor.value as THREE.Color;
@@ -314,6 +316,7 @@ export function createSky(scene: THREE.Scene): SkyRig {
       mixPal('light', sun.color);
       mixPal('hemi', hemi.color);
       mixPal('ground', hemi.groundColor);
+      dusk = duskSky0; // ==== LIVEOPS ==== GFX-TWILIGHT: panoramas (painted sun) and the sun glow keep their own weights
       if (stormK > 0.01) {
         const k = stormK * 0.55;
         top.lerp(OVERCAST_TOP, k);
