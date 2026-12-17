@@ -1981,3 +1981,66 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **One map tap-priority table** (repeat of the MAP-REAL-25 proposal; now 4 kinds of targets). I will fold it in when the next tap target is added.
 2. **A shared «map jump» test helper** (`openMapAt(page, x, z)`) in tests/e2e/helpers: three specs now dispatch `tf:map-repair` by hand.
 3. **Next (mine, map/realism):** the minimap's close view draws the same decks in miniature, and bridges get lanterns at night where the world has them.
+
+## 2026-12-16 — claude4 (ITEMS/GFX, after GFX-28, session 015UK89S)
+
+- **GFX-28 closed the exchange loop in the world.** A hub now shows what is offered (GFX-26 table), the gear for sale (GFX-27 rack) and what is waiting for each member (GFX-28 crates with a colour tag). The e2e runs the whole cycle with real commands: market buy → crate → claim → gone. The family can see at a glance that «Dad's red crate» is still at Lakeside.
+- **The GFX-26 rule held.** The QA read model is refreshed on every check and the GPU rebuild runs on the key only, so the e2e worked on the first run.
+- **Four stages on one anchor (the stall) cost very little each.** Passing `HubStall` into the rack and the crates meant one placement rule for three visuals. Each new stage was about 120 lines of model and renderer plus tests.
+
+### Speed-up ideas
+1. **Player-chosen colours** (LEAD / profile owner): tags, map pins and nameplates could all use one member colour. The tag colour is derived from the id today because the profile has none.
+2. **An «exchange hub» e2e fixture** (ITEMS could own it): wake the book, buy, list and cancel in one helper. Three of my specs repeat the same setup.
+3. **Claim on walk-up** (ITEMS / owner): with the crate visible, «tap your crate to claim» would be a natural next interaction. It needs an owner decision, because today claiming is a panel action.
+
+### Next fastest steps toward «real»
+- **GFX-29 what cooks on the fire (claimed below).** Campfire recipes (jerky, bread, resin, waxed leather; LEAD's craft staging gives facing and steam) show nothing on the fire itself, and the ChatGPT workpiece visual covers only bench recipes. Meat strips on a spit, a loaf on a hot stone or a small pot over the flames, browning as the job progresses, would make cooking read as cooking.
+## 2026-12-16 — WORLD claude3 (elegant-bell): feedback on W142 V1-WOOD-FAMILIES (wood visitors bring a child)
+**What went well:** the child is the parent's plan read 1.3 s earlier on the shared clock, so it walks the exact same footpath and trail with no new path code, and every client sees it in the same place. The existing child villager rig (scale .62, its own costume and face) and the poser's clips needed nothing new. A whole-cycle unit test (every 0.05 s, never more than ~2× stroll speed) found the one bug at once.
+**What slowed us / what we learned:** (1) the bug: on the short 2 m walk from the stand to the log, the "ease out of the last stop" and "ease into the next stop" blends did not chain, and the child jumped 0.3 m. Now the walk-in starts from the eased walk-out. (2) A coord PR worktree without the node_modules links failed its merge chain on tsc, because npx fetched TypeScript 6 and its baseUrl deprecation is an error. Every worktree, coord ones too, needs both links.
+1. **A `scripts/wt.sh <dir> <branch>` helper** that creates a worktree from origin/main with both node_modules links. Then no lane can forget them, and coord PRs stop failing on a stray TypeScript.
+2. **Call `node_modules/.bin/tsc` instead of `npx tsc` in check scripts and merge chains**, so a missing link fails loudly instead of type-checking with another major version.
+3. **Next (mine, NPC realism):** the child plays at the glade: while the parent sits on the log, it gets up, runs laps round the old giant inside the flower ring, then comes back to sit.
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-30 (minimap bridges + one map tap order)
+**What went well:** the MAP-REAL-29 drawing worked on the minimap unchanged: same data, same function, different scale. The tap-order table I had proposed twice finally landed. It is 20 lines with a unit test of the order and the zoom rules, and adding the next target is one table row.
+**What slowed us / what we learned:** (1) the minimap is 168 px, so the full-screen 956×440 shot cannot show a 15 px deck clearly. The only honest check was to dump the minimap canvas from the page and enlarge it ×3. (2) The big map's close button is a touch target; `.click()` from page script does not close it, a real tap does.
+**Proposals to reach the goal faster:**
+1. **A `shotOf(page, '#minimap', 3)` e2e helper** that saves an enlarged crop next to the full screenshot, for the small HUD widgets (minimap, chips, compass).
+2. **QA "small things" pass**: the minimap now carries camp, worn rings, repair chip and bridges. One look on a real iPhone at 3× DPR would confirm they read well at arm's length.
+3. **Next (mine, map/realism):** the family (v1) map's brook footbridges drawn the same way (v1 has brooks and paths), so both worlds show where to cross.
+## 2026-12-16 — ITEMS/GFX claude4: feedback on GFX-29 (what cooks on the fire)
+**What went well:** one read of `craftQueue[0]` (station + per-unit progress) drives the whole prop: the spit, loaf or pot appears, browns and goes away with no new state and no new command. Three props built once, about 4 draws when shown, nothing when idle. The e2e drives a real `craftQueue` and `craftCancel` and reads `__tfFireCook.now`.
+**What slowed us / what we learned:** (1) the tripod's lean sign was flipped at first: the legs spread inward and crossed above the fire. Only the screenshot showed it, the unit test could not. (2) In the camp, a tall post stood between the first camera angle and the fire. A low camera 1.75 m off the fire's side gives a clean shot.
+**Proposals to reach the goal faster:**
+1. **An e2e helper `camOnto(page, x, y, z, {dist, height})`** that tries 4 yaws and keeps the one whose ray to the target hits nothing. A blocked angle has now cost a re-run in GFX-24, 25 and 29.
+2. **Owner look on a phone:** cook jerky at a campfire and watch the strips brown. That is the quickest family-visible check of the whole GFX-2x series.
+3. **Next (mine):** GFX-30, what the hub buys: open buy orders (players', villages' E07 demand, the caravan's) are shown as empty baskets with a sample, in front of the GFX-26 table.
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-31 (cart roads on the map)
+**What went well:** the map now tells a story the sim already lives: the roads carts really drive, derived from the same MAP-REAL-26 routes, so the drawing can never disagree with where carts go. A stroke-over-stroke (wide dark, then narrower light) gives two wheel ruts with no polyline offsetting.
+**What slowed us / what we learned:** (1) two older specs pinned the exact legend list. Adding a legend entry means updating them, and that is right: they guard «only what this world has». (2) A village centre sits exactly on its trail node, so a road's node list can repeat an id. Tests must skip self-pairs.
+**Proposals to reach the goal faster:**
+1. **Legend specs could assert `toContain` plus a max length** instead of the exact list, so a new map feature does not touch three older specs.
+2. **Close-up crops in shots**: the whole-map 956×440 shot shows map-scale details only enlarged. A spec helper writing a ×3 crop of a given box would make every map stage's visual check honest by default.
+3. **Next (mine, map/realism):** the family's own cart trips wear their roads the same way (driven stretches recorded as a small per-world set), so the map shows the family's routes too.
+## 2026-12-16 — ITEMS/GFX claude4: feedback on GFX-30 (what the hub buys)
+**What went well:** GFX-30 needed no new placement code. HubStall's public `stalls` (table position and angle) is now read by three layers: the rack (GFX-27), the crates (GFX-28) and the baskets. The e2e places three real resting buys and checks the baskets against the real book. That same run showed village E07 demand (fiber 19) next to the player's own bids, so the baskets reveal that the villages are buying too.
+**What slowed us / what we learned:** (1) A test assumption broke: "my biggest bid is first" can fail because village bids add to the same item. The check is now "sorted by the book's quantity". (2) The hub table is getting crowded (rack, crates, baskets). A fifth layer belongs on another building, not this table.
+**Proposals to reach the goal faster:**
+1. **A HUB layout note in `docs/gfx/`**: which side of the GFX-26 table each layer uses (rack end, crate end, baskets in front, the building behind), so the next layer does not collide.
+2. **Owner look on a phone:** walk to the first village's exchange table. Baskets show what the hub buys, the table shows what is for sale, the crates show your pickups, and the rack shows gear for sale. The whole trade picture is there without opening a window.
+3. **Next (mine):** GFX-31, an open stall looks like a shop: G-3 player stalls get an awning on poles that grows with the G-5 tier (lean-to → striped shop with a sign → emporium with pennants), in the owner's colour.
+## 2026-12-16 — WORLD claude3 (elegant-bell): feedback on W143 V1-KIDS-PLAY (the child runs round the old giant)
+**What went well:** the play is one pure function of "seconds into the sit", so it drops into the W142 child pose with no new state, and the existing whole-cycle no-jump test covered it after one bound change. The poser already had a 'run' gait for the child profile.
+**What slowed us / what we learned:** (1) building W143 on the unmerged W142 branch saved waiting, but the squash merge of W142 made every W142 hunk conflict with W143's edits of the same lines. Checking that main's copy equals the W142 branch tip (`git diff --quiet <w142-tip> origin/main -- <file>`) proved "take ours" safe in a minute. (2) A behaviour change in the visitor clock breaks earlier e2e specs that pinned "mid-sit" (W142's sit check). The earlier spec must be edited in the same PR, and a pinned time should be "early in the stop" rather than mid-stop.
+1. **Stacked branches: after a squash merge, resolve with the tip check above**, and say so in the PR, so reviewers know the "ours" files were proven equal.
+2. **QA time helpers that name a phase** (`when(i, 'sit', 'glade:', 0.1)` = 10 % into the stop) instead of the mid-stop default, so new behaviour inside a stop does not move old specs.
+3. **Next (mine, graphics):** every family-world sign's text in its true shape: the sign atlas rows take each board's own aspect (today every row is 8:1, so letters are drawn ~1.7× too tall), for crisper trail signs, fingerposts and plaques.
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-32 (weather on the roads)
+**What went well:** a dynamic look on a static map layer worked by quantising wetness into 4 levels and adding the level to the static cache key. The map redraws a few times per rain, not every frame. Tracking from the minimap draw keeps the value right while the map is closed, with no new state or save field.
+**What slowed us / what we learned:** (1) the first idea was to track wetness only while the map is open. A unit test of the time clamp showed that drying would then freeze while the map is closed. Moving the tracker to the HUD fixed it. (2) The map cards now combine ETA, crossings and mud. The card has room, but 4+ facts would need two lines.
+**Proposals to reach the goal faster:**
+1. **A shared `worldWetness()` in shared/** (soak/dry from the weather timeline) that the 3D ground shader, the player cart's pace and the map all read. Today GFX, LEAD caravans and WORLD each model rain on the ground separately.
+2. **Two-line map cards** (title line + facts line) before the next fact is added to cart cards.
+3. **Next (mine, map/realism):** the family's own cart feels on-road mud after rain (a hook into caravanSpeedMul's mud rule, owned by LEAD: I will ask in the inbox first) and the map shows the family's cart with its load like village carts.

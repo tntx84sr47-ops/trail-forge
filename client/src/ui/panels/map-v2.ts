@@ -43,10 +43,12 @@ import { v1WoodsKnownVersion } from '../../render/world2/v1-woodland.ts'; // W12
 import { drawFarm, farmFor, FIELD_TINT, mapFieldsStats } from './map-fields'; // MAP-REAL-11
 import { chipTapAt } from '../minimap-relief'; // MAP-REAL-21
 import { buildAtTap, buildCardText, buildsKey, drawBuildings, drawPlayerBuilds, drawWornRings, MAP_REPAIR_EVENT, mapBuildingsStats, villageAtTap, villageCardText, villageStateKey, type BuildHit, type MapRepairDetail } from './map-buildings';
-import { CART_WEATHER, cartCrossings, ROAD_PACE, roadAhead, roadLeft } from '@shared/world/caravan-route.ts'; // MAP-REAL-26 (-27: ETA, -28: crossings)
+import { cartRoadKeys, CART_WEATHER, cartCrossings, ROAD_PACE, roadAhead, roadLeft } from '@shared/world/caravan-route.ts'; // MAP-REAL-26 (-27: ETA, -28: crossings)
 import { crossingText } from '@shared/world/cart-crossings.ts'; // MAP-REAL-28
 import type { CaravanState } from '@shared/villages/types.ts';
 import { etaText } from './map-life'; // MAP-REAL-27
+import { mudColours, puddleSpots, roadWet, wetLevel } from './map-road-wet'; // MAP-REAL-32
+import { firstMapTap } from './map-taps'; // MAP-REAL-30
 import { bridgeAtTap, bridgeCardText, drawBridges, noteBridges, type BridgeHit, type MapBridge } from './map-bridges'; // MAP-REAL-29
 import { caravanAtTap, caravanCardText, drawCaravans, drawPeople, mapLifeStats } from './map-life'; // MAP-REAL-24 (-25: cart cards)
 import { kitName } from './build-ext'; // MAP-REAL-22: the village building names (read only)
@@ -98,7 +100,7 @@ function drawScaleBar(ctx: CanvasRenderingContext2D, side: number, k: number, ra
  * bottom left, above the world-switch button (bottom-left corner); its box goes to `mapLegend` (test hook).
  */
 export const mapLegend = { shown: false, items: [] as string[], box: [0, 0, 0, 0] as [number, number, number, number] };
-function drawMapLegend(ctx: CanvasRenderingContext2D, side: number, fields = false, more: { light?: boolean; mangroves?: boolean; gardens?: boolean } = {}): void {
+function drawMapLegend(ctx: CanvasRenderingContext2D, side: number, fields = false, more: { light?: boolean; mangroves?: boolean; gardens?: boolean; cartRoads?: boolean } = {}): void {
   const fs = Math.max(9, Math.round(side / 42));
   const all: [string, (x: number, y: number) => void][] = [
     [
@@ -118,6 +120,21 @@ function drawMapLegend(ctx: CanvasRenderingContext2D, side: number, fields = fal
         ctx.beginPath();
         ctx.moveTo(x, y + 2);
         ctx.quadraticCurveTo(x + fs * 0.65, y - 4, x + fs * 1.3, y + 1);
+        ctx.stroke();
+      },
+    ],
+    [
+      L('Дорога', 'Cart road'), // MAP-REAL-31
+      (x, y) => {
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = 'rgba(112,82,46,.85)';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(x + 1, y + 1);
+        ctx.quadraticCurveTo(x + fs * 0.65, y - 3, x + fs * 1.3 - 1, y + 1);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(214,184,132,.95)';
+        ctx.lineWidth = 2.4;
         ctx.stroke();
       },
     ],
@@ -183,7 +200,7 @@ function drawMapLegend(ctx: CanvasRenderingContext2D, side: number, fields = fal
       },
     ],
   ];
-  const off = new Set([fields ? '' : L('Поля', 'Fields'), more.mangroves ? '' : L('Мангры', 'Mangroves'), more.light ? '' : L('Маяк', 'Lighthouse'), more.gardens ? '' : L('Сады', 'Gardens')]); // MAP-REAL-11/12
+  const off = new Set([fields ? '' : L('Поля', 'Fields'), more.mangroves ? '' : L('Мангры', 'Mangroves'), more.light ? '' : L('Маяк', 'Lighthouse'), more.gardens ? '' : L('Сады', 'Gardens'), more.cartRoads ? '' : L('Дорога', 'Cart road')]); // MAP-REAL-11/12
   const items = all.filter(([t]) => !off.has(t)); // only what this world has
   ctx.font = `600 ${fs}px Georgia, serif`;
   const sw = fs * 1.3 + 5;
@@ -697,7 +714,32 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
       r.pts.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Z(p.z)) : ctx.moveTo(X(p.x), Z(p.z))));
       ctx.stroke();
     }
+    const carts = g.state.worldV === 2 ? cartRoadKeys(g.state.villages) : new Set<string>(); // MAP-REAL-31: the stretches village carts drive
+    let cartN = 0;
+    let puddleN = 0;
+    const wetNow = g.state.worldV === 2 ? wetLevel(roadWet.w) : 0;
     for (const r of w.roads) {
+      if (carts.has(r.id) && !r.gate && r.surface !== 'boardwalk' && r.surface !== 'stone_steps') {
+        // a beaten cart road: a broad worn band with two darker wheel ruts along its edges
+        const mud = mudColours(wetNow); // MAP-REAL-32: rain turns the cart roads to mud
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = mud.band;
+        ctx.lineWidth = Math.max(4, 3.4 * k);
+        ctx.beginPath();
+        r.pts.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Z(p.z)) : ctx.moveTo(X(p.x), Z(p.z))));
+        ctx.stroke();
+        ctx.strokeStyle = mud.top;
+        ctx.lineWidth = Math.max(2, 3.4 * k * 0.55);
+        ctx.stroke();
+        const glints = puddleSpots(r.pts.map((p) => ({ x: X(p.x), y: Z(p.z) })), wetNow, Math.max(14, 9 * k));
+        if (glints.length) {
+          ctx.fillStyle = 'rgba(196,224,240,.9)';
+          for (const q of glints) ctx.fillRect(q.x - 1, q.y - 0.7, Math.max(2, 0.9 * k), Math.max(1.4, 0.5 * k));
+          puddleN += glints.length;
+        }
+        cartN++;
+        continue;
+      }
       ctx.strokeStyle = ROAD_COLOR[r.surface] ?? '#9b7448';
       ctx.lineWidth = r.surface === 'bridge_or_ferry' ? 2.5 : 2;
       if (r.gate) ctx.setLineDash([3, 3]);
@@ -710,9 +752,11 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     noteBridges(bridgeList);
     bridgeHits = zoom >= 4 ? drawBridges(ctx, bridgeList, X, Z, k, side) : [];
     canvas.dataset.bridges = String(bridgeHits.length);
+    canvas.dataset.cartRoads = String(cartN);
+    canvas.dataset.roadWet = `${wetNow},${puddleN}`; // MAP-REAL-32
     drawScaleBar(ctx, side, k, !!g.state.childMode); // MAP-REAL-5 (+6: above a child's goal button)
     mapLegend.shown = false;
-    if (relief && !opts.toddler?.()) drawMapLegend(ctx, side, mapFieldsStats.drawn > 0, { light: !!lm.light, mangroves: lm.mangroves.length > 0, gardens: mapHomesStats.drawn > 0 }); // MAP-REAL-7 (a toddler cannot read it; +11 fields)
+    if (relief && !opts.toddler?.()) drawMapLegend(ctx, side, mapFieldsStats.drawn > 0, { light: !!lm.light, mangroves: lm.mangroves.length > 0, gardens: mapHomesStats.drawn > 0, cartRoads: cartN > 0 }); // MAP-REAL-7 (a toddler cannot read it; +11 fields)
     // region names from data/world-map.json
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -1027,7 +1071,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     canvas.dataset.cx = canvas.dataset.cz = '0';
     const st = g.state;
     const found = new Set((st.discovered ?? []).filter((d) => d.startsWith('poi:')).map((d) => d.slice(4)));
-    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}|${homesKey(st)}|z${zoom}${zoom >= 4 ? `b${villageStateKey(st.villages.flatMap((v) => v.buildings))}` : ''}${zoom >= 4 && closeView ? `@${closeView.cx},${closeView.cz}` : ''}${zoom >= 4 ? `|pb${buildsKey(st.builds ?? [])}` : ''}`; // MAP-REAL-13: + village growth (homestead lots) // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
+    const key = `${modelKey}|${side}|${dpr}|${getLocale()}|${found.size}|${(st.discovered ?? []).length}|${st.parental?.hardcoreUnlocked && !st.familyMode ? 1 : 0}|${st.childMode ? 1 : 0}|${opts.toddler?.() ? 1 : 0}|${homesKey(st)}|z${zoom}${zoom >= 4 ? `b${villageStateKey(st.villages.flatMap((v) => v.buildings))}` : ''}${zoom >= 4 && closeView ? `@${closeView.cx},${closeView.cz}` : ''}${zoom >= 4 ? `|pb${buildsKey(st.builds ?? [])}` : ''}|wet${st.worldV === 2 ? wetLevel(roadWet.w) : 0}`; // MAP-REAL-13: + village growth (homestead lots) // W70: the warm-pool name follows the mode; W71: kid short names + toddler 🎁 too // WQ4 A6: rumours redraw too
     if (key !== baseKey) {
       const s0 = performance.now();
       drawStatic(g, w, geo, found);
@@ -1467,6 +1511,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     if (left !== null) text += ` · ${etaText(left, (cs.horse ? 3.2 : 2.2) * ROAD_PACE * (CART_WEATHER[st.weather] ?? 1), getLocale() === 'ru')}`;
     const at = cartCrossings(cs, st.villages.find((v) => v.id === cs.fromId), st.villages.find((v) => v.id === cs.toId), st.worldV === 2).now; // MAP-REAL-28
     if (at) text += ` · ${crossingText(at.kind, getLocale() === 'ru')}`;
+    else if (left !== null && wetLevel(roadWet.w) >= 2) text += ` · ${L('грязь на дороге', 'muddy road')}`; // MAP-REAL-32
     canvas.dataset.caravanCardText = text;
     ctx.save();
     ctx.font = `700 ${Math.max(12, Math.round(side / 34))}px system-ui`;
@@ -1526,17 +1571,21 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     return v ? projectShortage(v) : null;
   };
   /** MAP-REAL-18: an adult's tap on one of the family's pieces on the close-up → its card for 4 s (no walk). */
-  function buildTapCard(e: PointerEvent, g: Game): boolean {
+  function tapPx(e: PointerEvent): { px: number; py: number } {
     const r = canvas.getBoundingClientRect();
     const side = Math.max(200, Math.min(window.innerHeight - 28, window.innerWidth - 28)); // as the tap → world code below
-    const px = ((e.clientX - r.left) * side) / Math.max(1, r.width);
-    const py = ((e.clientY - r.top) * side) / Math.max(1, r.height);
+    return { px: ((e.clientX - r.left) * side) / Math.max(1, r.width), py: ((e.clientY - r.top) * side) / Math.max(1, r.height) };
+  }
+  function pieceTapCard(e: PointerEvent, g: Game): boolean {
+    const { px, py } = tapPx(e);
     const bt = buildAtTap(g.state.worldV === 2 ? buildHits : kidV1Builds.hits, px, py);
-    if (bt) {
-      buildCard = { uid: bt.uid, until: performance.now() + 4000 };
-      canvas.dataset.buildTap = bt.uid;
-      return true;
-    }
+    if (!bt) return false;
+    buildCard = { uid: bt.uid, until: performance.now() + 4000 };
+    canvas.dataset.buildTap = bt.uid;
+    return true;
+  }
+  function houseTapCard(e: PointerEvent): boolean {
+    const { px, py } = tapPx(e);
     const vt = villageAtTap(mapBuildingsStats.hits, px, py); // MAP-REAL-22: a village building's card
     if (!vt) return false;
     villageCard = { id: vt.id, until: performance.now() + 4000 };
@@ -2215,9 +2264,10 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
   canvas.addEventListener('pointerdown', (e) => {
     const g = getGame();
     if (!g.state.childMode && g.state.worldV === 2 && lairCardTap(e, canvas)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // ==== COMBAT ==== MAP-LAIRS-3 adult: lair card
-    if (!g.state.childMode && zoom >= 4 && buildTapCard(e, g)) { e.preventDefault(); draw(); return; } // MAP-REAL-18: adult close-up — a piece's card
-    if (!g.state.childMode && zoom !== 2 && caravanTapCard(e)) { e.preventDefault(); e.stopPropagation(); draw(); return; } // MAP-REAL-25: a cart's card (after houses and pieces: carts parked at a village must not hide them) (not on the CSS-scaled ×2)
-    if (!g.state.childMode && zoom >= 4 && bridgeTapCard(e, g)) { e.preventDefault(); draw(); return; } // MAP-REAL-29: a bridge's card
+    if (!g.state.childMode) { // MAP-REAL-30: pieces > village houses > carts > bridges, one table (map-taps.ts)
+      const took = firstMapTap(zoom, { piece: () => pieceTapCard(e, g), house: () => houseTapCard(e), cart: () => caravanTapCard(e), bridge: () => bridgeTapCard(e, g) });
+      if (took) { e.preventDefault(); if (took.stop) e.stopPropagation(); draw(); return; }
+    }
     if (!g.state.childMode) return;
     // W73 (S-56477d6): a tap on a shortened dungeon name shows its full name for 2 s (no walk);
     // S-abd6077: the same for a shortened village name

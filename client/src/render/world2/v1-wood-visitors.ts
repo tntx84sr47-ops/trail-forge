@@ -12,6 +12,8 @@
  * little earlier on the clock (so walks the same footpath and trail a step behind), stands beside the parent under the
  * giant and sits next to them on the log; it eases into and out of those spots instead of jumping (visitorKidAt, ids
  * `wvk:<wood id>`). ?woodkids=0 off.
+ * W143 V1-KIDS-PLAY: while the parent sits on the log, the child sits a little, then gets up and runs laps round the old
+ * giant (inside the flower ring, outside the roots) and runs back to sit beside the parent before they leave (kidPlayAt).
  */
 import type { GameState } from '@shared/types.ts';
 import { createHeightContext } from '@shared/terrain.ts';
@@ -176,9 +178,44 @@ export function visitorGiant(at: string | null): P2 | null {
  * beside the standing parent (m, to the parent's right), how far along the log from the parent's seat (m), how high its
  * smaller figure sits above the villager seat height to reach the log's top (m). */
 export const V1_KIDS = { share: 0.5, lagS: 1.3, besideM: 0.8, logM: 0.62, sitLift: 0.2 } as const;
+/** W143: the play — sitting first (s), the run's speed (m/s) and its circle round the giant (m), at most this many laps, and
+ * at least this long back on the log before the parent gets up (s). */
+export const V1_KIDS_PLAY = { sitFirstS: 8, runSpeed: 2.4, lapR: 1.85, laps: 2, restS: 4 } as const;
+
+/** A child's pose: a traveller pose, and it can run. */
+export type KidPose = Omit<TravellerPose, 'clip'> & { clip: TravellerPose['clip'] | 'run' };
+
+/**
+ * W143: the child on the log, `into` seconds into a sit of `dur` seconds: sitting at `seat` (facing as `yaw`), then a run
+ * out to the circle round `giant`, laps (direction `dir` ±1), the run back, sitting again. The laps are as many as fit.
+ */
+export function kidPlayAt(seat: { x: number; z: number }, yaw: number, giant: P2, dir: number, into: number, dur: number): { x: number; z: number; yaw: number; clip: KidPose['clip']; lift: number } {
+  const P = V1_KIDS_PLAY, sit = { x: seat.x, z: seat.z, yaw, clip: 'sit' as const, lift: V1_KIDS.sitLift };
+  const ox = seat.x - giant.x, oz = seat.z - giant.z, ol = Math.hypot(ox, oz) || 1;
+  const a0 = Math.atan2(oz / ol, ox / ol), p0 = { x: giant.x + (ox / ol) * P.lapR, z: giant.z + (oz / ol) * P.lapR };
+  const d1 = Math.hypot(p0.x - seat.x, p0.z - seat.z), t1 = d1 / P.runSpeed, lap = (2 * Math.PI * P.lapR) / P.runSpeed;
+  const laps = Math.max(0, Math.min(P.laps, Math.floor((dur - P.sitFirstS - 2 * t1 - P.restS) / lap)));
+  if (!laps) return sit;
+  let u = into - P.sitFirstS;
+  if (u < 0) return sit;
+  const run = (x: number, z: number, hx: number, hz: number) => ({ x, z, yaw: Math.atan2(hx, hz), clip: 'run' as const, lift: 0 });
+  if (u < t1) { const f = u / t1; return run(seat.x + (p0.x - seat.x) * f, seat.z + (p0.z - seat.z) * f, p0.x - seat.x, p0.z - seat.z); }
+  u -= t1;
+  if (u < laps * lap) {
+    const a = a0 + dir * (u / lap) * 2 * Math.PI;
+    return run(giant.x + Math.cos(a) * P.lapR, giant.z + Math.sin(a) * P.lapR, -Math.sin(a) * dir, Math.cos(a) * dir);
+  }
+  u -= laps * lap;
+  if (u < t1) { const f = u / t1; return run(p0.x + (seat.x - p0.x) * f, p0.z + (seat.z - p0.z) * f, seat.x - p0.x, seat.z - p0.z); }
+  return sit;
+}
 
 export function v1WoodKidsOn(): boolean {
   return !(typeof location !== 'undefined' && /[?&]woodkids=0/.test(location.search));
+}
+
+export function v1KidsPlayOn(): boolean {
+  return !(typeof location !== 'undefined' && /[?&]kidsplay=0/.test(location.search));
 }
 
 /** W142: does this visitor bring a child (stable per seed and wood: the plan id carries the wood, the phase the seed). */
@@ -213,7 +250,7 @@ function kidSpot(pose: TravellerPose): { x: number; z: number; yaw: number; lift
  * W142: the child of a visitor at world time t, or null while at home (or with no child). The child is the plan at
  * t − lagS; at a stop it takes its own spot (kidSpot), easing over lagS from where it walked in, and out to the way on.
  */
-export function visitorKidAt(plan: TravellerPlan, t: number): TravellerPose | null {
+export function visitorKidAt(plan: TravellerPlan, t: number): KidPose | null {
   if (!visitorHasKid(plan)) return null;
   const K = V1_KIDS;
   const then = travellerAt(plan, t - K.lagS);
@@ -240,5 +277,11 @@ export function visitorKidAt(plan: TravellerPlan, t: number): TravellerPose | nu
     return { id, x: walk.x, z: walk.z, yaw: walk.yaw, clip: 'walk', at: null, lift: 0 };
   }
   const sp = kidSpot(then);
+  const giant = then.clip === 'sit' ? visitorGiant(then.at) : null;
+  if (giant && v1KidsPlayOn()) { // W143: up from the log to run round the old giant, and back
+    const { i, into } = segAt(plan, t - K.lagS);
+    const q = kidPlayAt(sp, sp.yaw, giant, hash01(`${plan.id}|lap`) < 0.5 ? 1 : -1, into, plan.segs[i]!.dur);
+    return { id, x: q.x, z: q.z, yaw: q.yaw, clip: q.clip, at: then.at, lift: q.lift };
+  }
   return { id, x: sp.x, z: sp.z, yaw: sp.yaw, clip: then.clip, at: then.at, lift: sp.lift };
 }

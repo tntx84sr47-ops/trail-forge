@@ -35,7 +35,8 @@ test('W142: a visitor brings a child to the old giant; they stand and sit togeth
   const times = await page.evaluate((id) => {
     const t = (window as unknown as { __tfTravel: Travel }).__tfTravel;
     const i = t.poses.findIndex((p) => p.id === id);
-    return { stand: t.when(i, 'idle', 'giant:'), sit: t.when(i, 'sit', 'glade:') };
+    const mid = t.when(i, 'sit', 'glade:');
+    return { stand: t.when(i, 'idle', 'giant:'), sit: mid === null ? null : mid - 17.5 + 1.3 + 3 }; // early in the 35 s sit (W143: later the child runs round the giant)
   }, vid);
   expect(times.stand).not.toBeNull();
   expect(times.sit).not.toBeNull();
