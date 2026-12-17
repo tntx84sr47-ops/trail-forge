@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { FIGURES, NAMED_STARS, POINTER } from '../client/src/render/data/constellations';
 import { REAL_STARS } from '../client/src/render/data/real-stars';
-import { celestial } from '../client/src/render/nightsky-model';
-import { SF, angDeg, atlasK, figureSegments, labels, pickLabels, pointerRatio, pointerSegments, shorten, starfinderOff } from '../client/src/render/starfinder-model';
+import { PLANETS, celestial, skyMatrix, venusDir, venusElong } from '../client/src/render/nightsky-model';
+import { SF, allLabels, angDeg, atlasK, planetLabels, worldOf, figureSegments, labels, pickLabels, pointerRatio, pointerSegments, shorten, starfinderOff } from '../client/src/render/starfinder-model';
 
 const read = (p: string) => readFileSync(new URL(`../client/src/${p}`, import.meta.url), 'utf8');
 type V3 = [number, number, number];
@@ -100,5 +100,30 @@ describe('LIVEOPS GFX-STARFINDER', () => {
     expect(src).toContain('pointer-events:none');
     expect(src.match(/offsetWidth/g)).toHaveLength(1);
     expect(src).not.toMatch(/\b(half|input|output|filter|sample)\b\s*=/);
+  });
+
+  it('S4 (STARFINDER-2) the planets: labels at the REALSKY positions, Venus evening / morning star, none in the glare', () => {
+    const day = PLANETS.daySec;
+    let evening = -1, morning = -1, glare = -1;
+    for (let t = 0; t < PLANETS.venus.period * day; t += day / 4) {
+      const el = venusElong(t);
+      if (evening < 0 && el > 30) evening = t;
+      if (morning < 0 && el < -30) morning = t;
+      if (glare < 0 && Math.abs(el) < 5) glare = t;
+    }
+    const tod = 0.9, m = (t: number) => skyMatrix(tod, undefined, t / day);
+    const ev = planetLabels(tod, evening, m(evening));
+    expect(ev.find((l) => l.key === 'venus-e')!.ru).toBe('Венера · вечерняя звезда');
+    const mo = planetLabels(tod, morning, m(morning));
+    expect(mo.find((l) => l.key === 'venus-m')!.en).toBe('Venus · morning star');
+    expect(planetLabels(tod, glare, m(glare)).some((l) => l.key.startsWith('venus'))).toBe(false);
+    // the label sits exactly where nightsky.ts draws Venus (world frame)
+    const w = worldOf(m(evening), ev.find((l) => l.key === 'venus-e')!.d), v = venusDir(tod, evening);
+    expect(angDeg(w as [number, number, number], v as [number, number, number])).toBeLessThan(1e-6);
+    expect(ev.map((l) => l.ru)).toEqual(expect.arrayContaining(['Юпитер', 'Сатурн', 'Марс']));
+    // Venus and Jupiter rank with the famous names
+    const all = allLabels(labels(), tod, evening, m(evening));
+    expect(all.findIndex((l) => l.key === 'venus-e')).toBeLessThan(all.findIndex((l) => l.key === 'Ori'));
+    expect(all.findIndex((l) => l.key === 'Jupiter')).toBeLessThan(all.findIndex((l) => l.key === 'Cam'));
   });
 });

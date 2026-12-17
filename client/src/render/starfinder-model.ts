@@ -12,7 +12,7 @@
  * `?starfinder=0` off.
  */
 import { FIGURES, NAMED_STARS, POINTER } from './data/constellations';
-import { type V3, celestial, darkK } from './nightsky-model';
+import { PLANETS, type V3, apply, celestial, darkK, outerPlanet, venusDir, venusElong, venusVis } from './nightsky-model';
 
 export const SF = {
   /** look-up gate: the camera's forward.y (sin of its elevation) where the atlas starts / is full */
@@ -107,7 +107,7 @@ export function pointerRatio(): number {
   return angDeg(dubhe, polaris) / angDeg(merak, dubhe);
 }
 
-export type Label = { key: string; en: string; ru: string; d: V3; kind: 'figure' | 'star' | 'north'; rank: number };
+export type Label = { key: string; en: string; ru: string; d: V3; kind: 'figure' | 'star' | 'north' | 'planet'; rank: number };
 
 /** Every label in the celestial frame, most important first (rank: lower is shown first). */
 export function labels(): Label[] {
@@ -145,3 +145,45 @@ export function pickLabels(
   }
   return shown;
 }
+
+const PLANET_RU: Record<string, string> = { Jupiter: 'Юпитер', Saturn: 'Сатурн', Mars: 'Марс' };
+
+/** The transpose of a row-major 3×3 (the sky matrix is a rotation: its transpose takes the world back to the sky). */
+const applyT = (m: number[], v: V3): V3 => [
+  m[0]! * v[0] + m[3]! * v[1] + m[6]! * v[2],
+  m[1]! * v[0] + m[4]! * v[1] + m[7]! * v[2],
+  m[2]! * v[0] + m[5]! * v[1] + m[8]! * v[2],
+];
+
+/**
+ * GFX-STARFINDER-2: the planets, where GFX-REALSKY draws them, as labels in the celestial frame of sky matrix `m`.
+ * Venus is the evening star east of the sun (elongation > 0), the morning star west of it, and has no label while lost
+ * in the sun's glare. They wander, so this is rebuilt every frame the atlas shows (4 entries).
+ */
+export function planetLabels(tod: number, simTime: number, m: number[]): Label[] {
+  const out: Label[] = [];
+  const el = venusElong(simTime);
+  if (venusVis(el) > 0.5) {
+    const ev = el > 0;
+    out.push({
+      key: ev ? 'venus-e' : 'venus-m',
+      en: ev ? 'Venus · evening star' : 'Venus · morning star',
+      ru: ev ? 'Венера · вечерняя звезда' : 'Венера · утренняя звезда',
+      d: applyT(m, venusDir(tod, simTime)),
+      kind: 'planet',
+      rank: 0.2,
+    });
+  }
+  PLANETS.outer.forEach((q, i) => {
+    out.push({ key: q.name, en: q.name, ru: PLANET_RU[q.name] ?? q.name, d: outerPlanet(i, simTime), kind: 'planet', rank: q.mag < 0 ? 0.6 : 1.1 });
+  });
+  return out;
+}
+
+/** The fixed labels and this moment's planets, most important first. */
+export function allLabels(fixed: readonly Label[], tod: number, simTime: number, m: number[]): Label[] {
+  return [...fixed, ...planetLabels(tod, simTime, m)].sort((a, b) => a.rank - b.rank);
+}
+
+/** for tests: a planet label's world direction (what nightsky.ts draws) */
+export const worldOf = (m: number[], d: V3): V3 => apply(m, d);
