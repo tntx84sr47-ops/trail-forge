@@ -52,3 +52,16 @@ A 0 means the layer had nothing to draw in that scene: no tools in a crate, no f
 3. Accept decor on Low camp only (today's state).
 
 Mine, next: merge the price slate's 8 draws (GFX-34) so the decor costs less whichever option is chosen.
+
+## Update after GFX-43c (price slate 8 → 6 draws)
+
+The frame and its slate panels are now one vertex-coloured mesh, and the arrows and dashes are one mesh of chalk marks (a dash is the arrow's triangle made thin and laid on its side). The same e2e, re-run on the GFX-43c branch:
+
+| scene | quality | frame | ITEMS decor | price slate |
+|---|---|---|---|---|
+| camp | low | 148 | 24 | 6 |
+| camp | high | 205 | 24 | 6 |
+| hub | low | 182 | 20 | 6 |
+| hub | high | 222 | 20 | 6 |
+
+(Frame totals also move by a few calls between runs, as the W10 report notes: villagers and animals in view differ.)
