@@ -2345,3 +2345,20 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **Fastest way to the goal (iPhone release looks):** spend the next graphics effort on the base frame (shadow pass ~50, heroes ~53 calls: docs/perf/W10-HIGH-DRAWS), not on new decor. Every draw saved there makes existing visuals appear.
 2. **BatchedMesh (three r187)** could fold whole layers into 1–2 draws, but only with WEBGL_multi_draw on iOS Safari; one check on the real iPhone (`gl.getExtension('WEBGL_multi_draw')`) would unlock it for all lanes.
 3. **Next (mine):** until the decision, I stop adding decor layers; I will take a non-decor graphics/realism task or cut more decor draws if LEAD prefers.
+
+## 2026-12-17 (4) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-FARLIGHTS
+**Shipped:** GFX-FARLIGHTS (#2059, CI green). At night, warm lights of 16 hamlets and 30 farms appear on the horizon hills. They come on at dusk, most go out by bedtime, and early risers light up before dawn. Cost: 1 draw.
+
+**What went well**
+- **Building on a finished system.** GFX-HORIZON's pure `ridgeHeight` let me place lights exactly on its bands without touching its files: I only read `horizon.info`. The "suggestions" column in HANDOFF is a real backlog, and this task came straight from it.
+- **A depth-test-off debug frame** (lights drawn on top, 6 px) showed in one shot that the first placement sat *below* the land line. The near bands only show their top ~half over the real terrain, which I could not have guessed from code.
+
+**What slowed us**
+- An `Infinity` in a schedule field made `smoothstep` return NaN, which silently turned most lights off. The test now checks every light at every hour is finite. Lesson: use "never" flags or explicit guards, not `Infinity`, in anything that feeds a smoothstep.
+- The dev server dies between long runs (twice this session). A `scripts/dev-up.sh` that restarts it if `curl :4851` fails would save a few minutes per stage.
+
+**Proposals to reach the goal faster**
+1. **Mine the HANDOFF "Suggestions" tails into a FREE list.** There are dozens of good, already-scoped ideas (horizon smoke, map names for far hamlets, swallows by day, frog chorus). A weekly 10-minute pass by any lane turns them into claimable one-liners.
+2. **Make far hamlets a world fact.** WORLD lane could name 3–4 of them on the map edge from the same seed. Kids then ask "who lives there?", which is a ready hook for story quests.
+3. **A shared debug overlay toggle** (`?dbg=depthoff`) for point/billboard layers, so every lane can see where its sprites actually project.
+4. **One real-iPhone screenshot pass per week of the night stack** (stars, clouds, atlas, far lights) at min and max brightness. All my numbers are SwiftShader.
