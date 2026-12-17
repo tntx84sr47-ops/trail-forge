@@ -2470,3 +2470,12 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
   2. Expose the drawn roots of villagers read-only, as main.ts already does for the family. Breath, wet clothes and steam then reach the villages with one call each.
   3. One `docs/gfx/PARTICLES.md`: which kinds the shared pool has, their budget and who emits. It is the cheapest graphics lever, at 0 draws.
   4. A tiny `scripts/e2e-serve.sh` to (re)start vite before every e2e batch.
+## 2026-12-17 (8) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-FOGSKY
+**Shipped:** GFX-FOGSKY (#2081, CI green). In fog the sky is now the fog: a grey-white veil the land meets without a line, and a silver sun disc in a white glow. Painted clouds, the star atlas and the moon fade, and a mist band lies on the horizon on calm dawns. sky.ts is not edited. Cost: 1 draw only in fog or mist.
+- **Worked:**
+  - Overriding after sky.update / moon.update each frame (colour, opacity, visibility) changes another lane's look without touching its file. GFX-NIGHTCLOUDS used the same pattern.
+  - A `before` shot in the PR makes the gain obvious to the owner at a glance.
+- **Lesson:** a ShaderMaterial that outputs a scene colour (fog colour, light colour) must end with `#include <colorspace_fragment>`. Without it the veil was visibly darker than the fogged land at the seam. Pixel probes on the shot (PIL getpixel at the seam) found this in one step.
+- **Gap left (not mine):** in fog weather the land stays clear and green to the horizon (main.ts scene fog density 0.0032). The sky now reads as fog, the ground does not.
+1. **Faster to the goal:** a weather "look table" owned by one lane (fog density, sky veil, light dim, grass wetness per weather). Five modules now each guess what fog should look like.
+2. **Next (mine):** GFX-FOGWALK: drifting fog wisps you walk through near the ground. It gives the ground depth in fog without touching the WORLD/LEAD fog block.
