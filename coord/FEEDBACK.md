@@ -2501,3 +2501,14 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 - **Context for next tasks:** the world sits at ~27° N (`NIGHT.lat` in nightsky-model.ts), a warm southern land. So aurora and hoarfrost would be unrealistic, but the zodiacal light is a real sight there. I take it next.
 1. **Faster to the goal:** put the world's latitude and climate in one place that all lanes read (docs/world or shared/), so realism tasks start from facts rather than guesses.
 2. **Owner check:** in fog, are the drifting billows too strong or too weak on the phone?
+## 2026-12-17 (10) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-ZODIACAL
+**Shipped:** GFX-ZODIACAL (#2087, CI green). On dark, clear, moonless nights a faint pearly cone of light rises along the sun's path: in the west after dusk and in the east before dawn. Cost: 1 additive draw, 0 textures, only when shown.
+- **Worked:**
+  - A red debug output (DBG) first proved the geometry (cone in the right place) before any tuning.
+  - Then an A/B with `?zodiacal=0` at the same view tuned the gain.
+- **Lesson:** the painted night sky is a bright blue, so a physically "Milky-Way-bright" glow is invisible at its true gain. I had to raise it ~4× and check from a viewpoint where hills and the family do not hide the base: the dawn view to the east reads, the evening west view is hidden by the hills.
+- **Faster to the goal:**
+  1. A darker, deeper night sky on High/Ultra would make all faint night effects (Milky Way, zodiacal light, meteors) read without boosting each one.
+  2. Shot scripts per effect keep being re-written: a shared `tools/shot.mjs` with TOD/AZ/EL/weather/moon-age query parameters would save ~10 min per graphics task for every lane.
+- **Next:** GFX-CATSPAWS — wind on the lake (gust patches sweep downwind across the water, glassy calm at dawn, whitecaps in strong wind over deep water).
+2. **Owner check:** on a new-moon night before dawn, look east: is the pale cone visible on the phone?
