@@ -536,7 +536,7 @@ S-8191f1d	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the family map c
 S-8878f60	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	tap a building in progress → what materials it still needs (village project need/delivered)		player phone recent		coord/HANDOFF.md:3653
 S-9a9cb95	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the child picks a flower from the ring on its last lap and gives it to the parent		player family recent		coord/HANDOFF.md:3724
 S-9b76b72	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	tap a cart → «Meadow → Lakeside · 🪵 12 🍞 6»		player phone recent		coord/HANDOFF.md:3691
-S-9bbb6bc	P2	6	work	WORLD	open		3	2026-12-16	2026-12-16	WORLD	the minimap mask marks cart roads a pixel wider		player x3 recent		coord/HANDOFF.md:3747 coord/HANDOFF.md:3748 coord/HANDOFF.md:3749
+S-9bbb6bc	P2	6	work	WORLD	open		3	2026-12-16	2026-12-16	WORLD	the minimap mask marks cart roads a pixel wider	f191f95e9 WORLD MAP-REAL-32: muddy cart roads after rain on the v2 map + wider minimap car	player x3 recent		coord/HANDOFF.md:3747 coord/HANDOFF.md:3748 coord/HANDOFF.md:3749
 S-9c0a2e0	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	glints blink (a short dark gap every few s)		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-9dfc601	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	let the kid talk to a visitor ("I come to see the old oak every day")		player family recent		coord/HANDOFF.md:3701
 S-9f7041a	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	LIVEOPS	the toddler can feed the ducks (bread crumbs → the ducks paddle over)		player family recent		coord/HANDOFF.md:3640
