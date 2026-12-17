@@ -2107,3 +2107,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **WORLD/LEAD: say in `docs/world` which village buildings exist at seed and which come with growth.** Several of my layers prefer market/hall, which a fresh world never has.
 2. **Owner look:** in a village, the slate shows at a glance where to sell wood (red ▲). A family trading game gets a visible "why go there".
 3. **Next (mine):** GFX-35, trade lights at night. Lanterns hang at every trade place (stall awnings, hub tables, notice boards, slates), lit from dusk to dawn with a glowing core and halo, with no real lights so iPhone FPS holds.
+
+## 2026-12-17 — WORLD claude3: feedback on MAP-REAL-37 (one goal line, how far by trail)
+**What went well:** sharing one planned line between the big map and the minimap removed a duplicate planner from map-v2 and made the two maps agree by construction (the e2e asserts the big map's route point count equals the minimap's). The metres-ahead number came free from MAP-REAL-36's wayProgress.
+**What slowed us / what we learned:** (1) the W4c spec reads `dataset.routeMs` as "the plan just ran"; with a shared plan made earlier by the minimap, the map must report the stored plan time, not only a time measured in its own frame — kept the field meaningful by recording `ms` in the plan itself. (2) Labels grew longer; the W65/W68 label-box specs are the guard that they still keep off other names.
+**Proposals to reach the goal faster:**
+1. **Owner look:** a v2 world, the big map — does «Goal · 420 m» help the 9-year-old pick «walk» vs «horse»? A yes means the quest bar gets the same number next.
+2. **One `routeTo(goal)` service per game** (shared plan cache keyed by goal), so the quest bar, the kids' button, the map and the minimap never plan twice.
+3. **Next (mine, map/realism):** «≈ N min on foot / on the horse» under the goal label for adults, from the trail metres and the real walk / ride speeds.

@@ -64,8 +64,8 @@ export function wayProgress(pts: readonly P[], me: P): { off: number; left: numb
 }
 
 /* ==== MAP-REAL-36 «the goal route on the minimap» ==== */
-export interface GoalWay { pts: P[] | null; gx: number; gz: number; px: number; pz: number }
-export const goalWay: GoalWay = { pts: null, gx: 0, gz: 0, px: 0, pz: 0 };
+export interface GoalWay { pts: P[] | null; gx: number; gz: number; px: number; pz: number; ms?: number }
+export const goalWay: GoalWay = { pts: null, gx: 0, gz: 0, px: 0, pz: 0, ms: 0 };
 /** Closer than this to the goal, the minimap drops its route (the goal ring is right there). */
 export const GOAL_NEAR = 8;
 
@@ -78,12 +78,22 @@ export function updateGoalWay(way: GoalWay, me: P, goal: P | null | undefined, r
   }
   const stale = !way.pts || way.gx !== goal.x || way.gz !== goal.z || wayProgress(way.pts, me).off > OFF_WAY;
   if (!stale) return false;
+  const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
   way.pts = route({ x: me.x, z: me.z }, { x: goal.x, z: goal.z });
+  way.ms = typeof performance !== 'undefined' ? performance.now() - t0 : 0; // MAP-REAL-37: the big map shows the plan time
   way.gx = goal.x;
   way.gz = goal.z;
   way.px = me.x;
   way.pz = me.z;
   return true;
+}
+
+/** MAP-REAL-37: the goal label on the big map — «📜 Goal · 420 m» (metres still ahead by trail, from 20 m, rounded to 10);
+ *  a toddler keeps the icon and the word alone. */
+export function goalLabel(icon: string, ru: boolean, left?: number, toddler = false): string {
+  const base = `${icon} ${ru ? 'Цель' : 'Goal'}`;
+  if (toddler || left === undefined || !(left >= 20)) return base;
+  return `${base} · ${Math.round(left / 10) * 10} ${ru ? 'м' : 'm'}`;
 }
 
 if (typeof window !== 'undefined') (window as unknown as { __tfGoalWay?: unknown }).__tfGoalWay = goalWay;

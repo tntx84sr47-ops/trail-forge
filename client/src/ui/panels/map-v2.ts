@@ -47,6 +47,7 @@ import { cartRoadKeys, CART_WEATHER, cartCrossings, ROAD_PACE, roadAhead, roadLe
 import { crossingText } from '@shared/world/cart-crossings.ts'; // MAP-REAL-28
 import type { CaravanState } from '@shared/villages/types.ts';
 import { etaText } from './map-life'; // MAP-REAL-27
+import { goalLabel, goalWay, updateGoalWay, wayProgress } from './map-way'; // MAP-REAL-37
 import { drawOurCart, ourCartAtTap, ourCartStats, ourCartText, cartWay, updateCartWay, toggleCartWay, drawCartWay } from './map-our-cart'; // MAP-REAL-33 (-34: the way to it)
 import { mudColours, puddleSpots, roadWet, wetLevel } from './map-road-wet'; // MAP-REAL-32
 import { firstMapTap } from './map-taps'; // MAP-REAL-30
@@ -1131,14 +1132,12 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     const goal = mainTarget(st)?.target;
     canvas.dataset.goal = goal ? `${Math.round(goal.x)},${Math.round(goal.z)}` : '';
     if (!goal) canvas.dataset.goalBox = ''; // W68
-    // W4c: the way to the goal along trails and over bridges (recomputed when you moved 15 m or the goal changed)
+    // W4c: the way to the goal along trails and over bridges. MAP-REAL-37: the same planned line as the HUD minimap
+    // (MAP-REAL-36 goalWay: one plan for both, re-planned only when you leave it by 20 m or the goal changes)
     const mePos = st.player.position;
-    if (goal && (!route || route.gx !== goal.x || route.gz !== goal.z || Math.hypot(mePos.x - route.px, mePos.z - route.pz) > 15)) {
-      const r0 = performance.now();
-      const pts = trailRoute(createHeightContext(st.seed, st.mapId, 2), { x: mePos.x, z: mePos.z }, { x: goal.x, z: goal.z });
-      route = pts ? { pts, gx: goal.x, gz: goal.z, px: mePos.x, pz: mePos.z } : null;
-      canvas.dataset.routeMs = (performance.now() - r0).toFixed(1);
-    }
+    updateGoalWay(goalWay, mePos, goal, (a, b) => trailRoute(createHeightContext(st.seed, st.mapId, 2), a, b));
+    route = goal && goalWay.pts ? { pts: goalWay.pts, gx: goal.x, gz: goal.z, px: goalWay.px, pz: goalWay.pz } : null;
+    canvas.dataset.routeMs = (goalWay.ms ?? 0).toFixed(1);
     if (!goal) route = null;
     canvas.dataset.route = route ? String(route.pts.length) : '0';
     if (route) {
@@ -1166,7 +1165,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     frameAvoid.push(...drawMapStraw(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes], zoom >= 4 ? 0.65 : 1)); // S-fbcf548: 🎯 straw targets (MAP-REAL-16: smaller on the close-up)
     frameAvoid.push(...drawMapLairs(ctx, g, X, Z, side, [...frameAvoid, ...v2RegionBoxes, ...springBoxes])); // ==== COMBAT ==== MAP-LAIRS boss lairs
     drawRegionPop(ctx); // W76 (S-9d9f295)
-    if (goal) drawGoal(ctx, goal, X, Z, side, t);
+    if (goal) drawGoal(ctx, goal, X, Z, side, t, route ? wayProgress(route.pts, mePos).left : undefined); // MAP-REAL-37: + metres by trail
     syncGoBtn(st, goal); // W27
     syncHorse(ctx, st, X, Z); // S-f1ed640
     syncSwim(st, w, side); // W64 (+ W65 placement)
@@ -1898,7 +1897,7 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     }
   }
   /** Quest goal: a pulsing gold ring and "<icon> Goal" (v2 since W4c; the v1 child map since W27). */
-  function drawGoal(ctx: CanvasRenderingContext2D, goal: { x: number; z: number; icon: string }, X: (x: number) => number, Z: (z: number) => number, side: number, t: number): void {
+  function drawGoal(ctx: CanvasRenderingContext2D, goal: { x: number; z: number; icon: string }, X: (x: number) => number, Z: (z: number) => number, side: number, t: number, left?: number): void {
     const x = X(goal.x);
     const z = Z(goal.z);
     ctx.strokeStyle = '#d9a400';
@@ -1912,7 +1911,8 @@ export function createMapV2(root: HTMLElement, getGame: () => Game, opts: MapV2O
     ctx.textBaseline = 'middle';
     ctx.font = `700 ${Math.round(side / 40)}px system-ui`;
     // W68 (S-c05744c): above the ring unless that covers a village / finds / other name, then the W34 tries
-    const txt = `${goal.icon} ${L('Цель', 'Goal')}`;
+    const txt = goalLabel(goal.icon, getLocale() === 'ru', left, !!opts.toddler?.()); // MAP-REAL-37: «📜 Goal · 420 m»
+    canvas.dataset.goalLabel = txt;
     frameAvoid.push({ x0: x - 12, y0: z - 12, x1: x + 12, y1: z + 12 });
     const lb = textBox(ctx, txt, 0, 0);
     const at = placeLabelAt(x, z - 18, lb.x1 - lb.x0, lb.y1 - lb.y0, frameAvoid, Math.round((lb.y1 - lb.y0) * 1.2));
