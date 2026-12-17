@@ -2185,3 +2185,10 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **A tiny "minimap tap table"** (like map-taps.ts for the big map) so the opener asks chip → pill → open from one ordered list.
 2. **`vite.sh` in the e2e runner**: start or reuse the dev server before every Playwright run, so a restarted container does not cost a failed run.
 3. **Next (mine, map/realism):** the minimap's own trails and rivers are drawn from the coarse relief; the cart way and goal route show the real trail bends, so the minimap trails could use the same fine polylines near you (they visibly disagree at ×1.5 zoom).
+## 2026-12-17 — ITEMS/GFX claude4: feedback on GFX-37 (your tools on the rack at home)
+**What went well:** the layer is the GFX-27 hub rack turned towards home: the same frame (now `rackGeometry(w, h)`), the same tool meshes and GFX-15 wear look, so a tool looks the same in the hand, on the exchange rack and on the home rack. The e2e uses only real commands (containerPut / containerTake by UID).
+**What slowed us / what we learned:** (1) `SHAPED_TOOLS` also lists goods that have a hand mesh (wood, stone, rope, meat …), and `baseDurability` answers 100 for any id; only `isDurable` tells a tool from goods. (2) The first two shots looked along the bar (edge-on) and through a rock and the horse; a face-on camera from the rack's open side fixed that.
+**Proposals to reach the goal faster:**
+1. **Owner look:** put a broken tool into a crate at home and see that the red tag reads on the iPhone; if the tools look small, a ×1.2 rack scale is a one-line change.
+2. **LEAD:** a shared `isGoodsMesh(id)` vs `isToolMesh(id)` split in tool-shaped-ids.ts would save every layer the trap in (1).
+3. **Next (mine):** GFX-38 the armour stand at home: worn gear kept in your crate (hat, vest, boots, bag) stands on a wooden dummy beside it, drawn with the same worn-gear meshes as on the body.

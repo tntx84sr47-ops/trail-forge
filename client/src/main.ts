@@ -220,6 +220,7 @@ import { FreightWait } from './world/freight-wait.ts'; // ==== ITEMS ==== GFX-32
 import { OrderBoard } from './world/order-board.ts'; // ==== ITEMS ==== GFX-33 work orders on the village notice board
 import { PriceSlate } from './world/price-slate.ts'; // ==== ITEMS ==== GFX-34 the market price slate
 import { TradeLights } from './world/trade-lights.ts'; // ==== ITEMS ==== GFX-35 trade lights at night
+import { HomeRack } from './world/home-rack.ts'; // ==== ITEMS ==== GFX-37 your tools on the rack at home
 import { HubWanted } from './world/hub-wanted.ts'; // ==== ITEMS ==== GFX-30 what the hub buys
 import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 import { GearWear } from './actors/gear-wear.ts'; // ==== ITEMS ==== GFX-16 worn gear shows its wear
@@ -684,6 +685,7 @@ const shopAwning = new ShopAwning(scene); // ==== ITEMS ==== GFX-31: a canvas aw
 const workYard = new WorkYard(scene); // ==== ITEMS ==== GFX-25: inputs held by village jobs and output waiting to be claimed, piled by the workshop (4 instanced draws, ?workyard=0 off)
 const hubStall = new HubStall(scene); // ==== ITEMS ==== GFX-26: a trestle table at each exchange hub with the goods of the resting sell orders (5 instanced draws, ?hubstall=0 off)
 const hubRack = new HubRack(scene, hubStall); // ==== ITEMS ==== GFX-27: gear lots for sale hang on a rack by the hub table, real tool meshes with their grade / wear (?hubrack=0 off)
+const homeRack = new HomeRack(scene); // ==== ITEMS ==== GFX-37: tools in your nearest crate hang on a small rack beside it, broken ones with a red repair tag (?toolrack=0 off)
 const hubCrates = new HubCrates(scene, hubStall); // ==== ITEMS ==== GFX-28: a crate per member with goods / gear waiting at the hub, tagged in their colour (6 instanced draws, ?hubcrates=0 off)
 const freightWait = new FreightWait(scene, hubStall); // ==== ITEMS ==== GFX-32: open freight offers wait by the hearth as pallets with a signpost to the destination (7 instanced draws, ?freight3d=0 off)
 const orderBoard = new OrderBoard(scene, hubStall, freightWait); // ==== ITEMS ==== GFX-33: a roofed notice board with a sheet per open work order, seal in the poster's colour, delivery strip, sample (8 instanced draws, ?orderboard=0 off)
@@ -1858,6 +1860,7 @@ function frame(now: number) {
   workYard.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-25
   hubStall.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-26
   hubRack.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-27
+  homeRack.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-37
   hubCrates.sync(game.state, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-28
   freightWait.sync(game.state, p.position, renderer.info.render.calls, game.heightAt, game.waterLevel); // ==== ITEMS ==== GFX-32
   orderBoard.sync(game.state, p.position, renderer.info.render.calls, game.heightAt, game.waterLevel); // ==== ITEMS ==== GFX-33

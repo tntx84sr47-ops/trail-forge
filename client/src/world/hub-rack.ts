@@ -23,12 +23,12 @@ export function hubRackOn(search = typeof location === 'undefined' ? '' : locati
   return new URLSearchParams(search).get('hubrack') !== '0';
 }
 
-/** Two posts on feet and a hook bar, origin on the ground under the bar's centre. */
-function rackGeometry(): THREE.BufferGeometry {
-  const half = RACK.w / 2 + 0.1;
-  const parts: THREE.BufferGeometry[] = [new THREE.BoxGeometry(RACK.w + 0.32, 0.05, 0.05).translate(0, RACK.h, 0)];
+/** Two posts on feet and a hook bar, origin on the ground under the bar's centre (GFX-37 home rack: smaller w / h). */
+export function rackGeometry(w: number = RACK.w, h: number = RACK.h): THREE.BufferGeometry {
+  const half = w / 2 + 0.1;
+  const parts: THREE.BufferGeometry[] = [new THREE.BoxGeometry(w + 0.32, 0.05, 0.05).translate(0, h, 0)];
   for (const sx of [-1, 1]) {
-    parts.push(new THREE.BoxGeometry(0.07, RACK.h + 0.06, 0.07).translate(sx * half, (RACK.h + 0.06) / 2, 0));
+    parts.push(new THREE.BoxGeometry(0.07, h + 0.06, 0.07).translate(sx * half, (h + 0.06) / 2, 0));
     parts.push(new THREE.BoxGeometry(0.08, 0.06, 0.5).translate(sx * half, 0.03, 0));
   }
   const g = mergeGeometries(parts.map((p) => p.toNonIndexed()));
