@@ -61,7 +61,7 @@ export function starfinderOff(search: string): boolean {
 
 /** How much the atlas shows (0..1): dark sky × clear weather × the camera looking up. */
 export function atlasK(tod: number, weather: string | undefined, forwardY: number): number {
-  const w = weather === 'clear' || weather === undefined ? 1 : weather === 'fog' ? 0.3 : 0;
+  const w = weather === 'clear' || weather === undefined ? 1 : 0; // fog hides the stars too (GFX-FOGSKY veils the sky)
   return smooth(0.4, 0.9, darkK(tod)) * w * smooth(SF.lookLo, SF.lookHi, forwardY);
 }
 
