@@ -90,4 +90,42 @@ describe('GFX-48 gear weather model', () => {
     expect(steamRate(1, 0, true)).toBeGreaterThan(steamRate(0.3, 0, true));
     expect(steamRate(0, 1, true)).toBeGreaterThan(0);
   });
+
+  it('GFX-51: snowfall whitens the top instead of soaking; it melts into wetness out of the snow', () => {
+    const g = new GearWeather();
+    run(g, 70, { weather: 'storm', snowShare: 1 });
+    expect(g.snow).toBeGreaterThan(0.95);
+    expect(g.wet).toBeLessThan(0.05); // snow, not rain: the outfit is not soaked
+    expect(g.look('head').snow).toBeGreaterThan(g.look('hands').snow);
+    expect(g.key('head')).toBe('004');
+    run(g, 60, { weather: 'clear' });
+    expect(g.snow).toBeLessThan(0.55);
+    expect(g.wet).toBeGreaterThan(0.15); // melted snow wets the cloth (it dries meanwhile too)
+    const f = new GearWeather();
+    f.snow = 1;
+    run(f, 20, { weather: 'storm', snowShare: 1, nearFire: true });
+    expect(f.snow).toBe(0); // by a fire it melts even while it snows
+    const sleet = new GearWeather();
+    run(sleet, 60, { weather: 'rain', snowShare: 0.2 });
+    expect(sleet.snow).toBe(0); // mostly rain: no snow settles
+    expect(sleet.wet).toBeGreaterThan(0.5);
+  });
+
+  it('GFX-51: walking on snow cover packs the boots; standing still does not; wading washes it', () => {
+    const g = new GearWeather();
+    run(g, 20, { groundSnow: 1 });
+    expect(g.bootSnow).toBe(0);
+    run(g, 20, { groundSnow: 1 }, 1.5);
+    expect(g.bootSnow).toBe(1);
+    expect(g.mud).toBe(0);
+    expect(g.look('feet').snow).toBe(1);
+    expect(g.look('legs').snow).toBeCloseTo(0.5);
+    run(g, 4, { inWater: true });
+    expect(g.bootSnow).toBe(0);
+    g.bootSnow = 1;
+    run(g, 200, { groundSnow: 0 });
+    expect(g.bootSnow).toBe(0);
+    expect(g.low).toBeGreaterThan(0.3); // melted on the boots: wet boots
+  });
 });
+

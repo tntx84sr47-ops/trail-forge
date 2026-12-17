@@ -11,6 +11,11 @@
  * GFX-49 «drying by the campfire»: next to a burning campfire or furnace (`nearFire`) the outfit dries 6× faster
  * (~50 s instead of ~5 min), soaks only half as much in the rain, mud dries and flakes 3× faster, and the wet cloth steams
  * (`steamRate`: puffs per second for the shared particle pool, only while it is still wet).
+ * GFX-51 «snow on what you wear»: above the snowline rain falls as snow (GFX-SNOWFALL `snowShare`). That share of the
+ * precipitation settles on the hat, shoulders and bag instead of soaking them (white in ~1 min of snowfall, ~1.7 min in
+ * plain 'rain'); walking on snow cover (GFX-SNOWLINE `coverAt`, the terrain's own rule) packs snow on the boots and trouser
+ * hems (~30 m). Out of the snowfall the snow melts (~2 min; by a fire ~20 s), and melting snow wets what it lay on.
+ * Wading washes the boots' snow off; swimming washes all of it.
  */
 import { rainWetTarget, wetApproach } from '../render/wetness-model.ts';
 
@@ -22,12 +27,22 @@ export type WeatherInput = {
   swimming: boolean;
   /** GFX-49: a burning campfire or furnace within FIRE_R. */
   nearFire?: boolean;
+  /** GFX-51: share (0..1) of the precipitation at the hero's height that is snow (snowShare; 0 when it is dry). */
+  snowShare?: number;
+  /** GFX-51: snow cover (0..1) of the ground under the feet (coverAt without rime). */
+  groundSnow?: number;
 };
 
 /** GFX-49: how close (m) to a campfire or furnace its heat dries the outfit. */
 export const FIRE_R = 3.2;
 const FIRE_DRY = 6;
 const FIRE_MUD = 3;
+const SNOW_S = 60; // a storm of snow whitens the outfit in a minute (plain 'rain' ~1.7 min)
+const BOOT_SNOW_PER_M = 1 / 30;
+const MELT_S = 120;
+const FIRE_MELT_S = 20;
+/** Melting snow wets what it lay on: this much wetness per unit of snow melted. */
+const MELT_WET = 0.9;
 
 /** GFX-49: the nearest burning fire (campfire / furnace) within FIRE_R of (x, z), or null. Pure. */
 export function fireNear(builds: readonly { id: string; x: number; z: number }[] | undefined, x: number, z: number): { x: number; z: number } | null {
@@ -64,12 +79,18 @@ export class GearWeather {
   mud = 0;
   /** The ground's own wetness, the same curve the terrain uses. */
   ground = 0;
+  /** GFX-51: snow on the hat, shoulders and bag. */
+  snow = 0;
+  /** GFX-51: snow packed on the boots (trouser hems get part of it). */
+  bootSnow = 0;
 
   step(dt: number, i: WeatherInput): void {
     if (!(dt > 0)) return;
     const d = Math.min(dt, 1);
     const fire = !!i.nearFire;
-    const target = Math.min(1, rainWetTarget(i.weather) * (i.weather === 'fog' ? 0.6 : 1.1) * (fire ? 0.5 : 1));
+    const share = i.weather === 'rain' || i.weather === 'storm' ? clamp(i.snowShare ?? 0) : 0;
+    // the snow share of the precipitation settles as snow instead of soaking (by a fire it melts as it lands)
+    const target = Math.min(1, rainWetTarget(i.weather) * (i.weather === 'fog' ? 0.6 : 1.1) * (fire ? 0.5 : 1) * (1 - share));
     this.ground = wetApproach(this.ground, rainWetTarget(i.weather), d);
     const toward = (v: number, t: number) => (t > v ? Math.min(t, v + d / SOAK_S) : Math.max(t, v - (d * (fire ? FIRE_DRY : 1)) / DRY_S));
     this.wet = i.swimming ? 1 : toward(this.wet, target);
@@ -79,18 +100,46 @@ export class GearWeather {
       const add = i.walked * MUD_PER_M * clamp((this.ground - 0.25) / 0.6);
       this.mud = clamp(this.mud + add - (this.ground < 0.25 || fire ? (d * (fire ? FIRE_MUD : 1)) / MUD_DRY_S : 0));
     }
+    this.stepSnow(d, i, share, fire);
+  }
+
+  /** GFX-51: snow settles, packs on the boots, melts into wetness. */
+  private stepSnow(d: number, i: WeatherInput, share: number, fire: boolean): void {
+    const melt = d / (fire ? FIRE_MELT_S : MELT_S);
+    const falling = share > 0.3 && !fire;
+    if (i.swimming) {
+      this.snow = 0;
+      this.bootSnow = 0;
+      return;
+    }
+    if (falling) this.snow = clamp(this.snow + (d * share * (i.weather === 'storm' ? 1 : 0.6)) / SNOW_S);
+    else if (this.snow > 0) {
+      const m = Math.min(this.snow, melt);
+      this.snow -= m;
+      this.wet = clamp(this.wet + m * MELT_WET);
+    }
+    const cover = clamp(i.groundSnow ?? 0);
+    if (i.inWater) this.bootSnow = Math.max(0, this.bootSnow - d / WASH_S);
+    else if (cover > 0.3 && !fire) this.bootSnow = clamp(this.bootSnow + i.walked * BOOT_SNOW_PER_M * cover);
+    else if (this.bootSnow > 0) {
+      const m = Math.min(this.bootSnow, melt);
+      this.bootSnow -= m;
+      this.low = clamp(this.low + m * MELT_WET);
+    }
   }
 
   /** The weather look of one worn slot. */
-  look(slot: string): { wet: number; mud: number } {
-    if (slot === 'feet') return { wet: this.low, mud: this.mud };
-    if (slot === 'legs') return { wet: this.low, mud: this.mud * 0.5 };
-    return { wet: this.wet, mud: 0 };
+  look(slot: string): { wet: number; mud: number; snow: number } {
+    if (slot === 'feet') return { wet: this.low, mud: this.mud, snow: this.bootSnow };
+    if (slot === 'legs') return { wet: this.low, mud: this.mud * 0.5, snow: Math.max(this.bootSnow * 0.5, this.snow * 0.3) };
+    const top = slot === 'head' ? 1 : slot === 'chest' ? 0.8 : slot === 'hands' ? 0.35 : 0.6;
+    return { wet: this.wet, mud: 0, snow: this.snow * top };
   }
 
   /** Quantised (5 steps each) so materials are re-tinted only when the look really changes. */
   key(slot: string): string {
     const l = this.look(slot);
-    return `${Math.round(l.wet * 4)}${Math.round(l.mud * 4)}`;
+    const sn = Math.round(l.snow * 4);
+    return `${Math.round(l.wet * 4)}${Math.round(l.mud * 4)}${sn ? sn : ''}`; // GFX-51: a snow digit only while there is snow
   }
 }

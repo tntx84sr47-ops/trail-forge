@@ -37,6 +37,8 @@ export type ToolLook = {
   wet?: number;
   /** GFX-48: 0..1 mud on it (boots, trousers). */
   mud?: number;
+  /** GFX-51: snow lying on it, 0..1 (worn gear only): toward matte cool white. */
+  snow?: number;
   /** Faint glint of a legendary tool (emissive colour and intensity). */
   glow: number;
   glowI: number;
@@ -46,6 +48,8 @@ export type ToolLook = {
 export const RUST = 0x7a3f1c;
 /** GFX-48: wet brown mud on boots and trouser hems. */
 export const MUD = 0x4a3622;
+/** GFX-51: snow on cloth (a cool, slightly blue white, not paper white). */
+export const SNOW = 0xe9eff5;
 /** Dusty grey-beige worn cloth and leather fade toward. */
 export const DUST = 0x9a8f7c;
 
