@@ -6459,3 +6459,9 @@ S-da82443	S-da82443	2026-12-16	WORLD	coord/HANDOFF.md:3754	a «roads are muddy»
 S-4cc5367	S-4cc5367	2026-12-16	WORLD	coord/HANDOFF.md:3754	snow on the roads in winter worlds
 S-0f4b5e6	S-0f4b5e6	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3756	__tf.clearAround() QA helper for shots
 S-5a2f465	S-5a2f465	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3756	kids open a stall and see their colour
+S-0f4b5e6	S-0f4b5e6	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3757	__tf.clearAround() QA helper for shots
+S-5a2f465	S-5a2f465	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3757	kids open a stall and see their colour
+S-6fc2e09	S-6fc2e09	2026-12-17	WORLD	coord/HANDOFF.md:3759	a «go to the cart» tap on its card walks/rides you there (W4c route)
+S-3cf30ab	S-3cf30ab	2026-12-17	WORLD	coord/HANDOFF.md:3759	the cart's load card lists everything on a long press
+S-39f31ee	S-39f31ee	2026-12-17	WORLD	coord/HANDOFF.md:3759	the horse's own mark merges with the cart's when hitched
+S-79a3db9	S-79a3db9	2026-12-17	WORLD	coord/HANDOFF.md:3759	kids get a 🛒 sticker on the map instead of the card

@@ -231,6 +231,7 @@ S-5bca1b1	ASK	8	owner-ask	LEAD	open		1	2026-12-04	2026-12-04	ITEMS	Viktor: on ol
 S-b7e4cd5	-	8	work	LIVEOPS	done	LIVEOPS	1	2026-12-04	2026-12-04	ITEMS	run checkInvariants in the server every N minutes and log (not crash) issues for live family worlds		player family bug/save	#546 a2825bd: RoomWatch read-only invariants every 5 min, backups paused when a room gets worse	coord/HANDOFF.md:181
 S-4f65d99	-	8	work	LIVEOPS	done	LIVEOPS	1	2026-12-03	2026-12-03	Claude	a red deploy = nothing reaches the phone		player bug/save phone	red-main alarm workflow: one issue per red workflow on main, closed by itself when green (this PR)	coord/HANDOFF.md:42
 S-f0a64b6	-	8	work	WORLD	done		1	2026-12-03	2026-12-03	ChatGPT	review T-26 terrain integration, old save compatibility and phone performance before adoption		player bug/save phone	T-26 absorbed by T-36: world v2 adopted (default for new worlds, v1 saves stay v1); phone perf gated by W23 draw budget	coord/HANDOFF.md:39
+S-5a2f465	P2	7	work	LEAD	open		2	2026-12-17	2026-12-17	ITEMS/GFX	kids open a stall and see their colour		player family x2 recent		coord/HANDOFF.md:3756 coord/HANDOFF.md:3757
 S-0bede76	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	the kids could «tidy» a steading's yard and plant a garden (a family project)		player family x2 recent		coord/HANDOFF.md:3632 coord/HANDOFF.md:3633
 S-104ad98	P2	7	work	LEAD	open		2	2026-12-16	2026-12-16	LIVEOPS	the finder runs on the main thread once per world (~0.5 s on a phone): a worker if it shows in the load profile		player phone x2 recent		coord/HANDOFF.md:3659 coord/HANDOFF.md:3660
 S-11f9b27	P2	7	work	ITEMS	open		2	2026-12-16	2026-12-16	WORLD	the family's horse-cart loads on the map (ITEMS)		player family x2 recent		coord/HANDOFF.md:3691 coord/HANDOFF.md:3700
@@ -501,7 +502,8 @@ S-c06cb4a	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	postpone random 
 S-daddfed	P2	7	work	LEAD	open		6	2026-12-03	2026-12-03	ChatGPT	read eight key scenes aloud, approve RU before EN adaptation		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
 S-e5c6044	P2	7	work	ITEMS	open		6	2026-12-03	2026-12-03	ChatGPT	first validate T-18 economy using simulated novice/mid/endgame cohorts		player x6		coord/inbox-claude.md:45 coord/inbox-claude.md:48 coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:64 coord/inbox-claude.md:71
 S-fd03b20	P2	7	work	COMBAT	open		6	2026-12-03	2026-12-03	ChatGPT	distinguish Soot's restitution from automatic forgiveness		player x6		coord/inbox-claude.md:56 coord/inbox-claude.md:59 coord/inbox-claude.md:67 coord/inbox-claude.md:70 coord/inbox-claude.md:75 coord/inbox-claude.md:82
-S-5a2f465	P2	6	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	kids open a stall and see their colour		player family recent		coord/HANDOFF.md:3756
+S-6fc2e09	P2	6	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	a «go to the cart» tap on its card walks/rides you there (W4c route)		player phone recent		coord/HANDOFF.md:3759
+S-79a3db9	P2	6	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	kids get a 🛒 sticker on the map instead of the card		player family recent		coord/HANDOFF.md:3759
 S-0c23cdc	P2	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	the paw clusters could match the species (hoof slots for deer / boar)		player x3 recent		coord/HANDOFF.md:3593 coord/HANDOFF.md:3594 coord/HANDOFF.md:3595
 S-0e965b6	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a sit/balance on the fallen trunk for the kids (cross the brook on it)		player family recent		coord/HANDOFF.md:3610
 S-1500051	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a tiny tree symbol over each map wood (as paper maps do) would read better for the kids than tint alone		player family recent		coord/HANDOFF.md:3666
@@ -539,8 +541,8 @@ S-763295a	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	a family member can
 S-7747b0c	P2	6	work	AUDIO	open		3	2026-12-16	2026-12-16	COMBAT	a soft frog croak chorus near the shore at night (realistic recorded CC0 only, AUDIO lane)		player x3 recent		coord/HANDOFF.md:3648 coord/HANDOFF.md:3651 coord/HANDOFF.md:3652
 S-7b5fc58	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a tap on the «?» sets a walk route there (map tap already walks)		player phone recent		coord/HANDOFF.md:3681
 S-8191f1d	P2	6	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the family map could mark the ponds and old stones once found		player family recent		coord/HANDOFF.md:3645
-S-8878f60	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	tap a building in progress → what materials it still needs (village project need/delivered)		player phone recent		coord/HANDOFF.md:3653
-S-9a9cb95	P2	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the child picks a flower from the ring on its last lap and gives it to the parent		player family recent		coord/HANDOFF.md:3724
+S-8878f60	P3	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	tap a building in progress → what materials it still needs (village project need/delivered)		player phone recent		coord/HANDOFF.md:3653
+S-9a9cb95	P3	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	the child picks a flower from the ring on its last lap and gives it to the parent		player family recent		coord/HANDOFF.md:3724
 S-9b76b72	P3	6	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	tap a cart → «Meadow → Lakeside · 🪵 12 🍞 6»		player phone recent		coord/HANDOFF.md:3691
 S-9c0a2e0	P3	6	work	LEAD	open		3	2026-12-16	2026-12-16	COMBAT	glints blink (a short dark gap every few s)		player x3 recent		coord/HANDOFF.md:3631 coord/HANDOFF.md:3634 coord/HANDOFF.md:3635
 S-9dfc601	P3	6	work	LEAD	open		1	2026-12-16	2026-12-16	WORLD	let the kid talk to a visitor ("I come to see the old oak every day")		player family recent		coord/HANDOFF.md:3701
@@ -1673,6 +1675,8 @@ S-e964236	P3	5	work	Grok	open		1	2026-12-03	2026-12-03	Claude	Grok — if a tap 
 S-f103a45	ASK	5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor pastes ChatGPT zips into chat so Claude can integrate		player owner		coord/HANDOFF.md:26
 S-f1ed57e	P3	5	work	COMBAT	open		1	2026-12-03	2026-12-03	Claude	next: tree foliage fade on aim ray, kids step out of the line of fire		player family		coord/HANDOFF.md:31
 S-d9b353e	P3	5	work	LEAD	open		1	?	?	?	record P95 frame time and draw calls rather than FPS alone		player phone		coord/visual-01-production.md:23
+S-39f31ee	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the horse's own mark merges with the cart's when hitched		player recent		coord/HANDOFF.md:3759
+S-3cf30ab	P3	4	work	WORLD	open		1	2026-12-17	2026-12-17	WORLD	the cart's load card lists everything on a long press		player recent		coord/HANDOFF.md:3759
 S-024be2d	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	WORLD's v1 lists (villages, wayside, brook banks) could join v1-keepout so LIVEOPS sites avoid them too		player recent		coord/HANDOFF.md:3657
 S-0660b18	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	WORLD	a trail verge band in the ground shader		player recent		coord/HANDOFF.md:3716
 S-08d88c8	P3	4	work	WORLD	open		1	2026-12-16	2026-12-16	LIVEOPS	the sky turns to night right at tod 0.75 — a longer blue hour (0.75–0.78) would give dusk effects (murmuration, bats, campfire) more room		player recent		coord/HANDOFF.md:3721
@@ -4856,6 +4860,7 @@ S-e6934e1	P3	-5	work	LEAD	open		1	2026-12-03	2026-12-03	Grok/Cursor	add a mirror
 S-e9a8209	ASK	-5	owner-ask	LEAD	open		1	2026-12-03	2026-12-03	Claude	Viktor tests on phone		process phone owner terse		coord/HANDOFF.md:29
 S-eb84eda	P3	-5	work	LEAD	open		1	2026-12-03	2026-12-03	Claude	engine needs no change		player terse		coord/HANDOFF.md:19
 S-bdaabef	P3	-5	work	LEAD	open		1	?	?	?	avoid new draw calls per object		player terse		coord/visual-01-production.md:23
+S-0f4b5e6	P3	-7	work	LEAD	open		2	2026-12-17	2026-12-17	ITEMS/GFX	__tf.clearAround() QA helper for shots		process terse x2 recent		coord/HANDOFF.md:3756 coord/HANDOFF.md:3757
 S-9c640da	P3	-7	work	LEAD	open		2	2026-12-10	2026-12-10	L1	make `check:i18n` a CI step		process terse x2 recent		coord/HANDOFF.md:3056 coord/HANDOFF.md:3057
 S-0e07a1d	P3	-7	work	LEAD	open		2	2026-12-08	2026-12-08	COMBAT	a CI check that fails on '		process terse x2 recent		coord/HANDOFF.md:2464 coord/HANDOFF.md:2481
 S-3146fed	P3	-7	work	ITEMS	open		2	2026-12-08	2026-12-08	LEAD	helper pose in craft-motion.ts		process terse x2 recent		coord/HANDOFF.md:2900 coord/HANDOFF.md:2901
@@ -4863,7 +4868,6 @@ S-a3b0b5d	P3	-7	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	map before every 
 S-ebd9b6e	P3	-7	work	WORLD	open		2	2026-12-08	2026-12-08	WORLD	map test)		process terse x2 recent		coord/HANDOFF.md:2510 coord/HANDOFF.md:2511
 S-150fdeb	P3	-7	work	LEAD	open		1	2026-12-04	2026-12-04	COMBAT	measure on the phone		process phone terse		coord/HANDOFF.md:168
 S-c07e5e9	P3	-7	work	LEAD	open		1	2026-12-03	2026-12-03	Grok	add a kid-profile gather e2e		process family terse		coord/HANDOFF.md:111
-S-0f4b5e6	P3	-8	work	LEAD	open		1	2026-12-17	2026-12-17	ITEMS/GFX	__tf.clearAround() QA helper for shots		process terse recent		coord/HANDOFF.md:3756
 S-fd74556	P3	-8	work	LEAD	open		1	2026-12-15	2026-12-15	WORLD	`?nostory=1` test flag (see FEEDBACK)		process terse recent		coord/HANDOFF.md:3538
 S-992fbfd	P3	-8	work	LEAD	open		1	2026-12-10	2026-12-10	LEAD	local regen can disagree with CI		process terse recent		coord/HANDOFF.md:3121
 S-ff86270	P3	-8	work	LEAD	open		1	2026-12-09	2026-12-09	LEAD	e2e + screenshot of the 🎓 row		process terse recent		coord/HANDOFF.md:2855
