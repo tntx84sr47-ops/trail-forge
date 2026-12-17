@@ -227,6 +227,7 @@ import { TradeLights } from './world/trade-lights.ts'; // ==== ITEMS ==== GFX-35
 import { HomeRack } from './world/home-rack.ts'; // ==== ITEMS ==== GFX-37 your tools on the rack at home
 import { GearStand } from './world/gear-stand.ts'; // ==== ITEMS ==== GFX-38 the armour stand at home
 import { CrateFull } from './world/crate-full.ts'; // ==== ITEMS ==== GFX-39 a full crate shows it
+import { CrateLock } from './world/crate-lock.ts'; // ==== ITEMS ==== GFX-40 a crate shows who can open it
 import { HubWanted } from './world/hub-wanted.ts'; // ==== ITEMS ==== GFX-30 what the hub buys
 import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 import { GearWear } from './actors/gear-wear.ts'; // ==== ITEMS ==== GFX-16 worn gear shows its wear
@@ -698,6 +699,7 @@ const hubRack = new HubRack(scene, hubStall); // ==== ITEMS ==== GFX-27: gear lo
 const homeRack = new HomeRack(scene); // ==== ITEMS ==== GFX-37: tools in your nearest crate hang on a small rack beside it, broken ones with a red repair tag (?toolrack=0 off)
 const gearStand = new GearStand(scene, homeRack); // ==== ITEMS ==== GFX-38: worn gear in your nearest crate dresses a wooden dummy beside it, with its wear look (?gearstand=0 off)
 const crateFull = new CrateFull(scene); // ==== ITEMS ==== GFX-39: goods lean and spill around a crate with no free slot (4 instanced draws, ?cratefull=0 off)
+const crateLock = new CrateLock(scene); // ==== ITEMS ==== GFX-40: padlock (personal), wooden peg (family) or an open hasp (public) on each crate front (3 instanced draws, ?cratelock=0 off)
 const hubCrates = new HubCrates(scene, hubStall); // ==== ITEMS ==== GFX-28: a crate per member with goods / gear waiting at the hub, tagged in their colour (6 instanced draws, ?hubcrates=0 off)
 const freightWait = new FreightWait(scene, hubStall); // ==== ITEMS ==== GFX-32: open freight offers wait by the hearth as pallets with a signpost to the destination (7 instanced draws, ?freight3d=0 off)
 const orderBoard = new OrderBoard(scene, hubStall, freightWait); // ==== ITEMS ==== GFX-33: a roofed notice board with a sheet per open work order, seal in the poster's colour, delivery strip, sample (8 instanced draws, ?orderboard=0 off)
@@ -1876,6 +1878,7 @@ function frame(now: number) {
   homeRack.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-37
   gearStand.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-38
   crateFull.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-39
+  crateLock.sync(game.state, p.position, renderer.info.render.calls); // ==== ITEMS ==== GFX-40
   hubCrates.sync(game.state, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-28
   freightWait.sync(game.state, p.position, renderer.info.render.calls, game.heightAt, game.waterLevel); // ==== ITEMS ==== GFX-32
   orderBoard.sync(game.state, p.position, renderer.info.render.calls, game.heightAt, game.waterLevel); // ==== ITEMS ==== GFX-33
