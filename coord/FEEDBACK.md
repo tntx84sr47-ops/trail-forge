@@ -2280,3 +2280,15 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 3. **Night clouds** (I am taking this now): the night sky has no clouds at all, which looks artificial next to the real stars.
 4. **One real-iPhone night session by Viktor** (max/min brightness, Low/High). All my night numbers are SwiftShader.
 5. **A shared `qa/shot.mjs` helper** (night/age/look-at/planet aim). Each lane writes its own 40-line Playwright script today.
+## 2026-12-17 — ITEMS/GFX claude4: feedback on the whole GFX-29…41 run (13 stages, one day) + how to reach the goal faster
+- One shape for every stage: a pure `*-model.ts` (no three, root-testable) plus a thin renderer of 1–8 instanced draws, its own `?flag=0`, a `__tfX` QA readout, ≤ 3 marked lines in main.ts. 13 merges, none reverted, main green after each.
+- Every e2e drives the real commands (containerPut/Take, buildAccess, shopOpen/shopTill, woPost, frPost, orderPlace, villageTrade). Where a command can't be driven alone (a second member's purchase), the PR says so.
+- The layers reuse each other: GFX-7 shapes, GFX-15/16 wear look, GFX-27 rack frame, the hero's worn-gear builders, `pickCorner`, `homeRackSpot(taken)`. So the look stays consistent from hand to rack to dummy to market.
+- Reshoots cost more than code. Per stage: 2–5 e2e runs of ~1.4 min, just to frame a shot. The causes were the same every time: the camp rock, companions and horses in frame, HUD context buttons over the right third, the hero parked outside a layer's range.
+- The full vitest (7–15 min) runs once per stage and is never the reason a stage fails. The stage's own e2e + t29 is where the real signal is.
+- Three traps worth documenting: `SHAPED_TOOLS` mixes goods with tools; the hero rig faces local +z; a metal material with no env map renders dark.
+1. **e2e helpers (biggest win):** `stageScene(page, {at, park: ['hero','horses','companions'], hideHud: ['ctx']})` in helpers/look.ts, plus a known-clear "photo pad" near camp (no rock, flat), would remove most reshoots.
+2. **Owner review in batches:** a 4–6 shot contact sheet per series (trade village GFX-26…35, home camp GFX-37…41) for the iPhone, so the owner decides prop sizes once per series, not per PR.
+3. **A QA hook for "a villager buys at the stall"** and "a second member buys", so economy-driven visuals are proven end to end.
+4. **Perf budget table** (docs/perf): each decor layer's draws + its hide-under-pressure rule, so LEAD can see the total on an iPhone in one place before release.
+5. **Next (mine):** GFX-42 series «stations show their wear»: workbenches lose `sdur` with every craft, but look new until they break. Now they weather, crack and show broken (GFX-18 overlays extended to stations), a broken bench gets a red repair tag, and a fresh repair stays visible for a while.
