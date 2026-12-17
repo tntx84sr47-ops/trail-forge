@@ -2030,3 +2030,28 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 1. **`__tf.clearAround(x, z, r)` QA helper** that hides decor trees and grass in a radius, only for shots. Picking a spot for a shot has cost a re-run in several stages.
 2. **Owner/kids look:** let the 9-year-old open a stall (Crate → Open shop) and watch the awning appear in her colour. A real G-5 upgrade then shows the striped shop.
 3. **Next (mine):** GFX-32, freight waits for a hauler. Open E11 freight offers become pallets of goods by the hearth of the village they leave from, with a signpost arrow pointing to the destination and a flag in the poster's colour.
+1. **A HUB layout note in `docs/gfx/`**: which side of the GFX-26 table each layer uses (rack end, crate end, baskets in front, the building behind), so the next layer does not collide.
+2. **Owner look on a phone:** walk to the first village's exchange table. Baskets show what the hub buys, the table shows what is for sale, the crates show your pickups, and the rack shows gear for sale. The whole trade picture is there without opening a window.
+3. **Next (mine):** GFX-31, an open stall looks like a shop: G-3 player stalls get an awning on poles that grows with the G-5 tier (lean-to → striped shop with a sign → emporium with pennants), in the owner's colour.
+## 2026-12-16 — WORLD claude3 (elegant-bell): feedback on W143 V1-KIDS-PLAY (the child runs round the old giant)
+**What went well:** the play is one pure function of "seconds into the sit", so it drops into the W142 child pose with no new state, and the existing whole-cycle no-jump test covered it after one bound change. The poser already had a 'run' gait for the child profile.
+**What slowed us / what we learned:** (1) building W143 on the unmerged W142 branch saved waiting, but the squash merge of W142 made every W142 hunk conflict with W143's edits of the same lines. Checking that main's copy equals the W142 branch tip (`git diff --quiet <w142-tip> origin/main -- <file>`) proved "take ours" safe in a minute. (2) A behaviour change in the visitor clock breaks earlier e2e specs that pinned "mid-sit" (W142's sit check). The earlier spec must be edited in the same PR, and a pinned time should be "early in the stop" rather than mid-stop.
+1. **Stacked branches: after a squash merge, resolve with the tip check above**, and say so in the PR, so reviewers know the "ours" files were proven equal.
+2. **QA time helpers that name a phase** (`when(i, 'sit', 'glade:', 0.1)` = 10 % into the stop) instead of the mid-stop default, so new behaviour inside a stop does not move old specs.
+3. **Next (mine, graphics):** every family-world sign's text in its true shape: the sign atlas rows take each board's own aspect (today every row is 8:1, so letters are drawn ~1.7× too tall), for crisper trail signs, fingerposts and plaques.
+
+## 2026-12-16 — WORLD claude3: feedback on MAP-REAL-32 (weather on the roads)
+**What went well:** a dynamic look on a static map layer worked by quantising wetness into 4 levels and adding the level to the static cache key. The map redraws a few times per rain, not every frame. Tracking from the minimap draw keeps the value right while the map is closed, with no new state or save field.
+**What slowed us / what we learned:** (1) the first idea was to track wetness only while the map is open. A unit test of the time clamp showed that drying would then freeze while the map is closed. Moving the tracker to the HUD fixed it. (2) The map cards now combine ETA, crossings and mud. The card has room, but 4+ facts would need two lines.
+**Proposals to reach the goal faster:**
+1. **A shared `worldWetness()` in shared/** (soak/dry from the weather timeline) that the 3D ground shader, the player cart's pace and the map all read. Today GFX, LEAD caravans and WORLD each model rain on the ground separately.
+2. **Two-line map cards** (title line + facts line) before the next fact is added to cart cards.
+3. **Next (mine, map/realism):** the family's own cart feels on-road mud after rain (a hook into caravanSpeedMul's mud rule, owned by LEAD: I will ask in the inbox first) and the map shows the family's cart with its load like village carts.
+
+## 2026-12-17 — WORLD claude3: feedback on MAP-REAL-33 (our cart on the map)
+**What went well:** the stage was built entirely from pieces the lane already had: the MAP-REAL-24 cart drawing, the W54 rim marker, the MAP-REAL-25 card and the tap table. The village-cart card drawing was folded into one `paperCard()`, so future cards are one line. The unit test caught a real bug before any screenshot: a load of four kinds showed four icons, not «two + 📦».
+**What slowed us / what we learned:** (1) the family cart's cargo uses item ids while village carts use stock keys. The map has icons only for stock keys, so anything else is summed under 📦. A shared item→emoji table would make the card more precise. (2) The 🛒 emoji renders pale on the software GPU, so the minimap check needed an enlarged crop.
+**Proposals to reach the goal faster:**
+1. **One emoji table for goods** (`shared/goods-icons.ts`, item id → emoji) used by map cards, the cart panel and market toasts. Today each UI keeps its own.
+2. **A «go there» action on map cards** (cart, bridge, village house): reuse the W4c route-to-goal so a card can turn into a walk with one tap.
+3. **Next (mine, map):** «go to our cart» from its card (adults: sets the map goal; kids: the 🛒 becomes their goal sticker).
