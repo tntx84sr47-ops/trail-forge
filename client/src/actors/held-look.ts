@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
-import { DUST, heldCondition, lookKey, MUD, RUST, tintHex, toolLook, type ToolLook } from './held-look-model.ts';
+import { DUST, heldCondition, lookKey, MUD, RUST, SNOW, tintHex, toolLook, type ToolLook } from './held-look-model.ts';
 
 type Base = { color: number; rough: number; metal: number; metalPart: boolean };
 
@@ -76,6 +76,10 @@ export function applyCondition(obj: THREE.Object3D, look: ToolLook): number {
       mat.emissive.setHex(look.glow);
       mat.emissiveIntensity = look.glowI;
       if (look.wet) mat.roughness = Math.max(0.12, mat.roughness - look.wet * 0.3); // GFX-48 wet metal shines
+      if (look.snow) {
+        mat.color.setHex(tintHex(mat.color.getHex(), [1, 1, 1], SNOW, look.snow * 0.55)); // GFX-51 snow on the buckles / rims
+        mat.roughness = Math.max(mat.roughness, 0.6 * look.snow);
+      }
       if (firstMetal < 0) firstMetal = mat.color.getHex();
     } else {
       const faded = tintHex(base.color, [1, 1, 1], DUST, look.fade);
@@ -86,6 +90,11 @@ export function applyCondition(obj: THREE.Object3D, look: ToolLook): number {
       mat.color.setHex(w ? tintHex(muddy, [1 - w * 0.38, 1 - w * 0.36, 1 - w * 0.32], muddy, 0) : muddy);
       const rough = Math.min(1, base.rough + look.fade * 0.3);
       mat.roughness = w ? Math.max(0.3, rough - w * 0.4) : rough;
+      // GFX-51: snow lying on it: toward matte cool white (snow does not shine like wet cloth)
+      if (look.snow) {
+        mat.color.setHex(tintHex(mat.color.getHex(), [1, 1, 1], SNOW, look.snow * 0.78));
+        mat.roughness = Math.max(mat.roughness, 0.55 + 0.4 * look.snow);
+      }
     }
   });
   return firstMetal;

@@ -11,6 +11,9 @@ import { gearConditions, gearKey, gearLook } from './gear-wear-model.ts';
 import { GearWeather, fireNear, steamRate } from './gear-weather-model.ts';
 import { kickFx } from '../combat/kick-fx';
 import { FolkBreath } from './folk-breath.ts';
+import { snowUniform } from '../render/snowline.ts';
+import { coverAt } from '../render/snowline-model.ts';
+import { snowShare } from '../render/snowfall-model.ts';
 
 export function gearWearOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
   return new URLSearchParams(search).get('gearwear') !== '0';
@@ -94,7 +97,12 @@ export class GearWear {
     this.lastZ = p.z;
     const fire = fireNear(state.builds, p.x, p.z);
     this.nearFire = !!fire;
-    this.weather.step(dt, { weather: String(state.weather ?? 'clear'), walked, inWater: !!state.player.inWater, swimming: !!state.player.swimming, nearFire: !!fire });
+    // GFX-51: how much of the precipitation at the hero is snow, and the snow cover under the feet (no rime: frost 0)
+    const u = snowUniform.value;
+    const share = snowShare(p.y + 1.2, u.x);
+    const gy = kickFx.on ? kickFx.height(p.x, p.z) : p.y;
+    const groundSnow = u.w > 0 ? coverAt(p.x, gy, p.z, 1, u.x, 0) : 0;
+    this.weather.step(dt, { weather: String(state.weather ?? 'clear'), walked, inWater: !!state.player.inWater, swimming: !!state.player.swimming, nearFire: !!fire, snowShare: share, groundSnow });
     // GFX-49: wet cloth steams by the fire: soft puffs off the shoulders (and off the boots when only they are wet)
     this.steam += dt * steamRate(this.weather.wet, this.weather.low, !!fire);
     while (this.steam >= 1) {

@@ -2479,3 +2479,15 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 - **Gap left (not mine):** in fog weather the land stays clear and green to the horizon (main.ts scene fog density 0.0032). The sky now reads as fog, the ground does not.
 1. **Faster to the goal:** a weather "look table" owned by one lane (fog density, sky veil, light dim, grass wetness per weather). Five modules now each guess what fog should look like.
 2. **Next (mine):** GFX-FOGWALK: drifting fog wisps you walk through near the ground. It gives the ground depth in fog without touching the WORLD/LEAD fog block.
+
+## 2026-12-17 — ITEMS/GFX claude4: feedback on GFX-50 / GFX-51 and how to reach the goal faster
+- Done:
+  - GFX-50: the family and the horses breathe white puffs in the cold, with the mouth measured from the rigs.
+  - GFX-51: snow settles on the hat and coat, packs on the boots, and melts into wetness (by the fire in ~20 s).
+  - With GFX-48/49 there is now one consistent "weather on the family" chain: rain → wet → dries / steams by the fire; snow → white → melts → wet; mud ↔ water; breath in the cold. All 0 new draws and no hot files.
+- What worked: building on the other lanes' pure rules (LIVEOPS snowfall `snowShare`, the snowline `coverAt`, COMBAT beast-breath) instead of copying constants. If LIVEOPS moves the snowline, the hero's coat follows by itself.
+- What slowed me: vite on :4851 died once more. My own wrapper script was called with a wrong path once, which cost a full e2e cycle. Full vitest (~14 min) plus the e2e batch (~14 min) per stage is now the main time cost.
+- Faster to the goal:
+  1. Commit a shared `scripts/e2e-up.sh` (start vite if down, then run the given specs) for all lanes.
+  2. Let `check:fast` also run the e2e specs whose names match the changed files (gfx-gear-* for actors/gear-*). That would catch most breaks in ~3 min before the long run.
+  3. For the iPhone release the biggest visible gains are no longer in small effects but in the base frame (draws over budget) and the rigs (a shared socket convention). Both sit with LEAD/WORLD and are worth scheduling first.

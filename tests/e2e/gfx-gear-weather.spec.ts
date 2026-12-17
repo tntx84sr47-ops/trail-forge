@@ -113,3 +113,41 @@ test('GFX-49: by a campfire the soaked outfit dries fast and steams', async () =
   expect(errors).toEqual([]);
   await browser.close();
 });
+
+test('GFX-51: snowfall above the snowline whitens hat and coat, snow packs on the boots, melts out of it', async () => {
+  test.setTimeout(240_000);
+  const { browser, page, errors } = await setup('?gpu=1');
+  const dry = (await read(page))!;
+  // a snowstorm: the snowline pinned 12 m under the hero, so the storm falls as snow here (GFX-SNOWFALL)
+  await page.evaluate(() => {
+    const w = window as unknown as { __tf: TF; __tfSnow: { force(y: number): void } };
+    const p = w.__tf.state.player.position;
+    w.__tfSnow.force(w.__tf.heightAt(p.x, p.z) - 12);
+    w.__tf.state.weather = 'storm';
+  });
+  await page.waitForTimeout(6000);
+  const early = await page.evaluate(() => {
+    const g = (window as unknown as { __tfGearWear: GW & { weather: { snow: number; wet: number } } }).__tfGearWear.weather;
+    return { snow: g.snow, wet: g.wet };
+  });
+  expect(early.snow).toBeGreaterThan(0); // it settles...
+  expect(early.wet).toBeLessThan(0.02); // ...instead of soaking
+  // a minute of snowfall and a walk through the drifts, at once (SwiftShader runs a few fps)
+  await page.evaluate(() => Object.assign((window as unknown as { __tfGearWear: { weather: object } }).__tfGearWear.weather, { snow: 1, bootSnow: 1 }));
+  await page.waitForTimeout(1200);
+  const snowy = (await read(page))!;
+  expect(sum(snowy.chest!.color)).toBeGreaterThan(sum(dry.chest!.color) + 120);
+  expect(sum(snowy.head!.color)).toBeGreaterThan(sum(dry.head!.color) + 120);
+  expect(sum(snowy.feet!.color)).toBeGreaterThan(sum(dry.feet!.color) + 120);
+  await heroFront(page, -1.9, 1.0, 0.55, 0.8);
+  await cleanUi(page);
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: 'docs/shots/gfx51-gear-snow.png' });
+  // out of the snow by a campfire: it melts in ~20 s; here the state is set to "melted": the snow look is gone
+  await page.evaluate(() => Object.assign((window as unknown as { __tfGearWear: { weather: object } }).__tfGearWear.weather, { snow: 0, bootSnow: 0 }));
+  await page.waitForTimeout(1200);
+  const melted = (await read(page))!;
+  expect(sum(melted.chest!.color)).toBeLessThan(sum(snowy.chest!.color) - 120);
+  expect(errors).toEqual([]);
+  await browser.close();
+});
