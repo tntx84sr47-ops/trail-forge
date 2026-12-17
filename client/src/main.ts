@@ -121,6 +121,7 @@ import { createMoon } from './render/moon'; // ==== LIVEOPS ==== GFX-MOON
 import { createNightVision } from './render/nightvision'; // ==== LIVEOPS ==== GFX-NIGHTVISION
 import { createStarfinder } from './render/starfinder'; // ==== LIVEOPS ==== GFX-STARFINDER
 import { createNightclouds } from './render/nightclouds'; // ==== LIVEOPS ==== GFX-NIGHTCLOUDS
+import { createFarLights } from './render/farlights'; // ==== LIVEOPS ==== GFX-FARLIGHTS
 import { createGlitter } from './render/glitter'; // ==== LIVEOPS ==== GFX-GLITTER
 import { createFarShowers } from './render/far-showers'; // ==== LIVEOPS ==== GFX-FAR-SHOWERS
 import { createTwilight } from './render/twilight'; // ==== LIVEOPS ==== GFX-TWILIGHT
@@ -604,6 +605,7 @@ const marsh = new Marsh(scene, location.search); // ==== LIVEOPS ==== GFX-MARSH:
 const hillside = new Hillside(scene, location.search); // ==== LIVEOPS ==== GFX-HILLSIDE: terracettes and slips on the open grassy slopes; ?hillside=0 off
 const steppe = new Steppe(scene, location.search); // ==== LIVEOPS ==== GFX-STEPPE: feather grass and wind waves on the dry plain (1 draw); ?steppe=0 off
 const horizon = new Horizon(scene, location.search); // ==== LIVEOPS ==== GFX-HORIZON: distant hills and snowy mountains on the horizon (3 draws); ?horizon=0 off
+const farLights = createFarLights(scene); // ==== LIVEOPS ==== GFX-FARLIGHTS: hamlet and farm lights on the horizon hills at night (1 draw)
 const springs = new Springs(scene, location.search); // ==== LIVEOPS ==== GFX-SPRINGS: hillside springs, pools and rills (3 draws); ?springs=0 off
 const burns = new Burns(scene, location.search); // ==== LIVEOPS ==== GFX-BURNS: old fire scars in the woods (4 draws); ?burns=0 off
 const woodcraft = new Woodcraft(scene, location.search); // ==== LIVEOPS ==== GFX-WOODCRAFT: charcoal hearths out of the villages; ?woodcraft=0 off
@@ -1930,6 +1932,7 @@ function frame(now: number) {
   hillside.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-HILLSIDE
   steppe.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-STEPPE
   horizon.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-HORIZON
+  farLights.update(game.state, horizon.info, camRig.camera.position); // ==== LIVEOPS ==== GFX-FARLIGHTS
   springs.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-SPRINGS
   burns.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-BURNS
   woodcraft.update(game, camRig.camera.position); // ==== LIVEOPS ==== GFX-WOODCRAFT
