@@ -2298,3 +2298,8 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 - Lesson: the craft queue in the client is slow (a 2 s recipe took about 40 s of e2e time), so wear-by-craft e2e needs a 90 s wait. A QA speed knob for the craft queue would cut every craft-driven e2e.
 1. **QA craft-speed knob** (`?craftspeed=10`, QA-only) for craft-driven e2e.
 2. **Next (mine):** GFX-42b: a broken bench gets a red repair tag and sags; 42c: a fresh repair shows lighter new wood that weathers in.
+## 2026-12-17 — ITEMS/GFX claude4: GFX-42b (a broken workbench says so)
+- Worked: reusing the home rack's red cloth tag (GFX-37) gives "broken, mend me" one look across rack and camp. The first shot needed one reframe: the board was too wide (read as cardboard) and the tag too small.
+- Lesson: the claim promised a "sagging" bench, but tilting the bench means editing world/builds.ts (another lane). The split-off board leaning on the legs gives the same read from my own layer; the PR says so.
+1. **A shared "broken" vocabulary:** red tag = needs repair, everywhere (tools on the rack, benches, later carts and boats). Worth a line in docs/art so other lanes reuse it.
+2. **Next (mine):** GFX-42c fresh repair: new pale boards that weather in.
