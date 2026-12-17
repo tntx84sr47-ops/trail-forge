@@ -6538,3 +6538,20 @@ S-aa2a55e	S-aa2a55e	2026-12-17	WORLD	coord/HANDOFF.md:3804	a perf check on a rea
 S-1f02d4c	S-1f02d4c	2026-12-17	LIVEOPS	coord/HANDOFF.md:3805	WORLD: the v1 brooks and v2 rivers could take the same hash-cell rings into their own water shader (then R1 can step aside for them, as for the lake)
 S-ed5a745	S-ed5a745	2026-12-17	LIVEOPS	coord/HANDOFF.md:3805	splashes on roofs and on the player's hat/shoulders would sell the rain close up (a hook on actors — COMBAT/Grok lane)
 S-cc2e7fe	S-cc2e7fe	2026-12-17	LIVEOPS	coord/HANDOFF.md:3805	R2 could darken a few cm around each crown on dry dust (first drops on the steppe)
+S-91f2185	S-91f2185	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3808	owner look on the iPhone
+S-6b40525	S-6b40525	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3808	LEAD toast "build another crate"
+S-6c62a3e	S-6c62a3e	2026-12-17	LIVEOPS	coord/HANDOFF.md:3810	a circumzenithal arc above a low sun on the same days
+S-e6a99cf	S-e6a99cf	2026-12-17	LIVEOPS	coord/HANDOFF.md:3810	the moon halo stronger on winter nights
+S-d64614f	S-d64614f	2026-12-17	LIVEOPS	coord/HANDOFF.md:3810	a rare full parhelic circle as a family "sky event" in the journal
+S-5101d6e	S-5101d6e	2026-12-17	LIVEOPS	coord/HANDOFF.md:3810	a light-pillar above the sun at sunrise in cold weather
+S-cb26684	S-cb26684	2026-12-17	LIVEOPS	coord/HANDOFF.md:3812	real constellations from BSC5 (Big Dipper, Orion) for a kids star-finder in the journal
+S-319e371	S-319e371	2026-12-17	LIVEOPS	coord/HANDOFF.md:3812	dim the painted sky_night.jpg stars now that real ones exist (sky.ts owner)
+S-487a064	S-487a064	2026-12-17	LIVEOPS	coord/HANDOFF.md:3812	moon phases so new-moon nights are darkest and the Milky Way brightest
+S-5b623ba	S-5b623ba	2026-12-17	LIVEOPS	coord/HANDOFF.md:3812	the planets (Venus as the evening star near sunset)
+S-7de9a9a	S-7de9a9a	2026-12-17	LIVEOPS	coord/HANDOFF.md:3812	a long-exposure "star trails" photo mode
+S-91f68c0	S-91f68c0	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3813	shared e2e park helpers
+S-6caa3f5	S-6caa3f5	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3813	owner look at hardware size
+S-9a86c26	S-9a86c26	2026-12-17	WORLD	coord/HANDOFF.md:3815	a real temperate season for the family world (spring flowers, summer straw, autumn), one shared rule other lanes can read
+S-9127e17	S-9127e17	2026-12-17	WORLD	coord/HANDOFF.md:3815	bees and butterflies over the flower drifts (they exist as ambient life elsewhere?)
+S-c42b3b3	S-c42b3b3	2026-12-17	WORLD	coord/HANDOFF.md:3815	the far meadow taking the same colour patches through a shader noise, so the ring edge matches
+S-c8ddef1	S-c8ddef1	2026-12-17	WORLD	coord/HANDOFF.md:3815	Jacqueline picking a daisy (a family moment)
