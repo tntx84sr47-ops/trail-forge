@@ -6519,3 +6519,19 @@ S-7a3436b	S-7a3436b	2026-12-17	LIVEOPS	coord/HANDOFF.md:3792	ITEMS/fishing: if a
 S-cda3048	S-cda3048	2026-12-17	LIVEOPS	coord/HANDOFF.md:3792	a sound of the leap splash (realistic, from a CC0 recording) would make W2 noticed — the owner's rule allows new realistic sounds
 S-9e9ebcf	S-9e9ebcf	2026-12-17	LIVEOPS	coord/HANDOFF.md:3792	the dragonfly is tiny from the default camera: if the owner wants it seen, scale WL.flySize to 0.5 or let it come to the player when they stand still on the shore
 S-ca3e15f	S-ca3e15f	2026-12-17	LIVEOPS	coord/HANDOFF.md:3792	raindrop rings on water in rain (the same ring shader, many small ones) would be a cheap GFX-RAIN add-on
+S-2267b20	S-2267b20	2026-12-17	WORLD	coord/HANDOFF.md:3795	a long press on the pill could re-route to the nearest village instead
+S-2d30fae	S-2d30fae	2026-12-17	WORLD	coord/HANDOFF.md:3795	the pill could blink once when the way is re-planned
+S-c87db03	S-c87db03	2026-12-17	LIVEOPS	coord/HANDOFF.md:3796	WEATHER: if the sky ever gets real cloud cover data, feed it to raysK (rays are strongest under broken cloud)
+S-8316452	S-8316452	2026-12-17	LIVEOPS	coord/HANDOFF.md:3796	the mirage could swallow the feet of far herds and trees — WORLD could lift the band over far fauna (it already hides them by depth)
+S-ec13aa0	S-ec13aa0	2026-12-17	LIVEOPS	coord/HANDOFF.md:3796	a «look at the sky» family quest (sunset rays, the Belt of Venus, a shooting star, a fish rise) would turn these LIVEOPS sky layers into something the 9-year-old hunts for
+S-962f73f	S-962f73f	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3797	owner look at the red tag on the iPhone
+S-e4ede77	S-e4ede77	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3797	LEAD a goods-vs-tool mesh split in tool-shaped-ids.ts
+S-a6ce4d7	S-a6ce4d7	2026-12-17	LIVEOPS	coord/HANDOFF.md:3800	the game only strikes on mapId 'florida' (create-game.ts) — if other maps get storms, the bolts follow automatically
+S-517c7bc	S-517c7bc	2026-12-17	LIVEOPS	coord/HANDOFF.md:3800	thunder could be delayed by distance/343 m/s now that the bolt sits 150–320 m out (0.4–0.9 s: a lesson for the 9-year-old: count the seconds) — audio lane
+S-243f16b	S-243f16b	2026-12-17	LIVEOPS	coord/HANDOFF.md:3800	GFX-PEAK-CLOUDS could light the nearest storm cap from inside on a spider strike
+S-39b40b7	S-39b40b7	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3802	art lane carved dummy
+S-24d5ce9	S-24d5ce9	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3802	owner: stand by every clothes crate or a wardrobe flag
+S-e23f0c4	S-e23f0c4	2026-12-17	WORLD	coord/HANDOFF.md:3804	a second, sparser ring of taller wild grass and meadow flowers (ox-eye daisy, clover) mixed in by region
+S-6076a28	S-6076a28	2026-12-17	WORLD	coord/HANDOFF.md:3804	the habitat tufts on the same per-cell ring pattern
+S-d16b63a	S-d16b63a	2026-12-17	WORLD	coord/HANDOFF.md:3804	colour variation per blade (an instance colour: dry, fresh, sun-bleached tips) to break the flat green
+S-aa2a55e	S-aa2a55e	2026-12-17	WORLD	coord/HANDOFF.md:3804	a perf check on a real iPhone at high (12k blades)

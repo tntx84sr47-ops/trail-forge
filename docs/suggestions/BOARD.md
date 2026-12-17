@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6520** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4938** distinct after merging repeats (`map.tsv`)
+- **6536** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4954** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 97
-- next (P0) 0 · open 4516 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4532 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,12 +17,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 21:55 | WORLD: feedback, MAP-REAL-36/39 correction note, MAP-REAL-40 claim (#2014) |
+| WORLD | 2026-12-16 22:14 | WORLD MAP-REAL-40: tap the minimap 🛒 pill to stop the cart way (#2017) |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 16:03 | LIVEOPS: FEEDBACK (claude4-b) + claim GFX-CANOPY (#1943) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-16 21:56 | GFX-WATERLIFE: fish rise rings, a leaping fish, dragonflies by the shore (#2013) |
+| ChatGPT/art | 2026-12-16 22:50 | GFX-38 the armour stand at home (#2023) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -120,10 +120,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-bfb3c74 | P1 | 8 | ART | open | 5 | 2026-12-16 | 4 GFX-29 what cooks on the fire (claimed next) _(maybe done: b11aa4459)_ |
 | S-f54f508 | P1 | 8 | ART | open | 5 | 2026-12-16 | a roost: bats stream out of a cave mouth / old tower (GFX-RUINS) at sunset |
 
-## Waiting for the owner (Viktor) — top 40 of 136
+## Waiting for the owner (Viktor) — top 40 of 138
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-962f73f | ASK | 11 | LEAD | open | 1 | 2026-12-17 | owner look at the red tag on the iPhone |
 | S-5de9dc1 | ASK | 11 | LEAD | open | 4 | 2026-12-16 | owner phone look at the whole hub |
 | S-d12e368 | ASK | 11 | ITEMS | open | 1 | 2026-12-08 | standing per FAMILY member is one shared number today (relations.player): a child's own friendships need a per-member relation (ITEMS / WORLD save change, ask the owner) |
 | S-66360f3 | ASK | 11 | LEAD | open | 1 | 2026-12-06 | Viktor: tap QA → «Застрял» when it happens — the report carries the position, I add it as a regression |
@@ -163,16 +164,15 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 | S-31d144a | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: if 1.1 feels too small for the toddler, the other fix is moving orb positions 8 px apart in style.css (Grok note) |
 | S-46da8f7 | ASK | 7 | LEAD | open | 1 | 2026-12-05 | Viktor: are the RU words OK for a 9-year-old (e.g. «Перерыв понятен», «Видимость кнопок»)? |
 | S-7b8f339 | ASK | 7 | WORLD | open | 1 | 2026-12-05 | Viktor or Grok: one device A/B on the iPhone (?world=2 vs ?world=2&terrain=uniform, Settings → FPS) would settle real hitch p95 |
-| S-7af0dcc | ASK | 7 | LEAD | open | 1 | 2026-12-03 | owner listen to ?audiolab=1 on phone (51 Foley variants) |
 
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 22 | 146 | 2050 |
-| WORLD | 22 | 39 | 676 |
+| LEAD | 22 | 144 | 2059 |
+| WORLD | 22 | 40 | 679 |
 | COMBAT | 3 | 11 | 280 |
 | ITEMS | 8 | 28 | 465 |
-| ART | 5 | 7 | 315 |
-| AUDIO | 0 | 3 | 65 |
+| ART | 5 | 7 | 317 |
+| AUDIO | 0 | 4 | 65 |
 | LIVEOPS | 0 | 2 | 57 |
 | Grok | 0 | 4 | 172 |
