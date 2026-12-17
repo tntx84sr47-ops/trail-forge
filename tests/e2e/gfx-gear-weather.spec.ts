@@ -83,3 +83,33 @@ test('GFX-48: rain soaks the outfit, mud dirties the boots, both go away', async
   await off.browser.close();
   expect(plain.chest!.color).toBe(dry.chest!.color);
 });
+
+test('GFX-49: by a campfire the soaked outfit dries fast and steams', async () => {
+  test.setTimeout(180_000);
+  const { browser, page, errors } = await setup('?gpu=1');
+  await soak(page, 'clear', { wet: 1, low: 1, mud: 1, ground: 0 });
+  await page.waitForTimeout(800);
+  const far = await page.evaluate(() => {
+    const G = (window as unknown as { __tfGearWear: GW & { nearFire: boolean; puffs: number } }).__tfGearWear;
+    return { near: G.nearFire, puffs: G.puffs };
+  });
+  expect(far.near).toBe(false);
+  await page.evaluate(() => {
+    const tf = (window as unknown as { __tf: TF }).__tf;
+    const st = tf.state;
+    const p = st.player.position;
+    const x = p.x + 1.6, z = p.z + 0.4;
+    st.builds.push({ uid: 'e2e-fire', id: 'campfire', mat: 'stone', x, y: tf.heightAt(x, z), z, rot: 0 });
+  });
+  await page.waitForTimeout(5000);
+  const w = await page.evaluate(() => {
+    const G = (window as unknown as { __tfGearWear: GW & { nearFire: boolean; puffs: number } }).__tfGearWear;
+    return { near: G.nearFire, puffs: G.puffs, wet: G.weather!.wet, mud: G.weather!.mud };
+  });
+  expect(w.near).toBe(true);
+  expect(w.puffs - far.puffs).toBeGreaterThan(6); // ~3 puffs/s while soaked
+  expect(w.wet).toBeLessThan(0.94); // 6x faster: ~0.1 in 5 s (away from a fire it would be ~0.017)
+  await shot(page, 'gfx49-gear-steam-by-fire');
+  expect(errors).toEqual([]);
+  await browser.close();
+});

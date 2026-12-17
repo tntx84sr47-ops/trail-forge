@@ -8,7 +8,8 @@ import type * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
 import { applyCondition } from './held-look.ts';
 import { gearConditions, gearKey, gearLook } from './gear-wear-model.ts';
-import { GearWeather } from './gear-weather-model.ts';
+import { GearWeather, fireNear, steamRate } from './gear-weather-model.ts';
+import { kickFx } from '../combat/kick-fx';
 
 export function gearWearOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
   return new URLSearchParams(search).get('gearwear') !== '0';
@@ -27,6 +28,10 @@ export class GearWear {
   private last = -1;
   private lastX = NaN;
   private lastZ = NaN;
+  private steam = 0;
+  /** GFX-49 (e2e): a fire is within FIRE_R; steam puffs emitted so far. */
+  nearFire = false;
+  puffs = 0;
   /** e2e: per slot, the last key applied on the first rig and its first metal colour (−1 = no metal part). */
   readonly applied: Record<string, { key: string; metal: number; found: number; color: number }> = {};
 
@@ -84,6 +89,17 @@ export class GearWear {
     const walked = Number.isFinite(this.lastX) && !riding ? Math.min(5, Math.hypot(p.x - this.lastX, p.z - this.lastZ)) : 0;
     this.lastX = p.x;
     this.lastZ = p.z;
-    this.weather.step(dt, { weather: String(state.weather ?? 'clear'), walked, inWater: !!state.player.inWater, swimming: !!state.player.swimming });
+    const fire = fireNear(state.builds, p.x, p.z);
+    this.nearFire = !!fire;
+    this.weather.step(dt, { weather: String(state.weather ?? 'clear'), walked, inWater: !!state.player.inWater, swimming: !!state.player.swimming, nearFire: !!fire });
+    // GFX-49: wet cloth steams by the fire: soft puffs off the shoulders (and off the boots when only they are wet)
+    this.steam += dt * steamRate(this.weather.wet, this.weather.low, !!fire);
+    while (this.steam >= 1) {
+      this.steam -= 1;
+      const top = this.weather.wet >= this.weather.low * 0.8;
+      const a = Math.random() * Math.PI * 2;
+      kickFx.emit('breath', p.x + Math.cos(a) * 0.22, p.y + (top ? 1.15 + Math.random() * 0.3 : 0.25), p.z + Math.sin(a) * 0.22, 1, 0.38);
+      this.puffs++;
+    }
   }
 }

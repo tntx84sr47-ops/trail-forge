@@ -8,6 +8,9 @@
  *    half as much on the trousers. It dries and flakes off slowly (~10 min) on dry ground and washes off in water in ~3 s.
  *    Riding keeps the boots clean.
  * The tint (gear-wear.ts → held-look applyCondition) reads `look(slot)`: { wet, mud } in 0..1.
+ * GFX-49 «drying by the campfire»: next to a burning campfire or furnace (`nearFire`) the outfit dries 6× faster
+ * (~50 s instead of ~5 min), soaks only half as much in the rain, mud dries and flakes 3× faster, and the wet cloth steams
+ * (`steamRate`: puffs per second for the shared particle pool, only while it is still wet).
  */
 import { rainWetTarget, wetApproach } from '../render/wetness-model.ts';
 
@@ -17,7 +20,33 @@ export type WeatherInput = {
   walked: number;
   inWater: boolean;
   swimming: boolean;
+  /** GFX-49: a burning campfire or furnace within FIRE_R. */
+  nearFire?: boolean;
 };
+
+/** GFX-49: how close (m) to a campfire or furnace its heat dries the outfit. */
+export const FIRE_R = 3.2;
+const FIRE_DRY = 6;
+const FIRE_MUD = 3;
+
+/** GFX-49: the nearest burning fire (campfire / furnace) within FIRE_R of (x, z), or null. Pure. */
+export function fireNear(builds: readonly { id: string; x: number; z: number }[] | undefined, x: number, z: number): { x: number; z: number } | null {
+  let best: { x: number; z: number } | null = null;
+  let bd = FIRE_R;
+  for (const b of builds ?? []) {
+    if (b.id !== 'campfire' && b.id !== 'furnace') continue;
+    const d = Math.hypot(b.x - x, b.z - z);
+    if (d <= bd) { bd = d; best = b; }
+  }
+  return best;
+}
+
+/** GFX-49: steam puffs per second rising off wet gear by a fire (0 away from a fire or once nearly dry). */
+export function steamRate(wet: number, low: number, nearFire: boolean): number {
+  if (!nearFire) return 0;
+  const w = Math.max(wet, low * 0.8);
+  return w < 0.08 ? 0 : 0.8 + w * 2.4;
+}
 
 const SOAK_S = 40;
 const DRY_S = 300;
@@ -39,15 +68,16 @@ export class GearWeather {
   step(dt: number, i: WeatherInput): void {
     if (!(dt > 0)) return;
     const d = Math.min(dt, 1);
-    const target = Math.min(1, rainWetTarget(i.weather) * (i.weather === 'fog' ? 0.6 : 1.1));
+    const fire = !!i.nearFire;
+    const target = Math.min(1, rainWetTarget(i.weather) * (i.weather === 'fog' ? 0.6 : 1.1) * (fire ? 0.5 : 1));
     this.ground = wetApproach(this.ground, rainWetTarget(i.weather), d);
-    const toward = (v: number, t: number) => (t > v ? Math.min(t, v + d / SOAK_S) : Math.max(t, v - d / DRY_S));
+    const toward = (v: number, t: number) => (t > v ? Math.min(t, v + d / SOAK_S) : Math.max(t, v - (d * (fire ? FIRE_DRY : 1)) / DRY_S));
     this.wet = i.swimming ? 1 : toward(this.wet, target);
     this.low = i.swimming || i.inWater ? 1 : toward(this.low, Math.max(target, 0));
     if (i.inWater || i.swimming) this.mud = Math.max(0, this.mud - d / WASH_S);
     else {
       const add = i.walked * MUD_PER_M * clamp((this.ground - 0.25) / 0.6);
-      this.mud = clamp(this.mud + add - (this.ground < 0.25 ? d / MUD_DRY_S : 0));
+      this.mud = clamp(this.mud + add - (this.ground < 0.25 || fire ? (d * (fire ? FIRE_MUD : 1)) / MUD_DRY_S : 0));
     }
   }
 

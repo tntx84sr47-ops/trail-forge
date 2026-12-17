@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GearWeather } from '../client/src/actors/gear-weather-model';
+import { FIRE_R, GearWeather, fireNear, steamRate } from '../client/src/actors/gear-weather-model';
 
 /** GFX-48 «weather on what you wear»: soak fast, dry slowly; mud by walking on wet ground, washed off in water. */
 const run = (g: GearWeather, s: number, i: Partial<Parameters<GearWeather['step']>[1]>, perSec = 0) => {
@@ -57,5 +57,37 @@ describe('GFX-48 gear weather model', () => {
     const k = g.key('feet');
     g.mud -= 0.01;
     expect(g.key('feet')).toBe(k);
+  });
+
+  it('GFX-49: by a fire the outfit dries ~6x faster, mud flakes faster, rain soaks half', () => {
+    const a = new GearWeather();
+    const b = new GearWeather();
+    a.wet = b.wet = 1;
+    a.mud = b.mud = 1;
+    run(a, 50, {});
+    run(b, 50, { nearFire: true });
+    expect(a.wet).toBeGreaterThan(0.8);
+    expect(b.wet).toBe(0);
+    expect(b.mud).toBeLessThan(a.mud);
+    const c = new GearWeather();
+    run(c, 120, { weather: 'storm', nearFire: true });
+    expect(c.wet).toBeGreaterThan(0.3);
+    expect(c.wet).toBeLessThan(0.7);
+  });
+
+  it('GFX-49: fireNear finds the closest campfire / furnace only; steam only while wet by a fire', () => {
+    const builds = [
+      { id: 'wall', x: 0, z: 0 },
+      { id: 'campfire', x: 2, z: 0 },
+      { id: 'furnace', x: 1, z: 0 },
+      { id: 'campfire', x: FIRE_R + 5, z: 0 },
+    ];
+    expect(fireNear(builds, 0, 0)).toEqual({ id: 'furnace', x: 1, z: 0 });
+    expect(fireNear(builds, -FIRE_R - 1, 0)).toBeNull();
+    expect(fireNear(undefined, 0, 0)).toBeNull();
+    expect(steamRate(1, 1, false)).toBe(0);
+    expect(steamRate(0.02, 0.02, true)).toBe(0);
+    expect(steamRate(1, 0, true)).toBeGreaterThan(steamRate(0.3, 0, true));
+    expect(steamRate(0, 1, true)).toBeGreaterThan(0);
   });
 });

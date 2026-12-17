@@ -2428,3 +2428,11 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
   2. heroFront only frames the hero from behind and above the knees: a `heroFeet` camera helper would let gear and footprint shots show boots.
   3. The weather-on-things pattern (pure model → quantised key → material refresh) now exists for gear; WORLD and LIVEOPS can reuse it for carts, tents and roofs.
   4. The base-frame draw budget is still the biggest FPS lever, outside ITEMS.
+
+## 2026-12-17 — ITEMS/GFX claude4: feedback on GFX-49 and how to reach the goal faster
+- Done: GFX-49 «drying by the campfire». Next to a fire, wet gear dries 6× faster and visibly steams; the steam reuses the shared particle pool, with 0 new draws.
+- What worked: reusing COMBAT's `kickFx.emit` (a public read-only API) gave steam without a new layer or a cross-lane edit. The first shot showed one big cloud instead of wisps, so I lowered the scale and rate after looking at it. Checking each shot by eye still catches what numbers miss.
+- What slowed me: a combined "tsc + vitest + e2e" background command hit the 600 s background limit and was killed mid-run. Keep full vitest (~14 min) and e2e (~13 min) as separate background jobs with a 30 min limit.
+- Faster to the goal:
+  1. A read-only `firesNear(x, z)` in shared that also lists village hearths and the forge would let every lane react to warmth (drying, animals gathering, children warming hands) without each one scanning builds.
+  2. The shared particle pool is the cheapest graphics lever: it is already drawn, and new kinds cost 0 draws. A short list of its kinds in docs/gfx would help other lanes find it.
