@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { slotBand, STRIP, hotbarWearOn } from '../client/src/ui/panels/items-hotbar-wear';
+import { slotBand, STRIP, hotbarWearOn } from '../client/src/ui/panels/items-hotbar-wear-model';
 
 /** GFX-47 «the hotbar shows tool condition»: bands, colours, the off switch and the single main.ts hook. */
 describe('GFX-47 hotbar wear', () => {
