@@ -185,6 +185,7 @@ import { PeakClouds } from './render/peak-clouds.ts'; // ==== LIVEOPS ==== GFX-P
 import { Lighthouse } from './render/lighthouse.ts'; // ==== LIVEOPS ==== GFX-LIGHTHOUSE
 import { Rainbow } from './render/rainbow.ts'; // ==== LIVEOPS ==== GFX-RAINBOW
 import { createFogBow } from './render/fogbow'; // ==== LIVEOPS ==== GFX-FOGBOW
+import { createFogSky } from './render/fogsky'; // ==== LIVEOPS ==== GFX-FOGSKY
 import { Mangroves } from './render/mangroves.ts'; // ==== LIVEOPS ==== GFX-MANGROVES
 import { Windmill } from './render/windmill.ts'; // ==== LIVEOPS ==== GFX-WINDMILL
 import { Fields } from './render/fields.ts'; // ==== LIVEOPS ==== GFX-FIELDS
@@ -593,6 +594,7 @@ scene.add(weather.group);
 const snowfall = new Snowfall(scene, location.search); // ==== LIVEOPS ==== GFX-SNOWFALL: rain falls as snow above the snowline (1 instanced draw while it does); ?snowfall=0 off
 const rainbow = new Rainbow(scene, location.search, weather.rainbow); // ==== LIVEOPS ==== GFX-RAINBOW: optical bow round the anti-solar point after rain (replaces the torus look); ?rainbow=0 = old torus
 const fogBow = createFogBow(scene); // ==== LIVEOPS ==== GFX-FOGBOW: the white bow in the morning fog / dawn mist (1 draw while it shows)
+const fogSky = createFogSky(scene); // ==== LIVEOPS ==== GFX-FOGSKY: in fog the sky is the fog (veil + pale sun), dawn mist on the horizon (1 draw while shown)
 const peakClouds = new PeakClouds(scene, location.search); // ==== LIVEOPS ==== GFX-PEAK-CLOUDS: cap/banner clouds on the mountain tops (1 instanced draw, none without high land); ?peakclouds=0 off
 const lighthouse = new Lighthouse(scene, location.search); // ==== LIVEOPS ==== GFX-LIGHTHOUSE: Warm Coast lighthouse + rotating beams at night/in bad weather (Florida only); ?lighthouse=0 off
 const mangroves = new Mangroves(scene, location.search); // ==== LIVEOPS ==== GFX-MANGROVES: mangroves on the Warm Coast river banks + sea end (Florida v2, 1 instanced draw); ?mangroves=0 off
@@ -2186,6 +2188,7 @@ function frame(now: number) {
     dewWebs.update(game.state, camRig.camera.position, now); // ==== LIVEOPS ==== GFX-DEWWEBS
     dewGrass.update(game.state, camRig.camera, scene, now); // ==== LIVEOPS ==== GFX-DEWGRASS
     nightclouds.update(game.state, camRig.camera, moon.stats.illum); // ==== LIVEOPS ==== GFX-NIGHTCLOUDS (after moon.update: dims its disc)
+    fogSky.update(game.state, camRig.camera, scene); // ==== LIVEOPS ==== GFX-FOGSKY (after sky / moon: pales the sun disc, dims the moon)
     starfinder.update(game.state, camRig.camera, renderer.domElement, game.heightAt); // ==== LIVEOPS ==== GFX-STARFINDER
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
