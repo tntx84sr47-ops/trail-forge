@@ -187,3 +187,15 @@ export function allLabels(fixed: readonly Label[], tod: number, simTime: number,
 
 /** for tests: a planet label's world direction (what nightsky.ts draws) */
 export const worldOf = (m: number[], d: V3): V3 => apply(m, d);
+
+/** GFX-STARFINDER-3: distances (m) sampled along a view ray for the terrain horizon check */
+export const RAY_STEPS = [25, 50, 90, 150, 240, 380, 600] as const;
+
+/** Is the sky in direction `dir` (world, unit) hidden behind the ground as seen from `eye`? A few height samples. */
+export function hiddenByTerrain(eye: V3, dir: V3, heightAt: (x: number, z: number) => number, steps: readonly number[] = RAY_STEPS): boolean {
+  if (dir[1] > 0.5) return false; // steep up: no hill in this world reaches it
+  for (const s of steps) {
+    if (heightAt(eye[0] + dir[0] * s, eye[2] + dir[2] * s) > eye[1] + dir[1] * s) return true;
+  }
+  return false;
+}

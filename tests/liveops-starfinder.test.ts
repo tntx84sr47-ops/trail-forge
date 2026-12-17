@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { FIGURES, NAMED_STARS, POINTER } from '../client/src/render/data/constellations';
 import { REAL_STARS } from '../client/src/render/data/real-stars';
 import { PLANETS, celestial, skyMatrix, venusDir, venusElong } from '../client/src/render/nightsky-model';
-import { SF, allLabels, angDeg, atlasK, planetLabels, worldOf, figureSegments, labels, pickLabels, pointerRatio, pointerSegments, shorten, starfinderOff } from '../client/src/render/starfinder-model';
+import { SF, allLabels, angDeg, atlasK, hiddenByTerrain, planetLabels, worldOf, figureSegments, labels, pickLabels, pointerRatio, pointerSegments, shorten, starfinderOff } from '../client/src/render/starfinder-model';
 
 const read = (p: string) => readFileSync(new URL(`../client/src/${p}`, import.meta.url), 'utf8');
 type V3 = [number, number, number];
@@ -125,5 +125,17 @@ describe('LIVEOPS GFX-STARFINDER', () => {
     const all = allLabels(labels(), tod, evening, m(evening));
     expect(all.findIndex((l) => l.key === 'venus-e')).toBeLessThan(all.findIndex((l) => l.key === 'Ori'));
     expect(all.findIndex((l) => l.key === 'Jupiter')).toBeLessThan(all.findIndex((l) => l.key === 'Cam'));
+  });
+
+  it('S5 (STARFINDER-3) names hide behind hills: a ridge ahead hides low sky, not the sky above it', () => {
+    const ridge = (x: number, z: number) => (z > 100 && z < 160 ? 40 : 0) + x * 0; // a 40 m ridge 100–160 m north
+    const eye: [number, number, number] = [0, 2, 0];
+    const dir = (el: number): [number, number, number] => [0, Math.sin(el), Math.cos(el)];
+    expect(hiddenByTerrain(eye, dir(0.1), ridge)).toBe(true); // 6° up: behind the ridge
+    expect(hiddenByTerrain(eye, dir(0.45), ridge)).toBe(false); // 26° up: above it
+    expect(hiddenByTerrain(eye, dir(0.1), () => 0)).toBe(false); // flat land
+    expect(hiddenByTerrain(eye, [0, 0.9, 0.436], () => 1e6)).toBe(false); // steep up: never tested
+    const src = read('render/starfinder.ts');
+    expect(src).toMatch(/now - c\.t > 400/); // cached, not every frame
   });
 });
