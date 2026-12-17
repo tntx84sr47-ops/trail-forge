@@ -13,6 +13,7 @@ import { noteV1Colliders, noteV1Tree, resetV1Trees } from './world2/v1-countrysi
 import { v1WoodsCount, v1WoodsPlan, v1WoodsScale } from './world2/v1-forest.ts'; // ==== WORLD ==== W124 V1-WOODS
 import { V1_HEART_OAK, v1WoodHearts, v1WoodKindOn } from './world2/v1-woodland.ts'; // ==== WORLD ==== W131 V1-WOOD-HEART (W132: + the oak giants' template)
 import { v1WoodTrailsMesh } from './world2/v1-wood-trails.ts'; // ==== WORLD ==== W134 V1-WOOD-TRAILS
+import { v1VergePlants } from './world2/v1-verge-plants.ts'; // ==== WORLD ==== W146 V1-VERGE
 import { v1WoodEdgeInto, woodEdgeMats } from './world2/v1-wood-edge.ts'; // ==== WORLD ==== W139 V1-WOOD-EDGE
 import { v1GladeMesh } from './world2/v1-giant-glade-mesh.ts'; // ==== WORLD ==== W140 V1-GIANT-GLADE
 import { v1TrailSignsMesh } from './world2/v1-trail-signs.ts'; // ==== WORLD ==== W135 V1-TRAIL-SIGNS
@@ -239,6 +240,7 @@ export async function createGlbForest(game: Game, count: number, renderer?: THRE
   colliders.name = 'tree-colliders';
   if (game.state.worldV !== 2) noteV1Colliders(colliders); // ==== WORLD ==== W123: the v1 floor keeps off LIVEOPS sites placed from these
   if (!v2Specs && !florida && game.state.worldV !== 2) { const tr = v1WoodTrailsMesh(game); if (tr) group.add(tr); } // ==== WORLD ==== W134: a trodden trail into each named wood
+  if (!v2Specs && !florida && game.state.worldV !== 2) { const vg = v1VergePlants(game); if (vg) group.add(vg); } // ==== WORLD ==== W146: seeding grass along the footpaths' and trails' verges
   if (!v2Specs && !florida && game.state.worldV !== 2) { const sg = v1TrailSignsMesh(game); if (sg) group.add(sg); } // ==== WORLD ==== W135: a signpost where each trail leaves the footpath
   if (!v2Specs && !florida && game.state.worldV !== 2) { const gl = v1GladeMesh(game); if (gl) group.add(gl); } // ==== WORLD ==== W140: a log bench and wildflowers round each old giant
   group.add(colliders);
