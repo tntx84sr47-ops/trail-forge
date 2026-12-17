@@ -198,6 +198,7 @@ import { Ponds } from './render/ponds.ts'; // ==== LIVEOPS ==== GFX-PONDS
 import { Tarns } from './render/tarns.ts'; // ==== LIVEOPS ==== GFX-TARNS
 import { Heather } from './render/heather.ts'; // ==== LIVEOPS ==== GFX-HEATHER
 import { StoreGoods } from './world/store-goods.ts'; // ==== ITEMS ==== GFX-7 goods on crates
+import { ShopAwning } from './world/shop-awning.ts'; // ==== ITEMS ==== GFX-31 an open stall looks like a shop
 import { CarryLoad } from './actors/carry-load.ts'; // ==== ITEMS ==== GFX-9 load on the back
 import { RemotePacks } from './actors/remote-packs.ts'; // ==== ITEMS ==== GFX-11 other players' packs
 import { CaravanView } from './world/caravan-view.ts'; // ==== ITEMS ==== GFX-13 village caravans
@@ -669,6 +670,7 @@ const builds = new BuildView();
 const resources = new ResourceView();
 scene.add(fauna.group, builds.group, resources.group);
 const storeGoods = new StoreGoods(scene); // ==== ITEMS ==== GFX-7: a crate shows what it holds (4 instanced draws, ?goods=0 off)
+const shopAwning = new ShopAwning(scene); // ==== ITEMS ==== GFX-31: a canvas awning over every open player stall, growing with its G-5 tier (4 instanced draws, ?awning=0 off)
 const workYard = new WorkYard(scene); // ==== ITEMS ==== GFX-25: inputs held by village jobs and output waiting to be claimed, piled by the workshop (4 instanced draws, ?workyard=0 off)
 const hubStall = new HubStall(scene); // ==== ITEMS ==== GFX-26: a trestle table at each exchange hub with the goods of the resting sell orders (5 instanced draws, ?hubstall=0 off)
 const hubRack = new HubRack(scene, hubStall); // ==== ITEMS ==== GFX-27: gear lots for sale hang on a rack by the hub table, real tool meshes with their grade / wear (?hubrack=0 off)
@@ -1838,6 +1840,7 @@ function frame(now: number) {
   );
   builds.sync(game.state.builds, game.state.ward.on, game.state.camp, game.state.ward.radius, p.position, game.state, game.heightAt, renderer.info.render.calls);
   storeGoods.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-7/8
+  shopAwning.sync(game.state, p.position, renderer.info.render.calls); // ==== ITEMS ==== GFX-31
   workYard.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-25
   hubStall.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-26
   hubRack.sync(game.state, p.position, renderer.info.render.calls, game.heightAt); // ==== ITEMS ==== GFX-27
