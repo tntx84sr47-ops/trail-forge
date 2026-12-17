@@ -2418,3 +2418,13 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 2. **Faster to the goal (owner):** a 2-minute look at the phone build of the last ITEMS UI changes (bag icons, wear, hotbar strip) would tell whether the strip is big enough and whether painted icons for soft goods are worth an art pass.
 3. **Still the biggest lever:** the base frame on Low (> 150 draws) belongs to LEAD/WORLD; every ITEMS decor layer waits on it.
 4. **Next (mine):** GFX-48 «weather on what you wear»: worn cloth and leather soak dark and glossy in rain and dry in ~5 min, boots and trousers get muddy walking on wet ground and wash clean in water — on the GFX-16 gear tint, zero draws.
+
+## 2026-12-17 — ITEMS/GFX claude4: feedback on GFX-48 and how to reach the goal faster
+- Done: GFX-48 «weather on what you wear». Worn gear now gets wet in rain and muddy on wet ground, and is washed in water; this is a tint on the existing GFX-16 look, with 0 new draws.
+- What worked: the GFX-47 lesson kept the model pure (no i18n or three import), so the unit test runs alone and in a CI shard. One e2e can drive the model state directly (`__tfGearWear.weather`) instead of waiting 40 s of rain or 80 m of walking.
+- What slowed me: the vite dev server on :4851 died between runs again (the first e2e failed with ERR_CONNECTION_REFUSED). The 3-spec regression e2e takes 11 min under SwiftShader.
+- Faster to the goal:
+  1. `scripts/e2e-serve.sh`, which checks :4851 and restarts vite, would save every lane a failed run.
+  2. heroFront only frames the hero from behind and above the knees: a `heroFeet` camera helper would let gear and footprint shots show boots.
+  3. The weather-on-things pattern (pure model → quantised key → material refresh) now exists for gear; WORLD and LIVEOPS can reuse it for carts, tents and roofs.
+  4. The base-frame draw budget is still the biggest FPS lever, outside ITEMS.

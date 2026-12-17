@@ -33,6 +33,10 @@ export type ToolLook = {
   grime: number;
   /** Cloth / leather fading toward dust 0..1 (sun and wear; 0 for held tools). */
   fade: number;
+  /** GFX-48: 0..1 soaked (cloth / leather darker and glossier, metal shinier). Optional: tools leave it out. */
+  wet?: number;
+  /** GFX-48: 0..1 mud on it (boots, trousers). */
+  mud?: number;
   /** Faint glint of a legendary tool (emissive colour and intensity). */
   glow: number;
   glowI: number;
@@ -40,6 +44,8 @@ export type ToolLook = {
 
 /** Rust brown the metal turns to. */
 export const RUST = 0x7a3f1c;
+/** GFX-48: wet brown mud on boots and trouser hems. */
+export const MUD = 0x4a3622;
 /** Dusty grey-beige worn cloth and leather fade toward. */
 export const DUST = 0x9a8f7c;
 

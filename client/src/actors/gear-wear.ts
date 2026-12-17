@@ -8,13 +8,25 @@ import type * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
 import { applyCondition } from './held-look.ts';
 import { gearConditions, gearKey, gearLook } from './gear-wear-model.ts';
+import { GearWeather } from './gear-weather-model.ts';
 
 export function gearWearOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
   return new URLSearchParams(search).get('gearwear') !== '0';
 }
 
+/** GFX-48: rain soaks and mud dirties the worn gear (?gearweather=0 off). */
+export function gearWeatherOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
+  return new URLSearchParams(search).get('gearweather') !== '0';
+}
+
 export class GearWear {
   private on = gearWearOn();
+  /** GFX-48: the outfit's wetness and mud (e2e: window.__tfGearWear.weather). */
+  readonly weather = new GearWeather();
+  private weatherOn = gearWeatherOn();
+  private last = -1;
+  private lastX = NaN;
+  private lastZ = NaN;
   /** e2e: per slot, the last key applied on the first rig and its first metal colour (−1 = no metal part). */
   readonly applied: Record<string, { key: string; metal: number; found: number; color: number }> = {};
 
@@ -31,8 +43,10 @@ export class GearWear {
    */
   update(roots: ReadonlyArray<THREE.Object3D | undefined>, state: GameState): void {
     if (!this.on) return;
+    if (this.weatherOn) this.stepWeather(state);
     const conds = gearConditions(state);
-    const keys = new Map(conds.map((c) => [`gear:${c.id}`, { ...c, key: gearKey(c.id, c.cond) }]));
+    const wk = (slot: string) => (this.weatherOn ? '|' + this.weather.key(slot) : '');
+    const keys = new Map(conds.map((c) => [`gear:${c.id}`, { ...c, key: gearKey(c.id, c.cond) + wk(c.slot) }]));
     const sig = [...keys.values()].map((c) => c.key).join(',');
     if (sig === this.sig && ++this.tick % 30 !== 0) return;
     this.sig = sig;
@@ -47,7 +61,7 @@ export class GearWear {
         rec.found++;
         if (o.userData.gearWearKey === c.key) return;
         o.userData.gearWearKey = c.key;
-        const m = applyCondition(o, gearLook(c.cond));
+        const m = applyCondition(o, this.weatherOn ? { ...gearLook(c.cond), ...this.weather.look(c.slot) } : gearLook(c.cond));
         if (m >= 0) rec.metal = m;
         // first mesh colour after the tint (e2e: cloth-only gear has no metal part)
         let first: THREE.Mesh | undefined;
@@ -58,5 +72,18 @@ export class GearWear {
     }
     for (const k of Object.keys(this.applied)) delete this.applied[k];
     Object.assign(this.applied, seen);
+  }
+
+  /** GFX-48: one weather step from the clock, the weather and the hero's own walking (riding keeps boots clean). */
+  private stepWeather(state: GameState): void {
+    const now = typeof performance === 'undefined' ? Date.now() : performance.now();
+    const dt = this.last < 0 ? 0 : (now - this.last) / 1000;
+    this.last = now;
+    const p = state.player.position;
+    const riding = (state.horses ?? []).some((h) => h.mounted);
+    const walked = Number.isFinite(this.lastX) && !riding ? Math.min(5, Math.hypot(p.x - this.lastX, p.z - this.lastZ)) : 0;
+    this.lastX = p.x;
+    this.lastZ = p.z;
+    this.weather.step(dt, { weather: String(state.weather ?? 'clear'), walked, inWater: !!state.player.inWater, swimming: !!state.player.swimming });
   }
 }
