@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6431** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4879** distinct after merging repeats (`map.tsv`)
+- **6460** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4886** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 95
-- next (P0) 0 · open 4457 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4464 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -22,7 +22,7 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 16:03 | LIVEOPS: FEEDBACK (claude4-b) + claim GFX-CANOPY (#1943) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-16 18:44 | GFX-30 what the hub buys (#1981) |
+| ChatGPT/art | 2026-12-16 19:10 | GFX-31 an open stall looks like a shop (#1985) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -53,6 +53,8 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-021b950 | P1 | 8 | LEAD | open | 1 | 2026-12-16 | a tap on the brook/crossing could show a short kid card («Here you can cross on the trunk») |
 | S-327fa86 | P1 | 8 | LEAD | open | 3 | 2026-12-16 | the kid lair label could show the calmer's colour dot |
 | S-39afefc | P1 | 8 | LEAD | open | 5 | 2026-12-16 | an owl on a post at night, head turning to the hero |
+| S-3cad2c8 | P1 | 8 | LEAD | open | 5 | 2026-12-16 | 1 player-chosen member colours (LEAD / profile) |
+| S-77b1b99 | P1 | 8 | LEAD | open | 1 | 2026-12-16 | the toddler mode reads the board aloud on tap (existing voice only) |
 | S-c3b206f | P1 | 8 | LEAD | open | 3 | 2026-12-16 | LEAD/hud owner: the minimap range could shrink to ~90 m at home so the camp reads piece by piece |
 | S-d6fd8ce | P1 | 8 | LEAD | open | 2 | 2026-12-16 | LEAD/owners of W23: the draw budget is red on main (characters 34/30, "other" up to 78/2 at v1/medium/camp) — worth a pass |
 | S-dda23e2 | P1 | 8 | LEAD | open | 1 | 2026-12-16 | the player's kids can join the laps (a follow on tap) |
@@ -63,26 +65,24 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-017983c | P1 | 8 | LEAD | open | 1 | 2026-12-11 | the owner's next phone look at dusk/noon shadows |
 | S-7eb08a0 | P1 | 8 | LEAD | open | 1 | 2026-12-11 | 1) S-e090f20: show the hint again right after the first world is saved (the moment «your worlds stay safe» means most) |
 | S-09b0163 | P1 | 8 | LEAD | open | 3 | 2026-12-08 | a kid-profile wording («Ты стал метче!») |
-| S-3ef6fdf | P1 | 8 | LEAD | open | 3 | 2026-12-08 | hint-scope could export a tiny registerHint(key) for other lanes |
-| S-659b567 | P1 | 8 | LEAD | open | 1 | 2026-12-08 | SQ4 (AI Jacqueline as squire from the family store) when the owner has played SQ3 on two phones (LEAD) |
 
 ### WORLD (22)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-d2ad52d | P1 | 10 | WORLD | open | 5 | 2026-12-16 | a kid 'evening sky' card: how many bats can you count |
+| S-0efb468 | P1 | 9 | WORLD | open | 4 | 2026-12-16 | the v1 family map draws its brook footbridges the same way |
+| S-4f2e0be | P1 | 9 | WORLD | open | 4 | 2026-12-16 | WEATHER owner: if the game ever knows rain is coming, put one shower on the windward horizon ~2 min before (the hook is window.__tfFarShowers.force) |
+| S-64a03f7 | P1 | 9 | WORLD | open | 4 | 2026-12-16 | roads the family drives with their own cart get the same look over time |
+| S-83bddf2 | P1 | 9 | WORLD | open | 4 | 2026-12-16 | the tap table could also carry each target's hit radius so the map tunes them in one place |
+| S-be8efb1 | P1 | 9 | WORLD | open | 4 | 2026-12-16 | the cartoon clouds in sky.ts have dark outlines — an art pass could give the far showers a matching faint outline if the owner prefers the style over realism |
 | S-63454ee | P1 | 9 | WORLD | open | 4 | 2026-12-15 | tap a trail on the map → «show the way» to its start |
 | S-a9324c6 | P1 | 9 | WORLD | open | 4 | 2026-12-15 | a «follow the trail» quest step for the child |
-| S-0efb468 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | the v1 family map draws its brook footbridges the same way |
 | S-3028fcd | P1 | 8 | WORLD | open | 3 | 2026-12-16 | tap the 🔧 chip → open the map at ×8 on the worn piece _(maybe done: 1ac51cc49)_ |
-| S-4f2e0be | P1 | 8 | WORLD | open | 3 | 2026-12-16 | WEATHER owner: if the game ever knows rain is coming, put one shower on the windward horizon ~2 min before (the hook is window.__tfFarShowers.force) |
-| S-64a03f7 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | roads the family drives with their own cart get the same look over time |
 | S-6aeba5a | P1 | 8 | WORLD | open | 2 | 2026-12-16 | a bridge under a storm or damaged by a flood (Hardcore) shows a red ring like worn pieces |
 | S-6dd6f20 | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a quest «the stone that hums» for the 9-year-old: touch the circle's entrance stone at dusk → a soft chime and a star-map clue |
-| S-83bddf2 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | the tap table could also carry each target's hit radius so the map tunes them in one place |
 | S-8eaa927 | P1 | 8 | WORLD | open | 5 | 2026-12-16 | bats skim the water to drink (a tiny ring on the surface) |
 | S-b90972f | P1 | 8 | WORLD | open | 5 | 2026-12-16 | swallows / swifts doing the same over water by day (pale belly, longer wings) |
 | S-bc69497 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | eyeshine on the night minimap as 'something watches' dots for kid mode |
-| S-be8efb1 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | the cartoon clouds in sky.ts have dark outlines — an art pass could give the far showers a matching faint outline if the owner prefers the style over realism |
 | S-d97d43e | P1 | 8 | WORLD | open | 1 | 2026-12-16 | a tap on the brook on the big map could tell kids where to cross |
 | S-da9bfe9 | P1 | 8 | WORLD | open | 3 | 2026-12-16 | kid-map prints could fade with age like the 3D marks |
 | S-6d6d767 | P1 | 8 | WORLD | open | 1 | 2026-12-15 | the mill as a tap target on the child map (walk there) |
@@ -99,7 +99,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9a08a6f | P1 | 8 | COMBAT | open | 3 | 2026-12-16 | a family «calm book» page listing every boss and who calmed it |
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 
-### ITEMS (8)
+### ITEMS (7)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5a46753 | P1 | 9 | ITEMS | open | 1 | 2026-12-15 | ITEMS: let the quarry sell stone blocks / the family gather stone there |
@@ -109,14 +109,14 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
 | S-47d16ba | P1 | 9 | ITEMS | open | 4 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
 | S-ec28bc4 | P1 | 8 | ITEMS | open | 3 | 2026-12-11 | tap-and-hold the badge to craft more arrows |
-| S-57e0122 | P1 | 8 | ITEMS | open | 1 | 2026-12-08 | WIRE THE LABS INTO THE GAME in this order of value for the family: (a) NPC faces + regional village buildings (755/756) into villages, (b) interiors (761) into houses, (c |
 
-### ART (4)
+### ART (5)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-281373f | P1 | 9 | ART | open | 1 | 2026-12-13 | fx/world-emitters (LEAD/Grok): with GFX-CAMPFIRE-FX on, its flipbook fire/smoke at campfires is redundant (same-frame A/B: almost no visual difference) — could be skipped |
 | S-54a036b | P1 | 9 | ART | open | 1 | 2026-12-08 | freeze a shared Golden Scene camera/action replay contract for matched visual and frame-time comparison |
 | S-07c7e30 | P1 | 9 | ART | open | 6 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
+| S-bfb3c74 | P1 | 8 | ART | open | 5 | 2026-12-16 | 4 GFX-29 what cooks on the fire (claimed next) _(maybe done: b11aa4459)_ |
 | S-f54f508 | P1 | 8 | ART | open | 5 | 2026-12-16 | a roost: bats stream out of a cave mouth / old tower (GFX-RUINS) at sunset |
 
 ### LIVEOPS (1)
@@ -128,11 +128,11 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
+| S-5de9dc1 | ASK | 11 | LEAD | open | 4 | 2026-12-16 | owner phone look at the whole hub |
 | S-d12e368 | ASK | 11 | ITEMS | open | 1 | 2026-12-08 | standing per FAMILY member is one shared number today (relations.player): a child's own friendships need a per-member relation (ITEMS / WORLD save change, ask the owner) |
 | S-66360f3 | ASK | 11 | LEAD | open | 1 | 2026-12-06 | Viktor: tap QA → «Застрял» when it happens — the report carries the position, I add it as a regression |
-| S-5de9dc1 | ASK | 10 | LEAD | open | 3 | 2026-12-16 | owner phone look at the whole hub |
+| S-5f9e1c6 | ASK | 10 | LEAD | open | 5 | 2026-12-16 | 3 claim on walk-up by tapping your crate (owner decision) |
 | S-a07fb34 | ASK | 10 | LEAD | open | 1 | 2026-12-06 | ask Viktor for a new iPhone screenshot to confirm no overlap with real safe-area insets |
-| S-5f9e1c6 | ASK | 9 | LEAD | open | 4 | 2026-12-16 | 3 claim on walk-up by tapping your crate (owner decision) |
 | S-424a992 | ASK | 9 | COMBAT | open | 1 | 2026-12-14 | create-game's rainbowT is 12–18 s; a real bow lasts minutes while the shower moves off (I linger 40 s visually; a longer timer is the owner of create-game's weather block |
 | S-a447dd3 | ASK | 9 | LEAD | open | 1 | 2026-12-11 | owner: the festival could favour the unskilled more (it now gives them +8 % / −10 %), a design choice, not a bug |
 | S-12f0b19 | ASK | 9 | ITEMS | open | 1 | 2026-12-09 | crafting journal (first craft of each recipe, date, maker) needs a GameState field + save slice: an ITEMS/save-owner call |
@@ -172,11 +172,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 22 | 145 | 2020 |
+| LEAD | 22 | 144 | 2028 |
 | WORLD | 22 | 41 | 654 |
 | COMBAT | 3 | 11 | 279 |
-| ITEMS | 8 | 28 | 463 |
-| ART | 4 | 7 | 314 |
+| ITEMS | 7 | 29 | 463 |
+| ART | 5 | 7 | 313 |
 | AUDIO | 0 | 3 | 64 |
 | LIVEOPS | 1 | 1 | 57 |
 | Grok | 0 | 4 | 172 |
