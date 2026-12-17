@@ -2132,3 +2132,10 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
 **Proposals to reach the goal faster:**
 1. **LIVEOPS habitat bunchgrass (the main meadow plants) can join with one call**: `trampleLayer(mesh, game)` in their fill, then `relay(bases)` and `tick()`. I'll leave a note in their inbox rather than edit their file.
 2. **Next (mine): W148 V1-TRAMPLE-MEADOW.** The short meadow grass blades flatten too: a small moving trample texture round the hero, read in the blade shader like W111 trodden. Horses (ridden or following) and large animals also leave tracks, so a ride across the meadow leaves a visible trail.
+## 2026-12-17 — WORLD claude3: feedback on MAP-REAL-38 (how long by trail)
+**What went well:** the time is one more pure function over the way that MAP-REAL-34…37 already plan, so no new planning cost; the speeds are not copied silently: a test reads create-game.ts and fails if the adult walk speed changes there, and the ride uses the exported AA_HORSE.rideMul.
+**What slowed us / what we learned:** (1) the walk speed is an inline literal in create-game's move code (3.8 / 5.2 / 6.4), not an exported constant, so the map cannot import it; (2) a "past the end" projection returns a zero-length leg — test the behaviour (no time left), not the exact array.
+**Proposals to reach the goal faster:**
+1. **Export the move speeds** (`MOVE_SPEED = { walk: 3.8, kidWalk: 5.2, sprint: 6.4, crouch: 1.6 }`) from shared (a LEAD hot-file one-liner) so the map, the kids' pace hints and bots read one table.
+2. **Owner look:** does «≈ 3 min 🚶 / ≈ 1 min 🐴» make the family call the horse for long trips? If yes, a «🐴 Call» chip on the card is the natural next step.
+3. **Next (mine, map/realism):** the estimate feels the weather and night (rain and dark slow walking, like the carts' CART_WEATHER), and the minimap shows the minutes left while a way is on.

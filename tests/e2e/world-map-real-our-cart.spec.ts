@@ -55,7 +55,7 @@ test('MAP-REAL-33/34/35: our cart on the v2 map, its way by trail (big map + min
   const text = await tapCartCard(page, cdp);
   console.log('MAP-REAL-33 v2 card', text);
   // MAP-REAL-34: the tap also draws the way back to the cart along trails; the card gives the walk «by trail»
-  expect(text).toMatch(/^Our cart · 🪵 40 🪨 12 · \d+ m by trail . · parked$/);
+  expect(text).toMatch(/^Our cart · 🪵 40 🪨 12 · \d+ m by trail . · (≈ \d+ min|< 1 min) 🚶( \/ (≈ \d+ min|< 1 min) 🐴)? · parked$/); // MAP-REAL-38: + travel time
   const way = await page.waitForFunction(() => { const w = document.getElementById('mapV2Canvas')!.dataset.cartWay ?? '0,0'; return +w.split(',')[0]! >= 2 ? w : ''; }, null, { timeout: 10_000, polling: 200 }).then((h) => h.jsonValue() as Promise<string>);
   console.log('MAP-REAL-34 way', way);
   const [, metres] = way.split(',').map(Number);
