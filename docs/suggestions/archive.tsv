@@ -6513,3 +6513,9 @@ S-a10eede	S-a10eede	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3785	owner night look 
 S-ae1f727	S-ae1f727	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3785	LEAD lamp-light pool could take trade lanterns as candidates
 S-5aacbfa	S-5aacbfa	2026-12-17	WORLD	coord/HANDOFF.md:3787	the habitat tufts (ChatGPT art wired by LEAD, gfx-live.ts) carry the meadow look: one trampleLayer(mesh, game) call in their fill would make the meadow track plain to see
 S-b319346	S-b319346	2026-12-17	WORLD	coord/HANDOFF.md:3787	denser blades near the hero (a ring re-laid as the hero moves, like the W146 verge) would show both the trample and the wind
+S-64566f8	S-64566f8	2026-12-17	ITEMS/GFX	coord/HANDOFF.md:3788	other village prop layers can chain pickCorner
+S-253ea34	S-253ea34	2026-12-17	WORLD	coord/HANDOFF.md:3790	a HUD audience table (adult / child / toddler) in docs
+S-7a3436b	S-7a3436b	2026-12-17	LIVEOPS	coord/HANDOFF.md:3792	ITEMS/fishing: if a fishing activity exists or comes, cast where the last rise ring was (window.__tfWaterLife.stats.last) — a natural «fish here» hint for the 9-year-old
+S-cda3048	S-cda3048	2026-12-17	LIVEOPS	coord/HANDOFF.md:3792	a sound of the leap splash (realistic, from a CC0 recording) would make W2 noticed — the owner's rule allows new realistic sounds
+S-9e9ebcf	S-9e9ebcf	2026-12-17	LIVEOPS	coord/HANDOFF.md:3792	the dragonfly is tiny from the default camera: if the owner wants it seen, scale WL.flySize to 0.5 or let it come to the player when they stand still on the shore
+S-ca3e15f	S-ca3e15f	2026-12-17	LIVEOPS	coord/HANDOFF.md:3792	raindrop rings on water in rain (the same ring shader, many small ones) would be a cheap GFX-RAIN add-on

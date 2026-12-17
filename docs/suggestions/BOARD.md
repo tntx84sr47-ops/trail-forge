@@ -2,10 +2,10 @@
 
 Owner 2026-12-07: every Suggestion from every lane is kept and worked by priority. Regenerate: `npm run suggestions`.
 
-- **6514** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
-- **4932** distinct after merging repeats (`map.tsv`)
+- **6520** raw suggestions archived (`archive.tsv`, append-only, CI checks nothing is ever removed)
+- **4938** distinct after merging repeats (`map.tsv`)
 - possibly already done (a later commit matches; check before taking): 97
-- next (P0) 0 · open 4510 · claimed 1 · done 363 · rejected 32 · dup 2
+- next (P0) 0 · open 4516 · claimed 1 · done 363 · rejected 32 · dup 2
 
 ## Work cycle (LEAD decided 2026-12-07)
 - **Intake:** lanes write ideas as `Suggestions:` in HANDOFF (as before). Viktor's own ideas: LEAD writes them to `owner-ideas.md` (they rank first). Nothing else to do — the generator picks everything up.
@@ -17,12 +17,12 @@ Owner 2026-12-07: every Suggestion from every lane is kept and worked by priorit
 | lane | last commit | what |
 |---|---|---|
 | LEAD | none in last 400 |  |
-| WORLD | 2026-12-16 21:06 | WORLD MAP-REAL-39: minimap readout of how far along the way (minutes / metres) (#2007) |
+| WORLD | 2026-12-16 21:55 | WORLD: feedback, MAP-REAL-36/39 correction note, MAP-REAL-40 claim (#2014) |
 | COMBAT | 2026-12-16 05:56 | COMBAT: feedback on DUSK-BATS, claim DAY-SWALLOWS (#1907) |
 | ITEMS | none in last 400 |  |
 | LIVEOPS | 2026-12-16 16:03 | LIVEOPS: FEEDBACK (claude4-b) + claim GFX-CANOPY (#1943) |
 | Grok/Cursor | none in last 400 |  |
-| ChatGPT/art | 2026-12-16 21:28 | GFX-35 trade lights at night (#2010) |
+| ChatGPT/art | 2026-12-16 21:56 | GFX-WATERLIFE: fish rise rings, a leaping fish, dragonflies by the shore (#2013) |
 
 ## How an AI lane takes work
 1. Take your lane's **P0** row first (LEAD picked it), then the highest **P1** row with `to` = your lane (or LEAD rows you own files for). Read its `sources` in `map.tsv`.
@@ -99,7 +99,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-9a08a6f | P1 | 8 | COMBAT | open | 3 | 2026-12-16 | a family «calm book» page listing every boss and who calmed it |
 | S-5268506 | P1 | 8 | COMBAT | open | 3 | 2026-12-14 | a lair card line «who calmed it» (family member names) once arena records keep them |
 
-### ITEMS (7)
+### ITEMS (8)
 | id | prio | score | to | status | ×said | last | suggestion |
 |---|---|---|---|---|---|---|---|
 | S-5a46753 | P1 | 9 | ITEMS | open | 1 | 2026-12-15 | ITEMS: let the quarry sell stone blocks / the family gather stone there |
@@ -108,6 +108,7 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-4cb610e | P1 | 9 | ITEMS | open | 1 | 2026-12-08 | ITEMS: items-ui.ts rule "#hud:has(#tf-gear) #panel:has(.inv-sum)" is now dead for the bag, drop it when you touch that file (hud.ts hook lines: 8, inside LEAD blocks) |
 | S-bda848c | P1 | 9 | ITEMS | open | 1 | 2026-12-07 | Hardcore: a broken-down workshop can be robbed of its box only by its owner group |
 | S-47d16ba | P1 | 9 | ITEMS | open | 4 | 2026-12-06 | on PC, the crate footer could read "Tap an item to move it · Shift+click: whole stack" |
+| S-7a3436b | P1 | 8 | ITEMS | open | 1 | 2026-12-17 | ITEMS/fishing: if a fishing activity exists or comes, cast where the last rise ring was (window.__tfWaterLife.stats.last) — a natural «fish here» hint for the 9-year-old |
 | S-ec28bc4 | P1 | 8 | ITEMS | open | 3 | 2026-12-11 | tap-and-hold the badge to craft more arrows |
 
 ### ART (5)
@@ -118,11 +119,6 @@ Priority is a first pass by keywords (player-facing, family/kid, bug/save, phone
 | S-07c7e30 | P1 | 9 | ART | open | 6 | 2026-12-03 | define visual acceptance at 24/48px and 956x440 |
 | S-bfb3c74 | P1 | 8 | ART | open | 5 | 2026-12-16 | 4 GFX-29 what cooks on the fire (claimed next) _(maybe done: b11aa4459)_ |
 | S-f54f508 | P1 | 8 | ART | open | 5 | 2026-12-16 | a roost: bats stream out of a cave mouth / old tower (GFX-RUINS) at sunset |
-
-### LIVEOPS (1)
-| id | prio | score | to | status | ×said | last | suggestion |
-|---|---|---|---|---|---|---|---|
-| S-bc1e64f | P1 | 8 | LIVEOPS | open | 1 | 2026-12-10 | 1) S-80aa971 (try 'Restore a family world' on a throwaway room) waits for the owner's OK: it restarts the live server |
 
 ## Waiting for the owner (Viktor) — top 40 of 136
 AI lanes cannot take these. LEAD brings them to Viktor in small batches and records his answer as a status line.
@@ -172,11 +168,11 @@ AI lanes cannot take these. LEAD brings them to Viktor in small batches and reco
 ## Open count by lane
 | lane | P1 | P2 | P3 |
 |---|---|---|---|
-| LEAD | 22 | 147 | 2046 |
-| WORLD | 22 | 39 | 675 |
+| LEAD | 22 | 146 | 2050 |
+| WORLD | 22 | 39 | 676 |
 | COMBAT | 3 | 11 | 280 |
-| ITEMS | 7 | 29 | 464 |
+| ITEMS | 8 | 28 | 465 |
 | ART | 5 | 7 | 315 |
-| AUDIO | 0 | 2 | 65 |
-| LIVEOPS | 1 | 1 | 57 |
+| AUDIO | 0 | 3 | 65 |
+| LIVEOPS | 0 | 2 | 57 |
 | Grok | 0 | 4 | 172 |
