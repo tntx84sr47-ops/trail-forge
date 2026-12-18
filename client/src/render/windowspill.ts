@@ -71,9 +71,15 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-type PaneW = { x: number; y: number; z: number; nx: number; nz: number; w: number; h: number; g: number };
+export type PaneW = { x: number; y: number; z: number; nx: number; nz: number; w: number; h: number; g: number };
 type Stats = { off: boolean; on: boolean; lit: number; buildings: number; panes: number; scanMs: number; draws: number };
-export type WindowSpill = { stats: Stats; update(st: GameState, scene: THREE.Scene, camera: THREE.Camera): void };
+export type WindowSpill = {
+  stats: Stats;
+  update(st: GameState, scene: THREE.Scene, camera: THREE.Camera): void;
+  /** the lit panes near the camera (a new array each scan; GFX-WETGLINT reads it) and how lit they are now (0..1) */
+  panes(): readonly PaneW[];
+  lit(): number;
+};
 
 /** The lit-window meshes of a building's shown model. */
 function windowMeshes(level: THREE.Object3D): THREE.Mesh[] {
@@ -131,7 +137,7 @@ export function createWindowSpill(): WindowSpill {
   const stats: Stats = { off, on: false, lit: 0, buildings: 0, panes: 0, scanMs: 0, draws: 0 };
   let forced: number | null = null;
   if (typeof window !== 'undefined') (window as unknown as { __tfWindowspill: unknown }).__tfWindowspill = { stats, lit: (v: number | null) => { forced = v; } };
-  if (off) return { stats, update() {} };
+  if (off) return { stats, update() {}, panes: () => [], lit: () => 0 };
 
   const col = new THREE.Color(0xffc46f);
   const geo = instGeo(WS2.maxPanes);
@@ -149,6 +155,7 @@ export function createWindowSpill(): WindowSpill {
   let scanAt = 0;
   let hctx: { key: string; heightAt: (x: number, z: number) => number } | null = null;
   const cam = new THREE.Vector3();
+  let lastPanes: PaneW[] = [];
 
   const scan = (st: GameState, scene: THREE.Scene) => {
     const t0 = performance.now();
@@ -165,6 +172,7 @@ export function createWindowSpill(): WindowSpill {
       if (b.mats[0]) winMat = b.mats[0];
     });
     for (const k of cache.keys()) if (!live.has(k)) cache.delete(k);
+    lastPanes = all;
     if (all.length > WS2.maxPanes) all.sort((a, b) => Math.hypot(a.x - cam.x, a.z - cam.z) - Math.hypot(b.x - cam.x, b.z - cam.z));
     const n = Math.min(all.length, WS2.maxPanes);
     const P = geo.getAttribute('aP') as THREE.InstancedBufferAttribute, N = geo.getAttribute('aN') as THREE.InstancedBufferAttribute;
@@ -177,6 +185,8 @@ export function createWindowSpill(): WindowSpill {
 
   return {
     stats,
+    panes: () => lastPanes,
+    lit: () => (stats.on ? stats.lit : 0),
     update(st, scene, camera) {
       if (!halo.parent) { scene.add(halo); scene.add(patch); }
       const allowed = !(st.quality === 'low' || st.batterySaver);
