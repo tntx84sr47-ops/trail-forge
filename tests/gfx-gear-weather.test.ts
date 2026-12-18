@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FIRE_R, GearWeather, fireNear, steamRate } from '../client/src/actors/gear-weather-model';
+import { FIRE_R, GearWeather, fireNear, steamRate, underCover } from '../client/src/actors/gear-weather-model';
 
 /** GFX-48 «weather on what you wear»: soak fast, dry slowly; mud by walking on wet ground, washed off in water. */
 const run = (g: GearWeather, s: number, i: Partial<Parameters<GearWeather['step']>[1]>, perSec = 0) => {
@@ -146,5 +146,19 @@ describe('GFX-48 gear weather model', () => {
     s.wet = 0.8; s.snow = 1;
     expect(s.look('tool')).toEqual({ wet: 0.8, mud: 0, snow: 0.5, rime: 0 });
     expect(s.key('tool')).toBe('30s2');
+  });
+
+  it('GFX-56: under cover rain and snow stop, wet gear dries, fog still creeps in, frost is milder', () => {
+    const base = { weather: 'storm', walked: 0, inWater: false, swimming: false, snowShare: 1, cold: 1 };
+    expect(underCover(base)).toMatchObject({ weather: 'clear', snowShare: 0, cold: 0.8 });
+    expect(underCover({ ...base, weather: 'fog' }).weather).toBe('fog');
+    const g = new GearWeather();
+    g.wet = 1;
+    const sn = new GearWeather();
+    sn.snow = 0.5;
+    for (let t = 0; t < 60; t += 0.5) { g.step(0.5, underCover(base)); sn.step(0.5, underCover(base)); }
+    expect(g.wet).toBeLessThan(1); // drying, not soaking
+    expect(sn.snow).toBeLessThan(0.5); // melting, not building up (melt water wets it)
+    expect(sn.wet).toBeGreaterThan(0);
   });
 });

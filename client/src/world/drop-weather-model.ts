@@ -9,7 +9,7 @@
  *  - hard frost (COMBAT beast-breath coldness ≥ ~0.6): pale matte rime on bare metal in ~1.5 min.
  * An item first seen (it came into view, or a save was loaded) is caught up to the weather it has lain in (`seedSeconds`).
  */
-import { GearWeather, fireNear, type WeatherInput } from '../actors/gear-weather-model.ts';
+import { GearWeather, fireNear, underCover, type WeatherInput } from '../actors/gear-weather-model.ts';
 import type { ToolLook } from '../actors/held-look-model.ts';
 
 /** How often (s) a lying item's weather is stepped (cheap; the look changes over tens of seconds). */
@@ -42,9 +42,8 @@ export function underRoof(builds: DropAir['builds'], p: DropSpot): boolean {
 
 /** The GearWeather input for an item lying at `p`. Under a roof (GFX-55) no rain or snow reaches it, and the frost is milder. */
 export function dropInput(p: DropSpot, air: DropAir): WeatherInput {
-  const roof = underRoof(air.builds, p);
-  const weather = roof && (air.weather === 'rain' || air.weather === 'storm') ? 'clear' : air.weather;
-  return { weather, walked: 0, inWater: false, swimming: false, nearFire: !!fireNear(air.builds, p.x, p.z), snowShare: roof ? 0 : air.snowShare, groundSnow: 0, cold: roof ? air.cold * 0.8 : air.cold };
+  const i: WeatherInput = { weather: air.weather, walked: 0, inWater: false, swimming: false, nearFire: !!fireNear(air.builds, p.x, p.z), snowShare: air.snowShare, groundSnow: 0, cold: air.cold };
+  return underRoof(air.builds, p) ? underCover(i) : i;
 }
 
 /** Seconds of past weather to catch up for an item `age` s old. */

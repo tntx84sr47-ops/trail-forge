@@ -8,7 +8,8 @@ import type * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
 import { applyCondition } from './held-look.ts';
 import { gearConditions, gearKey, gearLook } from './gear-wear-model.ts';
-import { GearWeather, fireNear, heroWeather, steamRate } from './gear-weather-model.ts';
+import { GearWeather, fireNear, heroWeather, steamRate, underCover } from './gear-weather-model.ts';
+import { underRoof } from '../world/drop-weather-model.ts';
 import { coldness } from '@shared/combat/beast-breath.ts';
 import { kickFx } from '../combat/kick-fx';
 import { FolkBreath } from './folk-breath.ts';
@@ -35,6 +36,8 @@ export class GearWear {
   private lastZ = NaN;
   private steam = 0;
   private readonly breath = new FolkBreath();
+  /** GFX-56 (e2e): a player's roof piece is over the hero. */
+  sheltered = false;
   /** GFX-49 (e2e): a fire is within FIRE_R; steam puffs emitted so far. */
   nearFire = false;
   puffs = 0;
@@ -105,7 +108,9 @@ export class GearWear {
     const gy = kickFx.on ? kickFx.height(p.x, p.z) : p.y;
     const groundSnow = u.w > 0 ? coverAt(p.x, gy, p.z, 1, u.x, 0) : 0;
     const cold = coldness(u.x - p.y, u.y, state.weather); // GFX-53: the same cold the breath puffs use
-    this.weather.step(dt, { weather: String(state.weather ?? 'clear'), walked, inWater: !!state.player.inWater, swimming: !!state.player.swimming, nearFire: !!fire, snowShare: share, groundSnow, cold });
+    const input = { weather: String(state.weather ?? 'clear'), walked, inWater: !!state.player.inWater, swimming: !!state.player.swimming, nearFire: !!fire, snowShare: share, groundSnow, cold };
+    this.sheltered = underRoof(state.builds, { x: p.x, y: gy, z: p.z }); // GFX-56: a roof over the hero keeps rain and snow off
+    this.weather.step(dt, this.sheltered ? underCover(input) : input);
     // GFX-49: wet cloth steams by the fire: soft puffs off the shoulders (and off the boots when only they are wet)
     this.steam += dt * steamRate(this.weather.wet, this.weather.low, !!fire);
     while (this.steam >= 1) {
