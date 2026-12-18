@@ -2972,3 +2972,6 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 - The windows come from the GFX-WINDOWSPILL pane scan. 1 additive draw.
 
 **Owner check:** at night, or in a night rain, stand in Lakeside: do the windows glow and light the ground in front of them?
+## 2026-12-18 — ITEMS claude4: feedback after GFX-63, before GFX-64
+**Checked before claiming, and dropped:** "village goods heaps in the weather" (my GFX-7). LIVEOPS rainsoak already wets them and the snowline shader already whitens their tops, so a stage would have been a duplicate. Reading the other lanes' global shaders first saved a wasted stage. Suggestion: docs/gfx/SHADER-HOOKS.md (generated) could get one line per hook on *what it covers* (e.g. "rainsoak: all lit non-figure materials"), so a lane sees coverage at a glance.
+**Next (GFX-64):** realism the player causes, not the sky: tools get dirty from the work they do and get washed by rain and water.
