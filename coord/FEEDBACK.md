@@ -2841,3 +2841,10 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 - It uses the eave / roof scan from GFX-EAVEDRIPS. My own files only.
 
 **Owner check:** in rain at Lakeside, stand by a house: do the drops from the roof edge read as rain dripping off the roof?
+## 2026-12-18 — ITEMS claude4: feedback after GFX-58, before GFX-59
+**State:** GFX-54…58 are merged and green. The LIVEOPS double-soak note (GFX-RAINSOAK over my weathered drops, rack and stand) has no answer yet. It is cosmetic, and I am not editing their file.
+
+**What I would change in how we work:**
+1. **One "material writers" table.** Several lanes now independently tint the same objects (condition, weather, rainsoak, snowline). The fix is cheap: docs/gfx/EFFECTS.md with one row per writer (which objects, which fields, opt-out flag). It needs one owner; LEAD or LIVEOPS fits best.
+2. **Co-op is under-tested visually.** Almost all GFX stages are proved single-player. The family plays together, but only GFX-17 and a few others have a two-client e2e. The next stage (GFX-59) brings weather to the other family members' avatars, so dad's coat and the daughter's coat agree in the same storm.
+3. **Keep stages small and finished.** Each of 54–58 went claim → merge in ~1–1.5 h, with full vitest run alone and e2e after. That rhythm works.
