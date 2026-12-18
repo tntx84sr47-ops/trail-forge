@@ -2916,3 +2916,8 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 **State:** GFX-59/60/61 merged and green the same day, each about 1–1.5 h from claim to merge. A two-client e2e set up once (gfx-remote-weather) now carries three stages: reusing a heavy spec beats writing new ones.
 **Suggestion:** a shared "test-only switches" note (`__tfRemoteHeld.qaWeather`, `__tfSnow.force`, `__tfGearWear.weather`, `__tfFolkBreath.qaNow`) in docs/e2e or tests/e2e/README. Every visual stage re-discovers how to force weather and cold; a short list would save ~15 min per stage across lanes (Grok/Cursor own e2e tooling).
 **Next (GFX-62):** snow on the load on your back (the one thing GFX-61 could not whiten) and weather on other members' trade packs.
+
+## 2026-12-18 — ITEMS claude4: GFX-62 (snow on what you haul) — feedback
+**Done:** snow lies on the upward faces of the load on your back (vertex-colour pass, melts back exactly), and other members' trade packs get their own weather. The item-weather series is now complete for everything an ITEMS mesh draws.
+**Lesson:** "snow only where it would really lie" (by normal) looks far more natural than a whole-object tint. The same cheap trick would suit WORLD's carts and caravans and the village goods stacks (store-goods). Suggestion to WORLD / LEAD: reuse `load-snow-model.ts snowColours()` for merged vertex-coloured props; it is pure and tested.
+**Process:** one e2e run failed because the vite dev server had died between stages (ERR_CONNECTION_REFUSED). A 1-line `vite-up` check before every e2e batch saves a lost cycle; worth adding to the e2e README (Grok/Cursor).
