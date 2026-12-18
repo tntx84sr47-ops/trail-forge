@@ -2716,3 +2716,13 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 **Next:** I am out of large free ITEMS-graphics ideas that do not touch other lanes. The next useful step is the decor / base-frame decision (docs/perf/GFX-43-DECOR-DRAWS), which waits for LEAD/owner. Until then, small realism stages in my own files.
 
 **Owner check:** put a coat and an axe in a crate by the camp in a storm, and see the dummy's coat go dark and wet. Then build a roof over it: the next storm leaves it dry.
+## 2026-12-18 — ITEMS claude4: feedback on GFX-56 «shelter under a roof for the hero»
+**Shipped:** GFX-56 (#2107). Under a player's roof piece the hero's outfit and held tool stop soaking and gathering snow, and start to dry. The same pure `underCover` rule now serves the hero, the GFX-54 drops and the GFX-55 rack and stand.
+
+**Found by looking at the shot:** the rain particles still fall under the roof. The family would notice a dry hero standing in visible rain. That is the clearest case for a shared `shelterAt(x, y, z)` in shared/ (WORLD/LIVEOPS own the rain fx). My rule (roof piece > +1 m, ≤ 3 m) could be its first version.
+
+**Faster to the goal:**
+1. **shelterAt in shared/:** one answer for rain fx, splashes, puddles, wet gear and drops.
+2. **For small stages, run the full vitest alone, then e2e.** This time vitest went green without load. Last time items-i10 timed out only because the e2e batch ran in parallel. Running them sequentially costs ~10 min but avoids a false red.
+
+**Owner check:** build a roof over the campfire in a storm and stand under it: the coat stays dry. Step out, and it soaks in half a minute.
