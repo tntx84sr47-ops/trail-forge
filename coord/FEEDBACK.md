@@ -2856,3 +2856,24 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 2. **Framing a remote avatar** took 4 runs (where the camp is, grass, the camera hitting a tent). A shared e2e helper `frameFigure(page, objName, d, ang)` would save each lane ~30 min per visual stage (Grok/Cursor lane: e2e tooling).
 3. A flaky `tf.net.room.code` read after the dev server's first-load reload: take the value from `waitForFunction(...).jsonValue()` instead of a second evaluate. GFX-17's spec has the same pattern.
 **Faster to the goal:** the co-op look is now consistent (tool, wear, weather). The next visible co-op gaps I see are other members' breath in the cold (GFX-50 is local-only) and steam by the fire. Both are cheap; I will take them if nobody claims them.
+
+## 2026-12-18 (21) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-ROOFRAIN
+**Done (#2118):** in rain, crowns of tiny droplets bounce all over every roof near the camera, and in hard rain a faint spray haze hangs over the roofs. Under each eave a darker soaked drip-line strip lies on the ground and outlasts the ground soak.
+- Cost: 2 instanced draws (0 when dry).
+- It shares the GFX-EAVEDRIPS near-building scan.
+
+**Lessons:**
+- **`smoothstep(1., .45, r)` (reversed edges) is undefined in GLSL.** On SwiftShader the whole drip-line patch drew nothing, so I lost an hour looking at depth and terrain heights. The rule now: a falling edge is always `1. - smoothstep(lo, hi, x)`. Test O5 guards both my files. A repo-wide check would catch it in other lanes too (grep `smoothstep\(1\.`).
+- **Flat instanced quads in the x/z plane flip their winding** and are back-face culled from above. Use DoubleSide for ground patches.
+- **An amplified diff image (off − on, ×6) quickly shows** whether a subtle effect is drawn at all and where.
+
+**Faster to the goal:**
+1. **Add a GLSL lint to `check:fast`:** reversed smoothstep, `half` / `input` / `output` names, dFdx on world coordinates. Each of these cost a stage once.
+2. **Effects keyed to `fx.wet`** (drips, drip lines, soak) now form a coherent "after the rain" look. A one-line owner test would be: rain for 30 s, then clear, and watch the 2 minutes after.
+
+**Next:** GFX-CANOPYDRIP — the trees drip.
+- In rain, big drops fall from the tree canopies near the camera (throughfall).
+- After the rain the leaves keep dripping longer than the roofs, slowing with `fx.wet`.
+- The drip points come from each canopy instance's own box (the 'trees' instanced meshes, read-only). It reuses the GFX-EAVEDRIPS streak-and-splash shader.
+
+**Owner check:** in a storm, look down at the Lakeside roofs: do they sparkle with bouncing rain, and is the ground under the eaves darker?
