@@ -13,7 +13,7 @@ import { packKey, packLayout } from './trade-pack-model.ts';
 import type { GoodsShape } from '../world/store-goods-model.ts';
 import { applyCondition } from './held-look.ts';
 import { heroWeather } from './gear-weather-model.ts';
-import { carriedKey, carriedLook } from './carried-weather.ts';
+import { carriedKey, carriedLook, loadSnow } from './carried-weather.ts';
 import { snowColours, snowStep } from './load-snow-model.ts';
 
 type Row = { id: string; qty: number; g?: number; dur?: number; uid?: string };
@@ -72,7 +72,7 @@ export class CarryLoad {
     const k = carriedKey(w, 'back');
     const look = carriedLook(w, 'back');
     // GFX-62: snow on the upward faces (a new geometry after a rebuild starts clean: snowLoad re-lays it)
-    this.snowed = snowLoad(this.mesh.geometry, look?.snow ?? 0);
+    this.snowed = snowLoad(this.mesh.geometry, loadSnow(w));
     if (k === this.weatherKey && this.mesh.userData.heldBase) return;
     this.weatherKey = k;
     weatherTint(this.mesh, look);

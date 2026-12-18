@@ -8,7 +8,7 @@
  */
 import * as THREE from 'three';
 import { loadOn, mergePieces, snowLoad, weatherTint } from './carry-load.ts';
-import { carriedKey, carriedLook } from './carried-weather.ts';
+import { carriedKey, carriedLook, loadSnow } from './carried-weather.ts';
 import { memberWeathers } from '../net/remote-held-model.ts';
 import { packKey, packLayout } from './trade-pack-model.ts';
 
@@ -59,7 +59,7 @@ export class RemotePacks {
       // GFX-62: the carrier's own weather (wet tint on their material, snow on the tops of their copy of the pack)
       const mw = memberWeathers.get(id)?.w ?? null;
       const look = carriedLook(mw, 'back');
-      const snowed = snowLoad(w.mesh.geometry, look?.snow ?? 0);
+      const snowed = snowLoad(w.mesh.geometry, loadSnow(mw));
       const wk = carriedKey(mw, 'back');
       if (w.wk !== wk) {
         w.wk = wk;

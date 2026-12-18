@@ -32,3 +32,11 @@ export function carriedLook(w: GearWeather | null, place: CarryPlace): { wet: nu
 export function carriedKey(w: GearWeather | null, place: CarryPlace): string {
   return w ? w.key(CARRY_SLOT[place]) : '';
 }
+
+/**
+ * GFX-63: the snow on a hauled load (GFX-9/10/11/12). The load's own faces decide where it lies (load-snow-model: only
+ * the upward ones), so it takes the full snow amount, not the pack slot's share.
+ */
+export function loadSnow(w: GearWeather | null): number {
+  return w ? w.snow : 0;
+}
