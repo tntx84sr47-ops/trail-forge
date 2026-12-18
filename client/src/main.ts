@@ -189,6 +189,7 @@ import { createFogSky } from './render/fogsky'; // ==== LIVEOPS ==== GFX-FOGSKY
 import { createFogWalk } from './render/fogwalk'; // ==== LIVEOPS ==== GFX-FOGWALK
 import { createCatspaws } from './render/catspaws'; // ==== LIVEOPS ==== GFX-CATSPAWS
 import { createShoreMirror } from './render/shoremirror'; // ==== LIVEOPS ==== GFX-SHOREMIRROR
+import { createFigureMirror } from './render/figuremirror'; // ==== LIVEOPS ==== GFX-FIGUREMIRROR
 import { createZodiacal } from './render/zodiacal'; // ==== LIVEOPS ==== GFX-ZODIACAL
 import { Mangroves } from './render/mangroves.ts'; // ==== LIVEOPS ==== GFX-MANGROVES
 import { Windmill } from './render/windmill.ts'; // ==== LIVEOPS ==== GFX-WINDMILL
@@ -602,6 +603,7 @@ const fogSky = createFogSky(scene); // ==== LIVEOPS ==== GFX-FOGSKY: in fog the 
 const fogWalk = createFogWalk(scene); // ==== LIVEOPS ==== GFX-FOGWALK: fog billows drifting past across the ground in fog / dawn mist (1 draw while shown)
 const catspaws = createCatspaws(); // ==== LIVEOPS ==== GFX-CATSPAWS: wind on the lake (gust patches, whitecaps, glassy dawn calm; 1 overlay draw)
 const shoreMirror = createShoreMirror(catspaws); // ==== LIVEOPS ==== GFX-SHOREMIRROR: the banks mirrored in the lake (1 overlay draw + a top-down bake near the lake at most every 90 s)
+const figureMirror = createFigureMirror(catspaws); // ==== LIVEOPS ==== GFX-FIGUREMIRROR: people, animals and boats near the water mirrored in the lake (1 draw + a figures-only mirrored pass while near)
 const zodiacal = createZodiacal(scene); // ==== LIVEOPS ==== GFX-ZODIACAL: the zodiacal light on dark moonless nights (1 draw while shown)
 const peakClouds = new PeakClouds(scene, location.search); // ==== LIVEOPS ==== GFX-PEAK-CLOUDS: cap/banner clouds on the mountain tops (1 instanced draw, none without high land); ?peakclouds=0 off
 const lighthouse = new Lighthouse(scene, location.search); // ==== LIVEOPS ==== GFX-LIGHTHOUSE: Warm Coast lighthouse + rotating beams at night/in bad weather (Florida only); ?lighthouse=0 off
@@ -2201,6 +2203,7 @@ function frame(now: number) {
     fogWalk.update(game.state, camRig.camera, scene, (x, z) => game.heightAt(x, z)); // ==== LIVEOPS ==== GFX-FOGWALK
     catspaws.update(game.state, scene); // ==== LIVEOPS ==== GFX-CATSPAWS
     shoreMirror.update(game.state, scene, renderer); // ==== LIVEOPS ==== GFX-SHOREMIRROR
+    figureMirror.update(game.state, scene, camRig.camera); // ==== LIVEOPS ==== GFX-FIGUREMIRROR
     starfinder.update(game.state, camRig.camera, renderer.domElement, game.heightAt); // ==== LIVEOPS ==== GFX-STARFINDER
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
