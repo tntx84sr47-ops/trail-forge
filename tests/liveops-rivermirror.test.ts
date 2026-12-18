@@ -61,7 +61,7 @@ describe('LIVEOPS GFX-RIVERMIRROR', () => {
     expect(src).toMatch(/new THREE\.Mesh\(rv\.geometry/);
     expect(src).toMatch(/quality === 'low'/);
     expect(src).toMatch(/batterySaver/);
-    expect(src).toMatch(/#include <colorspace_fragment>/);
+    expect(src).toMatch(/linearToOutputTexel/);
     expect(src).not.toMatch(/#include <tonemapping_fragment>/);
     expect(src).toMatch(/gY = vW\.y/); // each pixel marches from its own water height
     const bt = read('render/bake-target.ts');
