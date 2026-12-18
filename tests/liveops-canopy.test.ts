@@ -95,7 +95,7 @@ describe('LIVEOPS GFX-CANOPY', () => {
     expect((src.match(/new THREE\.(Mesh|Points|InstancedMesh)\(/g) ?? []).length).toBe(2);
     expect(src).toMatch(/castShadow = false/);
     expect(src).toMatch(/tree-colliders/);
-    const hooks = read('main.ts').split('\n').filter((l) => /GFX-CANOPY/.test(l));
+    const hooks = read('main.ts').split('\n').filter((l) => /GFX-CANOPY(?!DRIP)/.test(l));
     expect(hooks.length).toBe(3);
     for (const l of hooks) expect(l).toMatch(/\/\/ ==== LIVEOPS ==== GFX-CANOPY/);
   });
