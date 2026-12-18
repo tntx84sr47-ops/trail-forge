@@ -53,6 +53,15 @@ const RIME_S = 90;
 const RIME_OFF_S = 60;
 const RIME_FIRE_S = 10;
 
+/**
+ * GFX-55/56: the input under cover (a roof over the spot): no rain or snow reaches it (fog still creeps in), so wet things
+ * start to dry and snow melts; the frost is milder. Pure.
+ */
+export function underCover(i: WeatherInput): WeatherInput {
+  const weather = i.weather === 'rain' || i.weather === 'storm' ? 'clear' : i.weather;
+  return { ...i, weather, snowShare: 0, cold: (i.cold ?? 0) * 0.8 };
+}
+
 /** GFX-53: the hero's live gear weather, shared with the held tool (set by gear-wear.ts; null when off). */
 export const heroWeather: { w: GearWeather | null } = { w: null };
 
