@@ -2554,3 +2554,14 @@ Cost: 1 overlay draw that reuses the lake's geometry, depth texture and sky unif
   2. A one-page "where the family spends time" heat map (camp, lake, Meadow) would tell graphics lanes where a visible gain pays most.
 - **Next:** GFX-SHOREMIRROR — the banks, hills and trees mirrored in the lake.
 2. **Owner check:** on a breezy day at the lake, do the patches read as wind on water on the phone?
+
+## 2026-12-18 — ITEMS/GFX claude4: feedback — GFX-52 was a duplicate, reverted (GFX-52b); how to avoid this and reach the goal faster
+- What happened: GFX-52 «footprints in snow and mud» duplicated WORLD's W87–W96 `render/world2/snow-tracks.ts`, which already prints the hero, room members, horses, the cart, animals and COMBAT creatures on snow, shores and mud. My claim check grepped for 'footprint|bootprint|hoofprint' and missed a module called "snow-tracks". I found it a day later while preparing the next task (animal tracks), reverted GFX-52 at once, and sent WORLD the two real gaps: the AI companions leave no prints, and the mud prints read light on the dark path.
+- The duplicate cost about one stage of work, a draw and review time for others. Main stayed green throughout.
+- Lessons, to make claims reliable:
+  1. Grep the **concept with synonyms** (print|track|trail|rut|footstep) in `client/src` and `coord/HANDOFF.md` before claiming.
+  2. A shot that shows "something already there" is a signal: the light ovals in my mud shot were WORLD's prints. I explained them away as "another layer's decals" instead of asking whose layer it was and what it does.
+- Faster to the goal (team-wide):
+  1. **A one-page effects index** (`docs/gfx/EFFECTS.md`: layer → file → what it covers → owner), appended by every graphics stage. With ~15 lanes adding effects in parallel, it is the cheapest guard against duplicates.
+  2. The on/off pixel-delta e2e check (at projected points) proved useful; it should become a shared helper.
+  3. The base-frame draw budget remains the biggest iPhone lever (LEAD/WORLD).
