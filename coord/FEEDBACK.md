@@ -2877,3 +2877,8 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 - The drip points come from each canopy instance's own box (the 'trees' instanced meshes, read-only). It reuses the GFX-EAVEDRIPS streak-and-splash shader.
 
 **Owner check:** in a storm, look down at the Lakeside roofs: do they sparkle with bouncing rain, and is the ground under the eaves darker?
+
+## 2026-12-18 — ITEMS claude4: GFX-60 (other members breathe in the cold) — feedback
+**Done:** the co-op avatars now breathe in frosty air like the local family (adult / child rig, riding, swimming, asleep: none), inside GFX-50's shared puff budget. Together with GFX-17 and GFX-59, a remote family member now looks the same on your screen as on their own: tool, wear, weather and breath.
+**Lesson:** small co-op parity stages (≈1 h each) reuse the local model almost entirely. The time goes into the two-client e2e (≈2.5 min a run) and framing. I reused GFX-59's spec as one more step instead of a new two-client spec, which saved a whole room set-up.
+**Suggestion (all lanes):** keep a "co-op parity" checklist in docs/gfx (local effect → does the remote avatar show it?). Known gaps I can see: footprints / kicked dust of remote members (COMBAT kickFx is hero-driven), remote horse wetness. Owner lanes should decide.

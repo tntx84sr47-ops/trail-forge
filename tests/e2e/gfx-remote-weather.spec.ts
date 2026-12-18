@@ -1,4 +1,4 @@
-/* GFX-59 other family members in the weather: B's own gear weather (rain soaks, mud, snow, frost on the held tool) on
+/* GFX-59 other family members in the weather (+ GFX-60 their breath in the cold): B's own gear weather (rain soaks, mud, snow, frost on the held tool) on
    B's avatar, as A sees it. Two clients in one room (needs build:server). Step 2 steps the real model (rain via the QA weather,
    B's model soaks from B's replicated body); steps 3-4 set B's model state (full soaking takes minutes). 956x440, ?gpu=1.
    SwiftShader: not an iPhone FPS claim. */
@@ -163,6 +163,23 @@ test('GFX-59: A sees B soak in the rain, get muddy and snowed on — B\'s own ge
   expect(snowed.key).toMatch(/r\d/); // frost on the axe in B's hand
   await figure(A0.page, bId, FIG_D, FIG_A);
   await A0.page.screenshot({ path: 'docs/shots/gfx59-remote-snowed-956x440.png' });
+  // 4) GFX-60: frosty air at B (the snowline pinned 25 m above B, as gfx-folk-breath does): B breathes white puffs on A's screen.
+  await A0.page.evaluate((i) => {
+    const w = window as any;
+    const p = w.__tf.state.slices[i].player.position;
+    w.__tfSnow.force(w.__tf.heightAt(p.x, p.z) + 25);
+  }, bId);
+  const before = (await A0.page.evaluate((i) => (window as any).__tfFolkBreath?.by[`remote:${i}`] ?? 0, bId)) as number;
+  await A0.page.evaluate(() => (window as any).__tfFolkBreath.qaNow());
+  await A0.page.waitForFunction(([i, n]) => ((window as any).__tfFolkBreath?.by[`remote:${i}`] ?? 0) > n, [bId, before] as const, { timeout: 60_000 });
+  await figure(A0.page, bId, 1.6, 3.14);
+  await A0.page.evaluate(() => (window as any).__tfFolkBreath.qaNow());
+  await A0.page.waitForTimeout(250);
+  await A0.page.screenshot({ path: 'docs/shots/gfx60-remote-breath-956x440.png' });
+  const breath = (await A0.page.evaluate(() => JSON.parse(JSON.stringify((window as any).__tfFolkBreath)))) as { cold: number; by: Record<string, number>; h: Record<string, number> };
+  expect(breath.cold).toBeGreaterThanOrEqual(0.45);
+  expect(breath.by[`remote:${bId}`]).toBeGreaterThan(before);
+  console.log('GFX60', JSON.stringify({ cold: breath.cold, by: breath.by, h: breath.h }));
   console.log('GFX59', JSON.stringify({ dry: dry.gear, rained: rained.gear, soaked: soaked.gear, snowed: snowed.gear, w: await weatherOf(A0.page, bId) }));
   await A0.browser.close();
   await B0.browser.close();

@@ -7,6 +7,7 @@
  * Rigs without a named socket (child rigs) only get the gear wear. Off with ?remoteheld=0. QA readout: window.__tfRemoteHeld.
  * GFX-59: each member also gets their own GFX-48…56 gear weather (rain soaks, mud, snow, frost, a fire dries, a roof keeps
  * it off) from their replicated position / wading / riding; its quantised key is part of the signature (?gearweather=0 off).
+ * GFX-60: their rigs are handed to GFX-50 folk breath (remoteBreathers), so they breathe in the cold (?folkbreath=0 off).
  */
 import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
@@ -18,6 +19,7 @@ import { MemberWeather, memberBody, memberGear, memberTool, memberToolCondition,
 import { gearWeatherOn, spotWeatherInput } from '../actors/gear-wear.ts';
 import { steamRate, underCover } from '../actors/gear-weather-model.ts';
 import { kickFx } from '../combat/kick-fx';
+import { remoteBreathers } from '../actors/folk-breath.ts';
 
 export const SOCKET = 'hero-held-tool';
 
@@ -48,6 +50,8 @@ export class RemoteHeld {
   /** GFX-59: per member gear weather (e2e: window.__tfRemoteHeld.weathers). */
   readonly weathers = new Map<string, MemberWeather>();
   private steam = new Map<string, number>();
+  /** GFX-60: each member's rig root, re-found when detached or every 30th call (rigs swap when the model loads). */
+  private roots = new Map<string, THREE.Object3D>();
   /** e2e only: the weather the members' gear steps in (in a room the world weather comes from the server). */
   qaWeather: string | null = null;
 
@@ -72,8 +76,14 @@ export class RemoteHeld {
       const mw = this.weatherOn ? this.stepWeather(state, v.id, now) : null;
       const wk = (slot: string) => (mw ? '|' + mw.key(slot) : '');
       const sig = `${tool ?? ''}|${tc ? lookKey(tool!, tc.grade, tc.cond) + wk('tool') : ''}|${gear.map((c) => `${gearKey(c.id, c.cond)}${wk(c.slot)}:${eq[c.slot]?.g ?? 0}`).join(',')}`;
+      let root = this.roots.get(v.id);
+      if (!root || !root.parent || periodic) {
+        root = scene.getObjectByName(`remote-${v.id}`);
+        if (root) this.roots.set(v.id, root);
+        else this.roots.delete(v.id);
+      }
+      this.breathe(state, v, root);
       if (this.sigs.get(v.id) === sig && !periodic) continue;
-      const root = scene.getObjectByName(`remote-${v.id}`);
       if (!root) continue;
       this.sigs.set(v.id, sig);
       const rec: HeldRec = (this.members[v.id] ??= { tool: null, key: '', metal: -1, socket: false, gear: {} });
@@ -87,11 +97,25 @@ export class RemoteHeld {
       delete this.members[id];
       this.sigs.delete(id);
     }
+    for (const id of [...this.roots.keys()]) if (!seen.has(id)) this.roots.delete(id);
+    for (const id of [...remoteBreathers.keys()]) if (!seen.has(id)) remoteBreathers.delete(id);
     for (const id of [...this.weathers.keys()]) {
       if (seen.has(id)) continue;
       this.weathers.delete(id);
       this.steam.delete(id);
     }
+  }
+
+  /** GFX-60: hand the member's rig to folk breath (adult rigs carry the hand socket, child rigs do not); asleep: none. */
+  private breathe(state: GameState, v: Visible, root: THREE.Object3D | undefined): void {
+    const b = root && !v.sleeping ? memberBody(state, v.id) : null;
+    if (!root || !b) {
+      remoteBreathers.delete(v.id);
+      return;
+    }
+    const prev = remoteBreathers.get(v.id);
+    const kind = prev?.root === root ? prev.kind : root.getObjectByName(SOCKET) ? 'adult' : 'child';
+    remoteBreathers.set(v.id, { root, kind, mounted: b.mounted, swimming: b.swimming });
   }
 
   /** GFX-59: one weather step for one member, from their own replicated body; wet cloth steams by a fire like the hero's. */
