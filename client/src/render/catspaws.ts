@@ -67,14 +67,14 @@ void main(){
 type Stats = { off: boolean; on: boolean; lake: boolean; share: number; cap: number; glass: number; speed: number; draws: number };
 type Force = { str: number; gust: number; glass?: number } | null;
 
-export type Catspaws = { stats: Stats; update(st: GameState, scene: THREE.Scene): void };
+export type Catspaws = { stats: Stats; uniforms: Record<string, THREE.IUniform>; update(st: GameState, scene: THREE.Scene): void };
 
 export function createCatspaws(): Catspaws {
   const off = typeof location !== 'undefined' && catspawsOff(location.search);
   const stats: Stats = { off, on: false, lake: false, share: 0, cap: 0, glass: 0, speed: 0, draws: 0 };
   let forced: Force = null;
   if (typeof window !== 'undefined') (window as unknown as { __tfCatspaws: unknown }).__tfCatspaws = { stats, force: (f: Force) => { forced = f; } };
-  if (off) return { stats, update() {} };
+  if (off) return { stats, uniforms: {}, update() {} };
 
   const U: Record<string, THREE.IUniform> = {
     uTime: fx.time, uQ: fx.waterQ, uRain: fx.rain, uDay: fx.day, uDir: windU.dir,
@@ -108,6 +108,7 @@ export function createCatspaws(): Catspaws {
 
   return {
     stats,
+    uniforms: U, // GFX-SHOREMIRROR reads the gust field (uDir, uTravel, uThr, uShare)
     update(st, scene) {
       const now = performance.now() / 1000;
       const dt = last ? Math.min(0.25, now - last) : 0;
