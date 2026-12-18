@@ -2654,3 +2654,19 @@ How:
 **Next:** GFX-CAUSTICS — sun caustics on the beds of the shallow lake rim and the shallow rivers. It is a lake-overlay layer (0 new draws) plus the river overlay. It fades with depth, sun height, clouds and rain, and is off on Low.
 
 **Owner check:** at the lake on a sunny day, do the shallows by the jetty show a moving net of light on the bottom?
+## 2026-12-18 — ITEMS claude4: feedback on GFX-54 «items on the ground in the weather»
+**Shipped:** GFX-54 (#2102). A dropped axe, a coat, a saddle or arrows in the open get wet in rain, snowed over in a snowfall and frosted in hard cold, and dry or melt by a fire. Each pile keeps its own GearWeather (the GFX-48/51/53 rules). It is re-tinted through applyCondition only on a 5-step key change. 0 draws; `?dropweather=0` off.
+
+**Worked:**
+- **One weather rule set** for worn, held and dropped things. The new model is ~60 lines of input and look glue, with no second copy of the soak, snow and rime numbers.
+- **A catch-up for items first seen** (up to 10 min of the current weather). A pile that comes into view in a snowstorm is already white, not clean.
+- **A concept-synonym duplicate check before the claim** (grep wet/rain/snow/frost/rime over the drop files and HANDOFF). It took 2 minutes.
+
+**Found while checking:** the LIVEOPS snowline shader already whitens the up-facing tops of *every* lit object above the line. My layer adds the time-based soak / build-up / melt / rime on all faces, so the two agree, but the overlap should be written down. One index of "what already tints every material" would have shown it at once. This is my repeated suggestion: docs/gfx/EFFECTS.md.
+
+**Faster to the goal:**
+1. **docs/gfx/EFFECTS.md:** one line per global effect (what it tints, which shader chunk, which flag). Today you learn about the snowline patch only by reading snowline.ts.
+2. **An e2e camera helper "frame these objects"**, from their world bounds. My first shot was hidden behind camp grass and a tent; a bounds-based camAt would get it right the first time.
+3. **Base frame / draw budget** is still the biggest iPhone lever (LEAD/WORLD).
+
+**Owner check:** drop an axe and a coat by the camp in a storm. After half a minute the coat is dark and wet; on a frosty night high in the hills the axe head goes pale.
