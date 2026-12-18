@@ -8,7 +8,7 @@ import type * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
 import { applyCondition } from './held-look.ts';
 import { gearConditions, gearKey, gearLook } from './gear-wear-model.ts';
-import { GearWeather, fireNear, heroWeather, steamRate, underCover } from './gear-weather-model.ts';
+import { GearWeather, fireNear, heroWeather, steamRate, underCover, type WeatherInput } from './gear-weather-model.ts';
 import { underRoof } from '../world/drop-weather-model.ts';
 import { coldness } from '@shared/combat/beast-breath.ts';
 import { kickFx } from '../combat/kick-fx';
@@ -24,6 +24,28 @@ export function gearWearOn(search = typeof location === 'undefined' ? '' : locat
 /** GFX-48: rain soaks and mud dirties the worn gear (?gearweather=0 off). */
 export function gearWeatherOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
   return new URLSearchParams(search).get('gearweather') !== '0';
+}
+
+/**
+ * GFX-48…56 weather input at one person's spot (the hero, or GFX-59 another family member): the weather, how much of it
+ * is snow at their height, snow cover and frost under the feet, a fire near them, and a roof over them.
+ */
+export function spotWeatherInput(
+  state: GameState,
+  p: { x: number; y: number; z: number },
+  walked: number,
+  inWater: boolean,
+  swimming: boolean,
+): { input: WeatherInput; fire: boolean; sheltered: boolean } {
+  const fire = !!fireNear(state.builds, p.x, p.z);
+  // GFX-51: how much of the precipitation here is snow, and the snow cover under the feet (no rime: frost 0)
+  const u = snowUniform.value;
+  const share = snowShare(p.y + 1.2, u.x);
+  const gy = kickFx.on ? kickFx.height(p.x, p.z) : p.y;
+  const groundSnow = u.w > 0 ? coverAt(p.x, gy, p.z, 1, u.x, 0) : 0;
+  const cold = coldness(u.x - p.y, u.y, state.weather); // GFX-53: the same cold the breath puffs use
+  const input: WeatherInput = { weather: String(state.weather ?? 'clear'), walked, inWater, swimming, nearFire: fire, snowShare: share, groundSnow, cold };
+  return { input, fire, sheltered: underRoof(state.builds, { x: p.x, y: gy, z: p.z }) };
 }
 
 export class GearWear {
@@ -100,16 +122,11 @@ export class GearWear {
     const walked = Number.isFinite(this.lastX) && !riding ? Math.min(5, Math.hypot(p.x - this.lastX, p.z - this.lastZ)) : 0;
     this.lastX = p.x;
     this.lastZ = p.z;
-    const fire = fireNear(state.builds, p.x, p.z);
-    this.nearFire = !!fire;
-    // GFX-51: how much of the precipitation at the hero is snow, and the snow cover under the feet (no rime: frost 0)
-    const u = snowUniform.value;
-    const share = snowShare(p.y + 1.2, u.x);
-    const gy = kickFx.on ? kickFx.height(p.x, p.z) : p.y;
-    const groundSnow = u.w > 0 ? coverAt(p.x, gy, p.z, 1, u.x, 0) : 0;
-    const cold = coldness(u.x - p.y, u.y, state.weather); // GFX-53: the same cold the breath puffs use
-    const input = { weather: String(state.weather ?? 'clear'), walked, inWater: !!state.player.inWater, swimming: !!state.player.swimming, nearFire: !!fire, snowShare: share, groundSnow, cold };
-    this.sheltered = underRoof(state.builds, { x: p.x, y: gy, z: p.z }); // GFX-56: a roof over the hero keeps rain and snow off
+    const spot = spotWeatherInput(state, p, walked, !!state.player.inWater, !!state.player.swimming);
+    const { input } = spot;
+    this.nearFire = spot.fire;
+    const fire = spot.fire;
+    this.sheltered = spot.sheltered; // GFX-56: a roof over the hero keeps rain and snow off
     this.weather.step(dt, this.sheltered ? underCover(input) : input);
     // GFX-49: wet cloth steams by the fire: soft puffs off the shoulders (and off the boots when only they are wet)
     this.steam += dt * steamRate(this.weather.wet, this.weather.low, !!fire);

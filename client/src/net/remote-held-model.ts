@@ -8,6 +8,7 @@ import type { GameState } from '@shared/types.ts';
 import type { Grade } from '@shared/quality.ts';
 import { heldCondition } from '../actors/held-look-model.ts';
 import { gearConditions, type WornSlot } from '../actors/gear-wear-model.ts';
+import { GearWeather } from '../actors/gear-weather-model.ts';
 
 /** The member fields this stage reads (a slice, or the top level for the active member). */
 export type MemberView = Pick<GameState, 'inventory' | 'toolDurability' | 'hotbar' | 'hotbarIndex' | 'equipment' | 'equipQ'> & {
@@ -42,4 +43,38 @@ export function memberToolCondition(m: MemberView | null, tool: string | null): 
 /** Worn slots with an instance and their condition, for this member. */
 export function memberGear(m: MemberView | null): { slot: WornSlot; id: string; cond: number }[] {
   return m ? gearConditions(m) : [];
+}
+
+/**
+ * GFX-59: one other member's own gear weather. The room sends their position, wading / swimming and riding in their slice;
+ * the walked distance comes from the position change between frames (riding keeps boots clean, a jump > 5 m counts 5).
+ */
+export class MemberWeather {
+  readonly w = new GearWeather();
+  private x = NaN;
+  private z = NaN;
+  private last = -1;
+
+  /** Seconds since the previous step (0 on the first) and metres walked on foot since then. */
+  move(now: number, p: { x: number; z: number }, mounted: boolean): { dt: number; walked: number } {
+    const dt = this.last < 0 ? 0 : Math.max(0, (now - this.last) / 1000);
+    this.last = now;
+    const walked = Number.isFinite(this.x) && !mounted ? Math.min(5, Math.hypot(p.x - this.x, p.z - this.z)) : 0;
+    this.x = p.x;
+    this.z = p.z;
+    return { dt, walked };
+  }
+
+  /** A worn slot's (or 'tool') look key part, for the member's signature. */
+  key(slot: string): string {
+    return this.w.key(slot);
+  }
+}
+
+/** The member's own player fields for the weather (position, wading, swimming, riding), or null. */
+export function memberBody(state: GameState, id: string): { x: number; y: number; z: number; inWater: boolean; swimming: boolean; mounted: boolean } | null {
+  const m = memberView(state, id) as { player?: { position?: { x: number; y: number; z: number }; inWater?: boolean; swimming?: boolean; mounted?: boolean } } | null;
+  const p = m?.player?.position;
+  if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.z)) return null;
+  return { x: p.x, y: Number.isFinite(p.y) ? p.y : 0, z: p.z, inWater: !!m!.player!.inWater, swimming: !!m!.player!.swimming, mounted: !!m!.player!.mounted };
 }

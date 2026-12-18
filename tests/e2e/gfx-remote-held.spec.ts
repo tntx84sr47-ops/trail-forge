@@ -127,7 +127,7 @@ test('GFX-17: A sees the tool B holds, with B\'s grade and wear; B\'s worn coat 
   const worn = (await rec(A0.page, bId))!;
   expect(worn.tool).toBe('axe');
   expect(worn.metal).not.toBe(legendary.metal);
-  expect(worn.gear.chest!.key).toMatch(/^canvas_coat\|0$/);
+  expect(worn.gear.chest!.key).toMatch(/^canvas_coat\|0(\|\w+)?$/);
   await closeUp(A0.page, bId);
   await A0.page.screenshot({ path: 'docs/shots/gfx17-remote-axe-worn-956x440.png' });
   await closeUp(A0.page, bId, 2.2, 0.8);
