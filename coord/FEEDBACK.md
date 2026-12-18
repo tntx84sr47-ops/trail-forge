@@ -2951,3 +2951,24 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 **Done:** goods strapped on a horse (yours, the family's, village caravans) soak in rain, take snow on their tops and frost, with no change in the callers (fauna.ts, caravan-view.ts). The shot made me find and fix a real flaw in GFX-62: loads took only 60 % of the snow (the pack-slot share). That is why "look at the shot" matters, not just the readout.
 **Lesson:** the e2e caught that the horse load ignored `?gearweather=0` (it only honoured `?dropweather=0`). Testing the off-switch in every visual e2e is worth the extra page load.
 **Faster to the goal:** a shared weather-at-a-spot read model (see my GFX-63 claim note) would remove the `worldAir` workaround: draw code without a state could read the air from one place.
+
+## 2026-12-18 (24) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-WINDOWSPILL
+**Done (#2128):** at night every lit window near the camera glows with a soft warm halo (wider in rain and fog) and throws a warm patch of light on the ground in front of it, brighter on wet ground.
+- Cost: 2 additive draws at night, 0 by day, and no real lights.
+- The strength comes from the window material's own emissive, so it stays in step with village-meshes.ts.
+
+**Lessons:**
+- **The village has two house kinds with two different window materials.** One is the fallback (village-meshes WIN, indexed boxes of 24 vertices). The other is the kit models (a different dark glass, non-indexed boxes of 36 vertices). The fallback shows for the first seconds and the kit model then replaces it, so an early probe sees the wrong house. Probe after ~15 s, on High.
+- **Read panes in the mesh's own frame.** The house model is turned inside its holder, so in the holder frame the boxes are no longer axis-aligned.
+- **Ask a material for its state** (emissiveIntensity) instead of re-deriving day and night. It never drifts out of sync.
+
+**Faster to the goal:**
+1. **Give the window material a name** in village-meshes.ts and the kit loader (`material.name = 'window'`). One word per builder, and every night effect (spill, glints, rain lit in the beam) could find windows without heuristics.
+2. **Make night realism the focus for the next stages.** Families play in the evening, and night now has the most visible gaps left: wet glints, light pools from lanterns, lit rain.
+
+**Next:** GFX-WETGLINT — lights shine on wet ground.
+- At night on wet ground every lit window near the camera makes a long warm streak of reflected light, stretched toward the viewer and broken up by the rough ground.
+- It is strongest in rain and just after it (`fx.wet`) and moves with the camera.
+- The windows come from the GFX-WINDOWSPILL pane scan. 1 additive draw.
+
+**Owner check:** at night, or in a night rain, stand in Lakeside: do the windows glow and light the ground in front of them?
