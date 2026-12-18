@@ -11,6 +11,7 @@ import type { GameState } from '@shared/index.ts';
 import { contentsOf, isContainer } from '@shared/container.ts';
 import { shapedToolMesh, SHAPED_TOOLS } from '../actors/tool-meshes.ts';
 import { applyCondition } from '../actors/held-look.ts';
+import { SpotWeather } from './drop-weather.ts';
 import { toolLook } from '../actors/held-look-model.ts';
 import { rackGeometry } from './hub-rack.ts';
 import { HOME_RACK, homeHookX, homeRackItems, homeRackKey, homeRackSpot, type HomeRackItem } from './home-rack-model.ts';
@@ -44,6 +45,8 @@ export class HomeRack {
   crate: string | null = null;
   items: HomeRackItem[] = [];
   at3: { x: number; z: number; ry: number } | null = null;
+  /** GFX-55: the rack stands outside: rain, snow and frost on the tools and the frame (e2e: weather.w). */
+  readonly weather = new SpotWeather();
 
   constructor(parent: THREE.Object3D) {
     this.group.name = 'home-rack';
@@ -53,6 +56,7 @@ export class HomeRack {
     this.frame.receiveShadow = true;
     this.frame.raycast = () => {};
     this.frame.visible = false;
+    this.frame.userData.baseLook = null; // GFX-55: plain wood under the weather
     this.tools.name = 'home-rack-tools';
     this.tags = new THREE.InstancedMesh(tagGeometry(), new THREE.MeshStandardMaterial({ color: 0xc0281e, roughness: 0.85, metalness: 0 }), 8);
     this.tags.name = 'home-rack-tags';
@@ -90,14 +94,14 @@ export class HomeRack {
     this.crate = crate?.uid ?? null;
     this.items = items;
     const key = crate ? `${homeRackKey(crate.uid, items)}@${crate.x.toFixed(2)},${crate.z.toFixed(2)},${crate.rot.toFixed(2)}` : '';
-    if (key === this.key) return;
+    if (key === this.key) return this.stepWeather(state, now, false);
     this.key = key;
     for (const c of [...this.tools.children]) if (c !== this.tags) c.removeFromParent();
     this.frame.visible = !!crate;
     this.tags.count = 0;
     this.tags.visible = false;
     this.at3 = null;
-    if (!crate) return;
+    if (!crate) return this.stepWeather(state, now, false);
     const spot = homeRackSpot(crate, state.builds);
     const y = heightAt(spot.x, spot.z);
     this.at3 = spot;
@@ -114,7 +118,8 @@ export class HomeRack {
         if (m.isMesh) m.castShadow = false;
         o.raycast = () => {};
       });
-      applyCondition(mesh, toolLook(it.g, it.cond));
+      mesh.userData.baseLook = toolLook(it.g, it.cond); // GFX-55: the weather is laid over this wear look
+      applyCondition(mesh, mesh.userData.baseLook);
       // Tool heads are built at −y with the grip at the origin: a half turn hangs it head up, its top on the bar.
       mesh.rotation.set(0, 0, Math.PI);
       const g = new THREE.Group();
@@ -132,6 +137,13 @@ export class HomeRack {
     this.tags.count = tags;
     this.tags.visible = tags > 0;
     this.tags.instanceMatrix.needsUpdate = true;
+    this.stepWeather(state, now, true);
+  }
+
+  /** GFX-55: step the rack's weather (at the hooks' height) and re-tint on a change or after a rebuild. */
+  private stepWeather(state: GameState, now: number, fresh: boolean): void {
+    const at = this.at3 ? { x: this.at3.x, y: this.frame.position.y + HOME_RACK.h, z: this.at3.z } : null;
+    this.weather.step(this.crate, this.group, at, state, now, fresh);
   }
 
   /** Tools hanging now (e2e and tests). */
