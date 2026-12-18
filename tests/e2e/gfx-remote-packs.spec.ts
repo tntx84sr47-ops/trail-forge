@@ -80,6 +80,20 @@ test('GFX-11: A sees the trade pack on B; it goes when B cancels the haul', asyn
   await freeView(A0.page, bPos, 3, 1.7, 0.9);
   await A0.page.waitForTimeout(700);
   await A0.page.screenshot({ path: 'docs/shots/gfx11-remote-pack-956x440.png' });
+  // GFX-62: B's own weather (GFX-59 model set on A's screen: snowing over takes minutes): snow on the tops of B's pack
+  await A0.page.evaluate((id) => {
+    const rh = (window as any).__tfRemoteHeld;
+    rh.qaWeather = 'clear';
+    Object.assign(rh.weathers.get(id).w, { wet: 0.3, low: 0.3, snow: 1 });
+  }, bId);
+  await A0.page.waitForFunction((id) => ((window as any).__tfRemotePacks?.weather[id]?.snowed ?? 0) > 0, bId, { timeout: 30_000 });
+  const packWeather = (await A0.page.evaluate((id) => (window as any).__tfRemotePacks.weather[id], bId)) as { key: string; snowed: number };
+  expect(packWeather.key).toMatch(/s\d/);
+  await A0.page.addStyleTag({ content: '#hud,#tf-hero-plate{display:none!important}' });
+  await freeView(A0.page, bPos, 1.5, 2.4, 1.1);
+  await A0.page.waitForTimeout(700);
+  await A0.page.screenshot({ path: 'docs/shots/gfx62-remote-pack-snow-956x440.png' });
+  await A0.page.evaluate(() => { (window as any).__tfRemoteHeld.qaWeather = null; });
   expect(carriers).toContain(bId);
   // B abandons the haul: the crate leaves B's avatar on A's screen.
   await ev(B0.page, `tf.command({ type: 'packCancel', txId: 'gfx11-cancel' })`);
