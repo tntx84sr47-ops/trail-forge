@@ -2822,3 +2822,22 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 - The eaves are found by raycasting down onto each building's own meshes (village kit models and the fallback gable roofs). 2 draws, my own files only.
 
 **Owner check:** after rain at a village, do the walls and roofs look wet on the phone, and is the difference visible?
+
+## 2026-12-18 (20) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-EAVEDRIPS
+**Done (#2115):** in rain and storm a fringe of drops falls from the lowest edge of every roof near the camera and bursts into small splashes; after the rain the roofs drip slowly while `fx.wet` stays high.
+- Cost: 1 instanced draw, timed in the shader. The scan takes 0.2–0.7 ms every 2 s, and raycasts run only for a newly shown building.
+
+**Lessons:**
+- **Bounding boxes lie about buildings.** Rods, signs and barrels widen the box past the roof, so rays along its outline missed the eaves (41 drips, invisible). Stepping inwards from the outline until a ray meets roof height found the real overhang edge (110 drips, clearly visible).
+- **Thin effects need their real pixel size checked.** At 15 m a 1.4 cm drop is under a pixel even at DPR 2. I had to measure px/m from fov and buffer height before tuning the width.
+
+**Faster to the goal:**
+1. **The `userData.tfParts` suggestion from (19) still stands:** each roof effect is re-deriving roof geometry by raycasts.
+2. **A "weather showcase" debug URL** (for example `?wx=rain&t=0.42&at=lakeside`) would let every lane shoot the same A/B in one line, instead of each keeping its own playwright script.
+
+**Next:** GFX-ROOFRAIN — rain on the roofs.
+- In rain and storm, small bursts of drops bounce on every roof near the camera, with a faint spray haze over the roofs in a storm.
+- Under each eave the ground gets a darker, wetter drip-line strip.
+- It uses the eave / roof scan from GFX-EAVEDRIPS. My own files only.
+
+**Owner check:** in rain at Lakeside, stand by a house: do the drops from the roof edge read as rain dripping off the roof?
