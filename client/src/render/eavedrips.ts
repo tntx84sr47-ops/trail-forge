@@ -59,7 +59,7 @@ void main(){
   float a;
   if (vSplash > .5) {
     float r = length(vec2(vQ.x, vQ.y*2. - 1.));
-    a = smoothstep(1., .75, r)*smoothstep(.35, .7, r)*.55*vA; // a ring of spray
+    a = (1. - smoothstep(.75, 1., r))*smoothstep(.35, .7, r)*.55*vA; // a ring of spray
   } else {
     a = (1. - abs(vQ.x))*smoothstep(0., .35, vQ.y)*.85*vA;
   }
@@ -69,15 +69,15 @@ void main(){
   #include <colorspace_fragment>
 }`;
 
-type Drip = { x: number; y: number; z: number; h: number; seed: number };
+export type Drip = { x: number; y: number; z: number; h: number; seed: number };
 type Stats = { off: boolean; on: boolean; buildings: number; drips: number; rate: number; period: number; scanMs: number; draws: number };
 export type EaveDrips = { stats: Stats; update(st: GameState, scene: THREE.Scene, camera: THREE.Camera): void };
 
 const ray = new THREE.Raycaster();
 const down = new THREE.Vector3(0, -1, 0);
 
-/** The eave drip points of one building holder's shown full model (world space). */
-export function eavesOf(holder: THREE.Object3D, level: THREE.Object3D, heightAt: (x: number, z: number) => number): Drip[] {
+/** The local (holder space) bounding box of a building's shown full model, or null when too small to have a roof. */
+export function levelBox(holder: THREE.Object3D, level: THREE.Object3D): THREE.Box3 | null {
   holder.updateMatrixWorld(true);
   const inv = holder.matrixWorld.clone().invert();
   const box = new THREE.Box3();
@@ -88,7 +88,27 @@ export function eavesOf(holder: THREE.Object3D, level: THREE.Object3D, heightAt:
     if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
     box.union(m.geometry.boundingBox!.clone().applyMatrix4(m4.multiplyMatrices(inv, m.matrixWorld)));
   });
-  if (box.isEmpty() || box.max.y - box.min.y < ED.minH || Math.min(box.max.x - box.min.x, box.max.z - box.min.z) < ED.minW) return [];
+  if (box.isEmpty() || box.max.y - box.min.y < ED.minH || Math.min(box.max.x - box.min.x, box.max.z - box.min.z) < ED.minW) return null;
+  return box;
+}
+
+/** Each built building (builds.ts 'build-holder' showing its full model) within `nearM` of `cam` (read-only). */
+export function forNearBuildings(scene: THREE.Scene, cam: THREE.Vector3, nearM: number, fn: (holder: THREE.Object3D, level: THREE.Object3D) => void): void {
+  scene.traverse((o) => {
+    if (o.name !== 'build-holder' || o.userData.lod !== 0 || !o.visible) return;
+    const level = (o.userData.levels as (THREE.Object3D | undefined)[] | undefined)?.[0];
+    if (!level) return;
+    const stage = o.userData.stage as string | undefined;
+    if (stage && stage !== 'done' && stage !== 'roof') return;
+    if (Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > nearM) return;
+    fn(o, level);
+  });
+}
+
+/** The eave drip points of one building holder's shown full model (world space). */
+export function eavesOf(holder: THREE.Object3D, level: THREE.Object3D, heightAt: (x: number, z: number) => number): Drip[] {
+  const box = levelBox(holder, level);
+  if (!box) return [];
   const hits: { x: number; z: number; y: number; wx: number; wy: number; wz: number }[] = [];
   const o = new THREE.Vector3();
   // From each outline point step inwards (towards the footprint centre) until a ray meets roof height: the overhang edge,
@@ -156,16 +176,10 @@ export function createEaveDrips(): EaveDrips {
     if (!hctx || hctx.key !== key) { hctx = { key, heightAt: createHeightContext(st.seed, st.mapId, st.worldV === 2 ? 2 : 1).heightAt }; cache.clear(); }
     const live = new Set<THREE.Object3D>();
     const near: Drip[][] = [];
-    scene.traverse((o) => {
-      if (o.name !== 'build-holder' || o.userData.lod !== 0 || !o.visible) return;
-      const level = (o.userData.levels as (THREE.Object3D | undefined)[] | undefined)?.[0];
-      if (!level) return;
-      const stage = o.userData.stage as string | undefined;
-      if (stage && stage !== 'done' && stage !== 'roof') return;
-      if (Math.hypot(o.position.x - cam.x, o.position.z - cam.z) > ED.nearM) return;
+    forNearBuildings(scene, cam, ED.nearM, (_o, level) => {
       live.add(level);
       let d = cache.get(level);
-      if (!d) { d = eavesOf(o, level, hctx!.heightAt); cache.set(level, d); }
+      if (!d) { d = eavesOf(_o, level, hctx!.heightAt); cache.set(level, d); }
       if (d.length) near.push(d);
     });
     for (const k of cache.keys()) if (!live.has(k)) cache.delete(k);

@@ -196,6 +196,7 @@ import { createWetShore } from './render/wetshore'; // ==== LIVEOPS ==== GFX-WET
 import { createWetBanks } from './render/wetbanks'; // ==== LIVEOPS ==== GFX-WETBANKS
 import { createRainSoak } from './render/rainsoak'; // ==== LIVEOPS ==== GFX-RAINSOAK
 import { createEaveDrips } from './render/eavedrips'; // ==== LIVEOPS ==== GFX-EAVEDRIPS
+import { createRoofRain } from './render/roofrain'; // ==== LIVEOPS ==== GFX-ROOFRAIN
 import { createZodiacal } from './render/zodiacal'; // ==== LIVEOPS ==== GFX-ZODIACAL
 import { Mangroves } from './render/mangroves.ts'; // ==== LIVEOPS ==== GFX-MANGROVES
 import { Windmill } from './render/windmill.ts'; // ==== LIVEOPS ==== GFX-WINDMILL
@@ -616,6 +617,7 @@ const wetShore = createWetShore(); // ==== LIVEOPS ==== GFX-WETSHORE: damp sand,
 const wetBanks = createWetBanks(); // ==== LIVEOPS ==== GFX-WETBANKS: damp, lapped river banks along the v2 rivers and brooks (1 draw)
 const rainSoak = createRainSoak(); // ==== LIVEOPS ==== GFX-RAINSOAK: houses, fences, rocks and trees darken and gloss in rain (material values only, 0 draws)
 const eaveDrips = createEaveDrips(); // ==== LIVEOPS ==== GFX-EAVEDRIPS: drops falling from roof eaves in and after rain, splashing below (1 instanced draw)
+const roofRain = createRoofRain(); // ==== LIVEOPS ==== GFX-ROOFRAIN: rain bouncing on roofs, storm spray haze, dark drip lines under eaves (2 instanced draws)
 const zodiacal = createZodiacal(scene); // ==== LIVEOPS ==== GFX-ZODIACAL: the zodiacal light on dark moonless nights (1 draw while shown)
 const peakClouds = new PeakClouds(scene, location.search); // ==== LIVEOPS ==== GFX-PEAK-CLOUDS: cap/banner clouds on the mountain tops (1 instanced draw, none without high land); ?peakclouds=0 off
 const lighthouse = new Lighthouse(scene, location.search); // ==== LIVEOPS ==== GFX-LIGHTHOUSE: Warm Coast lighthouse + rotating beams at night/in bad weather (Florida only); ?lighthouse=0 off
@@ -2222,6 +2224,7 @@ function frame(now: number) {
     wetBanks.update(game.state, scene); // ==== LIVEOPS ==== GFX-WETBANKS
     rainSoak.update(game.state, scene); // ==== LIVEOPS ==== GFX-RAINSOAK
     eaveDrips.update(game.state, scene, camRig.camera); // ==== LIVEOPS ==== GFX-EAVEDRIPS
+    roofRain.update(game.state, scene, camRig.camera); // ==== LIVEOPS ==== GFX-ROOFRAIN
     starfinder.update(game.state, camRig.camera, renderer.domElement, game.heightAt); // ==== LIVEOPS ==== GFX-STARFINDER
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
