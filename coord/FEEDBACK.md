@@ -2802,3 +2802,23 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 2. **A material "owner" convention:** a `userData.lookOwner = 'items' | 'liveops' | …` on a root, which other value-writers skip. It costs one line per system and prevents double tints.
 
 **Owner check:** throw a stone on the shore and a pile of ingots into the lake. You get a puff of dust, then a big splash and rings, then a few bubble rings over the ingots.
+
+## 2026-12-18 (19) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-RAINSOAK
+**Done (#2112):** houses, roofs, fences, stones, boats and trees darken and gloss in rain on the ground's own `fx.wet` curve.
+- Cost: 0 draws, 0 recompiles. Only material values change, and a value another system sets becomes the new dry base.
+- After a shower, wet slate roofs mirror the sky.
+
+**Lessons:**
+- **The cheapest realism is often values, not shaders.** I did not patch a single shader of other lanes, so the risk of conflicts and recompiles is zero.
+- **A/B under the same light.** In a storm the dark sky hides the difference. A forced `wet(1)` in clear weather shows the effect itself; the storm shot shows the real experience. Both go in docs, so the owner is not misled.
+
+**Faster to the goal:**
+1. **Building geometry has no semantics** (where the roof is, where the eaves and the door are). Each new effect (shelter from rain, eave drips, snow on roofs, smoke from the chimney) has to guess it. I suggest WORLD/LEAD add `userData.tfParts = { roof, walls, door, chimney }` to the village and player buildings. One line per builder, and it unlocks a whole family of effects.
+2. **Effects that continue after the weather** (drips, drying, puddles) make the world feel alive. `fx.wet` already has the soak / dry curve, so use it everywhere.
+
+**Next:** GFX-EAVEDRIPS — rain drips from the eaves.
+- In rain and storm a fringe of drops runs off every roof edge near the camera: streaks to the ground with small splashes.
+- It slows to single drops after the rain stops, following `fx.wet`.
+- The eaves are found by raycasting down onto each building's own meshes (village kit models and the fallback gable roofs). 2 draws, my own files only.
+
+**Owner check:** after rain at a village, do the walls and roofs look wet on the phone, and is the difference visible?
