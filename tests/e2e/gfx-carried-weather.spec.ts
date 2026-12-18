@@ -99,6 +99,21 @@ test('GFX-61: the tools hung on the body and the quiver soak, take snow and fros
   expect(snowed.stow.hip!.key).toMatch(/r\d$/); // frost on the sickle at the hip
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'docs/shots/gfx61-carried-snowed-956x440.png' });
+  // GFX-62: snow on the upward faces of the load on the back (vertex colours), seen from above and behind
+  await page.waitForFunction(() => ((window as unknown as { __tfCarry?: { snowed: number } }).__tfCarry?.snowed ?? 0) > 0, null, { timeout: 30_000 });
+  await page.evaluate(() => {
+    const tf = (window as unknown as { __tf: TF }).__tf;
+    const st = tf.state, p = st.player.position, yaw = st.player.yaw ?? 0;
+    const a = yaw + Math.PI + 0.3;
+    const y = tf.heightAt(p.x, p.z);
+    tf.camAt([p.x + Math.sin(a) * 1.3, y + 2.5, p.z + Math.cos(a) * 1.3], [p.x, y + 1.2, p.z]);
+  });
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: 'docs/shots/gfx62-load-snow-956x440.png' });
+  await weather(page, 'clear', { snow: 0 });
+  await page.waitForFunction(() => (window as unknown as { __tfCarry?: { snowed: number } }).__tfCarry?.snowed === 0, null, { timeout: 30_000 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: 'docs/shots/gfx62-load-no-snow-956x440.png' });
   console.log('GFX61', JSON.stringify({ dry, wet, snowed }));
   expect(errors).toEqual([]);
   await browser.close();

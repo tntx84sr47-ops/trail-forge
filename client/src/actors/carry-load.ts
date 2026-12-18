@@ -2,8 +2,8 @@
  * GFX-9 (ITEMS/GFX): the load on the back (carry-load-model.ts). ONE merged mesh with vertex colours, rebuilt only when the
  * bundle changes, child of the hero's `gear-bag` socket (torso space, so it leans and turns with the body). No shadow
  * casting (budget). Off with ?load=0.
- * GFX-61: the hero's outfit weather (GFX-48) on the load: wet in rain (darker, glossier), dry by a fire. Snow and rime
- * barely show on it: its colours are vertex colours under a white material, so a whiter material cannot lighten them.
+ * GFX-61: the hero's outfit weather (GFX-48) on the load: wet in rain (darker, glossier), dry by a fire (material tint).
+ * GFX-62: snow is laid into the vertex colours on the upward faces only (load-snow-model.ts), melting with the outfit's.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -14,6 +14,7 @@ import type { GoodsShape } from '../world/store-goods-model.ts';
 import { applyCondition } from './held-look.ts';
 import { heroWeather } from './gear-weather-model.ts';
 import { carriedKey, carriedLook } from './carried-weather.ts';
+import { snowColours, snowStep } from './load-snow-model.ts';
 
 type Row = { id: string; qty: number; g?: number; dur?: number; uid?: string };
 
@@ -69,16 +70,45 @@ export class CarryLoad {
   private weather(): void {
     const w = heroWeather.w;
     const k = carriedKey(w, 'back');
+    const look = carriedLook(w, 'back');
+    // GFX-62: snow on the upward faces (a new geometry after a rebuild starts clean: snowLoad re-lays it)
+    this.snowed = snowLoad(this.mesh.geometry, look?.snow ?? 0);
     if (k === this.weatherKey && this.mesh.userData.heldBase) return;
     this.weatherKey = k;
-    applyCondition(this.mesh, { metal: [1, 1, 1], rust: 0, rough: 0, grime: 0, fade: 0, glow: 0, glowI: 0, ...(carriedLook(w, 'back') ?? {}) });
+    weatherTint(this.mesh, look);
   }
+
+  /** GFX-62 (e2e): vertices of the load with snow on them now. */
+  snowed = 0;
 
   private rebuild(pieces: ReturnType<typeof loadLayout>): void {
     this.mesh.geometry.dispose();
     this.pieces = pieces.length;
     this.mesh.geometry = mergePieces(pieces);
   }
+}
+
+/** GFX-61/62: the material part of the weather (wet only; snow goes into the vertex colours, rime has no metal here). */
+export function weatherTint(mesh: THREE.Mesh, look: ReturnType<typeof carriedLook>): void {
+  applyCondition(mesh, { metal: [1, 1, 1], rust: 0, rough: 0, grime: 0, fade: 0, glow: 0, glowI: 0, ...(look ? { wet: look.wet } : {}) });
+}
+
+/**
+ * GFX-62: lays `snow` (0..1) on the upward faces of a merged vertex-coloured load geometry. The original colours are kept
+ * in userData on first use; re-coloured only when the quantised step changes. Returns the snowed vertex count.
+ */
+export function snowLoad(geo: THREE.BufferGeometry, snow: number): number {
+  const col = geo.getAttribute('color') as THREE.BufferAttribute | undefined;
+  const nor = geo.getAttribute('normal') as THREE.BufferAttribute | undefined;
+  if (!col || !nor) return 0;
+  const step = snowStep(snow);
+  if (geo.userData.snowStep === step) return (geo.userData.snowed as number | undefined) ?? 0;
+  const base = (geo.userData.baseColor as Float32Array | undefined) ?? (geo.userData.baseColor = Float32Array.from(col.array as Float32Array));
+  const n = snowColours(base, nor.array as Float32Array, step / 4, col.array as Float32Array);
+  col.needsUpdate = true;
+  geo.userData.snowStep = step;
+  geo.userData.snowed = n;
+  return n;
 }
 
 const BASE = new Map<GoodsShape, THREE.BufferGeometry>();
