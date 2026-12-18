@@ -170,7 +170,8 @@ export function dropLook(d: Pick<GroundDrop, 'id' | 'item' | 'qty' | 'row'>): TH
   else if (art === 'bundle') obj = bundleMesh(d.item);
   else if (art === 'tack') obj = tackMesh(d.item);
   if (!obj) return null;
-  if (cond && (art === 'tool' || art === 'gear')) applyCondition(obj, art === 'tool' ? toolLook(cond.grade, cond.cond) : gearLook(cond.cond));
+  const base = cond && (art === 'tool' || art === 'gear') ? (art === 'tool' ? toolLook(cond.grade, cond.cond) : gearLook(cond.cond)) : null;
+  if (base) applyCondition(obj, base);
   if (lieFlat(art, gearSlot(d.item))) {
     if (art === 'tool') obj.rotation.z = Math.PI / 2;
     else obj.rotation.x = -Math.PI / 2;
@@ -184,5 +185,6 @@ export function dropLook(d: Pick<GroundDrop, 'id' | 'item' | 'qty' | 'row'>): TH
   });
   out.name = `drop-look:${d.item}`;
   out.userData.dropArt = art;
+  out.userData.baseLook = base; // GFX-54: the wear look the weather (drop-weather.ts) is laid over
   return out;
 }
