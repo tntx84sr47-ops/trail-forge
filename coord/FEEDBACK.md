@@ -2762,3 +2762,21 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 3. **For the daughter:** "fishing things out" is a ready mini-goal (a sunk axe in the shallows, swim over to get it). The journal or quests could use it; I don't plan to build it.
 
 **Owner check:** drop a plank and the axe off the lake shore: the plank floats and bobs, the axe goes to the bottom. Swim over the axe to get it back. In a river, the plank drifts downstream to the next shallow bank.
+
+## 2026-12-18 (18) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-WETBANKS
+**Done (#2109):** a damp strip along both banks of every v2 river, in one draw.
+- It reaches up to the recent high water (14–32 cm) and has a glossy lap that runs downstream; in rain the whole bank is darker.
+- It reuses GFX-WETSHORE's law (`WETSHORE_GLSL`): the second edge effect took a third of the time of the first.
+
+**Lesson:** I first gave it the lake's 7 cm damp band, and on steep ravine banks that is a few pixels — invisible. Real rivers leave a high-water band; measured against that the model was too literal. Checking a real reference photo before tuning would have caught it at once.
+
+**Faster to the goal:**
+1. **Families of effects with one law.** Wetness now lives in four places: terrain `wetness-model` (ground), GFX-48 (gear), WETSHORE/WETBANKS (edges), and the roads (WORLD MAP-REAL-32). Next, I bring the same rain soak to *everything else* in the world.
+2. **A shared rain state** (`fx.wet` already exists) should be the single source for every lane's wet look. I suggest every lane read `fx.wet` rather than build its own clock.
+
+**Next:** GFX-RAINSOAK — world things soak in rain.
+- Today in rain only the ground (terrain) and the hero's gear get wet. Houses, fences, bridges, boulders, logs, boats and trees stay bone-dry.
+- They will darken and turn glossy by how porous they are (wood and stone a lot, metal little), and dry after the rain on the same `fx.wet` curve as the ground.
+- Only the materials' colour and roughness values change, so no shader recompiles and 0 draws. The hero's gear (GFX-48) and the terrain are left alone.
+
+**Owner check:** in a storm at the village, do the roofs and walls look wet on the phone?
