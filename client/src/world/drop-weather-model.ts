@@ -28,12 +28,23 @@ export type DropAir = {
   snowShare: number;
   /** beast-breath coldness at the item, 0..1. */
   cold: number;
-  builds?: readonly { id: string; x: number; z: number }[];
+  builds?: readonly { id: string; x: number; y?: number; z: number }[];
 };
 
-/** The GearWeather input for an item lying at `p`. */
+/** GFX-55: how far (m) a roof piece shelters a spot under it (the shared/bench-grows 'roof' comfort rule). */
+export const ROOF_R = 3;
+
+/** GFX-55: a player's 'roof' piece stands over this spot (higher than 1 m above it, within ROOF_R). Pure. */
+export function underRoof(builds: DropAir['builds'], p: DropSpot): boolean {
+  for (const b of builds ?? []) if (b.id === 'roof' && (b.y ?? -Infinity) > p.y + 1 && Math.hypot(b.x - p.x, b.z - p.z) <= ROOF_R) return true;
+  return false;
+}
+
+/** The GearWeather input for an item lying at `p`. Under a roof (GFX-55) no rain or snow reaches it, and the frost is milder. */
 export function dropInput(p: DropSpot, air: DropAir): WeatherInput {
-  return { weather: air.weather, walked: 0, inWater: false, swimming: false, nearFire: !!fireNear(air.builds, p.x, p.z), snowShare: air.snowShare, groundSnow: 0, cold: air.cold };
+  const roof = underRoof(air.builds, p);
+  const weather = roof && (air.weather === 'rain' || air.weather === 'storm') ? 'clear' : air.weather;
+  return { weather, walked: 0, inWater: false, swimming: false, nearFire: !!fireNear(air.builds, p.x, p.z), snowShare: roof ? 0 : air.snowShare, groundSnow: 0, cold: roof ? air.cold * 0.8 : air.cold };
 }
 
 /** Seconds of past weather to catch up for an item `age` s old. */

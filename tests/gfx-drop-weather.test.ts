@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { GearWeather } from '../client/src/actors/gear-weather-model.ts';
-import { PLAIN_LOOK, SEED_MAX_S, dropInput, dropWeatherKey, lookWithWeather, seedSeconds, seededWeather } from '../client/src/world/drop-weather-model.ts';
+import { PLAIN_LOOK, ROOF_R, SEED_MAX_S, dropInput, underRoof, dropWeatherKey, lookWithWeather, seedSeconds, seededWeather } from '../client/src/world/drop-weather-model.ts';
 
 const at = { x: 0, y: 10, z: 0 };
 const run = (w: GearWeather, s: number, input: ReturnType<typeof dropInput>) => { for (let t = 0; t < s; t += 0.5) w.step(0.5, input); };
@@ -51,5 +51,20 @@ describe('GFX-54 items on the ground in the weather', () => {
     const worn = { ...PLAIN_LOOK, rust: 0.4, grime: 0.3 };
     expect(lookWithWeather(worn, w)).toMatchObject({ rust: 0.4, grime: 0.3, wet: 0.5, snow: 1, rime: 0.26, mud: 0 });
     expect(lookWithWeather(undefined, w).metal).toEqual([1, 1, 1]);
+  });
+
+  it('GFX-55: a roof over the spot keeps rain and snow off; the frost is milder under it', () => {
+    const roof = [{ id: 'roof', x: 1, y: at.y + 2.6, z: 1 }];
+    expect(underRoof(roof, at)).toBe(true);
+    expect(underRoof([{ id: 'roof', x: ROOF_R + 1, y: at.y + 2.6, z: 0 }], at)).toBe(false); // beside it
+    expect(underRoof([{ id: 'roof', x: 0, y: at.y + 0.5, z: 0 }], at)).toBe(false); // a roof lying low is not over it
+    expect(underRoof([{ id: 'wall', x: 0, y: at.y + 2, z: 0 }], at)).toBe(false);
+    const i = dropInput(at, { weather: 'storm', snowShare: 1, cold: 1, builds: roof });
+    expect(i).toMatchObject({ weather: 'clear', snowShare: 0, cold: 0.8 });
+    const w = new GearWeather();
+    run(w, 90, i);
+    expect(w.wet).toBe(0);
+    expect(w.snow).toBe(0);
+    expect(dropInput(at, { weather: 'fog', snowShare: 0, cold: 0, builds: roof }).weather).toBe('fog'); // fog still creeps in
   });
 });

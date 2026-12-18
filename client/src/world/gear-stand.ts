@@ -12,6 +12,7 @@ import { contentsOf, isContainer } from '@shared/container.ts';
 import { applyWornGear, clearGroup, type GearSockets } from '../actors/gear-meshes.ts';
 import { WORN_GEAR_IDS } from '../actors/gear-worn-ids.ts';
 import { applyCondition } from '../actors/held-look.ts';
+import { SpotWeather } from './drop-weather.ts';
 import { gearLook } from '../actors/gear-wear-model.ts';
 import { homeRackSpot } from './home-rack-model.ts';
 import type { HomeRack } from './home-rack.ts';
@@ -60,6 +61,8 @@ export class GearStand {
   crate: string | null = null;
   pieces: StandPiece[] = [];
   at3: { x: number; z: number; ry: number } | null = null;
+  /** GFX-55: the dummy stands outside: rain, snow and frost on the gear and the dummy (e2e: weather.w). */
+  readonly weather = new SpotWeather();
 
   constructor(parent: THREE.Object3D, rack: HomeRack | null = null) {
     this.rack = rack;
@@ -68,6 +71,7 @@ export class GearStand {
     const wood = new THREE.Mesh(g.wood, new THREE.MeshStandardMaterial({ color: 0x80603f, roughness: 0.9, metalness: 0 }));
     const cloth = new THREE.Mesh(g.cloth, new THREE.MeshStandardMaterial({ color: 0xc9b48a, roughness: 0.95, metalness: 0 }));
     for (const m of [wood, cloth]) {
+      m.userData.baseLook = null; // GFX-55: plain wood and cloth under the weather
       m.castShadow = true;
       m.receiveShadow = true;
       m.raycast = () => {};
@@ -121,13 +125,13 @@ export class GearStand {
     this.pieces = pieces;
     const rackAt = crate && this.rack?.crate === crate.uid ? this.rack.at3 : null;
     const key = crate ? `${standKey(crate.uid, pieces)}@${crate.x.toFixed(2)},${crate.z.toFixed(2)},${crate.rot.toFixed(2)}|${rackAt ? `${rackAt.x.toFixed(2)},${rackAt.z.toFixed(2)}` : ''}` : '';
-    if (key === this.key) return;
+    if (key === this.key) return this.stepWeather(state, now, false);
     this.key = key;
     this.stand.visible = !!crate;
     this.at3 = null;
     if (!crate) {
       for (const s of Object.values(this.sockets)) clearGroup(s);
-      return;
+      return this.stepWeather(state, now, false);
     }
     const spot = homeRackSpot(crate, state.builds, rackAt ? [rackAt] : []);
     this.at3 = spot;
@@ -144,13 +148,23 @@ export class GearStand {
     const look = new Map(pieces.map((p) => [`gear:${p.id}`, gearLook(p.cond)]));
     this.stand.traverse((o) => {
       const l = look.get(o.name);
-      if (l) applyCondition(o, l);
+      if (l) {
+        o.userData.baseLook = l; // GFX-55: the weather is laid over this wear look
+        applyCondition(o, l);
+      }
       const m = o as THREE.Mesh;
       if (m.isMesh && o.parent !== this.stand) {
         m.castShadow = false;
         o.raycast = () => {};
       }
     });
+    this.stepWeather(state, now, true);
+  }
+
+  /** GFX-55: step the dummy's weather (at its shoulders) and re-tint on a change or after a rebuild. */
+  private stepWeather(state: GameState, now: number, fresh: boolean): void {
+    const at = this.at3 ? { x: this.at3.x, y: this.stand.position.y + 1.4, z: this.at3.z } : null;
+    this.weather.step(this.crate, this.stand, at, state, now, fresh);
   }
 
   /** Pieces worn by the dummy now (e2e and tests). */
