@@ -2891,6 +2891,7 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 **Done:** the hung tools, the quiver and the load on the back now soak, snow over and frost with the outfit, for the hero and (through GFX-59's shared `memberWeathers`) every other member. It is re-tinted in place, with no mesh rebuilds and 0 draws. The weather-on-items series (GFX-48 outfit → 53 hand tool → 54/55 ground and racks → 59 other members → 61 carried kit) now covers every item the game draws on a person or in the world.
 **Lessons:** the LIVEOPS setter-reset guard caught my test setting a module object (`heroWeather.w`) outside try/finally. It is a good guard: it saved a flaky neighbour test later. Vertex-coloured merged meshes (the GFX-9 load) cannot be whitened by a material tint; snow on them would need a vertex-colour pass or a shader hook. I left that out on purpose (cost vs value).
 **Faster to the goal:** the item-weather line is complete. My next big candidates need owner or LEAD input (the base frame / decor draws). Otherwise I would pick co-op parity gaps from the checklist I proposed.
+
 ## 2026-12-18 (22) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-CANOPYDRIP
 **Done (#2121):** big drops fall from the underside of every tree crown near the camera in rain, and the trees keep dripping after the rain longer than the roofs.
 - It reuses the GFX-EAVEDRIPS drip mesh: 1 draw and no new shader.

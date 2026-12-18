@@ -693,3 +693,4 @@
 | 2026-12-18 | ITEMS | gfx: other members' breath in the cold (GFX-60) | (own) GFX-50 folk-breath model reused for remote rigs | — | 0 | READ | no library needed: same particle pool and budget |
 | 2026-12-18 | LIVEOPS | gfx: trees drip in and after rain (GFX-CANOPYDRIP) | (own) over the GFX-EAVEDRIPS drip mesh; canopy interception / throughfall literature (hydrology, READ) | — | 0 | READ | no library; rate after rain follows leaf storage draining slower than roofs |
 | 2026-12-18 | ITEMS | gfx: carried kit in the weather (GFX-61) | (own) GearWeather reused for stowed tools / quiver / back load | — | 0 | READ | no library needed |
+| 2026-12-18 | LIVEOPS | gfx: steam rising after rain in sunshine (GFX-RAINSTEAM) | (own) soft instanced sprites; three.js examples webgl_points_sprites / SPE (READ) | MIT | 0 | READ | ShaderParticleEngine and three.quarks REJECT (a second particle system for a stateless effect); shader-timed sprites, 1 draw |
