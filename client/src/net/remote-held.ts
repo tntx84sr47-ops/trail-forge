@@ -5,6 +5,8 @@
  * (GFX-16 look). Read-only from state.slices; remote-players.ts is not touched. A rig is walked only when that member's
  * signature changes, or every 30th call (a gear group rebuilt by a grade change is re-tinted within half a second).
  * Rigs without a named socket (child rigs) only get the gear wear. Off with ?remoteheld=0. QA readout: window.__tfRemoteHeld.
+ * GFX-59: each member also gets their own GFX-48…56 gear weather (rain soaks, mud, snow, frost, a fire dries, a roof keeps
+ * it off) from their replicated position / wading / riding; its quantised key is part of the signature (?gearweather=0 off).
  */
 import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
@@ -12,7 +14,10 @@ import { shapedToolMesh } from '../actors/tool-meshes.ts';
 import { applyCondition } from '../actors/held-look.ts';
 import { lookKey, toolLook } from '../actors/held-look-model.ts';
 import { gearKey, gearLook } from '../actors/gear-wear-model.ts';
-import { memberGear, memberTool, memberToolCondition, memberView } from './remote-held-model.ts';
+import { MemberWeather, memberBody, memberGear, memberTool, memberToolCondition, memberView } from './remote-held-model.ts';
+import { gearWeatherOn, spotWeatherInput } from '../actors/gear-wear.ts';
+import { steamRate, underCover } from '../actors/gear-weather-model.ts';
+import { kickFx } from '../combat/kick-fx';
 
 export const SOCKET = 'hero-held-tool';
 
@@ -21,7 +26,15 @@ export function remoteHeldOn(search = typeof location === 'undefined' ? '' : loc
 }
 
 /** e2e readout per member. */
-export type HeldRec = { tool: string | null; key: string; metal: number; socket: boolean; gear: Record<string, { key: string; color: number; metal: number }> };
+export type HeldRec = {
+  tool: string | null;
+  key: string;
+  metal: number;
+  socket: boolean;
+  gear: Record<string, { key: string; color: number; metal: number }>;
+  /** GFX-59: the member's own weather (wet, low, mud, snow, bootSnow, rime), under a roof, by a fire, steam puffs. */
+  weather?: { wet: number; low: number; mud: number; snow: number; bootSnow: number; rime: number; sheltered: boolean; fire: boolean; puffs: number };
+};
 
 type Visible = { id: string; sleeping?: boolean };
 
@@ -31,6 +44,12 @@ export class RemoteHeld {
   private sigs = new Map<string, string>();
   private tick = 0;
   private scene: THREE.Object3D | null = null;
+  private weatherOn = gearWeatherOn();
+  /** GFX-59: per member gear weather (e2e: window.__tfRemoteHeld.weathers). */
+  readonly weathers = new Map<string, MemberWeather>();
+  private steam = new Map<string, number>();
+  /** e2e only: the weather the members' gear steps in (in a room the world weather comes from the server). */
+  qaWeather: string | null = null;
 
   constructor() {
     if (this.on) (globalThis as { __tfRemoteHeld?: RemoteHeld }).__tfRemoteHeld = this;
@@ -41,6 +60,7 @@ export class RemoteHeld {
     if (!this.on) return;
     this.scene = scene;
     const periodic = ++this.tick % 30 === 0;
+    const now = typeof performance === 'undefined' ? Date.now() : performance.now();
     const seen = new Set<string>();
     for (const v of visible) {
       seen.add(v.id);
@@ -49,7 +69,9 @@ export class RemoteHeld {
       const tc = memberToolCondition(m, tool);
       const gear = memberGear(m);
       const eq = (m?.equipQ ?? {}) as Record<string, { g?: number } | undefined>;
-      const sig = `${tool ?? ''}|${tc ? lookKey(tool!, tc.grade, tc.cond) : ''}|${gear.map((c) => `${gearKey(c.id, c.cond)}:${eq[c.slot]?.g ?? 0}`).join(',')}`;
+      const mw = this.weatherOn ? this.stepWeather(state, v.id, now) : null;
+      const wk = (slot: string) => (mw ? '|' + mw.key(slot) : '');
+      const sig = `${tool ?? ''}|${tc ? lookKey(tool!, tc.grade, tc.cond) + wk('tool') : ''}|${gear.map((c) => `${gearKey(c.id, c.cond)}${wk(c.slot)}:${eq[c.slot]?.g ?? 0}`).join(',')}`;
       if (this.sigs.get(v.id) === sig && !periodic) continue;
       const root = scene.getObjectByName(`remote-${v.id}`);
       if (!root) continue;
@@ -57,17 +79,47 @@ export class RemoteHeld {
       const rec: HeldRec = (this.members[v.id] ??= { tool: null, key: '', metal: -1, socket: false, gear: {} });
       const socket = root.getObjectByName(SOCKET);
       rec.socket = !!socket;
-      if (socket) this.hold(socket, tool, tc, rec);
-      this.wear(root, gear, rec);
+      if (socket) this.hold(socket, tool, tc, rec, mw);
+      this.wear(root, gear, rec, mw);
     }
     for (const id of Object.keys(this.members)) {
       if (seen.has(id)) continue;
       delete this.members[id];
       this.sigs.delete(id);
     }
+    for (const id of [...this.weathers.keys()]) {
+      if (seen.has(id)) continue;
+      this.weathers.delete(id);
+      this.steam.delete(id);
+    }
   }
 
-  private hold(socket: THREE.Object3D, tool: string | null, tc: ReturnType<typeof memberToolCondition>, rec: HeldRec): void {
+  /** GFX-59: one weather step for one member, from their own replicated body; wet cloth steams by a fire like the hero's. */
+  private stepWeather(state: GameState, id: string, now: number): MemberWeather | null {
+    const b = memberBody(state, id);
+    if (!b) return null;
+    let mw = this.weathers.get(id);
+    if (!mw) this.weathers.set(id, (mw = new MemberWeather()));
+    const { dt, walked } = mw.move(now, b, b.mounted);
+    const spot = spotWeatherInput(state, b, walked, b.inWater, b.swimming);
+    const input = this.qaWeather ? { ...spot.input, weather: this.qaWeather } : spot.input;
+    mw.w.step(dt, spot.sheltered ? underCover(input) : input);
+    let steam = (this.steam.get(id) ?? 0) + dt * steamRate(mw.w.wet, mw.w.low, spot.fire);
+    const rec = this.members[id];
+    const wr = { wet: mw.w.wet, low: mw.w.low, mud: mw.w.mud, snow: mw.w.snow, bootSnow: mw.w.bootSnow, rime: mw.w.rime, sheltered: spot.sheltered, fire: spot.fire, puffs: rec?.weather?.puffs ?? 0 };
+    while (steam >= 1) {
+      steam -= 1;
+      const top = mw.w.wet >= mw.w.low * 0.8;
+      const a = Math.random() * Math.PI * 2;
+      kickFx.emit('breath', b.x + Math.cos(a) * 0.22, b.y + (top ? 1.15 + Math.random() * 0.3 : 0.25), b.z + Math.sin(a) * 0.22, 1, 0.38);
+      wr.puffs++;
+    }
+    this.steam.set(id, steam);
+    if (rec) rec.weather = wr;
+    return mw;
+  }
+
+  private hold(socket: THREE.Object3D, tool: string | null, tc: ReturnType<typeof memberToolCondition>, rec: HeldRec, mw: MemberWeather | null): void {
     if (socket.userData.remoteTool !== tool) {
       socket.userData.remoteTool = tool;
       while (socket.children.length) drop(socket, socket.children[0]!);
@@ -79,15 +131,16 @@ export class RemoteHeld {
     rec.tool = socket.children.length ? tool : null;
     const held = socket.children[0];
     if (!held || !tool || !tc) return;
-    const key = lookKey(tool, tc.grade, tc.cond);
+    const key = lookKey(tool, tc.grade, tc.cond) + (mw ? '|' + mw.key('tool') : '');
     if (held.userData.heldLookKey === key) return;
     held.userData.heldLookKey = key;
     rec.key = key;
-    rec.metal = applyCondition(held, toolLook(tc.grade, tc.cond));
+    // GFX-59: the member's weather on the tool in their hand (wet / snow / rime, no mud), as GFX-53 does for the hero
+    rec.metal = applyCondition(held, mw ? { ...toolLook(tc.grade, tc.cond), ...mw.w.look('tool'), mud: 0 } : toolLook(tc.grade, tc.cond));
   }
 
-  private wear(root: THREE.Object3D, gear: ReturnType<typeof memberGear>, rec: HeldRec): void {
-    const keys = new Map(gear.map((c) => [`gear:${c.id}`, { ...c, key: gearKey(c.id, c.cond) }]));
+  private wear(root: THREE.Object3D, gear: ReturnType<typeof memberGear>, rec: HeldRec, mw: MemberWeather | null): void {
+    const keys = new Map(gear.map((c) => [`gear:${c.id}`, { ...c, key: gearKey(c.id, c.cond) + (mw ? '|' + mw.key(c.slot) : '') }]));
     const out: HeldRec['gear'] = {};
     if (keys.size) {
       root.traverse((o) => {
@@ -97,7 +150,7 @@ export class RemoteHeld {
         const r = (out[c.slot] ??= { key: c.key, color: prev?.color ?? -1, metal: prev?.metal ?? -1 });
         if (o.userData.gearWearKey === c.key) return;
         o.userData.gearWearKey = c.key;
-        const metal = applyCondition(o, gearLook(c.cond));
+        const metal = applyCondition(o, mw ? { ...gearLook(c.cond), ...mw.w.look(c.slot) } : gearLook(c.cond));
         if (metal >= 0) r.metal = metal;
         let first: THREE.Mesh | undefined;
         o.traverse((q) => { if (!first && (q as THREE.Mesh).isMesh) first = q as THREE.Mesh; });

@@ -2841,3 +2841,18 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 - It uses the eave / roof scan from GFX-EAVEDRIPS. My own files only.
 
 **Owner check:** in rain at Lakeside, stand by a house: do the drops from the roof edge read as rain dripping off the roof?
+## 2026-12-18 — ITEMS claude4: feedback after GFX-58, before GFX-59
+**State:** GFX-54…58 are merged and green. The LIVEOPS double-soak note (GFX-RAINSOAK over my weathered drops, rack and stand) has no answer yet. It is cosmetic, and I am not editing their file.
+
+**What I would change in how we work:**
+1. **One "material writers" table.** Several lanes now independently tint the same objects (condition, weather, rainsoak, snowline). The fix is cheap: docs/gfx/EFFECTS.md with one row per writer (which objects, which fields, opt-out flag). It needs one owner; LEAD or LIVEOPS fits best.
+2. **Co-op is under-tested visually.** Almost all GFX stages are proved single-player. The family plays together, but only GFX-17 and a few others have a two-client e2e. The next stage (GFX-59) brings weather to the other family members' avatars, so dad's coat and the daughter's coat agree in the same storm.
+3. **Keep stages small and finished.** Each of 54–58 went claim → merge in ~1–1.5 h, with full vitest run alone and e2e after. That rhythm works.
+
+## 2026-12-18 — ITEMS claude4: GFX-59 (the other family members in the weather) — feedback
+**Done:** in a family room each other member's avatar now has its own gear weather, stepped from their replicated slice (position → walked, wading / swimming, riding; weather, snow at their height, frost, a fire and a roof near *them*). Their coat soaks, boots get muddy or snowy, the axe in their hand frosts — the same look as your own hero. 0 draws, no hot files. The hero's input building is now a shared `spotWeatherInput()`, so the hero and members cannot drift apart.
+**What slowed me down / lesson:**
+1. **In a room the client cannot force the weather:** the server snapshot overwrites `state.weather`, and `tf.state` is a new object per snapshot, so a captured `s` goes stale. There is no `/tf-test/weather` hook in the test server. I used a narrow QA override (`__tfRemoteHeld.qaWeather`). Suggestion (LEAD / server owner): a `/tf-test/weather?room&w=rain` hook, so every multiplayer weather feature gets a real e2e path.
+2. **Framing a remote avatar** took 4 runs (where the camp is, grass, the camera hitting a tent). A shared e2e helper `frameFigure(page, objName, d, ang)` would save each lane ~30 min per visual stage (Grok/Cursor lane: e2e tooling).
+3. A flaky `tf.net.room.code` read after the dev server's first-load reload: take the value from `waitForFunction(...).jsonValue()` instead of a second evaluate. GFX-17's spec has the same pattern.
+**Faster to the goal:** the co-op look is now consistent (tool, wear, weather). The next visible co-op gaps I see are other members' breath in the cold (GFX-50 is local-only) and steam by the fire. Both are cheap; I will take them if nobody claims them.
