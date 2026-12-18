@@ -29,6 +29,35 @@ function crownBottomOf(g: THREE.BufferGeometry): number {
   return k;
 }
 
+const m4 = new THREE.Matrix4(), box = new THREE.Box3();
+/**
+ * Each tree crown (an instanced part of the 'trees' groups, wide and tall enough) within `nearM` of `cam`, read-only:
+ * its world box, a stable key, the height its leaves start (crown underside) and the tree's x/z. Shared with GFX-RAINSTEAM.
+ */
+export function forNearCrowns(scene: THREE.Scene, cam: THREE.Vector3, nearM: number, fn: (box: THREE.Box3, key: string, crownLo: number, tx: number, tz: number) => void): void {
+  const groups: THREE.Object3D[] = []; // terrain.ts and glb-forest.ts both name their group 'trees'
+  scene.traverse((o) => { if (o.name === 'trees') groups.push(o); });
+  for (const trees of groups) trees.traverse((o) => {
+    const im = o as THREE.InstancedMesh;
+    if (!im.isInstancedMesh || !im.visible || !im.geometry) return;
+    if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
+    const gb = im.geometry.boundingBox!;
+    im.updateMatrixWorld();
+    for (let i = 0; i < im.count; i++) {
+      im.getMatrixAt(i, m4);
+      m4.premultiply(im.matrixWorld);
+      const tx = m4.elements[12]!, tz = m4.elements[14]!;
+      if (Math.hypot(tx - cam.x, tz - cam.z) > nearM) continue;
+      box.copy(gb).applyMatrix4(m4);
+      const w = Math.min(box.max.x - box.min.x, box.max.z - box.min.z), h = box.max.y - box.min.y;
+      if (!isCrown(w, h)) continue;
+      // The crown's underside: where the part's vertices spread out from the trunk (whole-tree models stand on the
+      // ground, so their box bottom is the trunk foot, not the leaves).
+      fn(box, `${im.uuid}|${i}|${tx.toFixed(1)}|${tz.toFixed(1)}`, box.min.y + h * crownBottomOf(im.geometry), tx, tz);
+    }
+  });
+}
+
 type Stats = { off: boolean; on: boolean; crowns: number; drops: number; rate: number; period: number; scanMs: number; draws: number };
 export type CanopyDrip = { stats: Stats; update(st: GameState, scene: THREE.Scene, camera: THREE.Camera): void };
 
@@ -46,48 +75,27 @@ export function createCanopyDrip(): CanopyDrip {
   let scanAt = 0;
   let hctx: { key: string; heightAt: (x: number, z: number) => number } | null = null;
   const cam = new THREE.Vector3();
-  const m4 = new THREE.Matrix4(), box = new THREE.Box3();
 
   const scan = (st: GameState, scene: THREE.Scene) => {
     const t0 = performance.now();
     const key = `${st.seed}|${st.mapId}|${st.worldV}`;
     if (!hctx || hctx.key !== key) { hctx = { key, heightAt: createHeightContext(st.seed, st.mapId, st.worldV === 2 ? 2 : 1).heightAt }; cache.clear(); }
-    const groups: THREE.Object3D[] = []; // terrain.ts and glb-forest.ts both name their group 'trees'
-    scene.traverse((o) => { if (o.name === 'trees') groups.push(o); });
     const live = new Set<string>();
     const pts: Drip[] = [];
     let crowns = 0;
-    for (const trees of groups) trees.traverse((o) => {
-      const im = o as THREE.InstancedMesh;
-      if (!im.isInstancedMesh || !im.visible || !im.geometry) return;
-      if (!im.geometry.boundingBox) im.geometry.computeBoundingBox();
-      const gb = im.geometry.boundingBox!;
-      im.updateMatrixWorld();
-      for (let i = 0; i < im.count; i++) {
-        im.getMatrixAt(i, m4);
-        m4.premultiply(im.matrixWorld);
-        const tx = m4.elements[12]!, tz = m4.elements[14]!;
-        if (Math.hypot(tx - cam.x, tz - cam.z) > CD.nearM) continue;
-        box.copy(gb).applyMatrix4(m4);
-        const w = Math.min(box.max.x - box.min.x, box.max.z - box.min.z), h = box.max.y - box.min.y;
-        if (!isCrown(w, h)) continue;
-        const k = `${im.uuid}|${i}|${tx.toFixed(1)}|${tz.toFixed(1)}`;
-        live.add(k);
-        let d = cache.get(k);
-        if (!d) {
-          d = [];
-          // The crown's underside: where the part's vertices spread out from the trunk (whole-tree models stand on the
-          // ground, so their box bottom is the trunk foot, not the leaves).
-          const lo = box.min.y + h * crownBottomOf(im.geometry);
-          for (const p of crownDrips(box.min.x, box.max.x, lo, box.max.y, box.min.z, box.max.z, Math.abs(tx * 3.7 + tz * 1.3))) {
-            const g = hctx!.heightAt(p.x, p.z);
-            if (p.y - g < CD.minClear) continue;
-            d.push({ x: p.x, y: p.y, z: p.z, h: p.y - g, seed: p.seed });
-          }
-          cache.set(k, d);
+    forNearCrowns(scene, cam, CD.nearM, (b, k, crownLo, tx, tz) => {
+      live.add(k);
+      let d = cache.get(k);
+      if (!d) {
+        d = [];
+        for (const p of crownDrips(b.min.x, b.max.x, crownLo, b.max.y, b.min.z, b.max.z, Math.abs(tx * 3.7 + tz * 1.3))) {
+          const g = hctx!.heightAt(p.x, p.z);
+          if (p.y - g < CD.minClear) continue;
+          d.push({ x: p.x, y: p.y, z: p.z, h: p.y - g, seed: p.seed });
         }
-        if (d.length) { crowns++; for (const p of d) pts.push(p); }
+        cache.set(k, d);
       }
+      if (d.length) { crowns++; for (const p of d) pts.push(p); }
     });
     for (const k of cache.keys()) if (!live.has(k)) cache.delete(k);
     // nearest crowns first when over the cap
