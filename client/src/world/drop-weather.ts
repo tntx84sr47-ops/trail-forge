@@ -53,7 +53,8 @@ export function stepDropWeather(views: ReadonlyMap<string, THREE.Group>, list: r
     seen.add(d.id);
     let h = live.get(d.id);
     if (h && !due) continue;
-    const input = dropInput(v.position, air(state, v.position.y));
+    const wd = d as typeof d & { float?: boolean; sunk?: boolean };
+    const input = dropInput(v.position, air(state, v.position.y), !!(wd.float || wd.sunk));
     if (!h) {
       h = { w: seededWeather(d.t, input), key: '', metal: -1 };
       live.set(d.id, h);

@@ -90,3 +90,28 @@ export function tipOver(pile: THREE.Group, sinceLand: number | null): void {
 export function releasePile(pile: THREE.Group): void {
   (pile.userData.ringMat as THREE.Material | undefined)?.dispose();
 }
+
+/**
+ * GFX-57: an item floating on a lake or river (shared drop-physics `float`) rides the ripples: it bobs a few centimetres
+ * and rocks gently, each pile on its own phase; a floating or sunk item casts no contact shadow on the ground. Per frame,
+ * after tipOver (which resets the look's height).
+ */
+export function floatLook(pile: THREE.Group, d: { x: number; z: number; float?: boolean; sunk?: boolean }, time: number): void {
+  const shadow = pile.userData.shadow as THREE.Object3D | undefined;
+  if (shadow) shadow.visible = !d.float && !d.sunk;
+  if (!d.float) {
+    if (pile.userData.floated) {
+      pile.rotation.x = 0;
+      pile.rotation.z = 0;
+      pile.userData.floated = false;
+    }
+    return;
+  }
+  pile.userData.floated = true;
+  const ph = d.x * 1.7 + d.z * 2.3;
+  pile.rotation.x = Math.sin(time * 1.3 + ph) * 0.07;
+  pile.rotation.z = Math.sin(time * 1.1 + ph * 0.7) * 0.06;
+  const look = pile.userData.look as THREE.Object3D | undefined;
+  if (look) look.position.y += Math.sin(time * 1.6 + ph) * 0.03;
+}
+
