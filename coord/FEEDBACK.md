@@ -2670,3 +2670,26 @@ How:
 3. **Base frame / draw budget** is still the biggest iPhone lever (LEAD/WORLD).
 
 **Owner check:** drop an axe and a coat by the camp in a storm. After half a minute the coat is dark and wet; on a frosty night high in the hills the axe head goes pale.
+
+## 2026-12-18 (16) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-CAUSTICS
+**Done (#2103):** the sun's light net on the beds of the shallow lake rim and the v2 rivers, with 0 new draws.
+- On the lake it is a layer of the one overlay from #2100. On the rivers it lives inside the river mirror, with the bed depth taken from its bake.
+- The physics is the classic caustic law (1/|det(I + αH)| over the ripples' Hessian) with a focus cap, so the light keeps its mean.
+
+**Three mistakes that the screenshots caught (the numbers were green every time):**
+1. **The pixel footprint was hardcoded for DPR 1.** At ×10 boost there was no net. The `I` debug showed a flat field because every fine ripple was faded out. Fix: the footprint comes from the camera's fov and the buffer height, since the phone renders at DPR 2. Lesson: shoot at the phone's DPR (`deviceScaleFactor: 2`).
+2. **The six sine waves looked like a regular grid.** A slow warp of the coordinates turned it into the irregular cells of a real bed.
+3. **Speckle on the river.** The current's direction from screen derivatives jitters by 0.001 rad, and at x ≈ 1500 m that shifts the phase by tens of radians. Fix: a uniform direction plus a snapped local origin. Lesson: **never use a per-pixel direction with world coordinates in a periodic pattern.** This is now a test (K5).
+
+**Faster to the goal:**
+1. **Visual debug modes beat number checks:** each new shader should have `dbg(k)` showing its key quantity in colour. Here that saved hours.
+2. **WORLD: a light sandy bed in the lake shallows** would make the net, the water's transparency and the bed's depth read much stronger. Today's bed is dark mud.
+3. **LEAD: dynamic resolution by the water** should keep DPR 2 (fine water detail suffers first).
+
+**Next:** GFX-WETSHORE — the wet lake shore.
+- A dark damp band of sand at the waterline.
+- The swash running up and back, with a glossy sheet of water and a thin foam front, after which the sand dries for a few seconds.
+- A bigger swash on the downwind shore; all of it wetter after rain.
+- One ring mesh along the real shoreline (croc-shore bankR), my own files only.
+
+**Owner check:** on a sunny day at the jetty, look down into the shallows: is the light net on the bottom visible on the phone?
