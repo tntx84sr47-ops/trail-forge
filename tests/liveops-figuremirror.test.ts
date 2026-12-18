@@ -49,16 +49,20 @@ describe('LIVEOPS GFX-FIGUREMIRROR', () => {
     expect(src).toMatch(/mcam\.layers\.set\(FM\.layer\)/);
     expect(src).toMatch(/isLight\) \{ o\.layers\.enable\(FM\.layer\)/);
     expect(src).toMatch(/isXRRenderTarget = true/);
-    expect(src).toMatch(/onBeforeRender/); // rendered with the frame's own camera, no lag
+    expect(src).toMatch(/beforeRender: /); // rendered in the overlay's onBeforeRender, with the frame's own camera
+    expect(read('render/lake-overlay.ts')).toMatch(/onBeforeRender/);
     expect(src).toMatch(/pm\[10\] = clip\.z/); // the oblique near plane at the water
     for (const r of ['renderer.setRenderTarget(prevRT)', 'scene.background = bg', 'renderer.setClearColor(clear, prevAlpha)', 'renderer.shadowMap.autoUpdate = prevShadow']) expect(src).toContain(r);
     expect(src).toMatch(/quality === 'low'/);
     expect(src).toMatch(/batterySaver/);
-    expect(src).toMatch(/#include <colorspace_fragment>/);
     expect(src).not.toMatch(/#include <tonemapping_fragment>/);
-    expect(src.match(/new THREE\.Mesh\(/g)).toHaveLength(1);
     expect(src).not.toMatch(/\b(half|input|output|filter|sample|patch)\b\s*=/);
-    const f0 = src.indexOf('`', src.indexOf('const FRAG')) + 1;
-    expect(src.slice(f0, src.indexOf('}`;', f0))).not.toMatch(/`/);
+    // GFX-LAKECOMP: a layer of the one lake overlay (its mesh, blend and colour-space output live there)
+    expect(src).toMatch(/lakeOverlay\(\)/);
+    expect(src).toMatch(/register\(\{\s*key: 'figure'/);
+    expect(src).toMatch(/linearToOutputTexel/);
+    expect(src).not.toMatch(/new THREE\.Mesh\(/);
+    const l0 = src.indexOf('`', src.indexOf('const LAYER')) + 1;
+    expect(src.slice(l0, src.indexOf('}`;', l0))).not.toMatch(/`/);
   });
 });

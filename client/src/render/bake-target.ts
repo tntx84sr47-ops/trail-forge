@@ -10,7 +10,7 @@
  */
 import * as THREE from 'three';
 
-export const BAKE_SKIP = new Set(['sky', 'lake', 'zodiacal', 'fogsky', 'fogwalk', 'catspaws', 'shoremirror', 'figuremirror', 'rivermirror',
+export const BAKE_SKIP = new Set(['sky', 'lake', 'zodiacal', 'fogsky', 'fogwalk', 'catspaws', 'shoremirror', 'figuremirror', 'rivermirror', 'lake-overlay',
   'nightclouds', 'horizon', 'grass', 'reeds', 'undergrowth', 'dewgrass', 'dewwebs', 'brook-reeds', 'tf-heather', 'tf-steppe']);
 
 export const BAKE_DECODE_GLSL = /* glsl */ `
