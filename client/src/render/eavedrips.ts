@@ -19,14 +19,15 @@ const VERT = /* glsl */ `
 attribute vec3 aTop;
 attribute float aH;
 attribute float aSeed;
-uniform float uTime, uPeriod, uWind;
+uniform float uTime, uPeriod, uWind, uJit;
 uniform vec2 uDir;
 varying float vA;
 varying vec2 vQ;
 varying float vSplash;
 void main(){
   vec2 c = position.xy; // quad corner: x -1..1, y 0..1
-  float tt = fract(uTime/uPeriod + aSeed)*uPeriod;
+  float P = uPeriod*(1. + uJit*(fract(aSeed*7.31) - .5)); // canopy drops keep their own pace; eaves: uJit 0
+  float tt = fract(uTime/P + aSeed)*P;
   float tf = sqrt(2.*aH/${ED.g.toFixed(2)});
   vec3 p;
   vA = 0.; vSplash = 0.; vQ = c;
@@ -141,6 +142,41 @@ export function eavesOf(holder: THREE.Object3D, level: THREE.Object3D, heightAt:
   return out;
 }
 
+/**
+ * The falling-streak + splash mesh (one instanced draw), shared with GFX-CANOPYDRIP. `set` loads drip points (first
+ * `max`) and returns how many; uniforms: uPeriod (s, 1e9 = none), uWind, uJit (per-drop period spread, 0..1).
+ */
+export function makeDripMesh(name: string, max: number) {
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3));
+  geo.setIndex([0, 1, 2, 0, 2, 3]);
+  const top = new Float32Array(max * 3), hh = new Float32Array(max), sd = new Float32Array(max);
+  geo.setAttribute('aTop', new THREE.InstancedBufferAttribute(top, 3).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('aH', new THREE.InstancedBufferAttribute(hh, 1).setUsage(THREE.DynamicDrawUsage));
+  geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(sd, 1).setUsage(THREE.DynamicDrawUsage));
+  geo.instanceCount = 0;
+  const sh = lakeOverlay().shared;
+  const U: Record<string, THREE.IUniform> = { uTime: fx.time, uPeriod: { value: 1e9 }, uWind: { value: 0 }, uJit: { value: 0 }, uDir: windU.dir, uDay: fx.day, bottomColor: sh.bottomColor! };
+  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.name = name;
+  mesh.frustumCulled = false;
+  mesh.raycast = () => {};
+  mesh.visible = false;
+  const set = (pts: readonly Drip[]) => {
+    let n = 0;
+    for (const p of pts) {
+      if (n >= max) break;
+      top[n * 3] = p.x; top[n * 3 + 1] = p.y; top[n * 3 + 2] = p.z; hh[n] = p.h; sd[n] = p.seed < 0 ? p.seed + 1 : p.seed;
+      n++;
+    }
+    geo.instanceCount = n;
+    for (const a of ['aTop', 'aH', 'aSeed']) (geo.getAttribute(a) as THREE.InstancedBufferAttribute).needsUpdate = true;
+    return n;
+  };
+  return { mesh, geo, U, set };
+}
+
 export function createEaveDrips(): EaveDrips {
   const off = typeof location !== 'undefined' && eavedripsOff(location.search);
   const stats: Stats = { off, on: false, buildings: 0, drips: 0, rate: 0, period: 0, scanMs: 0, draws: 0 };
@@ -148,22 +184,8 @@ export function createEaveDrips(): EaveDrips {
   if (typeof window !== 'undefined') (window as unknown as { __tfEavedrips: unknown }).__tfEavedrips = { stats, rate: (v: number | null) => { forced = v; } };
   if (off) return { stats, update() {} };
 
-  const geo = new THREE.InstancedBufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0], 3));
-  geo.setIndex([0, 1, 2, 0, 2, 3]);
-  const top = new Float32Array(ED.maxDrips * 3), hh = new Float32Array(ED.maxDrips), sd = new Float32Array(ED.maxDrips);
-  geo.setAttribute('aTop', new THREE.InstancedBufferAttribute(top, 3).setUsage(THREE.DynamicDrawUsage));
-  geo.setAttribute('aH', new THREE.InstancedBufferAttribute(hh, 1).setUsage(THREE.DynamicDrawUsage));
-  geo.setAttribute('aSeed', new THREE.InstancedBufferAttribute(sd, 1).setUsage(THREE.DynamicDrawUsage));
-  geo.instanceCount = 0;
+  const { mesh, geo, U, set } = makeDripMesh('eavedrips', ED.maxDrips);
   const sh = lakeOverlay().shared;
-  const U: Record<string, THREE.IUniform> = { uTime: fx.time, uPeriod: { value: 1e9 }, uWind: { value: 0 }, uDir: windU.dir, uDay: fx.day, bottomColor: sh.bottomColor! };
-  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.name = 'eavedrips';
-  mesh.frustumCulled = false;
-  mesh.raycast = () => {};
-  mesh.visible = false;
 
   const cache = new Map<THREE.Object3D, Drip[]>(); // per shown full model
   let scanAt = 0;
@@ -183,14 +205,7 @@ export function createEaveDrips(): EaveDrips {
       if (d.length) near.push(d);
     });
     for (const k of cache.keys()) if (!live.has(k)) cache.delete(k);
-    let n = 0;
-    for (const d of near) for (const p of d) {
-      if (n >= ED.maxDrips) break;
-      top[n * 3] = p.x; top[n * 3 + 1] = p.y; top[n * 3 + 2] = p.z; hh[n] = p.h; sd[n] = p.seed < 0 ? p.seed + 1 : p.seed;
-      n++;
-    }
-    geo.instanceCount = n;
-    for (const a of ['aTop', 'aH', 'aSeed']) (geo.getAttribute(a) as THREE.InstancedBufferAttribute).needsUpdate = true;
+    const n = set(near.flat());
     stats.buildings = near.length;
     stats.drips = n;
     stats.scanMs = +(performance.now() - t0).toFixed(1);
