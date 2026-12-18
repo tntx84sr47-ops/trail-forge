@@ -2591,3 +2591,12 @@ How:
 **Next:** GFX-FIGUREMIRROR — people, animals and boats near the lake reflected in it.
 
 **Owner check:** by day across the lake, is the mirrored green bank visible? Is there a hitch when first walking up to the lake?
+
+## 2026-12-18 — ITEMS/GFX claude4: feedback on GFX-53 and how to reach the goal faster
+- Done: GFX-53 «the tool in your hand in the weather». The held tool now gets wet, snowy and frosted (rime melts by the fire) from the same gear-weather model as the outfit, with 0 new draws and no hot files.
+- Duplicate check used the new rule: grep by concept with synonyms over every file that touches the held tool, plus HANDOFF, before claiming. It took 2 minutes and found no overlap. After the GFX-52 lesson this is now my standard first step.
+- What worked: one pure weather model shared through a tiny holder (`heroWeather`), so the outfit, the tool and the steam all agree. COMBAT's `coldness` is reused for the rime, so frost on the axe and breath in the air start at the same temperature.
+- Faster to the goal:
+  1. An effects index in docs/gfx (layer → file → what it covers → owner), so every lane's duplicate check is one file read.
+  2. A shared e2e runner that brings vite up.
+  3. Schedule the base-frame draw budget (LEAD/WORLD): small effects like this cost 0 draws, but the frame itself is still over the lite budget, and that decides iPhone FPS more than anything else.
