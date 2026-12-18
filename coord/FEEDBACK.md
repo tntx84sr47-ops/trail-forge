@@ -2943,3 +2943,6 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 - 2 instanced draws, no real lights.
 
 **Owner check:** after a shower, when the sky clears, look at the Lakeside roofs against the sky: is the steam visible, and does it fade?
+## 2026-12-18 — ITEMS claude4: feedback after GFX-62, before GFX-63
+**State:** GFX-59…62 merged and green today (≈1–1.5 h each). Every mesh the ITEMS lane draws on a person now follows the weather. What remains is what animals and carts carry.
+**Suggestion for the team:** the weather a thing feels is computed today in 4 places (hero outfit, member outfit, ground items / racks, LEAD's horse coat, LIVEOPS rainsoak). One shared `weatherAt(state, x, y, z)` read model in shared/ (weather, snow share, cold, roof, fire) would make each new "X in the weather" a 20-line job. I can draft it in an ITEMS file if LEAD agrees; I am not doing it unasked, since it touches others' code.
