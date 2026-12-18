@@ -73,16 +73,20 @@ describe('LIVEOPS GFX-SHOREMIRROR', () => {
     const src = read('render/shoremirror.ts');
     expect(src).toMatch(/quality === 'low'/);
     expect(src).toMatch(/batterySaver/);
-    expect(src).toMatch(/depthWrite: false/);
-    expect(src).toMatch(/isXRRenderTarget = true/); // the scene's programs keyed as for the screen
-    expect(src).toMatch(/compileAsync/); // the first bake's new materials compile in parallel first
-    expect(src).toMatch(/#include <colorspace_fragment>/);
+    expect(src).toMatch(/createBakeTarget\(SM\.res, SM\.half, SM\.camAbove, SM\.below\)/); // the shared bake (GFX-LAKECOMP)
+    const bt = read('render/bake-target.ts');
+    expect(bt).toMatch(/isXRRenderTarget = true/); // the scene's programs keyed as for the screen
+    expect(bt).toMatch(/compileAsync/); // the first bake's new materials compile in parallel first
+    for (const n of ["'sky'", "'lake'", "'grass'", "'reeds'", "'lake-overlay'"]) expect(bt).toContain(n);
     expect(src).not.toMatch(/#include <tonemapping_fragment>/); // the bake is already tone-mapped
-    for (const n of ["'sky'", "'lake'", "'grass'", "'reeds'"]) expect(src).toContain(n);
-    expect(src.match(/new THREE\.Mesh\(/g)).toHaveLength(1);
     expect(SHOREMIRROR_GLSL).not.toMatch(/`|NaN|Infinity|undefined/);
     for (const g of [SHOREMIRROR_GLSL, src]) expect(g).not.toMatch(/\b(half|input|output|filter|sample|patch)\b\s*=/);
-    const f0 = src.indexOf('`', src.indexOf('const FRAG')) + 1;
-    expect(src.slice(f0, src.indexOf('}`;', f0))).not.toMatch(/`/);
+    // GFX-LAKECOMP: a layer of the one lake overlay (its mesh, blend and colour-space output live there)
+    expect(src).toMatch(/lakeOverlay\(\)/);
+    expect(src).toMatch(/register\(\{\s*key: 'shore'/);
+    expect(src).toMatch(/linearToOutputTexel/);
+    expect(src).not.toMatch(/new THREE\.Mesh\(/);
+    const l0 = src.indexOf('`', src.indexOf('const LAYER')) + 1;
+    expect(src.slice(l0, src.indexOf('}`;', l0))).not.toMatch(/`/);
   });
 });

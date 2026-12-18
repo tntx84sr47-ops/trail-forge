@@ -10,66 +10,27 @@
  */
 import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
-import { fx } from './fx.ts';
-import { windU } from './wind.ts';
-import { CATSPAWS_GLSL } from './catspaws-model';
-import { SM, tilt } from './shoremirror-model';
+import { lakeOverlay } from './lake-overlay';
 import { FM, figuremirrorOff, nearWater, reflectance, rtSize } from './figuremirror-model';
 
-const VERT = /* glsl */ `
-uniform float uTime, uQ, uRain;
-uniform mat4 uTexM;
-varying vec3 vW;
-varying vec4 vUv;
-void main(){
-  vec4 wp = modelMatrix*vec4(position, 1.);
-  vUv = uTexM*vec4(wp.xyz, 1.);
-  if (uQ > 1.5) {
-    float w = sin(wp.x*.23 + uTime*.9)*.5 + sin(wp.z*.31 - uTime*.7 + wp.x*.1)*.5;
-    wp.y += w*(.035 + uRain*.03); // the lake's own swell (terrain.ts WATER_VERT)
-  }
-  vW = wp.xyz;
-  gl_Position = projectionMatrix*viewMatrix*wp;
-}`;
-
-const FRAG = /* glsl */ `
-${CATSPAWS_GLSL}
-uniform sampler2D uDepth, uFig;
-uniform vec4 uRect;
-uniform vec2 uDir;
-uniform float uTime, uTilt, uTravel, uThr, uShare;
-varying vec3 vW;
-varying vec4 vUv;
-vec3 fmDecode(vec3 c){ return mix(c/12.92, pow((c + .055)/1.055, vec3(2.4)), step(vec3(.04045), c)); }
-void main(){
-  vec2 duv = (vW.xz - uRect.xy)/uRect.z;
-  float depth = texture2D(uDepth, duv).r*12.;
-  if (depth < .004) discard;
-  vec3 toC = cameraPosition - vW;
-  float dist = length(toC);
-  vec3 v = toC/dist;
-  vec2 rel = vW.xz - (uRect.xy + uRect.z*.5);
-  vec2 pp = vec2(dot(rel, uDir) - uTravel, dot(rel, vec2(-uDir.y, uDir.x)));
-  float pt = uShare > .001 ? cwPatch(pp, uThr) : 0.;
-  float tl = (uTilt + pt*${SM.tiltPatch.toFixed(3)})/(1. + dist/${SM.footM.toFixed(1)});
-  vec2 q = vW.xz*vec2(.7, 1.9) + vec2(uTime*.35, -uTime*.6);
-  vec2 g = vec2(cwNoise(q) - .5, cwNoise(q.yx*1.3 + 5.1) - .5)*2.*tl;
-  vec2 uv = vUv.xy/vUv.w + g*${FM.distort.toFixed(2)};
-  vec4 c = texture2D(uFig, uv);
-  if (c.a < .02) discard;
-  float cv = max(dot(normalize(vec3(-g.x, 1., -g.y)), v), 0.);
+/** The figures layer of the lake overlay (GFX-LAKECOMP): what this module's own draw used to write. */
+const LAYER = /* glsl */ `
+uniform sampler2D uFmFig;
+vec4 fmLayer(LakeCtx c){
+  vec2 uv = c.uv.xy/c.uv.w + c.g*${FM.distort.toFixed(2)};
+  vec4 f = texture2D(uFmFig, uv);
+  if (f.a < .02) return vec4(0.);
+  float cv = max(dot(normalize(vec3(-c.g.x, 1., -c.g.y)), c.v), 0.);
   float F = .02 + .98*pow(1. - cv, 5.);
-  float a = c.a*min(${FM.maxA.toFixed(2)}, F + ${FM.base.toFixed(2)})*smoothstep(0., .25, depth);
-  gl_FragColor = vec4(fmDecode(c.rgb)*${FM.tint.toFixed(2)}, 1.);
-  #include <colorspace_fragment>
-  gl_FragColor = vec4(gl_FragColor.rgb*a, a);
+  float a = f.a*min(${FM.maxA.toFixed(2)}, F + ${FM.base.toFixed(2)})*smoothstep(0., .25, c.depth);
+  return vec4(linearToOutputTexel(vec4(bakeDecode(f.rgb)*${FM.tint.toFixed(2)}, 1.)).rgb*a, a);
 }`;
-
 type Stats = { off: boolean; on: boolean; lake: boolean; figures: number; near: number; renders: number; rt: string; draws: number };
 
 export type FigureMirror = { stats: Stats; update(st: GameState, scene: THREE.Scene, camera: THREE.Camera): void };
 
-export function createFigureMirror(gust?: { uniforms: Record<string, THREE.IUniform> }): FigureMirror {
+/** `_gust` is kept for the hook line's signature: the gust field now lives in the shared lake overlay. */
+export function createFigureMirror(_gust?: unknown): FigureMirror {
   const off = typeof location !== 'undefined' && figuremirrorOff(location.search);
   const stats: Stats = { off, on: false, lake: false, figures: 0, near: 0, renders: 0, rt: '', draws: 0 };
   if (typeof window !== 'undefined') (window as unknown as { __tfFiguremirror: unknown }).__tfFiguremirror = { stats, reflectance };
@@ -83,21 +44,10 @@ export function createFigureMirror(gust?: { uniforms: Record<string, THREE.IUnif
   const mcam = new THREE.PerspectiveCamera();
   mcam.layers.set(FM.layer);
 
-  const gu = gust?.uniforms ?? {};
-  const U: Record<string, THREE.IUniform> = {
-    uTime: fx.time, uQ: fx.waterQ, uRain: fx.rain,
-    uDir: gu.uDir ?? windU.dir, uTravel: gu.uTravel ?? { value: 0 }, uThr: gu.uThr ?? { value: 1 }, uShare: gu.uShare ?? { value: 0 },
-    uDepth: { value: null }, uRect: { value: new THREE.Vector4() },
-    uFig: { value: rt.texture }, uTexM: { value: new THREE.Matrix4() }, uTilt: { value: SM.tiltBase },
-  };
-  const mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, fog: false });
-  mat.blending = THREE.CustomBlending;
-  mat.blendSrc = THREE.OneFactor;
-  mat.blendDst = THREE.OneMinusSrcAlphaFactor;
+  const ov = lakeOverlay();
+  const U = ov.shared;
+  const L: Record<string, THREE.IUniform> = { uFmFig: { value: rt.texture } };
 
-  let mesh: THREE.Mesh | null = null;
-  let surface: THREE.Mesh | null = null;
-  let seekAt = 0;
   let scanAt = 0;
   let roots: THREE.Object3D[] = [];
   const marked = new Set<THREE.Object3D>();
@@ -128,7 +78,7 @@ export function createFigureMirror(gust?: { uniforms: Record<string, THREE.IUnif
     mcam.projectionMatrix.copy(camera.projectionMatrix);
     mcam.projectionMatrix.elements[8] *= -1;
     mcam.projectionMatrix.elements[12] *= -1;
-    const tm = U.uTexM!.value as THREE.Matrix4;
+    const tm = U.uFmTexM!.value as THREE.Matrix4;
     tm.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
     tm.multiply(mcam.projectionMatrix).multiply(mcam.matrixWorldInverse);
     // the oblique near plane at the water (Lengyel), so nothing under the water shows
@@ -167,25 +117,12 @@ export function createFigureMirror(gust?: { uniforms: Record<string, THREE.IUnif
     return true;
   };
 
-  const attach = (s: THREE.Mesh) => {
-    const su = (s.material as THREE.ShaderMaterial).uniforms;
-    for (const k of ['uDepth', 'uRect']) if (su[k]) U[k] = su[k]!; // by reference
-    mesh?.removeFromParent();
-    mesh = new THREE.Mesh(s.geometry, mat);
-    mesh.name = 'figuremirror';
-    mesh.position.copy(s.position);
-    mesh.position.y += 0.015;
-    mesh.frustumCulled = false;
-    mesh.renderOrder = s.renderOrder + 0.03; // over the banks' mirror (+0.02), under the gust patches (+0.05)
-    mesh.raycast = () => {};
-    mesh.visible = false;
-    const wy = s.position.y;
-    mesh.onBeforeRender = (renderer, scene, camera) => {
-      if (!renderMirror(renderer, scene as THREE.Scene, camera as THREE.PerspectiveCamera, wy)) U.uTexM!.value.makeScale(0, 0, 0);
-    };
-    s.parent!.add(mesh);
-    surface = s;
-  };
+  ov.register({
+    key: 'figure', uniforms: L, glsl: LAYER, fn: 'fmLayer',
+    beforeRender: (renderer, scene, camera, surf) => {
+      if (!renderMirror(renderer, scene, camera as THREE.PerspectiveCamera, surf.position.y)) (U.uFmTexM!.value as THREE.Matrix4).makeScale(0, 0, 0);
+    },
+  });
 
   /** Find the figures (people, animals, boats) and give every light the figures' layer. */
   const scan = (scene: THREE.Scene, rect: THREE.Vector4, wy: number) => {
@@ -214,28 +151,18 @@ export function createFigureMirror(gust?: { uniforms: Record<string, THREE.IUnif
     stats,
     update(st, scene, camera) {
       const now = performance.now() / 1000;
-      if (!surface || !surface.parent) {
-        surface = null;
-        if (mesh) mesh.visible = false;
-        stats.lake = false;
-        if (now < seekAt) return;
-        seekAt = now + 2;
-        const s = scene.getObjectByName('water-surface');
-        if (!(s instanceof THREE.Mesh) || !(s.material instanceof THREE.ShaderMaterial) || !s.parent) return;
-        attach(s);
-      }
+      const s = ov.sync(scene);
+      if (!s) { stats.lake = false; ov.setOn('figure', false); return; }
       stats.lake = true;
-      const s = surface!;
       const rect = U.uRect!.value as THREE.Vector4;
       const allowed = !(st.quality === 'low' || st.batterySaver) && s.visible && !!s.parent!.visible;
       camera.getWorldPosition(tmp);
       const camNear = Math.hypot(tmp.x - (rect.x + rect.z / 2), tmp.z - (rect.y + rect.z / 2)) <= FM.camNearM;
       if (allowed && camNear && now >= scanAt) { scanAt = now + FM.scanS; scan(scene, rect, s.position.y); }
-      U.uTilt!.value = tilt(windU.str.value, fx.rain.value);
       const on = allowed && camNear && stats.near > 0;
-      mesh!.visible = on;
+      ov.setOn('figure', on);
       stats.on = on;
-      stats.draws = on ? 1 : 0;
+      stats.draws = 0; // drawn by the one lake overlay (GFX-LAKECOMP)
     },
   };
 }

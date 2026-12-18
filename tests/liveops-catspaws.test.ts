@@ -56,14 +56,14 @@ describe('LIVEOPS GFX-CATSPAWS', () => {
     const src = read('render/catspaws.ts');
     expect(src).toMatch(/quality === 'low'/);
     expect(src).toMatch(/batterySaver/);
-    expect(src).toMatch(/depthWrite: false/);
-    expect(src).toMatch(/#include <colorspace_fragment>/);
-    expect(src).toMatch(/getObjectByName\('water-surface'\)/);
-    expect(src.match(/new THREE\.Mesh\(/g)).toHaveLength(1);
-    expect(src).toMatch(/s\.geometry/); // the lake's own geometry, by reference
     expect(CATSPAWS_GLSL).not.toMatch(/`|NaN|Infinity|undefined/);
     for (const g of [CATSPAWS_GLSL, src]) expect(g).not.toMatch(/\b(half|input|output|filter|sample|patch)\b\s*=/);
-    const f0 = src.indexOf('`', src.indexOf('const FRAG')) + 1;
-    expect(src.slice(f0, src.indexOf('}`;', f0))).not.toMatch(/`/);
+    // GFX-LAKECOMP: a layer of the one lake overlay (its mesh, blend and colour-space output live there)
+    expect(src).toMatch(/lakeOverlay\(\)/);
+    expect(src).toMatch(/register\(\{\s*key: 'wind'/);
+    expect(src).toMatch(/linearToOutputTexel/);
+    expect(src).not.toMatch(/new THREE\.Mesh\(/);
+    const l0 = src.indexOf('`', src.indexOf('const LAYER')) + 1;
+    expect(src.slice(l0, src.indexOf('}`;', l0))).not.toMatch(/`/);
   });
 });
