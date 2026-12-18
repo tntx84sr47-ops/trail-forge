@@ -5,11 +5,14 @@
  * InstancedMesh (a stub of shaft + a cross of two vanes, per-instance colour by ammo), so one quiver is 2 draws.
  * Local hero and visible remote members. Re-built only when the quiver's key or the pack changes; re-attached if a gear
  * rebuild clears the socket (every 30th call). Off with ?quiver3d=0. QA readout: window.__tfQuiver3d.
+ * GFX-61: the quiver and its fletchings take the wearer's weather (carried-weather.ts), re-tinted in place.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { GameState } from '@shared/types.ts';
 import { memberView } from '../net/remote-held-model.ts';
+import { applyCondition } from './held-look.ts';
+import { carriedKey, carriedLook, carriedWeather } from './carried-weather.ts';
 import { fletchColor, MAX_SHOWN, MOUTH_R, quiverKey, quiverOf, shaftLayout } from './quiver-look-model.ts';
 
 export function quiver3dOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
@@ -38,7 +41,7 @@ const SHAFT_MAT = new THREE.MeshStandardMaterial({ roughness: 0.8 });
 const POSE = { x: -0.14, y: 0.24, z: -0.17, rz: 0.32, rx: -0.12 };
 const POSE_PACK = { x: -0.31, y: 0.4, z: -0.11, rz: 0.16, rx: -0.1 };
 
-export type QuiverRec = { kind: string; item: string; shown: number; count: number };
+export type QuiverRec = { kind: string; item: string; shown: number; count: number; /** GFX-61: the applied weather key ('' = dry / off). */ weather?: string };
 type Visible = { id: string };
 
 export class QuiverLook {
@@ -68,9 +71,11 @@ export class QuiverLook {
       const pack = !!(mv?.equipment as Record<string, unknown> | undefined)?.bag;
       const sig = `${root.uuid}|${pack ? 1 : 0}|${quiverKey(q)}`;
       const same = this.sigs.get(id) === sig;
-      if (same && !periodic) continue;
+      const w = carriedWeather(state, id);
+      const wk = q ? carriedKey(w, 'quiver') : '';
+      if (same && !periodic && this.groups.get(id)?.userData.weatherKey === wk) continue;
       this.sigs.set(id, sig);
-      this.members[id] = q ? { kind: q.kind, item: q.item, shown: q.shown, count: q.count } : null;
+      this.members[id] = q ? { kind: q.kind, item: q.item, shown: q.shown, count: q.count, weather: wk } : null;
       let g = this.groups.get(id);
       if (!q) {
         g?.removeFromParent();
@@ -88,6 +93,12 @@ export class QuiverLook {
       g.position.set(p.x, p.y, p.z);
       g.rotation.set(p.rx, 0, p.rz);
       if (g.parent !== socket) socket.add(g);
+      // GFX-61: the wearer's weather on the leather and the fletchings (a fresh group is dry: tint it when weather is on)
+      if (g.userData.weatherKey !== wk) {
+        g.userData.weatherKey = wk;
+        const wl = carriedLook(w, 'quiver');
+        applyCondition(g, { metal: [1, 1, 1], rust: 0, rough: 0, grime: 0, fade: 0, glow: 0, glowI: 0, ...(wl ?? {}) });
+      }
     }
     for (const id of [...this.groups.keys()]) {
       if (seen.has(id)) continue;

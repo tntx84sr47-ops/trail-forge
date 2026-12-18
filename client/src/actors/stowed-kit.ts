@@ -5,6 +5,7 @@
  * further out when a pack is worn). The meshes are the game's own shaped tools (tool-meshes.ts) with the member's own
  * grade / wear look (GFX-15), so a stowed axe is the same axe as in the hand. Our groups are re-attached when a gear
  * rebuild clears a socket (checked every 30th call), and re-meshed only when the kit or its look changes.
+ * GFX-61: the hung tools take the wearer's weather (carried-weather.ts), re-tinted in place when it steps.
  * Off with ?stowkit=0. QA readout: window.__tfStowKit.
  */
 import * as THREE from 'three';
@@ -14,6 +15,7 @@ import { applyCondition } from './held-look.ts';
 import { lookKey, toolLook } from './held-look-model.ts';
 import { memberToolCondition, memberView } from '../net/remote-held-model.ts';
 import { stowedKit, stowKey, type StowPlace } from './stowed-kit-model.ts';
+import { carriedKey, carriedLook, carriedWeather } from './carried-weather.ts';
 
 export function stowKitOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
   return new URLSearchParams(search).get('stowkit') !== '0';
@@ -38,6 +40,9 @@ type Visible = { id: string; sleeping?: boolean };
 export class StowedKit {
   private readonly on = stowKitOn();
   readonly members: Record<string, StowRec> = {};
+  /** GFX-61 (e2e): per member and place, the applied look key (wear | weather) and the first mesh colour after it. */
+  readonly looks: Record<string, Partial<Record<StowPlace, { key: string; color: number }>>> = {};
+  private readonly wsigs = new Map<string, string>();
   private readonly sigs = new Map<string, string>();
   private readonly groups = new Map<string, Map<StowPlace, THREE.Group>>();
   private tick = 0;
@@ -64,24 +69,33 @@ export class StowedKit {
       });
       const pack = !!(m?.equipment as Record<string, unknown> | undefined)?.bag;
       const sig = `${root.uuid}|${pack ? 1 : 0}|${stowKey(kit, looks)}`;
-      if (this.sigs.get(id) === sig && !periodic) continue;
+      const w = carriedWeather(state, id);
+      const wsig = kit.map((k) => carriedKey(w, k.place)).join(',');
+      if (this.sigs.get(id) === sig && this.wsigs.get(id) === wsig && !periodic) continue;
       const changed = this.sigs.get(id) !== sig;
       this.sigs.set(id, sig);
-      this.apply(id, root, kit, m, pack, changed);
+      this.wsigs.set(id, wsig);
+      this.apply(id, root, kit, m, pack, changed, w);
     }
     for (const id of [...this.groups.keys()]) {
       if (seen.has(id)) continue;
       for (const g of this.groups.get(id)!.values()) g.removeFromParent();
       this.groups.delete(id);
       this.sigs.delete(id);
+      this.wsigs.delete(id);
       delete this.members[id];
+      delete this.looks[id];
     }
   }
 
-  private apply(id: string, root: THREE.Object3D, kit: ReturnType<typeof stowedKit>, m: ReturnType<typeof memberView>, pack: boolean, changed: boolean): void {
+  private apply(
+    id: string, root: THREE.Object3D, kit: ReturnType<typeof stowedKit>, m: ReturnType<typeof memberView>, pack: boolean, changed: boolean,
+    w: ReturnType<typeof carriedWeather>,
+  ): void {
     const mine = this.groups.get(id) ?? new Map<StowPlace, THREE.Group>();
     this.groups.set(id, mine);
     const rec: StowRec = {};
+    const looks: (typeof this.looks)[string] = {};
     const want = new Map(kit.map((k) => [k.place, k.tool]));
     for (const [place, g] of mine)
       if (!want.has(place)) {
@@ -105,8 +119,6 @@ export class StowedKit {
           if (mm.isMesh) mm.castShadow = false;
           o.raycast = () => {};
         });
-        const cond = memberToolCondition(m, tool);
-        if (cond) applyCondition(mesh, toolLook(cond.grade, cond.cond));
         mesh.rotation.set(pose.rx, pose.ry, pose.rz);
         g.add(mesh);
         g.updateMatrixWorld(true);
@@ -115,11 +127,35 @@ export class StowedKit {
         mesh.position.set(-c.x, pose.fit === 'top' ? -box.max.y : -c.y, -c.z); // group origin = the fit point
         mine.set(place, g);
       }
+      // GFX-15 wear look with the wearer's GFX-61 weather on top; re-tinted in place (heldBase keeps the original colours)
+      const cond = memberToolCondition(m, tool);
+      const key = `${cond ? lookKey(tool, cond.grade, cond.cond) : ''}|${carriedKey(w, place)}`;
+      const mesh = g.children[0];
+      if (mesh && g.userData.lookKey !== key) {
+        g.userData.lookKey = key;
+        const wl = carriedLook(w, place);
+        if (cond || wl) applyCondition(mesh, { ...(cond ? toolLook(cond.grade, cond.cond) : PLAIN_LOOK), ...(wl ?? {}) });
+      }
+      looks[place] = { key: g.userData.lookKey as string, color: firstColor(g) };
       g.position.set(pose.x, pose.y, place === 'back' && pack ? PACK_BACK_Z : pose.z);
       g.scale.setScalar(pose.s);
       if (g.parent !== socket) socket.add(g); // a gear rebuild may have cleared the socket: hang it back
       rec[place] = tool;
     }
     this.members[id] = rec;
+    this.looks[id] = looks;
   }
+}
+
+/** A plain, unworn look (a tool with no instance condition) for the weather tint alone. */
+const PLAIN_LOOK = { metal: [1, 1, 1] as [number, number, number], rust: 0, rough: 0, grime: 0, fade: 0, glow: 0, glowI: 0 };
+
+/** e2e: the first mesh colour under a group (−1 when none). */
+function firstColor(g: THREE.Object3D): number {
+  let c = -1;
+  g.traverse((o) => {
+    const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+    if (c < 0 && (o as THREE.Mesh).isMesh && mat?.color) c = mat.color.getHex();
+  });
+  return c;
 }

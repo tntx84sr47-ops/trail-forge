@@ -692,3 +692,4 @@
 | 2026-12-18 | LIVEOPS | gfx: rain bouncing on roofs + drip lines (GFX-ROOFRAIN) | (own) shader-timed instanced crowns; Unreal/Unity rain-splash decal technique (READ) | — | 0 | READ | no library; GPU particle libs (three.quarks, three-nebula) REJECT: a second particle system for a stateless effect |
 | 2026-12-18 | ITEMS | gfx: other members' breath in the cold (GFX-60) | (own) GFX-50 folk-breath model reused for remote rigs | — | 0 | READ | no library needed: same particle pool and budget |
 | 2026-12-18 | LIVEOPS | gfx: trees drip in and after rain (GFX-CANOPYDRIP) | (own) over the GFX-EAVEDRIPS drip mesh; canopy interception / throughfall literature (hydrology, READ) | — | 0 | READ | no library; rate after rain follows leaf storage draining slower than roofs |
+| 2026-12-18 | ITEMS | gfx: carried kit in the weather (GFX-61) | (own) GearWeather reused for stowed tools / quiver / back load | — | 0 | READ | no library needed |
