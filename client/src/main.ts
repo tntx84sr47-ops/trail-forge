@@ -194,6 +194,7 @@ import { createRiverMirror } from './render/rivermirror'; // ==== LIVEOPS ==== G
 import { createCaustics } from './render/caustics'; // ==== LIVEOPS ==== GFX-CAUSTICS
 import { createWetShore } from './render/wetshore'; // ==== LIVEOPS ==== GFX-WETSHORE
 import { createWetBanks } from './render/wetbanks'; // ==== LIVEOPS ==== GFX-WETBANKS
+import { createRainSoak } from './render/rainsoak'; // ==== LIVEOPS ==== GFX-RAINSOAK
 import { createZodiacal } from './render/zodiacal'; // ==== LIVEOPS ==== GFX-ZODIACAL
 import { Mangroves } from './render/mangroves.ts'; // ==== LIVEOPS ==== GFX-MANGROVES
 import { Windmill } from './render/windmill.ts'; // ==== LIVEOPS ==== GFX-WINDMILL
@@ -612,6 +613,7 @@ const riverMirror = createRiverMirror(); // ==== LIVEOPS ==== GFX-RIVERMIRROR: t
 const caustics = createCaustics(); // ==== LIVEOPS ==== GFX-CAUSTICS: sunlight nets on the shallow lake and river beds (a layer of the one lake overlay, 0 draws)
 const wetShore = createWetShore(); // ==== LIVEOPS ==== GFX-WETSHORE: damp sand, swash sheets and drying at the lake's edge (1 draw)
 const wetBanks = createWetBanks(); // ==== LIVEOPS ==== GFX-WETBANKS: damp, lapped river banks along the v2 rivers and brooks (1 draw)
+const rainSoak = createRainSoak(); // ==== LIVEOPS ==== GFX-RAINSOAK: houses, fences, rocks and trees darken and gloss in rain (material values only, 0 draws)
 const zodiacal = createZodiacal(scene); // ==== LIVEOPS ==== GFX-ZODIACAL: the zodiacal light on dark moonless nights (1 draw while shown)
 const peakClouds = new PeakClouds(scene, location.search); // ==== LIVEOPS ==== GFX-PEAK-CLOUDS: cap/banner clouds on the mountain tops (1 instanced draw, none without high land); ?peakclouds=0 off
 const lighthouse = new Lighthouse(scene, location.search); // ==== LIVEOPS ==== GFX-LIGHTHOUSE: Warm Coast lighthouse + rotating beams at night/in bad weather (Florida only); ?lighthouse=0 off
@@ -2216,6 +2218,7 @@ function frame(now: number) {
     caustics.update(game.state, scene); // ==== LIVEOPS ==== GFX-CAUSTICS
     wetShore.update(game.state, scene); // ==== LIVEOPS ==== GFX-WETSHORE
     wetBanks.update(game.state, scene); // ==== LIVEOPS ==== GFX-WETBANKS
+    rainSoak.update(game.state, scene); // ==== LIVEOPS ==== GFX-RAINSOAK
     starfinder.update(game.state, camRig.camera, renderer.domElement, game.heightAt); // ==== LIVEOPS ==== GFX-STARFINDER
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
