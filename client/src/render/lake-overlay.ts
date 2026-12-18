@@ -89,7 +89,7 @@ function createLakeOverlay(): LakeOverlay {
     uTravel: { value: 0 }, uThr: { value: 1 }, uShare: { value: 0 }, uTilt: { value: SM.tiltBase }, uFogD: { value: 0 },
     uDepth: { value: null }, uRect: { value: new THREE.Vector4() }, uFmTexM: { value: new THREE.Matrix4() },
     sunDir: { value: new THREE.Vector3(0, 1, 0) }, sunColor: { value: new THREE.Color(1, 1, 1) }, bottomColor: { value: new THREE.Color(0.8, 0.85, 0.9) },
-    uOnShore: { value: 0 }, uOnFigure: { value: 0 }, uOnWind: { value: 0 },
+    uOnCaust: { value: 0 }, uOnShore: { value: 0 }, uOnFigure: { value: 0 }, uOnWind: { value: 0 },
   };
   const onU = Object.fromEntries(LAYER_ORDER.map((k) => [k, shared[LAYER_ON[k]]!])) as Record<LayerKey, THREE.IUniform>;
   let mat: THREE.ShaderMaterial | null = null;
@@ -108,7 +108,7 @@ ${BAKE_DECODE_GLSL}
 uniform sampler2D uDepth;
 uniform vec4 uRect;
 uniform vec2 uDir;
-uniform float uTime, uDay, uTravel, uThr, uShare, uTilt, uFogD, uOnShore, uOnFigure, uOnWind;
+uniform float uTime, uDay, uTravel, uThr, uShare, uTilt, uFogD, uOnCaust, uOnShore, uOnFigure, uOnWind;
 uniform vec3 sunDir, sunColor, bottomColor;
 varying vec3 vW;
 varying vec4 vUv;

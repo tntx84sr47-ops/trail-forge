@@ -14,6 +14,8 @@ import { CATSPAWS_GLSL } from './catspaws-model';
 import { lightScale } from './shoremirror-model';
 import { BAKE_DECODE_GLSL, createBakeTarget } from './bake-target';
 import { RIVERMIRROR_GLSL, RM, rivermirrorOff, wantBake } from './rivermirror-model';
+import { CA, CAUSTICS_GLSL, causticsOff, steep, sunK } from './caustics-model'; // GFX-CAUSTICS: the sun's net on the river bed
+import { lakeOverlay } from './lake-overlay';
 
 const VERT = /* glsl */ `
 attribute float aEdge;
@@ -46,6 +48,9 @@ float rmH(vec2 q){
   return uBox.w - (uNF.x + texture2D(uBakeD, uv).r*(uNF.y - uNF.x)) - gY;
 }
 ${RIVERMIRROR_GLSL}
+${CAUSTICS_GLSL}
+uniform float uCaK, uCaS, uCaPx;
+uniform vec2 uCaO, uCaDir;
 void main(){
   float ae = abs(vEdge);
   if (ae > ${RM.foamEdge.toFixed(2)} + .1) discard;
@@ -67,13 +72,14 @@ void main(){
   vec2 g = vec2(cwNoise(a) - .5, cwNoise(a*1.7 + 4.3) - .5)*2.*tl;
   vec3 n = normalize(vec3(-g.x, 1., -g.y));
   vec3 r = reflect(-v, n);
-  if (r.y < .002) discard;
+  r.y = max(r.y, .002);
   float hl = length(r.xz);
   vec2 tr = rmTrace(vW.xz, r.xz/max(hl, 1e-4), r.y/max(hl, 1e-4), ${RM.edge.toFixed(4)} + tl);
   #if RM_DBG == 2
   gl_FragColor = vec4(tr.y, inside, clamp(rmH(vW.xz + r.xz/max(hl, 1e-4)*3.)*.2 + .5, 0., 1.), 1.); return;
   #endif
-  if (tr.y <= 0.) discard;
+  vec4 o = vec4(0.);
+  if (tr.y > 0.) {
   vec2 hq = vW.xz + r.xz/max(hl, 1e-4)*tr.x;
   vec3 col = bakeDecode(texture2D(uBakeC, rmUV(hq)).rgb)*uLight;
   // the river shader mirrors its flat sky with .04 + .6(1 - v.y)^4 (rivers-mesh.ts): the bank takes that sky's place
@@ -82,10 +88,27 @@ void main(){
   float al = tr.y*clamp(F + ${RM.fresAdd.toFixed(3)}, 0., 1.)*${RM.gain.toFixed(3)}*inside;
   al *= (1. - smoothstep(${RM.foamEdge.toFixed(2)}, ${RM.foamEdge.toFixed(2)} + .1, ae))*(1. - smoothstep(${RM.farLo.toFixed(1)}, ${RM.farHi.toFixed(1)}, path));
   al *= exp(-uFogD*uFogD*path*path);
-  if (al < .003) discard;
-  gl_FragColor = vec4(col, 1.);
-  #include <colorspace_fragment>
-  gl_FragColor = vec4(gl_FragColor.rgb*al, al);
+  o = vec4(linearToOutputTexel(vec4(col, 1.)).rgb*al, al);
+  }
+  // GFX-CAUSTICS: the sun's net on the bed (depth from the bake: the river itself is not in it), under the reflection
+  if (uCaK > .002 && dist < ${CA.farHi.toFixed(1)}) {
+    float d0 = -rmH(vW.xz);
+    if (d0 > ${CA.dLo.toFixed(3)} && d0 < ${CA.dHi.toFixed(3)}) {
+      vec3 rd = refract(-v, n, ${(1 / CA.n).toFixed(4)});
+      vec2 bed = vW.xz + rd.xz/max(-rd.y, .25)*d0;
+      float D = clamp(-rmH(bed), 0., ${CA.dHi.toFixed(3)});
+      // the ripples run with the wind (a per-pixel flow direction would jitter the far phases into noise)
+      float I = caI(bed - uCaO, uTime, D, uCaS, uCaDir, dist*uCaPx/max(v.y, .2));
+      float aw = mix(.55, .9, centre); // the river's own opacity (rivers-mesh.ts)
+      float k = uCaK*(1. - aw)*exp(-${CA.absorb.toFixed(3)}*D*(2. + 1./max(v.y, .2)))*inside
+        *smoothstep(${CA.dLo.toFixed(3)}, ${CA.dIn.toFixed(3)}, D)*(1. - smoothstep(${CA.dOut.toFixed(3)}, ${CA.dHi.toFixed(3)}, D))
+        *(1. - smoothstep(${CA.farLo.toFixed(1)}, ${CA.farHi.toFixed(1)}, dist));
+      vec4 cs = vec4(vec3(.96, 1., .9)*${CA.gain.toFixed(3)}*max(I - 1., 0.)*k, ${CA.dark.toFixed(3)}*max(1. - I, 0.)*k);
+      o = o + cs*(1. - o.a);
+    }
+  }
+  if (o.a < .003 && max(o.r, max(o.g, o.b)) < .003) discard;
+  gl_FragColor = o;
 }`;
 
 type Stats = { off: boolean; on: boolean; river: boolean; distToRiver: number; baked: boolean; bakes: number; bakeMs: number; warmMs: number; light: number; draws: number };
@@ -105,7 +128,11 @@ export function createRiverMirror(): RiverMirror {
   const U: Record<string, THREE.IUniform> = {
     uTime: fx.time, uBakeC: { value: bt.rt.texture }, uBakeD: { value: bt.rt.depthTexture }, uBox: { value: bt.box }, uNF: { value: bt.nf },
     uLight: { value: 1 }, uFogD: { value: 0 }, uStr: { value: 0 }, uRainK: { value: 0 },
+    uCaK: { value: 0 }, uCaS: { value: CA.sLo }, uCaPx: { value: 0.002 }, uCaO: { value: new THREE.Vector2() }, uCaDir: windU.dir,
   };
+  const caOff = typeof location !== 'undefined' && causticsOff(location.search);
+  const sd = new THREE.Vector3();
+  const buf = new THREE.Vector2();
   mat = new THREE.ShaderMaterial({ uniforms: U, vertexShader: VERT, fragmentShader: FRAG, transparent: true, depthWrite: false, fog: false, side: THREE.DoubleSide });
   mat.defines = { RM_DBG: 0 };
   mat.blending = THREE.CustomBlending;
@@ -130,6 +157,11 @@ export function createRiverMirror(): RiverMirror {
     mesh.renderOrder = rv.renderOrder + 0.02;
     mesh.raycast = () => {};
     mesh.visible = false;
+    mesh.onBeforeRender = (renderer, _scene, camera) => { // GFX-CAUSTICS: one pixel's angle, this frame
+      const cam = camera as THREE.PerspectiveCamera;
+      renderer.getDrawingBufferSize(buf);
+      U.uCaPx!.value = cam.isPerspectiveCamera ? (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov) / 2)) / Math.max(buf.y, 1) : 0.002;
+    };
     rv.parent!.add(mesh);
     river = rv;
     stats.baked = false;
@@ -186,6 +218,10 @@ export function createRiverMirror(): RiverMirror {
       U.uLight!.value = lightScale(fx.day.value, bakeDay);
       U.uStr!.value = windU.str.value;
       U.uRainK!.value = fx.rain.value;
+      sd.copy(lakeOverlay().shared.sunDir!.value as THREE.Vector3).normalize(); // the sky's sun (by reference from the lake)
+      U.uCaK!.value = caOff ? 0 : sunK(sd.y, fx.day.value, st.weather ?? 'clear');
+      U.uCaS!.value = steep(windU.str.value);
+      (U.uCaO!.value as THREE.Vector2).set(Math.round(pp.x / CA.originM) * CA.originM, Math.round(pp.z / CA.originM) * CA.originM); // float precision
       const on = allowed && stats.baked && stats.distToRiver < RM.half;
       mesh!.visible = on;
       stats.on = on;

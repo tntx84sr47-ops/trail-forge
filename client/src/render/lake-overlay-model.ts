@@ -4,11 +4,12 @@
  * GPU blending each over the frame with One / OneMinusSrcAlpha. The new way: the shader composes the layers itself with
  * the same «over», then the GPU blends the sum once. «Over» is associative, so both give the same pixel.
  */
-export type LayerKey = 'shore' | 'figure' | 'wind';
-/** Composition order, bottom to top: as the three draws' render orders were (+0.02, +0.03, +0.05). */
-export const LAYER_ORDER: readonly LayerKey[] = ['shore', 'figure', 'wind'];
+export type LayerKey = 'caust' | 'shore' | 'figure' | 'wind';
+/** Composition order, bottom to top: the light on the bed seen through the water (GFX-CAUSTICS) under the surface's
+ * reflections; then as the three old draws' render orders were (+0.02, +0.03, +0.05). */
+export const LAYER_ORDER: readonly LayerKey[] = ['caust', 'shore', 'figure', 'wind'];
 /** The uniform switching each layer on. */
-export const LAYER_ON: Readonly<Record<LayerKey, string>> = { shore: 'uOnShore', figure: 'uOnFigure', wind: 'uOnWind' };
+export const LAYER_ON: Readonly<Record<LayerKey, string>> = { caust: 'uOnCaust', shore: 'uOnShore', figure: 'uOnFigure', wind: 'uOnWind' };
 
 export type RGBA = readonly [number, number, number, number];
 

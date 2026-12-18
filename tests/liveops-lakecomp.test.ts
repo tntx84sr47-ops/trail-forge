@@ -8,8 +8,8 @@ const close = (a: RGBA, b: RGBA) => a.forEach((v, i) => expect(v).toBeCloseTo(b[
 const pm = (r: number, g: number, b: number, a: number): RGBA => [r * a, g * a, b * a, a];
 
 describe('LIVEOPS GFX-LAKECOMP', () => {
-  it('L1 the order is the old draw order: banks, then figures, then wind', () => {
-    expect(LAYER_ORDER).toEqual(['shore', 'figure', 'wind']);
+  it('L1 the order is the old draw order: banks, then figures, then wind (the bed light of GFX-CAUSTICS under them)', () => {
+    expect(LAYER_ORDER).toEqual(['caust', 'shore', 'figure', 'wind']);
     expect(Object.keys(LAYER_ON).sort()).toEqual([...LAYER_ORDER].sort());
   });
 

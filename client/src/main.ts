@@ -191,6 +191,7 @@ import { createCatspaws } from './render/catspaws'; // ==== LIVEOPS ==== GFX-CAT
 import { createShoreMirror } from './render/shoremirror'; // ==== LIVEOPS ==== GFX-SHOREMIRROR
 import { createFigureMirror } from './render/figuremirror'; // ==== LIVEOPS ==== GFX-FIGUREMIRROR
 import { createRiverMirror } from './render/rivermirror'; // ==== LIVEOPS ==== GFX-RIVERMIRROR
+import { createCaustics } from './render/caustics'; // ==== LIVEOPS ==== GFX-CAUSTICS
 import { createZodiacal } from './render/zodiacal'; // ==== LIVEOPS ==== GFX-ZODIACAL
 import { Mangroves } from './render/mangroves.ts'; // ==== LIVEOPS ==== GFX-MANGROVES
 import { Windmill } from './render/windmill.ts'; // ==== LIVEOPS ==== GFX-WINDMILL
@@ -606,6 +607,7 @@ const catspaws = createCatspaws(); // ==== LIVEOPS ==== GFX-CATSPAWS: wind on th
 const shoreMirror = createShoreMirror(catspaws); // ==== LIVEOPS ==== GFX-SHOREMIRROR: the banks mirrored in the lake (1 overlay draw + a top-down bake near the lake at most every 90 s)
 const figureMirror = createFigureMirror(catspaws); // ==== LIVEOPS ==== GFX-FIGUREMIRROR: people, animals and boats near the water mirrored in the lake (1 draw + a figures-only mirrored pass while near)
 const riverMirror = createRiverMirror(); // ==== LIVEOPS ==== GFX-RIVERMIRROR: the rivers mirror their banks, trees and bridges (1 overlay draw + a bake round the player near a river)
+const caustics = createCaustics(); // ==== LIVEOPS ==== GFX-CAUSTICS: sunlight nets on the shallow lake and river beds (a layer of the one lake overlay, 0 draws)
 const zodiacal = createZodiacal(scene); // ==== LIVEOPS ==== GFX-ZODIACAL: the zodiacal light on dark moonless nights (1 draw while shown)
 const peakClouds = new PeakClouds(scene, location.search); // ==== LIVEOPS ==== GFX-PEAK-CLOUDS: cap/banner clouds on the mountain tops (1 instanced draw, none without high land); ?peakclouds=0 off
 const lighthouse = new Lighthouse(scene, location.search); // ==== LIVEOPS ==== GFX-LIGHTHOUSE: Warm Coast lighthouse + rotating beams at night/in bad weather (Florida only); ?lighthouse=0 off
@@ -2207,6 +2209,7 @@ function frame(now: number) {
     shoreMirror.update(game.state, scene, renderer); // ==== LIVEOPS ==== GFX-SHOREMIRROR
     figureMirror.update(game.state, scene, camRig.camera); // ==== LIVEOPS ==== GFX-FIGUREMIRROR
     riverMirror.update(game.state, scene, renderer); // ==== LIVEOPS ==== GFX-RIVERMIRROR
+    caustics.update(game.state, scene); // ==== LIVEOPS ==== GFX-CAUSTICS
     starfinder.update(game.state, camRig.camera, renderer.domElement, game.heightAt); // ==== LIVEOPS ==== GFX-STARFINDER
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
