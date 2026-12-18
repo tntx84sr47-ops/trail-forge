@@ -30,7 +30,7 @@ describe('GFX-62 snow settles on what you haul', () => {
 
   it('the hero load and other members\' packs lay snow and wet from their own weather', () => {
     const cl = src('actors/carry-load.ts');
-    expect(cl).toContain('this.snowed = snowLoad(this.mesh.geometry, look?.snow ?? 0)');
+    expect(cl).toContain('this.snowed = snowLoad(this.mesh.geometry, loadSnow(w))');
     expect(cl).toContain('geo.userData.baseColor');
     const rp = src('actors/remote-packs.ts');
     expect(rp).toContain('memberWeathers.get(id)?.w');

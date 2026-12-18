@@ -695,3 +695,4 @@
 | 2026-12-18 | ITEMS | gfx: carried kit in the weather (GFX-61) | (own) GearWeather reused for stowed tools / quiver / back load | — | 0 | READ | no library needed |
 | 2026-12-18 | LIVEOPS | gfx: steam rising after rain in sunshine (GFX-RAINSTEAM) | (own) soft instanced sprites; three.js examples webgl_points_sprites / SPE (READ) | MIT | 0 | READ | ShaderParticleEngine and three.quarks REJECT (a second particle system for a stateless effect); shader-timed sprites, 1 draw |
 | 2026-12-18 | ITEMS | gfx: snow on loads by face normal (GFX-62) | (own) vertex-colour pass; three.js snow-shader examples (normal·up mask) read | MIT | 0 | READ | a shader hook would need onBeforeCompile on a shared material; a vertex pass on 1–4 small meshes is cheaper and simpler |
+| 2026-12-18 | ITEMS | gfx: horse load in the weather (GFX-63) | (own) GearWeather + GFX-62 vertex snow reused | — | 0 | READ | no library needed |

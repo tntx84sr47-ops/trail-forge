@@ -27,6 +27,14 @@ let last = NaN;
 let acc = 0;
 const live = new Map<string, Held>();
 
+/** GFX-63: the last state the drop step saw (read-only), so draw code without a state (horse loads) can read the air. */
+export const worldAir: { state: GameState | null } = { state: null };
+
+/** GFX-63: the air at height y from the last seen state, or null before the first frame / with ?gearweather=0. */
+export function airAt(y: number): DropAir | null {
+  return ON && worldAir.state ? air(worldAir.state, y) : null;
+}
+
 function air(state: GameState, y: number): DropAir {
   const u = snowUniform.value;
   const weather = String(state.weather ?? 'clear');
@@ -39,6 +47,7 @@ function air(state: GameState, y: number): DropAir {
  */
 export function stepDropWeather(views: ReadonlyMap<string, THREE.Group>, list: readonly GroundDrop[], state: GameState, time: number): void {
   if (!ON) return;
+  worldAir.state = state;
   const dt = Number.isFinite(last) ? Math.max(0, Math.min(1, time - last)) : 0;
   last = time;
   acc += dt;
