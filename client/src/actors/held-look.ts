@@ -7,7 +7,8 @@
  */
 import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
-import { DUST, heldCondition, lookKey, MUD, RUST, SNOW, tintHex, toolLook, type ToolLook } from './held-look-model.ts';
+import { DUST, heldCondition, lookKey, MUD, RIME, RUST, SNOW, tintHex, toolLook, type ToolLook } from './held-look-model.ts';
+import { heroWeather } from './gear-weather-model.ts';
 
 type Base = { color: number; rough: number; metal: number; metalPart: boolean };
 
@@ -33,11 +34,13 @@ export class HeldLook {
     this.held = held;
     const c = heldCondition(state, tool);
     if (!c) return;
-    const key = lookKey(tool, c.grade, c.cond);
+    // GFX-53: the hero's weather on the tool in the hand (wet / snow / rime); part of the key, so it re-tints on a change
+    const w = heroWeather.w;
+    const key = lookKey(tool, c.grade, c.cond) + (w ? '|' + w.key('tool') : '');
     if (held.userData.heldLookKey === key) return;
     held.userData.heldLookKey = key;
     this.key = key;
-    this.metal = applyCondition(held, toolLook(c.grade, c.cond));
+    this.metal = applyCondition(held, w ? { ...toolLook(c.grade, c.cond), ...w.look('tool'), mud: 0 } : toolLook(c.grade, c.cond));
   }
 
   /** World centre of the held tool's bounds (e2e close-ups), or null. */
@@ -79,6 +82,11 @@ export function applyCondition(obj: THREE.Object3D, look: ToolLook): number {
       if (look.snow) {
         mat.color.setHex(tintHex(mat.color.getHex(), [1, 1, 1], SNOW, look.snow * 0.55)); // GFX-51 snow on the buckles / rims
         mat.roughness = Math.max(mat.roughness, 0.6 * look.snow);
+      }
+      if (look.rime) {
+        mat.color.setHex(tintHex(mat.color.getHex(), [1, 1, 1], RIME, look.rime * 0.8)); // GFX-53 hoar frost on cold metal
+        mat.roughness = Math.max(mat.roughness, 0.45 + 0.45 * look.rime);
+        mat.metalness *= 1 - 0.5 * look.rime;
       }
       if (firstMetal < 0) firstMetal = mat.color.getHex();
     } else {
