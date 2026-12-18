@@ -7,6 +7,7 @@ import { dropGrade } from './loot-glow-model.ts'; // ==== ITEMS ==== GFX-4
 import { dropLook } from './drop-look.ts'; // ==== ITEMS ==== GFX-19 things on the ground look like what they are
 import { addContactShadow, fadePlainRing, floatLook, releasePile, tipOver } from './drop-settle.ts'; // ==== ITEMS ==== GFX-20 items settle naturally; GFX-57 float
 import { stepDropWeather } from './drop-weather.ts'; // ==== ITEMS ==== GFX-54 items on the ground in the weather
+import { stepDropSplash } from './drop-splash.ts'; // ==== ITEMS ==== GFX-58 things land with a splash or a puff
 
 const GEO = {
   log: new THREE.CylinderGeometry(0.13, 0.13, 0.75, 8).rotateZ(Math.PI / 2),
@@ -102,6 +103,7 @@ export class DropRender {
       if (still) tipOver(v, k < 1 ? null : d.t - 0.5); // GFX-20: lands tilted, tips over onto its side
     }
     stepDropWeather(this.views, list, state, time); // ==== ITEMS ==== GFX-54
+    stepDropSplash(list, state, time); // ==== ITEMS ==== GFX-58
     for (const [id, v] of this.views)
       if (!live.has(id)) {
         unmarkPile(v); // ==== COMBAT ==== S-03cb5b1

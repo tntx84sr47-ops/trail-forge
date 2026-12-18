@@ -28,6 +28,8 @@ export type PhysDrop = GroundDrop & {
   float?: boolean;
   /** GFX-57: lying on the bottom under water. */
   sunk?: boolean;
+  /** GFX-58: the water surface over a floating or sunk drop (for its splash, ripples and bubbles). */
+  wy?: number;
 };
 
 export const DROP_PHYS = {
@@ -114,13 +116,19 @@ function place(d: PhysDrop, heightAt: HeightAt, ctx?: HeightContext): void {
   if (w && floats(d.item)) {
     d.y = Math.max(ground, w.surface - BUOY.sink);
     d.float = true;
+    d.wy = w.surface;
     delete d.sunk;
     return;
   }
   d.y = ground;
   delete d.float;
-  if (w) d.sunk = true;
-  else delete d.sunk;
+  if (w) {
+    d.sunk = true;
+    d.wy = w.surface;
+  } else {
+    delete d.sunk;
+    delete d.wy;
+  }
 }
 
 /** GFX-57: a floating pile drifts with the river (a lake holds it still) and grounds where the water gets shallow. */
