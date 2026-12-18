@@ -71,6 +71,9 @@ export class MemberWeather {
   }
 }
 
+/** GFX-59/61: every visible member's weather by id (RemoteHeld steps them; the carried kit reads them). */
+export const memberWeathers = new Map<string, MemberWeather>();
+
 /** The member's own player fields for the weather (position, wading, swimming, riding), or null. */
 export function memberBody(state: GameState, id: string): { x: number; y: number; z: number; inWater: boolean; swimming: boolean; mounted: boolean } | null {
   const m = memberView(state, id) as { player?: { position?: { x: number; y: number; z: number }; inWater?: boolean; swimming?: boolean; mounted?: boolean } } | null;

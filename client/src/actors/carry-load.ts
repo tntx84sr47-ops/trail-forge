@@ -2,6 +2,8 @@
  * GFX-9 (ITEMS/GFX): the load on the back (carry-load-model.ts). ONE merged mesh with vertex colours, rebuilt only when the
  * bundle changes, child of the hero's `gear-bag` socket (torso space, so it leans and turns with the body). No shadow
  * casting (budget). Off with ?load=0.
+ * GFX-61: the hero's outfit weather (GFX-48) on the load: wet in rain (darker, glossier), dry by a fire. Snow and rime
+ * barely show on it: its colours are vertex colours under a white material, so a whiter material cannot lighten them.
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -9,6 +11,9 @@ import { geometry } from '../world/store-goods.ts';
 import { loadKey, loadLayout, type LoadPiece } from './carry-load-model.ts';
 import { packKey, packLayout } from './trade-pack-model.ts';
 import type { GoodsShape } from '../world/store-goods-model.ts';
+import { applyCondition } from './held-look.ts';
+import { heroWeather } from './gear-weather-model.ts';
+import { carriedKey, carriedLook } from './carried-weather.ts';
 
 type Row = { id: string; qty: number; g?: number; dur?: number; uid?: string };
 
@@ -49,11 +54,24 @@ export class CarryLoad {
     // The gear system clears the bag socket when the worn bag changes: put the bundle back.
     if (this.host && this.mesh.parent !== this.host) this.host.add(this.mesh);
     this.mesh.visible = this.forced ?? true;
+    this.weather();
     const key = pack ? packKey(pack, bagWorn) : loadKey(inv, bagWorn);
     if (key === this.key) return;
     this.key = key;
     this.pack = pack ?? null;
     this.rebuild(pack ? packLayout(pack, bagWorn) : loadLayout(inv, bagWorn));
+  }
+
+  /** GFX-61 (e2e): the applied weather key of the load ('' = dry / off). */
+  weatherKey = '';
+
+  /** GFX-61: re-tint the one material when the hero's outfit weather steps (no rebuild). */
+  private weather(): void {
+    const w = heroWeather.w;
+    const k = carriedKey(w, 'back');
+    if (k === this.weatherKey && this.mesh.userData.heldBase) return;
+    this.weatherKey = k;
+    applyCondition(this.mesh, { metal: [1, 1, 1], rust: 0, rough: 0, grime: 0, fade: 0, glow: 0, glowI: 0, ...(carriedLook(w, 'back') ?? {}) });
   }
 
   private rebuild(pieces: ReturnType<typeof loadLayout>): void {

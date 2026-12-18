@@ -15,7 +15,7 @@ import { shapedToolMesh } from '../actors/tool-meshes.ts';
 import { applyCondition } from '../actors/held-look.ts';
 import { lookKey, toolLook } from '../actors/held-look-model.ts';
 import { gearKey, gearLook } from '../actors/gear-wear-model.ts';
-import { MemberWeather, memberBody, memberGear, memberTool, memberToolCondition, memberView } from './remote-held-model.ts';
+import { MemberWeather, memberBody, memberWeathers, memberGear, memberTool, memberToolCondition, memberView } from './remote-held-model.ts';
 import { gearWeatherOn, spotWeatherInput } from '../actors/gear-wear.ts';
 import { steamRate, underCover } from '../actors/gear-weather-model.ts';
 import { kickFx } from '../combat/kick-fx';
@@ -48,7 +48,7 @@ export class RemoteHeld {
   private scene: THREE.Object3D | null = null;
   private weatherOn = gearWeatherOn();
   /** GFX-59: per member gear weather (e2e: window.__tfRemoteHeld.weathers). */
-  readonly weathers = new Map<string, MemberWeather>();
+  readonly weathers = memberWeathers;
   private steam = new Map<string, number>();
   /** GFX-60: each member's rig root, re-found when detached or every 30th call (rigs swap when the model loads). */
   private roots = new Map<string, THREE.Object3D>();
