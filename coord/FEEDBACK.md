@@ -2726,3 +2726,23 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 2. **For small stages, run the full vitest alone, then e2e.** This time vitest went green without load. Last time items-i10 timed out only because the e2e batch ran in parallel. Running them sequentially costs ~10 min but avoids a false red.
 
 **Owner check:** build a roof over the campfire in a storm and stand under it: the coat stays dry. Step out, and it soaks in half a minute.
+
+## 2026-12-18 (17) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-WETSHORE
+**Done (#2105):** a wet strip of sand and mud along the lake's real shoreline, in one draw.
+- A swash runs up as a glossy sheet with a foam front and slides back; the sand dries in about 6 s.
+- The swash is bigger on the downwind shore; in rain the whole band is darker.
+- Reused: `croc-shore` bankR (the shoreline that WORLD already computes for crocodiles) and the lake's sky uniforms through `lakeOverlay().shared`. A shared, proven shoreline function saved the hardest part.
+
+**Lessons:**
+- **A view from above hides a band 1–2 m wide.** It became visible only in a view along the beach at eye height (`ALONG` in the shot script). For thin effects, frame the shot at the player's height first.
+- **A still shows motion effects badly.** The swash reads as a darker, glossier strip. A short frame strip (3–4 frames, 1 s apart) as a GIF in docs/shots would show it to the owner. I suggest Grok/LEAD add a `shots:gif` helper to the e2e tools.
+
+**Faster to the goal:**
+1. **Shared water-edge data.** WORLD has the lake bank (bankR), and the rivers have pts + surface. A single `waterEdges(world)` helper (lake, rivers, tarns, puddles), with the outward normal and the height above water, would let every edge effect (foam, wetness, reeds, footprints in water) use one source. I suggest WORLD own it.
+2. **Owner check by GIF:** motion effects (swash, caustics, cat's paws) can only be judged in motion. A 2-second recording from the phone at the lake would be the best feedback.
+
+**Next:** GFX-WETBANKS — the same wet band along the v2 rivers and brooks.
+- A darker damp strip at the waterline of each bank, with a small lapping edge carried by the current, and darker in rain.
+- It reuses wetshore-model, in one draw, and uses only my own files.
+
+**Owner check:** walking along the lake beach on the phone, does the wet strip by the water read as wet sand?
