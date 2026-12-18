@@ -2538,3 +2538,19 @@ All of it comes from one pure WoodEnv for v1 (`v1-wood-env.ts`) built from WORLD
   1. A shared e2e helper `layerDelta(page, layer, points)` (on/off pixel delta at projected points), so every graphics PR can prove its effect is visible.
   2. COMBAT already shows «Boar tracks · fresh» as text. Real animal tracks on the same footprint ring would turn it into a tracking game for the daughter at ~0 cost.
   3. The base-frame draw budget is still the biggest iPhone lever (LEAD/WORLD).
+## 2026-12-18 (11) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-CATSPAWS
+**Shipped:** GFX-CATSPAWS (#2089, CI green). The lake shows the wind:
+- dark rippled gust patches that race downwind (the shared windU, so they run with the grass), with sky-mirroring slicks between them;
+- whitecaps in a strong wind;
+- glassy calm at dawn.
+
+Cost: 1 overlay draw that reuses the lake's geometry, depth texture and sky uniforms **by reference**, with terrain.ts (WORLD lane) untouched.
+- **Worked:**
+  - The overlay-by-reference pattern lets one lane add to another lane's surface with no file conflict. It also survives a world switch (re-found every 2 s when the lake mesh is replaced).
+  - A red DBG pass first proved the patch field, then the A/B zoom.
+- **Lesson:** the first look (darken only) made the patches *smoother* than the water round them, the opposite of reality. Only the zoomed A/B showed it. The fix was ripple texture inside the patches and a sheen on the slicks between them. Always zoom an A/B of a water effect.
+- **Faster to the goal:**
+  1. The lake shader is the most-viewed surface in the family world. A shared "water hooks" uniform block (wind, glass, reflections) that WORLD exposes would let effects modulate the lake's own normals instead of overlaying.
+  2. A one-page "where the family spends time" heat map (camp, lake, Meadow) would tell graphics lanes where a visible gain pays most.
+- **Next:** GFX-SHOREMIRROR — the banks, hills and trees mirrored in the lake.
+2. **Owner check:** on a breezy day at the lake, do the patches read as wind on water on the phone?
