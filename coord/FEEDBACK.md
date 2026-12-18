@@ -2921,3 +2921,25 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 **Done:** snow lies on the upward faces of the load on your back (vertex-colour pass, melts back exactly), and other members' trade packs get their own weather. The item-weather series is now complete for everything an ITEMS mesh draws.
 **Lesson:** "snow only where it would really lie" (by normal) looks far more natural than a whole-object tint. The same cheap trick would suit WORLD's carts and caravans and the village goods stacks (store-goods). Suggestion to WORLD / LEAD: reuse `load-snow-model.ts snowColours()` for merged vertex-coloured props; it is pure and tested.
 **Process:** one e2e run failed because the vite dev server had died between stages (ERR_CONNECTION_REFUSED). A 1-line `vite-up` check before every e2e batch saves a lost cycle; worth adding to the e2e README (Grok/Cursor).
+
+## 2026-12-18 (23) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-RAINSTEAM
+**Done (#2124):** when the sun comes out after rain, steam wisps rise from the wet roofs, the tree crowns and the open ground, drift downwind and fade as `fx.wet` drops.
+- Cost: 1 draw.
+- It is built on the shared roof and crown scans, so the "after the rain" set (eave drips, roof rain, tree drips, steam) now shares one set of scene scanners.
+
+**Lessons:**
+- **Debug with ×10 opacity first.** It tells in one shot whether the geometry is right (where the wisps are, how big they are), before tuning to a realistic level.
+- **White effects are invisible on white.** Steam on a bright sky or pale sand disappears, so the A/B shot must have dark roofs or crowns behind the effect.
+- **Union merges of FEEDBACK.md can drop the blank line** between two entries, and then the headings run together. Check the joint after a rebase.
+
+**Faster to the goal:**
+1. **Have a "golden hour after rain" scene in the e2e smoke suite**, as a screenshot only, with no assertions. All weather lanes could check their effects together, and the owner would get one picture per release.
+2. **Night is the next big visible gap.** Village windows already glow (`village-meshes.ts` WIN emissive), but no light leaves the house: there is no glow round the pane and no warm patch on the ground or wet path.
+
+**Next:** GFX-WINDOWSPILL — light from the windows.
+- At night every lit window near the camera gets a soft warm halo, bigger in rain and fog, and casts a warm patch of light on the ground in front of it.
+- On wet ground the patch is sharper and glossier.
+- The panes are found from the window mesh itself (read-only), and the strength follows the window's own emissive, so it stays in step with `village-meshes.ts`.
+- 2 instanced draws, no real lights.
+
+**Owner check:** after a shower, when the sky clears, look at the Lakeside roofs against the sky: is the steam visible, and does it fade?
