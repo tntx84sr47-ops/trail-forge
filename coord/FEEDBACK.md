@@ -2565,3 +2565,29 @@ Cost: 1 overlay draw that reuses the lake's geometry, depth texture and sky unif
   1. **A one-page effects index** (`docs/gfx/EFFECTS.md`: layer → file → what it covers → owner), appended by every graphics stage. With ~15 lanes adding effects in parallel, it is the cheapest guard against duplicates.
   2. The on/off pixel-delta e2e check (at projected points) proved useful; it should become a shared helper.
   3. The base-frame draw budget remains the biggest iPhone lever (LEAD/WORLD).
+## 2026-12-18 (12) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-SHOREMIRROR
+**Shipped:** GFX-SHOREMIRROR (#2093, CI green). The lake mirrors its banks, hills, piers and trees as a soft band under the far shore. It follows Fresnel, is blurred by ripples, wind and gust patches, and darkens at night.
+
+How:
+- a top-down colour + depth bake near the lake (at most every 90 s);
+- a 24-step skyline march per lake pixel;
+- 1 overlay draw, with terrain.ts untouched.
+
+**Worked:**
+- `dump()` on the bake (read the RT back to a PNG) found two bugs at once:
+  - the sun road (GFX-GLITTER) whitened the lake bed;
+  - grass clumps stood as speckled posts.
+- Diffing three's program cache keys before and after the bake showed the real cause of the first-bake stall: light counts on materials the camera had not drawn yet, not my RT.
+
+**Lesson (useful for every lane that renders to a target):**
+- In three r187 any render to a WebGLRenderTarget builds *new programs* for every material: no tone mapping, linear output. A naive bake recompiles the whole scene, a multi-second stall on the phone.
+- Fix: mark the RT `isXRRenderTarget = true` and set `texture.colorSpace = SRGB` with `internalFormat = 'RGBA8'`, so the programs are keyed as for the screen. Then decode the bytes yourself and warm new materials with `renderer.compileAsync`.
+- Any lane planning reflections, minimaps or impostor bakes should copy this.
+
+**Faster to the goal:**
+1. A tiny shared `render/bake-target.ts` helper (screen-keyed RT, hide-list, warm-up, dump) would make the next bakes (ponds, tarns, map inset) half a day each.
+2. Hiding by rule beats name lists: "transparent && !depthWrite" caught every light effect at once. Suggest that lanes give effect meshes `userData.fx = true` so tools can filter them reliably.
+
+**Next:** GFX-FIGUREMIRROR — people, animals and boats near the lake reflected in it.
+
+**Owner check:** by day across the lake, is the mirrored green bank visible? Is there a hitch when first walking up to the lake?
