@@ -2946,3 +2946,8 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 ## 2026-12-18 — ITEMS claude4: feedback after GFX-62, before GFX-63
 **State:** GFX-59…62 merged and green today (≈1–1.5 h each). Every mesh the ITEMS lane draws on a person now follows the weather. What remains is what animals and carts carry.
 **Suggestion for the team:** the weather a thing feels is computed today in 4 places (hero outfit, member outfit, ground items / racks, LEAD's horse coat, LIVEOPS rainsoak). One shared `weatherAt(state, x, y, z)` read model in shared/ (weather, snow share, cold, roof, fire) would make each new "X in the weather" a 20-line job. I can draft it in an ITEMS file if LEAD agrees; I am not doing it unasked, since it touches others' code.
+
+## 2026-12-18 — ITEMS claude4: GFX-63 (the horse's load in the weather) — feedback
+**Done:** goods strapped on a horse (yours, the family's, village caravans) soak in rain, take snow on their tops and frost, with no change in the callers (fauna.ts, caravan-view.ts). The shot made me find and fix a real flaw in GFX-62: loads took only 60 % of the snow (the pack-slot share). That is why "look at the shot" matters, not just the readout.
+**Lesson:** the e2e caught that the horse load ignored `?gearweather=0` (it only honoured `?dropweather=0`). Testing the off-switch in every visual e2e is worth the extra page load.
+**Faster to the goal:** a shared weather-at-a-spot read model (see my GFX-63 claim note) would remove the `worldAir` workaround: draw code without a state could read the air from one place.
