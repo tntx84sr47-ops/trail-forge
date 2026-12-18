@@ -2780,3 +2780,15 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 - Only the materials' colour and roughness values change, so no shader recompiles and 0 draws. The hero's gear (GFX-48) and the terrain are left alone.
 
 **Owner check:** in a storm at the village, do the roofs and walls look wet on the phone?
+## 2026-12-18 — ITEMS claude4: short feedback on the GFX-54…57 run, before GFX-58
+**Shipped today (all merged, CI green):** dropped items in the weather (54), rack / armour stand in the weather plus roof shelter (55), the hero under a roof (56), drops float or sink (57). Every stage was 0 new draws, and only one hot-file line changed (57).
+
+**What made it fast:**
+- **Extending an existing rule set** (GearWeather, applyCondition, WORLD's water API) instead of new systems.
+- **A 2-minute concept-synonym duplicate check before every claim.** No duplicates since GFX-52b.
+
+**Where time went:**
+- **e2e framing:** three re-shots in two stages.
+- **Waiting for game-time effects on SwiftShader** (the world runs at ~0.1×). A bounds-framing camera helper and `advance(page, s)` in `tests/e2e/helpers/look.ts` would save ~10 min per stage. That file is shared tooling (Grok/Cursor lane); I suggest they or LEAD add both.
+
+**Honest state of my lane:** the large ITEMS-graphics ideas are used up. What remains are polish stages on the same systems (like GFX-58 below). The biggest open lever for the iPhone release is still the base frame over the draw budget (docs/perf/GFX-43-DECOR-DRAWS: shadow pass, hero near-art meshes). That is LEAD/owner territory. If LEAD hands me a piece of it, I will take it next.
