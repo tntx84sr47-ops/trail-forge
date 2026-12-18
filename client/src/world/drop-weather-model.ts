@@ -40,9 +40,10 @@ export function underRoof(builds: DropAir['builds'], p: DropSpot): boolean {
   return false;
 }
 
-/** The GearWeather input for an item lying at `p`. Under a roof (GFX-55) no rain or snow reaches it, and the frost is milder. */
-export function dropInput(p: DropSpot, air: DropAir): WeatherInput {
-  const i: WeatherInput = { weather: air.weather, walked: 0, inWater: false, swimming: false, nearFire: !!fireNear(air.builds, p.x, p.z), snowShare: air.snowShare, groundSnow: 0, cold: air.cold };
+/** The GearWeather input for an item lying at `p` (`inWater`: floating or sunk, GFX-57). Under a roof (GFX-55) no rain or snow reaches it, and the frost is milder. */
+export function dropInput(p: DropSpot, air: DropAir, inWater = false): WeatherInput {
+  // GFX-57: an item floating in or lying under the water is soaked through (and no snow stays on it)
+  const i: WeatherInput = { weather: air.weather, walked: 0, inWater, swimming: inWater, nearFire: !!fireNear(air.builds, p.x, p.z), snowShare: air.snowShare, groundSnow: 0, cold: air.cold };
   return underRoof(air.builds, p) ? underCover(i) : i;
 }
 

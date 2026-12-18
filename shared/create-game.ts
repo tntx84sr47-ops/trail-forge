@@ -1341,7 +1341,7 @@ export function createGame(opts: CreateGameOpts = {}): Game {
       if (state.logs?.length) stepLogs(state.logs, dt, { ctx: terrainCtx, walkers: logWalkers(state) }, (l) => (state.drops ??= []).push(logPile(l, `d${uid++}`))); // ==== WORLD ==== W-C1
       // Ground drops: after a short toss the player picks them up by walking over them (bag space permitting).
       if (state.drops?.length) {
-        stepDrops(state, dt, heightAt); // ==== ITEMS ==== I-B1 toss, bounce, settle, merge (server-authoritative, pickup unchanged)
+        stepDrops(state, dt, heightAt, terrainCtx); // ==== ITEMS ==== I-B1 toss, bounce, settle, merge (server-authoritative, pickup unchanged); GFX-57 float / sink in water
         for (let i = state.drops.length - 1; i >= 0; i--) {
           const d = state.drops[i]!;
           d.t += dt;

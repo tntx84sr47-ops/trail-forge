@@ -5,7 +5,7 @@ import { markPile, unmarkPile } from '../combat/pile-owner'; // ==== COMBAT ====
 import { gradeBoxMat, lootGlow, updateLootGlow } from './loot-glow.ts'; // ==== ITEMS ==== GFX-4 loot glow
 import { dropGrade } from './loot-glow-model.ts'; // ==== ITEMS ==== GFX-4
 import { dropLook } from './drop-look.ts'; // ==== ITEMS ==== GFX-19 things on the ground look like what they are
-import { addContactShadow, fadePlainRing, releasePile, tipOver } from './drop-settle.ts'; // ==== ITEMS ==== GFX-20 items settle naturally
+import { addContactShadow, fadePlainRing, floatLook, releasePile, tipOver } from './drop-settle.ts'; // ==== ITEMS ==== GFX-20 items settle naturally; GFX-57 float
 import { stepDropWeather } from './drop-weather.ts'; // ==== ITEMS ==== GFX-54 items on the ground in the weather
 
 const GEO = {
@@ -90,6 +90,7 @@ export class DropRender {
         v.scale.setScalar(1);
         if (!pd.rest) v.userData.flew = true; else if (v.userData.landAt === undefined) v.userData.landAt = v.userData.flew ? time : -1e9; // GFX-20: seen in the air = just landed
         if (v.userData.still) tipOver(v, v.userData.landAt === undefined ? null : time - (v.userData.landAt as number));
+        floatLook(v, pd, time); // ==== ITEMS ==== GFX-57 a floating item bobs; no ground shadow in water
         continue;
       }
       const k = Math.min(1, d.t / 0.5);
