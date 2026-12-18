@@ -8,7 +8,8 @@ import type * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
 import { applyCondition } from './held-look.ts';
 import { gearConditions, gearKey, gearLook } from './gear-wear-model.ts';
-import { GearWeather, fireNear, steamRate } from './gear-weather-model.ts';
+import { GearWeather, fireNear, heroWeather, steamRate } from './gear-weather-model.ts';
+import { coldness } from '@shared/combat/beast-breath.ts';
 import { kickFx } from '../combat/kick-fx';
 import { FolkBreath } from './folk-breath.ts';
 import { snowUniform } from '../render/snowline.ts';
@@ -53,6 +54,7 @@ export class GearWear {
    */
   update(roots: ReadonlyArray<THREE.Object3D | undefined>, state: GameState): void {
     this.breath.step(roots, state); // GFX-50 breath in the cold (own ?folkbreath=0 switch)
+    heroWeather.w = this.on && this.weatherOn ? this.weather : null; // GFX-53: the held tool reads the same weather
     if (!this.on) return;
     if (this.weatherOn) this.stepWeather(state);
     const conds = gearConditions(state);
@@ -102,7 +104,8 @@ export class GearWear {
     const share = snowShare(p.y + 1.2, u.x);
     const gy = kickFx.on ? kickFx.height(p.x, p.z) : p.y;
     const groundSnow = u.w > 0 ? coverAt(p.x, gy, p.z, 1, u.x, 0) : 0;
-    this.weather.step(dt, { weather: String(state.weather ?? 'clear'), walked, inWater: !!state.player.inWater, swimming: !!state.player.swimming, nearFire: !!fire, snowShare: share, groundSnow });
+    const cold = coldness(u.x - p.y, u.y, state.weather); // GFX-53: the same cold the breath puffs use
+    this.weather.step(dt, { weather: String(state.weather ?? 'clear'), walked, inWater: !!state.player.inWater, swimming: !!state.player.swimming, nearFire: !!fire, snowShare: share, groundSnow, cold });
     // GFX-49: wet cloth steams by the fire: soft puffs off the shoulders (and off the boots when only they are wet)
     this.steam += dt * steamRate(this.weather.wet, this.weather.low, !!fire);
     while (this.steam >= 1) {

@@ -16,6 +16,9 @@
  * plain 'rain'); walking on snow cover (GFX-SNOWLINE `coverAt`, the terrain's own rule) packs snow on the boots and trouser
  * hems (~30 m). Out of the snowfall the snow melts (~2 min; by a fire ~20 s), and melting snow wets what it lay on.
  * Wading washes the boots' snow off; swimming washes all of it.
+ * GFX-53 «the tool in your hand in the weather»: `look('tool')` gives the held tool the outfit's wetness and part of its
+ * snow, and in hard frost (COMBAT's beast-breath `coldness` ≥ ~0.6) bare metal grows a pale rime (`rime`, ~1.5 min to
+ * full; melts in ~10 s by a fire, ~1 min in milder air). The rime shows on the held tool and on worn metal parts.
  */
 import { rainWetTarget, wetApproach } from '../render/wetness-model.ts';
 
@@ -31,6 +34,8 @@ export type WeatherInput = {
   snowShare?: number;
   /** GFX-51: snow cover (0..1) of the ground under the feet (coverAt without rime). */
   groundSnow?: number;
+  /** GFX-53: how cold the air is (beast-breath coldness 0..1). */
+  cold?: number;
 };
 
 /** GFX-49: how close (m) to a campfire or furnace its heat dries the outfit. */
@@ -43,6 +48,13 @@ const MELT_S = 120;
 const FIRE_MELT_S = 20;
 /** Melting snow wets what it lay on: this much wetness per unit of snow melted. */
 const MELT_WET = 0.9;
+const RIME_FROM = 0.6;
+const RIME_S = 90;
+const RIME_OFF_S = 60;
+const RIME_FIRE_S = 10;
+
+/** GFX-53: the hero's live gear weather, shared with the held tool (set by gear-wear.ts; null when off). */
+export const heroWeather: { w: GearWeather | null } = { w: null };
 
 /** GFX-49: the nearest burning fire (campfire / furnace) within FIRE_R of (x, z), or null. Pure. */
 export function fireNear(builds: readonly { id: string; x: number; z: number }[] | undefined, x: number, z: number): { x: number; z: number } | null {
@@ -83,6 +95,8 @@ export class GearWeather {
   snow = 0;
   /** GFX-51: snow packed on the boots (trouser hems get part of it). */
   bootSnow = 0;
+  /** GFX-53: hoar frost on bare metal (held tool, buckles). */
+  rime = 0;
 
   step(dt: number, i: WeatherInput): void {
     if (!(dt > 0)) return;
@@ -101,6 +115,9 @@ export class GearWeather {
       this.mud = clamp(this.mud + add - (this.ground < 0.25 || fire ? (d * (fire ? FIRE_MUD : 1)) / MUD_DRY_S : 0));
     }
     this.stepSnow(d, i, share, fire);
+    // GFX-53: rime grows on cold metal in hard frost, melts by a fire or in milder air
+    const want = fire || i.swimming ? 0 : clamp(((i.cold ?? 0) - RIME_FROM) / (1 - RIME_FROM) / 0.6);
+    this.rime = want > this.rime ? Math.min(want, this.rime + d / RIME_S) : Math.max(want, this.rime - d / (fire ? RIME_FIRE_S : RIME_OFF_S));
   }
 
   /** GFX-51: snow settles, packs on the boots, melts into wetness. */
@@ -129,17 +146,20 @@ export class GearWeather {
   }
 
   /** The weather look of one worn slot. */
-  look(slot: string): { wet: number; mud: number; snow: number } {
-    if (slot === 'feet') return { wet: this.low, mud: this.mud, snow: this.bootSnow };
-    if (slot === 'legs') return { wet: this.low, mud: this.mud * 0.5, snow: Math.max(this.bootSnow * 0.5, this.snow * 0.3) };
-    const top = slot === 'head' ? 1 : slot === 'chest' ? 0.8 : slot === 'hands' ? 0.35 : 0.6;
-    return { wet: this.wet, mud: 0, snow: this.snow * top };
+  look(slot: string): { wet: number; mud: number; snow: number; rime: number } {
+    const rime = this.rime;
+    if (slot === 'feet') return { wet: this.low, mud: this.mud, snow: this.bootSnow, rime };
+    if (slot === 'legs') return { wet: this.low, mud: this.mud * 0.5, snow: Math.max(this.bootSnow * 0.5, this.snow * 0.3), rime };
+    // GFX-53: the held tool: as wet as the outfit, some snow on the head of the tool
+    const top = slot === 'head' ? 1 : slot === 'chest' ? 0.8 : slot === 'hands' ? 0.35 : slot === 'tool' ? 0.5 : 0.6;
+    return { wet: this.wet, mud: 0, snow: this.snow * top, rime };
   }
 
   /** Quantised (5 steps each) so materials are re-tinted only when the look really changes. */
   key(slot: string): string {
     const l = this.look(slot);
-    const sn = Math.round(l.snow * 4);
-    return `${Math.round(l.wet * 4)}${Math.round(l.mud * 4)}${sn ? sn : ''}`; // GFX-51: a snow digit only while there is snow
+    const sn = Math.round(l.snow * 4), ri = Math.round(l.rime * 4);
+    // GFX-51/53: snow / rime parts only while there is some (older keys stay as they were)
+    return `${Math.round(l.wet * 4)}${Math.round(l.mud * 4)}${sn ? `s${sn}` : ''}${ri ? `r${ri}` : ''}`;
   }
 }

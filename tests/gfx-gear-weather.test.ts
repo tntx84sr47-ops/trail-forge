@@ -97,7 +97,7 @@ describe('GFX-48 gear weather model', () => {
     expect(g.snow).toBeGreaterThan(0.95);
     expect(g.wet).toBeLessThan(0.05); // snow, not rain: the outfit is not soaked
     expect(g.look('head').snow).toBeGreaterThan(g.look('hands').snow);
-    expect(g.key('head')).toBe('004');
+    expect(g.key('head')).toBe('00s4');
     run(g, 60, { weather: 'clear' });
     expect(g.snow).toBeLessThan(0.55);
     expect(g.wet).toBeGreaterThan(0.15); // melted snow wets the cloth (it dries meanwhile too)
@@ -127,5 +127,24 @@ describe('GFX-48 gear weather model', () => {
     expect(g.bootSnow).toBe(0);
     expect(g.low).toBeGreaterThan(0.3); // melted on the boots: wet boots
   });
-});
 
+  it('GFX-53: hard frost grows rime on metal, a fire melts it fast; the tool gets wet and some snow', () => {
+    const g = new GearWeather();
+    run(g, 120, { cold: 0.5 });
+    expect(g.rime).toBe(0); // a cool evening: no rime
+    run(g, 120, { cold: 1 });
+    expect(g.rime).toBe(1);
+    expect(g.look('tool').rime).toBe(1);
+    expect(g.look('feet').rime).toBe(1);
+    expect(g.key('tool')).toBe('00r4');
+    run(g, 10, { cold: 1, nearFire: true });
+    expect(g.rime).toBe(0);
+    g.rime = 1;
+    run(g, 30, { cold: 0.3 });
+    expect(g.rime).toBeCloseTo(0.5, 1); // milder air: ~1 min
+    const s = new GearWeather();
+    s.wet = 0.8; s.snow = 1;
+    expect(s.look('tool')).toEqual({ wet: 0.8, mud: 0, snow: 0.5, rime: 0 });
+    expect(s.key('tool')).toBe('30s2');
+  });
+});
