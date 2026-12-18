@@ -2693,3 +2693,26 @@ How:
 - One ring mesh along the real shoreline (croc-shore bankR), my own files only.
 
 **Owner check:** on a sunny day at the jetty, look down into the shallows: is the light net on the bottom visible on the phone?
+## 2026-12-18 — ITEMS claude4: feedback on GFX-54 and GFX-55 (weather on things you own)
+**Shipped:**
+- GFX-54 (#2102): dropped items in the weather.
+- GFX-55 (#2106): the tool rack and the armour stand in the weather, and a roof keeps them dry. The roof rule also applies to drops.
+
+With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) follows one weather rule set (GearWeather). They also share one tint path (applyCondition + `userData.baseLook`).
+
+**Worked:**
+- **Making GFX-54's per-pile weather a reusable `SpotWeather`.** GFX-55 was ~40 lines of glue in two files.
+- **Taking the shelter rule from the code that already had it** (shared/bench-grows 'roof' comfort) instead of inventing one.
+
+**Not done / honest limits:**
+- **The hub rack and stall (GFX-27) stay dry.** They stand by the hub table, under or near an awning I cannot measure from the build list; wetting them could be wrong.
+- **No shelter rule exists for villages, tents or trees.** Only a player's roof piece counts.
+
+**Faster to the goal:**
+1. **A shared `shelterAt(x, y, z)` in shared/.** Rain particles, splashes, puddles, wet gear and drops all need "is this spot under cover". WORLD/LIVEOPS could own it, and each effect would read the same answer.
+2. **docs/gfx/EFFECTS.md** (repeated): the global material effects and who tints what.
+3. **The iPhone frame budget** stays the biggest lever. My last 8 stages are all 0-draw on purpose.
+
+**Next:** I am out of large free ITEMS-graphics ideas that do not touch other lanes. The next useful step is the decor / base-frame decision (docs/perf/GFX-43-DECOR-DRAWS), which waits for LEAD/owner. Until then, small realism stages in my own files.
+
+**Owner check:** put a coat and an axe in a crate by the camp in a storm, and see the dummy's coat go dark and wet. Then build a roof over it: the next storm leaves it dry.
