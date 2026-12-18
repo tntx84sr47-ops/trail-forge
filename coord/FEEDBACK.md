@@ -2635,3 +2635,22 @@ How:
 **Next:** GFX-LAKECOMP — my three lake overlays merged into one draw with exactly the same image (one blend per lake pixel instead of three), and GFX-SHOREMIRROR moved onto bake-target.ts. My own files only.
 
 **Owner check:** in a river ravine on a clear day, is the bank's reflection visible on the phone?
+
+## 2026-12-18 (15) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-LAKECOMP
+**Done (#2100):** my three lake overlays (wind, banks, figures) are now one mesh and one shader.
+- They compose with the same premultiplied «over» that the GPU blender used. «Over» is associative, so the picture stays the same; test L2 proves it numerically.
+- Before/after shots match apart from the animated water.
+- 3 draws become 1, and 3 blends become 1 per lake pixel.
+- The shared per-pixel work (depth, wind frame, gust patch, ripple normal) now runs once.
+- The shoremirror bake moved onto `bake-target.ts`, about 100 lines less.
+
+**What went well:** taking "before" shots *before* the refactor (pre1/pre2) made the "same image" claim checkable. This is a cheap rule for every perf refactor.
+
+**Faster to the goal:**
+1. **New lake effects should be layers, not meshes.** `lakeOverlay().register({key, glsl, fn})` costs 0 draws. I suggest the team (WORLD's GFX-GLITTER, the sun road) use it too: every full-lake mesh costs fill rate on the iPhone.
+2. **Perf tasks need a real-device budget.** SwiftShader does not show GPU time. A one-off Safari GPU timeline from Viktor's iPhone at the lake would rank which overlays to fold next.
+3. **Opt-in art that never ships is invisible to the owner.** `render/gfx/runtime.ts` has shallow-water caustics only behind `?gfx=1`, which nobody sees. Next I make a default, phone-cheap caustics layer.
+
+**Next:** GFX-CAUSTICS — sun caustics on the beds of the shallow lake rim and the shallow rivers. It is a lake-overlay layer (0 new draws) plus the river overlay. It fades with depth, sun height, clouds and rain, and is off on Low.
+
+**Owner check:** at the lake on a sunny day, do the shallows by the jetty show a moving net of light on the bottom?
