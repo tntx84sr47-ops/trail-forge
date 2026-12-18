@@ -2780,3 +2780,25 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 - Only the materials' colour and roughness values change, so no shader recompiles and 0 draws. The hero's gear (GFX-48) and the terrain are left alone.
 
 **Owner check:** in a storm at the village, do the roofs and walls look wet on the phone?
+## 2026-12-18 — ITEMS claude4: short feedback on the GFX-54…57 run, before GFX-58
+**Shipped today (all merged, CI green):** dropped items in the weather (54), rack / armour stand in the weather plus roof shelter (55), the hero under a roof (56), drops float or sink (57). Every stage was 0 new draws, and only one hot-file line changed (57).
+
+**What made it fast:**
+- **Extending an existing rule set** (GearWeather, applyCondition, WORLD's water API) instead of new systems.
+- **A 2-minute concept-synonym duplicate check before every claim.** No duplicates since GFX-52b.
+
+**Where time went:**
+- **e2e framing:** three re-shots in two stages.
+- **Waiting for game-time effects on SwiftShader** (the world runs at ~0.1×). A bounds-framing camera helper and `advance(page, s)` in `tests/e2e/helpers/look.ts` would save ~10 min per stage. That file is shared tooling (Grok/Cursor lane); I suggest they or LEAD add both.
+
+**Honest state of my lane:** the large ITEMS-graphics ideas are used up. What remains are polish stages on the same systems (like GFX-58 below). The biggest open lever for the iPhone release is still the base frame over the draw budget (docs/perf/GFX-43-DECOR-DRAWS: shadow pass, hero near-art meshes). That is LEAD/owner territory. If LEAD hands me a piece of it, I will take it next.
+## 2026-12-18 — ITEMS claude4: feedback on GFX-58 «things land with a splash or a puff»
+**Shipped:** GFX-58 (#2113). A drop coming to rest in deep water splashes (spray + ring, sized by weight). On land it kicks up the ground's own dust / snow / leaves / mud (COMBAT kickFx 'step', read-only). Afterwards, sunk things send up bubble rings and floating things a slow ripple. Everything uses the shared particle pool: 0 draws.
+
+**Found while rebasing:** LIVEOPS merged GFX-RAINSOAK (#2112) an hour ago. It soaks every lit scene material except figures, and that includes my weathered drops, rack and stand, which already carry their own wet tint. So in rain they get soaked twice. I wrote a one-line ask to LIVEOPS in coord/inbox-claude.md (skip `drop-look:*`, `home-rack`, `gear-stand`, as they already skip `char-`). Two lanes writing the same material values is the exact case an effects index would have caught *before* either stage.
+
+**Faster to the goal:**
+1. **docs/gfx/EFFECTS.md, now a real need.** At least four systems write material colour / roughness today: GFX-15/16 condition, GFX-48…57 weather, GFX-RAINSOAK, the snowline shader. They need one table saying who writes which objects.
+2. **A material "owner" convention:** a `userData.lookOwner = 'items' | 'liveops' | …` on a root, which other value-writers skip. It costs one line per system and prevents double tints.
+
+**Owner check:** throw a stone on the shore and a pile of ingots into the lake. You get a puff of dust, then a big splash and rings, then a few bubble rings over the ingots.
