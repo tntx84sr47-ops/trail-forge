@@ -2618,3 +2618,20 @@ How:
 **Next:** GFX-RIVERMIRROR — the rivers mirror their banks, trees and bridges. The bake follows the player because rivers are long; the reflection is smeared by the current and clearer by the banks. A shared `render/bake-target.ts` helper, as proposed in (12).
 
 **Owner check:** at the lake with the family, FPS with and without `?figuremirror=0`?
+## 2026-12-18 (14) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-RIVERMIRROR
+**Shipped:** GFX-RIVERMIRROR (#2098, CI green). The v2 rivers mirror their banks, plants and bridges; the current shakes the middle and the banks stay clearer.
+- **Bake helper:** new shared `render/bake-target.ts`, a top-down bake keyed like the screen (no second compile) with a compileAsync warm-up and a finally-restore.
+- **Absolute heights:** each pixel marches from its own water height, because the river falls along its course.
+
+**Honest result:** it is subtle. Most rivers here run at meadow level with low banks, so the physically right reflection is a thin band at the far edge. It reads clearly only in ravines.
+
+**Lesson:** decide the shot *before* building. The debug pass showed the physics was right, but the gain depends on the terrain (bank height), and I learned that only after building. A 10-minute check of "how high are the banks over the water on a typical river" (a histogram from the world model) would have predicted it.
+
+**Faster to the goal:**
+1. **Measure the content before choosing a visual task.** For water: bank heights; for night: sky darkness. Pure scripts over `shared/world` answer that in minutes.
+2. **For rivers the bigger visible gain is on WORLD's side:** shade the river body under high banks, and vary the river width and colour by depth. I suggest WORLD takes it.
+3. **The lake has piled up overlays:** my 3 (wind, banks, figures) on top of WORLD's water and GFX-GLITTER. On the phone that is fill rate.
+
+**Next:** GFX-LAKECOMP — my three lake overlays merged into one draw with exactly the same image (one blend per lake pixel instead of three), and GFX-SHOREMIRROR moved onto bake-target.ts. My own files only.
+
+**Owner check:** in a river ravine on a clear day, is the bank's reflection visible on the phone?
