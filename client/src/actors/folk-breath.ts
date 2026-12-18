@@ -2,6 +2,7 @@
  * GFX-50 (ITEMS/GFX) «breath in the cold», client side: collects the hero, Jacqueline, Adam and the horses each frame,
  * runs folk-breath-model's breathStep and emits the puffs through the shared particle pool (combat/kick-fx, read-only
  * use of its public emit). 0 new draws; at most PER_S puffs per second. `?folkbreath=0` turns it off.
+ * GFX-59/60: the other family members in a room breathe too: net/remote-held.ts fills `remoteBreathers` with their rigs.
  */
 import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
@@ -22,6 +23,9 @@ export const folkBreathStats = {
   /** QA (e2e shots): everyone breathes on the next frame. */
   qaNow: null as null | (() => void),
 };
+
+/** GFX-60: other members' avatars (filled each frame by net/remote-held.ts): rig root, adult or child, riding, swimming. */
+export const remoteBreathers = new Map<string, { root: THREE.Object3D; kind: Kind; mounted: boolean; swimming: boolean }>();
 
 export function folkBreathOn(): boolean {
   try {
@@ -94,6 +98,12 @@ export class FolkBreath {
       const up = this.mouthUp(r, now, true);
       r.getWorldPosition(tmp);
       add(i === 1 ? 'jacqueline' : 'adam', kinds[i] ?? 'adult', tmp.x, tmp.y, tmp.z, r.rotation.y, { mouthUp: up });
+    }
+    for (const [id, m] of remoteBreathers) {
+      if (!m.root.parent || !m.root.visible) continue;
+      const up = this.mouthUp(m.root, now, m.kind === 'child');
+      m.root.getWorldPosition(tmp);
+      add(`remote:${id}`, m.kind, tmp.x, tmp.y, tmp.z, m.root.rotation.y, { mouthUp: up, mounted: m.mounted, swimming: m.swimming });
     }
     for (const h of state.horses ?? []) {
       if (!Number.isFinite(h.x + h.z)) continue;
