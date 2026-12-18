@@ -1,0 +1,63 @@
+diff --git a/client/src/render/world2/sector-cull.ts b/client/src/render/world2/sector-cull.ts
+--- a/client/src/render/world2/sector-cull.ts
++++ b/client/src/render/world2/sector-cull.ts
+@@ -91,12 +91,13 @@
+ // draws only the near block (onBeforeShadow); the camera pass still draws every visible cell. Quality settings unchanged.
+ /** Cells whose nearest edge is within this many metres of the camera are drawn into the shadow map (box half-diagonal ~40 + margin). */
+ export const SHADOW_NEAR_M = 64;
+-function installShadowLimit(mesh: THREE.InstancedMesh, st: State): void {
++function installShadowLimit(mesh: THREE.InstancedMesh): void {
+   if (mesh.userData.shNear) return;
+   mesh.userData.shNear = true;
+   let saved = -1;
+   mesh.onBeforeShadow = () => {
+-    if (cullStats.off || st.nearW >= mesh.count) return;
++    const st = states.get(mesh); // capture() can replace the state after this hook was installed
++    if (!st || cullStats.off || st.nearW >= mesh.count) return;
+     saved = mesh.count;
+     mesh.count = st.nearW;
+   };
+@@ -174,7 +175,7 @@
+     st.density = density;
+     st.key = STALE;
+   }
+-  installShadowLimit(mesh, st); // LEAD
++  installShadowLimit(mesh); // LEAD
+   const visNear: number[] = []; // LEAD: cells inside the shadow box come first
+   const visFar: number[] = [];
+   for (let c = 0; c < st.cells.length; c++) {
+@@ -188,6 +189,14 @@
+     if (cullStats.off || frustum.intersectsSphere(s)) (edge <= SHADOW_NEAR_M ? visNear : visFar).push(c * 4 + (o.thin3Dist !== undefined && edge > o.thin3Dist ? 3 : o.thinDist !== undefined && edge > o.thinDist ? 2 : 1));
+   }
+   const vis = visNear.concat(visFar); // LEAD
++  // Near/far boundary can move without changing the packed order: refresh shadow count independently.
++  let nearW = 0;
++  for (const v of visNear) {
++    const cell = st.cells[v >> 2]!;
++    const take = density >= 1 ? cell.n : Math.ceil(cell.n * density);
++    nearW += Math.ceil(take / (v & 3));
++  }
++  st.nearW = nearW;
+   cullStats.cells += st.cells.length;
+   cullStats.visibleCells += vis.length;
+   cullStats.instances += st.total;
+@@ -196,10 +205,7 @@
+     const arr = mesh.instanceMatrix.array as Float32Array;
+     const extra = st.extra;
+     let w = 0;
+-    let nearW = 0; // LEAD
+-    let vi = 0; // LEAD
+     for (const v of vis) {
+-      if (vi++ === visNear.length) nearW = w; // LEAD: the near block ends here
+       const cell = st.cells[v >> 2]!;
+       const stride = v & 3;
+       const take = density >= 1 ? cell.n : Math.ceil(cell.n * density);
+@@ -217,8 +223,6 @@
+       for (const e of extra) (e.attr.array as Float32Array).set(e.src.subarray(cell.start * e.size, (cell.start + take) * e.size), w * e.size);
+       w += take;
+     }
+-    if (visNear.length >= vis.length) nearW = w; // LEAD: no far cells
+-    st.nearW = nearW; // LEAD
+     mesh.count = w;
+     mesh.instanceMatrix.clearUpdateRanges();
+     mesh.instanceMatrix.addUpdateRange(0, Math.max(1, w) * 16);

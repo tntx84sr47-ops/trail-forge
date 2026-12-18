@@ -1,0 +1,51 @@
+diff --git a/client/src/actors/hero-live-neck-bridge.ts b/client/src/actors/hero-live-neck-bridge.ts
+--- a/client/src/actors/hero-live-neck-bridge.ts
++++ b/client/src/actors/hero-live-neck-bridge.ts
+@@ -23,6 +23,27 @@
+  const metrics={active:false,updates:0,fallbacks:0,triangles:0,edgeError:0,ms:0,error:'',calibrated:false,colorEdgeError:0,anatomyStrength:0};
+  const originalColor=neck.geometry.getAttribute('color');
+  const baseColor=originalColor?[originalColor.getX(0),originalColor.getY(0),originalColor.getZ(0)]:[1,1,1];
++ // Pigment is a function of the fixed base color, edge samples and grid shape,
++ // not of the head transform. Keep the private color attribute unchanged when
++ // only the animated geometry moves. Snapshot values, not array identities.
++ let pigmentState: {colors:THREE.BufferAttribute|THREE.InterleavedBufferAttribute;count:number;steps:number;edge:number[][]|null;useEdge:boolean;error:number}|undefined;
++ function syncPigment(colors:THREE.BufferAttribute|THREE.InterleavedBufferAttribute,data:{count:number;steps:number},edgeColors:number[][]|null){
++  const prior=pigmentState;
++  if(prior&&prior.colors===colors&&prior.count===data.count&&prior.steps===data.steps&&
++    (prior.edge===null?edgeColors===null:edgeColors!==null&&prior.edge.length===edgeColors.length&&
++      prior.edge.every((row,i)=>row.length===edgeColors[i]!.length&&row.every((v,j)=>Object.is(v,edgeColors[i]![j]))))){
++   return prior;
++  }
++  const pigment=edgeColors&&edgeColors.length===data.count?bridgeEdgeColors(baseColor,edgeColors,data.steps):null;
++  const useEdge=!!pigment&&pigment.length===colors.array.length;
++  if(useEdge){(colors.array as Float32Array).set(pigment);}
++  else{for(let i=0;i<colors.count;i++)colors.setXYZ(i,baseColor[0]!,baseColor[1]!,baseColor[2]!);}
++  colors.needsUpdate=true;
++  let colorError=0;
++  if(useEdge&&edgeColors){const offset=data.steps*(data.count+1);for(let i=0;i<data.count;i++){const q=edgeColors[i]!;colorError=Math.max(colorError,Math.hypot(colors.getX(offset+i)-q[0]!,colors.getY(offset+i)-q[1]!,colors.getZ(offset+i)-q[2]!));}}
++  pigmentState={colors,count:data.count,steps:data.steps,edge:edgeColors?.map(row=>row.slice())??null,useEdge,error:colorError};
++  return pigmentState;
++ }
+  function fallback(){if(metrics.active||metrics.fallbacks===0)metrics.fallbacks++;metrics.active=false;previous=undefined;bridge.visible=false;neck.visible=originallyVisible;}
+  function sync(edgeColors:number[][]|null=null){
+   const t0=performance.now();
+@@ -52,18 +73,12 @@
+     g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+    }else{(old.array as Float32Array).set(data.positions);old.needsUpdate=true;}
+    const colors=g.getAttribute('color');
+-   const pigment=edgeColors&&edgeColors.length===data.count?bridgeEdgeColors(baseColor,edgeColors,data.steps):null;
+-   const useEdge=!!pigment&&pigment.length===colors.array.length;
+-   if(useEdge){(colors.array as Float32Array).set(pigment);}
+-   else{for(let i=0;i<colors.count;i++)colors.setXYZ(i,baseColor[0]!,baseColor[1]!,baseColor[2]!);}
+-   colors.needsUpdate=true;
++   const {useEdge,error:colorError}=syncPigment(colors,data,edgeColors);
+    if(useEdge!==metrics.calibrated){
+     mat.copy(neck.material);
+     if(useEdge){mat.color.set(0xffffff);mat.map=null;mat.roughness=.84;mat.normalScale.set(.14,.14);}
+     mat.needsUpdate=true;metrics.calibrated=useEdge;
+    }
+-   let colorError=0;
+-   if(useEdge&&edgeColors){const offset=data.steps*(data.count+1);for(let i=0;i<data.count;i++){const q=edgeColors[i]!;colorError=Math.max(colorError,Math.hypot(colors.getX(offset+i)-q[0]!,colors.getY(offset+i)-q[1]!,colors.getZ(offset+i)-q[2]!));}}
+    metrics.colorEdgeError=colorError;
+    g.computeVertexNormals();
+    const n=g.getAttribute('normal');

@@ -1,0 +1,63 @@
+diff --git a/client/src/world/lod-band.ts b/client/src/world/lod-band.ts
+--- a/client/src/world/lod-band.ts
++++ b/client/src/world/lod-band.ts
+@@ -25,6 +25,41 @@
+   return l;
+ }
+ 
++/** Stable nearest-k selection, preserving original order on equal distances. */
++function nearestFresh<T extends { d: number }>(items: readonly T[], k: number): T[] {
++  const heap: { item: T; order: number }[] = [];
++  const cmp = (a: {item:T;order:number}, b: {item:T;order:number}) =>
++    a.item.d - b.item.d || a.order - b.order;
++  for (let order = 0; order < items.length; order++) {
++    const item = items[order]!;
++    if (heap.length < k) {
++      const entry = {item, order};
++      let i = heap.length;
++      heap.push(entry);
++      while (i > 0) {
++        const parent = (i - 1) >>> 1;
++        if (cmp(heap[parent]!, entry) >= 0) break;
++        heap[i] = heap[parent]!; i = parent;
++      }
++      heap[i] = entry;
++    } else {
++      // A later tie cannot beat an earlier entry.
++      if (!(item.d < heap[0]!.item.d)) continue;
++      const entry = {item, order};
++      let i = 0;
++      while (true) {
++        let child = i * 2 + 1;
++        if (child >= heap.length) break;
++        if (child + 1 < heap.length && cmp(heap[child + 1]!, heap[child]!) > 0) child++;
++        if (cmp(entry, heap[child]!) >= 0) break;
++        heap[i] = heap[child]!; i = child;
++      }
++      heap[i] = entry;
++    }
++  }
++  return heap.sort(cmp).map(x => x.item);
++}
++
+ /**
+  * Which items to draw: at most maxN within maxD, sticky. `shown` = ids drawn last frame. Returns the list sorted by
+  * distance. Items already shown keep their place until past maxD·(1 + band) or squeezed out by the cap.
+@@ -38,7 +73,16 @@
+ ): T[] {
+   if (!(maxN > 0)) return [];
+   const keep = list.filter((x) => shown.has(x.id) && x.d <= maxD * (1 + band)).sort((a, b) => a.d - b.d);
+-  const fresh = list.filter((x) => !shown.has(x.id) && x.d < maxD).sort((a, b) => a.d - b.d);
++  const candidates = list.filter((x) => !shown.has(x.id) && x.d < maxD);
++  // With nonnegative distances and band in [0,1], a sorted fresh item
++  // cannot displace an earlier fresh item. At most maxN fresh items can
++  // enter the result. Keep the original full sort for other input domains.
++  const fresh = Number.isSafeInteger(maxN) && maxN > 0 && band >= 0 && band <= 1
++    && candidates.length > maxN * 4
++    && candidates.every(x => Number.isFinite(x.d) && x.d >= 0)
++    && keep.every(x => Number.isFinite(x.d) && x.d >= 0)
++    ? nearestFresh(candidates, maxN)
++    : candidates.sort((a, b) => a.d - b.d);
+   while (keep.length > maxN) keep.pop();
+   for (const c of fresh) {
+     if (keep.length < maxN) {

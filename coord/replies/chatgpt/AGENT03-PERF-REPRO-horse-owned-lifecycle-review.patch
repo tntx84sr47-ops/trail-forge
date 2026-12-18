@@ -1,0 +1,144 @@
+diff --git a/client/src/actors/fauna.ts b/client/src/actors/fauna.ts
+--- a/client/src/actors/fauna.ts
++++ b/client/src/actors/fauna.ts
+@@ -11,9 +11,9 @@
+ import { villagerClipIn, pickShownVillagers, villagerDrawCap, villagerRankDist, turnToward } from './npc-style'; // ==== WORLD ==== N2, N6, WQ1
+ import type { AnimalState, HorseState, NpcState } from '@shared/index.ts';
+ import { syncHorseAnatomy, disposeHorseAnatomy, swayHorseHair } from './horse-anatomy-live.ts'; // ==== LEAD ==== anatomical horse
+-import { syncHorseTackArt } from './horse-tack-live.ts'; // ==== LEAD ==== ChatGPT horse tack art seat (?gfx=1 only)
++import { syncHorseTackArt, disposeHorseTackArt } from './horse-tack-live.ts'; // ==== LEAD ==== ChatGPT horse tack art seat (?gfx=1 only)
+ import { applyMoveCue } from './horse-move-cue.ts'; // ==== LEAD ==== HORSE-2 4b rear / piaffe cue
+-import { horseDrawCap, paintHorse } from '../render/world2/horse-coat.ts'; // ==== WORLD ==== WQ3 H1a (H3: draw cap)
++import { horseDrawCap, paintHorse, disposeHorseCoatMaterials } from '../render/world2/horse-coat.ts'; // ==== WORLD ==== WQ3 H1a (H3: draw cap)
+ import { FAUNA_DRAW_DIST_FLY, FAUNA_DRAW_DIST_GROUND, FAUNA_DRAW_MAX, FAUNA_MESH_BUDGET } from '../world/lod.ts';
+ import { haptics } from '../feel/haptics.ts';
+ 
+@@ -386,6 +386,40 @@
+  * bay coat, white blaze, black mane/tail, western saddle + bags.
+  * Intentionally chunky so third-person camp cam never reads “barrel + sticks”.
+  */
++interface HorseBaseOwned {
++  geometries: Set<THREE.BufferGeometry>;
++  materials: Set<THREE.Material>;
++}
++const horseBaseOwned = new WeakMap<THREE.Group, HorseBaseOwned>();
++
++function trackHorseBase(root: THREE.Group): void {
++  const own: HorseBaseOwned = { geometries: new Set(), materials: new Set() };
++  const collect = (o: THREE.Object3D) => {
++    const m = o as THREE.Mesh;
++    if (!m.isMesh) return;
++    own.geometries.add(m.geometry);
++    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) own.materials.add(mat);
++  };
++  root.traverse(collect);
++  // The legacy tail starts detached, then the hair binding may attach it.
++  (root.userData.motionTail as THREE.Object3D | undefined)?.traverse(collect);
++  horseBaseOwned.set(root, own);
++}
++
++/** Permanent retirement only; undo the batch before the root's removed event. */
++export function disposeHorseMesh(root: THREE.Group): void {
++  const own = horseBaseOwned.get(root);
++  if (!own) return;
++  horseBaseOwned.delete(root);
++  (root.userData.rigBatch as { dispose(): void } | undefined)?.dispose();
++  root.removeFromParent();
++  disposeHorseTackArt(root);
++  disposeHorseAnatomy(root);
++  disposeHorseCoatMaterials(root, own.materials);
++  for (const geo of own.geometries) geo.dispose();
++  for (const mat of own.materials) mat.dispose();
++}
++
+ export function createHorseMesh(): THREE.Group {
+   const g = new THREE.Group();
+   const bay = M(0x8a5533);
+@@ -518,6 +552,7 @@
+   g.userData.legacyTack = [blanket, saddle, pommel, cantle, breast, bagL, bagR, bedroll]; // ==== LEAD ==== the art binding hides these while it draws the real gear
+   dynamicPart(g, headG);
+   g.scale.setScalar(1.08);
++  trackHorseBase(g);
+   return g;
+ }
+ 
+@@ -629,8 +664,7 @@
+     const horseKeep = new Set(nearHorses.map((x) => x.h.id));
+     for (const [id, m] of this.horses) {
+       if (!horseKeep.has(id)) {
+-        disposeHorseAnatomy(m); // ==== LEAD ====
+-        this.group.remove(m);
++        disposeHorseMesh(m); // includes detachment and the anatomy/tack/batch owners
+         this.horses.delete(id);
+       }
+     }
+diff --git a/client/src/actors/horse-tack-live.ts b/client/src/actors/horse-tack-live.ts
+--- a/client/src/actors/horse-tack-live.ts
++++ b/client/src/actors/horse-tack-live.ts
+@@ -17,6 +17,14 @@
+ const stats = { synced: 0, legacyHidden: 0, legacyTotal: 0, worn: 0 };
+ if (ON && typeof window !== 'undefined') (window as unknown as { __tfTack?: typeof stats }).__tfTack = stats;
+ 
++/** Permanent retirement: release the binding's private meshes/materials. */
++export function disposeHorseTackArt(m: THREE.Group): void {
++  const b = BIND.get(m);
++  if (!b) return;
++  BIND.delete(m);
++  b.dispose();
++}
++
+ /** Call once per horse per frame (after the coat is painted). `distance` = metres from the camera focus. */
+ export function syncHorseTackArt(m: THREE.Group, h: HorseState, distance: number): void {
+   if (!ON) return;
+diff --git a/client/src/render/world2/horse-coat.ts b/client/src/render/world2/horse-coat.ts
+--- a/client/src/render/world2/horse-coat.ts
++++ b/client/src/render/world2/horse-coat.ts
+@@ -43,6 +43,19 @@
+   baseScale: number;
+ }
+ 
++const coatMaterials = new WeakMap<THREE.Group, Set<THREE.Material>>();
++function ownCoatMaterial(g: THREE.Group, mat: THREE.Material): void {
++  let own = coatMaterials.get(g);
++  if (!own) coatMaterials.set(g, (own = new Set()));
++  own.add(mat);
++}
++
++/** Merge private coat allocations into the base owner's deduplicated disposal set. */
++export function disposeHorseCoatMaterials(g: THREE.Group, into: Set<THREE.Material>): void {
++  for (const mat of coatMaterials.get(g) ?? []) into.add(mat);
++  coatMaterials.delete(g);
++}
++
+ function parts(g: THREE.Group): Parts {
+   const cached = g.userData.coatParts as Parts | undefined;
+   if (cached) return cached;
+@@ -54,6 +67,7 @@
+     const m = o as THREE.Mesh;
+     if (m.isMesh && !Array.isArray(m.material) && (m.material as THREE.MeshStandardMaterial).color?.getHex() === 0x1a120c && m.geometry.type === 'SphereGeometry') {
+       m.material = (m.material as THREE.Material).clone();
++      ownCoatMaterial(g, m.material);
+       (m.material as THREE.MeshStandardMaterial).color.setHex(0x14100c);
+     }
+   });
+@@ -116,6 +130,7 @@
+     if (sock && !(c.userData.sockMat instanceof THREE.Material)) {
+       c.userData.baseMat = c.material;
+       c.userData.sockMat = new THREE.MeshStandardMaterial({ color: WHITE, roughness: 0.85, metalness: 0.05 });
++      ownCoatMaterial(g, c.userData.sockMat as THREE.Material);
+     }
+     c.material = (sock ? c.userData.sockMat : (c.userData.baseMat ?? c.material)) as THREE.Material;
+   }
+diff --git a/client/src/actors/horse-mane-live.ts b/client/src/actors/horse-mane-live.ts
+--- a/client/src/actors/horse-mane-live.ts
++++ b/client/src/actors/horse-mane-live.ts
+@@ -67,7 +67,9 @@
+     }
+     tailArt = sculptedHorseTail(p, 'near') as THREE.Mesh;
+     tailArt.name = 'anatomy-tail';
++    const originalMat = tailArt.material as THREE.Material;
+     tailArt.material = mat;
++    originalMat.dispose(); // its surface textures are cache-owned
+     tailArt.rotation.z = -0.85; // net lean -0.3 rad: root at the croup, the strand hangs behind the hocks, not inside the rump
+     tail.add(tailArt);
+     const tm = tail as THREE.Mesh;

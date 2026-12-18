@@ -1,0 +1,42 @@
+diff --git a/client/src/render/world2/rig-batch.ts b/client/src/render/world2/rig-batch.ts
+--- a/client/src/render/world2/rig-batch.ts
++++ b/client/src/render/world2/rig-batch.ts
+@@ -29,6 +29,9 @@
+   geo: THREE.BufferGeometry;
+   mat: THREE.MeshStandardMaterial;
+   batch: number;
++  /** Immutable bake-time material class; the original material may mutate in place. */
++  bakedKey: string;
++  bakedVertexColors: boolean;
+   /** first vertex and vertex count in the batch geometry */
+   start: number;
+   count: number;
+@@ -200,7 +203,7 @@
+             base[i * 3 + 2] = c.itemSize > 2 ? c.getZ(i) : c.getX(i);
+           }
+         }
+-        const part: Part = { mesh: m, geo: g, mat, batch, start: at, count: n, base, r: -1, g: -1, b: -1, mask: m.layers.mask, dead: false };
++        const part: Part = { mesh: m, geo: g, mat, batch, bakedKey: key, bakedVertexColors: mat.vertexColors, start: at, count: n, base, r: -1, g: -1, b: -1, mask: m.layers.mask, dead: false };
+         writeColour(col, part);
+         parts.push(part);
+         at += n;
+@@ -272,13 +275,14 @@
+   private check(p: Part): void {
+     const m = p.mesh;
+     if (m.geometry !== p.geo) return this.fallback(p);
+-    if (m.material === p.mat && batchableMaterial(p.mat)) return;
+-    if (batchableMaterial(m.material) && batchKey(m.material) === batchKey(p.mat) && (m.material.vertexColors === p.mat.vertexColors)) {
+-      p.mat = m.material;
++    const mat = m.material;
++    if (!batchableMaterial(mat) || mat.vertexColors !== p.bakedVertexColors || batchKey(mat) !== p.bakedKey) {
++      return this.fallback(p);
++    }
++    if (mat !== p.mat) {
++      p.mat = mat;
+       p.r = -1; // repaint
+-      return;
+     }
+-    this.fallback(p);
+   }
+ 
+   private fallback(p: Part): void {

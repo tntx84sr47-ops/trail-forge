@@ -1,0 +1,575 @@
+diff --git a/scripts/bench-eval.mjs b/scripts/bench-eval.mjs
+--- a/scripts/bench-eval.mjs
++++ b/scripts/bench-eval.mjs
+@@ -7,11 +7,87 @@
+ 
+ const fpsOf = (p) => (p.meanMs > 0 ? Math.round((1000 / p.meanMs) * 10) / 10 : 0);
+ 
++/** Optional, externally supplied ordinary WD-1 plan. Legacy callers stay permissive.
++ * Checks reported coverage/configuration and availability of modern metrics, not
++ * actual elapsed capture duration, thermal equivalence or GPU provenance. The
++ * caller must supply an approved minimum sampled-ms floor, not a default. A/B
++ * and Golden plans need their own approved expectations, not this normal plan.
++ */
++function expectedPlanProblems(report, expected) {
++  const problems = [];
++  const names = (a) => Array.isArray(a) && a.length > 0 && a.every(x => typeof x === 'string' && x.trim() === x && x.length > 0) && new Set(a).size === a.length;
++  const offNames = a => Array.isArray(a) && (a.length === 0 || names(a));
++  if (!expected || typeof expected !== 'object' || typeof expected.build !== 'string' || !expected.build.trim() ||
++      !names(expected.tiers) || !expected.tiers.every(t => ['low', 'medium', 'high', 'ultra'].includes(t)) ||
++      !names(expected.spots) || !expected.spots.every(s => ['camp', 'forest', 'lake', 'village', 'hill'].includes(s)) ||
++      !Number.isFinite(expected.secs) || expected.secs <= 0 || expected.secs > 600 ||
++      !Number.isFinite(expected.minSampleMs) || expected.minSampleMs <= 0 || expected.minSampleMs > expected.secs * 1000 ||
++      typeof expected.orbit !== 'boolean' || !offNames(expected.off)) return ['invalid expected ordinary benchmark plan'];
++  if (report?.build !== expected.build) problems.push('unexpected build');
++  if (report?.setup?.secs !== expected.secs) problems.push('unexpected nominal duration');
++  if (report?.setup?.orbit !== expected.orbit) problems.push('unexpected orbit');
++  if (typeof report?.renderer !== 'string' || !report.renderer.trim() || typeof report?.viewport !== 'string' ||
++      !/^\d+x\d+$/.test(report.viewport) || !Number.isFinite(report?.dpr) || report.dpr <= 0) problems.push('missing render context');
++  if (report?.ab != null) problems.push('A/B report is not an ordinary plan');
++  const wanted = new Set(expected.tiers.flatMap(t => expected.spots.map(s => t + '/' + s)));
++  const seenTiers = new Set();
++  const seen = new Set();
++  const positive = x => Number.isFinite(x) && x > 0;
++  const nonnegative = x => Number.isFinite(x) && x >= 0;
++  for (const t of Array.isArray(report?.tiers) ? report.tiers : []) {
++    if (!t || typeof t.tier !== 'string' || !Array.isArray(t.points)) continue; // base evaluator reports malformed data
++    if (seenTiers.has(t.tier)) problems.push('duplicate tier ' + t.tier);
++    seenTiers.add(t.tier);
++    if (!expected.tiers.includes(t.tier) || t.label !== t.tier || t.warm === true ||
++        !offNames(t.off) || t.off.length !== expected.off.length || t.off.some(x => !expected.off.includes(x)))
++      problems.push('unexpected tier configuration ' + t.tier);
++    for (const p of t.points) {
++      if (!p || typeof p.name !== 'string') continue;
++      const key = t.tier + '/' + p.name;
++      if (seen.has(key)) problems.push('duplicate point ' + key);
++      if (!wanted.has(key)) problems.push('unexpected point ' + key);
++      seen.add(key);
++      // Three samples are required to have first/last thirds (frameStats).
++      // The rounded mean gives a conservative lower bound, not an elapsed clock.
++      if (!Number.isInteger(p.frames) || p.frames < 3 || !positive(p.meanMs) ||
++          !positive(p.p95Ms) || !positive(p.p99Ms) || !positive(p.worstMs) || p.p95Ms > p.p99Ms || p.p99Ms > p.worstMs ||
++          !nonnegative(p.low1Fps) || !positive(p.fpsFirst) || !nonnegative(p.fpsLast) ||
++          !Number.isInteger(p.slow33) || p.slow33 < 0 || p.slow33 > p.frames || !positive(p.pixelRatio) ||
++          !Number.isInteger(p.calls) || p.calls < 0 || !Number.isInteger(p.triangles) || p.triangles < 0)
++        problems.push(key + ': incomplete modern frame metrics');
++      else if (p.frames * Math.max(0, p.meanMs - 0.05) < expected.minSampleMs)
++        problems.push(key + ': insufficient sampled duration for expected plan');
++    }
++  }
++  for (const key of wanted) if (!seen.has(key)) problems.push('missing point ' + key);
++  return problems;
++}
++
+ /** One row per tier x scene with the verdict. */
+-export function evaluate(report, targets = TARGETS) {
++export function evaluate(report, targets = TARGETS, expected = undefined) {
+   const rows = [];
+-  for (const t of report?.tiers ?? []) {
+-    for (const p of t.points ?? []) {
++  const incomplete = [];
++  const tiers = Array.isArray(report?.tiers) ? report.tiers : [];
++  if (report?.done !== true) incomplete.push('report not completed');
++  if (!tiers.length) incomplete.push('no tiers');
++  for (const t of tiers) {
++    if (!t || typeof t.tier !== 'string' || !t.tier.trim() || !Array.isArray(t.points) || !t.points.length) {
++      incomplete.push('missing or empty tier');
++      continue;
++    }
++    for (const p of t.points) {
++      if (!p || typeof p.name !== 'string' || !p.name.trim()) {
++        incomplete.push('missing scene');
++        continue;
++      }
++      if (!Number.isInteger(p.frames) || p.frames <= 0 || !Number.isFinite(p.meanMs) || p.meanMs <= 0)
++        incomplete.push(t.tier + '/' + p.name + ': invalid frame sample');
++      for (const key of ['low1Fps', 'worstMs', 'fpsFirst', 'fpsLast', 'slow33']) {
++        if (p[key] !== undefined && (!Number.isFinite(p[key]) || p[key] < 0))
++          incomplete.push(t.tier + '/' + p.name + ': invalid ' + key);
++      }
++      if (p.slow33 !== undefined && (!Number.isInteger(p.slow33) || p.slow33 > p.frames))
++        incomplete.push(t.tier + '/' + p.name + ': invalid slow frame count');
+       const fps = fpsOf(p);
+       const slowFrac = p.frames > 0 && typeof p.slow33 === 'number' ? p.slow33 / p.frames : null;
+       const tail = p.fpsFirst > 0 && typeof p.fpsLast === 'number' ? p.fpsLast / p.fpsFirst : null;
+@@ -27,7 +103,10 @@
+       });
+     }
+   }
+-  return { ok: rows.length > 0 && rows.every((r) => r.pass), empty: rows.length === 0, rows };
++  if (expected !== undefined) incomplete.push(...expectedPlanProblems(report, expected));
++  const invalid = report?.invalid != null && report.invalid !== false && report.invalid !== '';
++  const status = invalid ? 'INVALID' : incomplete.length || !rows.length ? 'INCOMPLETE' : rows.every(r => r.pass) ? 'PASS' : 'FAIL';
++  return { ok: status === 'PASS', empty: rows.length === 0, rows, status, incomplete, invalid: invalid ? report.invalid : null };
+ }
+ 
+ /** Change per tier x scene against an earlier verdict: fps and 1 % low deltas, status 'better' | 'worse' | 'same' (beyond +-5 % FPS). */
+@@ -54,11 +133,13 @@
+       r.tier.padEnd(7), r.scene.padEnd(9), String(r.fps).padStart(5), String(r.low1 ?? '-').padStart(6),
+       (r.slowFrac === null ? '-' : `${Math.round(r.slowFrac * 1000) / 10}%`).padStart(6),
+       (r.tail === null ? '-' : `${Math.round(r.tail * 100)}%`).padStart(5), String(r.draws ?? '-').padStart(7), String(r.tris ?? '-').padStart(8),
+-      String(r.bound ?? '-').padStart(6), (r.pass ? 'PASS' : 'FAIL').padStart(8),
++      String(r.bound ?? '-').padStart(6), (v.status === 'INVALID' || v.status === 'INCOMPLETE' ? v.status : r.pass ? 'PASS' : 'FAIL').padStart(8),
+       d && d.status !== 'new' ? `  ${d.status} (${d.dFps >= 0 ? '+' : ''}${d.dFps} FPS)` : d ? '  new' : '',
+     ].join(' '));
+     for (const f of r.fails) out.push(`          - ${f}`);
+   }
+-  out.push(v.empty ? 'NO DATA: the run produced no points' : v.ok ? 'ALL SCENES PASS' : 'SOME SCENES FAIL');
++  if (v.status === 'INVALID') out.push('INVALID: ' + String(v.invalid));
++  else if (v.status === 'INCOMPLETE') out.push('INCOMPLETE: ' + (v.empty ? 'NO DATA: ' : '') + v.incomplete.join('; '));
++  else out.push(v.empty ? 'NO DATA: the run produced no points' : v.ok ? 'ALL SCENES PASS' : 'SOME SCENES FAIL');
+   return out.join('\n');
+ }
+diff --git a/tests/lead-bench-eval.test.ts b/tests/lead-bench-eval.test.ts
+--- a/tests/lead-bench-eval.test.ts
++++ b/tests/lead-bench-eval.test.ts
+@@ -35,6 +35,27 @@
+     expect(v.rows[0].low1).toBeNull();
+     expect(v.rows[0].tail).toBeNull();
+   });
++  it('separates invalid, incomplete and measured failure', () => {
++    const healthy = rep([pt('camp', 16)]);
++    for (const [report, status] of [
++      [{ ...healthy, invalid: 'Battery Saver' }, 'INVALID'],
++      [{ ...healthy, invalid: 'page hidden', done: false }, 'INVALID'],
++      [{ ...healthy, done: false }, 'INCOMPLETE'],
++      [{ tiers: healthy.tiers }, 'INCOMPLETE'],
++      [rep([pt('camp', 16, { frames: 0 })]), 'INCOMPLETE'],
++      [{ ...healthy, tiers: [...healthy.tiers, { tier: 'ultra', points: [] }] }, 'INCOMPLETE'],
++      [rep([pt('camp', 16, { low1Fps: NaN })]), 'INCOMPLETE'],
++      [{ done: true, tiers: [null] }, 'INCOMPLETE'],
++    ] as const) {
++      const v = evaluate(report);
++      expect(v.ok).toBe(false);
++      expect(v.status).toBe(status);
++      expect(formatVerdict(v)).toContain(status);
++      expect(formatVerdict(v)).not.toContain('ALL SCENES PASS');
++    }
++    expect(evaluate(healthy).status).toBe('PASS');
++    expect(evaluate(rep([pt('camp', 25)])).status).toBe('FAIL');
++  });
+   it('targets are the HOWTO ones', () => {
+     expect(TARGETS).toMatchObject({ meanFps: 55, low1Fps: 40 });
+   });
+diff --git a/client/src/render/bench.ts b/client/src/render/bench.ts
+--- a/client/src/render/bench.ts
++++ b/client/src/render/bench.ts
+@@ -27,6 +27,8 @@
+   worstMs?: number;
+   /** Frames slower than 250 ms: seconds after the point started recording and their length (a start-up stall shows at ~0 s). */
+   hitches?: { at: number; ms: number }[];
++  /** Opt-in review contract: full elapsed window from record entry to first callback at/after deadline. */
++  windowTiming?: { version: 2; nominalMs: number; observedMs: number; sampledMs: number; openingGapMs: number | null; overshootMs: number };
+   slow33?: number;
+   fpsFirst?: number;
+   fpsLast?: number;
+@@ -39,7 +41,7 @@
+   /** Chrome-only JS heap (MB); Safari has no such API, read memory in Web Inspector > Timelines / Xcode. */
+   jsHeapMB?: number;
+   /** P1: GPU memory at the end of the point (MB): GL textures, GL buffers, scene textures (deduped, estimated). */
+-  mem?: { glTexMB: number; glBufMB: number; rbMB: number; sceneTexMB: number; sceneGeoMB: number; sceneTextures: number };
++  mem?: { glTexMB: number; glBufMB: number; rbMB: number; sceneTexMB: number; sceneGeoMB: number; sceneTextures: number; glTracked?: boolean };
+ }
+ export interface BenchTier {
+   tier: Q;
+@@ -207,6 +209,9 @@
+   private readonly orbit: boolean;
+   private readonly only: string[] | null;
+   private rec0 = 0;
++  private openingGapMs: number | null = null;
++  private observedMs = 0;
++  private closePending = false;
+   private tierIx = 0;
+   private spots: Spot[] = [];
+   private spotIx = -1;
+@@ -288,11 +293,13 @@
+     wake.textContent = '☀ …';
+     document.body.appendChild(wake);
+     keepScreenAwake((st) => {
++      if (this.report.done) return;
+       this.report.wakeLock = st;
+       wake.textContent = st === 'on' ? '☀ screen stays on' : st === 'tap' ? '👆 tap once: keep the screen on (and set Auto-Lock: Never)' : '⚠ cannot keep the screen on: set Auto-Lock: Never';
+       wake.style.background = st === 'on' ? 'rgba(20,110,50,.8)' : 'rgba(150,60,0,.9)';
+     });
+     const flag = (why: string): void => {
++      if (this.report.done) return;
+       this.report.invalid = why;
+       wake.textContent = '⚠ ' + why;
+       wake.style.background = 'rgba(170,20,20,.92)';
+@@ -311,6 +318,12 @@
+   /** Before render: pin the world (noon, clear sky), put the hero and the camera on the current spot. */
+   update(now: number, cam: THREE.PerspectiveCamera): void {
+     if (!this.active) return;
++    // End frame snapshotted after render; transition at next pre-render update.
++    if (this.closePending) {
++      this.closePending = false;
++      this.next(now, true);
++      if (!this.active) return;
++    }
+     const st = this.game.state;
+     st.timeOfDay = 0.38;
+     st.weather = 'clear';
+@@ -327,17 +340,18 @@
+       this.runMicro(now, cam);
+       return;
+-    } else if (this.phase === 'settle' && now - this.phaseAt > SETTLE_MS) {
++    } else if (this.phase === 'settle' && !this.micro && now - this.phaseAt > SETTLE_MS) {
+       this.phase = 'record';
+       this.phaseAt = now;
+       this.rec0 = now;
++      this.openingGapMs = this.lastNow > 0 ? now - this.lastNow : null;
++      this.observedMs = 0;
++      this.lastNow = now; // entry establishes the first timestamp, not a sample
+       this.ms = [];
+       this.hitchList = [];
+       this.cpu = [];
+       this.calls = 0;
+       this.live = { triangles: 0, geometries: 0, textures: 0, programs: 0 };
+-    } else if (this.phase === 'record' && now - this.phaseAt > this.pointMs) {
+-      this.next(now);
+-    }
++    } // sample() snapshots the end frame; next update changes tier/scene
+     const s0 = this.spots[Math.max(0, this.spotIx)];
+     if (!s0 || this.phase === 'done') return;
+     // WD-1: a slow full turn while recording, so the view (and the streaming) changes like in play (WD_CONTRACT.orbitTurns)
+@@ -374,7 +388,8 @@
+     if (!this.active) return;
+     const dt = this.lastNow ? now - this.lastNow : 0;
+     this.lastNow = now;
+-    if (this.phase !== 'record') return;
++    if (this.phase !== 'record' || this.closePending) return;
++    this.observedMs = now - this.rec0;
+     if (dt > 250 && this.hitchList.length < 8) this.hitchList.push({ at: Math.round((now - this.rec0) / 100) / 10, ms: Math.round(dt) });
+     if (dt > 0) {
+       this.ms.push(dt);
+@@ -387,6 +402,10 @@
+       textures: info.memory.textures,
+       programs: info.programs?.length ?? 0,
+     };
++    if (!this.micro && this.observedMs >= this.pointMs) {
++      this.finishPoint();
++      this.closePending = true;
++    }
+   }
+ 
+   private finishPoint(): void {
+@@ -410,6 +429,7 @@
+       low1Fps: fs.low1Fps,
+       worstMs: fs.worstMs,
+       hitches: this.hitchList,
++      ...(!this.micro ? { windowTiming: { version: 2 as const, nominalMs: this.pointMs, observedMs: this.observedMs, sampledMs: this.ms.reduce((a, b) => a + b, 0), openingGapMs: this.openingGapMs, overshootMs: Math.max(0, this.observedMs - this.pointMs) } } : {}),
+       slow33: fs.slow33,
+       fpsFirst: fs.fpsFirst,
+       fpsLast: fs.fpsLast,
+@@ -424,7 +444,7 @@
+     const r = this.report;
+     const pr = point.mem;
+     // | device | build | tier | scene | secs | mean FPS | 1% low | worst ms | >33 ms | first -> last third | draws | tris | GPU tex MB | note |
+-    r.rows!.push(`| ${r.setup?.screen ?? ''} @${r.dpr}x | ${r.build} | ${this.cur.tier} | ${point.name} | ${r.setup?.secs ?? 0} | ${fs.meanFps} | ${point.low1Fps} | ${point.worstMs} | ${point.slow33} | ${point.fpsFirst}->${point.fpsLast} | ${point.calls} | ${point.triangles} | ${pr ? pr.glTexMB + pr.sceneTexMB : ''} | cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio} |`);
++    r.rows!.push(`| ${r.setup?.screen ?? ''} @${r.dpr}x | ${r.build} | ${this.cur.tier} | ${point.name} | ${r.setup?.secs ?? 0} | ${fs.meanFps} | ${point.low1Fps} | ${point.worstMs} | ${point.slow33} | ${point.fpsFirst}->${point.fpsLast} | ${point.calls} | ${point.triangles} | ${pr?.glTracked ? pr.glTexMB : ''} | cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio} |`);
+     const ua = navigator.userAgent;
+     const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'browser';
+     r.matched!.push(
+@@ -440,10 +460,10 @@
+         stats: fs,
+         draws: point.calls,
+         tris: point.triangles,
+-        texMB: pr ? Math.round((pr.glTexMB + pr.sceneTexMB) * 10) / 10 : '',
++        texMB: pr?.glTracked ? pr.glTexMB : '',
+         memMB: point.jsHeapMB ?? '',
+         thermal: 'n/a (web)',
+-        note: `cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio}`,
++        note: `cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio}; tex=GL requested estimate${pr ? `; scene tex estimate ${pr.sceneTexMB} MiB; GL tracking ${pr.glTracked ? 'on' : 'unavailable'}` : '; unavailable'}`,
+       }),
+     );
+   }
+@@ -453,6 +473,7 @@
+     const m = this.mem();
+     const r = (b: number) => Math.round((b / 1048576) * 10) / 10;
+     return {
++      glTracked: m.gl !== null,
+       glTexMB: r(m.gl?.textureBytes ?? 0),
+       glBufMB: r(m.gl?.bufferBytes ?? 0),
+       rbMB: r(m.gl?.renderbufferBytes ?? 0),
+@@ -471,8 +492,8 @@
+     this.report.tiers.push(this.cur);
+   }
+ 
+-  private next(now: number): void {
+-    if (this.phase === 'record') this.finishPoint();
++  private next(now: number, pointFinished = false): void {
++    if (this.phase === 'record' && !pointFinished) this.finishPoint();
+     this.spotIx++;
+     if (!this.spots.length) {
+       this.spots = (this.golden && goldenSpots()) || pickSpots(this.game);
+@@ -486,7 +507,7 @@
+         this.phase = 'done';
+         this.setOff?.([]);
+         this.summarize();
+-        this.report.lite = (window as unknown as { __tfDynLite?: { t: number; on: boolean; ms: number }[] }).__tfDynLite ?? []; // stage-2 governor events (when, on/off, how long the switch itself took)
++        this.report.lite = ((window as unknown as { __tfDynLite?: { t: number; on: boolean; ms: number }[] }).__tfDynLite ?? []).map((event) => ({ ...event })); // stage-2 governor events (when, on/off, how long the switch itself took)
+         this.report.done = true;
+         this.active = false;
+         this.show();
+diff --git a/scripts/bench-mac.mjs b/scripts/bench-mac.mjs
+--- a/scripts/bench-mac.mjs
++++ b/scripts/bench-mac.mjs
+@@ -3,9 +3,9 @@
+  *   npm run bench:mac                                  production build, Chrome (real GPU), 3 scenes x 60 s, dynamic resolution on
+  *   npm run bench:mac -- --browser webkit              Playwright WebKit (same engine as Safari, not Safari itself)
+  *   npm run bench:mac -- --url http://localhost:4851/ --secs 20     a local build (vite dev is NOT comparable: unbundled)
+- *   options: --browser chrome|chromium|webkit  --secs N  --tier high|medium|low  --spots camp,village,forest  --headless  --strict
++ *   options: --browser chrome|chromium|webkit  --secs N  --tier high|medium|low  --spots camp,village,forest  --fixed  --headless  --strict
+  *
+- * Opens <url>?bench=1&secs=..&tier=..&spots=..&dyn=1, waits for window.__tfBench.done, saves the raw report to
++ * Opens <url>?bench=1&secs=..&tier=..&spots=..&dyn=1 (omit dyn with --fixed), waits for window.__tfBench.done, saves the raw report to
+  * docs/perf/runs/<date>-<browser>.json, prints the verdict (scripts/bench-eval.mjs) and the change against the previous run of
+  * the same browser. Exit code 1 with --strict when a scene misses the targets (a CI / pre-merge gate). Plug the Mac in and close
+  * other apps first (docs/perf/WD-1-HOWTO.md). Safari itself cannot be driven from here: use the iPhone "Send to studio" button. */
+@@ -34,7 +34,11 @@
+   : await chromium.launch({ ...launchOpts, channel: 'chrome', args: ['--ignore-gpu-blocklist'] });
+ const ctx = await browser.newContext({ viewport: { width: 1470, height: 835 }, deviceScaleFactor: 2 });
+ const page = await ctx.newPage();
+-const target = `${url}${url.includes('?') ? '&' : '?'}bench=1&secs=${secs}&tier=${tier}&spots=${spots}&dyn=1`;
++const targetUrl = new URL(url);
++for (const [key, value] of Object.entries({ bench: '1', secs: String(secs), tier, spots })) targetUrl.searchParams.set(key, value);
++if (flag('fixed')) targetUrl.searchParams.delete('dyn');
++else targetUrl.searchParams.set('dyn', '1');
++const target = targetUrl.toString();
+ console.log(`bench: ${browserName} -> ${target}`);
+ await page.goto(target, { waitUntil: 'domcontentloaded' });
+ const budgetMs = (secs * spots.split(',').length * tier.split(',').length + 180) * 1000;
+diff --git a/godot/scripts/bench.gd b/godot/scripts/bench.gd
+--- a/godot/scripts/bench.gd
++++ b/godot/scripts/bench.gd
+@@ -28,6 +28,9 @@
+ var _loop := 0
+ var _ms := PackedFloat64Array()
+ var _last_us := 0
++var _prev_callback_us := 0
++var _opening_gap_ms: Variant = null
++var _observed_ms := 0.0
+ var _draws := 0
+ var _tris := 0
+ var _start_us := 0
+@@ -106,6 +109,8 @@
+ 	if _spots.is_empty() or _phase == "done":
+ 		return
+ 	var now := Time.get_ticks_usec()
++	var previous := _prev_callback_us
++	_prev_callback_us = now
+ 	var since_ms := (now - _phase_us) / 1000.0
+ 	if _phase == "warm":
+ 		if since_ms > float(_contract.get("warmMs", 3500)):
+@@ -115,7 +120,9 @@
+ 			_phase = "record"
+ 			_phase_us = now
+ 			_ms = PackedFloat64Array()
+-			_last_us = 0
++			_last_us = now # same start timestamp as the web recorder
++			_opening_gap_ms = (now - previous) / 1000.0 if previous > 0 else null
++			_observed_ms = 0.0
+ 			_draws = 0
+ 			_tris = 0
+ 	elif _phase == "record":
+@@ -123,12 +130,14 @@
+ 		if _last_us > 0:
+ 			_ms.append((now - _last_us) / 1000.0)
+ 		_last_us = now
++		_observed_ms = since_ms
+ 		_draws = maxi(_draws, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+ 		_tris = maxi(_tris, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+-		if since_ms > secs * 1000.0:
++		if since_ms >= secs * 1000.0:
+ 			_next(now)
+ 	if _phase != "done":
+-		_place(clampf(since_ms / (secs * 1000.0), 0.0, 1.0) if _phase == "record" else 0.0)
++		# _phase_us may have changed in this callback: do not use stale settle elapsed time.
++		_place(clampf((now - _phase_us) / (secs * 1000000.0), 0.0, 1.0) if _phase == "record" else 0.0)
+ 
+ 
+ func _place(phase: float) -> void:
+@@ -224,6 +233,10 @@
+ 	var res := "%dx%d" % [int(vp.size.x * vp.scaling_3d_scale), int(vp.size.y * vp.scaling_3d_scale)] # the 3D internal resolution
+ 	var fb := fallback_reason()
+ 	var point := {"scene": scene, "loop": _loop, "stats": st, "draws": _draws, "tris": _tris, "texMB": tex, "videoMB": vid, "memMB": mem, "res": res, "fallback": fb}
++	var sampled_ms := 0.0
++	for interval in _ms:
++		sampled_ms += interval
++	point["windowTiming"] = {"version": 2, "nominalMs": secs * 1000.0, "observedMs": _observed_ms, "sampledMs": sampled_ms, "openingGapMs": _opening_gap_ms, "overshootMs": maxf(0.0, _observed_ms - secs * 1000.0)}
+ 	_points.append(point)
+ 	var note := ("stress loop %d" % _loop) if _loop > 0 else ""
+ 	if int(st.frames) < 10:
+diff --git a/client/src/render/gpu-mem.ts b/client/src/render/gpu-mem.ts
+--- a/client/src/render/gpu-mem.ts
++++ b/client/src/render/gpu-mem.ts
+@@ -33,6 +33,7 @@
+ }
+ interface RendererLike {
+   info: { memory: { textures: number; geometries: number } };
++  getContext?(): WebGLRenderingContext | WebGL2RenderingContext;
+ }
+ 
+ /**
+@@ -86,9 +87,12 @@
+   tex: Map<WebGLTexture, Map<string, number>>;
+   buf: Map<WebGLBuffer, number>;
+   rb: Map<WebGLRenderbuffer, number>;
++  syncLoss(): boolean;
+ }
+ 
+-let tracker: Tracker | null = null;
++// Keep renderer contexts separate; no cross-context fallback for explicit queries.
++const trackers = new WeakMap<WebGLRenderingContext | WebGL2RenderingContext, Tracker>();
++let latestTracker: Tracker | null = null;
+ 
+ /** Bytes per texel of a sized or unsized internal format (WebGL2 constants). Unknown → 4. */
+ function bpp(fmt: number): number {
+@@ -198,19 +202,48 @@
+   return [s.videoWidth || s.naturalWidth || s.width || 0, s.videoHeight || s.naturalHeight || s.height || 0];
+ }
+ 
++/** Requested bytes, not resident VRAM. WebGL 2 typed offsets/counts use elements. */
++function viewUploadBytes(data: unknown, offset = 0, length = 0): number | null {
++  if (!ArrayBuffer.isView(data)) return null;
++  const stride = (data as { BYTES_PER_ELEMENT?: number }).BYTES_PER_ELEMENT ?? 1;
++  const total = data.byteLength / stride;
++  if (!Number.isSafeInteger(offset) || offset < 0 || offset > total || !Number.isSafeInteger(length) || length < 0) return null;
++  const count = length || total - offset;
++  return count <= total - offset ? count * stride : null;
++}
++function compressedUploadBytes(data: unknown, offset = 0, length = 0): number | null {
++  // Numeric overload: imageSize in bytes, then PBO offset (not allocation size).
++  if (typeof data === 'number') return Number.isSafeInteger(data) && data >= 0 && Number.isSafeInteger(offset) && offset >= 0 ? data : null;
++  return viewUploadBytes(data, offset, length);
++}
++
+ /** Wrap the allocation entry points of one context. Idempotent per context. */
+ export function instrumentGl(glIn: WebGLRenderingContext | WebGL2RenderingContext): void {
+-  const gl = glIn as WebGL2RenderingContext & { __tfMem?: boolean };
+-  if (gl.__tfMem) return;
+-  gl.__tfMem = true;
+-  const t: Tracker = { tex: new Map(), buf: new Map(), rb: new Map() };
+-  tracker = t;
++  const gl = glIn as WebGL2RenderingContext;
++  if (trackers.has(gl)) return;
++  const t: Tracker = { tex: new Map(), buf: new Map(), rb: new Map(), syncLoss: () => false };
++  trackers.set(gl, t);
++  latestTracker = t;
+ 
+   let unit = 0;
+   const bound = new Map<string, WebGLTexture | null>(); // `${unit}:${target}` → texture
+   const bufBound = new Map<number, WebGLBuffer | null>();
+   let rbBound: WebGLRenderbuffer | null = null;
+ 
++  const reset = () => {
++    t.tex.clear(); t.buf.clear(); t.rb.clear();
++    bound.clear(); bufBound.clear(); rbBound = null; unit = 0;
++  };
++  t.syncLoss = () => {
++    if (!gl.isContextLost()) return false;
++    reset();
++    return true;
++  };
++  // Reset at loss, not on restoration: earlier restore listeners may already upload new resources.
++  // Do not preventDefault or take over the engine's recovery policy.
++  gl.canvas.addEventListener('webglcontextlost', reset, true);
++  t.syncLoss();
++
+   const texTarget = (target: number): number => (target >= 0x8515 && target <= 0x851a ? 0x8513 : target); // cube faces → CUBE_MAP
+   const cur = (target: number): WebGLTexture | null => bound.get(`${unit}:${texTarget(target)}`) ?? null;
+   const put = (target: number, level: number, bytes: number) => {
+@@ -227,7 +260,7 @@
+     (gl as unknown as Record<string, unknown>)[name] = function (this: unknown, ...args: unknown[]) {
+       const r = orig.apply(gl, args);
+       try {
+-        (after as (...a: unknown[]) => void)(...args);
++        if (!t.syncLoss()) (after as (...a: unknown[]) => void)(...args);
+       } catch {
+         /* accounting must never break rendering */
+       }
+@@ -242,7 +275,10 @@
+     bound.set(`${unit}:${target}`, tex);
+   });
+   wrap('deleteTexture', (tex: WebGLTexture | null) => {
+-    if (tex) t.tex.delete(tex);
++    if (tex) {
++      t.tex.delete(tex);
++      for (const [key, value] of bound) if (value === tex) bound.delete(key);
++    }
+   });
+   wrap('texImage2D', (...a: unknown[]) => {
+     const target = a[0] as number;
+@@ -273,33 +309,40 @@
+     put(target, 0, bytes);
+   });
+   wrap('compressedTexImage2D', (...a: unknown[]) => {
+-    const data = a[6] as ArrayBufferView | number | undefined;
+-    const bytes = typeof data === 'number' ? (a[7] as number) || 0 : (data?.byteLength ?? 0);
+-    put(a[0] as number, a[1] as number, bytes);
++    const bytes = compressedUploadBytes(a[6], a[7] as number | undefined, a[8] as number | undefined);
++    if (bytes !== null) put(a[0] as number, a[1] as number, bytes);
+   });
+   wrap('compressedTexImage3D', (...a: unknown[]) => {
+-    const data = a[7] as ArrayBufferView | undefined;
+-    put(a[0] as number, a[1] as number, data?.byteLength ?? 0);
++    const bytes = compressedUploadBytes(a[7], a[8] as number | undefined, a[9] as number | undefined);
++    if (bytes !== null) put(a[0] as number, a[1] as number, bytes);
+   });
+ 
+   wrap('bindBuffer', (target: number, b: WebGLBuffer | null) => {
+     bufBound.set(target, b);
+   });
+   wrap('deleteBuffer', (b: WebGLBuffer | null) => {
+-    if (b) t.buf.delete(b);
++    if (b) {
++      t.buf.delete(b);
++      for (const [target, value] of bufBound) if (value === b) bufBound.delete(target);
++    }
+   });
+-  wrap('bufferData', (target: number, data: number | ArrayBufferView | ArrayBuffer | null) => {
++  wrap('bufferData', (target: number, data: number | ArrayBufferView | ArrayBuffer | null, _usage?: number, offset?: number, length?: number) => {
+     const b = bufBound.get(target);
+     if (!b) return;
+-    const bytes = typeof data === 'number' ? data : (data?.byteLength ?? 0);
+-    t.buf.set(b, bytes);
++    const bytes = typeof data === 'number' ? data
++      : ArrayBuffer.isView(data) ? viewUploadBytes(data, offset, length)
++      : data?.byteLength ?? 0;
++    if (bytes !== null && Number.isSafeInteger(bytes) && bytes >= 0) t.buf.set(b, bytes);
+   });
+ 
+   wrap('bindRenderbuffer', (_target: number, rb: WebGLRenderbuffer | null) => {
+     rbBound = rb;
+   });
+   wrap('deleteRenderbuffer', (rb: WebGLRenderbuffer | null) => {
+-    if (rb) t.rb.delete(rb);
++    if (rb) {
++      t.rb.delete(rb);
++      if (rbBound === rb) rbBound = null;
++    }
+   });
+   wrap('renderbufferStorage', (_t: number, fmt: number, w: number, h: number) => {
+     if (rbBound) t.rb.set(rbBound, w * h * bpp(fmt));
+@@ -309,9 +352,9 @@
+   });
+ }
+ 
+-export function glMemory(): GlMem | null {
+-  const t = tracker;
+-  if (!t) return null;
++export function glMemory(gl?: WebGLRenderingContext | WebGL2RenderingContext): GlMem | null {
++  const t = gl ? trackers.get(gl) : latestTracker;
++  if (!t || t.syncLoss()) return null;
+   let textureBytes = 0;
+   for (const m of t.tex.values()) for (const b of m.values()) textureBytes += b;
+   let bufferBytes = 0;
+@@ -415,7 +458,7 @@
+ 
+ export function gpuMemory(scene: ObjLike, renderer: RendererLike): GpuMem {
+   return {
+-    gl: glMemory(),
++    gl: renderer.getContext ? glMemory(renderer.getContext()) : glMemory(),
+     scene: sceneMemory(scene),
+     info: { textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries },
+   };

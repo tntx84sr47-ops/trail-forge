@@ -1,0 +1,12 @@
+diff --git a/client/src/render/bench.ts b/client/src/render/bench.ts
+--- a/client/src/render/bench.ts
++++ b/client/src/render/bench.ts
+@@ -339,7 +339,7 @@
+     } else if (this.phase === 'settle' && this.micro && now - this.phaseAt > 900) {
+       this.runMicro(now, cam);
+       return;
+-    } else if (this.phase === 'settle' && now - this.phaseAt > SETTLE_MS) {
++    } else if (this.phase === 'settle' && !this.micro && now - this.phaseAt > SETTLE_MS) {
+       this.phase = 'record';
+       this.phaseAt = now;
+       this.rec0 = now;

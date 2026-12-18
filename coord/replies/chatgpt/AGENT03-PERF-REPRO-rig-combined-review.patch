@@ -1,0 +1,145 @@
+diff --git a/client/src/render/world2/rig-batch.ts b/client/src/render/world2/rig-batch.ts
+--- a/client/src/render/world2/rig-batch.ts
++++ b/client/src/render/world2/rig-batch.ts
+@@ -29,6 +29,9 @@
+   geo: THREE.BufferGeometry;
+   mat: THREE.MeshStandardMaterial;
+   batch: number;
++  /** Immutable bake-time material class; the original material may mutate in place. */
++  bakedKey: string;
++  bakedVertexColors: boolean;
+   /** first vertex and vertex count in the batch geometry */
+   start: number;
+   count: number;
+@@ -100,17 +103,32 @@
+   p.mesh.layers.set(RIG_HIDDEN_LAYER);
+ }
+ 
++/** Compare the exact Float32 values that the bone texture receives, not JS doubles. */
++function writeBoneIfChanged(out: Float32Array, offset: number, matrix: THREE.Matrix4): boolean {
++  const e = matrix.elements;
++  for (let j = 0; j < 16; j++) {
++    if (!Object.is(out[offset + j], Math.fround(e[j]!))) {
++      matrix.toArray(out, offset);
++      return true;
++    }
++  }
++  return false;
++}
++
+ class PartSkeleton extends THREE.Skeleton {
+   private readonly rig: RigBatch;
+   private readonly batch: number;
++  private lastBoneTexture: THREE.DataTexture | null = null;
+   constructor(bones: THREE.Object3D[], rig: RigBatch, batch: number) {
+     super(bones as THREE.Bone[], bones.map(() => new THREE.Matrix4()));
+     this.rig = rig;
+     this.batch = batch;
+   }
+   override update(): void {
+-    if (this.boneMatrices) this.rig.sync(this.batch, this.boneMatrices);
+-    if (this.boneTexture !== null) this.boneTexture.needsUpdate = true;
++    const changed = this.boneMatrices ? this.rig.sync(this.batch, this.boneMatrices) : false;
++    const tex = this.boneTexture;
++    if (tex !== null && (changed || tex !== this.lastBoneTexture)) tex.needsUpdate = true;
++    this.lastBoneTexture = tex;
+   }
+ }
+ 
+@@ -200,7 +218,7 @@
+             base[i * 3 + 2] = c.itemSize > 2 ? c.getZ(i) : c.getX(i);
+           }
+         }
+-        const part: Part = { mesh: m, geo: g, mat, batch, start: at, count: n, base, r: -1, g: -1, b: -1, mask: m.layers.mask, dead: false };
++        const part: Part = { mesh: m, geo: g, mat, batch, bakedKey: key, bakedVertexColors: mat.vertexColors, start: at, count: n, base, r: -1, g: -1, b: -1, mask: m.layers.mask, dead: false };
+         writeColour(col, part);
+         parts.push(part);
+         at += n;
+@@ -244,41 +262,47 @@
+   }
+ 
+   /** Per frame, from the skeleton update the renderer runs once per frame for each batch mesh. */
+-  sync(batch: number, out: Float32Array): void {
++  sync(batch: number, out: Float32Array): boolean {
+     const parts = this.byBatch[batch]!;
+     const sk = this.meshes[batch]!;
++    const color = sk.geometry.attributes.color as THREE.BufferAttribute;
+     let recolour = false;
++    let changed = false;
+     for (let i = 0; i < parts.length; i++) {
+       const p = parts[i]!;
+       if (!p.dead) this.check(p);
+       if (p.dead || !this.shown(p.mesh)) {
+-        ZERO.toArray(out, i * 16);
++        if (writeBoneIfChanged(out, i * 16, ZERO)) changed = true;
+         continue;
+       }
+-      p.mesh.matrixWorld.toArray(out, i * 16);
++      if (writeBoneIfChanged(out, i * 16, p.mesh.matrixWorld)) changed = true;
+       const c = p.mat.color;
+       if (c.r !== p.r || c.g !== p.g || c.b !== p.b) {
+-        writeColour(sk.geometry.attributes.color!.array as Float32Array, p);
++        writeColour(color.array as Float32Array, p);
++        // Keep earlier pending ranges: multiple syncs may occur before the renderer uploads.
++        if (p.count > 0) color.addUpdateRange(p.start * 3, p.count * 3);
+         recolour = true;
+       }
+     }
+     if (recolour) {
+-      sk.geometry.attributes.color!.needsUpdate = true;
++      color.needsUpdate = true;
+       rigBatchStats.recolours++;
+     }
++    return changed;
+   }
+ 
+   /** A part whose material or geometry changed under us: re-file it, or let it draw itself again. */
+   private check(p: Part): void {
+     const m = p.mesh;
+     if (m.geometry !== p.geo) return this.fallback(p);
+-    if (m.material === p.mat && batchableMaterial(p.mat)) return;
+-    if (batchableMaterial(m.material) && batchKey(m.material) === batchKey(p.mat) && (m.material.vertexColors === p.mat.vertexColors)) {
+-      p.mat = m.material;
++    const mat = m.material;
++    if (!batchableMaterial(mat) || mat.vertexColors !== p.bakedVertexColors || batchKey(mat) !== p.bakedKey) {
++      return this.fallback(p);
++    }
++    if (mat !== p.mat) {
++      p.mat = mat;
+       p.r = -1; // repaint
+-      return;
+     }
+-    this.fallback(p);
+   }
+ 
+   private fallback(p: Part): void {
+@@ -300,11 +324,24 @@
+   stale(): boolean {
+     let lost = 0;
+     for (const p of this.parts) if (p.dead || !this.shown(p.mesh)) lost++;
+-    let fresh = 0;
+-    this.root.traverseVisible((o) => {
+-      if (o !== this.root && eligible(o)) fresh++;
+-    });
+-    return fresh >= 3 || (lost > 0 && lost >= this.parts.length * 0.5 && fresh >= 2);
++    let fresh = 0;
++    const freshClasses = new Map<string, number>();
++    this.root.traverseVisible((o) => {
++      if (o === this.root || !eligible(o)) return;
++      fresh++;
++      const key = batchKey(o.material as THREE.MeshStandardMaterial);
++      freshClasses.set(key, (freshClasses.get(key) ?? 0) + 1);
++    });
++    if (!(fresh >= 3 || (lost > 0 && lost >= this.parts.length * 0.5 && fresh >= 2))) return false;
++    // A singleton material class is left unbatched by bake(). Do not rebuild the
++    // entire rig repeatedly for singletons that cannot join any other part.
++    for (const n of freshClasses.values()) if (n >= 2) return true;
++    for (const p of this.parts) {
++      if (p.dead || !this.shown(p.mesh) || p.mesh.geometry !== p.geo) continue;
++      const mat = p.mesh.material;
++      if (batchableMaterial(mat) && freshClasses.has(batchKey(mat))) return true;
++    }
++    return false;
+   }
+ 
+   /** GPU buffers go when the rig leaves the scene; they come back by themselves if it is added again. */

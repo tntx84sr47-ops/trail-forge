@@ -1,0 +1,80 @@
+diff --git a/client/src/world/build-lod.ts b/client/src/world/build-lod.ts
+--- a/client/src/world/build-lod.ts
++++ b/client/src/world/build-lod.ts
+@@ -118,7 +118,7 @@
+   mesh.position.y = h * 0.45;
+   mesh.name = 'build-lod-far';
+   mesh.userData.lod = 2;
+-  mesh.userData.sharedGeometry = true;
++  mesh.userData.sharedGeometry = false; // this fallback box is allocated per building
+   mesh.castShadow = false;
+   mesh.receiveShadow = true;
+   return mesh;
+diff --git a/client/src/world/build-lod-cache.ts b/client/src/world/build-lod-cache.ts
+--- a/client/src/world/build-lod-cache.ts
++++ b/client/src/world/build-lod-cache.ts
+@@ -59,13 +59,32 @@
+   });
+ }
+ 
+-/** Free every built level (geometry unless a level shares it). */
+-export function disposeLodHolder(holder: THREE.Object3D): void {
+-  for (const level of holder.userData.levels as Levels) {
+-    if (!level || level.userData.sharedGeometry) continue;
+-    level.traverse((o) => {
+-      const m = o as THREE.Mesh;
+-      if (m.isMesh) m.geometry?.dispose();
+-    });
+-  }
+-}
++const privateMaterials = new WeakMap<THREE.Object3D, Set<THREE.Material>>();
++
++/** Explicit per-level material ownership; never infer it from geometry ownership. */
++export function ownLodMaterial(level: THREE.Object3D, material: THREE.Material): void {
++  let set = privateMaterials.get(level);
++  if (!set) privateMaterials.set(level, (set = new Set()));
++  set.add(material);
++}
++
++/** Free built levels on retirement, preserving shared model-kit geometry and cached materials. */
++export function disposeLodHolder(holder: THREE.Object3D): void {
++  const levels = holder.userData.levels as Levels;
++  const geometries = new Set<THREE.BufferGeometry>();
++  const materials = new Set<THREE.Material>();
++  for (let i = 0; i < levels.length; i++) {
++    const level = levels[i];
++    if (!level) continue;
++    levels[i] = undefined;
++    for (const mat of privateMaterials.get(level) ?? []) materials.add(mat);
++    privateMaterials.delete(level);
++    if (!level.userData.sharedGeometry) level.traverse((o) => {
++      const m = o as THREE.Mesh;
++      if (m.isMesh && m.geometry) geometries.add(m.geometry);
++    });
++    holder.remove(level);
++  }
++  for (const geo of geometries) geo.dispose();
++  for (const mat of materials) mat.dispose();
++}
+diff --git a/client/src/world/village-meshes.ts b/client/src/world/village-meshes.ts
+--- a/client/src/world/village-meshes.ts
++++ b/client/src/world/village-meshes.ts
+@@ -1,7 +1,8 @@
+ import * as THREE from 'three';
+ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+ import type { BuildStage, VillageBuildingType } from '@shared/villages/types.ts';
+-import type { BuildMat } from '../data/buildables';
++import type { BuildMat } from '../data/buildables';
++import { ownLodMaterial } from './build-lod-cache.ts';
+ import { buildingModel, modelKitReady, paintedMaterial, boxProject, bakeBuildColors, villageNightFactor, type BuildingModel, type PaintedId } from '../render/models.ts';
+ 
+ const WALL_HEX=[0xe2cfa8,0xd8b98a,0xe8d8b8,0xc9a273,0xdcc49c,0xcdb48c];
+@@ -26,7 +27,7 @@
+  if(f.frame){const b:THREE.BufferGeometry[]=[];for(const x of [-w*.47,w*.47])for(const z of [-d*.47,d*.47])b.push(box(.14,h,.14,x,h/2,z));for(const z of [-d*.47,d*.47])b.push(box(w,.14,.14,0,h,z));g.add(mesh(merged(b),mat('wood_planks'),uid));}
+  if(f.walls){const id:PaintedId=material==='stone'?'stone_wall':material==='metal'?'metal_sheet':'plaster';g.add(mesh(box(w,h,d,0,h/2+.15,0),mat(id,WALL_HEX[uidHash(uid)%WALL_HEX.length]!),uid,id==='stone_wall'),facade(d/2+.05,w,uid));}
+  if(f.roof){const r=gableRoof(w+.8,d+.9,rise,uid);r.position.y=h+.15;g.add(r);}return g;}
+-function hearth(uid:string){const g=new THREE.Group();const base=mesh(new THREE.CylinderGeometry(1.4,1.5,.35,8),mat('stone_wall'),uid,true);base.position.y=.18;const fire=new THREE.Mesh(new THREE.ConeGeometry(.35,.55,6),new THREE.MeshBasicMaterial({color:0xffa030,transparent:true,opacity:.9}));fire.position.y=.45;const lean=mesh(box(2.8,.12,2.2,0,0,0),mat('thatch'),uid);lean.position.set(0,2.55,-.4);lean.rotation.x=-.35;g.add(base,fire,lean);return g;}
++function hearth(uid:string){const g=new THREE.Group();const base=mesh(new THREE.CylinderGeometry(1.4,1.5,.35,8),mat('stone_wall'),uid,true);base.position.y=.18;const fire=new THREE.Mesh(new THREE.ConeGeometry(.35,.55,6),new THREE.MeshBasicMaterial({color:0xffa030,transparent:true,opacity:.9}));fire.position.y=.45;ownLodMaterial(g,fire.material);const lean=mesh(box(2.8,.12,2.2,0,0,0),mat('thatch'),uid);lean.position.set(0,2.55,-.4);lean.rotation.x=-.35;g.add(base,fire,lean);return g;}
+ function tower(uid:string,stage?:BuildStage){const g=new THREE.Group(),f=flags(stage);const base=mesh(new THREE.CylinderGeometry(1.55,1.75,.45,8),mat('stone_wall'),uid,true);base.position.y=.22;g.add(base);if(f.walls){const shaft=mesh(new THREE.CylinderGeometry(1.35,1.45,4.5,8),mat('stone_wall'),uid,true);shaft.position.y=2.45;g.add(shaft);}if(f.roof){const cap=mesh(new THREE.ConeGeometry(1.55,1.4,8),mat('wood_shingles'),uid);cap.position.y=5.2;g.add(cap);}return g;}
+ function field(uid:string){const g=new THREE.Group();g.add(mesh(box(4.2,.08,4.2,0,.04,0),mat('tilled_soil'),uid));const parts:THREE.BufferGeometry[]=[];for(const x of [-2,2])for(const z of [-2,2])parts.push(box(.12,1.1,.12,x,.55,z));g.add(mesh(merged(parts),mat('wood_planks'),uid));return g;}
+ function glbForType(t:VillageBuildingType,uid:string):BuildingModel|null{switch(t){case 'house':return (['house_a','house_b','house_c'] as const)[uidHash(uid)%3]!;case 'warehouse':case 'market':return 'barn';case 'hall':return 'hall';case 'workshop':case 'forge':return 'workshop';case 'tower':return 'tower';default:return null;}}

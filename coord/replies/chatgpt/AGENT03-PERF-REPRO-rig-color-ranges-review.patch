@@ -1,0 +1,34 @@
+diff --git a/client/src/render/world2/rig-batch.ts b/client/src/render/world2/rig-batch.ts
+--- a/client/src/render/world2/rig-batch.ts
++++ b/client/src/render/world2/rig-batch.ts
+@@ -246,25 +246,28 @@
+   /** Per frame, from the skeleton update the renderer runs once per frame for each batch mesh. */
+   sync(batch: number, out: Float32Array): void {
+     const parts = this.byBatch[batch]!;
+     const sk = this.meshes[batch]!;
++    const color = sk.geometry.attributes.color as THREE.BufferAttribute;
+     let recolour = false;
+     for (let i = 0; i < parts.length; i++) {
+       const p = parts[i]!;
+       if (!p.dead) this.check(p);
+       if (p.dead || !this.shown(p.mesh)) {
+         ZERO.toArray(out, i * 16);
+         continue;
+       }
+       p.mesh.matrixWorld.toArray(out, i * 16);
+       const c = p.mat.color;
+       if (c.r !== p.r || c.g !== p.g || c.b !== p.b) {
+-        writeColour(sk.geometry.attributes.color!.array as Float32Array, p);
++        writeColour(color.array as Float32Array, p);
++        // Keep earlier pending ranges: multiple syncs may occur before the renderer uploads.
++        if (p.count > 0) color.addUpdateRange(p.start * 3, p.count * 3);
+         recolour = true;
+       }
+     }
+     if (recolour) {
+-      sk.geometry.attributes.color!.needsUpdate = true;
++      color.needsUpdate = true;
+       rigBatchStats.recolours++;
+     }
+   }
+ 

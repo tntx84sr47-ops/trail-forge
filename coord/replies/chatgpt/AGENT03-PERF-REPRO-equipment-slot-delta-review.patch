@@ -1,0 +1,56 @@
+diff --git a/client/src/actors/gear-meshes.ts b/client/src/actors/gear-meshes.ts
+--- a/client/src/actors/gear-meshes.ts
++++ b/client/src/actors/gear-meshes.ts
+@@ -170,26 +170,48 @@
+   bag: THREE.Group;
+ }
+ 
++interface MountedGear {
++  id: string;
++  grade: number;
++  mesh: THREE.Object3D;
++}
++const mountedGear = new WeakMap<THREE.Group, MountedGear>();
++
+ export function clearGroup(g: THREE.Group) {
++  mountedGear.delete(g);
++  const geometries = new Set<THREE.BufferGeometry>();
+   while (g.children.length) {
+     const c = g.children[0]!;
+     g.remove(c);
+     c.traverse((o) => {
+       const m = o as THREE.Mesh;
+-      if (m.isMesh) m.geometry?.dispose?.();
++      if (m.isMesh && m.geometry) geometries.add(m.geometry);
+     });
+   }
++  for (const geo of geometries) geo.dispose();
+ }
+ 
+ function attach(g: THREE.Group, id: string | undefined, grade: number | undefined, builder: (grade?: number) => THREE.Object3D) {
+-  clearGroup(g);
+-  if (!id) return;
+-  const mesh = builder(grade ?? 0);
++  if (!id) {
++    if (g.children.length) clearGroup(g);
++    else mountedGear.delete(g);
++    return;
++  }
++  const actualGrade = grade ?? 0;
++  const old = mountedGear.get(g);
++  if (old?.id === id && Object.is(old.grade, actualGrade)
++    && g.children.length === 1 && g.children[0] === old.mesh) return;
++
++  // Build before clearing the previous item. A throwing builder leaves the
++  // previous socket intact and does not commit a successful signature.
++  const mesh = builder(actualGrade);
+   mesh.name = `gear:${id}`;
+   mesh.traverse((o) => {
+     (o as THREE.Mesh).castShadow = true;
+   });
++  clearGroup(g);
+   g.add(mesh);
++  mountedGear.set(g, { id, grade: actualGrade, mesh });
+ }
+ 
+ /** Apply equipment ids onto hero gear sockets. Unknown ids clear that slot. */

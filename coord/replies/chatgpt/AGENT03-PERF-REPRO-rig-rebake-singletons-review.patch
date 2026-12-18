@@ -1,0 +1,33 @@
+diff --git a/client/src/render/world2/rig-batch.ts b/client/src/render/world2/rig-batch.ts
+--- a/client/src/render/world2/rig-batch.ts
++++ b/client/src/render/world2/rig-batch.ts
+@@ -300,11 +300,24 @@
+   stale(): boolean {
+     let lost = 0;
+     for (const p of this.parts) if (p.dead || !this.shown(p.mesh)) lost++;
+-    let fresh = 0;
+-    this.root.traverseVisible((o) => {
+-      if (o !== this.root && eligible(o)) fresh++;
+-    });
+-    return fresh >= 3 || (lost > 0 && lost >= this.parts.length * 0.5 && fresh >= 2);
++    let fresh = 0;
++    const freshClasses = new Map<string, number>();
++    this.root.traverseVisible((o) => {
++      if (o === this.root || !eligible(o)) return;
++      fresh++;
++      const key = batchKey(o.material as THREE.MeshStandardMaterial);
++      freshClasses.set(key, (freshClasses.get(key) ?? 0) + 1);
++    });
++    if (!(fresh >= 3 || (lost > 0 && lost >= this.parts.length * 0.5 && fresh >= 2))) return false;
++    // A singleton material class is left unbatched by bake(). Do not rebuild the
++    // entire rig repeatedly for singletons that cannot join any other part.
++    for (const n of freshClasses.values()) if (n >= 2) return true;
++    for (const p of this.parts) {
++      if (p.dead || !this.shown(p.mesh) || p.mesh.geometry !== p.geo) continue;
++      const mat = p.mesh.material;
++      if (batchableMaterial(mat) && freshClasses.has(batchKey(mat))) return true;
++    }
++    return false;
+   }
+ 
+   /** GPU buffers go when the rig leaves the scene; they come back by themselves if it is added again. */

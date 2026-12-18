@@ -1,0 +1,110 @@
+diff --git a/client/src/render/starter-shelter.ts b/client/src/render/starter-shelter.ts
+--- a/client/src/render/starter-shelter.ts
++++ b/client/src/render/starter-shelter.ts
+@@ -147,8 +147,9 @@
+   const tent = new THREE.Group();
+   tent.name = 'camp-tent';
+ 
++  const canvas = canvasTex();
+   const cloth = new THREE.MeshStandardMaterial({
+-    map: canvasTex(),
++    map: canvas,
+     color: 0xffffff,
+     roughness: 0.9,
+     metalness: 0.02,
+@@ -247,5 +248,16 @@
+     bakeColours([bedroll, pack], 'tent-bedding'),
+     lantern,
+   );
++  shelterCanvases.set(tent, canvas);
+   return tent;
+ }
++
++const shelterCanvases = new WeakMap<THREE.Group, THREE.CanvasTexture>();
++
++/** The camp owns mesh disposal; only this private cloth texture is released here. */
++export function disposeStarterShelterCanvas(tent: THREE.Group): void {
++  const canvas = shelterCanvases.get(tent);
++  if (!canvas) return;
++  shelterCanvases.delete(tent);
++  canvas.dispose();
++}
+diff --git a/client/src/render/camp.ts b/client/src/render/camp.ts
+--- a/client/src/render/camp.ts
++++ b/client/src/render/camp.ts
+@@ -2,8 +2,36 @@
+ import type { Game } from '@shared/index.ts';
+ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+ import { paintedMaterial, boxProject } from './models.ts';
+-import { createStarterShelter } from './starter-shelter.ts';
++import { createStarterShelter, disposeStarterShelterCanvas } from './starter-shelter.ts';
+ 
++interface CampOwned {
++  tent: THREE.Group;
++  geometries: Set<THREE.BufferGeometry>;
++  materials: Set<THREE.Material>;
++}
++const campOwned = new WeakMap<THREE.Group, CampOwned>();
++
++function trackCamp(group: THREE.Group, tent: THREE.Group): void {
++  const own: CampOwned = { tent, geometries: new Set(), materials: new Set() };
++  group.traverse((o) => {
++    const m = o as THREE.Mesh;
++    if (!m.isMesh) return;
++    own.geometries.add(m.geometry);
++    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) own.materials.add(mat);
++  });
++  campOwned.set(group, own);
++}
++
++/** Permanent detachment only; painted material textures are loader-owned and shared. */
++export function disposeCampProps(group: THREE.Group): void {
++  const own = campOwned.get(group);
++  if (!own) return;
++  campOwned.delete(group);
++  for (const geo of own.geometries) geo.dispose();
++  for (const mat of own.materials) mat.dispose();
++  disposeStarterShelterCanvas(own.tent);
++}
++
+ /** Extracted from terrain.ts. Names used by main's fire/smoke update are preserved. */
+ export function createCampProps(game: Game): THREE.Group {
+   const g = new THREE.Group();
+@@ -78,5 +106,6 @@
+   }
+   fire.add(flame, glow);
+   g.add(tent, pier, fire);
++  trackCamp(g, tent);
+   return g;
+ }
+diff --git a/client/src/render/terrain.ts b/client/src/render/terrain.ts
+--- a/client/src/render/terrain.ts
++++ b/client/src/render/terrain.ts
+@@ -1097,7 +1097,7 @@
+   return group;
+ }
+ 
+-export { createCampProps } from './camp';
++export { createCampProps, disposeCampProps } from './camp';
+ 
+ /** Soft contact blob under feet (characters / animals). */
+ export function createBlobShadow(): THREE.Mesh {
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -38,6 +38,7 @@
+   createTrees,
+   createReeds,
+   createCampProps,
++  disposeCampProps,
+   createUndergrowth,
+   createBlobShadow,
+ } from './render/terrain';
+@@ -1057,6 +1058,7 @@
+ 
+ function rebuildWorld() {
+   scene.remove(terrain, water, grass, trees, reeds, undergrowth, camp);
++  disposeCampProps(camp);
+   terrain.geometry.dispose();
+   terrain = createTerrain(game, game.state.quality);
+   water = createWater(game, sky);

@@ -1,0 +1,212 @@
+diff --git a/client/src/actors/hero-live-neck-bridge.ts b/client/src/actors/hero-live-neck-bridge.ts
+--- a/client/src/actors/hero-live-neck-bridge.ts
++++ b/client/src/actors/hero-live-neck-bridge.ts
+@@ -23,6 +23,27 @@
+  const metrics={active:false,updates:0,fallbacks:0,triangles:0,edgeError:0,ms:0,error:'',calibrated:false,colorEdgeError:0,anatomyStrength:0};
+  const originalColor=neck.geometry.getAttribute('color');
+  const baseColor=originalColor?[originalColor.getX(0),originalColor.getY(0),originalColor.getZ(0)]:[1,1,1];
++ // Pigment is a function of the fixed base color, edge samples and grid shape,
++ // not of the head transform. Keep the private color attribute unchanged when
++ // only the animated geometry moves. Snapshot values, not array identities.
++ let pigmentState: {colors:THREE.BufferAttribute|THREE.InterleavedBufferAttribute;count:number;steps:number;edge:number[][]|null;useEdge:boolean;error:number}|undefined;
++ function syncPigment(colors:THREE.BufferAttribute|THREE.InterleavedBufferAttribute,data:{count:number;steps:number},edgeColors:number[][]|null){
++  const prior=pigmentState;
++  if(prior&&prior.colors===colors&&prior.count===data.count&&prior.steps===data.steps&&
++    (prior.edge===null?edgeColors===null:edgeColors!==null&&prior.edge.length===edgeColors.length&&
++      prior.edge.every((row,i)=>row.length===edgeColors[i]!.length&&row.every((v,j)=>Object.is(v,edgeColors[i]![j]))))){
++   return prior;
++  }
++  const pigment=edgeColors&&edgeColors.length===data.count?bridgeEdgeColors(baseColor,edgeColors,data.steps):null;
++  const useEdge=!!pigment&&pigment.length===colors.array.length;
++  if(useEdge){(colors.array as Float32Array).set(pigment);}
++  else{for(let i=0;i<colors.count;i++)colors.setXYZ(i,baseColor[0]!,baseColor[1]!,baseColor[2]!);}
++  colors.needsUpdate=true;
++  let colorError=0;
++  if(useEdge&&edgeColors){const offset=data.steps*(data.count+1);for(let i=0;i<data.count;i++){const q=edgeColors[i]!;colorError=Math.max(colorError,Math.hypot(colors.getX(offset+i)-q[0]!,colors.getY(offset+i)-q[1]!,colors.getZ(offset+i)-q[2]!));}}
++  pigmentState={colors,count:data.count,steps:data.steps,edge:edgeColors?.map(row=>row.slice())??null,useEdge,error:colorError};
++  return pigmentState;
++ }
+  function fallback(){if(metrics.active||metrics.fallbacks===0)metrics.fallbacks++;metrics.active=false;previous=undefined;bridge.visible=false;neck.visible=originallyVisible;}
+  function sync(edgeColors:number[][]|null=null){
+   const t0=performance.now();
+@@ -52,18 +73,12 @@
+     g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+    }else{(old.array as Float32Array).set(data.positions);old.needsUpdate=true;}
+    const colors=g.getAttribute('color');
+-   const pigment=edgeColors&&edgeColors.length===data.count?bridgeEdgeColors(baseColor,edgeColors,data.steps):null;
+-   const useEdge=!!pigment&&pigment.length===colors.array.length;
+-   if(useEdge){(colors.array as Float32Array).set(pigment);}
+-   else{for(let i=0;i<colors.count;i++)colors.setXYZ(i,baseColor[0]!,baseColor[1]!,baseColor[2]!);}
+-   colors.needsUpdate=true;
++   const {useEdge,error:colorError}=syncPigment(colors,data,edgeColors);
+    if(useEdge!==metrics.calibrated){
+     mat.copy(neck.material);
+     if(useEdge){mat.color.set(0xffffff);mat.map=null;mat.roughness=.84;mat.normalScale.set(.14,.14);}
+     mat.needsUpdate=true;metrics.calibrated=useEdge;
+    }
+-   let colorError=0;
+-   if(useEdge&&edgeColors){const offset=data.steps*(data.count+1);for(let i=0;i<data.count;i++){const q=edgeColors[i]!;colorError=Math.max(colorError,Math.hypot(colors.getX(offset+i)-q[0]!,colors.getY(offset+i)-q[1]!,colors.getZ(offset+i)-q[2]!));}}
+    metrics.colorEdgeError=colorError;
+    g.computeVertexNormals();
+    const n=g.getAttribute('normal');
+diff --git a/client/src/render/gfx/hero-trouser-binding.ts b/client/src/render/gfx/hero-trouser-binding.ts
+--- a/client/src/render/gfx/hero-trouser-binding.ts
++++ b/client/src/render/gfx/hero-trouser-binding.ts
+@@ -26,6 +26,19 @@
+  const bones=pivots.map((p,i)=>{const b=new THREE.Bone();b.name='trousers-'+i;b.position.fromArray(p);mesh.add(b);return b;});
+  mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,.52,0),1.2);for(const b of bones)b.matrixAutoUpdate=false;
+  body.add(mesh);mesh.visible=false;const inv=new THREE.Matrix4();let maps=false,visible=false,correction=false,rigid=true,age=25,shapeRevision=0,cpuMs=0,lastKey='',updates=0;
++ // Exact fast path before the existing seven-decimal pose key. Keep the
++ // legacy quantization policy for changed matrices, including signed zero.
++ const exactPose=new Float64Array(bones.length*16);
++ let exactRevision=-1;
++ function sameExactPose(){
++  if(!lastKey||exactRevision!==shapeRevision)return false;
++  for(let i=0;i<bones.length;i++)for(let j=0;j<16;j++)if(!Object.is(exactPose[i*16+j],bones[i]!.matrix.elements[j]))return false;
++  return true;
++ }
++ function rememberExactPose(){
++  for(let i=0;i<bones.length;i++)exactPose.set(bones[i]!.matrix.elements,i*16);
++  exactRevision=shapeRevision;
++ }
+  const restP=g.getAttribute('position'),restN=g.getAttribute('normal'),original=Float32Array.from(restP.array),originalN=Float32Array.from(restN.array);
+  let corrected:THREE.Mesh<THREE.BufferGeometry,THREE.MeshStandardMaterial>|null=null;
+  const packed=new Float64Array(bones.length*8),blend=new Float64Array(8),scratch=new Float64Array(3),matrix=new THREE.Matrix4(),recomposed=new THREE.Matrix4(),q=new THREE.Quaternion(),translation=new THREE.Vector3(),scale=new THREE.Vector3(),one=new THREE.Vector3(1,1,1);
+@@ -36,12 +49,16 @@
+   body.updateWorldMatrix(true,false);inv.copy(body.matrixWorld).invert();
+   for(let i=0;i<bones.length;i++){sources[i]!.updateWorldMatrix(true,false);bones[i]!.matrix.multiplyMatrices(inv,sources[i]!.matrixWorld);bones[i]!.matrixWorldNeedsUpdate=true;}
+   if(!correction){cpuMs=0;visibility();return;}
+-  const key=shapeRevision+':'+bones.map(b=>b.matrix.elements.map(v=>v.toFixed(7)).join(',')).join(';');if(key===lastKey){visibility();return;}lastKey=key;const start=performance.now();rigid=true;
++  if(sameExactPose()){visibility();return;}
++  const key=shapeRevision+':'+bones.map(b=>b.matrix.elements.map(v=>v.toFixed(7)).join(',')).join(';');
++  if(key===lastKey){rememberExactPose();visibility();return;}
++  const start=performance.now();rigid=true;
+   for(let i=0;i<bones.length;i++){matrix.multiplyMatrices(bones[i]!.matrix,mesh.skeleton.boneInverses[i]!);matrix.decompose(translation,q,scale);recomposed.compose(translation,q,one);if(matrix.elements.some((v,k)=>Math.abs(v-recomposed.elements[k]!)>1e-3)){rigid=false;break;}packRigidDualQuat(packed,i*8,q.x,q.y,q.z,q.w,translation.x,translation.y,translation.z);}
+   if(rigid){const dst=ensureCorrected().geometry,p=dst.getAttribute('position'),n=dst.getAttribute('normal');
+    for(let i=0;i<restP.count;i++){blendDualQuat(blend,packed,cut.skinIndices,cut.skinWeights,i*4);dualQuatPoint(scratch,blend,restP.getX(i),restP.getY(i),restP.getZ(i));p.setXYZ(i,scratch[0]!,scratch[1]!,scratch[2]!);rotateQuat(scratch,blend,restN.getX(i),restN.getY(i),restN.getZ(i));n.setXYZ(i,scratch[0]!,scratch[1]!,scratch[2]!);}p.needsUpdate=n.needsUpdate=true;updates++;
+   }
+   cpuMs=performance.now()-start;visibility();
++  lastKey=key;rememberExactPose();
+  }
+  function setAge(value:number){if(value===age)return;age=value;shapeRevision++;for(let i=0;i<restP.count;i++){const p=trouserAgePoint(age,original[i*3]!,original[i*3+1]!,original[i*3+2]!);restP.setXYZ(i,p[0]!,p[1]!,p[2]!);}restP.needsUpdate=true;if(age===25){(restN.array as Float32Array).set(originalN);restN.needsUpdate=true;}else{g.computeVertexNormals();weldFaceNormals(g,cut.sourceIds);}lastKey='';sync();}
+  return {setVisible(on:boolean){if(on&&!maps){maps=true;const t=textiles.get('twill','leg');mat.map=t.map;mat.normalMap=t.normalMap;mat.roughnessMap=t.roughnessMap;mat.roughness=1;mat.normalScale.set(.4,.4);mat.needsUpdate=true;}visible=on;visibility();if(on)sync();},sync,setAge,
+diff --git a/client/src/render/gfx/hero-upper-garment-binding.ts b/client/src/render/gfx/hero-upper-garment-binding.ts
+--- a/client/src/render/gfx/hero-upper-garment-binding.ts
++++ b/client/src/render/gfx/hero-upper-garment-binding.ts
+@@ -53,7 +53,35 @@
+  const bones=pivots.map((p,i)=>{const b=new THREE.Bone();b.name=data.boneNames[i]!;b.position.fromArray(p);mesh.add(b);return b;});
+  mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.boundingSphere=new THREE.Sphere(new THREE.Vector3(0,1.22,0),1.05);for(const b of bones)b.matrixAutoUpdate=false;
+  body.add(mesh);mesh.visible=false;const inv=new THREE.Matrix4();let maps=false;
+- function sync(){if(!mesh.visible)return;body.updateWorldMatrix(true,false);inv.copy(body.matrixWorld).invert();for(let i=0;i<bones.length;i++){sources[i]!.updateWorldMatrix(true,false);bones[i]!.matrix.multiplyMatrices(inv,sources[i]!.matrixWorld);bones[i]!.matrixWorldNeedsUpdate=true;}}
++ // The shirt owns these target bone matrices. Keep the exact source inputs
++ // and output, so repeated syncs can skip arithmetic without quantization.
++ const previousBody=new Float64Array(16),previousSource=new Float64Array(bones.length*16),previousLocal=new Float64Array(bones.length*16);
++ const valid=new Uint8Array(bones.length);let bodyValid=false;
++ function sameMatrix(snapshot:Float64Array,offset:number,m:THREE.Matrix4){
++  for(let j=0;j<16;j++)if(!Object.is(snapshot[offset+j],m.elements[j]))return false;
++  return true;
++ }
++ function sync(){
++  if(!mesh.visible)return;
++  body.updateWorldMatrix(true,false);
++  if(!bodyValid||!sameMatrix(previousBody,0,body.matrixWorld)){
++   valid.fill(0);bodyValid=false;
++   inv.copy(body.matrixWorld).invert();
++   previousBody.set(body.matrixWorld.elements);bodyValid=true;
++  }
++  for(let i=0;i<bones.length;i++){
++   const source=sources[i]!,bone=bones[i]!,offset=i*16;
++   source.updateWorldMatrix(true,false);
++   if(!valid[i]||!sameMatrix(previousSource,offset,source.matrixWorld)||!sameMatrix(previousLocal,offset,bone.matrix)){
++    valid[i]=0;
++    bone.matrix.multiplyMatrices(inv,source.matrixWorld);
++    previousSource.set(source.matrixWorld.elements,offset);
++    previousLocal.set(bone.matrix.elements,offset);valid[i]=1;
++   }
++   // Preserve the original world-update contract (including parent changes).
++   bone.matrixWorldNeedsUpdate=true;
++  }
++ }
+  function setAge(v:number){if(v===age)return;age=v;for(const g of cache.values())g.dispose();cache.clear();mesh.geometry=geometry(finished);mesh.updateMorphTargets();}
+  function setFinish(on:boolean){if(finished===on)return;finished=on;mesh.geometry=geometry(finished);mesh.updateMorphTargets();}
+  function setCuffs(on:boolean){if(cuffs===on)return;cuffs=on;mesh.geometry=geometry(finished);mesh.updateMorphTargets();}
+diff --git a/client/src/render/gfx/hero-authored-head.ts b/client/src/render/gfx/hero-authored-head.ts
+--- a/client/src/render/gfx/hero-authored-head.ts
++++ b/client/src/render/gfx/hero-authored-head.ts
+@@ -26,21 +26,23 @@
+  weldFaceNormals(g,data.sourceMap);
+  g.computeBoundingSphere();return g;
+ }
+-type EyeOptics={pivots:THREE.Group[];lashes:THREE.Mesh;triangles:number;vertices:number;frames:number;targetError:number};
++type EyeOptics={pivots:THREE.Group[];lashes:THREE.Mesh;triangles:number;vertices:number;frames:number;targetError:number;direction:THREE.Vector3;rayA:THREE.Vector3;rayB:THREE.Vector3};
+ const performances=new WeakMap<THREE.Group,{clock:HeroFaceClock;head:THREE.Mesh;eyes:THREE.Mesh[];optics?:EyeOptics}>();
+ export function updateAuthoredHeroFace(root:THREE.Group,dt:number,mode:HeroFaceMode='quiet',speed=0){
+  const p=performances.get(root);if(!p)return;
+  const sample=p.clock.update(dt,mode,speed);
+  if(!p.optics){applyFaceSample(p.head,p.eyes,sample);return;}
+  const o=p.optics;
+- applyFaceSample(p.head,o.pivots,sample);
+  const angles=binocularAngles(o.pivots.map(e=>e.position.toArray()),sample.yaw,sample.pitch,3);
++ // The valid binocular solution replaces both rotations; avoid writing the
++ // independent gaze first. Preserve that fallback for invalid solutions.
++ applyFaceSample(p.head,angles?[]:o.pivots,sample);
+  if(angles){
+   for(let i=0;i<o.pivots.length;i++)o.pivots[i]!.rotation.set(angles[i]![0]!,angles[i]![1]!,0,'YXZ');
+   // Compare the two evaluated gaze rays at the common target's forward depth.
+   const a=o.pivots[0]!,b=o.pivots[1]!,z=(a.position.z+b.position.z)/2+3*Math.cos(Math.max(-.14,Math.min(.14,sample.yaw)))*Math.cos(Math.max(-.065,Math.min(.065,sample.pitch)));
+-  const ray=(e:THREE.Group)=>{const d=new THREE.Vector3(0,0,1).applyQuaternion(e.quaternion);return e.position.clone().addScaledVector(d,(z-e.position.z)/d.z);};
+-  o.targetError=ray(a).distanceTo(ray(b));o.frames++;
++  const ray=(e:THREE.Group,out:THREE.Vector3)=>{const d=o.direction.set(0,0,1).applyQuaternion(e.quaternion);return out.copy(e.position).addScaledVector(d,(z-e.position.z)/d.z);};
++  o.targetError=ray(a,o.rayA).distanceTo(ray(b,o.rayB));o.frames++;
+  }
+  updateHeroLashes(o.lashes,sample);
+ }
+@@ -95,7 +97,7 @@
+  installAuthoredFaceTargets(g,asset.head.sourceMap);head.updateMorphTargets();
+  let optics:EyeOptics|undefined;
+  if(eyeOptics){
+-  const lashes=createHeroLashes(age,offset,hair);root.add(lashes);optics={pivots,lashes,triangles,vertices,frames:0,targetError:0};
++  const lashes=createHeroLashes(age,offset,hair);root.add(lashes);optics={pivots,lashes,triangles,vertices,frames:0,targetError:0,direction:new THREE.Vector3(),rayA:new THREE.Vector3(),rayB:new THREE.Vector3()};
+  }
+  performances.set(root,{clock:new HeroFaceClock(),head,eyes,optics});
+  return root;
+diff --git a/client/src/render/gfx/hero-hair-groom.ts b/client/src/render/gfx/hero-hair-groom.ts
+--- a/client/src/render/gfx/hero-hair-groom.ts
++++ b/client/src/render/gfx/hero-hair-groom.ts
+@@ -16,6 +16,7 @@
+  const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+  const positions:number[]=[],colors:number[]=[],indices:number[]=[];
+  const base=new THREE.Color(hair),root=new THREE.Vector3(),normal=new THREE.Vector3(),flow=new THREE.Vector3(),side=new THREE.Vector3();
++ const center=new THREE.Vector3(),q=new THREE.Vector3(),gray=new THREE.Color('#aaa29a'),pigmentScratch=new THREE.Color();
+  for(let i=0;i<count&&total>0;i++){
+   const pick=rand()*total;let lo=0,hi=areas.length-1;
+   while(lo<hi){const mid=(lo+hi)>>>1;if(areas[mid]!<pick)lo=mid+1;else hi=mid;}
+@@ -33,11 +34,11 @@
+   if(profile){flow.fromArray(profile.tangent);side.fromArray(profile.side);}
+   const taper=regional&&distance?hairlineTaper(tri.reduce((sum,id,j)=>sum+distance.getX(id)*w[j]!,0)):null;
+   const strandLength=(profile?.length??len)*(taper?.length??1),strandWidth=(profile?.width??width)*(taper?.width??1);
+-  const pigment=profile?base.clone().lerp(new THREE.Color('#aaa29a'),profile.gray):base;
++  const pigment=profile?pigmentScratch.copy(base).lerp(gray,profile.gray):base;
+   for(let j=0;j<4;j++){
+-   const t=j/3,center=root.clone().addScaledVector(normal,.0005+strandLength*(profile?.lift??.42)*(taper?.lift??1)*Math.sin(t*Math.PI*.76)).addScaledVector(flow,strandLength*t*.86);
++   const t=j/3;center.copy(root).addScaledVector(normal,.0005+strandLength*(profile?.lift??.42)*(taper?.lift??1)*Math.sin(t*Math.PI*.76)).addScaledVector(flow,strandLength*t*.86);
+    const half=strandWidth*(1-t*.94),k=(profile?.shade??shade)*(.72+.37*t);
+-   for(const sign of [-1,1]){const q=center.clone().addScaledVector(side,half*sign);positions.push(q.x,q.y,q.z);colors.push(pigment.r*k,pigment.g*k,pigment.b*k);}
++   for(const sign of [-1,1]){q.copy(center).addScaledVector(side,half*sign);positions.push(q.x,q.y,q.z);colors.push(pigment.r*k,pigment.g*k,pigment.b*k);}
+    if(j<3){const q=start+j*2;indices.push(q,q+2,q+1,q+1,q+2,q+3);}
+   }
+  }
+diff --git a/client/src/render/gfx/hero-facial-performance.ts b/client/src/render/gfx/hero-facial-performance.ts
+--- a/client/src/render/gfx/hero-facial-performance.ts
++++ b/client/src/render/gfx/hero-facial-performance.ts
+@@ -38,7 +38,9 @@
+ export function weldFaceNormals(g:THREE.BufferGeometry,sourceMap:readonly number[]){
+  const n=g.getAttribute('normal'),sum=new Map<number,THREE.Vector3>();
+  for(let i=0;i<n.count;i++){const id=sourceMap[i]!;let v=sum.get(id);if(!v){v=new THREE.Vector3();sum.set(id,v);}v.x+=n.getX(i);v.y+=n.getY(i);v.z+=n.getZ(i);}
+- for(let i=0;i<n.count;i++){const v=sum.get(sourceMap[i]!)!.clone().normalize();n.setXYZ(i,v.x,v.y,v.z);}
++ // Each seam group has the same accumulated vector. Normalize it once.
++ for(const v of sum.values())v.normalize();
++ for(let i=0;i<n.count;i++){const v=sum.get(sourceMap[i]!)!;n.setXYZ(i,v.x,v.y,v.z);}
+ }
+ export function installAuthoredFaceTargets(g:THREE.BufferGeometry,sourceMap:readonly number[]){
+  const p=g.getAttribute('position'),n=g.getAttribute('normal');

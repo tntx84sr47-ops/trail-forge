@@ -1,0 +1,72 @@
+diff --git a/client/src/render/gpu-mem.ts b/client/src/render/gpu-mem.ts
+--- a/client/src/render/gpu-mem.ts
++++ b/client/src/render/gpu-mem.ts
+@@ -198,7 +198,22 @@
+   return [s.videoWidth || s.naturalWidth || s.width || 0, s.videoHeight || s.naturalHeight || s.height || 0];
+ }
+ 
+-/** Wrap the allocation entry points of one context. Idempotent per context. */
++/** Requested bytes, not resident VRAM. WebGL 2 typed offsets/counts use elements. */
++function viewUploadBytes(data: unknown, offset = 0, length = 0): number | null {
++  if (!ArrayBuffer.isView(data)) return null;
++  const stride = (data as { BYTES_PER_ELEMENT?: number }).BYTES_PER_ELEMENT ?? 1;
++  const total = data.byteLength / stride;
++  if (!Number.isSafeInteger(offset) || offset < 0 || offset > total || !Number.isSafeInteger(length) || length < 0) return null;
++  const count = length || total - offset;
++  return count <= total - offset ? count * stride : null;
++}
++function compressedUploadBytes(data: unknown, offset = 0, length = 0): number | null {
++  // Numeric overload: imageSize in bytes, then PBO offset (not allocation size).
++  if (typeof data === 'number') return Number.isSafeInteger(data) && data >= 0 && Number.isSafeInteger(offset) && offset >= 0 ? data : null;
++  return viewUploadBytes(data, offset, length);
++}
++
++/** Wrap the allocation entry points of one context. Idempotent per context. */
+ export function instrumentGl(glIn: WebGLRenderingContext | WebGL2RenderingContext): void {
+   const gl = glIn as WebGL2RenderingContext & { __tfMem?: boolean };
+   if (gl.__tfMem) return;
+@@ -272,15 +287,14 @@
+     for (let l = 0; l < levels; l++) bytes += levelBytes(ifmt, Math.max(1, w >> l), Math.max(1, h >> l)) * (target === 0x8c1a ? d : Math.max(1, d >> l));
+     put(target, 0, bytes);
+   });
+-  wrap('compressedTexImage2D', (...a: unknown[]) => {
+-    const data = a[6] as ArrayBufferView | number | undefined;
+-    const bytes = typeof data === 'number' ? (a[7] as number) || 0 : (data?.byteLength ?? 0);
+-    put(a[0] as number, a[1] as number, bytes);
+-  });
+-  wrap('compressedTexImage3D', (...a: unknown[]) => {
+-    const data = a[7] as ArrayBufferView | undefined;
+-    put(a[0] as number, a[1] as number, data?.byteLength ?? 0);
+-  });
++  wrap('compressedTexImage2D', (...a: unknown[]) => {
++    const bytes = compressedUploadBytes(a[6], a[7] as number | undefined, a[8] as number | undefined);
++    if (bytes !== null) put(a[0] as number, a[1] as number, bytes);
++  });
++  wrap('compressedTexImage3D', (...a: unknown[]) => {
++    const bytes = compressedUploadBytes(a[7], a[8] as number | undefined, a[9] as number | undefined);
++    if (bytes !== null) put(a[0] as number, a[1] as number, bytes);
++  });
+ 
+   wrap('bindBuffer', (target: number, b: WebGLBuffer | null) => {
+     bufBound.set(target, b);
+@@ -288,12 +302,14 @@
+   wrap('deleteBuffer', (b: WebGLBuffer | null) => {
+     if (b) t.buf.delete(b);
+   });
+-  wrap('bufferData', (target: number, data: number | ArrayBufferView | ArrayBuffer | null) => {
+-    const b = bufBound.get(target);
+-    if (!b) return;
+-    const bytes = typeof data === 'number' ? data : (data?.byteLength ?? 0);
+-    t.buf.set(b, bytes);
+-  });
++  wrap('bufferData', (target: number, data: number | ArrayBufferView | ArrayBuffer | null, _usage?: number, offset?: number, length?: number) => {
++    const b = bufBound.get(target);
++    if (!b) return;
++    const bytes = typeof data === 'number' ? data
++      : ArrayBuffer.isView(data) ? viewUploadBytes(data, offset, length)
++      : data?.byteLength ?? 0;
++    if (bytes !== null && Number.isSafeInteger(bytes) && bytes >= 0) t.buf.set(b, bytes);
++  });
+ 
+   wrap('bindRenderbuffer', (_target: number, rb: WebGLRenderbuffer | null) => {
+     rbBound = rb;

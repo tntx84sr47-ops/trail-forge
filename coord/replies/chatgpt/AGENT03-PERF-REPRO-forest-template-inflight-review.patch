@@ -1,0 +1,37 @@
+diff --git a/client/src/render/glb-forest.ts b/client/src/render/glb-forest.ts
+--- a/client/src/render/glb-forest.ts
++++ b/client/src/render/glb-forest.ts
+@@ -9,7 +9,8 @@
+ import { fillWorld2Forest, world2ForestSpecs } from './world2/region-forest.ts'; // ==== WORLD ==== T-33 T33c region trees
+ 
+ const loader = new GLTFLoader();
+-const partsCache = new Map<string, MeshPart[]>();
++const partsCache = new Map<string, MeshPart[]>();
++const partsPending = new Map<string, Promise<MeshPart[]>>();
+ 
+ type MeshPart = { geo: THREE.BufferGeometry; mat: THREE.Material };
+ 
+@@ -22,10 +23,19 @@
+ const windBushMat = treeMat.clone();
+ applyWind(windBushMat, { height: 1.6, amp: 0.2 });
+ 
+-/** Bakes each source material's colour into vertex colours so trunk + crown merge into a single draw call. */
+-async function loadParts(url: string): Promise<MeshPart[]> {
+-  const hit = partsCache.get(url);
+-  if (hit) return hit;
++/** Share one in-flight template build per URL; rejected loads remain retryable. */
++function loadParts(url: string): Promise<MeshPart[]> {
++  const hit = partsCache.get(url);
++  if (hit) return Promise.resolve(hit);
++  const pending = partsPending.get(url);
++  if (pending) return pending;
++  const request = buildParts(url).finally(() => partsPending.delete(url));
++  partsPending.set(url, request);
++  return request;
++}
++
++/** Bakes each source material's colour into vertex colours so trunk + crown merge into a single draw call. */
++async function buildParts(url: string): Promise<MeshPart[]> {
+   const gltf = await loader.loadAsync(url);
+   const scene = gltf.scene;
+   scene.updateMatrixWorld(true);

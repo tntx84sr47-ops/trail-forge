@@ -1,0 +1,146 @@
+diff --git a/scripts/bench-eval.mjs b/scripts/bench-eval.mjs
+--- a/scripts/bench-eval.mjs
++++ b/scripts/bench-eval.mjs
+@@ -10,8 +10,28 @@
+ /** One row per tier x scene with the verdict. */
+ export function evaluate(report, targets = TARGETS) {
+   const rows = [];
+-  for (const t of report?.tiers ?? []) {
+-    for (const p of t.points ?? []) {
++  const incomplete = [];
++  const tiers = Array.isArray(report?.tiers) ? report.tiers : [];
++  if (report?.done !== true) incomplete.push('report not completed');
++  if (!tiers.length) incomplete.push('no tiers');
++  for (const t of tiers) {
++    if (!t || typeof t.tier !== 'string' || !t.tier.trim() || !Array.isArray(t.points) || !t.points.length) {
++      incomplete.push('missing or empty tier');
++      continue;
++    }
++    for (const p of t.points) {
++      if (!p || typeof p.name !== 'string' || !p.name.trim()) {
++        incomplete.push('missing scene');
++        continue;
++      }
++      if (!Number.isInteger(p.frames) || p.frames <= 0 || !Number.isFinite(p.meanMs) || p.meanMs <= 0)
++        incomplete.push(t.tier + '/' + p.name + ': invalid frame sample');
++      for (const key of ['low1Fps', 'worstMs', 'fpsFirst', 'fpsLast', 'slow33']) {
++        if (p[key] !== undefined && (!Number.isFinite(p[key]) || p[key] < 0))
++          incomplete.push(t.tier + '/' + p.name + ': invalid ' + key);
++      }
++      if (p.slow33 !== undefined && (!Number.isInteger(p.slow33) || p.slow33 > p.frames))
++        incomplete.push(t.tier + '/' + p.name + ': invalid slow frame count');
+       const fps = fpsOf(p);
+       const slowFrac = p.frames > 0 && typeof p.slow33 === 'number' ? p.slow33 / p.frames : null;
+       const tail = p.fpsFirst > 0 && typeof p.fpsLast === 'number' ? p.fpsLast / p.fpsFirst : null;
+@@ -27,7 +47,9 @@
+       });
+     }
+   }
+-  return { ok: rows.length > 0 && rows.every((r) => r.pass), empty: rows.length === 0, rows };
++  const invalid = report?.invalid != null && report.invalid !== false && report.invalid !== '';
++  const status = invalid ? 'INVALID' : incomplete.length || !rows.length ? 'INCOMPLETE' : rows.every(r => r.pass) ? 'PASS' : 'FAIL';
++  return { ok: status === 'PASS', empty: rows.length === 0, rows, status, incomplete, invalid: invalid ? report.invalid : null };
+ }
+ 
+ /** Change per tier x scene against an earlier verdict: fps and 1 % low deltas, status 'better' | 'worse' | 'same' (beyond +-5 % FPS). */
+@@ -54,11 +76,13 @@
+       r.tier.padEnd(7), r.scene.padEnd(9), String(r.fps).padStart(5), String(r.low1 ?? '-').padStart(6),
+       (r.slowFrac === null ? '-' : `${Math.round(r.slowFrac * 1000) / 10}%`).padStart(6),
+       (r.tail === null ? '-' : `${Math.round(r.tail * 100)}%`).padStart(5), String(r.draws ?? '-').padStart(7), String(r.tris ?? '-').padStart(8),
+-      String(r.bound ?? '-').padStart(6), (r.pass ? 'PASS' : 'FAIL').padStart(8),
++      String(r.bound ?? '-').padStart(6), (v.status === 'INVALID' || v.status === 'INCOMPLETE' ? v.status : r.pass ? 'PASS' : 'FAIL').padStart(8),
+       d && d.status !== 'new' ? `  ${d.status} (${d.dFps >= 0 ? '+' : ''}${d.dFps} FPS)` : d ? '  new' : '',
+     ].join(' '));
+     for (const f of r.fails) out.push(`          - ${f}`);
+   }
+-  out.push(v.empty ? 'NO DATA: the run produced no points' : v.ok ? 'ALL SCENES PASS' : 'SOME SCENES FAIL');
++  if (v.status === 'INVALID') out.push('INVALID: ' + String(v.invalid));
++  else if (v.status === 'INCOMPLETE') out.push('INCOMPLETE: ' + (v.empty ? 'NO DATA: ' : '') + v.incomplete.join('; '));
++  else out.push(v.empty ? 'NO DATA: the run produced no points' : v.ok ? 'ALL SCENES PASS' : 'SOME SCENES FAIL');
+   return out.join('\n');
+ }
+diff --git a/tests/lead-bench-eval.test.ts b/tests/lead-bench-eval.test.ts
+--- a/tests/lead-bench-eval.test.ts
++++ b/tests/lead-bench-eval.test.ts
+@@ -35,6 +35,27 @@
+     expect(v.rows[0].low1).toBeNull();
+     expect(v.rows[0].tail).toBeNull();
+   });
++  it('separates invalid, incomplete and measured failure', () => {
++    const healthy = rep([pt('camp', 16)]);
++    for (const [report, status] of [
++      [{ ...healthy, invalid: 'Battery Saver' }, 'INVALID'],
++      [{ ...healthy, invalid: 'page hidden', done: false }, 'INVALID'],
++      [{ ...healthy, done: false }, 'INCOMPLETE'],
++      [{ tiers: healthy.tiers }, 'INCOMPLETE'],
++      [rep([pt('camp', 16, { frames: 0 })]), 'INCOMPLETE'],
++      [{ ...healthy, tiers: [...healthy.tiers, { tier: 'ultra', points: [] }] }, 'INCOMPLETE'],
++      [rep([pt('camp', 16, { low1Fps: NaN })]), 'INCOMPLETE'],
++      [{ done: true, tiers: [null] }, 'INCOMPLETE'],
++    ] as const) {
++      const v = evaluate(report);
++      expect(v.ok).toBe(false);
++      expect(v.status).toBe(status);
++      expect(formatVerdict(v)).toContain(status);
++      expect(formatVerdict(v)).not.toContain('ALL SCENES PASS');
++    }
++    expect(evaluate(healthy).status).toBe('PASS');
++    expect(evaluate(rep([pt('camp', 25)])).status).toBe('FAIL');
++  });
+   it('targets are the HOWTO ones', () => {
+     expect(TARGETS).toMatchObject({ meanFps: 55, low1Fps: 40 });
+   });
+diff --git a/client/src/render/bench.ts b/client/src/render/bench.ts
+--- a/client/src/render/bench.ts
++++ b/client/src/render/bench.ts
+@@ -288,11 +288,13 @@
+     wake.textContent = '☀ …';
+     document.body.appendChild(wake);
+     keepScreenAwake((st) => {
++      if (this.report.done) return;
+       this.report.wakeLock = st;
+       wake.textContent = st === 'on' ? '☀ screen stays on' : st === 'tap' ? '👆 tap once: keep the screen on (and set Auto-Lock: Never)' : '⚠ cannot keep the screen on: set Auto-Lock: Never';
+       wake.style.background = st === 'on' ? 'rgba(20,110,50,.8)' : 'rgba(150,60,0,.9)';
+     });
+     const flag = (why: string): void => {
++      if (this.report.done) return;
+       this.report.invalid = why;
+       wake.textContent = '⚠ ' + why;
+       wake.style.background = 'rgba(170,20,20,.92)';
+@@ -486,7 +488,7 @@
+         this.phase = 'done';
+         this.setOff?.([]);
+         this.summarize();
+-        this.report.lite = (window as unknown as { __tfDynLite?: { t: number; on: boolean; ms: number }[] }).__tfDynLite ?? []; // stage-2 governor events (when, on/off, how long the switch itself took)
++        this.report.lite = ((window as unknown as { __tfDynLite?: { t: number; on: boolean; ms: number }[] }).__tfDynLite ?? []).map((event) => ({ ...event })); // stage-2 governor events (when, on/off, how long the switch itself took)
+         this.report.done = true;
+         this.active = false;
+         this.show();
+diff --git a/scripts/bench-mac.mjs b/scripts/bench-mac.mjs
+--- a/scripts/bench-mac.mjs
++++ b/scripts/bench-mac.mjs
+@@ -3,9 +3,9 @@
+  *   npm run bench:mac                                  production build, Chrome (real GPU), 3 scenes x 60 s, dynamic resolution on
+  *   npm run bench:mac -- --browser webkit              Playwright WebKit (same engine as Safari, not Safari itself)
+  *   npm run bench:mac -- --url http://localhost:4851/ --secs 20     a local build (vite dev is NOT comparable: unbundled)
+- *   options: --browser chrome|chromium|webkit  --secs N  --tier high|medium|low  --spots camp,village,forest  --headless  --strict
++ *   options: --browser chrome|chromium|webkit  --secs N  --tier high|medium|low  --spots camp,village,forest  --fixed  --headless  --strict
+  *
+- * Opens <url>?bench=1&secs=..&tier=..&spots=..&dyn=1, waits for window.__tfBench.done, saves the raw report to
++ * Opens <url>?bench=1&secs=..&tier=..&spots=..&dyn=1 (omit dyn with --fixed), waits for window.__tfBench.done, saves the raw report to
+  * docs/perf/runs/<date>-<browser>.json, prints the verdict (scripts/bench-eval.mjs) and the change against the previous run of
+  * the same browser. Exit code 1 with --strict when a scene misses the targets (a CI / pre-merge gate). Plug the Mac in and close
+  * other apps first (docs/perf/WD-1-HOWTO.md). Safari itself cannot be driven from here: use the iPhone "Send to studio" button. */
+@@ -34,7 +34,11 @@
+   : await chromium.launch({ ...launchOpts, channel: 'chrome', args: ['--ignore-gpu-blocklist'] });
+ const ctx = await browser.newContext({ viewport: { width: 1470, height: 835 }, deviceScaleFactor: 2 });
+ const page = await ctx.newPage();
+-const target = `${url}${url.includes('?') ? '&' : '?'}bench=1&secs=${secs}&tier=${tier}&spots=${spots}&dyn=1`;
++const targetUrl = new URL(url);
++for (const [key, value] of Object.entries({ bench: '1', secs: String(secs), tier, spots })) targetUrl.searchParams.set(key, value);
++if (flag('fixed')) targetUrl.searchParams.delete('dyn');
++else targetUrl.searchParams.set('dyn', '1');
++const target = targetUrl.toString();
+ console.log(`bench: ${browserName} -> ${target}`);
+ await page.goto(target, { waitUntil: 'domcontentloaded' });
+ const budgetMs = (secs * spots.split(',').length * tier.split(',').length + 180) * 1000;

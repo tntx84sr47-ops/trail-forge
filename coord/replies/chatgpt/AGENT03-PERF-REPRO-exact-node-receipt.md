@@ -1,0 +1,13 @@
+# Agent03 — exact local Node / Git evaluator receipt
+Inspected main 645b1fc51886aafcce7d1d76aa44d45ae0c61a7d; evaluator unchanged b120d0b6913c0daccfd6cd355954c4ba3e3c577a. Agent01 repinned manifest 08e4427d62c6b57dc6548f938aa57d94b4e0eef3 still has exact I4-bench patch e32b539f7e0552ccde97cca0cc08c2840eaa504f. No review approval observed. Current Tests 48470096780 pending at inspection; previous I10 alarm #1058 closed after actual 40b4340 CI green (Agent02 verified); not our fix.
+Actual local environment Node v22.16.0, Git 2.47.3. git ls-remote to repository exit128 DNS; full checkout unavailable. Manually reconstructed complete original module and complete committed initial fixture from connector text in disposable local directory, independently git hash-object verified:
+- scripts/bench-eval.mjs b120d0b6913c0daccfd6cd355954c4ba3e3c577a
+- coord/replies/chatgpt/AGENT03-PERF-REPRO.mjs 2e0859df5b88e4fedc69febcacb226e8817cfb60
+- isolated evaluator-only 3 hunks copied from exact existing I4 patch; no fixture changes.
+Actual commands in disposable repo:
+1. node coord/replies/chatgpt/AGENT03-PERF-REPRO.mjs > /tmp/agent03-original.json — exit1, 4/11; Battery Saver, hidden page, done false, missing done, invalid+incomplete, zero frames, empty second tier falsely PASS.
+2. git apply --check /tmp/agent03-eval.patch; git apply /tmp/agent03-eval.patch — both exit0; candidate git hash-object 7e5329012456cb1dd62e67245982f57dd4b8ba6a EXACT Agent01 batch and prior independent I4 Git DB blob.
+3. Same unmodified Node command > /tmp/agent03-candidate.json — exit0, 11/11.
+4. git apply -R --check; git apply -R; cmp original — all exit0, byte-identical restoration.
+Raw JSON SHA256 original 8d35becff485757a11b3eef28a35c833b89386c38e9690af1d9fa3807028534b, candidate bc620e3ac21a2a9f223dad50f87abbf2b370e5209c8134e25b4a96927859de75. Both receipts preserve diagnostic worst3933.3 PASS (no approved max hitch gate). Same eleven cases previously run in V8; do not count as new unique coverage. This strengthens evidence with actual unmodified ESM files, actual Node process exit codes and actual Git patch/rollback; not full Vitest, full I4 patch application, game, browser, server, Apple hardware or production acceptance. Vitest not installed in local PATH; full project dependencies not available. No network QA send, main, runtime ref, CI dispatch or deployment.
+Next: LEAD/PERF use Agent01 combined existing private acceptance, existing evaluator/dyn-res/contract tests and actual CLI/client; optional QA receipt still separate LIVEOPS gate. Owner #1046 no per-PR phone request. Suggestions #363: bind exact executable blob to actual receipt and preserve failure statuses; no duplicate fixture or benchmark.

@@ -1,0 +1,163 @@
+diff --git a/client/src/render/glb-forest.ts b/client/src/render/glb-forest.ts
+--- a/client/src/render/glb-forest.ts
++++ b/client/src/render/glb-forest.ts
+@@ -10,9 +10,37 @@
+ 
+ const loader = new GLTFLoader();
+ const partsCache = new Map<string, MeshPart[]>();
++const partsPending = new Map<string, Promise<MeshPart[]>>();
+ 
+ type MeshPart = { geo: THREE.BufferGeometry; mat: THREE.Material };
+ 
++/** Only per-forest allocations; template geometry and wind/tree materials are shared. */
++interface ForestOwned {
++  instances: THREE.InstancedMesh[];
++  colliders: THREE.InstancedMesh;
++  lod: ForestLOD | undefined;
++}
++const forestOwned = new WeakMap<THREE.Group, ForestOwned>();
++
++function trackGlbForest(group: THREE.Group, species: Species[], colliders: THREE.InstancedMesh, lod: ForestLOD | undefined): void {
++  forestOwned.set(group, { instances: species.flatMap((sp) => sp.meshes), colliders, lod });
++}
++
++/** Call after permanent removal (or for a superseded load that never entered the scene). */
++export function disposeGlbForest(group: THREE.Group): void {
++  const own = forestOwned.get(group);
++  if (!own) return; // procedural placeholders are not owned by this factory
++  forestOwned.delete(group);
++  for (const mesh of own.instances) mesh.dispose(); // instance attributes only
++  own.colliders.dispose();
++  own.colliders.geometry.dispose();
++  (own.colliders.material as THREE.Material).dispose();
++  if (own.lod) {
++    own.lod.mesh.dispose(); // its per-instance buffer
++    own.lod.dispose(); // its atlas, geometry and material
++  }
++}
++
+ const FOLIAGE_LIFT = 1.9;
+ 
+ const treeMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0, side: THREE.DoubleSide });
+@@ -22,10 +50,19 @@
+ const windBushMat = treeMat.clone();
+ applyWind(windBushMat, { height: 1.6, amp: 0.2 });
+ 
+-/** Bakes each source material's colour into vertex colours so trunk + crown merge into a single draw call. */
+-async function loadParts(url: string): Promise<MeshPart[]> {
++/** Share one in-flight template build per URL; rejected loads remain retryable. */
++function loadParts(url: string): Promise<MeshPart[]> {
+   const hit = partsCache.get(url);
+-  if (hit) return hit;
++  if (hit) return Promise.resolve(hit);
++  const pending = partsPending.get(url);
++  if (pending) return pending;
++  const request = buildParts(url).finally(() => partsPending.delete(url));
++  partsPending.set(url, request);
++  return request;
++}
++
++/** Bakes each source material's colour into vertex colours so trunk + crown merge into a single draw call. */
++async function buildParts(url: string): Promise<MeshPart[]> {
+   const gltf = await loader.loadAsync(url);
+   const scene = gltf.scene;
+   scene.updateMatrixWorld(true);
+@@ -109,9 +146,10 @@
+   return specs[0];
+ }
+ 
+-export async function createGlbForest(game: Game, count: number, renderer?: THREE.WebGLRenderer): Promise<THREE.Group> {
+-  const group = new THREE.Group();
+-  group.name = 'trees';
++export function createGlbForest(game: Game, count: number, renderer?: THREE.WebGLRenderer): Promise<THREE.Group>;
++export function createGlbForest(game: Game, count: number, renderer: THREE.WebGLRenderer | undefined, isCurrent: () => boolean): Promise<THREE.Group | null>;
++export async function createGlbForest(game: Game, count: number, renderer?: THREE.WebGLRenderer, isCurrent: () => boolean = () => true): Promise<THREE.Group | null> {
++  if (!isCurrent()) return null;
+   const florida = game.state.mapId === 'florida';
+   const v2Specs = world2ForestSpecs(game); // ==== WORLD ==== T-33 T33c: v2 Moontrail picks trees by region
+   const specs = v2Specs ?? (florida ? floridaSpecs() : moontrailSpecs());
+@@ -123,13 +161,19 @@
+     specs.map(async (s) => {
+       if (templates.has(s.url)) return;
+       try {
+-        templates.set(s.url, artTreeParts(s.url, await loadParts(s.url))); // ==== LEAD ==== ?trees=glb keeps the Quaternius models
++        const parts = await loadParts(s.url);
++        if (isCurrent()) templates.set(s.url, artTreeParts(s.url, parts)); // ==== LEAD ==== ?trees=glb keeps the Quaternius models
+       } catch (e) {
+-        console.warn('glb forest skip', s.url, e);
++        if (isCurrent()) console.warn('glb forest skip', s.url, e);
+       }
+     }),
+   );
+ 
++  // Shared template loads complete normally; only this obsolete forest build is cancelled.
++  // No async boundary below: skip placement, instance buffers and atlas as one unit.
++  if (!isCurrent()) return null;
++  const group = new THREE.Group();
++  group.name = 'trees';
+   const buckets = new Map<string, THREE.Matrix4[]>();
+   for (const s of specs) buckets.set(s.url, []);
+ 
+@@ -219,15 +263,18 @@
+   colliders.name = 'tree-colliders';
+   group.add(colliders);
+ 
++  let ownedLod: ForestLOD | undefined;
+   if (renderer && species.length) {
+     try {
+       const lod = new ForestLOD(renderer, species);
++      ownedLod = lod;
+       group.add(lod.mesh);
+       group.userData.lod = lod;
+     } catch (e) {
+       console.warn('tree impostors', e);
+     }
+   }
++  trackGlbForest(group, species, colliders, ownedLod);
+   return group;
+ }
+ 
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -41,7 +41,7 @@
+   createUndergrowth,
+   createBlobShadow,
+ } from './render/terrain';
+-import { createGlbForest, updateForestLod } from './render/glb-forest';
++import { createGlbForest, disposeGlbForest, updateForestLod } from './render/glb-forest';
+ import { setTrample, setAimTunnel, setGrassFade, updateWind } from './render/wind';
+ import { createSky } from './render/sky';
+ import { GraphicsArt } from './render/gfx/runtime';
+@@ -516,12 +516,20 @@
+   return trees.getObjectByName('tree-colliders') ?? trees.children[0] ?? trees;
+ }
+ 
++let forestEpoch = 0;
+ async function upgradeForest() {
++  const epoch = ++forestEpoch;
+   // Volumetric GLB crowns on every quality tier; only the instance count scales (draw calls stay constant).
+   const count = isSoftware ? 70 : game.state.quality === 'ultra' ? 220 : game.state.quality === 'high' ? 160 : game.state.quality === 'medium' ? 120 : 90;
+   try {
+-    const next = await createGlbForest(game, count, renderer);
++    const next = await createGlbForest(game, count, renderer, () => epoch === forestEpoch);
++    if (!next) return;
++    if (epoch !== forestEpoch) {
++      disposeGlbForest(next);
++      return;
++    }
+     scene.remove(trees);
++    disposeGlbForest(trees);
+     trees = next;
+     scene.add(trees);
+     colliders = [terrain, treeColliderRoot(), builds.group, camp];
+@@ -1056,7 +1064,9 @@
+ let mapEpoch = `${game.state.mapId}-${game.state.quality}`;
+ 
+ function rebuildWorld() {
++  ++forestEpoch; // invalidate an older async forest even if this rebuild fails
+   scene.remove(terrain, water, grass, trees, reeds, undergrowth, camp);
++  disposeGlbForest(trees);
+   terrain.geometry.dispose();
+   terrain = createTerrain(game, game.state.quality);
+   water = createWater(game, sky);

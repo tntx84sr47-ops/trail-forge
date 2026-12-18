@@ -1,0 +1,224 @@
+diff --git a/client/src/render/bench.ts b/client/src/render/bench.ts
+--- a/client/src/render/bench.ts
++++ b/client/src/render/bench.ts
+@@ -39,7 +39,7 @@
+   /** Chrome-only JS heap (MB); Safari has no such API, read memory in Web Inspector > Timelines / Xcode. */
+   jsHeapMB?: number;
+   /** P1: GPU memory at the end of the point (MB): GL textures, GL buffers, scene textures (deduped, estimated). */
+-  mem?: { glTexMB: number; glBufMB: number; rbMB: number; sceneTexMB: number; sceneGeoMB: number; sceneTextures: number };
++  mem?: { glTexMB: number; glBufMB: number; rbMB: number; sceneTexMB: number; sceneGeoMB: number; sceneTextures: number; glTracked?: boolean };
+ }
+ export interface BenchTier {
+   tier: Q;
+@@ -424,7 +424,7 @@
+     const r = this.report;
+     const pr = point.mem;
+     // | device | build | tier | scene | secs | mean FPS | 1% low | worst ms | >33 ms | first -> last third | draws | tris | GPU tex MB | note |
+-    r.rows!.push(`| ${r.setup?.screen ?? ''} @${r.dpr}x | ${r.build} | ${this.cur.tier} | ${point.name} | ${r.setup?.secs ?? 0} | ${fs.meanFps} | ${point.low1Fps} | ${point.worstMs} | ${point.slow33} | ${point.fpsFirst}->${point.fpsLast} | ${point.calls} | ${point.triangles} | ${pr ? pr.glTexMB + pr.sceneTexMB : ''} | cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio} |`);
++    r.rows!.push(`| ${r.setup?.screen ?? ''} @${r.dpr}x | ${r.build} | ${this.cur.tier} | ${point.name} | ${r.setup?.secs ?? 0} | ${fs.meanFps} | ${point.low1Fps} | ${point.worstMs} | ${point.slow33} | ${point.fpsFirst}->${point.fpsLast} | ${point.calls} | ${point.triangles} | ${pr?.glTracked ? pr.glTexMB : ''} | cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio} |`);
+     const ua = navigator.userAgent;
+     const browser = /Edg\//.test(ua) ? 'Edge' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'browser';
+     r.matched!.push(
+@@ -440,10 +440,10 @@
+         stats: fs,
+         draws: point.calls,
+         tris: point.triangles,
+-        texMB: pr ? Math.round((pr.glTexMB + pr.sceneTexMB) * 10) / 10 : '',
++        texMB: pr?.glTracked ? pr.glTexMB : '',
+         memMB: point.jsHeapMB ?? '',
+         thermal: 'n/a (web)',
+-        note: `cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio}`,
++        note: `cpu ${point.cpuMs} ms (${point.bound}) px ${point.pixelRatio}; tex=GL requested estimate${pr ? `; scene tex estimate ${pr.sceneTexMB} MiB; GL tracking ${pr.glTracked ? 'on' : 'unavailable'}` : '; unavailable'}`,
+       }),
+     );
+   }
+@@ -453,6 +453,7 @@
+     const m = this.mem();
+     const r = (b: number) => Math.round((b / 1048576) * 10) / 10;
+     return {
++      glTracked: m.gl !== null,
+       glTexMB: r(m.gl?.textureBytes ?? 0),
+       glBufMB: r(m.gl?.bufferBytes ?? 0),
+       rbMB: r(m.gl?.renderbufferBytes ?? 0),
+diff --git a/client/src/render/gpu-mem.ts b/client/src/render/gpu-mem.ts
+--- a/client/src/render/gpu-mem.ts
++++ b/client/src/render/gpu-mem.ts
+@@ -33,6 +33,7 @@
+ }
+ interface RendererLike {
+   info: { memory: { textures: number; geometries: number } };
++  getContext?(): WebGLRenderingContext | WebGL2RenderingContext;
+ }
+ 
+ /**
+@@ -86,9 +87,12 @@
+   tex: Map<WebGLTexture, Map<string, number>>;
+   buf: Map<WebGLBuffer, number>;
+   rb: Map<WebGLRenderbuffer, number>;
++  syncLoss(): boolean;
+ }
+ 
+-let tracker: Tracker | null = null;
++// Keep renderer contexts separate; no cross-context fallback for explicit queries.
++const trackers = new WeakMap<WebGLRenderingContext | WebGL2RenderingContext, Tracker>();
++let latestTracker: Tracker | null = null;
+ 
+ /** Bytes per texel of a sized or unsized internal format (WebGL2 constants). Unknown → 4. */
+ function bpp(fmt: number): number {
+@@ -198,19 +202,48 @@
+   return [s.videoWidth || s.naturalWidth || s.width || 0, s.videoHeight || s.naturalHeight || s.height || 0];
+ }
+ 
+-/** Wrap the allocation entry points of one context. Idempotent per context. */
++/** Requested bytes, not resident VRAM. WebGL 2 typed offsets/counts use elements. */
++function viewUploadBytes(data: unknown, offset = 0, length = 0): number | null {
++  if (!ArrayBuffer.isView(data)) return null;
++  const stride = (data as { BYTES_PER_ELEMENT?: number }).BYTES_PER_ELEMENT ?? 1;
++  const total = data.byteLength / stride;
++  if (!Number.isSafeInteger(offset) || offset < 0 || offset > total || !Number.isSafeInteger(length) || length < 0) return null;
++  const count = length || total - offset;
++  return count <= total - offset ? count * stride : null;
++}
++function compressedUploadBytes(data: unknown, offset = 0, length = 0): number | null {
++  // Numeric overload: imageSize in bytes, then PBO offset (not allocation size).
++  if (typeof data === 'number') return Number.isSafeInteger(data) && data >= 0 && Number.isSafeInteger(offset) && offset >= 0 ? data : null;
++  return viewUploadBytes(data, offset, length);
++}
++
++/** Wrap the allocation entry points of one context. Idempotent per context. */
+ export function instrumentGl(glIn: WebGLRenderingContext | WebGL2RenderingContext): void {
+-  const gl = glIn as WebGL2RenderingContext & { __tfMem?: boolean };
+-  if (gl.__tfMem) return;
+-  gl.__tfMem = true;
+-  const t: Tracker = { tex: new Map(), buf: new Map(), rb: new Map() };
+-  tracker = t;
++  const gl = glIn as WebGL2RenderingContext;
++  if (trackers.has(gl)) return;
++  const t: Tracker = { tex: new Map(), buf: new Map(), rb: new Map(), syncLoss: () => false };
++  trackers.set(gl, t);
++  latestTracker = t;
+ 
+   let unit = 0;
+   const bound = new Map<string, WebGLTexture | null>(); // `${unit}:${target}` → texture
+   const bufBound = new Map<number, WebGLBuffer | null>();
+   let rbBound: WebGLRenderbuffer | null = null;
+ 
++  const reset = () => {
++    t.tex.clear(); t.buf.clear(); t.rb.clear();
++    bound.clear(); bufBound.clear(); rbBound = null; unit = 0;
++  };
++  t.syncLoss = () => {
++    if (!gl.isContextLost()) return false;
++    reset();
++    return true;
++  };
++  // Reset at loss, not on restoration: earlier restore listeners may already upload new resources.
++  // Do not preventDefault or take over the engine's recovery policy.
++  gl.canvas.addEventListener('webglcontextlost', reset, true);
++  t.syncLoss();
++
+   const texTarget = (target: number): number => (target >= 0x8515 && target <= 0x851a ? 0x8513 : target); // cube faces → CUBE_MAP
+   const cur = (target: number): WebGLTexture | null => bound.get(`${unit}:${texTarget(target)}`) ?? null;
+   const put = (target: number, level: number, bytes: number) => {
+@@ -227,7 +260,7 @@
+     (gl as unknown as Record<string, unknown>)[name] = function (this: unknown, ...args: unknown[]) {
+       const r = orig.apply(gl, args);
+       try {
+-        (after as (...a: unknown[]) => void)(...args);
++        if (!t.syncLoss()) (after as (...a: unknown[]) => void)(...args);
+       } catch {
+         /* accounting must never break rendering */
+       }
+@@ -242,7 +275,10 @@
+     bound.set(`${unit}:${target}`, tex);
+   });
+   wrap('deleteTexture', (tex: WebGLTexture | null) => {
+-    if (tex) t.tex.delete(tex);
++    if (tex) {
++      t.tex.delete(tex);
++      for (const [key, value] of bound) if (value === tex) bound.delete(key);
++    }
+   });
+   wrap('texImage2D', (...a: unknown[]) => {
+     const target = a[0] as number;
+@@ -272,34 +308,41 @@
+     for (let l = 0; l < levels; l++) bytes += levelBytes(ifmt, Math.max(1, w >> l), Math.max(1, h >> l)) * (target === 0x8c1a ? d : Math.max(1, d >> l));
+     put(target, 0, bytes);
+   });
+-  wrap('compressedTexImage2D', (...a: unknown[]) => {
+-    const data = a[6] as ArrayBufferView | number | undefined;
+-    const bytes = typeof data === 'number' ? (a[7] as number) || 0 : (data?.byteLength ?? 0);
+-    put(a[0] as number, a[1] as number, bytes);
+-  });
+-  wrap('compressedTexImage3D', (...a: unknown[]) => {
+-    const data = a[7] as ArrayBufferView | undefined;
+-    put(a[0] as number, a[1] as number, data?.byteLength ?? 0);
+-  });
++  wrap('compressedTexImage2D', (...a: unknown[]) => {
++    const bytes = compressedUploadBytes(a[6], a[7] as number | undefined, a[8] as number | undefined);
++    if (bytes !== null) put(a[0] as number, a[1] as number, bytes);
++  });
++  wrap('compressedTexImage3D', (...a: unknown[]) => {
++    const bytes = compressedUploadBytes(a[7], a[8] as number | undefined, a[9] as number | undefined);
++    if (bytes !== null) put(a[0] as number, a[1] as number, bytes);
++  });
+ 
+   wrap('bindBuffer', (target: number, b: WebGLBuffer | null) => {
+     bufBound.set(target, b);
+   });
+   wrap('deleteBuffer', (b: WebGLBuffer | null) => {
+-    if (b) t.buf.delete(b);
++    if (b) {
++      t.buf.delete(b);
++      for (const [target, value] of bufBound) if (value === b) bufBound.delete(target);
++    }
+   });
+-  wrap('bufferData', (target: number, data: number | ArrayBufferView | ArrayBuffer | null) => {
+-    const b = bufBound.get(target);
+-    if (!b) return;
+-    const bytes = typeof data === 'number' ? data : (data?.byteLength ?? 0);
+-    t.buf.set(b, bytes);
+-  });
++  wrap('bufferData', (target: number, data: number | ArrayBufferView | ArrayBuffer | null, _usage?: number, offset?: number, length?: number) => {
++    const b = bufBound.get(target);
++    if (!b) return;
++    const bytes = typeof data === 'number' ? data
++      : ArrayBuffer.isView(data) ? viewUploadBytes(data, offset, length)
++      : data?.byteLength ?? 0;
++    if (bytes !== null && Number.isSafeInteger(bytes) && bytes >= 0) t.buf.set(b, bytes);
++  });
+ 
+   wrap('bindRenderbuffer', (_target: number, rb: WebGLRenderbuffer | null) => {
+     rbBound = rb;
+   });
+   wrap('deleteRenderbuffer', (rb: WebGLRenderbuffer | null) => {
+-    if (rb) t.rb.delete(rb);
++    if (rb) {
++      t.rb.delete(rb);
++      if (rbBound === rb) rbBound = null;
++    }
+   });
+   wrap('renderbufferStorage', (_t: number, fmt: number, w: number, h: number) => {
+     if (rbBound) t.rb.set(rbBound, w * h * bpp(fmt));
+@@ -309,9 +352,9 @@
+   });
+ }
+ 
+-export function glMemory(): GlMem | null {
+-  const t = tracker;
+-  if (!t) return null;
++export function glMemory(gl?: WebGLRenderingContext | WebGL2RenderingContext): GlMem | null {
++  const t = gl ? trackers.get(gl) : latestTracker;
++  if (!t || t.syncLoss()) return null;
+   let textureBytes = 0;
+   for (const m of t.tex.values()) for (const b of m.values()) textureBytes += b;
+   let bufferBytes = 0;
+@@ -415,7 +458,7 @@
+ 
+ export function gpuMemory(scene: ObjLike, renderer: RendererLike): GpuMem {
+   return {
+-    gl: glMemory(),
++    gl: renderer.getContext ? glMemory(renderer.getContext()) : glMemory(),
+     scene: sceneMemory(scene),
+     info: { textures: renderer.info.memory.textures, geometries: renderer.info.memory.geometries },
+   };

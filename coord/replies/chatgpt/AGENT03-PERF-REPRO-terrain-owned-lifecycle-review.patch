@@ -1,0 +1,76 @@
+diff --git a/client/src/render/terrain.ts b/client/src/render/terrain.ts
+--- a/client/src/render/terrain.ts
++++ b/client/src/render/terrain.ts
+@@ -30,6 +30,37 @@
+   return texture(url, { normal: true, wrap: true, repeat: rep, anisotropy: 4, priority: 'near' });
+ }
+ 
++interface TerrainOwned {
++  geometries: Set<THREE.BufferGeometry>;
++  materials: Set<THREE.Material>;
++  groundTex: THREE.DataTexture | null;
++}
++const terrainOwned = new WeakMap<THREE.Mesh, TerrainOwned>();
++
++/** Register only the known factory-owned surface, near patch, river, bridge and diving stone. */
++function trackTerrain(mesh: THREE.Mesh, groundTex: THREE.DataTexture | null): void {
++  const own: TerrainOwned = { geometries: new Set(), materials: new Set(), groundTex };
++  // At this point the factory has attached only its own meshes, not runtime props.
++  mesh.traverse((o) => {
++    const m = o as THREE.Mesh;
++    if (!m.isMesh) return;
++    own.geometries.add(m.geometry);
++    for (const mat of Array.isArray(m.material) ? m.material : [m.material]) own.materials.add(mat);
++  });
++  terrainOwned.set(mesh, own);
++}
++
++/** Permanent detachment only. Geometry disposal also terminates the graded terrain worker. */
++export function disposeTerrain(mesh: THREE.Mesh): void {
++  const own = terrainOwned.get(mesh);
++  if (!own) return;
++  terrainOwned.delete(mesh);
++  for (const geo of own.geometries) geo.dispose();
++  for (const mat of own.materials) mat.dispose();
++  own.groundTex?.dispose();
++  // Never dispose textures from material maps or shader uniforms: the asset loader owns those.
++}
++
+ /** 4-layer splat (grass/dirt/rock/sand) on Poly Haven 1k maps + trail darkening. */
+ export function createTerrain(game: Game, quality: 'low' | 'medium' | 'high' | 'ultra'): THREE.Mesh {
+   const v2 = game.state.worldV === 2;
+@@ -403,6 +434,7 @@
+     water.traverse((o) => (o.raycast = () => {}));
+     mesh.add(water);
+   }
++  trackTerrain(mesh, groundTex);
+   setDrawnTerrain(mesh); // W17: foot IK plants on the drawn triangles (actors/grounding.ts)
+   return mesh;
+ }
+@@ -1132,5 +1164,6 @@
+   const fb = new THREE.MeshLambertMaterial({ color: 0x6f8f4a });
+   fb.userData.tfFallback = true;
+   mesh.material = fb;
++  terrainOwned.get(mesh)?.materials.add(fb); // keep both original (near patch may share it) and fallback
+   return true;
+ }
+diff --git a/client/src/main.ts b/client/src/main.ts
+--- a/client/src/main.ts
++++ b/client/src/main.ts
+@@ -32,6 +32,7 @@
+ import { createGame, signposts } from '@shared/index.ts';
+ import {
+   createTerrain,
++  disposeTerrain,
+   createWater,
+   createGrass,
+   setGrassDensity,
+@@ -1057,7 +1058,7 @@
+ 
+ function rebuildWorld() {
+   scene.remove(terrain, water, grass, trees, reeds, undergrowth, camp);
+-  terrain.geometry.dispose();
++  disposeTerrain(terrain);
+   terrain = createTerrain(game, game.state.quality);
+   water = createWater(game, sky);
+   grass = createGrass(
