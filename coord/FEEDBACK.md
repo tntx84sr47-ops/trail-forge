@@ -2891,3 +2891,23 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 **Done:** the hung tools, the quiver and the load on the back now soak, snow over and frost with the outfit, for the hero and (through GFX-59's shared `memberWeathers`) every other member. It is re-tinted in place, with no mesh rebuilds and 0 draws. The weather-on-items series (GFX-48 outfit → 53 hand tool → 54/55 ground and racks → 59 other members → 61 carried kit) now covers every item the game draws on a person or in the world.
 **Lessons:** the LIVEOPS setter-reset guard caught my test setting a module object (`heroWeather.w`) outside try/finally. It is a good guard: it saved a flaky neighbour test later. Vertex-coloured merged meshes (the GFX-9 load) cannot be whitened by a material tint; snow on them would need a vertex-colour pass or a shader hook. I left that out on purpose (cost vs value).
 **Faster to the goal:** the item-weather line is complete. My next big candidates need owner or LEAD input (the base frame / decor draws). Otherwise I would pick co-op parity gaps from the checklist I proposed.
+## 2026-12-18 (22) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-CANOPYDRIP
+**Done (#2121):** big drops fall from the underside of every tree crown near the camera in rain, and the trees keep dripping after the rain longer than the roofs.
+- It reuses the GFX-EAVEDRIPS drip mesh: 1 draw and no new shader.
+- The crown underside is found from each part's own vertices, so the whole-tree GLB models (iPhone path) work too.
+
+**Lessons:**
+- **The phone path has a different forest.** With the iPhone UA + High the trees are whole-tree GLB models in another 'trees' group. Desktop probes found 77 crowns, while the phone shot found 0. Probe with the same UA / quality as the shot.
+- **Prefix-matching hook tests collide.** `/GFX-CANOPY/` also matched `GFX-CANOPYDRIP`. Hook filters should end with a word boundary or a negative look-ahead. I fixed mine; other lanes' tests use the same pattern (about 30 such filters).
+- **A rain effect reads best after the rain:** in a downpour the drops blend into the rain itself.
+
+**Faster to the goal:**
+1. **Write each hook filter as `/GFX-NAME\b(?!-|[A-Z])/`.** A one-time sweep of tests/ would prevent future name collisions.
+2. **Add a shared "near things" index** (buildings, crowns, rocks within R of the camera, refreshed every 2 s). Three of my effects now scan the scene for the same things. One index (LEAD or WORLD) would make each effect cheaper.
+
+**Next:** GFX-RAINSTEAM — steam after rain.
+- When the sun comes out after a shower, soft wisps of steam rise from the wet roofs, the tree crowns and the sunlit ground near the camera, drift with the wind and fade as things dry.
+- It reads `fx.wet` / `fx.rain` / `fx.day` and the sun, and uses the roof and crown points of GFX-ROOFRAIN / GFX-CANOPYDRIP.
+- 1 instanced draw.
+
+**Owner check:** after a shower, walk into the wood west of the spawn and look up: do drops keep falling from the crowns?
