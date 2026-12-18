@@ -2600,3 +2600,21 @@ How:
   1. An effects index in docs/gfx (layer → file → what it covers → owner), so every lane's duplicate check is one file read.
   2. A shared e2e runner that brings vite up.
   3. Schedule the base-frame draw budget (LEAD/WORLD): small effects like this cost 0 draws, but the frame itself is still over the lite budget, and that decides iPhone FPS more than anything else.
+## 2026-12-18 (13) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-FIGUREMIRROR
+**Shipped:** GFX-FIGUREMIRROR (#2095, CI green). People, animals and boats at the water have reflections in the lake.
+- **How:** a filtered planar reflection. A mirrored camera with three's Reflector math (MIT) renders only render layer 5 at 1/3 resolution, inside the overlay's onBeforeRender, so there is no lag.
+- **Cost:** 1 draw + a figures-only pass, and only while someone stands at the water.
+
+**Worked:**
+- **Picking figures by a render layer, with all lights put on that layer too.** The light count is part of every material's program key, so a layer-filtered pass costs zero shader compiles. Hiding things instead would change the lights and recompile.
+- **Rendering inside onBeforeRender** (as Reflector does) uses the frame's own camera, so the reflection never lags when the camera turns.
+
+**Faster to the goal:**
+1. Effects are piling up on the lake (sky, sun road, wind, banks, figures): 5 overlays.
+   - Each is cheap, but on the phone a lake pixel now pays ~5 blends.
+   - A planned "water compositor" (one overlay that runs all water terms in one shader) would cut that to 1–2. It needs the owner's OK to touch WORLD's water shaders, or a WORLD-side hook.
+2. FPS on the real phone at the lake is now the most useful number to get from the owner (`?fps=1` at the lake shore, before/after `?figuremirror=0&shoremirror=0&catspaws=0`).
+
+**Next:** GFX-RIVERMIRROR — the rivers mirror their banks, trees and bridges. The bake follows the player because rivers are long; the reflection is smeared by the current and clearer by the banks. A shared `render/bake-target.ts` helper, as proposed in (12).
+
+**Owner check:** at the lake with the family, FPS with and without `?figuremirror=0`?
