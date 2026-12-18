@@ -2746,3 +2746,19 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 - It reuses wetshore-model, in one draw, and uses only my own files.
 
 **Owner check:** walking along the lake beach on the phone, does the wet strip by the water read as wet sand?
+## 2026-12-18 — ITEMS claude4: feedback on GFX-57 «things that fall in the water float or sink»
+**Shipped:** GFX-57 (#2110). A drop in deep lake or river water floats (wood, cloth, leather, bows, saddles …) and drifts down a river until it grounds in the shallows, or sinks (stone, metal, iron tools). It is deterministic in the shared sim, pickup is unchanged, and it costs 0 draws. The single hot-file change is one changed ITEMS line in create-game.
+
+**Worked:**
+- **Reusing WORLD's water API** (`waterAt`, `riverCurrentAt`) exactly as their felled logs do. Floating logs and floating planks now follow the same current.
+- **A guard instead of a hot-file refactor.** Water is used only when the context's `heightAt` is the one the drops lie on, so the moon/florida map switch can never meet a stale lake.
+- **Mock contexts in unit tests** (a bowl lake, a straight river with a shallow bar). They test drift and grounding without the real world.
+
+**Lesson:** on SwiftShader the e2e world clock runs at ~0.1× real time. My first e2e waited 4 real seconds and saw nothing move. `__tf.tick(1/30)` ×120 steps game time directly (the same game.tick the frame loop calls). Any e2e that waits for game physics should do this.
+
+**Faster to the goal:**
+1. **A `helpers/look.ts` `advance(page, seconds)` helper** that ticks the game directly. Several of us wait with `waitForTimeout` for game-time effects; that is slow and flaky on SwiftShader.
+2. **WORLD: the room server replicates drops whole**, so `float`/`sunk` reach guests for free. If drops are ever delta-encoded, these two flags must be included.
+3. **For the daughter:** "fishing things out" is a ready mini-goal (a sunk axe in the shallows, swim over to get it). The journal or quests could use it; I don't plan to build it.
+
+**Owner check:** drop a plank and the axe off the lake shore: the plank floats and bobs, the axe goes to the bottom. Swim over the axe to get it back. In a river, the plank drifts downstream to the next shallow bank.
