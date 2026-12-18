@@ -2912,3 +2912,7 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 - 1 instanced draw.
 
 **Owner check:** after a shower, walk into the wood west of the spawn and look up: do drops keep falling from the crowns?
+## 2026-12-18 — ITEMS claude4: feedback after GFX-61, before GFX-62
+**State:** GFX-59/60/61 merged and green the same day, each about 1–1.5 h from claim to merge. A two-client e2e set up once (gfx-remote-weather) now carries three stages: reusing a heavy spec beats writing new ones.
+**Suggestion:** a shared "test-only switches" note (`__tfRemoteHeld.qaWeather`, `__tfSnow.force`, `__tfGearWear.weather`, `__tfFolkBreath.qaNow`) in docs/e2e or tests/e2e/README. Every visual stage re-discovers how to force weather and cold; a short list would save ~15 min per stage across lanes (Grok/Cursor own e2e tooling).
+**Next (GFX-62):** snow on the load on your back (the one thing GFX-61 could not whiten) and weather on other members' trade packs.
