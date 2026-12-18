@@ -249,7 +249,6 @@ import { HotbarWear } from './ui/panels/items-hotbar-wear.ts'; // ==== ITEMS ===
 import { HubWanted } from './world/hub-wanted.ts'; // ==== ITEMS ==== GFX-30 what the hub buys
 import { HeldLook } from './actors/held-look.ts'; // ==== ITEMS ==== GFX-15 held tool quality and wear
 import { GearWear } from './actors/gear-wear.ts'; // ==== ITEMS ==== GFX-16 worn gear shows its wear
-import { Footprints } from './actors/footprints.ts'; // ==== ITEMS ==== GFX-52
 import { RemoteHeld } from './net/remote-held.ts'; // ==== ITEMS ==== GFX-17 other members' tools and wear
 // ==== WORLD end ====
 
@@ -755,7 +754,6 @@ const stowedKit = new StowedKit(); // ==== ITEMS ==== GFX-23: hotbar tools not i
 const quiverLook = new QuiverLook(); // ==== ITEMS ==== GFX-24: a back-left quiver filling with the arrows you carry (?quiver3d=0 off)
 const heldLook = new HeldLook(); // ==== ITEMS ==== GFX-15: the held tool's metal shows its grade and wear (?toollook=0 off)
 const gearWear = new GearWear(); // ==== ITEMS ==== GFX-16: worn gear fades / scuffs / rusts with its condition (?gearwear=0 off)
-const footprints = new Footprints(scene, (x, z) => game.heightAt(x, z)); // ==== ITEMS ==== GFX-52: boot / hoof prints in snow and mud (1 instanced draw while any, ?footprints=0 off)
 const remoteHeld = new RemoteHeld(); // ==== ITEMS ==== GFX-17: other members hold their real tool; their tools and gear show grade and wear (?remoteheld=0 off)
 const storyWorld = createStoryWorld(scene, game);
 /** Test API (P2): window.__tf — state / command / sceneInfo */
@@ -1749,7 +1747,6 @@ function frame(now: number) {
     }
   }
   gearWear.update([character.root, jacq.root, adam.root], game.state); // ==== ITEMS ==== GFX-16
-  footprints.update([character.root, jacq.root, adam.root], game.state); // ==== ITEMS ==== GFX-52
   // ==== L2 review: local full-rig cast only, actual simulation positions, no root or gameplay changes ====
   if (cinematicOwnsSpeech()) {
     const cast: CinematicActor[] = [];
