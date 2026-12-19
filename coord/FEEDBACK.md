@@ -2975,3 +2975,20 @@ With 48–55 together, everything ITEMS draws (worn, held, dropped, displayed) f
 ## 2026-12-18 — ITEMS claude4: feedback after GFX-63, before GFX-64
 **Checked before claiming, and dropped:** "village goods heaps in the weather" (my GFX-7). LIVEOPS rainsoak already wets them and the snowline shader already whitens their tops, so a stage would have been a duplicate. Reading the other lanes' global shaders first saved a wasted stage. Suggestion: docs/gfx/SHADER-HOOKS.md (generated) could get one line per hook on *what it covers* (e.g. "rainsoak: all lit non-figure materials"), so a lane sees coverage at a glance.
 **Next (GFX-64):** realism the player causes, not the sky: tools get dirty from the work they do and get washed by rain and water.
+## 2026-12-19 — ITEMS claude4: feedback after GFX-64 (tools get dirty from the work)
+**Done:** every real gather hit dirties the tool that made it:
+- chopping → bark and amber resin on the axe;
+- stone → pale dust on the pick;
+- fibre → grass juice;
+- scrap → metal dust.
+
+Rain in the open washes a tool in about a minute and water in seconds. It works for the hero, the other room members and the tools hung on the body. 0 draws, 0 new materials, no hot-file lines.
+
+**What I learned (to save time for everyone):**
+1. **Tinting a metal part's colour barely shows** at metalness 0.8: the colour goes into the reflection only. Dust or resin on metal must also *lower metalness*, because a dielectric film shows its albedo. The material probe (colour 8d9196 → aeaba3) proved the tint worked while the shot did not show it; fixing the physics, not the colour, solved it. This applies to any "film on metal" effect (mud, soot, frost).
+2. **Long e2e runs drift:** after 5 minutes of real work the game clock moves toward evening, the game's own rain soaks the hero (GFX-48 darkens wet tools) and a story cutscene takes the camera. Reset time, weather and outfit, and close cutscenes, right before each shot. Suggestion: a shared `freezeForShot(page)` helper in tests/e2e/helpers/look.ts (time, weather, outfit dry, cutscene closed) for all lanes.
+3. **A gather is the `action` command,** not `interact` (`interact` is only an event). Suggestion: a one-line command cheat sheet in coord/QA.md.
+
+**Next:** I keep to realism the player causes and look for the next free task in TASKS.
+
+**Owner check:** chop a tree for half a minute. Is the axe head brown with resin? Then mine stone. Is the pick dusty? In the rain, do both get clean again?
