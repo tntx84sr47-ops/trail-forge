@@ -9,6 +9,15 @@ import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
 import { DUST, heldCondition, lookKey, MUD, RIME, RUST, SNOW, tintHex, toolLook, type ToolLook } from './held-look-model.ts';
 import { heroWeather } from './gear-weather-model.ts';
+import { workGrime, workGrimeOn } from './work-grime-model.ts';
+
+const WORK_ON = workGrimeOn();
+
+/** GFX-64: the work dirt on `pid`'s `tool` as a look part and its key part ('' / {} when clean or ?workgrime=0). */
+export function workPart(pid: string, tool: string | null | undefined): { key: string; look: { work?: { k: number; color: number } } } {
+  const d = WORK_ON ? workGrime.of(pid, tool) : null;
+  return d ? { key: '|' + workGrime.key(pid, tool), look: { work: { k: d.k, color: d.color } } } : { key: '', look: {} };
+}
 
 type Base = { color: number; rough: number; metal: number; metalPart: boolean };
 
@@ -36,11 +45,12 @@ export class HeldLook {
     if (!c) return;
     // GFX-53: the hero's weather on the tool in the hand (wet / snow / rime); part of the key, so it re-tints on a change
     const w = heroWeather.w;
-    const key = lookKey(tool, c.grade, c.cond) + (w ? '|' + w.key('tool') : '');
+    const wp = workPart(state.activeId, tool); // GFX-64: dirt from the work on it
+    const key = lookKey(tool, c.grade, c.cond) + (w ? '|' + w.key('tool') : '') + wp.key;
     if (held.userData.heldLookKey === key) return;
     held.userData.heldLookKey = key;
     this.key = key;
-    this.metal = applyCondition(held, w ? { ...toolLook(c.grade, c.cond), ...w.look('tool'), mud: 0 } : toolLook(c.grade, c.cond));
+    this.metal = applyCondition(held, { ...(w ? { ...toolLook(c.grade, c.cond), ...w.look('tool'), mud: 0 } : toolLook(c.grade, c.cond)), ...wp.look });
   }
 
   /** World centre of the held tool's bounds (e2e close-ups), or null. */
@@ -88,6 +98,12 @@ export function applyCondition(obj: THREE.Object3D, look: ToolLook): number {
         mat.roughness = Math.max(mat.roughness, 0.45 + 0.45 * look.rime);
         mat.metalness *= 1 - 0.5 * look.rime;
       }
+      if (look.work?.k) {
+        // GFX-64: resin / stone dust / grass juice on the head: its colour, duller
+        mat.color.setHex(tintHex(mat.color.getHex(), [1, 1, 1], look.work.color, look.work.k * 0.75));
+        mat.roughness = Math.max(mat.roughness, 0.45 + 0.4 * look.work.k);
+        mat.metalness *= 1 - 0.6 * look.work.k; // a film of dust / resin is not metal: its colour shows, the shine goes
+      }
       if (firstMetal < 0) firstMetal = mat.color.getHex();
     } else {
       const faded = tintHex(base.color, [1, 1, 1], DUST, look.fade);
@@ -103,6 +119,7 @@ export function applyCondition(obj: THREE.Object3D, look: ToolLook): number {
         mat.color.setHex(tintHex(mat.color.getHex(), [1, 1, 1], SNOW, look.snow * 0.78));
         mat.roughness = Math.max(mat.roughness, 0.55 + 0.4 * look.snow);
       }
+      if (look.work?.k) mat.color.setHex(tintHex(mat.color.getHex(), [1, 1, 1], look.work.color, look.work.k * 0.3)); // GFX-64: dirty hands on the handle
     }
   });
   return firstMetal;

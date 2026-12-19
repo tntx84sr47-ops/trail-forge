@@ -10,6 +10,7 @@ import { applyCondition } from './held-look.ts';
 import { gearConditions, gearKey, gearLook } from './gear-wear-model.ts';
 import { GearWeather, fireNear, heroWeather, steamRate, underCover, type WeatherInput } from './gear-weather-model.ts';
 import { underRoof } from '../world/drop-weather-model.ts';
+import { grimeWorld, washFrom, workGrime } from './work-grime-model.ts';
 import { coldness } from '@shared/combat/beast-breath.ts';
 import { kickFx } from '../combat/kick-fx';
 import { FolkBreath } from './folk-breath.ts';
@@ -79,6 +80,7 @@ export class GearWear {
    */
   update(roots: ReadonlyArray<THREE.Object3D | undefined>, state: GameState): void {
     this.breath.step(roots, state); // GFX-50 breath in the cold (own ?folkbreath=0 switch)
+    grimeWorld.state = state; // GFX-64: the gatherHit route reads who holds what
     heroWeather.w = this.on && this.weatherOn ? this.weather : null; // GFX-53: the held tool reads the same weather
     if (!this.on) return;
     if (this.weatherOn) this.stepWeather(state);
@@ -128,6 +130,7 @@ export class GearWear {
     const fire = spot.fire;
     this.sheltered = spot.sheltered; // GFX-56: a roof over the hero keeps rain and snow off
     this.weather.step(dt, this.sheltered ? underCover(input) : input);
+    workGrime.step(state.activeId, dt, washFrom(input, this.sheltered)); // GFX-64: rain / water wash the work dirt off the tools
     // GFX-49: wet cloth steams by the fire: soft puffs off the shoulders (and off the boots when only they are wet)
     this.steam += dt * steamRate(this.weather.wet, this.weather.low, !!fire);
     while (this.steam >= 1) {

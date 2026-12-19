@@ -6,7 +6,13 @@
  * Off with ?itemfx=0. QA readout: window.__tfItemMoment.
  */
 import * as THREE from 'three';
+import type { GameState } from '@shared/types.ts';
 import { flashAt, glintAt, momentOf, type Moment } from './item-moment-model.ts';
+import { grimeWorld, workGrime, workGrimeOn } from '../actors/work-grime-model.ts';
+import { memberTool, memberView } from '../net/remote-held-model.ts';
+
+const WORK_ON = workGrimeOn();
+if (typeof window !== 'undefined') (window as unknown as Record<string, unknown>).__tfWorkGrime = workGrime;
 
 export function itemFxOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
   return new URLSearchParams(search).get('itemfx') !== '0';
@@ -70,6 +76,12 @@ export class ItemMoment {
   }
 
   handle(ev: Ev, activeId: string, burst: Burst): void {
+    if (WORK_ON && ev.type === 'gatherHit') {
+      // GFX-64: the hit dirties the tool that made it (resin, stone dust, grass juice), the hero's or another member's
+      const st = grimeWorld.state as GameState | null;
+      const pid = ev.pid || activeId;
+      if (st) workGrime.hit(pid, memberTool(memberView(st, pid)), (ev as { kind?: string }).kind ?? '');
+    }
     if (!this.on) return;
     const m = momentOf(ev, activeId);
     if (!m) return;
