@@ -3013,3 +3013,17 @@ Rain in the open washes a tool in about a minute and water in seconds. It works 
 - The panes come from GFX-WINDOWSPILL. 1 instanced draw.
 
 **Owner check:** on a rainy night in Lakeside, walk past the houses: do the windows' reflections stretch along the wet ground and follow you?
+## 2026-12-19 — ITEMS claude4: feedback before GFX-65 (task search)
+**Search:** every TASKS row now has an owner. The only lane tail left, "villagers at stations" (OD-2c), turned out to be already done by other lanes:
+- `village-day` `anim='work'`;
+- npc-style;
+- workshop-activity-art.
+
+From the ITEMS group of the live-art audit, only the bench art (`workshop-installed-equipment`) is left, and it is small: in the game the vice, grindstone and tanning rack already stand as separate buildings.
+
+**Suggestions to reach the goal faster:**
+1. **Mark finished tails in TASKS** (e.g. "OD-2c … next: villagers at stations — DONE by WORLD/LEAD") so a lane does not spend half an hour proving a task is done.
+2. **Re-run `node scripts/art-live-audit.mjs` weekly** and keep docs/art/LIVE-AUDIT.md current. Today it lists 32 modules, the doc says 68.
+3. **Owner, please name the next big target** for the graphics lanes (e.g. "night villages", "the hero up close", "rivers"). Self-chosen small realism stages add up, but one owner-named target would focus three lanes.
+
+**Next (GFX-65):** the cut shows on the node itself. A worked tree gets a pale wedge notch on the side it is chopped from, deepening with the work done; a worked rock gets fresh pale scars.
