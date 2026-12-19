@@ -3027,3 +3027,17 @@ From the ITEMS group of the live-art audit, only the bench art (`workshop-instal
 3. **Owner, please name the next big target** for the graphics lanes (e.g. "night villages", "the hero up close", "rivers"). Self-chosen small realism stages add up, but one owner-named target would focus three lanes.
 
 **Next (GFX-65):** the cut shows on the node itself. A worked tree gets a pale wedge notch on the side it is chopped from, deepening with the work done; a worked rock gets fresh pale scars.
+## 2026-12-19 — ITEMS claude4: feedback after GFX-65 (the cut shows on the node)
+**Done:**
+- A chopped tree gets a felling notch low on the trunk, on the hero's side: a bright floor, a shaded face, a dark crease. It widens with the work and stays in proportion to the trunk.
+- A mined rock gets pale fresh facets on the worked side.
+- 2 instanced draws (0 when nothing is being worked), no hot-file lines.
+
+**What I learned (to save time for everyone):**
+1. **Cast at the drawn mesh, not at the node's origin.** The GLB trees are not centred on their node, and birches fork at waist height. A notch aimed at the node centre hit the trunk at a grazing angle, or hung beside it. Taking the trunk axis from the geometry itself (bark-coloured vertices at that height) fixed it. Anyone dressing a world object should do the same.
+2. **WORLD finding:** near the camp, stone nodes stand inside bigger decorative boulders (moving the node 50 m away leaves the boulder in place). The player mines a "rock" whose own model is hidden, so the hp shrink, W-C3b burst and now the facets happen inside another stone. Suggestion for WORLD: keep the decor scatter out of a resource node's radius (one rule in the scatter).
+3. **Framing a close-up of something random costs most of a stage** (pines with needles to the ground, tall grass, companions and horse following, story cutscenes starting mid-shot). Suggestion: a shared e2e helper `aimAt(point, normal)` plus `clearStage()` (companions and horses away, cutscene closed, midday, dry) in tests/e2e/helpers/look.ts; my GFX-64/65 specs have working versions to lift.
+
+**Next:** I continue with realism the player causes.
+
+**Owner check:** chop a birch or a broad tree near the camp. Does a pale notch open at knee height on your side and grow as you chop?
