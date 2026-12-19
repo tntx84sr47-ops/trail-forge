@@ -201,6 +201,7 @@ import { createCanopyDrip } from './render/canopydrip'; // ==== LIVEOPS ==== GFX
 import { createRainSteam } from './render/rainsteam'; // ==== LIVEOPS ==== GFX-RAINSTEAM
 import { createWindowSpill } from './render/windowspill'; // ==== LIVEOPS ==== GFX-WINDOWSPILL
 import { createWetGlint } from './render/wetglint'; // ==== LIVEOPS ==== GFX-WETGLINT
+import { createLitRain } from './render/litrain'; // ==== LIVEOPS ==== GFX-LITRAIN
 import { createZodiacal } from './render/zodiacal'; // ==== LIVEOPS ==== GFX-ZODIACAL
 import { Mangroves } from './render/mangroves.ts'; // ==== LIVEOPS ==== GFX-MANGROVES
 import { Windmill } from './render/windmill.ts'; // ==== LIVEOPS ==== GFX-WINDMILL
@@ -626,6 +627,7 @@ const canopyDrip = createCanopyDrip(); // ==== LIVEOPS ==== GFX-CANOPYDRIP: big 
 const rainSteam = createRainSteam(); // ==== LIVEOPS ==== GFX-RAINSTEAM: steam rises from wet roofs, crowns and ground when the sun comes out after rain (1 instanced draw)
 const windowSpill = createWindowSpill(); // ==== LIVEOPS ==== GFX-WINDOWSPILL: lit windows glow and throw warm light on the ground at night (2 instanced draws)
 const wetGlint = createWetGlint(); // ==== LIVEOPS ==== GFX-WETGLINT: lit windows reflect as long streaks on wet ground at night (1 instanced draw)
+const litRain = createLitRain(); // ==== LIVEOPS ==== GFX-LITRAIN: rain shines warm where it falls through a lit window's light at night (1 instanced draw)
 const zodiacal = createZodiacal(scene); // ==== LIVEOPS ==== GFX-ZODIACAL: the zodiacal light on dark moonless nights (1 draw while shown)
 const peakClouds = new PeakClouds(scene, location.search); // ==== LIVEOPS ==== GFX-PEAK-CLOUDS: cap/banner clouds on the mountain tops (1 instanced draw, none without high land); ?peakclouds=0 off
 const lighthouse = new Lighthouse(scene, location.search); // ==== LIVEOPS ==== GFX-LIGHTHOUSE: Warm Coast lighthouse + rotating beams at night/in bad weather (Florida only); ?lighthouse=0 off
@@ -2237,6 +2239,7 @@ function frame(now: number) {
     rainSteam.update(game.state, scene, camRig.camera); // ==== LIVEOPS ==== GFX-RAINSTEAM
     windowSpill.update(game.state, scene, camRig.camera); // ==== LIVEOPS ==== GFX-WINDOWSPILL
     wetGlint.update(game.state, scene, windowSpill); // ==== LIVEOPS ==== GFX-WETGLINT
+    litRain.update(game.state, scene, windowSpill); // ==== LIVEOPS ==== GFX-LITRAIN
     starfinder.update(game.state, camRig.camera, renderer.domElement, game.heightAt); // ==== LIVEOPS ==== GFX-STARFINDER
     const keptCalls = shadowKeep.frame(now, rawMs, renderer.info.render.calls, renderer.shadowMap.enabled, scene as never, camRig.camera.position); // ==== LIVEOPS ==== GFX-SHADOW-KEEP
     const g = drawGov.update(now, keptCalls, { // ==== LIVEOPS ==== was renderer.info.render.calls (shadow-keep returns it unchanged unless the shadows are held)
