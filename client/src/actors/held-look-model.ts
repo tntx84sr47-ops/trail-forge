@@ -41,6 +41,8 @@ export type ToolLook = {
   snow?: number;
   /** GFX-53 hoar frost on bare metal, 0..1: toward a pale, matte grey-white. */
   rime?: number;
+  /** GFX-64 dirt from the work (resin, stone dust, grass juice): mostly on the metal head, a little on the handle. */
+  work?: { k: number; color: number };
   /** Faint glint of a legendary tool (emissive colour and intensity). */
   glow: number;
   glowI: number;

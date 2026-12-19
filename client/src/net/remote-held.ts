@@ -12,7 +12,8 @@
 import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
 import { shapedToolMesh } from '../actors/tool-meshes.ts';
-import { applyCondition } from '../actors/held-look.ts';
+import { applyCondition, workPart } from '../actors/held-look.ts';
+import { washFrom, workGrime } from '../actors/work-grime-model.ts';
 import { lookKey, toolLook } from '../actors/held-look-model.ts';
 import { gearKey, gearLook } from '../actors/gear-wear-model.ts';
 import { MemberWeather, memberBody, memberWeathers, memberGear, memberTool, memberToolCondition, memberView } from './remote-held-model.ts';
@@ -75,7 +76,8 @@ export class RemoteHeld {
       const eq = (m?.equipQ ?? {}) as Record<string, { g?: number } | undefined>;
       const mw = this.weatherOn ? this.stepWeather(state, v.id, now) : null;
       const wk = (slot: string) => (mw ? '|' + mw.key(slot) : '');
-      const sig = `${tool ?? ''}|${tc ? lookKey(tool!, tc.grade, tc.cond) + wk('tool') : ''}|${gear.map((c) => `${gearKey(c.id, c.cond)}${wk(c.slot)}:${eq[c.slot]?.g ?? 0}`).join(',')}`;
+      const wp = workPart(v.id, tool); // GFX-64: the work dirt on the tool in their hand
+      const sig = `${tool ?? ''}|${tc ? lookKey(tool!, tc.grade, tc.cond) + wk('tool') + wp.key : ''}|${gear.map((c) => `${gearKey(c.id, c.cond)}${wk(c.slot)}:${eq[c.slot]?.g ?? 0}`).join(',')}`;
       let root = this.roots.get(v.id);
       if (!root || !root.parent || periodic) {
         root = scene.getObjectByName(`remote-${v.id}`);
@@ -128,6 +130,7 @@ export class RemoteHeld {
     const spot = spotWeatherInput(state, b, walked, b.inWater, b.swimming);
     const input = this.qaWeather ? { ...spot.input, weather: this.qaWeather } : spot.input;
     mw.w.step(dt, spot.sheltered ? underCover(input) : input);
+    workGrime.step(id, dt, washFrom(input, spot.sheltered)); // GFX-64: rain / water wash their tools
     let steam = (this.steam.get(id) ?? 0) + dt * steamRate(mw.w.wet, mw.w.low, spot.fire);
     const rec = this.members[id];
     const wr = { wet: mw.w.wet, low: mw.w.low, mud: mw.w.mud, snow: mw.w.snow, bootSnow: mw.w.bootSnow, rime: mw.w.rime, sheltered: spot.sheltered, fire: spot.fire, puffs: rec?.weather?.puffs ?? 0 };
@@ -143,7 +146,7 @@ export class RemoteHeld {
     return mw;
   }
 
-  private hold(socket: THREE.Object3D, tool: string | null, tc: ReturnType<typeof memberToolCondition>, rec: HeldRec, mw: MemberWeather | null): void {
+  private hold(socket: THREE.Object3D, tool: string | null, tc: ReturnType<typeof memberToolCondition>, rec: HeldRec, mw: MemberWeather | null, wp: ReturnType<typeof workPart> = workPart('', null)): void {
     if (socket.userData.remoteTool !== tool) {
       socket.userData.remoteTool = tool;
       while (socket.children.length) drop(socket, socket.children[0]!);
@@ -155,12 +158,12 @@ export class RemoteHeld {
     rec.tool = socket.children.length ? tool : null;
     const held = socket.children[0];
     if (!held || !tool || !tc) return;
-    const key = lookKey(tool, tc.grade, tc.cond) + (mw ? '|' + mw.key('tool') : '');
+    const key = lookKey(tool, tc.grade, tc.cond) + (mw ? '|' + mw.key('tool') : '') + wp.key;
     if (held.userData.heldLookKey === key) return;
     held.userData.heldLookKey = key;
     rec.key = key;
     // GFX-59: the member's weather on the tool in their hand (wet / snow / rime, no mud), as GFX-53 does for the hero
-    rec.metal = applyCondition(held, mw ? { ...toolLook(tc.grade, tc.cond), ...mw.w.look('tool'), mud: 0 } : toolLook(tc.grade, tc.cond));
+    rec.metal = applyCondition(held, { ...(mw ? { ...toolLook(tc.grade, tc.cond), ...mw.w.look('tool'), mud: 0 } : toolLook(tc.grade, tc.cond)), ...wp.look });
   }
 
   private wear(root: THREE.Object3D, gear: ReturnType<typeof memberGear>, rec: HeldRec, mw: MemberWeather | null): void {

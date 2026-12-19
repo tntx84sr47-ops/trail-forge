@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import type { GameState } from '@shared/types.ts';
 import { shapedToolMesh } from './tool-meshes.ts';
-import { applyCondition } from './held-look.ts';
+import { applyCondition, workPart } from './held-look.ts';
 import { lookKey, toolLook } from './held-look-model.ts';
 import { memberToolCondition, memberView } from '../net/remote-held-model.ts';
 import { stowedKit, stowKey, type StowPlace } from './stowed-kit-model.ts';
@@ -70,7 +70,7 @@ export class StowedKit {
       const pack = !!(m?.equipment as Record<string, unknown> | undefined)?.bag;
       const sig = `${root.uuid}|${pack ? 1 : 0}|${stowKey(kit, looks)}`;
       const w = carriedWeather(state, id);
-      const wsig = kit.map((k) => carriedKey(w, k.place)).join(',');
+      const wsig = kit.map((k) => carriedKey(w, k.place) + workPart(id, k.tool).key).join(','); // GFX-64 work dirt too
       if (this.sigs.get(id) === sig && this.wsigs.get(id) === wsig && !periodic) continue;
       const changed = this.sigs.get(id) !== sig;
       this.sigs.set(id, sig);
@@ -129,12 +129,14 @@ export class StowedKit {
       }
       // GFX-15 wear look with the wearer's GFX-61 weather on top; re-tinted in place (heldBase keeps the original colours)
       const cond = memberToolCondition(m, tool);
-      const key = `${cond ? lookKey(tool, cond.grade, cond.cond) : ''}|${carriedKey(w, place)}`;
+      const wp = workPart(id, tool); // GFX-64: a dirty axe hung on the hip stays dirty
+      const key = `${cond ? lookKey(tool, cond.grade, cond.cond) : ''}|${carriedKey(w, place)}${wp.key}`;
       const mesh = g.children[0];
       if (mesh && g.userData.lookKey !== key) {
+        const had = g.userData.lookKey !== undefined;
         g.userData.lookKey = key;
         const wl = carriedLook(w, place);
-        if (cond || wl) applyCondition(mesh, { ...(cond ? toolLook(cond.grade, cond.cond) : PLAIN_LOOK), ...(wl ?? {}) });
+        if (cond || wl || wp.key || had) applyCondition(mesh, { ...(cond ? toolLook(cond.grade, cond.cond) : PLAIN_LOOK), ...(wl ?? {}), ...wp.look });
       }
       looks[place] = { key: g.userData.lookKey as string, color: firstColor(g) };
       g.position.set(pose.x, pose.y, place === 'back' && pack ? PACK_BACK_Z : pose.z);
