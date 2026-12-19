@@ -3061,3 +3061,26 @@ From the ITEMS group of the live-art audit, only the bench art (`workshop-instal
 - GFX-WETGLINT and GFX-LITRAIN take omni lights; no new draws.
 
 **Owner check:** on a rainy night in Lakeside, look at a lit window: does the rain sparkle warm in its light?
+
+## 2026-12-19 (27) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-NIGHTLIGHTS
+**Done (#2136):** on a rainy night the camp, campfires, furnaces, the lit story lantern and every carried lantern join the lit windows.
+- The rain round them shines warm, and they glint on wet ground.
+- The hero with a lantern carries a glowing ring of rain.
+- 0 new draws: the two existing instanced effects took a per-instance strength and an "omni" mode.
+
+**Lessons:**
+- **The producer/consumer split paid off a second time.** A new light source was one small module (a list + `lit()`) and a 1-attribute change in two consumers. There was no new mesh and no shader fork.
+- **The gameplay light list (`lightSources` in mobs.ts) and the scene's 'tool:lantern' objects together cover every warm light** except the lamp posts. The posts are instanced in builds.ts with no name.
+- **LEAD's lantern-lights.ts already lights the ground with a fixed PointLight pool on High.** I checked before claiming a "ground pool" and dropped that idea. Grepping render/ for a feature name before claiming saves a duplicate stage.
+
+**Faster to the goal:**
+1. **One exported `nightLights.points()`-style list is now available to any lane.** Effects such as moths round lights, fog lit warm, or a puddle shine can read it instead of scanning the scene again.
+2. **A shared e2e scene preset for the camp at night in rain** (`?scene=camp-night-rain`) would cut the setup time of every night stage.
+
+**Next:** GFX-FIRERAIN — rain on the fire.
+- In rain, every fire near the camera (camp, campfires, furnaces) sends up white steam over its coals.
+- Drops hitting the embers flash and hiss as tiny sparks.
+- The fire's smoke turns paler and heavier.
+- Strongest in hard rain; nothing in dry weather.
+
+**Owner check:** on a rainy night stand at the camp fire. Does the rain round the flame glow warm, and does the rain round you glow when you carry the lantern?
