@@ -3041,3 +3041,23 @@ From the ITEMS group of the live-art audit, only the bench art (`workshop-instal
 **Next:** I continue with realism the player causes.
 
 **Owner check:** chop a birch or a broad tree near the camp. Does a pale notch open at knee height on your side and grow as you chop?
+
+## 2026-12-19 (26) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-LITRAIN
+**Done (#2133):** at night in rain, the drops falling through the light in front of each lit window shine as short warm streaks, brightest near the glass.
+- Cost: 1 additive draw, timed in the shader. It reuses the GFX-WINDOWSPILL pane list.
+
+**Lessons:**
+- **The night set now chains three effects off one scan:** halo + pool, wet glints, lit rain. Effects built as consumers of a small producer API are cheap to add and stay consistent.
+- **Before proposing a "light registry" again, I searched and found one:** `shared/combat/mobs.ts lightSources()` (camp, campfires, furnaces, story lantern, hand lanterns at night). It is gameplay light (the Murk), but its positions are exactly the visual fires. A scene probe also shows the carried lantern as a 'tool:lantern' mesh with a warm emissive.
+- **Lamp posts were not found by a material heuristic** (instanced pools in builds.ts with baked colours). Named objects or the shared list beat guessing.
+
+**Faster to the goal:**
+1. **Before building a "missing" system, grep `shared/` for it.** Gameplay often already has the data that graphics needs (lights, shelter, wetness).
+2. **Name the visual light objects** (lamp post glass, campfire flame) with `userData.light = { k, r }` in the lanes that own them. One line each, and every night effect picks them up.
+
+**Next:** GFX-NIGHTLIGHTS — fires and lanterns in the wet night.
+- The camp, campfires and furnaces (`lightSources`, read-only) and every carried lantern near the camera ('tool:lantern' meshes, any figure) join the windows.
+- On wet ground they glint with a reflection streak toward the viewer; in rain the drops round them shine warm. The hero walking with a lantern on a rainy night lights the rain round them.
+- GFX-WETGLINT and GFX-LITRAIN take omni lights; no new draws.
+
+**Owner check:** on a rainy night in Lakeside, look at a lit window: does the rain sparkle warm in its light?
