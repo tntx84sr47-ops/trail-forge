@@ -1,0 +1,30 @@
+{
+  "role": "I01",
+  "lock": "H01 review-only G1.9 comparison lock, #1451 comment 2026-12-13T01:00 (ART HOLD, provisional adult A, no export/runtime/merge/default)",
+  "maps": {
+    "baseColor-anatomy.png": {
+      "git_blob": "3400f48ba5818ba04277776aa15adeb69503ef63",
+      "sha256": "06ca0e708cff156ec6e2c61fae57b449877c253fdbfb9990e26f6703cced023a"
+    },
+    "orm-anatomy.png": {
+      "git_blob": "0e909a786caca7dc61ba45760eb5ee118a740036",
+      "sha256": "59bca01a2eaa2b2e7fcbed780f99e76f577b87d123b5c53eeef664116e29d75e"
+    },
+    "height-detail.png": {
+      "git_blob": "6a489307565a8886d7569c34aeb640de93fcec64 (G1.7, unchanged)",
+      "sha256": "b7a1f74b975f0b6851d5ab4919b78d5851304eb8c74b9e3dc7b1d6157c8f1924"
+    }
+  },
+  "g19_commit": "b9c1fdb3c1a76ce3947d0616af983a9656d2aa7e (maps in art-src/hero-v2/materials/starter-review/anatomy/)",
+  "source": {
+    "blend_sha256": "d48bc1ca06f702fcca370c4a1703379d84a19c53f56eca9799e8f0d9b9a362b8",
+    "skinUvSha256": "034814ad2a8b91b02340338b2244916147b4f476ece884988cc9fb6e6bebbf40",
+    "faces": 13378,
+    "manifest_sha256": "560dba9ba1670188948724ce5cc0d7c5868938c7a3d564eec7105b69fe184d05"
+  },
+  "isolated_runner": "copy of H04 helpers @620f99a1 whose ONLY change is the two LOCKED_MAPS pins in starter_uv.py (starter_uv-g19-pins.diff); source/UV/visibility/packing guards intact; G1.7 hashes not impersonated",
+  "output_blend": "hero-h04-height-review-NOT-EXPORT.blend sha256_16 a72b4aca54fd0cfd (not committed)",
+  "viewed": "head triple (baseline | G1.7 | G1.9) and 3/4 + right-hand pairs; front, side, back, left hand and rear-hand views rendered but NOT inspected by me",
+  "assessment": "G1.9 restores a SOFT pink lip tint (G1.7 lost it; baseline's was stronger); the lip boundary reads natural at head scale but is soft/blurry at the corners, not proven at close range; complexion lighter, cheek warmth reduced vs baseline; lids/ears unchanged at this scale; right hand: skin similar, slightly warmer/more modelled than G1.7, no visible fault; stubble triangles unchanged (H06 geometry). No geometry change. Verdict: G1.9 is better than G1.7 on the lip issue; NOT an acceptance \u2014 art HOLD for H01/H16/Cursor.",
+  "not_done": "no export, no final normal (H10), no A/B/C rebuild, no default, no main"
+}

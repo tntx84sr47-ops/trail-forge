@@ -1,0 +1,13 @@
+import sys, json
+from pathlib import Path
+import bpy
+stage, source = Path(sys.argv[sys.argv.index("--")+1]), sys.argv[sys.argv.index("--")+2]
+sys.path.insert(0, str(stage / "art-src/hero-v2/materials"))
+from review_visibility import require_render_visible
+bpy.ops.wm.open_mainfile(filepath=source)
+b = bpy.context.scene.objects["H_Body"]
+try:
+    require_render_visible(b, bpy.context.view_layer, "H_Body"); v = "PASS"
+except Exception as e:
+    v = "FAIL: " + str(e)
+print("I01_VIS", json.dumps({"object": "H_Body", "hide_render": b.hide_render, "verdict": v, "mesh_objects": sorted(o.name for o in bpy.context.scene.objects if o.type == "MESH")}))

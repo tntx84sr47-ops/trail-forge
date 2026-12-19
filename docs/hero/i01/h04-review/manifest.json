@@ -1,0 +1,69 @@
+{
+  "identity": "father-a (warm / oval, hazel) \u2014 chosen by I01 under the owner's delegation \u00ab\u0422\u044b \u0441\u0430\u043c \u0440\u0435\u0448\u0430\u0439\u00bb (chat, 2026-12-12); NOT an H01 identity lock",
+  "provenance": "scripts/hero/build_hero_g1.py -- OUT father-a starter @ main fcf0ed58 + I01 source_id patch (PR #1447); CC0 MakeHuman/MPFB2 base.obj blob d26635e9326e3cca30778fd7b9c00062b03cce09",
+  "styleApprovalRef": "owner decision \u00ab\u0420\u0435\u0430\u043b\u0438\u0441\u0442\u0438\u0447\u043d\u044b\u0439!\u00bb 2026-12-12 (coord/HERO-NEXTGEN-LEAD.md \u00a75 q1); father A choice delegated by the owner to I01, review-only",
+  "sourceApprovalRef": "docs/hero/i01/RECEIPT.json (H04 guard PASS, 13,378 faces) + art-src/hero-v2/mh-cc0/PROVENANCE.md",
+  "author": "Claude I01 (session 01AHmGPYZZ9UPPPRXpTJPmfH)",
+  "wardrobeReviewRef": "PR #1415 (starter outfit) / docs/hero/wardrobe/",
+  "wardrobeBindings": [
+    {
+      "object": "H_Body",
+      "material": "H_Shirt"
+    },
+    {
+      "object": "H_Body",
+      "material": "H_Trousers"
+    },
+    {
+      "object": "H_Body",
+      "material": "H_Belt"
+    },
+    {
+      "object": "H_Body",
+      "material": "H_Boots"
+    },
+    {
+      "object": "H_Body",
+      "material": "H_Sole"
+    },
+    {
+      "object": "H_Body",
+      "material": "H_Metal"
+    }
+  ],
+  "reviewFrameObjects": [
+    "H_Body"
+  ],
+  "status": "LOCKED_STARTER_HEIGHT_REVIEW",
+  "reviewKind": "starter-review",
+  "recipeCommit": "c627aa4e1985f0dc46a69ebfc733bb2e22e24491",
+  "inputLock": "a914ff6b",
+  "tier": "medium",
+  "heightEncoding": "linear:-0.08mm:+0.08mm",
+  "heightMetres": 1.8296484865224976,
+  "sourceBlendSha256": "d48bc1ca06f702fcca370c4a1703379d84a19c53f56eca9799e8f0d9b9a362b8",
+  "skinUvSha256": "034814ad2a8b91b02340338b2244916147b4f476ece884988cc9fb6e6bebbf40",
+  "sourceUvObj": "base.obj",
+  "maps": {
+    "baseColor": {
+      "path": "baseColor.png",
+      "sha256": "9076ccd4ee88eb55998970df3ff1861a8d750ed912314591bc3290bc445092f9",
+      "colorSpace": "sRGB"
+    },
+    "orm": {
+      "path": "orm.png",
+      "sha256": "202b947a7e66a8e342b13307586169cd32b2239a9458da66cf2d5531a3d6d975",
+      "colorSpace": "Non-Color"
+    },
+    "height": {
+      "path": "height-detail.png",
+      "sha256": "b7a1f74b975f0b6851d5ab4919b78d5851304eb8c74b9e3dc7b1d6157c8f1924",
+      "colorSpace": "Non-Color"
+    }
+  },
+  "ormChannels": {
+    "R": "occlusion",
+    "G": "roughness",
+    "B": "metallic-zero"
+  }
+}

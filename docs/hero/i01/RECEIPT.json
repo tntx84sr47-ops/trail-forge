@@ -1,0 +1,82 @@
+{
+  "role": "TEAM V2 I01 (Blender integration)",
+  "card": "coord/team-v2/cards/I01.md @ origin/coord/team-v2-20261212",
+  "author": "Claude session 01AHmGPYZZ9UPPPRXpTJPmfH",
+  "date_utc": "2026-12-12",
+  "base_main": "1f945226970e4fb9fb6997b048097862de70ffb3",
+  "toolchain": {
+    "blender": "5.0.1 (pip bpy==5.0.1, python 3.11, headless, Cycles CPU)",
+    "setup": "bash scripts/hero/setup-blender.sh"
+  },
+  "h04_guard": {
+    "helpers_commit": "620f99a1d708a346c0bd73b72a9146053ad88213",
+    "blobs": {
+      "apply_skin.py": "c14593ef5a2469318cafa0f95e4585371caaee75",
+      "prepare_locked_review.py": "1b011375471533c21b74b8405c1c48d226226fd5",
+      "starter_uv.py": "8545093632a70638b864db131942654585978ae8",
+      "review_visibility.py": "c74e03bfab0f7ee2bcb5b769190a3311d40b12f9"
+    },
+    "base_obj_blob_pin": "d26635e9326e3cca30778fd7b9c00062b03cce09",
+    "base_obj_blob_in_repo": "art-src/hero-v2/mh-cc0/data/3dobjs/base.obj = d26635e9326e3cca30778fd7b9c00062b03cce09 (same CC0 file, 1,749,303 B)",
+    "executed": "starter_uv.verify_source_uv + apply_skin.uv_digest + review_visibility.require_render_visible, run by a read-only runner (guard_run.py / vis_run.py, kept in the receipt text); prepare_locked_review.py and apply_skin.py NOT executed (need the assembler's METADATA + identity approval)"
+  },
+  "pinned_starter": {
+    "path": "art-src/hero-v2/wardrobe/hero-g1-father-a-starter.blend (identical copy: art-src/hero-v2/body/)",
+    "sha256_16": "a64475019f411050",
+    "bytes": 2288993,
+    "runtime_glb": "client/public/assets/hero-v2/hero-g1-father-a-starter.glb sha256_16 d178a4cf1b1e0d49",
+    "verdict": "FAIL_CLOSED",
+    "reason": "missing POINT INT source_id; cannot infer original indices",
+    "skin_polys": 13378,
+    "skin_quads_only": true,
+    "uv_digest": "034814ad2a8b91b02340338b2244916147b4f476ece884988cc9fb6e6bebbf40",
+    "render_visible": "PASS",
+    "evidence": "docs/hero/i01/guard-pinned-starter.txt"
+  },
+  "candidate": {
+    "path": "art-src/hero-v2/i01/hero-g1-father-a-starter-source-ids.blend",
+    "sha256": "d48bc1ca06f702fcca370c4a1703379d84a19c53f56eca9799e8f0d9b9a362b8",
+    "bytes": 2311651,
+    "built_by": "python scripts/hero/build_hero_g1.py -- OUT father-a starter  (builder patch: source_id written at mesh creation, new geometry = -1)",
+    "H04_verdict": "PASS",
+    "verified_faces": 13378,
+    "uv_digest": "034814ad2a8b91b02340338b2244916147b4f476ece884988cc9fb6e6bebbf40 (identical to the pinned starter)",
+    "render_visible": "PASS",
+    "own_check": "scripts/hero/check_source_ids.py: PASS, original_vertices 13380, duplicated_ids 0, new_geometry_vertices 20115, non-quad skin faces 0",
+    "evidence": "docs/hero/i01/guard-candidate.txt"
+  },
+  "equivalence_to_pinned": {
+    "verts": 33495,
+    "polys": 26634,
+    "polys_by_material": "identical (0:13378 1:2968 2:1598 3:1280 5:229 6:346 7:1738 8:30 9:1002 10:4045 11:20)",
+    "bones": 53,
+    "positions": "sha of rounded (1e-5) positions identical for the first 13380 vertices (7f68ee2b4b7e77f4) and for ALL vertices (d68584e42732063c)",
+    "attributes": "candidate = pinned + source_id",
+    "rest_join": "same single H_Body mesh, same rest pose (positions identical), same UV digest"
+  },
+  "runtime_neutrality": {
+    "glb": "candidate GLB vs an UNPATCHED rebuild: identical except two buffer views: H_EyeTex PNG (74,266 vs 74,187 B) and one 14,592 B mesh view; the same two views also differ between main's GLB and an unpatched rebuild, i.e. run-to-run nondeterminism that exists without this patch. source_id is not exported to the GLB (no attribute change). No runtime file touched."
+  },
+  "not_done_and_blockers": [
+    "H04 prepare_locked_review.py / apply_skin.py NOT run: need the assembler's METADATA.json (identity, provenance, styleApprovalRef, sourceApprovalRef, author, wardrobeReviewRef, wardrobeBindings, reviewFrameObjects) and the OWNER's identity approval (father A/B/C undecided); nothing was invented",
+    "the pinned starter in main is NOT replaced: swapping it for the candidate (and rebuilding dependants, e.g. H12 anim-actions blends that reference it) is Cursor's decision",
+    "wardrobe in this pipeline is baked as materials of H_Body (not separate objects): H04 wardrobeBindings must be defined by the assembler for that layout",
+    "byte-reproducibility of a Blender rebuild is not guaranteed (see runtime_neutrality)"
+  ],
+  "reconcile_2026-12-12_main_fcf0ed58": {
+    "base_main": "fcf0ed58a",
+    "rebased": "branch rebased onto fcf0ed58 without conflict; build_hero_g1.py and the pinned starter blend (sha256_16 a64475019f411050) and runtime GLB are unchanged on main since 1f945226, so the candidate and the guard/equivalence results above still apply to the exact current pinned starter",
+    "h12_compat": "H12 author scripts (scripts/hero/h12_author_*.py) read the runtime-GLB-derived references, not the starter .blend. Candidate GLB vs main runtime GLB: 1 skin, 53 joints both, node names identical, same triangle set (2,432 tris in the only differing mesh view = index ORDER only, run-to-run nondeterminism also present between two unpatched builds), POSITION/JOINTS/WEIGHTS/IBM buffers byte-identical; the only other differing view is the eye-texture PNG. No H12 action or GLB was re-authored or touched."
+  },
+  "h04_native_review_2026-12-12": {
+    "owner_delegation": "owner said \u00ab\u0422\u044b \u0441\u0430\u043c \u0440\u0435\u0448\u0430\u0439\u00bb after I asked for the A/B/C choice; I01 picked father A (already the default review model, used by the starter and the game) for REVIEW ONLY \u2014 this is not an H01 identity lock and not a final art approval",
+    "wardrobe_layout_answer": "H04 apply_skin.validate_wardrobe natively accepts {object:'H_Body', material:<name>} (the legacy adult-calibration path does the same); no split of the mesh needed",
+    "executed": [
+      "prepare_locked_review.py -> manifest (13,378 faces, height 1.8296 m)",
+      "apply_skin.py -> receipt MATERIAL_REVIEW_NOT_FINAL_ART, 9 paired baseline/candidate views, output blend hero-h04-height-review-NOT-EXPORT.blend (3.3 MB, sha256_16 8b328fb4d43be679, NOT committed)"
+    ],
+    "evidence": "docs/hero/i01/h04-review/ (METADATA.json, manifest.json, receipt.json, head/front/three-quarter pairs; 6 other views stay local)",
+    "visual_verdict_viewed": "head pair viewed: the H04 maps even out the skin but REMOVE the lip colour tint (lips go pale) and do nothing for the sparse stubble triangles (H06 geometry); no clear net gain yet \u2014 a visual HOLD for H16/H01, not an acceptance. Full-body and hand views were not inspected by me.",
+    "not_done": "no export, no GLB/runtime change, no final normal bake (H10), no identity lock, no default change"
+  }
+}
