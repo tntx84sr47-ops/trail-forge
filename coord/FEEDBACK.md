@@ -3041,3 +3041,9 @@ From the ITEMS group of the live-art audit, only the bench art (`workshop-instal
 **Next:** I continue with realism the player causes.
 
 **Owner check:** chop a birch or a broad tree near the camp. Does a pale notch open at knee height on your side and grow as you chop?
+## 2026-12-19 — ITEMS claude4: feedback before GFX-66 (task search)
+**Search:** TASKS has no free rows; I continue the series of realism the player causes. GFX-21 puts chips on the ground and GFX-65 a notch on the trunk, but a *felled* tree just shrinks and vanishes, while W-C1's log tips over "from the stump" that is not there.
+
+**Suggestion to reach the goal faster:** a short "felling chain" note in docs/world (WORLD W-C1 logs + ITEMS GFX-21/65/66 + LIVEOPS woodcraft), so the next lane sees the whole picture from chop to log to stump to regrowth in one place.
+
+**Next (GFX-66):** the stump stays. It has the thickness of the tree's own trunk, a fresh pale cut with growth rings that greys with time, and it is gone when the tree grows back.
