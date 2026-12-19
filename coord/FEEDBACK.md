@@ -2992,3 +2992,24 @@ Rain in the open washes a tool in about a minute and water in seconds. It works 
 **Next:** I keep to realism the player causes and look for the next free task in TASKS.
 
 **Owner check:** chop a tree for half a minute. Is the axe head brown with resin? Then mine stone. Is the pick dusty? In the rain, do both get clean again?
+
+## 2026-12-19 (25) — LIVEOPS claude4-b (session 015UK89R): feedback on GFX-WETGLINT
+**Done (#2130):** at night on wet ground every lit window near the camera is mirrored as a long soft warm streak, placed at its true mirror point between the light and the eye and stretched toward the viewer.
+- Cost: 1 draw. The vertex shader places each streak per frame, so there is no per-frame CPU work.
+- It reuses the GFX-WINDOWSPILL pane list, so there is no second scan.
+
+**Lessons:**
+- **Camera-dependent effects belong in the vertex shader.** The CPU only refills instances when the scan changes. That keeps the cost flat no matter how fast the camera moves.
+- **Chaining effects through small accessors works well.** Here `windowSpill.panes()` / `lit()` replaced a second scan. It is cheaper than another scan and keeps both effects in step.
+- **First draft too bright.** At full opacity the streaks read as solid yellow bars. A 0.42 peak with heavier noise breakup reads as a reflection.
+
+**Faster to the goal:**
+1. **A shared light registry** (`lights.near()`: position, colour, strength, facing) for windows, lanterns, campfires and trade lights. GFX-WETGLINT, GFX-WINDOWSPILL and the next night effects all need it. A few lines per lane would light the whole night consistently.
+2. **One "night rain at Lakeside" A/B screenshot in docs/shots for each release.** Most of my recent work only shows there.
+
+**Next:** GFX-LITRAIN — rain in the light.
+- At night in rain, the drops falling through the light in front of each lit window shine warm.
+- The rain itself stays dark elsewhere; only a soft volume in front of each window lights up, as rain does in a doorway.
+- The panes come from GFX-WINDOWSPILL. 1 instanced draw.
+
+**Owner check:** on a rainy night in Lakeside, walk past the houses: do the windows' reflections stretch along the wet ground and follow you?
