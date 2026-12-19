@@ -5,6 +5,7 @@ import { loadModelKit, modelKitReady, rockGeometry, rockMaterial } from '../rend
 import { burstNodes } from '../physics/rock-burst'; // ==== WORLD ==== W-C3b
 import { RESOURCE_DRAW_DIST, RESOURCE_DRAW_MAX } from './lod.ts';
 import { NodeInstancer } from '../render/world2/node-instancer'; // ==== WORLD ==== W19 one draw call per node kind
+import { nodeViews } from './node-cut.ts'; // ==== ITEMS ==== GFX-65 the cut shows on the node
 
 // W19: one material / geometry per look, so every node of a kind lands in the same InstancedMesh
 const mats = new Map<string, THREE.MeshStandardMaterial>();
@@ -137,6 +138,7 @@ export class ResourceView {
         m.rotation.y = Math.random() * Math.PI * 2;
         this.meshes.set(n.id, m);
         this.nodes.add(m);
+        nodeViews.set(n.id, m); // ==== ITEMS ==== GFX-65
       }
       const depleted = n.hp <= 0;
       const targetScale = depleted ? 0.15 : 0.55 + (n.hp / n.maxHp) * 0.55;
@@ -154,6 +156,7 @@ export class ResourceView {
       if (!keep.has(id)) {
         this.nodes.remove(m);
         this.meshes.delete(id);
+        nodeViews.delete(id); // ==== ITEMS ==== GFX-65
       }
     }
     this.instancer.update(this.meshes.values()); // ==== WORLD ==== W19

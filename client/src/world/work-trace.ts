@@ -5,6 +5,7 @@
  * Off with ?worktrace=0. QA readout: window.__tfWorkTrace.
  */
 import * as THREE from 'three';
+import { NodeCut } from './node-cut.ts';
 import { TRACE_BUDGET, traceKey, traceLayout, type TraceNode, type TraceShape } from './work-trace-model.ts';
 
 export function workTraceOn(search = typeof location === 'undefined' ? '' : location.search): boolean {
@@ -33,7 +34,11 @@ export class WorkTrace {
   private readonly sc = new THREE.Vector3();
   private readonly c = new THREE.Color();
 
+  /** GFX-65: the cut on the worked node itself (notch in the trunk, fresh rock facets); own ?nodecut=0 switch. */
+  readonly cut: NodeCut;
+
   constructor(scene: THREE.Scene) {
+    this.cut = new NodeCut(scene);
     if (!this.on) return;
     for (const shape of ['chip', 'flake', 'stem'] as TraceShape[]) {
       const mat = new THREE.MeshStandardMaterial({ roughness: shape === 'flake' ? 0.85 : 0.95, metalness: 0 });
@@ -53,8 +58,11 @@ export class WorkTrace {
 
   /** Per frame; does real work at most every 0.25 s and only when the worked nodes near the player change. */
   sync(nodes: readonly TraceNode[] | undefined, player: { x: number; z: number }, heightAt: (x: number, z: number) => number, now = performance.now()): void {
-    if (!this.on || now - this.last < 250) return;
+    this.cut.frame(); // GFX-65: follows the worked node's highlight bob
+    if (now - this.last < 250) return;
     this.last = now;
+    this.cut.sync(nodes, player);
+    if (!this.on) return;
     const layout = traceLayout(nodes ?? [], player.x, player.z);
     const key = traceKey(layout);
     if (key === this.key) return;
