@@ -49,7 +49,7 @@ describe('LIVEOPS GFX-WETGLINT', () => {
     expect(lines).toHaveLength(3);
     for (const l of lines) expect(l).toMatch(/\/\/ ==== LIVEOPS ====/);
     expect(main.indexOf('wetGlint.update(')).toBeGreaterThan(main.indexOf('windowSpill.update('));
-    expect(main).toMatch(/wetGlint\.update\(game\.state, scene, windowSpill\)/);
+    expect(main).toMatch(/wetGlint\.update\(game\.state, scene, windowSpill(, nightLights)?\)/);
     const src = read('render/wetglint.ts');
     expect(src.match(/new THREE\.Mesh\(/g)).toHaveLength(1);
     expect(src).toMatch(/AdditiveBlending/);
